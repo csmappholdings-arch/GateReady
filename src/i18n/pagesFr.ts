@@ -1,0 +1,691 @@
+import { StaticPageMeta, STATIC_PAGES } from '../pages/pageMetadata';
+import { AppLang, stripLangPrefix } from './config';
+import {
+  PLAN_DEFINITIONS,
+  TRIAL_CTA_LABEL,
+  TRIAL_DROP_NOTE,
+  TRIAL_TERMS_EXACT,
+  FEE_MATH_STATEMENT,
+  FEE_MATH_YEARLY_FRAME
+} from '../data/planEntitlements';
+import {
+  MAIN_FAQS_FR,
+  TRIAL_CTA_LABEL_FR,
+  TRIAL_DROP_NOTE_FR,
+  TRIAL_TERMS_EXACT_FR,
+  FEE_MATH_STATEMENT_FR,
+  FEE_MATH_YEARLY_FRAME_FR
+} from './faqFr';
+import { buildLemonCheckoutUrl } from '../lib/lemonSqueezy';
+import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
+
+export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
+  '/about': {
+    path: '/about',
+    title: 'À propos de GateReady – Application intelligente de bagages et préparation voyage',
+    description:
+      'Découvrez GateReady, l’application de préparation des bagages par CSM App Holdings conçue pour éviter les suppléments pour excédent de poids et calculer le poids à vide (tare).',
+    keywords:
+      'à propos GateReady, application préparation bagages, franchise bagages compagnies aériennes, poids à vide tare valise, CSM App Holdings, règle TSA 3-1-1, indice de préparation',
+    heading: 'À propos de GateReady',
+    subheading: 'Conçu pour les voyageurs qui souhaitent éliminer les frais de bagages et les surprises à l’aéroport.',
+    schemaType: 'AboutPage'
+  },
+  '/pricing': {
+    path: '/pricing',
+    title: 'Tarifs et forfaits – GateReady',
+    description:
+      'Découvrez les forfaits GateReady : Gratuit (0 $), Argent (1,99 $/mois), Or (3,99 $/mois) et Platinum (4,99 $/mois). Garantie de remboursement de 14 jours incluse.',
+    keywords:
+      'tarifs GateReady, forfaits application bagages, calculateur frais bagages, forfait Argent Or Platinum, Lemon Squeezy, essai gratuit 7 jours',
+    heading: 'Tarification simple et transparente',
+    subheading: 'Gratuit pour les voyages de base, avec des forfaits abordables pour les bagages illimités, les voyages en famille et les plans des aérogares.',
+    schemaType: 'ItemPage'
+  },
+  '/how-it-works': {
+    path: '/how-it-works',
+    title: 'Comment ça fonctionne – Visite de l’application GateReady',
+    description:
+      'Visite étape par étape de GateReady : calcul du poids à vide (tare), règle 3-1-1 de la TSA / ACSTA, franchises de 42 compagnies aériennes et compte à rebours avant le départ.',
+    keywords:
+      'comment fonctionne GateReady, guide préparation bagages, déduction poids à vide tare, gabarit bagage de cabine, règle TSA ACSTA, compte à rebours départ',
+    heading: 'Comment fonctionne GateReady',
+    subheading: 'Votre compagnon de préparation étape par étape, de la liste de vérification jusqu’à la porte d’embarquement.',
+    schemaType: 'HowTo'
+  },
+  '/demo': {
+    path: '/demo',
+    title: 'Démonstration interactive du produit – GateReady',
+    description:
+      'Explorez l’intérieur de GateReady avant de vous inscrire : tableau de bord de voyage, jauges de poids, déduction du poids à vide (tare), audit règle 3-1-1 et étiquettes QR.',
+    keywords:
+      'démo GateReady, visite guidée produit, jauge poids valise, déduction tare, liste vérification TSA 3-1-1, étiquette QR bagage',
+    heading: 'Voyez l’intérieur de GateReady avant de vous inscrire',
+    subheading: 'Explorez le tableau de bord, les jauges de poids des bagages, la liste de vérification intelligente, les étiquettes QR et l’indice de préparation.',
+    schemaType: 'WebPage'
+  },
+  '/faq': {
+    path: '/faq',
+    title: 'Foire aux questions – GateReady',
+    description:
+      'Réponses aux questions courantes sur les listes de vérification des bagages GateReady, l’essai Platinum de 7 jours, les frais de bagages et la règle 3-1-1 TSA / ACSTA.',
+    keywords:
+      'FAQ GateReady, questions préparation bagages, franchises bagages, essai Platinum 7 jours, règle 3-1-1 liquides, supplément excédent poids',
+    heading: 'Foire aux questions',
+    subheading: 'Des réponses directes aux questions que les voyageurs posent le plus souvent.',
+    schemaType: 'FAQPage'
+  },
+  '/reviews': {
+    path: '/reviews',
+    title: 'Avis des voyageurs – GateReady',
+    description: 'Commentaires vérifiés des voyageurs et avis de la communauté pour GateReady.',
+    keywords: 'avis GateReady, témoignages voyageurs, application bagages évaluations, économies frais bagages',
+    heading: 'Avis des voyageurs',
+    subheading: 'Soyez parmi les premiers à partager votre expérience avec GateReady.',
+    schemaType: 'ItemPage'
+  },
+  '/contact': {
+    path: '/contact',
+    title: 'Contacter le soutien – GateReady',
+    description:
+      'Communiquez avec l’équipe de soutien GateReady chez CSM App Holdings. Soutien par courriel pour votre compte, vos calculs de bagages ou questions techniques.',
+    keywords: 'contacter GateReady, courriel CSM App Holdings, soutien bagages voyage, csmappholdings@gmail.com',
+    heading: 'Contacter le soutien',
+    subheading: 'Nous sommes là pour vous aider avec vos questions de préparation et votre compte.',
+    schemaType: 'ContactPage'
+  },
+  '/privacy': {
+    path: '/privacy',
+    title: 'Politique de confidentialité – GateReady',
+    description:
+      'Politique de confidentialité de GateReady. Les listes invité restent dans votre navigateur, les comptes se synchronisent via Firebase et aucune donnée personnelle n’est vendue.',
+    keywords: 'confidentialité GateReady, sécurité données voyage, localStorage invité, authentification Firebase, aucune vente de données',
+    heading: 'Politique de confidentialité',
+    subheading: 'Comment vos données sont stockées, synchronisées et protégées.',
+    schemaType: 'WebPage'
+  },
+  '/terms': {
+    path: '/terms',
+    title: 'Conditions d’utilisation – GateReady',
+    description:
+      'Conditions d’utilisation de GateReady. Consultez les règles de l’outil de planification, la facturation Lemon Squeezy et la garantie de remboursement de 14 jours.',
+    keywords: 'conditions utilisation GateReady, facturation Lemon Squeezy, garantie 14 jours, avis estimation franchises bagages',
+    heading: 'Conditions d’utilisation',
+    subheading: 'Des modalités claires et transparentes pour l’utilisation de GateReady.',
+    schemaType: 'WebPage'
+  },
+  '/cookies': {
+    path: '/cookies',
+    title: 'Politique sur les témoins et le stockage local – GateReady',
+    description:
+      'Informations sur l’utilisation du stockage local du navigateur et des témoins de session essentiels pour les listes de voyage et l’authentification.',
+    keywords: 'témoins GateReady, stockage local localStorage, cookies session, vie privée voyageur',
+    heading: 'Politique sur les témoins et le stockage',
+    subheading: 'Information transparente sur le stockage navigateur et les témoins de session.',
+    schemaType: 'WebPage'
+  },
+  '/refunds': {
+    path: '/refunds',
+    title: 'Politique de remboursement et garantie de 14 jours – GateReady',
+    description:
+      'Garantie de remboursement de 14 jours GateReady sur tous les forfaits payants. Découvrez le fonctionnement des remboursements via Lemon Squeezy par CSM App Holdings.',
+    keywords: 'politique remboursement GateReady, garantie remboursement 14 jours, remboursement Lemon Squeezy, annulation abonnement',
+    heading: 'Politique de remboursement',
+    subheading: 'Garantie de remboursement de 14 jours sur tous les forfaits payants GateReady.',
+    schemaType: 'WebPage'
+  },
+  '/changelog': {
+    path: '/changelog',
+    title: 'Journal des modifications et mises à jour – GateReady',
+    description:
+      'Nouveautés de GateReady. Suivez les récentes versions, correctifs, mises à jour de la base de 42 compagnies aériennes et améliorations de conformité.',
+    keywords: 'journal modifications GateReady, nouveautés, mises à jour base bagages, notes de version',
+    heading: 'Nouveautés dans GateReady',
+    subheading: 'Journal continu des mises à jour produit, améliorations et révisions des données aériennes.',
+    schemaType: 'WebPage'
+  },
+  '/security': {
+    path: '/security',
+    title: 'Pratiques de sécurité – GateReady',
+    description:
+      'Découvrez comment GateReady protège vos données grâce à l’authentification Firebase, aux sessions chiffrées et à l’absence totale de stockage de carte de crédit.',
+    keywords: 'sécurité GateReady, authentification Firebase, protection données voyage, chiffrement sessions',
+    heading: 'Sécurité et protection des données',
+    subheading: 'Information factuelle sur nos pratiques de sécurité et de protection des comptes.',
+    schemaType: 'WebPage'
+  },
+  '/tsa-liquids-checker': {
+    path: '/tsa-liquids-checker',
+    title: 'Vérificateur de liquides règle 3-1-1 TSA et ACSTA en cabine – GateReady',
+    description:
+      'Guide par règles pour les liquides en bagage de cabine TSA 3-1-1 et ACSTA Canada : limite de 100 mL (3,4 oz), sac refermable de 1 litre / 1 pinte, tableau et exemptions.',
+    keywords:
+      'vérificateur liquides TSA 3-1-1, règle 3-1-1 TSA, règle ACSTA 100 mL, liquides bagage de cabine, exemptions médicales sûreté aéroport',
+    heading: 'Vérificateur de liquides règle 3-1-1 TSA / ACSTA en cabine',
+    subheading: 'Vérifiez la règle des contenants de 3,4 oz liq. (100 mL), le sac refermable de 1 litre de l’ACSTA et les exemptions avant de faire votre valise.',
+    schemaType: 'FAQPage'
+  },
+  '/carry-on-checker': {
+    path: '/carry-on-checker',
+    title: 'Vérificateur de format et poids du bagage de cabine (42 compagnies) – GateReady',
+    description:
+      'Vérifiez les dimensions des gabarits en cabine, les plafonds de poids, les restrictions Base/UltraBasic et le poids à vide (tare) sur 42 transporteurs.',
+    keywords:
+      'vérificateur format bagage de cabine, poids limite cabine par compagnie, gabarit bagage de cabine, article personnel vs bagage de cabine',
+    heading: 'Vérificateur de format et poids du bagage de cabine',
+    subheading: 'Comment les gabarits d’embarquement, les plafonds de poids, les tarifs et la tare déterminent l’acceptation en cabine.',
+    schemaType: 'FAQPage'
+  },
+  '/packing-list-7-day': {
+    path: '/packing-list-7-day',
+    title: 'Liste de bagages cabine 7 jours (capsule 5-4-3-2-1) – GateReady',
+    description:
+      'Liste pratique pour voyager 7 jours en bagage de cabine grâce à la méthode capsule 5-4-3-2-1 avec poids par article et calcul de tare sous 20–22 lb.',
+    keywords:
+      'liste bagages 7 jours cabine, garde-robe capsule 5-4-3-2-1, voyager léger en cabine, calcul poids bagage 7 jours',
+    heading: 'Liste de bagages cabine 7 jours et matrice capsule',
+    subheading: 'Préparez 40 tenues dans un seul bagage de cabine grâce à la matrice capsule 5-4-3-2-1 et au calcul du poids à vide (tare).',
+    schemaType: 'FAQPage'
+  }
+};
+
+export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
+  '/': {
+    path: '/',
+    title: 'GateReady.ca – Préparez vos bagages intelligemment. Évitez les frais surprises.',
+    description:
+      'Comprenez vos franchises de bagages, estimez le poids réel avec tare et vérifiez les frais potentiels de 42 compagnies aériennes avant le départ.',
+    keywords:
+      'franchise de bagages, bagage de cabine dimensions, frais de bagages compagnie aérienne, calculateur poids valise, liste de vérification des bagages, éviter supplément excédent de poids',
+    heading: 'Préparez vos bagages intelligemment. Voyagez prêt. Évitez les frais surprises.',
+    subheading: 'Comprenez vos franchises de bagages, estimez le poids de vos valises et vérifiez les frais des transporteurs avant de partir.',
+    schemaType: 'WebApplication'
+  },
+  '/airlines': {
+    path: '/airlines/',
+    title: 'Guides des franchises de bagages (42 compagnies aériennes) – GateReady',
+    description:
+      'Dimensions officielles des gabarits de bagage de cabine, plafonds de poids et tableaux des frais de bagages enregistrés pour 42 grandes compagnies aériennes.',
+    keywords:
+      'franchise bagages compagnies aériennes, format bagage cabine par compagnie, frais bagage enregistré, limites bagages 2026',
+    heading: 'Répertoire des franchises et frais de bagages (42 compagnies)',
+    subheading: 'Gabarits de cabine publiés, limites de poids et frais de bagages pour 42 transporteurs mondiaux.',
+    schemaType: 'CollectionPage'
+  },
+  '/baggage-fee-calculator': {
+    path: '/baggage-fee-calculator/',
+    title: 'Calculateur de frais de bagages — Tarifs de 42 compagnies | GateReady',
+    description:
+      'Calculateur gratuit de frais de bagages — sans compte requis. Estimez les frais pour bagage enregistré sur 42 compagnies dont Turkish Airlines, Air Canada, WestJet et Flair.',
+    keywords:
+      'calculateur frais de bagages, frais bagage compagnie aérienne, estimer frais bagage enregistré, supplément excédent de poids, familles tarifaires',
+    heading: 'Calculateur de frais de bagages aériens',
+    subheading: 'Calculateur gratuit — estimez les frais de bagage enregistré et de cabine sur 42 compagnies avant d’arriver à l’aéroport.',
+    schemaType: 'WebApplication'
+  },
+  '/tare-weight': {
+    path: '/tare-weight',
+    title: 'Qu’est-ce que le poids à vide (tare) ? Guide poids de valise – GateReady',
+    description:
+      'Découvrez ce qu’est le poids à vide (tare) d’un bagage, pourquoi une valise vide consomme jusqu’à 21 % d’une franchise enregistrée (ou 32 % en cabine) et comment éviter les frais.',
+    keywords: 'poids à vide tare valise, poids valise vide, balance bagages, éviter supplément excédent de poids',
+    heading: 'Qu’est-ce que le poids à vide (tare) d’un bagage ?',
+    subheading: 'Pourquoi votre valise vide accapare déjà jusqu’à 21 % de votre franchise enregistrée (ou 32 % en cabine).',
+    schemaType: 'Article'
+  },
+  '/entry-requirements': {
+    path: '/entry-requirements',
+    title: 'Exigences d’entrée et passeport — GateReady',
+    description:
+      'Vérifiez les règles de validité du passeport, la règle des 6 mois, les autorisations ESTA / AVE et les portails gouvernementaux officiels pour passeports canadiens et américains.',
+    keywords: 'exigences d’entrée voyage, validité passeport, règle 6 mois passeport, ESTA AVE, conseils voyage officiels',
+    heading: 'Vérification rapide des exigences d’entrée – Passeport et visa',
+    subheading: 'Portails gouvernementaux officiels et règles frontalières à vérifier avant le départ.',
+    schemaType: 'WebPage'
+  },
+  '/requirements': {
+    path: '/requirements',
+    title: 'Carrefour des exigences de voyage — GateReady',
+    description:
+      'Consultez immédiatement les frais de bagages publiés par compagnie et les règles de validité du passeport avant de créer votre voyage.',
+    keywords: 'carrefour exigences voyage, calculateur frais bagages, validité passeport, 42 compagnies aériennes',
+    heading: 'Frais de bagages par compagnie, franchises et exigences d’entrée',
+    subheading: 'Consultez les barèmes de bagages publiés et les règles de passeport avant de créer votre voyage.',
+    schemaType: 'CollectionPage'
+  },
+  '/404': {
+    path: '/404',
+    title: 'Page introuvable (404) – GateReady',
+    description: 'La page GateReady ou le guide de compagnie aérienne demandé est introuvable.',
+    keywords: 'GateReady, page introuvable, 404',
+    heading: 'Page introuvable',
+    subheading: 'Impossible de trouver la page ou le guide de bagages demandé.',
+    schemaType: 'WebPage'
+  }
+};
+
+export function getPageMetaForLang(rawPath: string, lang: AppLang): StaticPageMeta | undefined {
+  const base = stripLangPrefix(rawPath).replace(/\/+$/, '') || '/';
+  if (lang === 'fr-CA') {
+    if (HUB_PAGES_FR[base]) return HUB_PAGES_FR[base];
+    if (STATIC_PAGES_FR[base]) return STATIC_PAGES_FR[base];
+  }
+  return STATIC_PAGES[base];
+}
+
+export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
+  if (normalizedPath === '/about') {
+    return `
+      <section class="space-y-4">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">À qui s’adresse GateReady</h2>
+        <p class="text-base text-slate-700 leading-relaxed">
+          GateReady (<strong>gateready.ca</strong>) est une application dédiée à la préparation des bagages conçue pour les voyageurs qui veulent éviter les suppléments pour excédent de poids, prévenir les confiscations au contrôle de sûreté et éviter les mauvaises surprises à la porte d’embarquement.
+        </p>
+        <p class="text-slate-700 leading-relaxed">
+          Que vous voyagiez avec un transporteur à bas prix imposant une limite de 15 lb en cabine, en vacances familiales avec plusieurs valises enregistrées ou pour une escapade avec un simple article personnel, GateReady vous offre une préparation structurée avant de quitter la maison.
+        </p>
+      </section>
+
+      <section class="space-y-4 pt-6 border-t border-slate-200">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Ce que fait GateReady (en termes simples)</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Jauges de poids et déduction du poids à vide (tare)</h3>
+            <p class="text-xs text-slate-600 mt-1">Tient compte du poids à vide du bagage (p. ex. 7,0 lb en cabine rigide, 10,5 lb en valise enregistrée rigide) plus chaque article emballé pour refléter le poids réel sur les balances de l’aéroport.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Vérificateur règle 3-1-1 de la TSA / ACSTA</h3>
+            <p class="text-xs text-slate-600 mt-1">Évalue le volume des articles de toilette en bagage de cabine par rapport au seuil de 3,4 oz liq. (100 mL) et vous recommande de déplacer les grands contenants dans votre bagage enregistré.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Base de référence de 42 compagnies aériennes</h3>
+            <p class="text-xs text-slate-600 mt-1">Dimensions des gabarits de cabine (po et cm) et plafonds enregistrés précalibrés pour 42 grands transporteurs dont Air Canada, WestJet, Porter, Delta, United et British Airways.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Suivi de l’indice de préparation avant le départ</h3>
+            <p class="text-xs text-slate-600 mt-1">Listes de vérification article par article, rappels de sécurité (batteries au lithium, pièces d’identité, médicaments) et compte à rebours avant le départ.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Optimiseur Rééquilibrer les bagages (Argent+)</h3>
+            <p class="text-xs text-slate-600 mt-1">Suggère des transferts sécuritaires entre vos bagages lorsqu’une valise dépasse la limite. Sur suggestion uniquement, avec application en 1 clic et annulation complète, tout en respectant les règles de sûreté aérienne.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="p-6 rounded-3xl bg-amber-50 border border-amber-200 space-y-3 mt-6">
+        <h2 class="font-black text-lg text-amber-900">Ce que GateReady NE fait PAS (Politique de transparence)</h2>
+        <p class="text-xs text-amber-900 leading-relaxed">Un logiciel honnête ne fait jamais de fausses promesses. GateReady est un outil de planification autonome :</p>
+        <ul class="space-y-1.5 text-xs text-amber-950 list-disc list-inside">
+          <li><strong>Aucune alerte de porte d’embarquement :</strong> GateReady ne surveille pas le contrôle aérien ni les annonces d’aéroport.</li>
+          <li><strong>Aucune donnée de vol en direct :</strong> Nous ne diffusons pas de télémétrie ni de suivi d’appareil en temps réel.</li>
+          <li><strong>Aucun suivi GPS de valise :</strong> GateReady n’est pas un capteur matériel ni un Apple AirTag.</li>
+          <li><strong>Aucun balayage par caméra :</strong> Nous ne mesurons pas les bagages par caméra ; vous sélectionnez les formats et articles.</li>
+          <li><strong>Aucune balance physique matérielle :</strong> L’application modélise le poids à partir des repères de tare et du catalogue d’articles.</li>
+          <li><strong>Les frais sont des estimations :</strong> Tous les calculs proviennent de barèmes publiés. Vérifiez toujours auprès de votre compagnie avant le départ.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-3 pt-6 border-t border-slate-200">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Qui exploite GateReady</h2>
+        <p class="text-slate-700">GateReady est conçu et exploité par <strong>CSM App Holdings</strong>.</p>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between flex-wrap gap-3">
+          <div>
+            <div class="font-bold text-slate-900 text-xs">CSM App Holdings</div>
+            <div class="text-[11px] text-slate-600">Seul contact officiel : <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a></div>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="GateReady sur Facebook" title="Suivre GateReady sur Facebook" class="w-8 h-8 rounded-xl border border-purple-200 bg-white text-slate-600 hover:text-purple-700 hover:border-purple-400 hover:bg-purple-50 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
+            <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="GateReady sur Instagram" title="Suivre GateReady sur Instagram" class="w-8 h-8 rounded-xl border border-purple-200 bg-white text-slate-600 hover:text-purple-700 hover:border-purple-400 hover:bg-purple-50 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
+            <a href="/fr/contact" class="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5">Contacter l’équipe</a>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/privacy') {
+    return `
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 1er novembre 2026</div>
+      <section class="space-y-3 mt-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique de confidentialité de GateReady</h2>
+        <p class="text-slate-700 leading-relaxed">
+          Chez GateReady (gateready.ca), exploité par <strong>CSM App Holdings</strong>, la protection des renseignements personnels est intégrée dès la conception. Nous concevons des outils pour voyager sans tracas, sans jamais vendre ni monnayer vos données personnelles.
+        </p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">1. Données recueillies et lieu de stockage</h3>
+        <p class="text-xs text-slate-600"><strong>Listes invité dans votre navigateur uniquement :</strong> Si vous utilisez GateReady sans créer de compte, tous vos noms de voyage, dates, bagages, poids à vide (tare) et listes de vérification demeurent strictement dans le stockage local (localStorage) de votre navigateur.</p>
+        <p class="text-xs text-slate-600"><strong>Données de compte via Firebase :</strong> Lorsque vous créez volontairement un compte gratuit, votre adresse courriel et vos listes de voyage sont synchronisées via Google Firebase pour y accéder sur tous vos appareils.</p>
+        <p class="text-xs text-slate-600"><strong>Paiements via Lemon Squeezy :</strong> Toute facturation d’abonnement est traitée par notre marchand officiel Lemon Squeezy. GateReady ne reçoit ni ne conserve jamais votre numéro de carte de crédit.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">2. Témoins et stockage local</h3>
+        <p class="text-xs text-slate-600">Nous utilisons le stockage local essentiel pour mémoriser vos articles emballés, le poids à vide de vos valises et vos préférences d’unités (lb/kg, °F/°C) ainsi que votre préférence de langue.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">3. Droits des utilisateurs et suppression des données</h3>
+        <p class="text-xs text-slate-600">Vous pouvez supprimer n’importe quel voyage à tout moment dans l’application, ou effacer définitivement votre compte et toutes vos données infonuagiques via Paramètres &rarr; Préférences &rarr; « Supprimer le compte et effacer les données infonuagiques », ou écrire à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">4. Confidentialité des enfants et contact</h3>
+        <p class="text-xs text-slate-600">GateReady ne s’adresse pas aux enfants de moins de 13 ans. Pour toute question relative à la vie privée, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/terms') {
+    return `
+      <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
+        <span>Dernière mise à jour : 26 novembre 2026</span>
+        <span class="font-semibold text-purple-700">CSM App Holdings</span>
+      </div>
+      <section class="space-y-3 mt-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Acceptation des conditions</h2>
+        <p class="text-slate-700 leading-relaxed">
+          Les présentes conditions régissent votre utilisation de <strong>GateReady</strong> (gateready.ca), exploité par <strong>CSM App Holdings</strong>. En accédant à l’application, vous acceptez ces conditions.
+        </p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">2. Estimations de planification et autorité des transporteurs</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady est un assistant personnel de préparation des bagages. Les frais de bagages, dimensions en cabine, plafonds de poids, déductions de tare, avis de passeport et vérifications TSA / ACSTA sont des estimations tirées de tableaux publiés. Les compagnies modifient leurs tarifs et règles tarifaires sans préavis ; vous demeurez responsable de confirmer les règles en vigueur auprès de votre transporteur avant le départ.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">3. Forfaits, essai gratuit de 7 jours et garantie de 14 jours</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Gratuit (${PLAN_DEFINITIONS.FREE.formattedMonthly}) ; Argent (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mois ou ${PLAN_DEFINITIONS.SILVER.formattedYearly}/an) ; Or (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mois ou ${PLAN_DEFINITIONS.GOLD.formattedYearly}/an) ; Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mois ou ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/an). ${TRIAL_TERMS_EXACT_FR} Les forfaits payants sont facturés par Lemon Squeezy et couverts par une garantie de remboursement de 14 jours (écrivez à csmappholdings@gmail.com).</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">4. Stockage local invité vs synchronisation infonuagique</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Les voyages invités demeurent exclusivement dans le stockage local de votre navigateur. Les comptes inscrits synchronisent leurs voyages dans Google Firebase Cloud Firestore avec suppression instantanée dans Paramètres.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">5. Étiquettes de récupération QR et limitation de responsabilité</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Les étiquettes de récupération QR omettent votre adresse civique résidentielle (aperçu avec filigrane sur Gratuit ; versions imprimables sans filigrane sur Argent, Or et Platinum). GateReady est fourni « tel quel ».</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">6. Contact</h3>
+        <p class="text-xs text-slate-600">Communiquez avec CSM App Holdings à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/contact') {
+    return `
+      <section class="space-y-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Contacter le soutien GateReady</h2>
+        <p class="text-slate-700 leading-relaxed">Nous sommes là pour vous aider avec vos listes de voyage, vos calculs de bagages aériens et la gestion de votre compte.</p>
+      </section>
+      <section class="p-6 rounded-3xl bg-purple-50 border border-purple-200 space-y-3 mt-4">
+        <div class="text-xs font-bold text-purple-700 uppercase">Seul courriel officiel de soutien</div>
+        <a href="mailto:csmappholdings@gmail.com" class="text-base font-bold text-purple-700 underline block">csmappholdings@gmail.com</a>
+        <div class="text-xs text-slate-600">Délai de réponse prévu : nous répondons habituellement dans un délai de quelques jours ouvrables. (Nous n’offrons pas de soutien 24/7).</div>
+      </section>
+      <section class="space-y-2 pt-6 border-t border-slate-200 text-xs text-slate-600">
+        <h3 class="font-bold text-slate-900 text-sm">Entreprise exploitante :</h3>
+        <div>CSM App Holdings · gateready.ca</div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/faq') {
+    const faqCards = MAIN_FAQS_FR.map(
+      (item) => `
+      <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <h3 class="font-bold text-slate-900">${item.question}</h3>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.answer}</p>
+      </div>
+    `
+    ).join('');
+    return `
+      <section class="space-y-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Foire aux questions</h2>
+        <div class="space-y-4 pt-3">
+          ${faqCards}
+        </div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/pricing') {
+    const silverMonthlyUrl = buildLemonCheckoutUrl('SILVER', 'monthly', null);
+    const silverYearlyUrl = buildLemonCheckoutUrl('SILVER', 'yearly', null);
+    const goldMonthlyUrl = buildLemonCheckoutUrl('GOLD', 'monthly', null);
+    const goldYearlyUrl = buildLemonCheckoutUrl('GOLD', 'yearly', null);
+    const platinumMonthlyUrl = buildLemonCheckoutUrl('PLATINUM', 'monthly', null);
+    const platinumYearlyUrl = buildLemonCheckoutUrl('PLATINUM', 'yearly', null);
+    return `
+      <section class="space-y-6">
+        <div class="space-y-3 text-center max-w-3xl mx-auto">
+          <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Des forfaits transparents pour chaque voyageur</h2>
+          <p class="text-slate-700 leading-relaxed">${TRIAL_TERMS_EXACT_FR}</p>
+          <div class="pt-1 space-y-1">
+            <a href="/fr/?action=new_trip" class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-purple-600 text-white font-black text-xs">${TRIAL_CTA_LABEL_FR}</a>
+            <div class="text-xs font-semibold text-slate-600">${TRIAL_DROP_NOTE_FR}</div>
+          </div>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <h3 class="font-bold text-slate-900">Gratuit ($0)</h3>
+              <p class="text-[11px] font-semibold text-slate-500">Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois. ${TRIAL_DROP_NOTE_FR}</p>
+              <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 42 compagnies et synchronisation infonuagique personnelle.</p>
+            </div>
+            <a href="/fr/" class="block text-center py-2 rounded-xl border border-slate-300 text-slate-900 font-bold text-xs">${TRIAL_CTA_LABEL_FR}</a>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <h3 class="font-bold text-purple-900">Argent (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mois · ${PLAN_DEFINITIONS.SILVER.formattedYearly}/an)</h3>
+              <p class="text-[11px] font-semibold text-purple-700">Pour les voyageurs solos et d’affaires qui veulent bagages illimités, poids à vide (tare) et étiquettes QR.</p>
+              <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, plans des aérogares, Portefeuille de voyage et listes PDF imprimables.</p>
+            </div>
+            <div class="space-y-1.5 pt-2">
+              <a href="${silverMonthlyUrl}" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Argent mensuel ($1.99/mois)</a>
+              <a href="${silverYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel ($19.99/an)</a>
+              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">LE PLUS POPULAIRE</div>
+              <h3 class="font-bold text-slate-900 mt-0.5">Or (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mois · ${PLAN_DEFINITIONS.GOLD.formattedYearly}/an)</h3>
+              <p class="text-[11px] font-semibold text-amber-800">Pour les couples et petites familles souhaitant des voyages illimités et la synchronisation pour 2 voyageurs.</p>
+              <p class="text-xs text-slate-600 mt-1">2 voyageurs, voyages actifs illimités, bagages et balances illimités, synchronisation compagnon et tous les avantages Argent inclus.</p>
+            </div>
+            <div class="space-y-1.5 pt-2">
+              <a href="${goldMonthlyUrl}" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Or mensuel ($3.99/mois)</a>
+              <a href="${goldYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel ($29.99/an)</a>
+              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
+            </div>
+          </div>
+          <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
+            <div class="space-y-1.5">
+              <h3 class="font-bold text-indigo-900">Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mois · ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/an)</h3>
+              <p class="text-[11px] font-semibold text-indigo-700">Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.</p>
+              <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils, demandes prioritaires de mise à jour des tarifs et tout Or inclus.</p>
+            </div>
+            <div class="space-y-1.5 pt-2">
+              <a href="${platinumMonthlyUrl}" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel ($4.99/mois)</a>
+              <a href="${platinumYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel ($39.99/an)</a>
+              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
+            </div>
+          </div>
+        </div>
+        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950 space-y-1">
+          <div class="font-black uppercase tracking-wider text-[11px] text-emerald-700">Vous ne voyagez qu’une fois par an ? Le calcul est simple</div>
+          <div class="font-bold text-sm text-slate-900">${FEE_MATH_STATEMENT_FR}</div>
+          <div>${FEE_MATH_YEARLY_FRAME_FR}</div>
+        </div>
+        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+          <h3 class="text-base font-black text-slate-900">Faits sur l’essai, les remboursements et l’annulation</h3>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-700">
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-900">Que se passe-t-il au 7e jour ?</div>
+              <p><strong>${TRIAL_DROP_NOTE_FR}</strong> Aucune carte n’est demandée à l’inscription et toutes vos listes restent sauvegardées.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-900">Comment fonctionne le remboursement sous 14 jours ?</div>
+              <p>Écrivez à csmappholdings@gmail.com avec votre courriel ou reçu Lemon Squeezy dans les 14 jours pour un remboursement complet en 3 à 5 jours ouvrables.</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
+              <div class="font-bold text-slate-900">Comment annuler ?</div>
+              <p>Annulez en un clic depuis votre menu Compte dans GateReady ou depuis votre reçu Lemon Squeezy.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/how-it-works') {
+    return `
+      <section class="space-y-4">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Comment GateReady fonctionne en 5 étapes</h2>
+        <div class="space-y-3 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">1. Créez votre voyage et vos dates</h3>
+            <p class="text-xs text-slate-600 mt-1">Indiquez votre destination, votre compte à rebours avant le départ et vos dates pour activer votre espace de préparation personnalisé.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">2. Choisissez votre mode de transport et votre compagnie</h3>
+            <p class="text-xs text-slate-600 mt-1">Sélectionnez parmi 42 compagnies aériennes et familles tarifaires vérifiées pour charger les gabarits de cabine et plafonds de poids publiés.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">3. Ajoutez vos bagages et réglez le poids à vide (tare)</h3>
+            <p class="text-xs text-slate-600 mt-1">Déduisez le poids à vide de la valise (5,5–7,0 lb en cabine, 8,5–10,5 lb en soute ou 1,5–3,0 lb pour un article personnel) pour rester sous la franchise aérienne.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">4. Jauges de poids et vérification règle 3-1-1 TSA / ACSTA</h3>
+            <p class="text-xs text-slate-600 mt-1">Surveillez vos jauges de poids pendant l’emballage et repérez automatiquement les liquides dépassant 3,4 oz liq. (100 mL) en bagage de cabine.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">5. Vérifiez l’indice de préparation, rééquilibrez et imprimez</h3>
+            <p class="text-xs text-slate-600 mt-1">Consultez votre indice de préparation (0–100 %), rééquilibrez vos bagages surchargés en 1 clic (sur suggestion) et créez vos étiquettes de récupération QR.</p>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/demo') {
+    return `
+      <section class="space-y-4">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Visite interactive du produit</h2>
+        <p class="text-slate-700 leading-relaxed">Explorez GateReady sans compte ni abonnement : Tableau de bord, jauges de poids avec déduction du poids à vide (tare) (1,5–3,0 lb article personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré), liste de vérification règle 3-1-1 de la TSA / ACSTA, étiquettes de récupération QR et suivi de l’indice de préparation.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Tout votre voyage dans un seul tableau de bord.</h3>
+            <p class="text-xs text-slate-600 mt-1">Cartes de voyage actives, compte à rebours avant le départ, jauges de conformité de poids, Bibliothèque de bagages et Portefeuille de voyage.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Connaissez le poids de vos valises avant de partir.</h3>
+            <p class="text-xs text-slate-600 mt-1">Jauges Sécuritaire, Attention et Surpoids calibrées sur 42 barèmes aériens avec déduction du poids à vide (tare).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Préparez vos valises avec confiance.</h3>
+            <p class="text-xs text-slate-600 mt-1">Listes de vérification des bagages par catégorie avec contrôle des liquides en cabine selon la règle 3-1-1 (≤ 3,4 oz / 100 mL).</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
+            <h3 class="font-bold text-slate-900">Aidez vos bagages égarés à revenir plus vite.</h3>
+            <p class="text-xs text-slate-600 mt-1">Étiquettes de récupération QR respectueuses de la vie privée sans adresse domiciliaire (aperçu sur Gratuit ; complet sur Argent+).</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-3 pt-4">
+          <a href="/fr/" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">Démarrer mon voyage gratuit</a>
+          <a href="/fr/pricing" class="h-10 px-5 rounded-xl border border-slate-300 text-slate-800 font-bold text-xs inline-flex items-center">Voir les tarifs et forfaits</a>
+        </div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/cookies') {
+    return `
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 24 octobre 2026</div>
+      <section class="space-y-3 mt-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique sur les témoins et le stockage</h2>
+        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca), exploité par CSM App Holdings, utilise le stockage local du navigateur pour enregistrer vos voyages (gateready_trips_data_v2), votre langue (gateready_lang) et vos préférences d’unités (lb/kg, °C/°F). Les sessions d’authentification utilisent Firebase et les paiements utilisent les témoins sécurisés de Lemon Squeezy.</p>
+        <p class="text-xs text-slate-600">Des questions ? Écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/refunds') {
+    return `
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 24 octobre 2026</div>
+      <section class="space-y-3 mt-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique de remboursement et garantie de 14 jours</h2>
+        <p class="text-slate-700 leading-relaxed">Tous les forfaits payants GateReady (Argent, Or, Platinum) bénéficient d’une garantie de remboursement intégral de 14 jours. Si vous n’êtes pas satisfait, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> avec votre courriel ou numéro de commande Lemon Squeezy pour un remboursement complet en 3 à 5 jours ouvrables.</p>
+        <p class="text-xs text-slate-600">Annulez les renouvellements en tout temps depuis les paramètres de votre compte. ${TRIAL_TERMS_EXACT_FR}</p>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/changelog') {
+    return `
+      <section class="space-y-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
+        <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">27 novembre 2026 — Lancement complet en français québécois / canadien (fr-CA) et expansion des politiques aériennes</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>64 pages indexables en français (/fr/…) :</strong> Miroir intégral de l’ensemble des pages publiques, guides d’intention, calculateur de frais, répertoire et 42 guides de compagnies aériennes avec balises hreflang réciproques (en-CA, fr-CA, x-default), plans de site bilingues et prérendu HTML complet.</li>
+              <li><strong>Application web et 5 modes de transport en français :</strong> Interface complète traduite en français québécois naturel (Avion, Train, Voiture, Autobus, Croisière), incluant jauges de poids, déduction du poids à vide (tare), vérificateur règle 3-1-1 de la TSA / ACSTA, étiquettes QR et manifestes PDF.</li>
+              <li><strong>FAQ Flair Airlines, limites de poids en cabine et équipement sportif :</strong> Sections officielles vérifiées le 27 novembre 2026 sur Flair, Finnair, Singapore Airlines, Porter, Turkish Airlines, Japan Airlines (JAL) et JetBlue Airways.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">26 novembre 2026 — Passe de cohérence production : en-tête unifié, captures réelles, règles TSA vs ACSTA et vérification de 42 compagnies</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Navigation publique unifiée :</strong> Le logo GateReady ramène toujours à la page d’accueil publique.</li>
+              <li><strong>Règles TSA É.-U. vs ACSTA Canada et vérification de 42 compagnies :</strong> Mise à jour de tous les barèmes (incluant Spirit archivé au 2 mai 2026) et intégration complète du paiement Lemon Squeezy.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">24 novembre 2026 — Découvrabilité IA, données structurées et guides d’intention</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li>Publication de /llms.txt, schémas JSON-LD unifiés et lancement de 3 guides dédiés (/tsa-liquids-checker, /carry-on-checker, /packing-list-7-day).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/security') {
+    return `
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 24 octobre 2026</div>
+      <section class="space-y-3 mt-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Sécurité et mesures de protection</h2>
+        <p class="text-slate-700 leading-relaxed">GateReady repose sur l’isolation côté client, la minimisation des données et l’authentification chiffrée.</p>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 text-xs text-slate-600">
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
+            <strong>Isolation du mode invité :</strong> Les listes invité restent dans le stockage local (localStorage) de votre navigateur sans jamais être envoyées dans le nuage.
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
+            <strong>Authentification Firebase :</strong> Sessions HTTPS/TLS chiffrées et vérification par courriel pour les comptes inscrits.
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
+            <strong>Paiements Lemon Squeezy :</strong> Traitement conforme PCI-DSS ; GateReady ne stocke aucun renseignement de carte de crédit.
+          </div>
+          <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
+            <strong>Aucune revente de données :</strong> Nous ne vendons ni ne louons jamais les données des voyageurs.
+          </div>
+        </div>
+        <div class="pt-2 text-xs text-slate-600">Signalez toute faille à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</div>
+      </section>
+    `;
+  }
+
+  if (normalizedPath === '/reviews') {
+    return `
+      <section class="text-center py-8 space-y-4 max-w-xl mx-auto">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Avis des voyageurs</h2>
+        <div class="p-6 rounded-3xl bg-slate-50 border border-slate-200 text-slate-700 text-sm leading-relaxed">
+          Les avis de vrais voyageurs apparaîtront ici dès que GateReady comptera suffisamment d’utilisateurs vérifiés. Vous souhaitez être parmi les premiers ? Créez un voyage gratuit et partagez votre avis à <a href="mailto:csmappholdings@gmail.com" class="font-bold text-purple-600 underline">csmappholdings@gmail.com</a>.
+        </div>
+      </section>
+    `;
+  }
+
+  return null;
+}
+
+export { TRIAL_CTA_LABEL, TRIAL_DROP_NOTE, TRIAL_TERMS_EXACT, FEE_MATH_STATEMENT, FEE_MATH_YEARLY_FRAME };

@@ -5,6 +5,7 @@ import { db, getOrCreateAccountReferralCode } from '../lib/firebase';
 import { Bag, BagType } from '../types/travel';
 import { checkLemonRedirectSuccess } from '../lib/lemonSqueezy';
 import { hasReachedValueMoment } from '../utils/valueMoment';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export type SubscriptionTier = 'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM';
 export type PaidTier = 'SILVER' | 'GOLD' | 'PLATINUM';
@@ -142,6 +143,7 @@ export const MAX_FREE_ACTIVE_TRIPS = 1;
 
 export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, cachedUser, loading: authLoading, hasCachedAuth } = useAuth();
+  const { isFr } = useLanguage();
 
   // 7-day Platinum trial state - strictly tied to account creation
   const [trialExpiresAt, setTrialExpiresAt] = useState<string | null>(() => {
@@ -329,11 +331,17 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const referralMinutesRemaining = Math.floor((referralDiffMs % (60 * 60 * 1000)) / (60 * 1000));
   const referralSecondsRemaining = Math.floor((referralDiffMs % 60000) / 1000);
 
-  const referralTimeLeftText = referralDiffMs > 86400000
-    ? `${referralDaysRemaining}d ${referralHoursRemaining}h left`
-    : referralDiffMs > 3600000
-      ? `${referralHoursRemaining}h ${referralMinutesRemaining}m left`
-      : `${referralMinutesRemaining}m ${referralSecondsRemaining}s left`;
+  const referralTimeLeftText = isFr
+    ? (referralDiffMs > 86400000
+        ? `${referralDaysRemaining} j ${referralHoursRemaining} h rest.`
+        : referralDiffMs > 3600000
+          ? `${referralHoursRemaining} h ${referralMinutesRemaining} min`
+          : `${referralMinutesRemaining} min ${referralSecondsRemaining} s`)
+    : (referralDiffMs > 86400000
+        ? `${referralDaysRemaining}d ${referralHoursRemaining}h left`
+        : referralDiffMs > 3600000
+          ? `${referralHoursRemaining}h ${referralMinutesRemaining}m left`
+          : `${referralMinutesRemaining}m ${referralSecondsRemaining}s left`);
 
   const isReferralExpiringSoon = isReferralPlatinumActive && referralDiffMs <= 3 * 24 * 60 * 60 * 1000;
 
@@ -361,11 +369,17 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const trialMinutesRemaining = Math.floor((trialDiffMs % (60 * 60 * 1000)) / (60 * 1000));
   const trialSecondsRemaining = Math.floor((trialDiffMs % 60000) / 1000);
 
-  const trialTimeLeftText = trialDiffMs > 86400000
-    ? `${trialDaysRemaining}d ${trialHoursRemaining}h left`
-    : trialDiffMs > 3600000
-      ? `${trialHoursRemaining}h ${trialMinutesRemaining}m left`
-      : `${trialMinutesRemaining}m ${trialSecondsRemaining}s left`;
+  const trialTimeLeftText = isFr
+    ? (trialDiffMs > 86400000
+        ? `${trialDaysRemaining} j ${trialHoursRemaining} h rest.`
+        : trialDiffMs > 3600000
+          ? `${trialHoursRemaining} h ${trialMinutesRemaining} min`
+          : `${trialMinutesRemaining} min ${trialSecondsRemaining} s`)
+    : (trialDiffMs > 86400000
+        ? `${trialDaysRemaining}d ${trialHoursRemaining}h left`
+        : trialDiffMs > 3600000
+          ? `${trialHoursRemaining}h ${trialMinutesRemaining}m left`
+          : `${trialMinutesRemaining}m ${trialSecondsRemaining}s left`);
 
   const isTrialExpiringSoon = isTrialActive && trialDiffMs <= 2 * 24 * 60 * 60 * 1000;
   const isResolvingTier = Boolean(user && !cloudProfileLoaded && !isTrialActive && !isReferralPlatinumActive && !hasPaidLicense);
@@ -518,7 +532,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   // Live simulator / claim handler: each referral provides 1 month of free Platinum
   const claimReferralBonus = () => {
     if (!user) {
-      openPaywall("Sign in or create a free account to track and apply referral bonuses to your account.");
+      openPaywall(
+        isFr
+          ? 'Connectez-vous ou créez un compte gratuit pour appliquer vos primes de parrainage à votre profil.'
+          : 'Sign in or create a free account to track and apply referral bonuses to your account.'
+      );
       return;
     }
 
@@ -693,8 +711,12 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const neutralNotice =
           options?.preValueNotice ||
           (options?.context === 'second_trip'
-            ? 'Finish packing this trip first — your second trip unlocks with a plan.'
-            : 'Finish packing your current trip first — plan upgrades unlock after your first packed item or readiness check.');
+            ? (isFr
+                ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+                : 'Finish packing this trip first — your second trip unlocks with a plan.')
+            : (isFr
+                ? 'Terminez d’abord de préparer votre voyage actuel — les forfaits payants se débloquent après votre premier article emballé ou contrôle de préparation.'
+                : 'Finish packing your current trip first — plan upgrades unlock after your first packed item or readiness check.'));
         window.dispatchEvent(
           new CustomEvent('gateready:soft-limit-notice', {
             detail: { message: neutralNotice }
@@ -798,7 +820,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const applyLicenseKey = (rawKey: string): { success: boolean; message: string } => {
     const trimmed = rawKey.trim();
     if (!trimmed) {
-      return { success: false, message: 'Please enter a license key.' };
+      return { success: false, message: isFr ? 'Veuillez saisir une clé de licence.' : 'Please enter a license key.' };
     }
 
     const match = findMatchingLicense(trimmed);
@@ -806,7 +828,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!match) {
       return {
         success: false,
-        message: 'Invalid license key. Please check your code and try again.'
+        message: isFr ? 'Clé de licence invalide. Vérifiez votre code et réessayez.' : 'Invalid license key. Please check your code and try again.'
       };
     }
 
@@ -846,7 +868,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       return {
         success: true,
-        message: 'Master license verified! Permanent Gate Ready Platinum unlocked with lifetime, non-expiring access.'
+        message: isFr
+          ? 'Licence maître vérifiée ! Accès permanent GateReady Platinum débloqué à vie.'
+          : 'Master license verified! Permanent Gate Ready Platinum unlocked with lifetime, non-expiring access.'
       };
     }
 
@@ -888,7 +912,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       });
     }
 
-    const formattedExpiry = expiryDate.toLocaleDateString(undefined, {
+    const formattedExpiry = expiryDate.toLocaleDateString(isFr ? 'fr-CA' : undefined, {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
@@ -896,7 +920,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     return {
       success: true,
-      message: `Pro license verified! 1 month of Gate Ready Platinum activated (valid until ${formattedExpiry}).`
+      message: isFr
+        ? `Licence Pro vérifiée ! 1 mois de GateReady Platinum activé (valide jusqu’au ${formattedExpiry}).`
+        : `Pro license verified! 1 month of Gate Ready Platinum activated (valid until ${formattedExpiry}).`
     };
   };
 
@@ -945,7 +971,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (currentCount >= 2) {
         return {
           allowed: false,
-          reason: 'Gold plan includes up to 2 travelers. Upgrade to Platinum for unlimited travelers and family sharing.'
+          reason: isFr
+            ? 'Le forfait Or inclut jusqu’à 2 voyageurs. Passez à Platinum pour des voyageurs illimités et le partage familial.'
+            : 'Gold plan includes up to 2 travelers. Upgrade to Platinum for unlimited travelers and family sharing.'
         };
       }
       return { allowed: true };
@@ -954,7 +982,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (currentCount >= 1) {
         return {
           allowed: false,
-          reason: 'Silver plan includes 1 traveler. Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for companions.'
+          reason: isFr
+            ? 'Le forfait Argent inclut 1 voyageur. Passez à Or (2 voyageurs) ou Platinum (illimité) pour vos accompagnateurs.'
+            : 'Silver plan includes 1 traveler. Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for companions.'
         };
       }
       return { allowed: true };
@@ -963,7 +993,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (currentCount >= MAX_FREE_TRAVELERS) {
       return {
         allowed: false,
-        reason: 'Free plan allows 1 traveler. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7 — or see plans for Gold (2 travelers) or Platinum (unlimited).'
+        reason: isFr
+          ? 'Le forfait Gratuit autorise 1 voyageur. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour — ou consultez Or (2 voyageurs) et Platinum (illimité).'
+          : 'Free plan allows 1 traveler. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7 — or see plans for Gold (2 travelers) or Platinum (unlimited).'
       };
     }
     return { allowed: true };
@@ -982,7 +1014,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (currentCount >= 2) {
         return {
           allowed: false,
-          reason: 'Silver plan includes 2 active trips. Upgrade to Gold or Platinum for unlimited active trips.'
+          reason: isFr
+            ? 'Le forfait Argent inclut 2 voyages actifs. Passez à Or ou Platinum pour des voyages actifs illimités.'
+            : 'Silver plan includes 2 active trips. Upgrade to Gold or Platinum for unlimited active trips.'
         };
       }
       return { allowed: true };
@@ -991,7 +1025,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (currentCount >= MAX_FREE_ACTIVE_TRIPS) {
       return {
         allowed: false,
-        reason: 'Free plan includes 1 active trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
+        reason: isFr
+          ? 'Le forfait Gratuit inclut 1 voyage actif. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour.'
+          : 'Free plan includes 1 active trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
       };
     }
     return { allowed: true };
@@ -1009,7 +1045,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (newBagType === 'CHECKED' && existingBags.some((b) => b.type === 'CHECKED')) {
       return {
         allowed: false,
-        reason: 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
+        reason: isFr
+          ? 'Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum s’active à l’inscription gratuite, sans carte requise.'
+          : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
       };
     }
 
@@ -1018,22 +1056,26 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return {
         allowed: false,
         reason: newBagType === 'CHECKED'
-          ? 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
-          : 'Free plan includes up to 2 bags per trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
+          ? (isFr
+              ? 'Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.'
+              : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.')
+          : (isFr
+              ? 'Le forfait Gratuit inclut jusqu’à 2 bagages par voyage. Essayez tout gratuitement pendant 7 jours — sans carte requise.'
+              : 'Free plan includes up to 2 bags per trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.')
       };
     }
 
     // 3. Max 1 of any bag type on Free Plan
     const hasSameType = existingBags.some((b) => b.type === newBagType);
     if (hasSameType) {
-      const bagLabel = newBagType === 'PERSONAL' 
-        ? 'Personal Item' 
-        : newBagType === 'CARRY_ON' 
-          ? 'Carry-On' 
-          : 'Checked Bag';
+      const bagLabel = isFr
+        ? (newBagType === 'PERSONAL' ? 'article personnel' : newBagType === 'CARRY_ON' ? 'bagage de cabine' : 'bagage enregistré')
+        : (newBagType === 'PERSONAL' ? 'Personal Item' : newBagType === 'CARRY_ON' ? 'Carry-On' : 'Checked Bag');
       return {
         allowed: false,
-        reason: `Free plan allows 1 ${bagLabel} per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.`
+        reason: isFr
+          ? `Le forfait Gratuit autorise 1 ${bagLabel} par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.`
+          : `Free plan allows 1 ${bagLabel} per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.`
       };
     }
 

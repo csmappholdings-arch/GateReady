@@ -1,10 +1,10 @@
 import { STATIC_PAGES, StaticPageMeta } from './pageMetadata';
 import { getAirlineGuideBySlug } from '../data/airlineGuidesData';
-import { 
-  getAirlinePageHtml, 
-  getAirlineIndexPageHtml, 
-  getBaggageFeeCalculatorHtml, 
-  getTareWeightHtml, 
+import {
+  getAirlinePageHtml,
+  getAirlineIndexPageHtml,
+  getBaggageFeeCalculatorHtml,
+  getTareWeightHtml,
   getEntryRequirementsHtml,
   getHomepageHtml,
   getRequirementsHubHtml,
@@ -23,136 +23,182 @@ import {
 import { buildLemonCheckoutUrl } from '../lib/lemonSqueezy';
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
 import { MAIN_FAQS } from '../data/faqData';
+import {
+  AppLang,
+  detectLangFromPath,
+  getAlternateUrls,
+  localizePath,
+  stripLangPrefix
+} from '../i18n/config';
+import { getLocalizedAirlineGuide } from '../i18n/airlinesFr';
+import { getPageMetaForLang, getStaticInnerHtmlFr } from '../i18n/pagesFr';
 
-export function getPageHtmlContent(pathname: string): { meta: StaticPageMeta; bodyHtml: string } | null {
-  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+export function getPageHtmlContent(
+  pathname: string,
+  langOverride?: AppLang
+): { meta: StaticPageMeta; bodyHtml: string } | null {
+  const lang = langOverride ?? detectLangFromPath(pathname);
+  const isFr = lang === 'fr-CA';
+  const normalizedPath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
 
-  // 0. Check if path is Homepage (/)
+  // 0. Check if path is Homepage (/ or /fr/)
   if (normalizedPath === '/') {
-    const meta: StaticPageMeta = {
-      path: '/',
-      title: 'GateReady.ca – Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
-      description: 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
-      keywords: 'airline baggage allowance, carry-on baggage restrictions, airline baggage fees, luggage weight calculator, carry-on size checker, travel packing checklist, checked baggage allowance, avoid overweight baggage fees',
-      heading: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
-      subheading: 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
-      schemaType: 'WebApplication'
-    };
+    const meta: StaticPageMeta = isFr
+      ? getPageMetaForLang('/', 'fr-CA')!
+      : {
+          path: '/',
+          title: 'GateReady.ca – Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
+          description: 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
+          keywords: 'airline baggage allowance, carry-on baggage restrictions, airline baggage fees, luggage weight calculator, carry-on size checker, travel packing checklist, checked baggage allowance, avoid overweight baggage fees',
+          heading: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
+          subheading: 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
+          schemaType: 'WebApplication'
+        };
 
-    const innerContentHtml = getHomepageHtml();
-    const bodyHtml = renderPageShell(meta, innerContentHtml);
+    const innerContentHtml = getHomepageHtml(lang);
+    const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
     return { meta, bodyHtml };
   }
 
-  // 1. Check if path is an airline guide (e.g. /airlines/westjet-baggage)
+  // 1. Check if path is an airline guide (e.g. /airlines/westjet-baggage or /fr/airlines/westjet-baggage)
   if (normalizedPath.startsWith('/airlines/')) {
     const slug = normalizedPath.replace(/^\/airlines\//, '');
-    const guide = getAirlineGuideBySlug(slug);
-    if (guide) {
+    const rawGuide = getAirlineGuideBySlug(slug);
+    if (rawGuide) {
+      const guide = getLocalizedAirlineGuide(rawGuide, lang);
       const meta: StaticPageMeta = {
         path: guide.canonicalPath,
         title: guide.title,
         description: guide.metaDescription,
         keywords: guide.keywords,
         heading: guide.h1,
-        subheading: `Published carry-on dimensions, weight limits, and baggage fees for ${guide.name} travelers.`,
+        subheading: isFr
+          ? `Dimensions de bagage de cabine publiées, limites de poids et frais de bagages pour les voyageurs ${guide.name}.`
+          : `Published carry-on dimensions, weight limits, and baggage fees for ${guide.name} travelers.`,
         schemaType: 'WebPage'
       };
 
-      const innerContentHtml = getAirlinePageHtml(guide);
-      const bodyHtml = renderPageShell(meta, innerContentHtml);
+      const innerContentHtml = getAirlinePageHtml(rawGuide, lang);
+      const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
       return { meta, bodyHtml };
     }
   }
 
-  // 2. Check if path is the Airline Directory Index (/airlines/)
+  // 2. Check if path is the Airline Directory Index (/airlines/ or /fr/airlines/)
   if (normalizedPath === '/airlines') {
-    const meta: StaticPageMeta = {
-      path: '/airlines/',
-      title: 'Airline Baggage Allowance Guides (42 Airlines) – GateReady',
-      description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for all 42 major airlines across Canada, the US, Europe, and Asia.',
-      keywords: 'airline baggage allowance, carry on dimensions by airline, checked baggage fees by airline, airline baggage limits 2026, luggage scale',
-      heading: 'Airline Baggage Allowance & Fee Directory',
-      subheading: 'Published carry-on sizers, weight caps, and baggage fees for 42 global airlines.',
-      schemaType: 'CollectionPage'
-    };
+    const meta: StaticPageMeta = isFr
+      ? getPageMetaForLang('/airlines', 'fr-CA')!
+      : {
+          path: '/airlines/',
+          title: 'Airline Baggage Allowance Guides (42 Airlines) – GateReady',
+          description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for all 42 major airlines across Canada, the US, Europe, and Asia.',
+          keywords: 'airline baggage allowance, carry on dimensions by airline, checked baggage fees by airline, airline baggage limits 2026, luggage scale',
+          heading: 'Airline Baggage Allowance & Fee Directory',
+          subheading: 'Published carry-on sizers, weight caps, and baggage fees for 42 global airlines.',
+          schemaType: 'CollectionPage'
+        };
 
-    const innerContentHtml = getAirlineIndexPageHtml();
-    const bodyHtml = renderPageShell(meta, innerContentHtml);
+    const innerContentHtml = getAirlineIndexPageHtml(lang);
+    const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
     return { meta, bodyHtml };
   }
 
-  // 3. Intent Page: Baggage Fee Calculator (/baggage-fee-calculator/)
+  // 3. Intent Page: Baggage Fee Calculator (/baggage-fee-calculator/ or /fr/baggage-fee-calculator/)
   if (normalizedPath === '/baggage-fee-calculator') {
-    const meta: StaticPageMeta = {
-      path: '/baggage-fee-calculator/',
-      title: 'Baggage Fee Calculator — GateReady',
-      description: "Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across 42 airlines with GateReady's standalone fee calculator.",
-      keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
-      heading: 'Airline Baggage Fee Calculator',
-      subheading: 'Instant baggage fee calculations across 42 airlines before heading to the airport.',
-      schemaType: 'WebApplication'
-    };
+    const meta: StaticPageMeta = isFr
+      ? getPageMetaForLang('/baggage-fee-calculator', 'fr-CA')!
+      : {
+          path: '/baggage-fee-calculator/',
+          title: 'Baggage Fee Calculator — Checked Bag Fees for 42 Airlines | GateReady',
+          description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 42 airlines including Turkish Airlines, Air Canada, WestJet, and Flair.',
+          keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
+          heading: 'Airline Baggage Fee Calculator',
+          subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 42 airlines before heading to the airport.',
+          schemaType: 'WebApplication'
+        };
 
-    const innerContentHtml = getBaggageFeeCalculatorHtml();
-    const bodyHtml = renderPageShell(meta, innerContentHtml);
+    const innerContentHtml = getBaggageFeeCalculatorHtml(lang);
+    const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
     return { meta, bodyHtml };
   }
 
-  // 4. Intent Page: Tare Weight Explainer (/tare-weight)
+  // 4. Intent Page: Tare Weight Explainer (/tare-weight or /fr/tare-weight)
   if (normalizedPath === '/tare-weight') {
-    const meta: StaticPageMeta = {
-      path: '/tare-weight',
-      title: 'What is Tare Weight? Empty Suitcase Weight Guide – GateReady',
-      description: 'Learn what luggage tare weight is, why empty suitcases consume up to 21% of checked baggage allowances (or 32% of carry-on caps), and how GateReady stops overweight fees.',
-      keywords: 'what is tare weight, luggage tare weight, empty suitcase weight, baggage weight scale, overweight luggage fee prevention',
-      heading: 'What is Tare Weight in Luggage & Travel?',
-      subheading: 'Why your empty suitcase consumes up to 21% of checked allowances (or 32% of carry-on caps).',
-      schemaType: 'Article'
-    };
+    const meta: StaticPageMeta = isFr
+      ? getPageMetaForLang('/tare-weight', 'fr-CA')!
+      : {
+          path: '/tare-weight',
+          title: 'What is Tare Weight? Empty Suitcase Weight Guide – GateReady',
+          description: 'Learn what luggage tare weight is, why empty suitcases consume up to 21% of checked baggage allowances (or 32% of carry-on caps), and how GateReady stops overweight fees.',
+          keywords: 'what is tare weight, luggage tare weight, empty suitcase weight, baggage weight scale, overweight luggage fee prevention',
+          heading: 'What is Tare Weight in Luggage & Travel?',
+          subheading: 'Why your empty suitcase consumes up to 21% of checked allowances (or 32% of carry-on caps).',
+          schemaType: 'Article'
+        };
 
-    const innerContentHtml = getTareWeightHtml();
-    const bodyHtml = renderPageShell(meta, innerContentHtml);
+    const innerContentHtml = getTareWeightHtml(lang);
+    const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
     return { meta, bodyHtml };
   }
 
-  // 5. Intent Page: Entry Requirements Hub (/entry-requirements)
+  // 5. Intent Page: Entry Requirements Hub (/entry-requirements or /fr/entry-requirements)
   if (normalizedPath === '/entry-requirements') {
-    const meta: StaticPageMeta = {
-      path: '/entry-requirements',
-      title: 'Entry Requirements — GateReady',
-      description: 'Check passport validity rules, 6-month validity requirements, visa waivers, and official government advisories for Canadian and US passport holders.',
-      keywords: 'entry requirements quick-check, passport validity rules, 6 month passport rule, ESTA eTA requirements, international travel advisories, visa requirements',
-      heading: 'Entry Requirements Quick-Check – Passport & Visa Rules',
-      subheading: 'Official government intelligence and cross-border checklist rules before departure.',
-      schemaType: 'WebPage'
-    };
+    const meta: StaticPageMeta = isFr
+      ? getPageMetaForLang('/entry-requirements', 'fr-CA')!
+      : {
+          path: '/entry-requirements',
+          title: 'Entry Requirements — GateReady',
+          description: 'Check passport validity rules, 6-month validity requirements, visa waivers, and official government advisories for Canadian and US passport holders.',
+          keywords: 'entry requirements quick-check, passport validity rules, 6 month passport rule, ESTA eTA requirements, international travel advisories, visa requirements',
+          heading: 'Entry Requirements Quick-Check – Passport & Visa Rules',
+          subheading: 'Official government intelligence and cross-border checklist rules before departure.',
+          schemaType: 'WebPage'
+        };
 
-    const innerContentHtml = getEntryRequirementsHtml();
-    const bodyHtml = renderPageShell(meta, innerContentHtml);
+    const innerContentHtml = getEntryRequirementsHtml(lang);
+    const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
     return { meta, bodyHtml };
   }
 
-  // 6. Intent Page: Requirements Hub (/requirements)
+  // 6. Intent Page: Requirements Hub (/requirements or /fr/requirements)
   if (normalizedPath === '/requirements') {
-    const meta: StaticPageMeta = {
-      path: '/requirements',
-      title: 'Travel Requirements Hub — GateReady',
-      description: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
-      keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 42 airlines baggage',
-      heading: 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements',
-      subheading: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
-      schemaType: 'CollectionPage'
-    };
+    const meta: StaticPageMeta = isFr
+      ? getPageMetaForLang('/requirements', 'fr-CA')!
+      : {
+          path: '/requirements',
+          title: 'Travel Requirements Hub — GateReady',
+          description: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
+          keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 42 airlines baggage',
+          heading: 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements',
+          subheading: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
+          schemaType: 'CollectionPage'
+        };
 
-    const innerContentHtml = getRequirementsHubHtml();
-    const bodyHtml = renderPageShell(meta, innerContentHtml);
+    const innerContentHtml = getRequirementsHubHtml(lang);
+    const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
     return { meta, bodyHtml };
   }
 
-  // 7. Check if path is one of the 12 existing static pages
-  const meta = STATIC_PAGES[normalizedPath];
+  // 7. Check if path is one of the 16 static pages
+  const meta = getPageMetaForLang(normalizedPath, lang) ?? STATIC_PAGES[normalizedPath];
   if (!meta) return null;
+
+  if (normalizedPath === '/tsa-liquids-checker') {
+    return { meta, bodyHtml: renderPageShell(meta, getTsaLiquidsCheckerHtml(lang), lang) };
+  }
+  if (normalizedPath === '/carry-on-checker') {
+    return { meta, bodyHtml: renderPageShell(meta, getCarryOnCheckerHtml(lang), lang) };
+  }
+  if (normalizedPath === '/packing-list-7-day') {
+    return { meta, bodyHtml: renderPageShell(meta, getPackingList7DayHtml(lang), lang) };
+  }
+
+  if (isFr) {
+    const frHtml = getStaticInnerHtmlFr(normalizedPath);
+    if (frHtml !== null) {
+      return { meta, bodyHtml: renderPageShell(meta, frHtml, lang) };
+    }
+  }
 
   let innerContentHtml = '';
 
@@ -484,7 +530,17 @@ export function getPageHtmlContent(pathname: string): { meta: StaticPageMeta; bo
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
-            <div class="font-bold text-purple-900 text-sm">November 26, 2026 — Production Consistency Pass: Unified Public Header, Live App Screenshots, TSA vs. CATSA Rules &amp; 42-Airline Verification</div>
+            <div class="font-bold text-purple-900 text-sm">November 27, 2026 — Quebec French (fr-CA) Localization, Search-Strengthening &amp; Official Airline Policy Expansion</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Complete Quebec / North American French (fr-CA) Launch:</strong> Mirrored all 64 indexable pages under /fr/… with reciprocal hreflang (en-CA, fr-CA, x-default), bilingual sitemap index, full HTML prerendering, EN/FR language switcher, all 42 airline guides, and complete French app UI across all 5 travel modes.</li>
+              <li><strong>Flair Airlines FAQ &amp; Query Matching:</strong> Updated title, meta description, quick answer, and personal-bag terminology on Flair Airlines, and emitted exact 3-item FAQPage JSON-LD matching the rendered on-page Q&amp;A word-for-word.</li>
+              <li><strong>Official Carry-On Weight Limits (7 Airlines):</strong> Added dedicated carry-on weight limit sections (verified November 27, 2026) across Flair Airlines, Finnair, Singapore Airlines, Porter Airlines, Turkish Airlines, Japan Airlines (JAL), and JetBlue Airways.</li>
+              <li><strong>Sports Equipment &amp; Cabin / Fare Tables:</strong> Added official Sports Equipment rules (verified November 27, 2026) on Finnair, Singapore Airlines, Turkish Airlines, and Japan Airlines (JAL); separated Economy, Business, and First Class tables on Singapore Airlines and JAL; added PorterClassic Basic vs Standard fare comparison (verified November 27, 2026).</li>
+              <li><strong>Baggage Fee Calculator &amp; Cross-Links:</strong> Updated the Baggage Fee Calculator title, meta description, and intro paragraph, surfaced a Turkish Airlines calculator callout on its guide, and added descriptive internal airline guide links across the homepage and calculator.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">November 26, 2026 — Production Consistency Pass: Unified Public Header, Live App Screenshots, TSA vs. CATSA Rules &amp; 42-Airline Verification</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Unified Public Navigation &amp; Brand Home Routing:</strong> Replaced legacy "Back to App" public headers across all React and pre-rendered pages with unified navigation (Home, How It Works, Interactive Demo, Pricing, Help / FAQ, Log In / Open App), where clicking GateReady always returns to the public homepage (/).</li>
               <li><strong>Genuine UI Screenshots, TSA vs. CATSA Guidance &amp; Terms Update:</strong> Captured 7 real GateReady interface screenshots for the Interactive Demo &amp; showcase, added explicit departure-aware US TSA 3-1-1 vs. Canadian CATSA 100 mL / 1 L resealable bag guidance with official agency links, synced Terminal Maps tier copy (Silver+), and updated Terms of Service to November 26, 2026.</li>
@@ -689,19 +745,21 @@ export function getPageHtmlContent(pathname: string): { meta: StaticPageMeta; bo
         </div>
       </section>
     `;
-  } else if (normalizedPath === '/tsa-liquids-checker') {
-    innerContentHtml = getTsaLiquidsCheckerHtml();
-  } else if (normalizedPath === '/carry-on-checker') {
-    innerContentHtml = getCarryOnCheckerHtml();
-  } else if (normalizedPath === '/packing-list-7-day') {
-    innerContentHtml = getPackingList7DayHtml();
   }
-
-  const bodyHtml = renderPageShell(meta, innerContentHtml);
+  const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
   return { meta, bodyHtml };
 }
 
-export function renderPageShell(meta: StaticPageMeta, innerContentHtml: string): string {
+export function renderPageShell(
+  meta: StaticPageMeta,
+  innerContentHtml: string,
+  lang: AppLang = 'en-CA'
+): string {
+  const isFr = lang === 'fr-CA';
+  const { enUrl, frUrl } = getAlternateUrls(meta.path);
+  const enHref = enUrl.replace('https://gateready.ca', '') || '/';
+  const frHref = frUrl.replace('https://gateready.ca', '') || '/fr/';
+
   const footerLinksHtml = `
     <footer class="w-full bg-slate-900 text-slate-400 py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800 text-xs">
       <div class="max-w-[1550px] mx-auto space-y-8">
@@ -709,55 +767,60 @@ export function renderPageShell(meta: StaticPageMeta, innerContentHtml: string):
           <div class="flex items-center gap-3">
             <span class="font-black text-lg tracking-tight text-white">Gate<span class="text-purple-400">Ready</span></span>
             <span class="text-slate-600">|</span>
-            <span class="text-slate-400">Smart Trip Packing & Baggage Limits</span>
+            <span class="text-slate-400">${isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}</span>
+          </div>
+          <div class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1 text-[11px] font-bold">
+            <a href="${enHref}" hreflang="en-CA" lang="en-CA" class="${!isFr ? 'text-white underline' : 'text-slate-300 hover:text-purple-300'}">English</a>
+            <span class="text-slate-600">/</span>
+            <a href="${frHref}" hreflang="fr-CA" lang="fr-CA" class="${isFr ? 'text-white underline' : 'text-slate-300 hover:text-purple-300'}">Français</a>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-xs pb-4">
           <!-- Column 1: Tools -->
           <div class="space-y-2.5">
-            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">Tools</h3>
+            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Outils' : 'Tools'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="/airlines/" class="hover:text-purple-300 transition-colors">Airline Baggage Guides</a></li>
-              <li><a href="/baggage-fee-calculator/" class="hover:text-purple-300 transition-colors">Baggage Fee Calculator</a></li>
-              <li><a href="/tsa-liquids-checker" class="hover:text-purple-300 transition-colors">TSA 3-1-1 Liquids Checker</a></li>
-              <li><a href="/carry-on-checker" class="hover:text-purple-300 transition-colors">Carry-On Size Checker</a></li>
-              <li><a href="/packing-list-7-day" class="hover:text-purple-300 transition-colors">7-Day Packing List</a></li>
-              <li><a href="/tare-weight" class="hover:text-purple-300 transition-colors">Tare Weight Guide</a></li>
-              <li><a href="/entry-requirements" class="hover:text-purple-300 transition-colors">Entry Requirements</a></li>
+              <li><a href="${localizePath('/airlines/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guides de bagages aériens' : 'Airline Baggage Guides'}</a></li>
+              <li><a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a></li>
+              <li><a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Liquids Checker'}</a></li>
+              <li><a href="${localizePath('/carry-on-checker', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
+              <li><a href="${localizePath('/packing-list-7-day', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
+              <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
+              <li><a href="${localizePath('/entry-requirements', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
             </ul>
           </div>
           <!-- Column 2: Product -->
           <div class="space-y-2.5">
-            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">Product</h3>
+            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Produit' : 'Product'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="/pricing" class="hover:text-purple-300 transition-colors">Pricing & Plans</a></li>
-              <li><a href="/how-it-works" class="hover:text-purple-300 transition-colors">How It Works</a></li>
-              <li><a href="/demo" class="hover:text-purple-300 transition-colors">Interactive Demo</a></li>
-              <li><a href="/about" class="hover:text-purple-300 transition-colors">About</a></li>
-              <li><a href="/faq" class="hover:text-purple-300 transition-colors">FAQ</a></li>
-              <li><a href="/changelog" class="hover:text-purple-300 transition-colors">Changelog</a></li>
+              <li><a href="${localizePath('/pricing', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}</a></li>
+              <li><a href="${localizePath('/how-it-works', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Comment ça fonctionne' : 'How It Works'}</a></li>
+              <li><a href="${localizePath('/demo', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Démonstration interactive' : 'Interactive Demo'}</a></li>
+              <li><a href="${localizePath('/about', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'À propos' : 'About'}</a></li>
+              <li><a href="${localizePath('/faq', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'FAQ' : 'FAQ'}</a></li>
+              <li><a href="${localizePath('/changelog', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Nouveautés' : 'Changelog'}</a></li>
             </ul>
           </div>
           <!-- Column 3: Support & Legal -->
           <div class="space-y-2.5">
-            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">Support & Legal</h3>
+            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Soutien et mentions légales' : 'Support & Legal'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="/contact" class="hover:text-purple-300 transition-colors text-purple-300 font-medium">Contact Support</a></li>
-              <li><a href="/privacy" class="hover:text-purple-300 transition-colors">Privacy Policy</a></li>
-              <li><a href="/terms" class="hover:text-purple-300 transition-colors">Terms of Service</a></li>
-              <li><a href="/cookies" class="hover:text-purple-300 transition-colors">Cookies & Storage</a></li>
-              <li><a href="/refunds" class="hover:text-purple-300 transition-colors">14-Day Refunds</a></li>
-              <li><a href="/security" class="hover:text-purple-300 transition-colors">Security Safeguards</a></li>
+              <li><a href="${localizePath('/contact', lang)}" class="hover:text-purple-300 transition-colors text-purple-300 font-medium">${isFr ? 'Contacter le soutien' : 'Contact Support'}</a></li>
+              <li><a href="${localizePath('/privacy', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Politique de confidentialité' : 'Privacy Policy'}</a></li>
+              <li><a href="${localizePath('/terms', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Conditions d’utilisation' : 'Terms of Service'}</a></li>
+              <li><a href="${localizePath('/cookies', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Témoins et stockage' : 'Cookies & Storage'}</a></li>
+              <li><a href="${localizePath('/refunds', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Remboursements (14 jours)' : '14-Day Refunds'}</a></li>
+              <li><a href="${localizePath('/security', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Sécurité des données' : 'Security Safeguards'}</a></li>
             </ul>
           </div>
         </div>
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 pt-4 border-t border-slate-800/80">
-          <div>© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.</div>
+          <div>${isFr ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.' : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}</div>
           <div class="flex flex-wrap items-center justify-center gap-3">
-            <span>Sole official contact: <a href="mailto:csmappholdings@gmail.com" class="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
+            <span>${isFr ? 'Seul contact officiel :' : 'Sole official contact:'} <a href="mailto:csmappholdings@gmail.com" class="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
             <span class="inline-flex items-center gap-2">
-              <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Facebook" title="Follow GateReady on Facebook" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
-              <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Instagram" title="Follow GateReady on Instagram" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
+              <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Facebook" title="${isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
+              <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Instagram" title="${isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
             </span>
           </div>
         </div>
@@ -769,30 +832,34 @@ export function renderPageShell(meta: StaticPageMeta, innerContentHtml: string):
     <header class="sticky top-0 z-40 w-full bg-white/95 border-b border-purple-100 shadow-2xs px-4 sm:px-6 lg:px-8">
       <div class="max-w-[1550px] mx-auto h-16 flex items-center justify-between gap-4">
         <div class="flex items-center gap-6 min-w-0">
-          <a href="/" aria-label="GateReady – Public homepage" class="flex items-center gap-2.5 shrink-0">
+          <a href="${localizePath('/', lang)}" aria-label="${isFr ? 'GateReady – Page d’accueil publique' : 'GateReady – Public homepage'}" class="flex items-center gap-2.5 shrink-0">
             <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 inline-flex items-center justify-center text-white font-black text-xs shadow-xs">GR</span>
             <span class="flex items-baseline tracking-tight">
               <span class="font-black text-base sm:text-lg text-slate-900">Gate<span class="text-purple-600">Ready</span></span>
               <span class="font-extrabold text-xs text-purple-600 ml-0.5">.ca</span>
             </span>
           </a>
-          <nav class="hidden lg:flex items-center gap-1" aria-label="Public site navigation">
-            <a href="/" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">Home</a>
-            <a href="/how-it-works" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">How It Works</a>
-            <a href="/demo" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">Interactive Demo</a>
-            <a href="/pricing" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">Pricing</a>
-            <a href="/faq" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">Help / FAQ</a>
+          <nav class="hidden lg:flex items-center gap-1" aria-label="${isFr ? 'Navigation du site public' : 'Public site navigation'}">
+            <a href="${localizePath('/', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Accueil' : 'Home'}</a>
+            <a href="${localizePath('/how-it-works', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Fonctionnement' : 'How It Works'}</a>
+            <a href="${localizePath('/demo', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Démo interactive' : 'Interactive Demo'}</a>
+            <a href="${localizePath('/pricing', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Tarifs' : 'Pricing'}</a>
+            <a href="${localizePath('/faq', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Aide / FAQ' : 'Help / FAQ'}</a>
           </nav>
         </div>
         <div class="flex items-center gap-2 shrink-0">
-          <a href="/?action=login" class="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-purple-700 font-bold text-xs items-center whitespace-nowrap">Log In</a>
-          <a href="/?action=new_trip&mode=PLANE" class="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">Open App →</a>
+          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-extrabold shrink-0" aria-label="${isFr ? 'Changer de langue' : 'Switch language'}">
+            <a href="${enHref}" hreflang="en-CA" lang="en-CA" class="px-2 py-1 rounded-lg ${!isFr ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">EN</a>
+            <a href="${frHref}" hreflang="fr-CA" lang="fr-CA" class="px-2 py-1 rounded-lg ${isFr ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">FR</a>
+          </div>
+          <a href="${localizePath('/?action=login', lang)}" class="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-purple-700 font-bold text-xs items-center whitespace-nowrap">${isFr ? 'Connexion' : 'Log In'}</a>
+          <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">${isFr ? 'Ouvrir l’app →' : 'Open App →'}</a>
         </div>
       </div>
     </header>
     <section class="w-full bg-purple-50/50 border-b border-purple-100/60 py-10 px-4 sm:px-6 lg:px-8 text-center">
       <div class="max-w-4xl mx-auto space-y-2">
-        <div class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-[11px] font-black uppercase tracking-wider">GateReady Travel Guide & Policy Reference</div>
+        <div class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-[11px] font-black uppercase tracking-wider">${isFr ? 'Référence de voyage et politiques GateReady' : 'GateReady Travel Guide & Policy Reference'}</div>
         <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">${meta.heading}</h1>
         <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">${meta.subheading}</p>
       </div>
@@ -815,31 +882,40 @@ function escapeHtml(raw: string): string {
     .replace(/'/g, '&#39;');
 }
 
-export function getNotFoundPageHtml(requestPath = '/'): { meta: StaticPageMeta; bodyHtml: string } {
+export function getNotFoundPageHtml(
+  requestPath = '/',
+  langOverride?: AppLang
+): { meta: StaticPageMeta; bodyHtml: string } {
+  const lang = langOverride ?? detectLangFromPath(requestPath);
+  const isFr = lang === 'fr-CA';
   const safePath = escapeHtml(requestPath || '/');
-  const meta: StaticPageMeta = {
-    path: '/404',
-    title: 'Page Not Found (404) – GateReady',
-    description: 'The requested GateReady page or airline guide could not be found.',
-    keywords: 'GateReady, page not found, 404',
-    heading: 'Page not found',
-    subheading: 'We could not find the page or airline baggage guide you requested.',
-    schemaType: 'WebPage'
-  };
+  const meta: StaticPageMeta = isFr
+    ? getPageMetaForLang('/404', 'fr-CA')!
+    : {
+        path: '/404',
+        title: 'Page Not Found (404) – GateReady',
+        description: 'The requested GateReady page or airline guide could not be found.',
+        keywords: 'GateReady, page not found, 404',
+        heading: 'Page not found',
+        subheading: 'We could not find the page or airline baggage guide you requested.',
+        schemaType: 'WebPage'
+      };
 
   const innerContentHtml = `
     <section class="text-center py-6 space-y-5 max-w-lg mx-auto">
-      <div class="text-xs font-black uppercase tracking-widest text-purple-600">Error 404</div>
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">Page not found</h2>
+      <div class="text-xs font-black uppercase tracking-widest text-purple-600">${isFr ? 'Erreur 404' : 'Error 404'}</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">${isFr ? 'Page introuvable' : 'Page not found'}</h2>
       <p class="text-sm text-slate-600 leading-relaxed">
-        The address <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> does not match an active GateReady page or airline baggage guide.
+        ${isFr
+          ? `L’adresse <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> ne correspond à aucune page ou guide de compagnie aérienne GateReady actif.`
+          : `The address <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> does not match an active GateReady page or airline baggage guide.`}
       </p>
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-        <a href="/" class="w-full sm:w-auto h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center">
-          Back to GateReady Home
+        <a href="${localizePath('/', lang)}" class="w-full sm:w-auto h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center">
+          ${isFr ? 'Retour à l’accueil GateReady' : 'Back to GateReady Home'}
         </a>
-        <a href="/airlines/" class="w-full sm:w-auto h-10 px-5 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-xs inline-flex items-center justify-center">
-          Browse 42 Airline Guides
+        <a href="${localizePath('/airlines/', lang)}" class="w-full sm:w-auto h-10 px-5 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-xs inline-flex items-center justify-center">
+          ${isFr ? 'Consulter les 42 guides aériens' : 'Browse 42 Airline Guides'}
         </a>
       </div>
     </section>
@@ -847,7 +923,8 @@ export function getNotFoundPageHtml(requestPath = '/'): { meta: StaticPageMeta; 
 
   return {
     meta,
-    bodyHtml: renderPageShell(meta, innerContentHtml)
+    bodyHtml: renderPageShell(meta, innerContentHtml, lang)
   };
 }
+
 

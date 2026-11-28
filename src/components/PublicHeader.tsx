@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight, LogIn, LayoutDashboard, Luggage } from 'lucide-react';
 import { useAuthOptional } from '../context/AuthContext';
+import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
+import { getCanonicalBasePath } from '../i18n/config';
 
 export interface PublicHeaderProps {
   /** Optional current pathname to highlight active link */
@@ -9,23 +11,31 @@ export interface PublicHeaderProps {
   rightAction?: React.ReactNode;
 }
 
-const PUBLIC_NAV_ITEMS: Array<{ label: string; href: string }> = [
-  { label: 'Home', href: '/' },
-  { label: 'How It Works', href: '/how-it-works' },
-  { label: 'Interactive Demo', href: '/demo' },
-  { label: 'Pricing', href: '/pricing' },
-  { label: 'Help / FAQ', href: '/faq' },
-];
-
 export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAction }) => {
   const auth = useAuthOptional();
+  const { isFr, lPath } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cachedSignedIn, setCachedSignedIn] = useState(false);
 
-  const resolvedPath = (
-    activePath ||
-    (typeof window !== 'undefined' ? window.location.pathname : '/')
-  ).replace(/\/+$/, '') || '/';
+  const navItems: Array<{ label: string; href: string }> = isFr
+    ? [
+        { label: 'Accueil', href: '/' },
+        { label: 'Fonctionnement', href: '/how-it-works' },
+        { label: 'Démo interactive', href: '/demo' },
+        { label: 'Tarifs', href: '/pricing' },
+        { label: 'Aide / FAQ', href: '/faq' },
+      ]
+    : [
+        { label: 'Home', href: '/' },
+        { label: 'How It Works', href: '/how-it-works' },
+        { label: 'Interactive Demo', href: '/demo' },
+        { label: 'Pricing', href: '/pricing' },
+        { label: 'Help / FAQ', href: '/faq' },
+      ];
+
+  const resolvedPath = getCanonicalBasePath(
+    activePath || (typeof window !== 'undefined' ? window.location.pathname : '/')
+  );
 
   useEffect(() => {
     try {
@@ -44,16 +54,17 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
   }, [auth?.user]);
 
   const isSignedIn = Boolean(auth?.user || auth?.hasCachedAuth || cachedSignedIn);
+  const brandLabel = isFr ? 'GateReady – Page d’accueil publique' : 'GateReady – Public homepage';
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/95 dark:bg-slate-900/95 border-b border-purple-100 dark:border-purple-950/80 shadow-2xs transition-colors">
       <div className="max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        {/* Left: GateReady Brand — ALWAYS navigates to public homepage (/) */}
+        {/* Left: GateReady Brand — ALWAYS navigates to public homepage (/ or /fr/) */}
         <div className="flex items-center gap-6 min-w-0">
           <a
-            href="/"
-            aria-label="GateReady – Public homepage"
-            title="GateReady – Public homepage"
+            href={lPath('/')}
+            aria-label={brandLabel}
+            title={brandLabel}
             className="flex items-center gap-2.5 shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
           >
             <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-xs">
@@ -68,14 +79,17 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
           </a>
 
           {/* Primary Desktop Navigation */}
-          <nav className="hidden lg:flex items-center gap-1" aria-label="Public site navigation">
-            {PUBLIC_NAV_ITEMS.map((item) => {
-              const normHref = item.href.replace(/\/+$/, '') || '/';
+          <nav
+            className="hidden lg:flex items-center gap-1"
+            aria-label={isFr ? 'Navigation du site public' : 'Public site navigation'}
+          >
+            {navItems.map((item) => {
+              const normHref = getCanonicalBasePath(item.href);
               const isActive = resolvedPath === normHref;
               return (
                 <a
                   key={item.href}
-                  href={item.href}
+                  href={lPath(item.href)}
                   aria-current={isActive ? 'page' : undefined}
                   className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-colors whitespace-nowrap ${
                     isActive
@@ -90,32 +104,34 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
           </nav>
         </div>
 
-        {/* Right: Auth / Open App Action & Mobile Menu Button */}
+        {/* Right: Language Switcher, Auth / Open App Action & Mobile Menu Button */}
         <div className="flex items-center gap-2.5 shrink-0">
           {rightAction && <div className="hidden sm:flex items-center">{rightAction}</div>}
 
+          <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
+
           {isSignedIn ? (
             <a
-              href="/dashboard"
+              href={lPath('/dashboard')}
               className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>Open App</span>
+              <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
             </a>
           ) : (
             <div className="flex items-center gap-2">
               <a
-                href="/?action=login"
+                href={lPath('/?action=login')}
                 className="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-purple-300 dark:hover:border-purple-700 text-slate-700 dark:text-slate-200 hover:text-purple-700 font-bold text-xs items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>Log In</span>
+                <span>{isFr ? 'Connexion' : 'Log In'}</span>
               </a>
               <a
-                href="/?action=new_trip&mode=PLANE"
+                href={lPath('/?action=new_trip&mode=PLANE')}
                 className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
               >
-                <span>Open App</span>
+                <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -125,7 +141,15 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={
+              mobileMenuOpen
+                ? isFr
+                  ? 'Fermer le menu de navigation'
+                  : 'Close navigation menu'
+                : isFr
+                  ? 'Ouvrir le menu de navigation'
+                  : 'Open navigation menu'
+            }
             aria-expanded={mobileMenuOpen}
             className="lg:hidden w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-purple-50 dark:hover:bg-slate-700 cursor-pointer"
           >
@@ -137,16 +161,17 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <nav
-          aria-label="Mobile navigation"
-          className="lg:hidden border-t border-purple-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1 shadow-md"
+          aria-label={isFr ? 'Navigation mobile' : 'Mobile navigation'}
+          className="lg:hidden border-t border-purple-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1.5 shadow-md"
         >
-          {PUBLIC_NAV_ITEMS.map((item) => {
-            const normHref = item.href.replace(/\/+$/, '') || '/';
+          <LanguageSwitcher variant="mobile" className="mb-2" />
+          {navItems.map((item) => {
+            const normHref = getCanonicalBasePath(item.href);
             const isActive = resolvedPath === normHref;
             return (
               <a
                 key={item.href}
-                href={item.href}
+                href={lPath(item.href)}
                 aria-current={isActive ? 'page' : undefined}
                 onClick={() => setMobileMenuOpen(false)}
                 className={`block px-3 py-2.5 rounded-xl text-sm font-bold transition-colors ${
@@ -162,26 +187,26 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
           <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
             {isSignedIn ? (
               <a
-                href="/dashboard"
+                href={lPath('/dashboard')}
                 className="flex-1 h-10 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>Open App</span>
+                <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
               </a>
             ) : (
               <>
                 <a
-                  href="/?action=login"
+                  href={lPath('/?action=login')}
                   className="flex-1 h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center justify-center gap-1.5"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>Log In</span>
+                  <span>{isFr ? 'Connexion' : 'Log In'}</span>
                 </a>
                 <a
-                  href="/?action=new_trip&mode=PLANE"
+                  href={lPath('/?action=new_trip&mode=PLANE')}
                   className="flex-1 h-10 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5"
                 >
-                  <span>Start Free</span>
+                  <span>{isFr ? 'Commencer gratuitement' : 'Start Free'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </>

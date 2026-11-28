@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { Trip, BagType, WeightUnit, Bag, BagMaterial, getBagEmptyWeightLbs } from '../types/travel';
 import { DefaultSuggestions } from '../data/suggestions';
 import { DepartureCountdownCard } from './DepartureCountdownCard';
@@ -46,6 +47,8 @@ import { DestinationWeatherAdvisor } from './DestinationWeatherAdvisor';
 import { EntryRequirementsCard } from './EntryRequirementsCard';
 import { LuggageQrTagModal } from './LuggageQrTagModal';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { getBagTypeLabelFr } from '../i18n/appFr';
 
 interface PackingChecklistScreenProps {
   trip: Trip;
@@ -84,6 +87,9 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
   } = usePacking();
 
   const { isPro, tier, canAddTraveler, canAddBag, openPaywall } = useSubscription();
+  const { lang, isFr } = useLanguage();
+  const activeTrialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
+  const activeTrialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
   const isFlight = (trip.travelType === 'PLANE' || !trip.travelType) && !['CAR', 'TRAIN', 'CRUISE', 'BUS'].includes(trip.travelType || '');
 
   const [showPresetsModal, setShowPresetsModal] = useState(false);
@@ -219,12 +225,12 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
   const displayTare = weightUnit === 'KG'
     ? DefaultSuggestions.convertLbsToKg(emptyTareLbs)
     : emptyTareLbs;
-  const unitLabel = weightUnit === 'KG' ? 'kg' : 'lbs';
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
 
   const bagWeightStatus = useMemo(() => {
     if (!currentBag) return null;
-    return computeBagWeightStatus(currentBag, weightUnit, trip.companyName, trip.travelType);
-  }, [currentBag, weightUnit, trip.companyName, trip.travelType]);
+    return computeBagWeightStatus(currentBag, weightUnit, trip.companyName, trip.travelType, lang);
+  }, [currentBag, weightUnit, trip.companyName, trip.travelType, lang]);
 
   const hasNoWeightLimit = bagWeightStatus?.hasNoWeightLimit ?? false;
   const typicalLimitLbs = bagWeightStatus?.limitLbs ?? 22;
@@ -281,6 +287,9 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
   };
 
   const getBagTypeBadge = (type: BagType) => {
+    if (isFr) {
+      return getBagTypeLabelFr(type, trip.travelType);
+    }
     switch (type) {
       case 'PERSONAL':
         return 'Personal Item';
@@ -327,7 +336,12 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
       openPaywall(bagCheck.reason);
       return;
     }
-    addBagToTrip(trip.id, 'CARRY_ON', `${personName.split(' ')[0]}'s Carry-on`, personName);
+    addBagToTrip(
+      trip.id,
+      'CARRY_ON',
+      isFr ? `Bagage à main de ${personName.split(' ')[0]}` : `${personName.split(' ')[0]}'s Carry-on`,
+      personName
+    );
   };
 
   const handleOpenAddBagSafe = () => {
@@ -341,10 +355,14 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
 
   const handleExportPDF = () => {
     if (!isPro) {
-      openPaywall(`PDF Packing List Export is unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+      openPaywall(
+        isFr
+          ? `L’exportation PDF de la liste d’emballage est débloquée avec les forfaits Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+          : `PDF Packing List Export is unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+      );
       return;
     }
-    exportTripToPDF(trip, weightUnit);
+    exportTripToPDF(trip, weightUnit, lang);
   };
 
   return (
@@ -358,10 +376,12 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
             <div>
               <div className="flex items-center gap-1.5 text-xs font-bold text-purple-300 uppercase tracking-wider mb-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-                <span>First Traveler Setup (No Preset Self)</span>
+                <span>{isFr ? 'Configuration du premier voyageur' : 'First Traveler Setup (No Preset Self)'}</span>
               </div>
               <p className="text-xs text-purple-100">
-                Who are you packing for? Enter yourself or the first family member to unlock personalized luggage tracking.
+                {isFr
+                  ? 'Pour qui préparez-vous ce voyage ? Entrez votre nom ou celui du premier voyageur pour suivre vos bagages.'
+                  : 'Who are you packing for? Enter yourself or the first family member to unlock personalized luggage tracking.'}
               </p>
             </div>
             <form onSubmit={handleAddTravelerSubmit} className="flex items-center gap-2">
@@ -369,14 +389,14 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 type="text"
                 value={newTravelerInput}
                 onChange={(e) => setNewTravelerInput(e.target.value)}
-                placeholder="Traveler name (e.g. Sarah, Dad, Alex)..."
+                placeholder={isFr ? 'Nom du voyageur (ex. Sara, Papa, Alex)...' : 'Traveler name (e.g. Sarah, Dad, Alex)...'}
                 className="h-9 px-3 text-xs rounded-xl bg-white/10 border border-white/20 text-white placeholder-purple-200 focus:outline-hidden focus:border-white"
               />
               <button
                 type="submit"
                 className="h-9 px-4 rounded-xl bg-purple-500 hover:bg-purple-400 text-white text-xs font-bold transition-colors cursor-pointer shrink-0 shadow-md"
               >
-                Set Traveler
+                {isFr ? 'Définir le voyageur' : 'Set Traveler'}
               </button>
             </form>
           </div>
@@ -394,7 +414,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               <button
                 onClick={() => setPackerDropdownOpen(!packerDropdownOpen)}
                 className="h-11 px-3.5 rounded-xl border-2 border-purple-300 dark:border-purple-700/80 bg-purple-50/90 dark:bg-purple-950/70 hover:bg-purple-100 dark:hover:bg-purple-900/60 text-purple-950 dark:text-purple-100 text-xs font-bold flex items-center gap-2.5 transition-all shadow-xs cursor-pointer"
-                title="Select traveler to filter bags and view their packing progress"
+                title={isFr ? 'Sélectionner un voyageur pour filtrer les bagages et suivre sa progression' : 'Select traveler to filter bags and view their packing progress'}
               >
                 <div className="w-6 h-6 rounded-lg bg-purple-600 text-white flex items-center justify-center shrink-0">
                   {activePackerFilter === 'ALL' ? (
@@ -406,10 +426,10 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
 
                 <div className="flex flex-col text-left">
                   <span className="text-[9px] text-purple-600 dark:text-purple-400 uppercase tracking-wider font-extrabold leading-none">
-                    Traveler
+                    {isFr ? 'Voyageur' : 'Traveler'}
                   </span>
                   <span className="truncate max-w-[100px] sm:max-w-[140px] leading-tight text-xs font-black">
-                    {activePackerFilter === 'ALL' ? 'All Travelers' : activePackerFilter}
+                    {activePackerFilter === 'ALL' ? (isFr ? 'Tous les voyageurs' : 'All Travelers') : activePackerFilter}
                   </span>
                 </div>
 
@@ -428,23 +448,31 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 <div className="absolute left-0 mt-2 w-80 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-purple-100 dark:border-purple-900/60 py-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
                   <div className="px-3.5 py-1.5 border-b border-purple-50 dark:border-purple-950/60 flex items-center justify-between">
                     <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                      Select Traveler
+                      {isFr ? 'Sélectionner un voyageur' : 'Select Traveler'}
                     </span>
                     {tier === 'FREE' ? (
                       <button
                         onClick={() => {
                           setPackerDropdownOpen(false);
-                          openPaywall(`Free plan allows 1 traveler. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Or see plans for Gold (2 travelers) or Platinum (unlimited).`);
+                          openPaywall(
+                            isFr
+                              ? `Le forfait Gratuit autorise 1 voyageur. ${activeTrialCta} — ${activeTrialTerms} Ou voyez Or (2 voyageurs) et Platine (illimité).`
+                              : `Free plan allows 1 traveler. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Or see plans for Gold (2 travelers) or Platinum (unlimited).`
+                          );
                         }}
                         className="text-[10px] text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full font-bold flex items-center gap-1 hover:bg-amber-200 transition-colors cursor-pointer"
                       >
                         <Crown className="w-2.5 h-2.5 fill-amber-500 text-amber-500" />
-                        <span>1 Traveler Max · Try Free</span>
+                        <span>{isFr ? '1 voyageur max · Essai gratuit' : '1 Traveler Max · Try Free'}</span>
                       </button>
                     ) : (
                       <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold flex items-center gap-1">
                         <Crown className="w-2.5 h-2.5 fill-purple-600 text-purple-600" />
-                        <span>{tier === 'PLATINUM' ? 'Platinum: Unlimited' : tier === 'GOLD' ? 'Gold: 2 Max' : 'Silver: 1 Traveler'}</span>
+                        <span>
+                          {isFr
+                            ? tier === 'PLATINUM' ? 'Platine : Illimité' : tier === 'GOLD' ? 'Or : 2 max' : 'Argent : 1 voyageur'
+                            : tier === 'PLATINUM' ? 'Platinum: Unlimited' : tier === 'GOLD' ? 'Gold: 2 Max' : 'Silver: 1 Traveler'}
+                        </span>
                       </span>
                     )}
                   </div>
@@ -465,9 +493,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                       <div className="flex items-center gap-2">
                         <Users className="w-4 h-4 text-purple-600" />
                         <div>
-                          <p className="text-xs font-bold">All Travelers</p>
+                          <p className="text-xs font-bold">{isFr ? 'Tous les voyageurs' : 'All Travelers'}</p>
                           <p className="text-[10px] text-slate-400">
-                            {travelerStats.all.packed} of {travelerStats.all.total} {travelerStats.all.total === 1 ? 'item' : 'items'} packed
+                            {isFr
+                              ? `${travelerStats.all.packed} sur ${travelerStats.all.total} ${travelerStats.all.total === 1 ? 'article emballé' : 'articles emballés'}`
+                              : `${travelerStats.all.packed} of ${travelerStats.all.total} ${travelerStats.all.total === 1 ? 'item' : 'items'} packed`}
                           </p>
                         </div>
                       </div>
@@ -502,7 +532,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                               onClick={() => handleSaveRename(member)}
                               className="px-2 py-1 bg-purple-600 text-white rounded-lg text-xs font-bold cursor-pointer"
                             >
-                              Save
+                              {isFr ? 'Enregistrer' : 'Save'}
                             </button>
                           </div>
                         );
@@ -529,7 +559,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                               <p className="text-xs font-bold truncate leading-tight">{member}</p>
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[10px] text-slate-400">
-                                  {stats.packed}/{stats.total} {stats.total === 1 ? 'item' : 'items'}
+                                  {stats.packed}/{stats.total} {isFr ? (stats.total === 1 ? 'article' : 'articles') : (stats.total === 1 ? 'item' : 'items')}
                                 </span>
                                 {/* Mini progress bar */}
                                 <div className="w-12 h-1.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
@@ -562,7 +592,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                                 setEditNameInput(member);
                               }}
                               className="w-6 h-6 rounded-md text-slate-400 hover:text-purple-600 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                              title="Rename traveler"
+                              title={isFr ? 'Renommer le voyageur' : 'Rename traveler'}
                             >
                               <Edit2 className="w-3 h-3" />
                             </button>
@@ -575,7 +605,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                                   removeFamilyMember(trip.id, member);
                                 }}
                                 className="w-6 h-6 rounded-md text-slate-400 hover:text-rose-500 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-                                title="Remove traveler"
+                                title={isFr ? 'Supprimer le voyageur' : 'Remove traveler'}
                               >
                                 <Trash2 className="w-3 h-3" />
                               </button>
@@ -595,21 +625,21 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                           autoFocus
                           value={newTravelerInput}
                           onChange={(e) => setNewTravelerInput(e.target.value)}
-                          placeholder="Name (e.g. Emma, Liam)..."
+                          placeholder={isFr ? 'Nom (ex. Emma, Liam)...' : 'Name (e.g. Emma, Liam)...'}
                           className="flex-1 h-8 px-2.5 text-xs rounded-lg border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
                         />
                         <button
                           type="submit"
                           className="h-8 px-2.5 bg-purple-600 hover:bg-purple-700 text-white rounded-lg text-xs font-bold transition-colors cursor-pointer"
                         >
-                          Add
+                          {isFr ? 'Ajouter' : 'Add'}
                         </button>
                         <button
                           type="button"
                           onClick={() => setShowAddTravelerInline(false)}
                           className="h-8 px-2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-xs font-semibold cursor-pointer"
                         >
-                          Cancel
+                          {isFr ? 'Annuler' : 'Cancel'}
                         </button>
                       </form>
                     ) : !isPro || canAddTraveler(familyMembers.length).allowed ? (
@@ -632,18 +662,20 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                         {!isPro && familyMembers.length >= 1 ? (
                           <>
                             <Crown className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-                            <span>Add Traveler (Gold+)</span>
+                            <span>{isFr ? 'Ajouter un voyageur (Or+)' : 'Add Traveler (Gold+)'}</span>
                           </>
                         ) : (
                           <>
                             <UserPlus className="w-3.5 h-3.5" />
-                            <span>Add New Traveler / Child</span>
+                            <span>{isFr ? 'Ajouter un voyageur / enfant' : 'Add New Traveler / Child'}</span>
                           </>
                         )}
                       </button>
                     ) : (
                       <p className="w-full py-1.5 px-2 text-center text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                        Traveler limit reached for your {tier} plan
+                        {isFr
+                          ? `Limite de voyageurs atteinte pour votre forfait ${tier}`
+                          : `Traveler limit reached for your ${tier} plan`}
                       </p>
                     )}
                   </div>
@@ -658,19 +690,27 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
             <div className="flex items-center gap-2 overflow-x-auto no-scrollbar flex-1 py-0.5">
               {displayedBags.length === 0 ? (
                 <div className="flex items-center gap-2 py-1 px-3 bg-purple-50 dark:bg-purple-950/40 rounded-xl border border-purple-200 dark:border-purple-900/60 text-xs text-purple-900 dark:text-purple-200">
-                  <span className="font-medium">No bags assigned to {activePackerFilter} yet.</span>
+                  <span className="font-medium">
+                    {isFr
+                      ? `Aucun bagage attribué à ${activePackerFilter} pour l’instant.`
+                      : `No bags assigned to ${activePackerFilter} yet.`}
+                  </span>
                   <button
                     onClick={() => handleQuickAddBagForPerson(activePackerFilter)}
                     className="px-2.5 py-1 bg-purple-600 hover:bg-purple-700 text-white rounded-lg font-bold text-xs flex items-center gap-1 cursor-pointer transition-colors"
                   >
                     <Plus className="w-3 h-3" />
-                    <span>Create Bag for {activePackerFilter.split(' ')[0]}</span>
+                    <span>
+                      {isFr
+                        ? `Créer un bagage pour ${activePackerFilter.split(' ')[0]}`
+                        : `Create Bag for ${activePackerFilter.split(' ')[0]}`}
+                    </span>
                   </button>
                   <button
                     onClick={() => setActivePackerFilter('ALL')}
                     className="text-purple-600 hover:underline font-semibold ml-1 cursor-pointer"
                   >
-                    View all bags
+                    {isFr ? 'Voir tous les bagages' : 'View all bags'}
                   </button>
                 </div>
               ) : (
@@ -732,7 +772,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                             ? 'text-purple-200 hover:text-white hover:bg-purple-700'
                             : 'text-slate-400 hover:text-purple-600 hover:bg-purple-100/60 dark:hover:bg-slate-700'
                         }`}
-                        title={`Edit name of "${bag.label}"`}
+                        title={isFr ? `Modifier le nom de « ${bag.label} »` : `Edit name of "${bag.label}"`}
                       >
                         <Edit3 className="w-3 h-3" />
                       </button>
@@ -745,10 +785,10 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               <button
                 onClick={handleOpenAddBagSafe}
                 className="h-10 px-3 rounded-xl border border-dashed border-purple-300 dark:border-purple-700/80 bg-purple-50/50 dark:bg-purple-950/20 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-100/60 dark:hover:bg-purple-900/40 flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
-                title="Add luggage bag to trip"
+                title={isFr ? 'Ajouter un bagage au voyage' : 'Add luggage bag to trip'}
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Bag</span>
+                <span>{isFr ? 'Ajouter un bagage' : 'Add Bag'}</span>
                 {!isPro && trip.bags.length >= 3 && (
                   <span className="text-[9px] bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 px-1.5 py-0.2 rounded-md font-bold flex items-center gap-0.5">
                     <Crown className="w-2.5 h-2.5 fill-amber-500 text-amber-500" /> Max
@@ -762,10 +802,10 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                   type="button"
                   onClick={onNavigateToBags}
                   className="h-10 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-50 dark:hover:bg-purple-950/60 flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer shadow-2xs"
-                  title="Open dedicated Bags manager tab"
+                  title={isFr ? 'Ouvrir l’onglet de gestion des bagages' : 'Open dedicated Bags manager tab'}
                 >
                   <Luggage className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                  <span>All Bags ({trip.bags.length})</span>
+                  <span>{isFr ? `Tous les bagages (${trip.bags.length})` : `All Bags (${trip.bags.length})`}</span>
                   <ArrowRight className="w-3 h-3 text-purple-400" />
                 </button>
               )}
@@ -789,18 +829,40 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 <div>
                   <p className="text-xs font-bold text-purple-950 dark:text-purple-100 flex items-center gap-1.5 flex-wrap">
                     <span>
-                      {liquidRegion === 'CA'
-                        ? 'Carry-On Liquid & Non-Solid Food Notice (Canadian CATSA)'
-                        : liquidRegion === 'US'
-                          ? 'Carry-On Liquid Allowance Notice (US TSA 3-1-1 Rule)'
-                          : 'Carry-On Liquid Allowance Notice (US TSA 3-1-1 & Canada CATSA)'}
+                      {isFr
+                        ? liquidRegion === 'CA'
+                          ? 'Avis liquides et aliments non solides en cabine (ACSTA Canada)'
+                          : liquidRegion === 'US'
+                            ? 'Avis franchise liquides en cabine (règle TSA 3-1-1 É.-U.)'
+                            : 'Avis franchise liquides en cabine (TSA É.-U. et ACSTA Canada)'
+                        : liquidRegion === 'CA'
+                          ? 'Carry-On Liquid & Non-Solid Food Notice (Canadian CATSA)'
+                          : liquidRegion === 'US'
+                            ? 'Carry-On Liquid Allowance Notice (US TSA 3-1-1 Rule)'
+                            : 'Carry-On Liquid Allowance Notice (US TSA 3-1-1 & Canada CATSA)'}
                     </span>
                     <span className="text-[10px] bg-purple-200 dark:bg-purple-900 text-purple-800 dark:text-purple-200 px-2 py-0.2 rounded-full font-extrabold uppercase">
-                      Security Guide
+                      {isFr ? 'Guide sûreté' : 'Security Guide'}
                     </span>
                   </p>
                   <p className="text-[11px] text-purple-900/80 dark:text-purple-200/80 mt-0.5 leading-snug">
-                    {liquidRegion === 'CA' ? (
+                    {isFr ? (
+                      liquidRegion === 'CA' ? (
+                        <>
+                          Pour les départs du Canada, les liquides, aérosols, gels et aliments non solides (yogourt, tartinades, sirop) doivent être dans des contenants de{' '}
+                          <strong className="text-purple-950 dark:text-white">100 mL / 100 g ou moins</strong> dans UN sac transparent fermé et refermable (max. 1 L) par passager. Les préparations pour nourrissons, le lait maternel et les médicaments sont exemptés lorsqu’ils sont déclarés.
+                        </>
+                      ) : liquidRegion === 'US' ? (
+                        <>
+                          Pour les départs des É.-U., les liquides, gels et aérosols doivent être dans des contenants de{' '}
+                          <strong className="text-purple-950 dark:text-white">3,4 oz liq. (100 mL) ou moins</strong> dans UN sac transparent refermable d’un quart de gallon par passager. Les préparations pour nourrissons, le lait maternel et les médicaments sont exemptés lorsqu’ils sont déclarés.
+                        </>
+                      ) : (
+                        <>
+                          Les contenants doivent être de <strong className="text-purple-950 dark:text-white">100 mL (3,4 oz liq.) ou moins</strong> dans UN sac transparent refermable de 1 L (ACSTA Canada) ou 1 quart (TSA É.-U.). Les liquides médicaux et pour nourrissons sont exemptés lorsqu’ils sont déclarés ; les agents de contrôle ont le dernier mot.
+                        </>
+                      )
+                    ) : liquidRegion === 'CA' ? (
                       <>
                         For Canadian departures, liquids, aerosols, gels, and non-solid foods (yogurt, spreads, syrup) must be in containers of{' '}
                         <strong className="text-purple-950 dark:text-white">100 mL / 100 g or less</strong> inside ONE clear, closed, resealable plastic bag (max 1 L) per passenger. Baby formula, breast milk, and medications are exempt when declared.
@@ -824,7 +886,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                   onClick={onNavigateToAllowances}
                   className="shrink-0 text-xs font-bold text-purple-700 dark:text-purple-300 hover:text-purple-900 flex items-center gap-1 px-3 py-1.5 rounded-xl bg-white dark:bg-slate-800 border border-purple-200 dark:border-purple-800 shadow-2xs transition-colors cursor-pointer"
                 >
-                  <span>View Full Allowance Guide</span>
+                  <span>{isFr ? 'Voir le guide complet des franchises' : 'View Full Allowance Guide'}</span>
                   <ChevronRight className="w-3.5 h-3.5" />
                 </button>
               )}
@@ -857,14 +919,18 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               <div>
                 <div className="flex items-center gap-2">
                   <h3 className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white">
-                    Return {isFlight ? 'Flight' : 'Leg'} &amp; Hotel Checkout Repack Mode
+                    {isFr
+                      ? `Mode réemballage retour (${isFlight ? 'vol' : 'trajet'} et départ hôtel)`
+                      : `Return ${isFlight ? 'Flight' : 'Leg'} & Hotel Checkout Repack Mode`}
                   </h3>
                   <span className="text-[10px] font-black uppercase tracking-wider bg-purple-600 text-white px-2 py-0.2 rounded-md">
-                    Return Active
+                    {isFr ? 'Retour actif' : 'Return Active'}
                   </span>
                 </div>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
-                  All items are assigned to their exact bags &amp; compartments from {isFlight ? 'flight #1' : 'your outbound trip'}. Check off each item as you pack your hotel room so no chargers or passports are left behind.
+                  {isFr
+                    ? `Tous vos articles conservent exactement les mêmes bagages et compartiments qu'à ${isFlight ? 'l\'aller (vol n° 1)' : 'l\'aller'}. Cochez chaque article en rangeant votre chambre pour ne rien oublier.`
+                    : `All items are assigned to their exact bags & compartments from ${isFlight ? 'flight #1' : 'your outbound trip'}. Check off each item as you pack your hotel room so no chargers or passports are left behind.`}
                 </p>
               </div>
             </div>
@@ -875,14 +941,14 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 onClick={() => resetAllPacked(trip.id)}
                 className="h-8 px-3 rounded-xl bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-bold hover:bg-purple-50 cursor-pointer shadow-2xs"
               >
-                Reset Checkboxes
+                {isFr ? 'Réinitialiser les cases' : 'Reset Checkboxes'}
               </button>
               <button
                 type="button"
                 onClick={() => updateTripDetails(trip.id, { isReturnRepackMode: false })}
                 className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shadow-2xs"
               >
-                Done Repacking
+                {isFr ? 'Réemballage terminé' : 'Done Repacking'}
               </button>
             </div>
           </div>
@@ -894,10 +960,10 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
             <div className="flex items-center gap-2">
               <UserCheck className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
               <div className="text-xs text-purple-950 dark:text-purple-100">
-                <span className="font-semibold">Showing items for </span>
+                <span className="font-semibold">{isFr ? 'Articles pour ' : 'Showing items for '}</span>
                 <strong className="font-black">{activePackerFilter}</strong>
                 <span className="text-slate-500 dark:text-slate-400 ml-1.5">
-                  ({travelerStats.byPerson[activePackerFilter]?.packed ?? 0} of {travelerStats.byPerson[activePackerFilter]?.total ?? 0} packed · {travelerStats.byPerson[activePackerFilter]?.pct ?? 0}%)
+                  ({travelerStats.byPerson[activePackerFilter]?.packed ?? 0} {isFr ? 'sur' : 'of'} {travelerStats.byPerson[activePackerFilter]?.total ?? 0} {isFr ? 'emballés' : 'packed'} · {travelerStats.byPerson[activePackerFilter]?.pct ?? 0}%)
                 </span>
               </div>
             </div>
@@ -907,13 +973,15 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 onClick={() => setShowOnlyPersonItems(!showOnlyPersonItems)}
                 className="text-[11px] font-bold text-purple-700 dark:text-purple-300 hover:underline cursor-pointer"
               >
-                {showOnlyPersonItems ? 'Show all bag items' : `Show only ${activePackerFilter.split(' ')[0]}'s items`}
+                {showOnlyPersonItems
+                  ? (isFr ? 'Afficher tous les articles du bagage' : 'Show all bag items')
+                  : (isFr ? `Afficher uniquement les articles de ${activePackerFilter.split(' ')[0]}` : `Show only ${activePackerFilter.split(' ')[0]}'s items`)}
               </button>
               <button
                 onClick={() => setActivePackerFilter('ALL')}
                 className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 cursor-pointer"
               >
-                Reset to All
+                {isFr ? 'Tout réinitialiser' : 'Reset to All'}
               </button>
             </div>
           </div>
@@ -945,16 +1013,16 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                         autoFocus
                         value={editBagNameInput}
                         onChange={(e) => setEditBagNameInput(e.target.value)}
-                        placeholder="Bag label / name"
+                        placeholder={isFr ? 'Nom du bagage' : 'Bag label / name'}
                         className="h-8 px-2.5 text-xs font-bold rounded-lg border border-purple-400 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
                       />
                       <button
                         type="submit"
                         className="h-8 px-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 transition-colors cursor-pointer"
-                        title="Save bag name"
+                        title={isFr ? 'Enregistrer le nom du bagage' : 'Save bag name'}
                       >
                         <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                        <span>Save</span>
+                        <span>{isFr ? 'Enregistrer' : 'Save'}</span>
                       </button>
                       <button
                         type="button"
@@ -970,7 +1038,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                         type="button"
                         onClick={() => setBagToEdit(currentBag)}
                         className="text-base font-bold text-slate-900 dark:text-white hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer text-left"
-                        title="Click to edit or rename this baggage"
+                        title={isFr ? 'Cliquer pour modifier ou renommer ce bagage' : 'Click to edit or rename this baggage'}
                       >
                         {currentBag.label}
                       </button>
@@ -979,10 +1047,10 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                         type="button"
                         onClick={() => setBagToEdit(currentBag)}
                         className="h-7 px-2.5 rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 text-xs font-semibold flex items-center gap-1 hover:bg-purple-100 dark:hover:bg-purple-900/60 transition-colors cursor-pointer shadow-2xs"
-                        title="Edit name, type or weight of this bag"
+                        title={isFr ? 'Modifier le nom, le type ou le poids de ce bagage' : 'Edit name, type or weight of this bag'}
                       >
                         <Edit3 className="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                        <span>Edit / Rename</span>
+                        <span>{isFr ? 'Modifier / Renommer' : 'Edit / Rename'}</span>
                       </button>
 
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
@@ -998,17 +1066,24 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                         ) : (
                           <Layers className="w-2.5 h-2.5 text-indigo-500" />
                         )}
-                        <span>{(currentBag.material || 'HARD_SHELL') === 'HARD_SHELL' ? 'Hard Shell' : 'Fabric'} · {displayTare.toFixed(1)} {unitLabel}</span>
+                        <span>
+                          {(currentBag.material || 'HARD_SHELL') === 'HARD_SHELL'
+                            ? (isFr ? 'Coque rigide' : 'Hard Shell')
+                            : (isFr ? 'Tissu' : 'Fabric')}{' '}
+                          · {displayTare.toFixed(1)} {unitLabel}
+                        </span>
                       </span>
                       {currentBag.assignedTo && (
                         <span className="text-[10px] font-medium px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                          Assigned to: {currentBag.assignedTo}
+                          {isFr ? `Attribué à : ${currentBag.assignedTo}` : `Assigned to: ${currentBag.assignedTo}`}
                         </span>
                       )}
                     </div>
                   )}
                   <p className="text-xs text-slate-500 mt-0.5">
-                    {currentBag.items.filter((i) => i.isPacked).length} of {currentBag.items.length} {currentBag.items.length === 1 ? 'item' : 'items'} packed
+                    {isFr
+                      ? `${currentBag.items.filter((i) => i.isPacked).length} sur ${currentBag.items.length} ${currentBag.items.length === 1 ? 'article emballé' : 'articles emballés'}`
+                      : `${currentBag.items.filter((i) => i.isPacked).length} of ${currentBag.items.length} ${currentBag.items.length === 1 ? 'item' : 'items'} packed`}
                   </p>
                 </div>
               </div>
@@ -1023,16 +1098,20 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                     </span>
                     {hasNoWeightLimit ? (
                       <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">
-                        (No {isFlight ? 'airline ' : ''}weight limit)
+                        {isFr
+                          ? `(Aucune limite de poids${isFlight ? ' aérienne' : ''})`
+                          : `(No ${isFlight ? 'airline ' : ''}weight limit)`}
                       </span>
                     ) : (
                       <span className="text-xs text-slate-400">
-                        / {bagWeightStatus?.displayLimit || `${typicalLimitDisplay} ${unitLabel}`} cap
+                        / {bagWeightStatus?.displayLimit || `${typicalLimitDisplay} ${unitLabel}`} {isFr ? 'max' : 'cap'}
                       </span>
                     )}
                   </div>
                   <p className="text-[10px] text-slate-400 font-medium">
-                    incl. {displayTare.toFixed(1)} {unitLabel} {(currentBag.material || 'HARD_SHELL') === 'FABRIC' ? 'fabric' : 'hard shell'} bag
+                    {isFr
+                      ? `incl. bagage ${(currentBag.material || 'HARD_SHELL') === 'FABRIC' ? 'en tissu' : 'à coque rigide'} de ${displayTare.toFixed(1)} ${unitLabel}`
+                      : `incl. ${displayTare.toFixed(1)} ${unitLabel} ${(currentBag.material || 'HARD_SHELL') === 'FABRIC' ? 'fabric' : 'hard shell'} bag`}
                   </p>
                 </div>
 
@@ -1040,7 +1119,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                   <button
                     onClick={() => removeBagFromTrip(trip.id, currentBag.id)}
                     className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center transition-colors cursor-pointer"
-                    title="Remove this bag"
+                    title={isFr ? 'Retirer ce bagage' : 'Remove this bag'}
                   >
                     <Trash2 className="w-4 h-4" />
                   </button>
@@ -1069,7 +1148,9 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 <div className="flex items-center gap-1.5 mt-2 text-rose-600 dark:text-rose-400 text-xs font-semibold">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   <span>
-                    Warning: Bag is estimated to exceed the carrier {typicalLimitDisplay} {unitLabel} weight limit! Surcharges may apply.
+                    {isFr
+                      ? `Attention : ce bagage risque de dépasser la limite de ${typicalLimitDisplay} ${unitLabel} du transporteur! Des frais de surpoids peuvent s'appliquer.`
+                      : `Warning: Bag is estimated to exceed the carrier ${typicalLimitDisplay} ${unitLabel} weight limit! Surcharges may apply.`}
                   </span>
                 </div>
               )}
@@ -1081,10 +1162,14 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                     <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
                     <div>
                       <span className="font-extrabold text-amber-900 dark:text-amber-300">
-                        Souvenir &amp; Return Buffer Notice ({weightPercentage.toFixed(0)}% full):
+                        {isFr
+                          ? `Marge souvenirs et retour (${weightPercentage.toFixed(0)} % plein) :`
+                          : `Souvenir & Return Buffer Notice (${weightPercentage.toFixed(0)}% full):`}
                       </span>
                       <p className="text-[11px] text-amber-800/90 dark:text-amber-200/90 mt-0.5">
-                        You're nearing the {typicalLimitDisplay} {unitLabel} maximum! Frequent flyers recommend leaving 15%–20% weight and volume free so you have room for souvenirs, conference materials, and hotel gifts on the way back.
+                        {isFr
+                          ? `Vous approchez de la limite maximale de ${typicalLimitDisplay} ${unitLabel}! Les voyageurs fréquents recommandent de conserver 15 % à 20 % de poids et d'espace libres pour vos souvenirs et achats au retour.`
+                          : `You're nearing the ${typicalLimitDisplay} ${unitLabel} maximum! Frequent flyers recommend leaving 15%–20% weight and volume free so you have room for souvenirs, conference materials, and hotel gifts on the way back.`}
                       </p>
                     </div>
                   </div>
@@ -1101,10 +1186,12 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               <Luggage className="w-7 h-7" />
             </div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              No Luggage Added Yet
+              {isFr ? 'Aucun bagage ajouté' : 'No Luggage Added Yet'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto mb-5 leading-relaxed">
-              Add a Personal Item (backpack, purse), Carry-On Bag, or Checked Suitcase to track items, check {isFlight ? 'airline' : 'carrier'} limits, and calculate bag weight.
+              {isFr
+                ? `Ajoutez un article personnel (sac à dos, sac à main), un bagage à main ou une valise enregistrée pour suivre vos articles, vérifier les limites ${isFlight ? 'des compagnies aériennes' : 'du transporteur'} et calculer le poids.`
+                : `Add a Personal Item (backpack, purse), Carry-On Bag, or Checked Suitcase to track items, check ${isFlight ? 'airline' : 'carrier'} limits, and calculate bag weight.`}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-2.5">
               <button
@@ -1114,11 +1201,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                     openPaywall(bagCheck.reason);
                     return;
                   }
-                  addBagToTrip(trip.id, 'PERSONAL', 'Backpack / Personal Item');
+                  addBagToTrip(trip.id, 'PERSONAL', isFr ? 'Sac à dos / article personnel' : 'Backpack / Personal Item');
                 }}
                 className="h-10 px-4 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-semibold hover:bg-purple-100 transition-colors cursor-pointer"
               >
-                + Add Personal Item
+                {isFr ? '+ Article personnel' : '+ Add Personal Item'}
               </button>
               <button
                 onClick={() => {
@@ -1127,11 +1214,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                     openPaywall(bagCheck.reason);
                     return;
                   }
-                  addBagToTrip(trip.id, 'CARRY_ON', 'Main Carry-On');
+                  addBagToTrip(trip.id, 'CARRY_ON', isFr ? 'Bagage à main principal' : 'Main Carry-On');
                 }}
                 className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold shadow-md shadow-purple-600/25 transition-all cursor-pointer"
               >
-                + Add Carry-On Bag
+                {isFr ? '+ Bagage à main' : '+ Add Carry-On Bag'}
               </button>
               <button
                 onClick={() => {
@@ -1140,11 +1227,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                     openPaywall(bagCheck.reason);
                     return;
                   }
-                  addBagToTrip(trip.id, 'CHECKED', 'Checked Suitcase');
+                  addBagToTrip(trip.id, 'CHECKED', isFr ? 'Valise enregistrée' : 'Checked Suitcase');
                 }}
                 className="h-10 px-4 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-xs font-semibold hover:bg-purple-100 transition-colors cursor-pointer"
               >
-                + Add Checked Bag
+                {isFr ? '+ Bagage enregistré' : '+ Add Checked Bag'}
               </button>
             </div>
           </div>
@@ -1159,7 +1246,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search items, compartments, or traveler name..."
+              placeholder={isFr ? 'Rechercher articles, compartiments ou voyageur...' : 'Search items, compartments, or traveler name...'}
               className="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-purple-500 transition-colors"
             />
           </div>
@@ -1170,13 +1257,15 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 <button
                   key={mode}
                   onClick={() => setFilterMode(mode)}
-                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg capitalize transition-colors cursor-pointer ${
+                  className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                     filterMode === mode
                       ? 'bg-purple-600 text-white shadow-xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-purple-600'
                   }`}
                 >
-                  {mode}
+                  {isFr
+                    ? (mode === 'all' ? 'Tout' : mode === 'unpacked' ? 'À emballer' : 'Emballés')
+                    : (mode === 'all' ? 'All' : mode === 'unpacked' ? 'Unpacked' : 'Packed')}
                 </button>
               ))}
             </div>
@@ -1185,17 +1274,21 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
             <button
               onClick={() => {
                 if (!isPro) {
-                  openPaywall(`Frequent traveler packing kits & custom templates are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+                  openPaywall(
+                    isFr
+                      ? `Les trousses d'emballage voyageur fréquent et les modèles personnalisés sont débloqués sur les forfaits Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+                      : `Frequent traveler packing kits & custom templates are unlocked on Silver+ plans. ${activeTrialCta} — ${activeTrialTerms}`
+                  );
                   return;
                 }
                 setShowPresetsModal(true);
               }}
               className="h-10 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer border bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800"
-              title="Load pre-built frequent traveler packing kits or save this bag as a custom preset (Silver+)"
+              title={isFr ? 'Charger des trousses prédéfinies ou enregistrer ce bagage comme modèle (Argent+)' : 'Load pre-built frequent traveler packing kits or save this bag as a custom preset (Silver+)'}
             >
               <FolderCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span className="hidden sm:inline">Presets</span>
-              <span className="sm:hidden">Presets</span>
+              <span className="hidden sm:inline">{isFr ? 'Préréglages' : 'Presets'}</span>
+              <span className="sm:hidden">{isFr ? 'Préréglages' : 'Presets'}</span>
               {!isPro && <Crown className="w-3 h-3 fill-amber-400 text-amber-500" />}
             </button>
 
@@ -1203,20 +1296,24 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
             <button
               onClick={() => {
                 if (!isPro) {
-                  openPaywall(`Emergency luggage QR tags are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+                  openPaywall(
+                    isFr
+                      ? `Les étiquettes QR d'urgence pour bagages sont débloquées sur les forfaits Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+                      : `Emergency luggage QR tags are unlocked on Silver+ plans. ${activeTrialCta} — ${activeTrialTerms}`
+                  );
                   return;
                 }
                 setShowLuggageQrModal(true);
               }}
               className="h-10 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer border bg-indigo-50 dark:bg-indigo-950/60 hover:bg-indigo-100 text-indigo-700 dark:text-indigo-300 border-indigo-200 dark:border-indigo-800"
-              title="Generate privacy-safe emergency luggage QR tag and recovery claim card (Silver+)"
+              title={isFr ? 'Générer une étiquette QR d\'urgence confidentielle et une fiche de réclamation (Argent+)' : 'Generate privacy-safe emergency luggage QR tag and recovery claim card (Silver+)'}
             >
               <QrCode className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
-              <span className="hidden sm:inline">QR Bag Tag</span>
-              <span className="sm:hidden">QR Tag</span>
+              <span className="hidden sm:inline">{isFr ? 'Étiquette QR' : 'QR Bag Tag'}</span>
+              <span className="sm:hidden">{isFr ? 'QR' : 'QR Tag'}</span>
               {!isPro && (
                 <span className="inline-flex items-center gap-0.5 bg-amber-400 text-purple-950 font-black text-[9px] px-1.5 py-0.2 rounded shadow-2xs">
-                  <Lock className="w-2.5 h-2.5" /> SILVER+
+                  <Lock className="w-2.5 h-2.5" /> {isFr ? 'ARGENT+' : 'SILVER+'}
                 </span>
               )}
             </button>
@@ -1229,14 +1326,14 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                   ? 'bg-purple-600 hover:bg-purple-700 text-white border-purple-600 shadow-purple-600/20 active:scale-95'
                   : 'bg-white dark:bg-slate-900 hover:bg-amber-50 dark:hover:bg-amber-950/30 text-slate-700 dark:text-slate-200 border-purple-200 dark:border-purple-800'
               }`}
-              title="Download packing list as a formatted PDF with baggage headers"
+              title={isFr ? 'Télécharger la liste d\'emballage en PDF formaté avec en-têtes par bagage' : 'Download packing list as a formatted PDF with baggage headers'}
             >
               <FileDown className="w-4 h-4" />
-              <span className="hidden sm:inline">Export PDF</span>
+              <span className="hidden sm:inline">{isFr ? 'Exporter PDF' : 'Export PDF'}</span>
               <span className="sm:hidden">PDF</span>
               {!isPro && (
                 <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500 text-white px-1.5 py-0.2 rounded-md flex items-center gap-0.5">
-                  <Crown className="w-2.5 h-2.5 fill-white" /> Silver+
+                  <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Argent+' : 'Silver+'}
                 </span>
               )}
             </button>
@@ -1251,20 +1348,20 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               <div className="text-center py-12 px-4 rounded-2xl border border-dashed border-purple-200 dark:border-purple-900/60 bg-white/50 dark:bg-slate-900/50">
                 <Luggage className="w-10 h-10 text-purple-300 dark:text-purple-700 mx-auto mb-2" />
                 <p className="text-sm font-bold text-slate-800 dark:text-slate-200">
-                  No items found
+                  {isFr ? 'Aucun article trouvé' : 'No items found'}
                 </p>
                 <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
                   {searchQuery
-                    ? `No items match "${searchQuery}"`
+                    ? (isFr ? `Aucun article ne correspond à « ${searchQuery} »` : `No items match "${searchQuery}"`)
                     : activePackerFilter !== 'ALL'
-                    ? `No items packed for ${activePackerFilter} in this bag yet.`
-                    : 'This bag is currently empty. Tap Add Item below or pick from quick suggestions.'}
+                    ? (isFr ? `Aucun article emballé pour ${activePackerFilter} dans ce bagage pour le moment.` : `No items packed for ${activePackerFilter} in this bag yet.`)
+                    : (isFr ? 'Ce bagage est actuellement vide. Touchez Ajouter un article ci-dessous ou choisissez parmi les suggestions rapides.' : 'This bag is currently empty. Tap Add Item below or pick from quick suggestions.')}
                 </p>
                 <button
                   onClick={() => onOpenAddItem(currentBag.id)}
                   className="mt-4 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-md shadow-purple-600/20 cursor-pointer"
                 >
-                  + Add Item to Bag
+                  {isFr ? '+ Ajouter un article au bagage' : '+ Add Item to Bag'}
                 </button>
               </div>
             ) : (
@@ -1294,7 +1391,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                           ? 'bg-purple-600 border-purple-600 text-white shadow-xs'
                           : 'border-purple-300 dark:border-slate-700 hover:border-purple-500'
                       }`}
-                      aria-label={item.isPacked ? 'Mark item unpacked' : 'Mark item packed'}
+                      aria-label={
+                        item.isPacked
+                          ? (isFr ? 'Marquer comme non emballé' : 'Mark item unpacked')
+                          : (isFr ? 'Marquer comme emballé' : 'Mark item packed')
+                      }
                     >
                       {item.isPacked && <Check className="w-3.5 h-3.5 stroke-[3]" />}
                     </button>
@@ -1314,13 +1415,13 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
 
                         {isFlight && (() => {
                           const liquidRegion = inferDepartureLiquidRegion(trip.originCity);
-                          const lq = scanItemForLiquids(item.name, currentBag.type, liquidRegion);
+                          const lq = scanItemForLiquids(item.name, currentBag.type, liquidRegion, lang);
                           if (!lq.isLiquid) return null;
                           if (lq.status === 'NON_COMPLIANT') {
                             return (
                               <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 flex items-center gap-1 shrink-0" title={lq.alertMessage}>
                                 <AlertTriangle className="w-2.5 h-2.5" />
-                                <span>{lq.badgeLabel || 'Exceeds 100 mL — checked bags only'}</span>
+                                <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 mL — soute seulement' : 'Exceeds 100 mL — checked bags only')}</span>
                               </span>
                             );
                           }
@@ -1328,7 +1429,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                             return (
                               <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                <span>{lq.badgeLabel || '≤100 mL Pass'}</span>
+                                <span>{lq.badgeLabel || (isFr ? '≤100 mL conforme' : '≤100 mL Pass')}</span>
                               </span>
                             );
                           }
@@ -1336,14 +1437,14 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                             return (
                               <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-0.5 shrink-0">
                                 <Droplets className="w-2.5 h-2.5" />
-                                <span>Checked Liquid</span>
+                                <span>{isFr ? 'Liquide en soute' : 'Checked Liquid'}</span>
                               </span>
                             );
                           }
                           return (
                             <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-0.5 shrink-0">
                               <Droplets className="w-2.5 h-2.5" />
-                              <span>{lq.badgeLabel || '≤100 mL / 3.4 fl oz'}</span>
+                              <span>{lq.badgeLabel || (isFr ? '≤100 mL / 3,4 oz' : '≤100 mL / 3.4 fl oz')}</span>
                             </span>
                           );
                         })()}
@@ -1381,7 +1482,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                         value={item.packedFor || currentBag.assignedTo || familyMembers[0]}
                         onChange={(e) => updateItemPacker(trip.id, currentBag.id, item.id, e.target.value)}
                         className="text-[10px] font-semibold h-7 px-1.5 rounded-lg border border-purple-100 dark:border-slate-800 bg-purple-50/50 dark:bg-slate-800 text-purple-800 dark:text-purple-300 focus:outline-hidden hidden sm:block cursor-pointer"
-                        title="Change traveler this item belongs to"
+                        title={isFr ? 'Changer le voyageur associé à cet article' : 'Change traveler this item belongs to'}
                       >
                         {familyMembers.map((m) => (
                           <option key={m} value={m}>
@@ -1398,7 +1499,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                           updateItemQuantity(trip.id, currentBag.id, item.id, item.quantity - 1)
                         }
                         className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-purple-100 dark:hover:bg-purple-950 text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
-                        aria-label="Decrease quantity"
+                        aria-label={isFr ? 'Diminuer la quantité' : 'Decrease quantity'}
                       >
                         -
                       </button>
@@ -1410,7 +1511,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                           updateItemQuantity(trip.id, currentBag.id, item.id, item.quantity + 1)
                         }
                         className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-purple-100 dark:hover:bg-purple-950 text-xs font-bold flex items-center justify-center transition-colors cursor-pointer"
-                        aria-label="Increase quantity"
+                        aria-label={isFr ? 'Augmenter la quantité' : 'Increase quantity'}
                       >
                         +
                       </button>
@@ -1420,7 +1521,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                     <button
                       onClick={() => removeItem(trip.id, currentBag.id, item.id)}
                       className="w-7 h-7 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                      aria-label="Delete item"
+                      aria-label={isFr ? 'Supprimer l\'article' : 'Delete item'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1436,7 +1537,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
           <div className="p-4 rounded-2xl bg-purple-50/60 dark:bg-purple-950/30 border border-purple-100 dark:border-purple-900/40 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-bold text-purple-900 dark:text-purple-300">
               <Sparkles className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span>Suggested for {getBagTypeBadge(currentBag.type)}:</span>
+              <span>
+                {isFr
+                  ? `Suggestions pour ${getBagTypeBadge(currentBag.type)} :`
+                  : `Suggested for ${getBagTypeBadge(currentBag.type)}:`}
+              </span>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap">
               {quickSuggestions.map((suggestion) => (
@@ -1471,10 +1576,10 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
             className="h-13 px-5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-2 shadow-xl shadow-purple-600/30 hover:scale-105 active:scale-95 transition-all cursor-pointer"
           >
             <Plus className="w-5 h-5 stroke-[2.5]" />
-            <span>Add Item</span>
+            <span>{isFr ? 'Ajouter un article' : 'Add Item'}</span>
             {activePackerFilter !== 'ALL' && (
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/20 text-white">
-                for {activePackerFilter.split(' ')[0]}
+                {isFr ? 'pour' : 'for'} {activePackerFilter.split(' ')[0]}
               </span>
             )}
           </button>

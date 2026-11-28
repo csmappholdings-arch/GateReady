@@ -1,29 +1,28 @@
 import React, { useEffect } from 'react';
-import { 
-  Receipt, 
-  ShieldCheck, 
-  ArrowRight, 
+import {
+  Receipt,
+  ShieldCheck,
+  ArrowRight,
   Plane
 } from 'lucide-react';
 import { SocialLinks } from '../components/SocialLinks';
 import { PublicHeader } from '../components/PublicHeader';
 import { applySeoHead } from './PageLayout';
+import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
+import { getPageMetaForLang } from '../i18n/pagesFr';
 
 export const RequirementsPage: React.FC = () => {
+  const { lang, isFr, lPath } = useLanguage();
+
   useEffect(() => {
-    applySeoHead({
-      path: '/requirements',
-      title: 'Travel Requirements Hub — GateReady',
-      description: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
-      keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 42 airlines baggage',
-      heading: 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements',
-      subheading: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
-      schemaType: 'CollectionPage'
-    });
+    const meta = getPageMetaForLang('/requirements', lang);
+    if (meta) {
+      applySeoHead(meta, lang);
+    }
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
-  }, []);
+  }, [lang]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -31,10 +30,10 @@ export const RequirementsPage: React.FC = () => {
         activePath="/requirements"
         rightAction={
           <a
-            href="/airlines/"
+            href={lPath('/airlines/')}
             className="text-xs font-bold text-purple-700 hover:text-purple-900 px-3 py-1.5 rounded-xl border border-purple-200 hover:bg-purple-50 transition-colors"
           >
-            Airline Guides
+            {isFr ? 'Guides aériens' : 'Airline Guides'}
           </a>
         }
       />
@@ -45,19 +44,24 @@ export const RequirementsPage: React.FC = () => {
         <div className="text-center max-w-2xl mx-auto mb-10 space-y-2">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black uppercase tracking-wider">
             <Plane className="w-3.5 h-3.5 text-purple-600" />
-            <span>Standalone Travel Checkers · No Account Needed</span>
+            <span>
+              {isFr ? 'Vérificateurs autonomes · Aucun compte requis' : 'Standalone Travel Checkers · No Account Needed'}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
-            Baggage Fees by Airline, Luggage Allowances & Entry Requirements
+            {isFr
+              ? 'Frais de bagages par compagnie, franchises et exigences d’entrée'
+              : 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements'}
           </h1>
           <p className="text-sm text-slate-600 leading-relaxed">
-            Look up published airline checked luggage fees and passport validity rules right now before creating a trip.
+            {isFr
+              ? 'Consultez dès maintenant les frais publiés pour bagages enregistrés et les règles de validité du passeport avant de créer votre voyage.'
+              : 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.'}
           </p>
         </div>
 
         {/* The Two Working Cards — Nothing Else on the Hub */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch">
-          
           {/* Card 1: Baggage Fee Calculator */}
           <div className="rounded-3xl bg-white border border-purple-200/90 shadow-lg hover:shadow-xl hover:border-purple-400 transition-all p-6 sm:p-8 flex flex-col justify-between group">
             <div className="space-y-4">
@@ -66,30 +70,34 @@ export const RequirementsPage: React.FC = () => {
                   <Receipt className="w-6 h-6" />
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">
-                  42 Airlines Audited
+                  {isFr ? '42 compagnies vérifiées' : '42 Airlines Audited'}
                 </span>
               </div>
 
               <div>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Baggage Fee Calculator
+                  {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
                 </h2>
                 <p className="text-xs font-semibold text-slate-400 mt-0.5">
-                  Published Carrier Fare Tables · Confirm at booking
+                  {isFr
+                    ? 'Barèmes publiés par les transporteurs · Confirmez à la réservation'
+                    : 'Published Carrier Fare Tables · Confirm at booking'}
                 </p>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Calculate checked and carry-on luggage fees across 42 airlines, compare fare-family inclusions, and estimate total costs.
+                {isFr
+                  ? 'Calculez les frais de bagage enregistré et de bagage de cabine sur 42 compagnies aériennes, comparez les franchises des familles tarifaires et estimez le coût total.'
+                  : 'Calculate checked and carry-on luggage fees across 42 airlines, compare fare-family inclusions, and estimate total costs.'}
               </p>
             </div>
 
             <div className="pt-6 mt-6 border-t border-purple-100">
               <a
-                href="/baggage-fee-calculator/"
+                href={lPath('/baggage-fee-calculator/')}
                 className="w-full h-11 px-5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm shadow-purple-600/20 transition-all cursor-pointer"
               >
-                <span>Open Baggage Fee Calculator</span>
+                <span>{isFr ? 'Ouvrir le calculateur de frais' : 'Open Baggage Fee Calculator'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </a>
             </div>
@@ -103,35 +111,36 @@ export const RequirementsPage: React.FC = () => {
                   <ShieldCheck className="w-6 h-6" />
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">
-                  CA & US Passports
+                  {isFr ? 'Passeports CA et É.-U.' : 'CA & US Passports'}
                 </span>
               </div>
 
               <div>
                 <h2 className="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">
-                  Entry Requirements Quick-Check
+                  {isFr ? 'Vérification des exigences d’entrée' : 'Entry Requirements Quick-Check'}
                 </h2>
                 <p className="text-xs font-semibold text-slate-400 mt-0.5">
-                  Official Government Portals · Reference summary
+                  {isFr ? 'Portails gouvernementaux officiels · Résumé de référence' : 'Official Government Portals · Reference summary'}
                 </p>
               </div>
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
-                Check passport validity rules, visa requirements, and official government advisories for Canadian and US passport holders.
+                {isFr
+                  ? 'Vérifiez les règles de validité du passeport, les visas requis et les avis gouvernementaux officiels pour les voyageurs canadiens et américains.'
+                  : 'Check passport validity rules, visa requirements, and official government advisories for Canadian and US passport holders.'}
               </p>
             </div>
 
             <div className="pt-6 mt-6 border-t border-purple-100">
               <a
-                href="/entry-requirements"
+                href={lPath('/entry-requirements')}
                 className="w-full h-11 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer border border-slate-700/30"
               >
-                <span>Check Entry Requirements</span>
+                <span>{isFr ? 'Vérifier les exigences d’entrée' : 'Check Entry Requirements'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
               </a>
             </div>
           </div>
-
         </div>
       </main>
 
@@ -142,26 +151,36 @@ export const RequirementsPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <span className="font-black text-lg tracking-tight text-white">Gate<span className="text-purple-400">Ready</span></span>
               <span className="text-slate-600">|</span>
-              <span className="text-slate-400">Smart Trip Packing & Baggage Limits</span>
+              <span className="text-slate-400">
+                {isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}
+              </span>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold">
-              <a href="/airlines/" className="hover:text-purple-300">Airline Guides</a>
-              <a href="/baggage-fee-calculator/" className="hover:text-purple-300">Fee Calculator</a>
-              <a href="/tsa-liquids-checker" className="hover:text-purple-300">TSA Liquids</a>
-              <a href="/carry-on-checker" className="hover:text-purple-300">Carry-On Checker</a>
-              <a href="/packing-list-7-day" className="hover:text-purple-300">7-Day Packing</a>
-              <a href="/tare-weight" className="hover:text-purple-300">Tare Weight</a>
-              <a href="/entry-requirements" className="hover:text-purple-300">Entry Rules</a>
-              <a href="/pricing" className="hover:text-purple-300">Pricing</a>
-              <a href="/faq" className="hover:text-purple-300">FAQ</a>
-              <a href="/about" className="hover:text-purple-300">About</a>
-              <a href="/contact" className="hover:text-purple-300">Contact Support</a>
+              <a href={lPath('/airlines/')} className="hover:text-purple-300">{isFr ? 'Guides aériens' : 'Airline Guides'}</a>
+              <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
+              <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
+              <a href={lPath('/carry-on-checker')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+              <a href={lPath('/packing-list-7-day')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
+              <a href={lPath('/tare-weight')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
+              <a href={lPath('/entry-requirements')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
+              <a href={lPath('/pricing')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
+              <a href={lPath('/faq')} className="hover:text-purple-300">FAQ</a>
+              <a href={lPath('/about')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
+              <a href={lPath('/contact')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-            <div>© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.</div>
+            <div>
+              {isFr
+                ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.'
+                : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <span>Sole official contact: <a href="mailto:csmappholdings@gmail.com" className="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
+              <span>
+                {isFr ? 'Soutien officiel unique : ' : 'Sole official contact: '}
+                <a href="mailto:csmappholdings@gmail.com" className="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a>
+              </span>
+              <LanguageSwitcher variant="footer" />
               <SocialLinks variant="darkFooter" />
             </div>
           </div>

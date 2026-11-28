@@ -1,5 +1,6 @@
 import { Trip, InAppNotification } from '../types/travel';
 import { getDaysUntilDeparture } from './countdown';
+import { AppLang, detectLangFromPath } from '../i18n/config';
 
 const NOTIFICATIONS_STORAGE_KEY = 'gateready_in_app_notifications_v1';
 const NOTIFICATION_PREFS_KEY = 'gateready_notification_prefs_v1';
@@ -67,7 +68,9 @@ export function saveStoredNotifications(notifications: InAppNotification[]): voi
  * - 3 days before departure
  * - 24 hours before departure
  */
-export function generateTripNotifications(trips: Trip[]): InAppNotification[] {
+export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppNotification[] {
+  const effectiveLang: AppLang = lang ?? (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  const isFr = effectiveLang === 'fr-CA';
   const prefs = getNotificationPreferences();
   if (!prefs.enabled) return [];
 
@@ -112,29 +115,46 @@ export function generateTripNotifications(trips: Trip[]): InAppNotification[] {
       }
     };
 
-    const carrierWord = trip.travelType === 'PLANE' || !trip.travelType ? 'airline' : 'carrier';
-    const terminalWord = trip.travelType === 'PLANE' || !trip.travelType ? 'airport' : trip.travelType === 'TRAIN' ? 'train station' : trip.travelType === 'CRUISE' ? 'cruise terminal' : trip.travelType === 'BUS' ? 'bus terminal' : 'road';
+    const carrierWord = isFr
+      ? (trip.travelType === 'PLANE' || !trip.travelType ? 'compagnie aérienne' : 'transporteur')
+      : (trip.travelType === 'PLANE' || !trip.travelType ? 'airline' : 'carrier');
+    const terminalWord = isFr
+      ? (trip.travelType === 'PLANE' || !trip.travelType ? 'l’aéroport' : trip.travelType === 'TRAIN' ? 'la gare' : trip.travelType === 'CRUISE' ? 'le terminal de croisière' : trip.travelType === 'BUS' ? 'le terminus d’autobus' : 'la route')
+      : (trip.travelType === 'PLANE' || !trip.travelType ? 'airport' : trip.travelType === 'TRAIN' ? 'train station' : trip.travelType === 'CRUISE' ? 'cruise terminal' : trip.travelType === 'BUS' ? 'bus terminal' : 'road');
 
-    const dayLabel = daysRemaining === 1 ? 'day' : 'days';
-    const dayTitleLabel = daysRemaining === 1 ? 'Day' : 'Days';
-    const departurePassText =
-      !trip.travelType || trip.travelType === 'PLANE'
-        ? 'Have your boarding pass, photo ID, and essentials ready.'
-        : trip.travelType === 'CRUISE'
-          ? 'Have your cruise embarkation docs, passport, and essentials ready.'
-          : trip.travelType === 'TRAIN'
-            ? 'Have your rail ticket, photo ID, and essentials ready.'
-            : trip.travelType === 'BUS'
-              ? 'Have your bus ticket, photo ID, and essentials ready.'
-              : 'Have your driver’s license, registration, and road essentials ready.';
+    const dayLabel = isFr ? (daysRemaining === 1 ? 'jour' : 'jours') : (daysRemaining === 1 ? 'day' : 'days');
+    const dayTitleLabel = isFr ? (daysRemaining === 1 ? 'jour' : 'jours') : (daysRemaining === 1 ? 'Day' : 'Days');
+    const departurePassText = isFr
+      ? (!trip.travelType || trip.travelType === 'PLANE'
+          ? 'Gardez votre carte d’embarquement, pièce d’identité avec photo et essentiels à portée de main.'
+          : trip.travelType === 'CRUISE'
+            ? 'Gardez vos documents d’embarquement de croisière, passeport et essentiels à portée de main.'
+            : trip.travelType === 'TRAIN'
+              ? 'Gardez votre billet de train, pièce d’identité avec photo et essentiels à portée de main.'
+              : trip.travelType === 'BUS'
+                ? 'Gardez votre billet d’autobus, pièce d’identité avec photo et essentiels à portée de main.'
+                : 'Gardez votre permis de conduire, immatriculation et essentiels de route à portée de main.')
+      : (!trip.travelType || trip.travelType === 'PLANE'
+          ? 'Have your boarding pass, photo ID, and essentials ready.'
+          : trip.travelType === 'CRUISE'
+            ? 'Have your cruise embarkation docs, passport, and essentials ready.'
+            : trip.travelType === 'TRAIN'
+              ? 'Have your rail ticket, photo ID, and essentials ready.'
+              : trip.travelType === 'BUS'
+                ? 'Have your bus ticket, photo ID, and essentials ready.'
+                : 'Have your driver’s license, registration, and road essentials ready.');
 
     // 14 Days Check (triggers when strictly 8 to 14 days out)
     if (prefs.fourteenDaysNotice && daysRemaining <= 14 && daysRemaining >= 8) {
       addNotice(
         '14_DAYS',
-        `${daysRemaining} ${dayTitleLabel} Until Departure: ${trip.destinationCity || trip.name}`,
-        `Your departure is ${daysRemaining} ${dayLabel} away. Now is a great time to review your ${carrierWord} baggage allowance and begin preparing your packing list.`,
-        'Review My Trip',
+        isFr
+          ? `${daysRemaining} ${dayTitleLabel} avant le départ : ${trip.destinationCity || trip.name}`
+          : `${daysRemaining} ${dayTitleLabel} Until Departure: ${trip.destinationCity || trip.name}`,
+        isFr
+          ? `Votre départ est dans ${daysRemaining} ${dayLabel}. C’est le bon moment pour vérifier la franchise de bagages de votre ${carrierWord} et commencer votre liste de vérification des bagages.`
+          : `Your departure is ${daysRemaining} ${dayLabel} away. Now is a great time to review your ${carrierWord} baggage allowance and begin preparing your packing list.`,
+        isFr ? 'Revoir mon voyage' : 'Review My Trip',
         'Overview'
       );
     }
@@ -143,9 +163,13 @@ export function generateTripNotifications(trips: Trip[]): InAppNotification[] {
     if (prefs.sevenDaysNotice && daysRemaining <= 7 && daysRemaining >= 4) {
       addNotice(
         '7_DAYS',
-        `${daysRemaining} ${dayTitleLabel} Until Departure: One Week to Travel!`,
-        `Your departure is ${daysRemaining} ${dayLabel} away. Check your luggage weights, dimensions, and ${carrierWord} baggage restrictions.`,
-        'Check My Luggage',
+        isFr
+          ? `${daysRemaining} ${dayTitleLabel} avant le départ : dernière semaine !`
+          : `${daysRemaining} ${dayTitleLabel} Until Departure: One Week to Travel!`,
+        isFr
+          ? `Votre départ est dans ${daysRemaining} ${dayLabel}. Vérifiez le poids, les dimensions et les restrictions de votre ${carrierWord}.`
+          : `Your departure is ${daysRemaining} ${dayLabel} away. Check your luggage weights, dimensions, and ${carrierWord} baggage restrictions.`,
+        isFr ? 'Vérifier mes bagages' : 'Check My Luggage',
         'Luggage'
       );
     }
@@ -154,9 +178,13 @@ export function generateTripNotifications(trips: Trip[]): InAppNotification[] {
     if (prefs.threeDaysNotice && daysRemaining <= 3 && daysRemaining >= 2) {
       addNotice(
         '3_DAYS',
-        `${daysRemaining} ${dayTitleLabel} Until Departure: Finalize Packing!`,
-        `Your trip is only ${daysRemaining} ${dayLabel} away. Complete your packing checklist and make sure your luggage is within your ${carrierWord}'s limits.`,
-        'Complete My Packing',
+        isFr
+          ? `${daysRemaining} ${dayTitleLabel} avant le départ : finalisez vos valises !`
+          : `${daysRemaining} ${dayTitleLabel} Until Departure: Finalize Packing!`,
+        isFr
+          ? `Votre départ approche (${daysRemaining} ${dayLabel}). Complétez votre liste de vérification des bagages et assurez-vous de respecter les limites de votre ${carrierWord}.`
+          : `Your trip is only ${daysRemaining} ${dayLabel} away. Complete your packing checklist and make sure your luggage is within your ${carrierWord}'s limits.`,
+        isFr ? 'Terminer mes valises' : 'Complete My Packing',
         'Checklist'
       );
     }
@@ -165,13 +193,21 @@ export function generateTripNotifications(trips: Trip[]): InAppNotification[] {
     if (prefs.twentyFourHoursNotice && daysRemaining <= 1 && daysRemaining >= 0) {
       addNotice(
         '24_HOURS',
-        daysRemaining === 0 ? 'Today is Departure Day!' : '1 Day Until Departure: Final Check',
-        daysRemaining === 0
-          ? `Safe travels to ${trip.destinationCity || trip.name}! ${departurePassText}`
-          : trip.travelType === 'CAR'
-            ? `Your road trip starts tomorrow! Review your packing checklist, cargo space, and travel documents before heading out.`
-            : `Your trip is tomorrow! Review your packing checklist, luggage restrictions, and travel documents before heading to the ${terminalWord}.`,
-        'Review My Travel Readiness',
+        isFr
+          ? (daysRemaining === 0 ? 'C’est le jour du départ !' : '1 jour avant le départ : vérification finale')
+          : (daysRemaining === 0 ? 'Today is Departure Day!' : '1 Day Until Departure: Final Check'),
+        isFr
+          ? (daysRemaining === 0
+              ? `Bon voyage vers ${trip.destinationCity || trip.name} ! ${departurePassText}`
+              : trip.travelType === 'CAR'
+                ? 'Votre escapade routière commence demain ! Passez en revue votre liste, l’espace coffre et vos documents avant de partir.'
+                : `Votre voyage est demain ! Vérifiez votre liste de vérification des bagages, vos restrictions et vos documents avant de vous rendre à ${terminalWord}.`)
+          : (daysRemaining === 0
+              ? `Safe travels to ${trip.destinationCity || trip.name}! ${departurePassText}`
+              : trip.travelType === 'CAR'
+                ? `Your road trip starts tomorrow! Review your packing checklist, cargo space, and travel documents before heading out.`
+                : `Your trip is tomorrow! Review your packing checklist, luggage restrictions, and travel documents before heading to the ${terminalWord}.`),
+        isFr ? 'Vérifier mon indice de préparation' : 'Review My Travel Readiness',
         'Documents'
       );
     }

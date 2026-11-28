@@ -8,6 +8,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { AdPlacement } from './AdPlacement';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface LandingQuickCheckersProps {
   onBuildPackingList?: (config: {
@@ -20,19 +21,29 @@ interface LandingQuickCheckersProps {
 }
 
 const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () => {
+  const { isFr, lPath } = useLanguage();
+
   return (
     <section className="w-full max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-8" id="travel-requirements-hub">
       {/* Section Header */}
       <div className="text-center max-w-3xl mx-auto mb-8 space-y-2">
         <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-[11px] font-black uppercase tracking-wider">
           <Plane className="w-3.5 h-3.5" />
-          <span>Standalone Travel Checkers · No Account Needed</span>
+          <span>
+            {isFr
+              ? 'Vérificateurs de voyage autonomes · Aucun compte requis'
+              : 'Standalone Travel Checkers · No Account Needed'}
+          </span>
         </div>
         <h2 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-          Baggage Fees by Airline, Luggage Allowances & Entry Requirements
+          {isFr
+            ? 'Frais de bagages par compagnie, franchises et exigences d’entrée'
+            : 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements'}
         </h2>
         <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-          Look up published airline checked luggage fees and passport validity rules right now before creating a trip.
+          {isFr
+            ? 'Consultez dès maintenant les frais de bagages enregistrés publiés et les règles de validité de passeport avant de créer un voyage.'
+            : 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.'}
         </p>
       </div>
 
@@ -47,30 +58,32 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 <Receipt className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800">
-                42 Airlines Audited
+                {isFr ? '42 compagnies vérifiées' : '42 Airlines Audited'}
               </span>
             </div>
 
             <div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                Baggage Fee Calculator
+                {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
               </h3>
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                Published Carrier Fare Tables
+                {isFr ? 'Grilles tarifaires publiées des transporteurs' : 'Published Carrier Fare Tables'}
               </p>
             </div>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Calculate checked and carry-on luggage fees across 42 airlines, compare fare-family inclusions, and estimate total costs.
+              {isFr
+                ? 'Calculez les frais de bagages enregistrés et de cabine sur 42 transporteurs, comparez les classes tarifaires et estimez vos coûts totaux.'
+                : 'Calculate checked and carry-on luggage fees across 42 airlines, compare fare-family inclusions, and estimate total costs.'}
             </p>
           </div>
 
           <div className="pt-6 mt-6 border-t border-purple-100 dark:border-purple-900/40">
             <a
-              href="/baggage-fee-calculator"
+              href={lPath('/baggage-fee-calculator')}
               className="w-full h-11 px-5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm shadow-purple-600/20 transition-all cursor-pointer"
             >
-              <span>Open Baggage Fee Calculator</span>
+              <span>{isFr ? 'Ouvrir le calculateur de frais' : 'Open Baggage Fee Calculator'}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </a>
           </div>
@@ -84,30 +97,32 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 <ShieldCheck className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800">
-                CA & US Passports
+                {isFr ? 'Passeports CA et É.-U.' : 'CA & US Passports'}
               </span>
             </div>
 
             <div>
               <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                Entry Requirements Quick-Check
+                {isFr ? 'Vérificateur rapide d’exigences d’entrée' : 'Entry Requirements Quick-Check'}
               </h3>
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                Official Government Portals
+                {isFr ? 'Portails gouvernementaux officiels' : 'Official Government Portals'}
               </p>
             </div>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              Check passport validity rules, visa requirements, and official government advisories for Canadian and US passport holders.
+              {isFr
+                ? 'Vérifiez les règles de validité du passeport, les exigences de visa et les avis gouvernementaux officiels pour les passeports canadiens et américains.'
+                : 'Check passport validity rules, visa requirements, and official government advisories for Canadian and US passport holders.'}
             </p>
           </div>
 
           <div className="pt-6 mt-6 border-t border-purple-100 dark:border-purple-900/40">
             <a
-              href="/entry-requirements"
+              href={lPath('/entry-requirements')}
               className="w-full h-11 px-5 rounded-2xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer border border-slate-700/30"
             >
-              <span>Check Entry Requirements</span>
+              <span>{isFr ? 'Vérifier les exigences d’entrée' : 'Check Entry Requirements'}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </a>
           </div>

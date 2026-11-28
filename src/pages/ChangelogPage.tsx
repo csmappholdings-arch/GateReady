@@ -1,8 +1,141 @@
 import React from 'react';
 import { PageLayout } from './PageLayout';
-import { Sparkles, CheckCircle2, ShieldAlert, Scale, Droplets, Tag, FileText } from 'lucide-react';
+import { Sparkles, CheckCircle2, Scale, Droplets, Tag, FileText } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export const ChangelogPage: React.FC = () => {
+  const { isFr } = useLanguage();
+
+  if (isFr) {
+    return (
+      <PageLayout pathname="/changelog">
+        <section className="space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            Mises à jour et journal des modifications GateReady
+          </h2>
+          <p className="text-base text-slate-600 dark:text-slate-300">
+            Nous améliorons continuellement GateReady pour offrir des franchises de bagages exactes, des calculs fiables du poids à vide (tare) et une expérience de préparation fluide.
+          </p>
+        </section>
+
+        {/* Version 27 novembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              27 novembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Lancement complet en français québécois / canadien (fr-CA) et expansion des politiques aériennes
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>64 pages indexables sous /fr/… et application complète en français (fr-CA)</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Déploiement intégral du français québécois / nord-américain sur les 64 itinéraires publics (guides d’intention, calculateur de frais, répertoire et 42 guides de compagnies aériennes) avec balises hreflang réciproques (en-CA, fr-CA, x-default), plan de site bilingue, prérendu HTML complet, sélecteur de langue EN/FR et interface applicative dans les 5 modes de transport (Avion, Train, Voiture, Autobus, Croisière).
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <FileText className="w-4 h-4 text-purple-600" />
+                <span>FAQ Flair Airlines, balisage FAQPage exact et correspondance de recherche</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Mise à jour du titre, de la méta-description, de la réponse rapide et de la terminologie pour Flair Airlines avec publication d’une FAQ en 3 questions synchronisée mot pour mot avec le balisage structuré FAQPage JSON-LD.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <Scale className="w-4 h-4 text-purple-600" />
+                <span>Plafonds de poids en cabine sur 7 guides aériens (vérifié le 27 novembre 2026)</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Ajout de sections dédiées aux limites de poids du bagage de cabine (vérifiées le 27 novembre 2026) pour Flair Airlines, Finnair, Singapore Airlines, Porter Airlines, Turkish Airlines, Japan Airlines (JAL) et JetBlue Airways.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <span>Équipement sportif, tableaux par classe et comparatif tarifaire Porter</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Publication des règles officielles pour l’équipement sportif (vérifiées le 27 novembre 2026) sur Finnair, Singapore Airlines, Turkish Airlines et JAL ; tableaux distincts Économique, Affaires et Première classe sur Singapore Airlines et JAL ; tableau comparatif PorterClassic Base vs Standard ; liens internes enrichis vers le calculateur de frais.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 26 novembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              26 novembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Passe de cohérence production : en-tête unifié, captures réelles, règles TSA vs ACSTA et vérification de 42 compagnies
+            </span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <span>Navigation publique unifiée, règles TSA vs ACSTA et paiement Lemon Squeezy</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                En-tête public unifié où le logo GateReady ramène toujours à la page d’accueil publique, captures d’écran authentiques de l’interface, distinction claire entre TSA (É.-U.) et ACSTA (Canada, 100 mL dans un sac refermable de 1 L), mise à jour des 42 transporteurs (dont Spirit archivé au 2 mai 2026), rééquilibrage partiel exact sur la démo d’accueil et accès complet aux 6 variantes d’abonnement Lemon Squeezy.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 24 novembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              24 novembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Découvrabilité IA, données structurées et guides d’intention
+            </span>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <FileText className="w-4 h-4 text-purple-600" />
+              <span>Publication de /llms.txt et lancement de 3 guides dédiés</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Index /llms.txt lisible par les moteurs de réponses, schémas JSON-LD unifiés et lancement de 3 guides prérendus (/tsa-liquids-checker, /carry-on-checker, /packing-list-7-day).
+            </p>
+          </div>
+        </section>
+
+        {/* Versions précédentes octobre / début novembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2">
+            <span className="px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono text-xs font-bold">
+              Octobre – 23 novembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Optimiseur Rééquilibrer les bagages, modes multimodaux et centre de conformité
+            </span>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Déploiement du rééquilibrage par lots partiels avec annulation sans perte, suppression serveur irréversible du compte, isolement strict entre les 5 modes de transport (Avion, Train, Voiture, Autobus, Croisière), déduction du poids à vide (tare), étiquettes de récupération QR et centre de confiance complet.
+            </p>
+          </div>
+        </section>
+      </PageLayout>
+    );
+  }
+
   return (
     <PageLayout pathname="/changelog">
       <section className="space-y-3">
@@ -12,6 +145,68 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Nov 27, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            November 27, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">Quebec French (fr-CA) Localization, Search-Strengthening &amp; Official Airline Policy Expansion</span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>Complete Quebec / North American French (fr-CA) Launch</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Mirrored all 64 indexable pages under /fr/… with reciprocal hreflang (en-CA, fr-CA, x-default), bilingual sitemap index, full HTML prerendering, EN/FR language switcher, all 42 airline guides, and complete French app UI across all 5 travel modes.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <FileText className="w-4 h-4 text-purple-600" />
+              <span>Flair Airlines Query Matching, On-Page FAQs &amp; Exact FAQPage JSON-LD</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Updated Flair Airlines title, meta description, direct quick answer, and personal-bag terminology, and published a 3-question on-page FAQ synchronized word-for-word with FAQPage JSON-LD structured data.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <Scale className="w-4 h-4 text-purple-600" />
+              <span>Carry-On Weight Limit Sections Across 7 Airline Guides (Verified November 27, 2026)</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Added dedicated carry-on weight limit policy sections (verified November 27, 2026) across Flair Airlines, Finnair, Singapore Airlines, Porter Airlines, Turkish Airlines, Japan Airlines (JAL), and JetBlue Airways.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <span>Sports Equipment Rules, Cabin Class Splits &amp; Porter Fare Comparison</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Published official Sports Equipment rules (verified November 27, 2026) for Finnair, Singapore Airlines, Turkish Airlines, and Japan Airlines (JAL); separated Economy, Business, and First Class tables on Singapore Airlines and JAL; and added a PorterClassic Basic vs PorterClassic Standard fare comparison table.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>Baggage Fee Calculator SEO &amp; Internal Airline Links</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Updated the Baggage Fee Calculator title, meta description, and intro paragraph, surfaced a direct calculator callout on the Turkish Airlines baggage guide, and added descriptive internal airline links from both the homepage and fee calculator.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Nov 26, 2026 */}

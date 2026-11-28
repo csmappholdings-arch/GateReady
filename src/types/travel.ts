@@ -371,7 +371,7 @@ export interface InAppNotification {
 
 export interface TravelReadinessScore {
   totalScore: number; // 0-100
-  statusLabel: 'NEEDS ATTENTION' | 'GETTING READY' | 'ALMOST READY' | "YOU'RE TRAVEL READY!";
+  statusLabel: string;
   statusColor: string;
   categories: {
     packing: { score: number; max: 30; percentage: number; label: string; detail: string; complete: boolean };

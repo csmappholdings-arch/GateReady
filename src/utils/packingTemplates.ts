@@ -157,7 +157,156 @@ export const PRESET_PACKING_TEMPLATES: PackingTemplate[] = [
   }
 ];
 
+import { AppLang, detectLangFromPath } from '../i18n/config';
+
 const CUSTOM_TEMPLATES_KEY = 'gateready_custom_packing_templates_v1';
+
+export const PRESET_PACKING_TEMPLATES_FR: PackingTemplate[] = [
+  {
+    id: 'tpl_weekend_getaway',
+    title: 'Escapade de fin de semaine (3 jours)',
+    description: 'Bagage minimaliste : article personnel et bagage de cabine pour un séjour de 48 à 72 h.',
+    category: 'Court séjour',
+    tag: '3 jours · Cabine',
+    iconName: 'Compass',
+    items: [
+      { name: 'T-shirts décontractés', category: 'Vêtements', defaultQty: 3, weightLbs: 0.4 },
+      { name: 'Pantalon / Jean', category: 'Vêtements', defaultQty: 1, weightLbs: 1.2 },
+      { name: 'Sous-vêtements et chaussettes', category: 'Vêtements', defaultQty: 3, weightLbs: 0.15 },
+      { name: 'Chandail léger / Cardigan', category: 'Vêtements', defaultQty: 1, weightLbs: 0.9 },
+      { name: 'Pyjama', category: 'Vêtements', defaultQty: 1, weightLbs: 0.5 },
+      { name: 'Brosse à dents et dentifrice format voyage', category: 'Articles de toilette', defaultQty: 1, weightLbs: 0.2 },
+      { name: 'Déodorant format voyage', category: 'Articles de toilette', defaultQty: 1, weightLbs: 0.25 },
+      { name: 'Chargeur et câble de téléphone', category: 'Électronique', defaultQty: 1, weightLbs: 0.3 },
+      { name: 'Batterie portative (< 100 Wh)', category: 'Électronique', defaultQty: 1, weightLbs: 0.5 },
+      { name: 'Permis / Pièce d’identité et carte d’embarquement', category: 'Documents', defaultQty: 1, weightLbs: 0.05 }
+    ]
+  },
+  {
+    id: 'tpl_business_trip',
+    title: 'Voyage d’affaires',
+    description: 'Garde-robe professionnelle infroissable, ordinateur portable et essentiels d’hôtel.',
+    category: 'Affaires',
+    tag: '4 jours · Cabine',
+    iconName: 'Briefcase',
+    items: [
+      { name: 'Chemises / Chemisiers', category: 'Vêtements', defaultQty: 3, weightLbs: 0.6 },
+      { name: 'Pantalon / Jupe de ville', category: 'Vêtements', defaultQty: 2, weightLbs: 1.1 },
+      { name: 'Veston / Blazer', category: 'Vêtements', defaultQty: 1, weightLbs: 1.8 },
+      { name: 'Chaussures habillées', category: 'Chaussures', defaultQty: 1, weightLbs: 2.2 },
+      { name: 'Sous-vêtements et bas', category: 'Vêtements', defaultQty: 4, weightLbs: 0.2 },
+      { name: 'Ordinateur portable et chargeur', category: 'Électronique', defaultQty: 1, weightLbs: 3.5 },
+      { name: 'Adaptateur HDMI et pointeur', category: 'Électronique', defaultQty: 1, weightLbs: 0.25 },
+      { name: 'Trousse de toilette règle 3-1-1 TSA / ACSTA', category: 'Articles de toilette', defaultQty: 1, weightLbs: 1.1 },
+      { name: 'Écouteurs à réduction de bruit', category: 'Électronique', defaultQty: 1, weightLbs: 0.7 },
+      { name: 'Cartes professionnelles et stylo', category: 'Documents', defaultQty: 1, weightLbs: 0.1 }
+    ]
+  },
+  {
+    id: 'tpl_seven_day_vacation',
+    title: 'Vacances de 7 jours (1 semaine)',
+    description: 'Garde-robe équilibrée d’une semaine avec chaussures de marche et couches polyvalentes.',
+    category: 'Vacances',
+    tag: '7 jours · 1 bagage enregistré',
+    iconName: 'Calendar',
+    items: [
+      { name: 'Hauts et t-shirts quotidiens', category: 'Vêtements', defaultQty: 7, weightLbs: 0.45 },
+      { name: 'Pantalons / Shorts décontractés', category: 'Vêtements', defaultQty: 4, weightLbs: 1.0 },
+      { name: 'Sous-vêtements', category: 'Vêtements', defaultQty: 8, weightLbs: 0.15 },
+      { name: 'Vestes légères / Pulls', category: 'Vêtements', defaultQty: 2, weightLbs: 1.2 },
+      { name: 'Espadrilles de marche', category: 'Chaussures', defaultQty: 1, weightLbs: 1.8 },
+      { name: 'Tenues de soirée / restaurant', category: 'Vêtements', defaultQty: 2, weightLbs: 1.0 },
+      { name: 'Shampooing et revitalisant (< 100 mL)', category: 'Articles de toilette', defaultQty: 2, weightLbs: 0.4 },
+      { name: 'Crème solaire et baume à lèvres', category: 'Articles de toilette', defaultQty: 1, weightLbs: 0.35 },
+      { name: 'Premiers soins et médicaments d’ordonnance', category: 'Médicaments', defaultQty: 1, weightLbs: 0.5 },
+      { name: 'Tablette / Liseuse et chargeur', category: 'Électronique', defaultQty: 1, weightLbs: 1.1 }
+    ]
+  },
+  {
+    id: 'tpl_international_holiday',
+    title: 'Séjour international (10 à 14 jours)',
+    description: 'Liste long-courrier avec adaptateurs internationaux, devises, passeport et confort de vol.',
+    category: 'International',
+    tag: '14 jours · Monde',
+    iconName: 'Globe',
+    items: [
+      { name: 'Passeport valide (6+ mois)', category: 'Documents', defaultQty: 1, weightLbs: 0.1 },
+      { name: 'Adaptateurs universels (R.-U./UE/AU)', category: 'Électronique', defaultQty: 2, weightLbs: 0.45 },
+      { name: 'Oreiller de voyage et masque de sommeil', category: 'Essentiels de voyage', defaultQty: 1, weightLbs: 0.6 },
+      { name: 'Bas de compression pour le vol', category: 'Vêtements', defaultQty: 2, weightLbs: 0.2 },
+      { name: 'Médicaments avec étiquettes de pharmacie', category: 'Médicaments', defaultQty: 1, weightLbs: 0.5 },
+      { name: 'Cartes de crédit de secours et devises', category: 'Documents', defaultQty: 1, weightLbs: 0.1 },
+      { name: 'Vestes multicouches', category: 'Vêtements', defaultQty: 2, weightLbs: 1.5 },
+      { name: 'Chaussures de marche longue distance', category: 'Chaussures', defaultQty: 1, weightLbs: 2.0 },
+      { name: 'Petit sac à dos pour visites', category: 'Accessoires', defaultQty: 1, weightLbs: 0.8 },
+      { name: 'AirTags / Balises de bagages', category: 'Essentiels de voyage', defaultQty: 2, weightLbs: 0.1 }
+    ]
+  },
+  {
+    id: 'tpl_family_vacation',
+    title: 'Vacances en famille (enfants et parents)',
+    description: 'Liste familiale avec jeux, collations, lingettes, tenues de rechange et trousse médicale.',
+    category: 'Famille',
+    tag: 'Multi-voyageurs · Famille',
+    iconName: 'Users',
+    items: [
+      { name: 'Vêtements pour enfants (hauts supplémentaires)', category: 'Articles bébé et enfants', defaultQty: 8, weightLbs: 0.3 },
+      { name: 'Lingettes humides pour bébé (conformes TSA/ACSTA)', category: 'Articles bébé et enfants', defaultQty: 2, weightLbs: 0.8 },
+      { name: 'Tablette enfant + casque audio sécuritaire', category: 'Articles bébé et enfants', defaultQty: 2, weightLbs: 1.4 },
+      { name: 'Jeux de voyage et cahiers à colorier', category: 'Articles bébé et enfants', defaultQty: 1, weightLbs: 0.9 },
+      { name: 'Trousse premiers soins familiale', category: 'Médicaments', defaultQty: 1, weightLbs: 0.7 },
+      { name: 'Collations pour l’aéroport et pailles réutilisables', category: 'Essentiels de voyage', defaultQty: 4, weightLbs: 0.5 },
+      { name: 'Garde-robe des parents', category: 'Vêtements', defaultQty: 10, weightLbs: 4.5 },
+      { name: 'Tenues de rechange en cabine', category: 'Vêtements', defaultQty: 2, weightLbs: 1.0 },
+      { name: 'Sacs refermables pour vêtements humides', category: 'Divers', defaultQty: 5, weightLbs: 0.1 },
+      { name: 'Veilleuse / Appareil bruit blanc', category: 'Articles bébé et enfants', defaultQty: 1, weightLbs: 0.4 }
+    ]
+  },
+  {
+    id: 'tpl_beach_holiday',
+    title: 'Plage et complexe tout-inclus',
+    description: 'Maillots, crème solaire sans danger pour les récifs, chapeaux, sandales et pochettes étanches.',
+    category: 'Climat chaud',
+    tag: 'Soleil et mer',
+    iconName: 'Sun',
+    items: [
+      { name: 'Maillots de bain', category: 'Vêtements', defaultQty: 3, weightLbs: 0.4 },
+      { name: 'Paréo / Chemise en lin', category: 'Vêtements', defaultQty: 2, weightLbs: 0.6 },
+      { name: 'Crème solaire FPS élevé', category: 'Articles de toilette', defaultQty: 2, weightLbs: 0.7 },
+      { name: 'Lunettes de soleil polarisées avec étui', category: 'Accessoires', defaultQty: 1, weightLbs: 0.2 },
+      { name: 'Chapeau de soleil à large bord', category: 'Accessoires', defaultQty: 1, weightLbs: 0.4 },
+      { name: 'Pochette étanche pour téléphone', category: 'Accessoires', defaultQty: 1, weightLbs: 0.2 },
+      { name: 'Sandales et chaussures d’eau', category: 'Chaussures', defaultQty: 2, weightLbs: 1.2 },
+      { name: 'Gel d’aloès après-soleil', category: 'Articles de toilette', defaultQty: 1, weightLbs: 0.4 },
+      { name: 'Sac fourre-tout de plage', category: 'Accessoires', defaultQty: 1, weightLbs: 0.6 }
+    ]
+  },
+  {
+    id: 'tpl_camping_trip',
+    title: 'Camping et plein air',
+    description: 'Équipement de randonnée, lampe frontale, chaussettes en laine mérinos et chasse-moustiques.',
+    category: 'Plein air',
+    tag: 'Randonnée · Aventure',
+    iconName: 'Tent',
+    items: [
+      { name: 'Couches de base respirantes', category: 'Vêtements', defaultQty: 3, weightLbs: 0.6 },
+      { name: 'Chaussettes de randonnée en mérinos', category: 'Vêtements', defaultQty: 4, weightLbs: 0.3 },
+      { name: 'Imperméable / Poncho', category: 'Vêtements', defaultQty: 1, weightLbs: 1.1 },
+      { name: 'Bottes de randonnée', category: 'Chaussures', defaultQty: 1, weightLbs: 2.8 },
+      { name: 'Lampe frontale DEL + piles', category: 'Électronique', defaultQty: 1, weightLbs: 0.35 },
+      { name: 'Chasse-moustiques DEET (non aérosol)', category: 'Articles de toilette', defaultQty: 1, weightLbs: 0.4 },
+      { name: 'Serviette en microfibre séchage rapide', category: 'Essentiels de voyage', defaultQty: 1, weightLbs: 0.4 },
+      { name: 'Gourde isolante (vide au contrôle)', category: 'Essentiels de voyage', defaultQty: 1, weightLbs: 0.9 },
+      { name: 'Outil multifonction (bagage enregistré requis)', category: 'Divers', defaultQty: 1, weightLbs: 0.5 }
+    ]
+  }
+];
+
+export function getPresetPackingTemplates(lang?: AppLang): PackingTemplate[] {
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  return activeLang === 'fr-CA' ? PRESET_PACKING_TEMPLATES_FR : PRESET_PACKING_TEMPLATES;
+}
 
 export function getCustomTemplates(): PackingTemplate[] {
   if (typeof window === 'undefined') return [];
@@ -171,14 +320,17 @@ export function getCustomTemplates(): PackingTemplate[] {
   return [];
 }
 
-export function saveCustomTemplate(title: string, description: string, items: PackingTemplateItem[]): PackingTemplate {
+export function saveCustomTemplate(title: string, description: string, items: PackingTemplateItem[], lang?: AppLang): PackingTemplate {
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  const isFr = activeLang === 'fr-CA';
   const current = getCustomTemplates();
   const newTemplate: PackingTemplate = {
     id: `custom_tpl_${Date.now()}`,
     title,
-    description: description || 'User-saved custom packing list template',
-    category: 'My Templates',
-    tag: `${items.length} Items`,
+    description: description || (isFr ? 'Modèle de liste personnalisé' : 'User-saved custom packing list template'),
+    category: isFr ? 'Mes modèles' : 'My Templates',
+    tag: isFr ? `${items.length} articles` : `${items.length} Items`,
     iconName: 'Sparkles',
     isCustom: true,
     items

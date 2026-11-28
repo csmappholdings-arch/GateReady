@@ -1,6 +1,14 @@
 import { Bag, Trip, getBagEmptyWeightLbs } from '../types/travel';
 import { DefaultSuggestions } from '../data/suggestions';
 import { airlineLimits } from '../data/allowances';
+import { AppLang, detectLangFromPath } from '../i18n/config';
+import { localizeAllowanceLimit } from '../i18n/appFr';
+
+function resolveLang(lang?: AppLang): AppLang {
+  if (lang) return lang;
+  if (typeof window !== 'undefined') return detectLangFromPath(window.location.pathname);
+  return 'en-CA';
+}
 
 export interface BagWeightStatus {
   bag: Bag;
@@ -32,14 +40,17 @@ export interface TripWeightSummary {
 /**
  * Resolves the carrier's carry-on weight policy for a given airline or travel mode.
  */
-export function getCarrierCarryOnPolicy(companyName?: string, travelType?: string) {
+export function getCarrierCarryOnPolicy(companyName?: string, travelType?: string, lang?: AppLang) {
+  const activeLang = resolveLang(lang);
+  const isFr = activeLang === 'fr-CA';
+
   if (travelType && travelType !== 'PLANE') {
     if (travelType === 'CAR') {
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: 'No vehicle limit',
-        dimensions: 'Vehicle cargo space',
+        label: isFr ? 'Aucune limite véhicule' : 'No vehicle limit',
+        dimensions: isFr ? 'Espace coffre du véhicule' : 'Vehicle cargo space',
         note: null,
         isDefault: false
       };
@@ -48,9 +59,9 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: 'No rail limit (Rail Coach)',
-        dimensions: 'Standard overhead rack',
-        note: 'Rail coach carry-on (up to 50 lbs)',
+        label: isFr ? 'Aucune limite ferroviaire (Voiture)' : 'No rail limit (Rail Coach)',
+        dimensions: isFr ? 'Porte-bagages supérieur standard' : 'Standard overhead rack',
+        note: isFr ? 'Bagage à main ferroviaire (jusqu’à 50 lb)' : 'Rail coach carry-on (up to 50 lbs)',
         isDefault: false
       };
     }
@@ -58,8 +69,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: 'No cruise limit (Cruise Stateroom)',
-        dimensions: 'Terminal security clearance sizer',
+        label: isFr ? 'Aucune limite croisière (Cabine)' : 'No cruise limit (Cruise Stateroom)',
+        dimensions: isFr ? 'Gabarit du scanner de sûreté portuaire' : 'Terminal security clearance sizer',
         note: null,
         isDefault: false
       };
@@ -68,8 +79,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: 'No bus limit (Under-seat / cargo hold)',
-        dimensions: 'Under-seat or cargo hold storage',
+        label: isFr ? 'Aucune limite autocar (Sous le siège / soute)' : 'No bus limit (Under-seat / cargo hold)',
+        dimensions: isFr ? 'Rangement sous le siège ou soute' : 'Under-seat or cargo hold storage',
         note: null,
         isDefault: false
       };
@@ -80,8 +91,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
     return {
       hasNoWeightLimit: false,
       limitLbs: 22,
-      label: '22 lbs limit (standard)',
-      dimensions: '22 x 14 x 9 in',
+      label: isFr ? 'Limite de 22 lb (standard)' : '22 lbs limit (standard)',
+      dimensions: isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in',
       note: null,
       isDefault: true
     };
@@ -99,13 +110,14 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
     return {
       hasNoWeightLimit: false,
       limitLbs: 22,
-      label: '22 lbs limit (standard)',
-      dimensions: '22 x 14 x 9 in',
+      label: isFr ? 'Limite de 22 lb (standard)' : '22 lbs limit (standard)',
+      dimensions: isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in',
       note: null,
       isDefault: true
     };
   }
 
+  const localizedMatch = localizeAllowanceLimit(match, activeLang);
   const weightNote = (match.carryOnWeightLimit || '').toLowerCase();
   const hasNoLimit =
     weightNote.includes('no weight limit') ||
@@ -118,9 +130,9 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
     return {
       hasNoWeightLimit: true,
       limitLbs: null,
-      label: `No airline limit (${match.company})`,
-      dimensions: match.carryOnLimit || '21.5 x 15.5 x 9 in',
-      note: match.carryOnWeightLimit,
+      label: isFr ? `Aucune limite de poids (${match.company})` : `No airline limit (${match.company})`,
+      dimensions: localizedMatch.carryOnLimit || (isFr ? '21,5 x 15,5 x 9 po' : '21.5 x 15.5 x 9 in'),
+      note: localizedMatch.carryOnWeightLimit,
       isDefault: false
     };
   }
@@ -131,25 +143,27 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
   return {
     hasNoWeightLimit: false,
     limitLbs: lbs,
-    label: `${lbs} lbs limit (${match.company})`,
-    dimensions: match.carryOnLimit || '22 x 14 x 9 in',
-    note: match.carryOnWeightLimit,
+    label: isFr ? `Limite de ${lbs} lb (${match.company})` : `${lbs} lbs limit (${match.company})`,
+    dimensions: localizedMatch.carryOnLimit || (isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in'),
+    note: localizedMatch.carryOnWeightLimit,
     isDefault: false
   };
 }
 
 /**
  * Single Source of Truth for computing a bag's weight vs carrier limit.
- * Fix 3: Headroom percentage is computed directly FROM displayed (rounded) weight.
- * Fix 4: Carrier carry-on policies with "no weight limit" (e.g. Air Canada) are respected.
- * Fix 1: Mode-aware (Car, Train, Cruise, Bus do not enforce flight 22-lb limits).
  */
 export function computeBagWeightStatus(
   bag: Bag,
   weightUnit: 'LBS' | 'KG' = 'LBS',
   companyName?: string,
-  travelType: string = 'PLANE'
+  travelType: string = 'PLANE',
+  lang?: AppLang
 ): BagWeightStatus {
+  const activeLang = resolveLang(lang);
+  const isFr = activeLang === 'fr-CA';
+  const unitLabel = isFr ? 'lb' : 'lbs';
+
   const emptyLbs = getBagEmptyWeightLbs(bag);
   const itemsLbs = (bag.items || []).reduce((sum, item) => {
     const w = item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name);
@@ -166,7 +180,7 @@ export function computeBagWeightStatus(
   const isFlight = !isCar && !isTrain && !isCruise && !isBus;
 
   const isCarryOn = bag.type === 'CARRY_ON';
-  const carryOnPolicy = isCarryOn ? getCarrierCarryOnPolicy(companyName, travelType) : null;
+  const carryOnPolicy = isCarryOn ? getCarrierCarryOnPolicy(companyName, travelType, activeLang) : null;
   const hasNoWeightLimit = isCar || (isCarryOn && Boolean(carryOnPolicy?.hasNoWeightLimit)) || (!isFlight && bag.type !== 'CHECKED');
 
   let limitLbs: number | null = null;
@@ -177,7 +191,6 @@ export function computeBagWeightStatus(
   } else if (bag.type === 'CHECKED') {
     limitLbs = bag.maxWeightLimitLbs || 50;
   } else {
-    // Personal item default
     const safePersonalMax = bag.maxWeightLimitLbs && bag.maxWeightLimitLbs < 40 ? bag.maxWeightLimitLbs : 15;
     limitLbs = isFlight ? safePersonalMax : (bag.maxWeightLimitLbs || 50);
   }
@@ -191,13 +204,32 @@ export function computeBagWeightStatus(
 
   if (hasNoWeightLimit || limitLbs === null) {
     pct = 0;
-    formattedPct = isCar ? 'No vehicle limit' : 'No limit';
+    formattedPct = isCar
+      ? (isFr ? 'Aucune limite véhicule' : 'No vehicle limit')
+      : (isFr ? 'Aucune limite' : 'No limit');
     isOverweight = false;
     isNearLimit = false;
     overweightAmountLbs = 0;
-    displayLimit = isCar ? 'No vehicle limit' : isTrain ? 'No rail limit' : isCruise ? 'No cruise limit' : isBus ? 'No bus limit' : 'No airline limit';
+    displayLimit = isFr
+      ? isCar
+        ? 'Aucune limite véhicule'
+        : isTrain
+          ? 'Aucune limite ferroviaire'
+          : isCruise
+            ? 'Aucune limite croisière'
+            : isBus
+              ? 'Aucune limite autocar'
+              : 'Aucune limite aérienne'
+      : isCar
+        ? 'No vehicle limit'
+        : isTrain
+          ? 'No rail limit'
+          : isCruise
+            ? 'No cruise limit'
+            : isBus
+              ? 'No bus limit'
+              : 'No airline limit';
   } else {
-    // Fix 3: Compute percentage FROM the displayed (rounded) weight (e.g. 21.9 / 22 = 99.5%, 22.5 / 22 = 102.3%)
     const rawPct = limitLbs > 0 ? (displayedWeightLbs / limitLbs) * 100 : 0;
     pct = Number(rawPct.toFixed(1));
     formattedPct = `${rawPct.toFixed(1)}%`;
@@ -207,12 +239,12 @@ export function computeBagWeightStatus(
 
     displayLimit = weightUnit === 'KG'
       ? `${Math.round(DefaultSuggestions.convertLbsToKg(limitLbs))} kg`
-      : `${limitLbs} lbs`;
+      : `${limitLbs} ${unitLabel}`;
   }
 
   const displayTotalWeight = weightUnit === 'KG'
     ? `${DefaultSuggestions.convertLbsToKg(displayedWeightLbs).toFixed(1)} kg`
-    : `${displayedWeightLbs.toFixed(1)} lbs`;
+    : `${displayedWeightLbs.toFixed(1)} ${unitLabel}`;
 
   return {
     bag,
@@ -234,14 +266,16 @@ export function computeBagWeightStatus(
 
 /**
  * Single Source of Truth for computing the entire trip's bag weights and overweight status.
- * Evaluates carrier carry-on limits properly (e.g. Air Canada will not flag carry-ons as overweight).
  */
 export function computeTripWeightStatus(
   trip: Trip,
-  weightUnit: 'LBS' | 'KG' = 'LBS'
+  weightUnit: 'LBS' | 'KG' = 'LBS',
+  lang?: AppLang
 ): TripWeightSummary {
+  const activeLang = resolveLang(lang);
+  const isFr = activeLang === 'fr-CA';
   const bags = trip.bags || [];
-  const bagStatuses = bags.map((b) => computeBagWeightStatus(b, weightUnit, trip.companyName, trip.travelType));
+  const bagStatuses = bags.map((b) => computeBagWeightStatus(b, weightUnit, trip.companyName, trip.travelType, activeLang));
 
   const overweightBags = bagStatuses.filter((b) => b.isOverweight);
   const nearLimitBags = bagStatuses.filter((b) => b.isNearLimit);
@@ -251,7 +285,7 @@ export function computeTripWeightStatus(
   const totalTripWeightLbs = bagStatuses.reduce((acc, b) => acc + b.displayedWeightLbs, 0);
   const displayTotalTripWeight = weightUnit === 'KG'
     ? `${DefaultSuggestions.convertLbsToKg(totalTripWeightLbs).toFixed(1)} kg`
-    : `${totalTripWeightLbs.toFixed(1)} lbs`;
+    : `${totalTripWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
 
   return {
     bagStatuses,

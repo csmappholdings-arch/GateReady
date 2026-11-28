@@ -6,6 +6,8 @@
     <script>
       (function () {
         try {
+          var p = window.location.pathname || '/';
+          document.documentElement.lang = (p === '/fr' || p.indexOf('/fr/') === 0) ? 'fr-CA' : 'en-CA';
           if (localStorage.getItem('gateready_dark_mode') === 'true') {
             document.documentElement.classList.add('dark');
           } else {
@@ -20,10 +22,12 @@
     <meta name="author" content="GateReady.ca" />
     <meta name="robots" content="index, follow" />
     <link rel="canonical" href="https://gateready.ca/" />
+    <!-- HREFLANG_START --><!-- HREFLANG_END -->
     <link rel="sitemap" type="application/xml" title="Sitemap" href="/sitemap.xml" />
 
     <!-- Open Graph / Facebook / LinkedIn / Slack -->
     <meta property="og:type" content="website" />
+    <meta property="og:locale" content="en_CA" />
     <meta property="og:url" content="https://gateready.ca/" />
     <meta property="og:site_name" content="GateReady.ca" />
     <meta property="og:title" content="GateReady.ca – Travel Smarter. Pack Better. Avoid Airport Surprises." />

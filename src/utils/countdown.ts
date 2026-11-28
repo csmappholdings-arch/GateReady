@@ -6,6 +6,8 @@
  * and reminder notifications.
  */
 
+import { AppLang, detectLangFromPath } from '../i18n/config';
+
 export interface DepartureCountdownResult {
   daysRemaining: number;
   isToday: boolean;
@@ -14,7 +16,7 @@ export interface DepartureCountdownResult {
   formattedCountdown: string;
 }
 
-export function getDaysUntilDeparture(departureDate?: string, departureTime?: string): number {
+export function getDaysUntilDeparture(departureDate?: string, _departureTime?: string): number {
   if (!departureDate) return 0;
   const [year, month, day] = departureDate.split('-').map(Number);
   if (!year || !month || !day) return 0;
@@ -31,27 +33,35 @@ export function getDaysUntilDeparture(departureDate?: string, departureTime?: st
 
 export function computeDepartureCountdown(
   departureDate?: string,
-  departureTime?: string
+  departureTime?: string,
+  lang?: AppLang
 ): DepartureCountdownResult {
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  const isFr = activeLang === 'fr-CA';
+
   if (!departureDate) {
     return {
       daysRemaining: 999,
       isToday: false,
       isTomorrow: false,
       isPast: false,
-      formattedCountdown: 'No departure set'
+      formattedCountdown: isFr ? 'Aucun départ défini' : 'No departure set'
     };
   }
 
   const days = getDaysUntilDeparture(departureDate, departureTime);
 
   if (days < 0) {
+    const abs = Math.abs(days);
     return {
       daysRemaining: days,
       isToday: false,
       isTomorrow: false,
       isPast: true,
-      formattedCountdown: `Departed ${Math.abs(days)} day${Math.abs(days) === 1 ? '' : 's'} ago`
+      formattedCountdown: isFr
+        ? `Départ il y a ${abs} jour${abs === 1 ? '' : 's'}`
+        : `Departed ${abs} day${abs === 1 ? '' : 's'} ago`
     };
   }
 
@@ -61,7 +71,7 @@ export function computeDepartureCountdown(
       isToday: true,
       isTomorrow: false,
       isPast: false,
-      formattedCountdown: 'DEPARTING TODAY'
+      formattedCountdown: isFr ? 'DÉPART AUJOURD’HUI' : 'DEPARTING TODAY'
     };
   }
 
@@ -71,7 +81,7 @@ export function computeDepartureCountdown(
       isToday: false,
       isTomorrow: true,
       isPast: false,
-      formattedCountdown: '1 DAY UNTIL DEPARTURE'
+      formattedCountdown: isFr ? '1 JOUR AVANT LE DÉPART' : '1 DAY UNTIL DEPARTURE'
     };
   }
 
@@ -80,6 +90,6 @@ export function computeDepartureCountdown(
     isToday: false,
     isTomorrow: false,
     isPast: false,
-    formattedCountdown: `${days} DAYS UNTIL DEPARTURE`
+    formattedCountdown: isFr ? `${days} JOURS AVANT LE DÉPART` : `${days} DAYS UNTIL DEPARTURE`
   };
 }

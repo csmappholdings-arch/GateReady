@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Trip, BagType, BagMaterial, Bag, TravelType, LuggageProfile } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { cleanDuplicateCitySuffix } from '../data/transitStationsData';
 import { 
@@ -85,6 +86,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
   } = usePacking();
 
   const { tier, openPaywall } = useSubscription();
+  const { lang, isFr } = useLanguage();
 
   useEffect(() => {
     if (initialTab) {
@@ -99,8 +101,8 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
     });
   }, [activeTab, trip.id]);
 
-  const score = calculateTravelReadinessScore(trip);
-  const smartSuggestions = generateSmartPackingSuggestions(trip);
+  const score = calculateTravelReadinessScore(trip, lang);
+  const smartSuggestions = generateSmartPackingSuggestions(trip, lang);
 
   const allItems = trip.bags.flatMap((b) => b.items);
   const totalItems = allItems.length;
@@ -129,7 +131,11 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       profile.material,
       profile.emptyBagWeightLbs
     );
-    setSaveToast(`Added ${profile.name} to trip luggage!`);
+    setSaveToast(
+      isFr
+        ? `${profile.name} ajouté aux bagages du voyage !`
+        : `Added ${profile.name} to trip luggage!`
+    );
     setTimeout(() => setSaveToast(null), 3000);
   };
 
@@ -146,14 +152,27 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       suggestion.category,
       suggestion.defaultQty
     );
-    setSaveToast(`Added "${suggestion.name}" to ${targetBag.label}!`);
+    setSaveToast(
+      isFr
+        ? `« ${suggestion.name} » ajouté à ${targetBag.label} !`
+        : `Added "${suggestion.name}" to ${targetBag.label}!`
+    );
     setTimeout(() => setSaveToast(null), 3000);
     trackEvent('packing_template_applied', { item_name: suggestion.name });
   };
 
   const isFlight = !trip.travelType || trip.travelType === 'PLANE';
-  const rulesTabLabel =
-    trip.travelType === 'TRAIN'
+  const rulesTabLabel = isFr
+    ? trip.travelType === 'TRAIN'
+      ? 'Règles ferroviaires'
+      : trip.travelType === 'BUS'
+      ? 'Règles autocar'
+      : trip.travelType === 'CRUISE'
+      ? 'Règles croisière'
+      : trip.travelType === 'CAR'
+      ? 'Règles route'
+      : 'Règles aériennes'
+    : trip.travelType === 'TRAIN'
       ? 'Rail Rules'
       : trip.travelType === 'BUS'
       ? 'Bus Rules'
@@ -162,6 +181,25 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       : trip.travelType === 'CAR'
       ? 'Road Rules'
       : 'Airline Rules';
+
+  const getTabLabel = (tab: WorkspaceTab): string => {
+    if (!isFr) {
+      if (tab === 'Checklist') return 'Packing Checklist';
+      if (tab === 'AirlineRules') return rulesTabLabel;
+      if (tab === 'Documents') return 'Travel Documents';
+      if (tab === 'Summary') return 'Trip Summary';
+      return tab;
+    }
+    switch (tab) {
+      case 'Overview': return 'Aperçu';
+      case 'Travellers': return 'Voyageurs';
+      case 'Luggage': return 'Bagages';
+      case 'Checklist': return 'Liste de bagages';
+      case 'AirlineRules': return rulesTabLabel;
+      case 'Documents': return 'Documents de voyage';
+      case 'Summary': return 'Résumé du voyage';
+    }
+  };
 
   const getModeIcon = (type: TravelType) => {
     switch (type) {
@@ -191,7 +229,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
           className="inline-flex items-center gap-2 text-xs font-bold text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-white transition-colors cursor-pointer"
         >
           <ArrowLeft className="w-4 h-4" />
-          <span>← Back to Travel Dashboard</span>
+          <span>{isFr ? '← Retour au tableau de bord' : '← Back to Travel Dashboard'}</span>
         </button>
 
         <div className="flex items-center gap-2">
@@ -202,7 +240,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
               className="h-8 px-3 rounded-xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5 cursor-pointer"
             >
               <Edit3 className="w-3.5 h-3.5" />
-              <span>Edit Trip Details</span>
+              <span>{isFr ? 'Modifier les détails' : 'Edit Trip Details'}</span>
             </button>
           )}
 
@@ -212,7 +250,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             className="h-8 px-3 rounded-xl bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
           >
             <Luggage className="w-3.5 h-3.5" />
-            <span>Luggage Library</span>
+            <span>{isFr ? 'Bibliothèque de bagages' : 'Luggage Library'}</span>
           </button>
         </div>
       </div>
@@ -235,21 +273,21 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
           </div>
 
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
-            {cleanDuplicateCitySuffix(trip.originCity) || 'Departure'} → {cleanDuplicateCitySuffix(trip.destinationCity) || trip.name}
+            {cleanDuplicateCitySuffix(trip.originCity) || (isFr ? 'Départ' : 'Departure')} → {cleanDuplicateCitySuffix(trip.destinationCity) || trip.name}
           </h1>
 
           <div className="flex items-center gap-3 text-xs text-purple-200 flex-wrap pt-0.5">
             {trip.departureDate && (
               <span className="flex items-center gap-1">
                 <Calendar className="w-3.5 h-3.5 text-purple-300" />
-                Departure: <strong>{trip.departureDate}</strong> {trip.departureTime ? `at ${trip.departureTime}` : ''}
+                {isFr ? 'Départ :' : 'Departure:'} <strong>{trip.departureDate}</strong> {trip.departureTime ? `${isFr ? 'à' : 'at'} ${trip.departureTime}` : ''}
               </span>
             )}
             {trip.returnTripDate && (
-              <span>· Return: <strong>{trip.returnTripDate}</strong></span>
+              <span>· {isFr ? 'Retour :' : 'Return:'} <strong>{trip.returnTripDate}</strong></span>
             )}
-            <span>· <strong>{travelersCount}</strong> {travelersCount === 1 ? 'Traveler' : 'Travelers'}</span>
-            <span>· <strong>{trip.bags.length}</strong> {trip.bags.length === 1 ? 'Bag' : 'Bags'}</span>
+            <span>· <strong>{travelersCount}</strong> {isFr ? (travelersCount === 1 ? 'voyageur' : 'voyageurs') : (travelersCount === 1 ? 'Traveler' : 'Travelers')}</span>
+            <span>· <strong>{trip.bags.length}</strong> {isFr ? (trip.bags.length === 1 ? 'bagage' : 'bagages') : (trip.bags.length === 1 ? 'Bag' : 'Bags')}</span>
           </div>
         </div>
 
@@ -258,7 +296,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
           <div className="p-3.5 px-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-right space-y-1">
             <div className="flex items-center gap-2 justify-end">
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-200">
-                Readiness Score
+                {isFr ? 'Indice de préparation' : 'Readiness Score'}
               </span>
               <span className={`text-[10px] font-black uppercase px-2 py-0.2 rounded-md ${score.statusColor}`}>
                 {score.statusLabel}
@@ -273,10 +311,10 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
           {daysRemaining !== null && (
             <div className="p-3.5 px-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-center space-y-0.5 min-w-[90px]">
               <p className="text-[10px] font-black uppercase tracking-wider text-amber-300">
-                Departure
+                {isFr ? 'Départ' : 'Departure'}
               </p>
               <p className="text-xl font-black text-white">
-                {daysRemaining <= 0 ? 'TODAY' : `${daysRemaining}d`}
+                {daysRemaining <= 0 ? (isFr ? 'AUJ.' : 'TODAY') : `${daysRemaining}${isFr ? ' j' : 'd'}`}
               </p>
             </div>
           )}
@@ -286,7 +324,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       {/* Clean 7-Tab Navigation Bar (Section 2) */}
       <div className="sm:sticky sm:top-16 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md py-2 border-b border-purple-100 dark:border-purple-950 shadow-xs">
         <nav
-          aria-label="Trip workspace navigation tabs"
+          aria-label={isFr ? 'Onglets de l’espace de travail du voyage' : 'Trip workspace navigation tabs'}
           className="p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-1 overflow-x-auto no-scrollbar"
         >
           <button
@@ -299,7 +337,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             }`}
           >
             <LayoutDashboard className="w-3.5 h-3.5" />
-            <span>Overview</span>
+            <span>{isFr ? 'Aperçu' : 'Overview'}</span>
           </button>
 
           <button
@@ -312,7 +350,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             }`}
           >
             <Users className="w-3.5 h-3.5" />
-            <span>Travellers</span>
+            <span>{isFr ? 'Voyageurs' : 'Travellers'}</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
               {travelersCount}
             </span>
@@ -328,7 +366,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             }`}
           >
             <Luggage className="w-3.5 h-3.5" />
-            <span>Luggage</span>
+            <span>{isFr ? 'Bagages' : 'Luggage'}</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
               {trip.bags.length}
             </span>
@@ -344,7 +382,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             }`}
           >
             <CheckSquare className="w-3.5 h-3.5" />
-            <span>Packing Checklist</span>
+            <span>{isFr ? 'Liste de bagages' : 'Packing Checklist'}</span>
             <span className="text-[10px] px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
               {packingPercent}%
             </span>
@@ -373,7 +411,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             }`}
           >
             <FileCheck className="w-3.5 h-3.5" />
-            <span>Travel Documents</span>
+            <span>{isFr ? 'Documents de voyage' : 'Travel Documents'}</span>
           </button>
 
           <button
@@ -386,7 +424,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             }`}
           >
             <ClipboardCheck className="w-3.5 h-3.5" />
-            <span>Trip Summary</span>
+            <span>{isFr ? 'Résumé du voyage' : 'Trip Summary'}</span>
           </button>
         </nav>
       </div>
@@ -399,13 +437,15 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
                 <span className="text-xs font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                  Departure Readiness Audit
+                  {isFr ? 'Vérification de préparation au départ' : 'Departure Readiness Audit'}
                 </span>
                 <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-                  Travel Readiness Score: {score.totalScore} / 100
+                  {isFr ? 'Indice de préparation :' : 'Travel Readiness Score:'} {score.totalScore} / 100
                 </h3>
                 <p className="text-xs text-slate-500">
-                  Complete audit across packing progress, bag weights, document checklists, and {isFlight ? 'flight' : 'departure'} schedules.
+                  {isFr
+                    ? `Bilan complet de votre avancement, poids des bagages, documents et horaires ${isFlight ? 'de vol' : 'de départ'}.`
+                    : `Complete audit across packing progress, bag weights, document checklists, and ${isFlight ? 'flight' : 'departure'} schedules.`}
                 </p>
               </div>
 
@@ -416,7 +456,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                   className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
                 >
                   <Sparkles className="w-4 h-4 text-amber-300" />
-                  <span>Improve My Travel Readiness</span>
+                  <span>{isFr ? 'Améliorer ma préparation' : 'Improve My Travel Readiness'}</span>
                 </button>
               )}
             </div>
@@ -429,7 +469,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">1. Packing</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '1. Contenu' : '1. Packing'}</span>
                   <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.packing.score}/30</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -444,7 +484,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">2. Baggage</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '2. Bagages' : '2. Baggage'}</span>
                   <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.baggage.score}/30</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -459,7 +499,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">3. Travellers</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '3. Voyageurs' : '3. Travellers'}</span>
                   <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.travellers.score}/15</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -474,7 +514,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
                 <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">4. Documents</span>
+                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '4. Documents' : '4. Documents'}</span>
                   <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.documents.score}/15</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -490,7 +530,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
               >
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
-                    {isFlight ? '5. Flight Review' : '5. Trip Review'}
+                    {isFr ? (isFlight ? '5. Bilan du vol' : '5. Bilan du voyage') : (isFlight ? '5. Flight Review' : '5. Trip Review')}
                   </span>
                   <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.finalReview.score}/10</span>
                 </div>
@@ -507,7 +547,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-purple-200/90 dark:border-purple-900/60 shadow-sm space-y-4">
               <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
                 <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-                <span>Next Preparation Steps</span>
+                <span>{isFr ? 'Prochaines étapes de préparation' : 'Next Preparation Steps'}</span>
               </h3>
 
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -522,10 +562,12 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                         <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.2 rounded ${
                           rec.priority === 'HIGH' ? 'bg-rose-100 text-rose-700' : 'bg-purple-100 text-purple-700'
                         }`}>
-                          {rec.priority} Priority
+                          {isFr
+                            ? `Priorité ${rec.priority === 'HIGH' ? 'haute' : rec.priority === 'MEDIUM' ? 'moyenne' : 'basse'}`
+                            : `${rec.priority} Priority`}
                         </span>
                         <span className="text-[10px] font-bold text-slate-400 group-hover:text-purple-600 transition-colors">
-                          {rec.targetTab}
+                          {getTabLabel(rec.targetTab as WorkspaceTab)}
                         </span>
                       </div>
                       <h4 className="font-bold text-xs text-slate-900 dark:text-white">
@@ -553,10 +595,12 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 <div>
                   <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
                     <Sparkles className="w-4 h-4 text-purple-600" />
-                    <span>Smart Packing Recommendations</span>
+                    <span>{isFr ? 'Suggestions intelligentes de contenu' : 'Smart Packing Recommendations'}</span>
                   </h3>
                   <p className="text-xs text-slate-500">
-                    Recommended items tailored to {trip.destinationCity || 'your destination'}. Tap &ldquo;+ Add&rdquo; to approve into your luggage.
+                    {isFr
+                      ? `Articles recommandés pour ${trip.destinationCity || 'votre destination'}. Appuyez sur « + Ajouter » pour les approuver dans vos bagages.`
+                      : `Recommended items tailored to ${trip.destinationCity || 'your destination'}. Tap “+ Add” to approve into your luggage.`}
                   </p>
                 </div>
               </div>
@@ -585,7 +629,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                             className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] flex items-center gap-1 cursor-pointer"
                           >
                             <Plus className="w-3 h-3" />
-                            <span>Add</span>
+                            <span>{isFr ? 'Ajouter' : 'Add'}</span>
                           </button>
                         </div>
                       ))}

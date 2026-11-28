@@ -1,10 +1,11 @@
 import React from 'react';
-import { 
-  Gift, 
+import {
+  Gift,
   Crown
 } from 'lucide-react';
 import { SocialLinks } from './SocialLinks';
 import { useSubscriptionOptional } from '../context/SubscriptionContext';
+import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 
 interface AppFooterProps {
   onOpenPricing?: () => void;
@@ -18,18 +19,19 @@ export const AppFooter: React.FC<AppFooterProps> = ({
   onOpenAirlineGuides
 }) => {
   const subscription = useSubscriptionOptional();
+  const { isFr, lPath } = useLanguage();
   const isPro = subscription?.isPro ?? false;
 
   return (
     <footer className="w-full mt-auto border-t border-purple-100 dark:border-purple-950/80 bg-white/90 dark:bg-slate-950/90 backdrop-blur-md py-8 px-4 sm:px-6 lg:px-8 xl:px-10 text-xs text-slate-500 dark:text-slate-400">
       <div className="w-full max-w-[1600px] mx-auto space-y-6">
-        
+
         {/* Top: Brand info & Mission */}
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-4 border-b border-purple-100/70 dark:border-slate-800/80">
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-3 text-center sm:text-left">
             <a
-              href="/"
-              aria-label="GateReady – Return to homepage"
+              href={lPath('/')}
+              aria-label={isFr ? 'GateReady – Retour à la page d’accueil' : 'GateReady – Return to homepage'}
               className="flex items-center gap-1.5 hover:opacity-90 transition-opacity rounded-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
             >
               <span className="font-black text-sm text-slate-900 dark:text-white">
@@ -41,7 +43,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             </a>
             <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Calibrated luggage tare weight meters, TSA 3-1-1 compliance, and 42 airline baggage allowance guides.
+              {isFr
+                ? 'Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et guides de franchise de bagages pour 42 compagnies aériennes.'
+                : 'Calibrated luggage tare weight meters, TSA 3-1-1 compliance, and 42 airline baggage allowance guides.'}
             </p>
           </div>
 
@@ -53,7 +57,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-bold text-xs hover:from-purple-600 hover:to-indigo-700 transition-all cursor-pointer shadow-xs active:scale-95"
               >
                 <Gift className="w-3.5 h-3.5 text-amber-200" />
-                <span>Refer a Friend (Get 1 Mo Free)</span>
+                <span>{isFr ? 'Parrainer un ami (1 mois gratuit)' : 'Refer a Friend (Get 1 Mo Free)'}</span>
               </button>
             )}
 
@@ -64,15 +68,15 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 className="text-purple-600 dark:text-purple-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>Plans from $1.99/mo</span>
+                <span>{isFr ? 'Forfaits dès 1,99 $/mois' : 'Plans from $1.99/mo'}</span>
               </button>
             ) : (
               <a
-                href="/pricing"
+                href={lPath('/pricing')}
                 className="text-purple-600 dark:text-purple-400 font-bold hover:underline flex items-center gap-1"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>Plans from $1.99/mo</span>
+                <span>{isFr ? 'Forfaits dès 1,99 $/mois' : 'Plans from $1.99/mo'}</span>
               </a>
             ))}
           </div>
@@ -83,47 +87,47 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           {/* Column 1: Tools */}
           <div className="space-y-2">
             <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
-              Tools
+              {isFr ? 'Outils' : 'Tools'}
             </h3>
             <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
               <li>
-                <a href="/airlines/" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Airline Baggage Guides
+                <a href={lPath('/airlines/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Guides des bagages par compagnie' : 'Airline Baggage Guides'}
                 </a>
               </li>
               <li>
-                <a href="/baggage-fee-calculator/" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Baggage Fee Calculator
+                <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
                 </a>
               </li>
               <li>
-                <a href="/tsa-liquids-checker" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  TSA 3-1-1 Liquids Checker
+                <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Vérificateur de liquides 3-1-1' : 'TSA 3-1-1 Liquids Checker'}
                 </a>
               </li>
               <li>
-                <a href="/carry-on-checker" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Carry-On Size Checker
+                <a href={lPath('/carry-on-checker')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Vérificateur de gabarit cabine' : 'Carry-On Size Checker'}
                 </a>
               </li>
               <li>
-                <a href="/packing-list-7-day" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  7-Day Packing List
+                <a href={lPath('/packing-list-7-day')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Liste de vérification 7 jours' : '7-Day Packing List'}
                 </a>
               </li>
               <li>
-                <a href="/tare-weight" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Tare Weight Guide
+                <a href={lPath('/tare-weight')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Guide'}
                 </a>
               </li>
               <li>
-                <a href="/entry-requirements" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Entry Requirements
+                <a href={lPath('/entry-requirements')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Exigences d’entrée et passeport' : 'Entry Requirements'}
                 </a>
               </li>
               <li>
-                <a href="/requirements" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Requirements Hub
+                <a href={lPath('/requirements')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Centre des exigences de voyage' : 'Requirements Hub'}
                 </a>
               </li>
               {onOpenAirlineGuides && (
@@ -133,7 +137,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                     onClick={onOpenAirlineGuides}
                     className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer text-purple-600 dark:text-purple-400 font-bold"
                   >
-                    Quick Intel Modal
+                    {isFr ? 'Aperçu rapide des franchises' : 'Quick Intel Modal'}
                   </button>
                 </li>
               )}
@@ -143,39 +147,39 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           {/* Column 2: Product */}
           <div className="space-y-2">
             <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
-              Product
+              {isFr ? 'Produit' : 'Product'}
             </h3>
             <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
               {!isPro && (
                 <li>
-                  <a href="/pricing" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                    Pricing & Plans
+                  <a href={lPath('/pricing')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                    {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
                   </a>
                 </li>
               )}
               <li>
-                <a href="/how-it-works" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  How It Works
+                <a href={lPath('/how-it-works')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Comment ça fonctionne' : 'How It Works'}
                 </a>
               </li>
               <li>
-                <a href="/demo" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Interactive Demo
+                <a href={lPath('/demo')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Démo interactive' : 'Interactive Demo'}
                 </a>
               </li>
               <li>
-                <a href="/about" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  About
+                <a href={lPath('/about')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'À propos' : 'About'}
                 </a>
               </li>
               <li>
-                <a href="/faq" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  FAQ
+                <a href={lPath('/faq')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Foire aux questions (FAQ)' : 'FAQ'}
                 </a>
               </li>
               <li>
-                <a href="/changelog" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Changelog
+                <a href={lPath('/changelog')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Nouveautés' : 'Changelog'}
                 </a>
               </li>
             </ul>
@@ -184,37 +188,37 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           {/* Column 3: Support & Legal */}
           <div className="space-y-2">
             <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
-              Support & Legal
+              {isFr ? 'Soutien et mentions légales' : 'Support & Legal'}
             </h3>
             <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
               <li>
-                <a href="/contact" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-semibold text-purple-700 dark:text-purple-300">
-                  Contact Support
+                <a href={lPath('/contact')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-semibold text-purple-700 dark:text-purple-300">
+                  {isFr ? 'Contacter le soutien' : 'Contact Support'}
                 </a>
               </li>
               <li>
-                <a href="/privacy" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Privacy Policy
+                <a href={lPath('/privacy')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Politique de confidentialité' : 'Privacy Policy'}
                 </a>
               </li>
               <li>
-                <a href="/terms" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Terms of Service
+                <a href={lPath('/terms')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Conditions d’utilisation' : 'Terms of Service'}
                 </a>
               </li>
               <li>
-                <a href="/cookies" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Cookies & Storage
+                <a href={lPath('/cookies')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Témoins et stockage' : 'Cookies & Storage'}
                 </a>
               </li>
               <li>
-                <a href="/refunds" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  14-Day Refunds
+                <a href={lPath('/refunds')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Remboursements 14 jours' : '14-Day Refunds'}
                 </a>
               </li>
               <li>
-                <a href="/security" className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  Security Safeguards
+                <a href={lPath('/security')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Sécurité des données' : 'Security Safeguards'}
                 </a>
               </li>
             </ul>
@@ -223,9 +227,19 @@ export const AppFooter: React.FC<AppFooterProps> = ({
 
         {/* Bottom Copyright line: © CSM App Holdings */}
         <div className="pt-3 text-center text-[10px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-slate-100 dark:border-slate-900">
-          <span>© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.</span>
+          <span>
+            {isFr
+              ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.'
+              : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}
+          </span>
           <div className="flex flex-wrap items-center justify-center gap-3">
-            <span>Sole official support contact: <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 hover:underline">csmappholdings@gmail.com</a></span>
+            <span>
+              {isFr ? 'Soutien officiel unique : ' : 'Sole official support contact: '}
+              <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 hover:underline">
+                csmappholdings@gmail.com
+              </a>
+            </span>
+            <LanguageSwitcher variant="footer" />
             <SocialLinks variant="footer" />
           </div>
         </div>

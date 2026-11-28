@@ -1,51 +1,69 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { AIRLINE_GUIDES, AirlineGuideItem } from '../data/airlineGuidesData';
-import { 
-  Plane, 
-  Search, 
-  Scale, 
-  Luggage, 
-  ArrowRight, 
-  Calculator, 
-  ShieldCheck, 
-  ExternalLink,
+import { AIRLINE_GUIDES } from '../data/airlineGuidesData';
+import {
+  Plane,
+  Search,
+  Scale,
+  Luggage,
+  ShieldCheck,
   ChevronRight
 } from 'lucide-react';
 import { SocialLinks } from '../components/SocialLinks';
 import { PublicHeader } from '../components/PublicHeader';
 import { applySeoHead } from './PageLayout';
+import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
+import { getPageMetaForLang } from '../i18n/pagesFr';
+import { formatAirlineFeeFr, getLocalizedAirlineGuide } from '../i18n/airlinesFr';
 
 export const AirlineIndexPage: React.FC = () => {
+  const { lang, isFr, lPath } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'Canada' | 'USA' | 'Europe' | 'Asia'>('ALL');
 
   useEffect(() => {
-    applySeoHead({
-      path: '/airlines/',
-      title: 'Airline Baggage Allowance Guides (42 Airlines) – GateReady',
-      description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for all 42 major airlines across Canada, the US, Europe, and Asia.',
-      keywords: 'airline baggage allowance, carry on dimensions by airline, checked baggage fees by airline, airline baggage limits 2026, luggage scale',
-      heading: 'Airline Baggage Allowance & Fee Directory',
-      subheading: 'Published carry-on sizers, weight caps, and baggage fees for 42 global airlines.',
-      schemaType: 'CollectionPage'
-    });
+    const meta = getPageMetaForLang('/airlines', lang);
+    if (meta) {
+      applySeoHead(meta, lang);
+    }
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
-  }, []);
+  }, [lang]);
 
   const filteredAirlines = useMemo(() => {
     const q = searchQuery.toLowerCase().trim();
-    return AIRLINE_GUIDES.filter((item) => {
-      const matchesSearch = 
+    return AIRLINE_GUIDES.map((raw) => ({
+      raw,
+      localized: getLocalizedAirlineGuide(raw, lang)
+    })).filter(({ raw, localized }) => {
+      const matchesSearch =
         !q ||
-        item.name.toLowerCase().includes(q) ||
-        item.countryLabel.toLowerCase().includes(q) ||
-        item.slug.includes(q);
-      const matchesRegion = selectedRegion === 'ALL' || item.region === selectedRegion;
+        raw.name.toLowerCase().includes(q) ||
+        raw.countryLabel.toLowerCase().includes(q) ||
+        localized.countryLabel.toLowerCase().includes(q) ||
+        raw.slug.includes(q);
+      const matchesRegion = selectedRegion === 'ALL' || raw.region === selectedRegion;
       return matchesSearch && matchesRegion;
     });
-  }, [searchQuery, selectedRegion]);
+  }, [searchQuery, selectedRegion, lang]);
+
+  const getRegionLabel = (r: 'ALL' | 'Canada' | 'USA' | 'Europe' | 'Asia') => {
+    if (!isFr) {
+      return r === 'ALL' ? 'All 42 Airlines' : r === 'Asia' ? 'Asia & Middle East' : r;
+    }
+    switch (r) {
+      case 'ALL':
+        return 'Les 42 compagnies';
+      case 'Canada':
+        return 'Canada';
+      case 'USA':
+        return 'États-Unis';
+      case 'Europe':
+        return 'Europe';
+      case 'Asia':
+        return 'Asie et Moyen-Orient';
+    }
+  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -53,10 +71,10 @@ export const AirlineIndexPage: React.FC = () => {
         activePath="/airlines/"
         rightAction={
           <a
-            href="/baggage-fee-calculator/"
+            href={lPath('/baggage-fee-calculator/')}
             className="text-xs font-bold text-purple-700 hover:text-purple-900 px-3 py-1.5 rounded-xl border border-purple-200 hover:bg-purple-50 transition-colors"
           >
-            Fee Calculator
+            {isFr ? 'Calculateur de frais' : 'Fee Calculator'}
           </a>
         }
       />
@@ -66,15 +84,19 @@ export const AirlineIndexPage: React.FC = () => {
         <div className="max-w-4xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black uppercase tracking-wider">
             <Plane className="w-3.5 h-3.5 text-purple-600" />
-            <span>Official Allowance Database · 42 Global Carriers</span>
+            <span>
+              {isFr ? 'Base de données officielle · 42 transporteurs mondiaux' : 'Official Allowance Database · 42 Global Carriers'}
+            </span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
-            Airline Baggage Allowance & Fee Guides
+            {isFr ? 'Guides des franchises et frais de bagages par compagnie' : 'Airline Baggage Allowance & Fee Guides'}
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Published carry-on dimensions, weight limits, and checked baggage fee tables across North America, Europe, Asia, and the Middle East.
+            {isFr
+              ? 'Dimensions publiées en cabine, plafonds de poids et tableaux de frais de bagages enregistrés en Amérique du Nord, en Europe, en Asie et au Moyen-Orient.'
+              : 'Published carry-on dimensions, weight limits, and checked baggage fee tables across North America, Europe, Asia, and the Middle East.'}
           </p>
 
           {/* Search and Filter Controls */}
@@ -83,7 +105,11 @@ export const AirlineIndexPage: React.FC = () => {
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
-                placeholder="Search by airline (e.g. Air Canada, WestJet, Delta, Ryanair)..."
+                placeholder={
+                  isFr
+                    ? 'Rechercher une compagnie (ex. Air Canada, WestJet, Delta, Ryanair)...'
+                    : 'Search by airline (e.g. Air Canada, WestJet, Delta, Ryanair)...'
+                }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="w-full h-11 pl-10 pr-4 text-xs font-semibold rounded-2xl border border-purple-200 bg-white text-slate-900 shadow-xs focus:outline-hidden focus:border-purple-600"
@@ -102,7 +128,7 @@ export const AirlineIndexPage: React.FC = () => {
                       : 'bg-white text-slate-600 border border-slate-200 hover:border-purple-300 hover:text-purple-700'
                   }`}
                 >
-                  {r === 'ALL' ? 'All 42 Airlines' : r === 'Asia' ? 'Asia & Middle East' : r}
+                  {getRegionLabel(r)}
                 </button>
               ))}
             </div>
@@ -115,135 +141,154 @@ export const AirlineIndexPage: React.FC = () => {
         {/* Direct-Answer Summary */}
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs mb-8 space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
-            42-Airline Allowance Overview · Verified November 26, 2026
+            {isFr
+              ? 'Aperçu des franchises de 42 compagnies · Vérifié le 26 novembre 2026'
+              : '42-Airline Allowance Overview · Verified November 26, 2026'}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
-            GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for 42 airline policies across Canada (5 carriers), the United States (11 carriers, including Spirit&apos;s archived policy following its May 2, 2026 shutdown), Europe (13 carriers), and Asia-Pacific &amp; the Middle East (13 carriers). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European and Asia-Pacific carriers enforce 15.4 to 22 lb (7–10 kg) cabin caps and Basic or UltraBasic fares restrict travelers to a free personal item only. Verified November 26, 2026—fees and rules vary by route, fare family, loyalty status, and operating carrier; always confirm with your airline before departure.
+            {isFr
+              ? 'GateReady indexe les gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour 42 politiques aériennes au Canada (5 transporteurs), aux États-Unis (11 transporteurs, incluant la politique archivée de Spirit à la suite de son arrêt des vols le 2 mai 2026), en Europe (13 transporteurs) et en Asie-Pacifique et Moyen-Orient (13 transporteurs). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs européens et d’Asie-Pacifique appliquent des plafonds de 15,4 à 22 lb (7–10 kg) et les tarifs Base / UltraBasic se limitent à un article personnel gratuit. Vérifié le 26 novembre 2026 — les tarifs et règles varient selon la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant ; confirmez toujours auprès de votre compagnie avant le départ.'
+              : "GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for 42 airline policies across Canada (5 carriers), the United States (11 carriers, including Spirit's archived policy following its May 2, 2026 shutdown), Europe (13 carriers), and Asia-Pacific & the Middle East (13 carriers). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European and Asia-Pacific carriers enforce 15.4 to 22 lb (7–10 kg) cabin caps and Basic or UltraBasic fares restrict travelers to a free personal item only. Verified November 26, 2026—fees and rules vary by route, fare family, loyalty status, and operating carrier; always confirm with your airline before departure."}
           </p>
         </section>
 
         <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
           <h2 className="text-sm font-black uppercase tracking-wider text-slate-700">
-            Showing {filteredAirlines.length} of 42 Airlines
+            {isFr
+              ? `Affichage de ${filteredAirlines.length} sur 42 compagnies aériennes`
+              : `Showing ${filteredAirlines.length} of 42 Airlines`}
           </h2>
           <div className="flex items-center gap-3 text-xs text-slate-500">
             <span className="flex items-center gap-1">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Published Tables</span>
+              <span>{isFr ? 'Barèmes publiés' : 'Published Tables'}</span>
             </span>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filteredAirlines.map((item) => (
-            <article 
-              key={item.id}
-              className="p-5 rounded-3xl bg-white border border-purple-100 shadow-xs hover:shadow-md hover:border-purple-300 transition-all flex flex-col justify-between"
-            >
-              <div className="space-y-3">
-                <div className="flex items-start justify-between gap-2">
-                  <div className="flex items-center gap-2">
-                    <span className="text-2xl">{item.flag}</span>
-                    <div>
-                      <h3 className="text-base font-black text-slate-900 leading-tight">
-                        {item.name}
-                      </h3>
-                      <span className="text-[11px] font-semibold text-purple-700">
-                        {item.countryLabel}
+          {filteredAirlines.map(({ raw, localized: item }) => {
+            const hasNoCap = (raw.limits.carryOnWeightLimit || '').toLowerCase().includes('no');
+            return (
+              <article
+                key={item.id}
+                className="p-5 rounded-3xl bg-white border border-purple-100 shadow-xs hover:shadow-md hover:border-purple-300 transition-all flex flex-col justify-between"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <span className="text-2xl">{item.flag}</span>
+                      <div>
+                        <h3 className="text-base font-black text-slate-900 leading-tight">
+                          {item.name}
+                        </h3>
+                        <span className="text-[11px] font-semibold text-purple-700">
+                          {item.countryLabel}
+                        </span>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
+                      {isFr ? getRegionLabel(item.region) : item.region}
+                    </span>
+                  </div>
+
+                  {/* Carry-on and Checked Summary */}
+                  <div className="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-slate-500 flex items-center gap-1 shrink-0">
+                        <Luggage className="w-3.5 h-3.5 text-purple-600" />
+                        <span>{isFr ? 'Cabine :' : 'Carry-On:'}</span>
+                      </span>
+                      <span className="font-bold text-slate-800 text-right truncate">
+                        {item.limits.carryOnLimit.split('(')[0].trim()}
+                      </span>
+                    </div>
+
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-slate-500 flex items-center gap-1 shrink-0">
+                        <Scale className="w-3.5 h-3.5 text-purple-600" />
+                        <span>{isFr ? 'Plafond cabine :' : 'Carry-On Cap:'}</span>
+                      </span>
+                      <span className={`font-bold text-right text-[11px] ${
+                        hasNoCap
+                          ? 'text-emerald-700'
+                          : 'text-purple-900'
+                      }`}>
+                        {item.limits.carryOnWeightLimit
+                          ? (item.limits.carryOnWeightLimit.includes('(')
+                              ? item.limits.carryOnWeightLimit.split('(')[0].trim()
+                              : item.limits.carryOnWeightLimit.split(';')[0].trim())
+                          : isFr ? 'Règle applicable' : 'Rule applies'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-start justify-between gap-2">
+                      <span className="text-slate-500 shrink-0">
+                        {isFr ? '1er bagage enregistré :' : '1st Checked Bag:'}
+                      </span>
+                      <span className="font-black text-purple-700">
+                        {isFr
+                          ? item.fees.firstCheckedFee === 0
+                            ? 'GRATUIT (0 $)'
+                            : formatAirlineFeeFr(item.fees.firstCheckedFee, item.fees.currencySymbol, item.fees.currency)
+                          : item.fees.firstCheckedFee === 0
+                            ? 'FREE ($0)'
+                            : item.fees.currencySymbol.includes(item.fees.currency)
+                              ? `${item.fees.currencySymbol}${item.fees.firstCheckedFee}`
+                              : `${item.fees.currencySymbol}${item.fees.firstCheckedFee} ${item.fees.currency}`}
                       </span>
                     </div>
                   </div>
-                  <span className="text-[10px] font-bold text-slate-500 bg-slate-100 px-2 py-0.5 rounded-full shrink-0">
-                    {item.region}
+                </div>
+
+                {/* Action Link */}
+                <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
+                    {isFr ? `Vérifié le ${item.fees.lastVerified}` : `Verified ${item.fees.lastVerified}`}
                   </span>
+                  <a
+                    href={lPath(item.canonicalPath)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-800 group"
+                  >
+                    <span>{isFr ? 'Voir le guide' : 'View Guide'}</span>
+                    <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+                  </a>
                 </div>
-
-                {/* Carry-on and Checked Summary */}
-                <div className="space-y-1.5 pt-2 border-t border-slate-100 text-xs">
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-slate-500 flex items-center gap-1 shrink-0">
-                      <Luggage className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Carry-On:</span>
-                    </span>
-                    <span className="font-bold text-slate-800 text-right truncate">
-                      {item.limits.carryOnLimit.split('(')[0].trim()}
-                    </span>
-                  </div>
-
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-slate-500 flex items-center gap-1 shrink-0">
-                      <Scale className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Carry-On Cap:</span>
-                    </span>
-                    <span className={`font-bold text-right text-[11px] ${
-                      (item.limits.carryOnWeightLimit || '').toLowerCase().includes('no') 
-                        ? 'text-emerald-700' 
-                        : 'text-purple-900'
-                    }`}>
-                      {item.limits.carryOnWeightLimit
-                        ? (item.limits.carryOnWeightLimit.includes('(')
-                            ? item.limits.carryOnWeightLimit.split('(')[0].trim()
-                            : item.limits.carryOnWeightLimit.split(';')[0].trim())
-                        : 'Rule applies'}
-                    </span>
-                  </div>
-
-                  <div className="flex items-start justify-between gap-2">
-                    <span className="text-slate-500 shrink-0">1st Checked Bag:</span>
-                    <span className="font-black text-purple-700">
-                      {item.fees.firstCheckedFee === 0 
-                        ? 'FREE ($0)' 
-                        : item.fees.currencySymbol.includes(item.fees.currency)
-                          ? `${item.fees.currencySymbol}${item.fees.firstCheckedFee}`
-                          : `${item.fees.currencySymbol}${item.fees.firstCheckedFee} ${item.fees.currency}`}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Link */}
-              <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
-                  Verified {item.fees.lastVerified}
-                </span>
-                <a
-                  href={item.canonicalPath}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-800 group"
-                >
-                  <span>View Guide</span>
-                  <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-                </a>
-              </div>
-            </article>
-          ))}
+              </article>
+            );
+          })}
         </div>
 
         {/* Informative Hub Footer */}
         <section className="mt-12 p-6 sm:p-8 rounded-3xl bg-white border border-purple-100 text-xs text-slate-600 space-y-4">
           <h2 className="text-base font-black text-slate-900">
-            About the GateReady 42-Airline Allowance Engine
+            {isFr
+              ? 'À propos du moteur de franchises aériennes GateReady (42 compagnies)'
+              : 'About the GateReady 42-Airline Allowance Engine'}
           </h2>
           <p className="leading-relaxed">
-            Airlines enforce different sizer dimensions and weight allowances at every departure gate. GateReady actively tracks published limits across North America, Europe, Asia, and Oceania. All figures are verified directly from published airline fee schedules.
+            {isFr
+              ? 'Chaque compagnie aérienne impose ses propres gabarits de dimensionnement et limites de poids à la porte d’embarquement. GateReady répertorie les limites publiées en Amérique du Nord, en Europe, en Asie et en Océanie, vérifiées directement d’après les barèmes officiels des transporteurs.'
+              : 'Airlines enforce different sizer dimensions and weight allowances at every departure gate. GateReady actively tracks published limits across North America, Europe, Asia, and Oceania. All figures are verified directly from published airline fee schedules.'}
           </p>
           <div className="flex flex-wrap gap-4 pt-2 text-xs font-bold">
-            <a href="/baggage-fee-calculator/" className="text-purple-600 hover:underline">
-              → Interactive Baggage Fee Calculator
+            <a href={lPath('/baggage-fee-calculator/')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Calculateur interactif de frais de bagages' : '→ Interactive Baggage Fee Calculator'}
             </a>
-            <a href="/carry-on-checker" className="text-purple-600 hover:underline">
-              → Carry-On Size &amp; Weight Checker
+            <a href={lPath('/carry-on-checker')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Vérificateur de gabarit et poids cabine' : '→ Carry-On Size & Weight Checker'}
             </a>
-            <a href="/tsa-liquids-checker" className="text-purple-600 hover:underline">
-              → TSA 3-1-1 Liquids Checker
+            <a href={lPath('/tsa-liquids-checker')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Vérificateur de liquides 3-1-1 TSA / ACSTA' : '→ TSA 3-1-1 Liquids Checker'}
             </a>
-            <a href="/packing-list-7-day" className="text-purple-600 hover:underline">
-              → 7-Day Carry-On Packing List
+            <a href={lPath('/packing-list-7-day')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Liste de bagages cabine 7 jours' : '→ 7-Day Carry-On Packing List'}
             </a>
-            <a href="/tare-weight" className="text-purple-600 hover:underline">
-              → Suitcase Tare Weight Explainer
+            <a href={lPath('/tare-weight')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Guide du poids à vide (tare)' : '→ Suitcase Tare Weight Explainer'}
             </a>
-            <a href="/entry-requirements" className="text-purple-600 hover:underline">
-              → International Travel Entry Rules
+            <a href={lPath('/entry-requirements')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Exigences d’entrée et passeport' : '→ International Travel Entry Rules'}
             </a>
           </div>
         </section>
@@ -256,26 +301,36 @@ export const AirlineIndexPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <span className="font-black text-lg tracking-tight text-white">Gate<span className="text-purple-400">Ready</span></span>
               <span className="text-slate-600">|</span>
-              <span className="text-slate-400">Smart Trip Packing & Baggage Limits</span>
+              <span className="text-slate-400">
+                {isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}
+              </span>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold">
-              <a href="/airlines/" className="hover:text-purple-300">Airline Guides</a>
-              <a href="/baggage-fee-calculator/" className="hover:text-purple-300">Fee Calculator</a>
-              <a href="/tsa-liquids-checker" className="hover:text-purple-300">TSA Liquids</a>
-              <a href="/carry-on-checker" className="hover:text-purple-300">Carry-On Checker</a>
-              <a href="/packing-list-7-day" className="hover:text-purple-300">7-Day Packing</a>
-              <a href="/tare-weight" className="hover:text-purple-300">Tare Weight</a>
-              <a href="/entry-requirements" className="hover:text-purple-300">Entry Rules</a>
-              <a href="/pricing" className="hover:text-purple-300">Pricing</a>
-              <a href="/faq" className="hover:text-purple-300">FAQ</a>
-              <a href="/about" className="hover:text-purple-300">About</a>
-              <a href="/contact" className="hover:text-purple-300">Contact Support</a>
+              <a href={lPath('/airlines/')} className="hover:text-purple-300">{isFr ? 'Guides aériens' : 'Airline Guides'}</a>
+              <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
+              <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
+              <a href={lPath('/carry-on-checker')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+              <a href={lPath('/packing-list-7-day')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
+              <a href={lPath('/tare-weight')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
+              <a href={lPath('/entry-requirements')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
+              <a href={lPath('/pricing')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
+              <a href={lPath('/faq')} className="hover:text-purple-300">FAQ</a>
+              <a href={lPath('/about')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
+              <a href={lPath('/contact')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-            <div>© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.</div>
+            <div>
+              {isFr
+                ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.'
+                : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <span>Sole official contact: <a href="mailto:csmappholdings@gmail.com" className="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
+              <span>
+                {isFr ? 'Soutien officiel unique : ' : 'Sole official contact: '}
+                <a href="mailto:csmappholdings@gmail.com" className="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a>
+              </span>
+              <LanguageSwitcher variant="footer" />
               <SocialLinks variant="darkFooter" />
             </div>
           </div>

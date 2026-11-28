@@ -44,6 +44,9 @@ import { EntryRequirementsCard } from './EntryRequirementsCard';
 import { BaggageFeeEstimatorCard } from './BaggageFeeEstimatorCard';
 import { PrintPackingListModal } from './PrintPackingListModal';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT, FEE_MATH_STATEMENT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR, FEE_MATH_STATEMENT_FR } from '../i18n/faqFr';
+import { getBagTypeLabelFr } from '../i18n/appFr';
+import { useLanguage } from '../i18n/LanguageContext';
 import { SharePackingListModal } from './SharePackingListModal';
 import { getCarrierCarryOnPolicy, computeBagWeightStatus } from '../utils/bagWeightAnalysis';
 import { RebalanceBagsModal } from './RebalanceBagsModal';
@@ -76,6 +79,11 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   } = usePacking();
   const { isPro, canAddBag, openPaywall } = useSubscription();
   const { loading: authLoading, hasCachedAuth } = useAuth();
+  const { lang, isFr } = useLanguage();
+  const activeTrialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
+  const activeTrialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
+  const activeFeeMath = isFr ? FEE_MATH_STATEMENT_FR : FEE_MATH_STATEMENT;
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
 
   const isProOrLoading = isPro || authLoading || hasCachedAuth;
 
@@ -105,13 +113,13 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
 
   // Carrier carry-on allowance intelligence (Air Canada, Trains, Car, etc.)
   const carrierCarryOnPolicy = useMemo(() => {
-    return getCarrierCarryOnPolicy(trip.companyName, trip.travelType);
-  }, [trip.companyName, trip.travelType]);
+    return getCarrierCarryOnPolicy(trip.companyName, trip.travelType, lang);
+  }, [trip.companyName, trip.travelType, lang]);
 
   // Overweight fee avoidance radar (uses shared computeBagWeightStatus single source of truth)
   const bagWeightAnalysis = useMemo(() => {
     return (trip.bags || []).map((b) => {
-      const status = computeBagWeightStatus(b, weightUnit, trip.companyName, trip.travelType);
+      const status = computeBagWeightStatus(b, weightUnit, trip.companyName, trip.travelType, lang);
       return {
         bag: b,
         emptyLbs: status.emptyLbs,
@@ -127,7 +135,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
         hasNoLimit: status.hasNoWeightLimit
       };
     });
-  }, [trip.bags, weightUnit, trip.companyName, trip.travelType]);
+  }, [trip.bags, weightUnit, trip.companyName, trip.travelType, lang]);
 
   const overweightRiskBag = bagWeightAnalysis.find((b) => b.isOverweight || b.isNearLimit);
   const lightestBag = useMemo(() => {
@@ -149,8 +157,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           window.dispatchEvent(
             new CustomEvent('gateready:soft-limit-notice', {
               detail: {
-                message:
-                  'Pack an item or check your readiness score first. Suggest-first Rebalance Bags is included on Silver ($1.99/mo or $19.99/yr) and 7-day trial accounts.'
+                message: isFr
+                  ? 'Emballez d’abord un article ou consultez votre score de préparation. La fonction suggérée Rééquilibrer les bagages est incluse avec Argent (1,99 $/mois ou 19,99 $/an) et l’essai de 7 jours.'
+                  : 'Pack an item or check your readiness score first. Suggest-first Rebalance Bags is included on Silver ($1.99/mo or $19.99/yr) and 7-day trial accounts.'
               }
             })
           );
@@ -177,6 +186,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   };
 
   const getBagTypeBadge = (type: BagType) => {
+    if (isFr) {
+      return getBagTypeLabelFr(type, trip.travelType);
+    }
     switch (type) {
       case 'PERSONAL':
         return 'Personal Item';
@@ -190,7 +202,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   };
 
   const getBagWeightCap = (bag: Bag): number => {
-    const status = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType);
+    const status = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang);
     if (status.hasNoWeightLimit || status.limitLbs === null) {
       return 0;
     }
@@ -200,6 +212,13 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   };
 
   const getNoLimitNote = () => {
+    if (isFr) {
+      if (isCar) return 'Aucune limite de poids véhicule';
+      if (trip.travelType === 'TRAIN') return 'Aucune limite ferroviaire · Voiture';
+      if (trip.travelType === 'CRUISE') return 'Aucune limite croisière · Cabine';
+      if (trip.travelType === 'BUS') return 'Aucune limite autocar · Soute / sous le siège';
+      return `Aucune limite aérienne · ${trip.companyName || 'Air Canada'}`;
+    }
     if (isCar) return 'No vehicle weight limit';
     if (trip.travelType === 'TRAIN') return 'No rail weight limit · Rail coach';
     if (trip.travelType === 'CRUISE') return 'No cruise weight limit · Cruise stateroom';
@@ -210,7 +229,11 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   // Safe Add Bag check (strictly limits Free to 2 bags)
   const handleOpenAddBagSafe = () => {
     if (!isPro && trip.bags.length >= 2) {
-      openPaywall(`Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+      openPaywall(
+        isFr
+          ? `Le forfait Gratuit est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
+          : `Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+      );
       return;
     }
     onOpenAddBag();
@@ -218,7 +241,11 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
 
   const handleOpenQrTagSafe = (bag: Bag) => {
     if (!isPro) {
-      openPaywall(`Emergency QR Luggage Tags are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+      openPaywall(
+        isFr
+          ? `Les étiquettes bagage QR d’urgence sont débloquées avec les forfaits Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+          : `Emergency QR Luggage Tags are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+      );
       return;
     }
     setShowQrModalForBag(bag);
@@ -226,14 +253,22 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
 
   // Safe 1-Click Luggage Bundles
   const applyLuggageBundle = (bundle: 'CARRY_ON_ONLY' | 'CHECKED_PLUS_CARRY' | 'MINIMALIST') => {
-    const primary = trip.familyMembers?.[0] || 'Traveler 1';
+    const primary = trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
     if (!isPro) {
       if (bundle === 'CHECKED_PLUS_CARRY') {
-        openPaywall(`Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+        openPaywall(
+          isFr
+            ? `Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
+            : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+        );
         return;
       }
       if (trip.bags.length >= 2) {
-        openPaywall(`Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+        openPaywall(
+          isFr
+            ? `Le forfait Gratuit est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
+            : `Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+        );
         return;
       }
     }
@@ -244,27 +279,31 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
         openPaywall(checkCarry.reason);
         return;
       }
-      addBagToTrip(trip.id, 'CARRY_ON', 'Carry-On Roller', primary);
+      addBagToTrip(trip.id, 'CARRY_ON', isFr ? 'Valise de cabine' : 'Carry-On Roller', primary);
       if (trip.bags.length + 1 < 2) {
         const checkPersonal = canAddBag([...trip.bags, { id: 'temp', type: 'CARRY_ON' } as any], 'PERSONAL');
         if (checkPersonal.allowed) {
-          addBagToTrip(trip.id, 'PERSONAL', 'Personal Backpack', primary);
+          addBagToTrip(trip.id, 'PERSONAL', isFr ? 'Sac à dos personnel' : 'Personal Backpack', primary);
         }
       }
     } else if (bundle === 'CHECKED_PLUS_CARRY') {
       if (!isPro) {
-        openPaywall(`Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+        openPaywall(
+          isFr
+            ? `Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
+            : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+        );
         return;
       }
-      addBagToTrip(trip.id, 'CHECKED', 'Checked Suitcase (50 lbs)', primary);
-      addBagToTrip(trip.id, 'CARRY_ON', 'Carry-On Roller', primary);
+      addBagToTrip(trip.id, 'CHECKED', isFr ? 'Valise enregistrée (50 lb)' : 'Checked Suitcase (50 lbs)', primary);
+      addBagToTrip(trip.id, 'CARRY_ON', isFr ? 'Valise de cabine' : 'Carry-On Roller', primary);
     } else if (bundle === 'MINIMALIST') {
       const checkPersonal = canAddBag(trip.bags, 'PERSONAL');
       if (!checkPersonal.allowed) {
         openPaywall(checkPersonal.reason);
         return;
       }
-      addBagToTrip(trip.id, 'PERSONAL', 'Minimalist Backpack', primary);
+      addBagToTrip(trip.id, 'PERSONAL', isFr ? 'Sac à dos minimaliste' : 'Minimalist Backpack', primary);
     }
   };
 
@@ -298,8 +337,8 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
 
   const activeBagStatus = useMemo(() => {
     if (!activeBag) return null;
-    return computeBagWeightStatus(activeBag, weightUnit, trip.companyName, trip.travelType);
-  }, [activeBag, weightUnit, trip.companyName, trip.travelType]);
+    return computeBagWeightStatus(activeBag, weightUnit, trip.companyName, trip.travelType, lang);
+  }, [activeBag, weightUnit, trip.companyName, trip.travelType, lang]);
 
   const activeBagHasNoWeightLimit = activeBagStatus ? activeBagStatus.hasNoWeightLimit : false;
   const activeWeightCap = activeBag ? getBagWeightCap(activeBag) : (weightUnit === 'KG' ? 10 : 22);
@@ -322,7 +361,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
     if (weightUnit === 'KG') {
       return `${(lbs * 0.45359237).toFixed(1)} kg`;
     }
-    return `${lbs.toFixed(1)} lbs`;
+    return `${lbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
   };
 
   // Filtered items in active bag
@@ -377,31 +416,46 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-purple-600 dark:text-purple-400">
-                  Luggage & Packing Inventory
+                  {isFr ? 'Inventaire et bagages' : 'Luggage & Packing Inventory'}
                 </span>
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                  {isFlight ? 'TSA / CATSA & Tare Ready' : 'Tare & Weight Verified'}
+                  {isFr
+                    ? (isFlight ? 'ACSTA / TSA et tare prêts' : 'Tare et poids vérifiés')
+                    : (isFlight ? 'TSA / CATSA & Tare Ready' : 'Tare & Weight Verified')}
                 </span>
               </div>
               <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                Bags, Suitcase Scales & Packing Manifest
+                {isFr ? 'Bagages, balances et manifeste d’emballage' : 'Bags, Suitcase Scales & Packing Manifest'}
               </h1>
             </div>
             <span className="text-xs font-black text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950 px-2.5 py-0.5 rounded-full shrink-0">
-              {trip.bags.length} {trip.bags.length === 1 ? 'Bag Configured' : 'Bags Configured'}
+              {trip.bags.length}{' '}
+              {isFr
+                ? (trip.bags.length === 1 ? 'bagage configuré' : 'bagages configurés')
+                : (trip.bags.length === 1 ? 'Bag Configured' : 'Bags Configured')}
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
-            {isFlight
-              ? 'Estimated weight meters, empty luggage tare deductions, TSA liquid regulation compliance, and airline overhead sizer auditing.'
-              : trip.travelType === 'CAR'
-                ? 'Estimated weight meters, empty luggage tare deductions, and vehicle trunk & cargo space limits.'
-                : trip.travelType === 'TRAIN'
-                  ? 'Estimated weight meters, empty luggage tare deductions, and rail coach luggage allowances.'
-                  : trip.travelType === 'CRUISE'
-                    ? 'Estimated weight meters, empty luggage tare deductions, and cruise stateroom baggage allowances.'
-                    : 'Estimated weight meters, empty luggage tare deductions, and coach bus baggage limits.'}
+            {isFr
+              ? isFlight
+                ? 'Balances estimatives, déduction du poids à vide (tare), conformité des liquides ACSTA/TSA et vérification des gabarits en cabine.'
+                : trip.travelType === 'CAR'
+                  ? 'Balances estimatives, déduction du poids à vide (tare) et limites de chargement du coffre.'
+                  : trip.travelType === 'TRAIN'
+                    ? 'Balances estimatives, déduction du poids à vide (tare) et franchises de bagages en train.'
+                    : trip.travelType === 'CRUISE'
+                      ? 'Balances estimatives, déduction du poids à vide (tare) et franchises de cabine en croisière.'
+                      : 'Balances estimatives, déduction du poids à vide (tare) et limites de bagages en autocar.'
+              : isFlight
+                ? 'Estimated weight meters, empty luggage tare deductions, TSA liquid regulation compliance, and airline overhead sizer auditing.'
+                : trip.travelType === 'CAR'
+                  ? 'Estimated weight meters, empty luggage tare deductions, and vehicle trunk & cargo space limits.'
+                  : trip.travelType === 'TRAIN'
+                    ? 'Estimated weight meters, empty luggage tare deductions, and rail coach luggage allowances.'
+                    : trip.travelType === 'CRUISE'
+                      ? 'Estimated weight meters, empty luggage tare deductions, and cruise stateroom baggage allowances.'
+                      : 'Estimated weight meters, empty luggage tare deductions, and coach bus baggage limits.'}
           </p>
         </div>
 
@@ -411,40 +465,40 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             type="button"
             onClick={() => setShowTarePresetsModal(true)}
             className="h-9 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-50 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
-            title="Configure empty luggage tare weights for Hard Shell & Fabric bags"
+            title={isFr ? 'Configurer le poids à vide (tare) des valises rigides et en tissu' : 'Configure empty luggage tare weights for Hard Shell & Fabric bags'}
           >
             <Scale className="w-3.5 h-3.5 text-purple-600" />
-            <span>Tare Presets</span>
+            <span>{isFr ? 'Poids à vide (tare)' : 'Tare Presets'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowPresetsModal(true)}
             className="h-9 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-50 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
-            title="Apply ready-to-go packing presets and templates"
+            title={isFr ? 'Appliquer des modèles et trousses d’emballage prêts à l’emploi' : 'Apply ready-to-go packing presets and templates'}
           >
             <FolderCheck className="w-3.5 h-3.5 text-purple-600" />
-            <span>Templates</span>
+            <span>{isFr ? 'Modèles' : 'Templates'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowPrintModal(true)}
             className="h-9 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-50 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
-            title="Print complete itemized packing list and baggage manifest"
+            title={isFr ? 'Imprimer la liste complète d’articles et le manifeste des bagages' : 'Print complete itemized packing list and baggage manifest'}
           >
             <Printer className="w-3.5 h-3.5 text-purple-600" />
-            <span>Print List</span>
+            <span>{isFr ? 'Imprimer' : 'Print List'}</span>
           </button>
 
           <button
             type="button"
             onClick={() => setShowShareModal(true)}
             className="h-9 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-50 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
-            title="Share packing list link with friends & family"
+            title={isFr ? 'Partager le lien de la liste avec vos proches' : 'Share packing list link with friends & family'}
           >
             <Share2 className="w-3.5 h-3.5 text-purple-600" />
-            <span>Share List</span>
+            <span>{isFr ? 'Partager' : 'Share List'}</span>
           </button>
 
           <button
@@ -453,7 +507,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             className="h-9 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/25 transition-all cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Add Bag</span>
+            <span>{isFr ? 'Ajouter un bagage' : 'Add Bag'}</span>
             {!isProOrLoading && trip.bags.length >= 2 && (
               <span className="text-[9px] bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md font-black flex items-center gap-0.5 ml-0.5">
                 <Crown className="w-2.5 h-2.5 fill-purple-950" /> Max
@@ -470,19 +524,27 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             <Luggage className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
             <div>
               <span className="font-extrabold text-purple-950 dark:text-purple-200">
-                Free Plan: 2 Bags Included ({Math.min(trip.bags.length, 2)}/2 used)
+                {isFr
+                  ? `Forfait Gratuit : 2 bagages inclus (${Math.min(trip.bags.length, 2)}/2 utilisés)`
+                  : `Free Plan: 2 Bags Included (${Math.min(trip.bags.length, 2)}/2 used)`}
               </span>
               <p className="text-[11px] text-purple-800/80 dark:text-purple-300/80">
-                {TRIAL_CTA_LABEL} to unlock unlimited bags &amp; multiple checked suitcases — {TRIAL_TERMS_EXACT.charAt(0).toLowerCase() + TRIAL_TERMS_EXACT.slice(1)}
+                {isFr
+                  ? `${activeTrialCta} pour débloquer des bagages illimités et plusieurs valises enregistrées — ${activeTrialTerms.charAt(0).toLowerCase() + activeTrialTerms.slice(1)}`
+                  : `${TRIAL_CTA_LABEL} to unlock unlimited bags & multiple checked suitcases — ${TRIAL_TERMS_EXACT.charAt(0).toLowerCase() + TRIAL_TERMS_EXACT.slice(1)}`}
               </p>
             </div>
           </div>
 
           <button
-            onClick={() => openPaywall(`Free plan includes 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`)}
+            onClick={() => openPaywall(
+              isFr
+                ? `Le forfait Gratuit inclut 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
+                : `Free plan includes 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+            )}
             className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 font-black text-xs uppercase tracking-wider shrink-0 cursor-pointer shadow-xs hover:from-amber-500 hover:to-amber-600"
           >
-            Try 7 days free
+            {isFr ? 'Essai gratuit 7 jours' : 'Try 7 days free'}
           </button>
         </div>
       )}
@@ -510,18 +572,43 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black uppercase tracking-wider">
-                  {overweightRiskBag.isOverweight 
-                    ? (isFlight ? 'High Overweight Risk (Steep Airline Overweight Penalty)' : 'Luggage Limit Warning (Exceeds Allowance)') 
-                    : (isFlight ? 'Airline Overweight Warning (85%+ Capacity)' : 'Luggage Weight Warning (85%+ Capacity)')}
+                  {isFr
+                    ? overweightRiskBag.isOverweight
+                      ? (isFlight ? 'Risque élevé de surpoids (frais de bagage excédentaire élevés)' : 'Alerte limite de bagage (dépasse la franchise)')
+                      : (isFlight ? 'Avertissement surpoids aérien (85 %+ de la capacité)' : 'Avertissement poids bagage (85 %+ de la capacité)')
+                    : overweightRiskBag.isOverweight
+                      ? (isFlight ? 'High Overweight Risk (Steep Airline Overweight Penalty)' : 'Luggage Limit Warning (Exceeds Allowance)')
+                      : (isFlight ? 'Airline Overweight Warning (85%+ Capacity)' : 'Luggage Weight Warning (85%+ Capacity)')}
                 </span>
                 <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-white/70 dark:bg-black/40">
-                  {overweightRiskBag.bag.label}: {overweightRiskBag.formattedWeight} / {overweightRiskBag.capLbs} lbs ({overweightRiskBag.formattedPct}) · incl. {overweightRiskBag.emptyLbs.toFixed(1)} lbs {overweightRiskBag.bag.material === 'FABRIC' ? 'fabric' : 'hard shell'} bag tare
+                  {isFr ? (
+                    <>
+                      {overweightRiskBag.bag.label} : {overweightRiskBag.formattedWeight} /{' '}
+                      {weightUnit === 'KG'
+                        ? Math.round(overweightRiskBag.capLbs * 0.45359237)
+                        : overweightRiskBag.capLbs}{' '}
+                      {unitLabel} ({overweightRiskBag.formattedPct}) · incl.{' '}
+                      {(weightUnit === 'KG'
+                        ? DefaultSuggestions.convertLbsToKg(overweightRiskBag.emptyLbs)
+                        : overweightRiskBag.emptyLbs
+                      ).toFixed(1)}{' '}
+                      {unitLabel} tare ({overweightRiskBag.bag.material === 'FABRIC' ? 'tissu' : 'coque rigide'})
+                    </>
+                  ) : (
+                    <>
+                      {overweightRiskBag.bag.label}: {overweightRiskBag.formattedWeight} / {overweightRiskBag.capLbs} lbs ({overweightRiskBag.formattedPct}) · incl. {overweightRiskBag.emptyLbs.toFixed(1)} lbs {overweightRiskBag.bag.material === 'FABRIC' ? 'fabric' : 'hard shell'} bag tare
+                    </>
+                  )}
                 </span>
               </div>
               <p className="text-xs mt-0.5 opacity-90 leading-relaxed">
-                {isFlight 
-                  ? `Major airlines charge $100–$150 fees for bags over limits. Shift dense items into ${lightestBag?.bag.label || 'another bag'} to avoid overweight fees.`
-                  : `Shift dense items into ${lightestBag?.bag.label || 'another bag'} to keep your luggage easy to manage and within limits.`}
+                {isFr
+                  ? isFlight
+                    ? `Les grands transporteurs facturent de 100 $ à 150 $ pour les bagages en surpoids. Déplacez des articles denses vers ${lightestBag?.bag.label || 'un autre bagage'} pour éviter ces frais.`
+                    : `Déplacez des articles denses vers ${lightestBag?.bag.label || 'un autre bagage'} pour garder vos bagages légers et conformes aux limites.`
+                  : isFlight
+                    ? `Major airlines charge $100–$150 fees for bags over limits. Shift dense items into ${lightestBag?.bag.label || 'another bag'} to avoid overweight fees.`
+                    : `Shift dense items into ${lightestBag?.bag.label || 'another bag'} to keep your luggage easy to manage and within limits.`}
               </p>
             </div>
           </div>
@@ -537,7 +624,11 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               }`}
             >
               <Scale className="w-4 h-4" />
-              <span>{isPro ? 'Rebalance Bags' : 'Rebalance (7-Day Trial)'}</span>
+              <span>
+                {isFr
+                  ? (isPro ? 'Rééquilibrer les bagages' : 'Rééquilibrer (essai 7 jours)')
+                  : (isPro ? 'Rebalance Bags' : 'Rebalance (7-Day Trial)')}
+              </span>
             </button>
           </div>
         </div>
@@ -549,20 +640,20 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       <div className="space-y-2">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <label className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Select Bag to Pack &amp; Manage Items:
+            {isFr ? 'Sélectionnez un bagage à préparer et gérer :' : 'Select Bag to Pack & Manage Items:'}
           </label>
           {trip.bags.length >= 2 && (
             <button
               type="button"
               onClick={handleOpenRebalance}
               className="h-8 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-50 dark:hover:bg-purple-950/50 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
-              title="Review suggested item shifts across your bags"
+              title={isFr ? 'Examiner les transferts d’articles suggérés entre vos bagages' : 'Review suggested item shifts across your bags'}
             >
               <Scale className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span>Rebalance Bags</span>
+              <span>{isFr ? 'Rééquilibrer les bagages' : 'Rebalance Bags'}</span>
               {!isProOrLoading && (
                 <span className="text-[9px] font-black uppercase bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md">
-                  Silver+
+                  {isFr ? 'Argent+' : 'Silver+'}
                 </span>
               )}
             </button>
@@ -621,7 +712,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                               : 'bg-indigo-100/80 text-indigo-800 dark:bg-indigo-950/80 dark:text-indigo-300'
                           }`}>
                             {bagMat === 'HARD_SHELL' ? <Shield className="w-2.5 h-2.5 text-purple-600 shrink-0" /> : <Layers className="w-2.5 h-2.5 text-indigo-500 shrink-0" />}
-                            <span>{bagMat === 'HARD_SHELL' ? 'Hard' : 'Fabric'} · {dispEmpty.toFixed(1)}{weightUnit.toLowerCase()}</span>
+                            <span>
+                              {bagMat === 'HARD_SHELL' ? (isFr ? 'Rigide' : 'Hard') : (isFr ? 'Tissu' : 'Fabric')} · {dispEmpty.toFixed(1)} {unitLabel}
+                            </span>
                           </span>
                         </div>
                       </div>
@@ -635,7 +728,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                         setBagToEdit(bag);
                       }}
                       className="p-1 rounded-lg text-slate-400 hover:text-purple-600 hover:bg-purple-50 cursor-pointer"
-                      title="Edit bag name, shell or tare weight"
+                      title={isFr ? 'Modifier le nom, la coque ou la tare' : 'Edit bag name, shell or tare weight'}
                     >
                       <Edit3 className="w-3.5 h-3.5" />
                     </button>
@@ -655,18 +748,20 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                   <div>
                     {bagHasNoWeightLimit ? (
                       <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 block">
-                        {dispWeight.toFixed(1)} {weightUnit}{' '}
+                        {dispWeight.toFixed(1)} {unitLabel}{' '}
                         <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                           ({getNoLimitNote()})
                         </span>
                       </span>
                     ) : (
                       <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 block">
-                        {dispWeight.toFixed(1)} {weightUnit.toLowerCase()} / {limit} {weightUnit.toLowerCase()} cap
+                        {dispWeight.toFixed(1)} {unitLabel} / {limit} {unitLabel} {isFr ? 'max' : 'cap'}
                       </span>
                     )}
                     <span className="text-[9px] text-slate-400 font-medium">
-                      incl. {dispEmpty.toFixed(1)} {weightUnit.toLowerCase()} bag
+                      {isFr
+                        ? `incl. bagage ${dispEmpty.toFixed(1)} ${unitLabel}`
+                        : `incl. ${dispEmpty.toFixed(1)} ${unitLabel} bag`}
                     </span>
                   </div>
                   <span className={`text-[10px] font-extrabold px-2 py-0.5 rounded-full ${
@@ -674,7 +769,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                       ? 'bg-emerald-100 text-emerald-700'
                       : 'bg-purple-100 text-purple-700'
                   }`}>
-                    {bagPacked}/{bagTotal} packed
+                    {bagPacked}/{bagTotal} {isFr ? 'emballés' : 'packed'}
                   </span>
                 </div>
               </div>
@@ -688,17 +783,19 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               <Luggage className="w-6 h-6" />
             </div>
             <h3 className="font-extrabold text-slate-800 dark:text-white text-base">
-              No bags added to this trip yet
+              {isFr ? 'Aucun bagage ajouté à ce voyage pour l’instant' : 'No bags added to this trip yet'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 mb-5 max-w-sm mx-auto">
-              Add a carry-on roller, personal backpack, or checked suitcase to start packing and {isFlight ? 'checking airline weight limits' : 'checking luggage weight limits'}.
+              {isFr
+                ? `Ajoutez un bagage à main, un sac personnel ou une valise enregistrée pour commencer à emballer et ${isFlight ? 'vérifier les limites des transporteurs aériens' : 'vérifier les limites de poids'}.`
+                : `Add a carry-on roller, personal backpack, or checked suitcase to start packing and ${isFlight ? 'checking airline weight limits' : 'checking luggage weight limits'}.`}
             </p>
             <button
               onClick={handleOpenAddBagSafe}
               className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-md shadow-purple-600/25 active:scale-95 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4" />
-              <span>Add Your First Bag</span>
+              <span>{isFr ? 'Ajouter votre premier bagage' : 'Add Your First Bag'}</span>
             </button>
           </div>
         )}
@@ -725,7 +822,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                   </span>
                   {activeBag.assignedTo && (
                     <span className="text-[10px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
-                      Packer: {activeBag.assignedTo}
+                      {isFr ? 'Préparateur :' : 'Packer:'} {activeBag.assignedTo}
                     </span>
                   )}
 
@@ -739,10 +836,10 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                           ? 'bg-purple-600 text-white shadow-2xs'
                           : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                       }`}
-                      title={`Switch to Hard Shell (preset tare: ${getTareDisplay(activeBag.type, 'HARD_SHELL')})`}
+                      title={isFr ? `Passer à la coque rigide (tare par défaut : ${getTareDisplay(activeBag.type, 'HARD_SHELL')})` : `Switch to Hard Shell (preset tare: ${getTareDisplay(activeBag.type, 'HARD_SHELL')})`}
                     >
                       <Shield className="w-2.5 h-2.5" />
-                      <span>Hard Shell ({getTareDisplay(activeBag.type, 'HARD_SHELL')})</span>
+                      <span>{isFr ? 'Coque rigide' : 'Hard Shell'} ({getTareDisplay(activeBag.type, 'HARD_SHELL')})</span>
                     </button>
                     <button
                       type="button"
@@ -752,16 +849,25 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                           ? 'bg-purple-600 text-white shadow-2xs'
                           : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                       }`}
-                      title={`Switch to Fabric Bag (preset tare: ${getTareDisplay(activeBag.type, 'FABRIC')})`}
+                      title={isFr ? `Passer au bagage en tissu (tare par défaut : ${getTareDisplay(activeBag.type, 'FABRIC')})` : `Switch to Fabric Bag (preset tare: ${getTareDisplay(activeBag.type, 'FABRIC')})`}
                     >
                       <Layers className="w-2.5 h-2.5" />
-                      <span>Fabric ({getTareDisplay(activeBag.type, 'FABRIC')})</span>
+                      <span>{isFr ? 'Tissu' : 'Fabric'} ({getTareDisplay(activeBag.type, 'FABRIC')})</span>
                     </button>
                   </div>
                 </div>
                 <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                  {activeBag.items.filter((i) => i.isPacked).length} of {activeBag.items.length}{' '}
-                  {activeBag.items.length === 1 ? 'item' : 'items'} packed in this bag
+                  {isFr ? (
+                    <>
+                      {activeBag.items.filter((i) => i.isPacked).length} sur {activeBag.items.length}{' '}
+                      {activeBag.items.length === 1 ? 'article emballé' : 'articles emballés'} dans ce bagage
+                    </>
+                  ) : (
+                    <>
+                      {activeBag.items.filter((i) => i.isPacked).length} of {activeBag.items.length}{' '}
+                      {activeBag.items.length === 1 ? 'item' : 'items'} packed in this bag
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -772,13 +878,17 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 type="button"
                 onClick={() => handleOpenQrTagSafe(activeBag)}
                 className="h-8 px-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
-                title={isPro ? "Generate printable emergency QR luggage tag" : "Emergency QR Luggage Tag (Silver+)"}
+                title={
+                  isFr
+                    ? (isPro ? 'Générer une étiquette QR d’urgence imprimable' : 'Étiquette bagage QR d’urgence (Argent+)')
+                    : (isPro ? 'Generate printable emergency QR luggage tag' : 'Emergency QR Luggage Tag (Silver+)')
+                }
               >
                 <QrCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                <span>QR Tag</span>
+                <span>{isFr ? 'Étiquette QR' : 'QR Tag'}</span>
                 {!isPro && (
                   <span className="inline-flex items-center gap-0.5 bg-amber-400 text-purple-950 font-black text-[9px] px-1.5 py-0.2 rounded shadow-2xs">
-                    <Lock className="w-2.5 h-2.5" /> SILVER+
+                    <Lock className="w-2.5 h-2.5" /> {isFr ? 'ARGENT+' : 'SILVER+'}
                   </span>
                 )}
               </button>
@@ -789,7 +899,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 className="h-8 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 cursor-pointer flex items-center gap-1"
               >
                 <Edit3 className="w-3.5 h-3.5 text-slate-500" />
-                <span>Edit</span>
+                <span>{isFr ? 'Modifier' : 'Edit'}</span>
               </button>
 
               {trip.bags.length > 1 && (
@@ -797,7 +907,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                   type="button"
                   onClick={() => removeBagFromTrip(trip.id, activeBag.id)}
                   className="w-8 h-8 rounded-xl border border-rose-200 text-rose-500 hover:bg-rose-50 flex items-center justify-center cursor-pointer"
-                  title="Remove this bag"
+                  title={isFr ? 'Supprimer ce bagage' : 'Remove this bag'}
                 >
                   <Trash2 className="w-4 h-4" />
                 </button>
@@ -810,21 +920,21 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             <div className="flex items-center justify-between text-xs">
               <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <Scale className="w-4 h-4 text-purple-600" />
-                <span>Total Luggage Weight (Suitcase Tare + Contents)</span>
+                <span>{isFr ? 'Poids total des bagages (tare valise + contenu)' : 'Total Luggage Weight (Suitcase Tare + Contents)'}</span>
               </span>
               <span className="font-black text-slate-900 dark:text-white">
                 {activeBagHasNoWeightLimit ? (
                   <>
-                    {activeDisplayWeight.toFixed(1)} {weightUnit}{' '}
+                    {activeDisplayWeight.toFixed(1)} {unitLabel}{' '}
                     <span className="font-bold text-emerald-600 dark:text-emerald-400">
                       ({getNoLimitNote()})
                     </span>
                   </>
                 ) : (
                   <>
-                    {activeDisplayWeight.toFixed(1)} {weightUnit.toLowerCase()}{' '}
+                    {activeDisplayWeight.toFixed(1)} {unitLabel}{' '}
                     <span className="font-normal text-slate-400">
-                      / {activeWeightCap} {weightUnit.toLowerCase()} cap {activeBag?.type === 'CARRY_ON' ? `(${carrierCarryOnPolicy.label})` : ''}
+                      / {activeWeightCap} {unitLabel} {isFr ? 'max' : 'cap'} {activeBag?.type === 'CARRY_ON' ? `(${carrierCarryOnPolicy.label})` : ''}
                     </span>
                   </>
                 )}
@@ -851,16 +961,19 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="inline-flex items-center gap-1 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-300">
                   <Luggage className="w-3 h-3 text-purple-600" />
-                  <span>Suitcase: <strong>{activeDisplayTare.toFixed(1)} {weightUnit}</strong> ({activeBag.material === 'FABRIC' ? 'Fabric' : 'Hard Shell'})</span>
+                  <span>
+                    {isFr ? 'Valise :' : 'Suitcase:'} <strong>{activeDisplayTare.toFixed(1)} {unitLabel}</strong> (
+                    {activeBag.material === 'FABRIC' ? (isFr ? 'Tissu' : 'Fabric') : (isFr ? 'Coque rigide' : 'Hard Shell')})
+                  </span>
                 </span>
                 <span className="text-slate-400 font-bold">+</span>
                 <span className="inline-flex items-center gap-1 bg-white dark:bg-slate-800 px-2 py-0.5 rounded-md border border-slate-200 dark:border-slate-700 font-semibold text-slate-700 dark:text-slate-300">
                   <FolderCheck className="w-3 h-3 text-indigo-500" />
-                  <span>Contents: <strong>{activeDisplayItems.toFixed(1)} {weightUnit}</strong></span>
+                  <span>{isFr ? 'Contenu :' : 'Contents:'} <strong>{activeDisplayItems.toFixed(1)} {unitLabel}</strong></span>
                 </span>
                 <span className="text-slate-400 font-bold">=</span>
                 <span className="inline-flex items-center gap-1 bg-purple-100 dark:bg-purple-950 px-2 py-0.5 rounded-md font-extrabold text-purple-900 dark:text-purple-200">
-                  <span>{activeDisplayWeight.toFixed(1)} {weightUnit}</span>
+                  <span>{activeDisplayWeight.toFixed(1)} {unitLabel}</span>
                 </span>
               </div>
 
@@ -870,7 +983,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline font-bold cursor-pointer ml-auto flex items-center gap-1"
               >
                 <Edit3 className="w-2.5 h-2.5" />
-                <span>Adjust Empty Bag Tare</span>
+                <span>{isFr ? 'Ajuster le poids à vide (tare)' : 'Adjust Empty Bag Tare'}</span>
               </button>
             </div>
 
@@ -880,20 +993,50 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 <div className="space-y-0.5">
                   <p>
                     <strong className="text-purple-900 dark:text-purple-100 font-bold">
-                      {trip.travelType === 'TRAIN'
-                        ? 'Rail Carry-On Allowance: '
-                        : trip.travelType === 'BUS'
-                          ? 'Bus Luggage Allowance: '
-                          : trip.travelType === 'CRUISE'
-                            ? 'Cruise Baggage Allowance: '
-                            : trip.travelType === 'CAR'
-                              ? 'Vehicle Cargo Allowance: '
-                              : `${trip.companyName || 'Airline'} Carry-On Allowance: `}
+                      {isFr
+                        ? trip.travelType === 'TRAIN'
+                          ? 'Franchise bagage à main ferroviaire : '
+                          : trip.travelType === 'BUS'
+                            ? 'Franchise bagage autocar : '
+                            : trip.travelType === 'CRUISE'
+                              ? 'Franchise bagage croisière : '
+                              : trip.travelType === 'CAR'
+                                ? 'Capacité coffre véhicule : '
+                                : `Franchise cabine ${trip.companyName || 'compagnie'} : `
+                        : trip.travelType === 'TRAIN'
+                          ? 'Rail Carry-On Allowance: '
+                          : trip.travelType === 'BUS'
+                            ? 'Bus Luggage Allowance: '
+                            : trip.travelType === 'CRUISE'
+                              ? 'Cruise Baggage Allowance: '
+                              : trip.travelType === 'CAR'
+                                ? 'Vehicle Cargo Allowance: '
+                                : `${trip.companyName || 'Airline'} Carry-On Allowance: `}
                     </strong>
-                    {carrierCarryOnPolicy.note || 'No weight limit'}.
+                    {carrierCarryOnPolicy.note || (isFr ? 'Aucune limite de poids' : 'No weight limit')}.
                   </p>
                   <p className="text-purple-800/80 dark:text-purple-300/80 text-[10px]">
-                    Dimensional guidance: <strong>{carrierCarryOnPolicy.dimensions}</strong> {isFlight ? '(must be light enough to store in overhead without assistance).' : trip.travelType === 'CAR' ? '(vehicle trunk / cargo space).' : trip.travelType === 'CRUISE' ? '(must fit through terminal screening sizer and stow in stateroom).' : trip.travelType === 'BUS' ? '(under-seat or cargo hold storage).' : '(must be liftable into train luggage rack unassisted).'}
+                    {isFr ? 'Dimensions indicatives : ' : 'Dimensional guidance: '}
+                    <strong>{carrierCarryOnPolicy.dimensions}</strong>{' '}
+                    {isFr
+                      ? isFlight
+                        ? '(doit être assez léger pour être rangé seul dans le coffre supérieur).'
+                        : trip.travelType === 'CAR'
+                          ? '(coffre du véhicule / espace chargement).'
+                          : trip.travelType === 'CRUISE'
+                            ? '(doit passer le gabarit de sécurité au terminal et se ranger en cabine).'
+                            : trip.travelType === 'BUS'
+                              ? '(rangement sous le siège ou en soute).'
+                              : '(doit pouvoir être soulevé seul dans le porte-bagages du train).'
+                      : isFlight
+                        ? '(must be light enough to store in overhead without assistance).'
+                        : trip.travelType === 'CAR'
+                          ? '(vehicle trunk / cargo space).'
+                          : trip.travelType === 'CRUISE'
+                            ? '(must fit through terminal screening sizer and stow in stateroom).'
+                            : trip.travelType === 'BUS'
+                              ? '(under-seat or cargo hold storage).'
+                              : '(must be liftable into train luggage rack unassisted).'}
                   </p>
                 </div>
               </div>
@@ -902,7 +1045,11 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             {!activeBagHasNoWeightLimit && isOverweight && (
               <p className="text-xs text-rose-600 font-semibold flex items-center gap-1 pt-1">
                 <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
-                <span>Warning: Exceeds standard {activeWeightCap} {weightUnit} allowance! Surcharges may apply.</span>
+                <span>
+                  {isFr
+                    ? `Attention : dépasse la franchise standard de ${activeWeightCap} ${unitLabel} ! Des frais supplémentaires peuvent s’appliquer.`
+                    : `Warning: Exceeds standard ${activeWeightCap} ${weightUnit} allowance! Surcharges may apply.`}
+                </span>
               </p>
             )}
 
@@ -912,11 +1059,17 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 <p className="text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1 pt-0.5 font-medium">
                   <Droplets className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                   <span>
-                    {liquidRegion === 'CA'
-                      ? 'Canada CATSA Rule: Liquids, aerosols, gels & non-solid foods must be ≤ 100 mL (100 g) inside 1 clear, closed, resealable 1 L bag (medications/baby formula exempt; officers have final authority).'
-                      : liquidRegion === 'US'
-                        ? 'US TSA 3-1-1 Rule: Liquids, gels & aerosols must be ≤ 3.4 fl oz (100 mL) inside 1 clear quart-sized zip-top bag (medications/baby formula exempt; officers have final authority).'
-                        : 'Carry-On Liquids: ≤ 3.4 fl oz / 100 mL in 1 clear quart zip-top bag (US TSA) or 1 clear resealable 1 L bag (Canada CATSA). Medical & infant liquids exempt; screening officers decide.'}
+                    {isFr
+                      ? liquidRegion === 'CA'
+                        ? 'Règle ACSTA (Canada) : les liquides, aérosols, gels et aliments non solides doivent être ≤ 100 mL (100 g) dans 1 sac transparent refermable d’au plus 1 L (médicaments et lait pour bébé exemptés ; décision finale aux agents).'
+                        : liquidRegion === 'US'
+                          ? 'Règle TSA 3-1-1 (É.-U.) : les liquides, gels et aérosols doivent être ≤ 3,4 oz liq. (100 mL) dans 1 sac transparent d’un quart de gallon (médicaments et lait pour bébé exemptés ; décision finale aux agents).'
+                          : 'Liquides en cabine : ≤ 100 mL / 3,4 oz liq. dans 1 sac transparent refermable de 1 L (ACSTA Canada) ou 1 quart (TSA É.-U.). Liquides médicaux et pour bébé exemptés ; les agents décident.'
+                      : liquidRegion === 'CA'
+                        ? 'Canada CATSA Rule: Liquids, aerosols, gels & non-solid foods must be ≤ 100 mL (100 g) inside 1 clear, closed, resealable 1 L bag (medications/baby formula exempt; officers have final authority).'
+                        : liquidRegion === 'US'
+                          ? 'US TSA 3-1-1 Rule: Liquids, gels & aerosols must be ≤ 3.4 fl oz (100 mL) inside 1 clear quart-sized zip-top bag (medications/baby formula exempt; officers have final authority).'
+                          : 'Carry-On Liquids: ≤ 3.4 fl oz / 100 mL in 1 clear quart zip-top bag (US TSA) or 1 clear resealable 1 L bag (Canada CATSA). Medical & infant liquids exempt; screening officers decide.'}
                   </span>
                 </p>
               );
@@ -930,21 +1083,25 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               required
               value={quickItemInput}
               onChange={(e) => setQuickItemInput(e.target.value)}
-              placeholder={`Add an item to ${activeBag.label} (e.g. Toothbrush, Hoodie, Passport)...`}
+              placeholder={
+                isFr
+                  ? `Ajouter un article dans ${activeBag.label} (ex. Brosse à dents, Pull, Passeport)...`
+                  : `Add an item to ${activeBag.label} (e.g. Toothbrush, Hoodie, Passport)...`
+              }
               className="flex-1 h-10 px-3.5 text-xs rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500 shadow-2xs"
             />
 
             <select
               value={quickItemCategory}
               onChange={(e) => setQuickItemCategory(e.target.value)}
-              aria-label="Item Compartment"
+              aria-label={isFr ? 'Compartiment de l’article' : 'Item Compartment'}
               className="h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer"
             >
-              <option value="Main Compartment">Main Compartment</option>
-              <option value="Front Zipper Pocket">Front Pocket</option>
-              <option value="Toiletry Pouch">Toiletry Pouch</option>
-              <option value="Laptop Sleeve">Laptop Sleeve</option>
-              <option value="Shoe Compartment">Shoe Compartment</option>
+              <option value="Main Compartment">{isFr ? 'Compartiment principal' : 'Main Compartment'}</option>
+              <option value="Front Zipper Pocket">{isFr ? 'Poche avant' : 'Front Pocket'}</option>
+              <option value="Toiletry Pouch">{isFr ? 'Trousse de toilette' : 'Toiletry Pouch'}</option>
+              <option value="Laptop Sleeve">{isFr ? 'Pochette portable' : 'Laptop Sleeve'}</option>
+              <option value="Shoe Compartment">{isFr ? 'Compartiment chaussures' : 'Shoe Compartment'}</option>
             </select>
 
             <button
@@ -952,14 +1109,16 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               className="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/20 cursor-pointer shrink-0"
             >
               <Plus className="w-4 h-4 stroke-[2.5]" />
-              <span>Add Item</span>
+              <span>{isFr ? 'Ajouter' : 'Add Item'}</span>
             </button>
           </form>
 
           {/* Quick Suggestions Chips */}
           {quickSuggestions.length > 0 && (
             <div className="flex items-center gap-1.5 flex-wrap">
-              <span className="text-[10px] uppercase font-bold text-slate-400">Suggestions:</span>
+              <span className="text-[10px] uppercase font-bold text-slate-400">
+                {isFr ? 'Suggestions :' : 'Suggestions:'}
+              </span>
               {quickSuggestions.map((sug, i) => (
                 <button
                   key={i}
@@ -982,7 +1141,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="Search items in this bag..."
+                placeholder={isFr ? 'Rechercher dans ce bagage...' : 'Search items in this bag...'}
                 className="w-full h-9 pl-9 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-800/40 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-purple-500"
               />
             </div>
@@ -992,13 +1151,15 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 <button
                   key={m}
                   onClick={() => setFilterMode(m)}
-                  className={`px-3 py-1 text-xs font-semibold rounded-lg capitalize transition-colors cursor-pointer ${
+                  className={`px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer ${
                     filterMode === m
                       ? 'bg-purple-600 text-white shadow-2xs'
                       : 'text-slate-600 dark:text-slate-400 hover:text-purple-600'
                   }`}
                 >
-                  {m}
+                  {isFr
+                    ? m === 'all' ? 'Tout' : m === 'unpacked' ? 'À emballer' : 'Emballés'
+                    : m === 'all' ? 'All' : m === 'unpacked' ? 'Unpacked' : 'Packed'}
                 </button>
               ))}
             </div>
@@ -1012,10 +1173,12 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                   <Luggage className="w-6 h-6" />
                 </div>
                 <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                  {activeBag.label} is currently empty
+                  {isFr ? `${activeBag.label} est actuellement vide` : `${activeBag.label} is currently empty`}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 max-w-xs leading-relaxed">
-                  Type an item in the bar above, tap one of the quick suggestions, or load a curated packing preset.
+                  {isFr
+                    ? 'Saisissez un article ci-dessus, touchez une suggestion rapide ou chargez un préréglage.'
+                    : 'Type an item in the bar above, tap one of the quick suggestions, or load a curated packing preset.'}
                 </p>
                 <div className="mt-4 flex flex-wrap items-center justify-center gap-2">
                   <button
@@ -1024,7 +1187,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                     className="h-8 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm transition-all active:scale-95 cursor-pointer"
                   >
                     <FolderCheck className="w-3.5 h-3.5" />
-                    <span>Browse Packing Presets</span>
+                    <span>{isFr ? 'Parcourir les préréglages' : 'Browse Packing Presets'}</span>
                   </button>
                   <button
                     type="button"
@@ -1032,13 +1195,15 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                     className="h-8 px-3.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-750 text-purple-950 dark:text-purple-200 font-bold text-xs flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Custom Item Details</span>
+                    <span>{isFr ? 'Article personnalisé' : 'Custom Item Details'}</span>
                   </button>
                 </div>
               </div>
             ) : filteredItems.length === 0 ? (
               <div className="p-8 text-center rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-slate-400 text-xs">
-                No items match your search & filter. Use the input above to add items to {activeBag.label}.
+                {isFr
+                  ? `Aucun article ne correspond à votre recherche. Utilisez la barre ci-dessus pour ajouter des articles dans ${activeBag.label}.`
+                  : `No items match your search & filter. Use the input above to add items to ${activeBag.label}.`}
               </div>
             ) : (
               filteredItems.map((item) => (
@@ -1060,7 +1225,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                           ? 'bg-purple-600 border-purple-600 text-white shadow-xs'
                           : 'border-slate-300 dark:border-slate-600 hover:border-purple-500 bg-white dark:bg-slate-900'
                       }`}
-                      title={item.isPacked ? 'Mark unpacked' : 'Mark packed'}
+                      title={item.isPacked ? (isFr ? 'Marquer comme non emballé' : 'Mark unpacked') : (isFr ? 'Marquer comme emballé' : 'Mark packed')}
                     >
                       {item.isPacked && <Check className="w-4 h-4 stroke-[3]" />}
                     </button>
@@ -1074,13 +1239,13 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                         </p>
                         {isFlight && (() => {
                           const liquidRegion = inferDepartureLiquidRegion(trip.originCity);
-                          const lq = scanItemForLiquids(item.name, activeBag.type, liquidRegion);
+                          const lq = scanItemForLiquids(item.name, activeBag.type, liquidRegion, lang);
                           if (!lq.isLiquid) return null;
                           if (lq.status === 'NON_COMPLIANT') {
                             return (
                               <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 flex items-center gap-1 shrink-0" title={lq.alertMessage}>
                                 <AlertTriangle className="w-2.5 h-2.5" />
-                                <span>{lq.badgeLabel || 'Exceeds 100 mL — checked bags only'}</span>
+                                <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 mL — soute seulement' : 'Exceeds 100 mL — checked bags only')}</span>
                               </span>
                             );
                           }
@@ -1088,7 +1253,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                             return (
                               <span className="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                <span>{lq.badgeLabel || '≤100 mL Pass'}</span>
+                                <span>{lq.badgeLabel || (isFr ? '≤100 mL conforme' : '≤100 mL Pass')}</span>
                               </span>
                             );
                           }
@@ -1096,25 +1261,27 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                             return (
                               <span className="px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-0.5 shrink-0">
                                 <Droplets className="w-2.5 h-2.5" />
-                                <span>Checked Liquid</span>
+                                <span>{lq.badgeLabel || (isFr ? 'Liquide en soute' : 'Checked Liquid')}</span>
                               </span>
                             );
                           }
                           return (
                             <span className="px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-0.5 shrink-0">
                               <Droplets className="w-2.5 h-2.5" />
-                              <span>{lq.badgeLabel || '≤100 mL / 3.4 fl oz'}</span>
+                              <span>{lq.badgeLabel || (isFr ? '≤100 mL / 3,4 oz' : '≤100 mL / 3.4 fl oz')}</span>
                             </span>
                           );
                         })()}
                       </div>
                       <div className="flex items-center gap-2 mt-0.5 text-[10px] text-slate-400">
                         <span>{item.location}</span>
-                        {item.packedFor && <span>· For: {item.packedFor}</span>}
+                        {item.packedFor && <span>· {isFr ? 'Pour :' : 'For:'} {item.packedFor}</span>}
                         {(() => {
                           const w = (item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name)) * (item.quantity || 1);
                           if (w <= 0) return null;
-                          const dispW = weightUnit === 'KG' ? (w * 0.45359237).toFixed(1) + ' kg' : w.toFixed(1) + ' lbs';
+                          const dispW = weightUnit === 'KG'
+                            ? `${(w * 0.45359237).toFixed(1)} kg`
+                            : `${w.toFixed(1)} ${unitLabel}`;
                           return (
                             <span className="font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.2 rounded">
                               {dispW}
@@ -1132,7 +1299,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                         type="button"
                         onClick={() => updateItemQuantity(trip.id, activeBag.id, item.id, Math.max(1, item.quantity - 1))}
                         className="w-5 h-5 rounded flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"
-                        title="Decrease quantity"
+                        title={isFr ? 'Diminuer la quantité' : 'Decrease quantity'}
                       >
                         <Minus className="w-3 h-3" />
                       </button>
@@ -1143,7 +1310,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                         type="button"
                         onClick={() => updateItemQuantity(trip.id, activeBag.id, item.id, item.quantity + 1)}
                         className="w-5 h-5 rounded flex items-center justify-center text-slate-500 hover:text-slate-900 cursor-pointer"
-                        title="Increase quantity"
+                        title={isFr ? 'Augmenter la quantité' : 'Increase quantity'}
                       >
                         <Plus className="w-3 h-3" />
                       </button>
@@ -1153,7 +1320,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                       type="button"
                       onClick={() => removeItem(trip.id, activeBag.id, item.id)}
                       className="p-1 rounded-lg text-slate-400 hover:text-rose-500 hover:bg-rose-50 transition-colors cursor-pointer"
-                      title="Remove item"
+                      title={isFr ? 'Supprimer l’article' : 'Remove item'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -1167,7 +1334,17 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           {activeBag.items.length > 0 && (
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <span className="text-slate-500 dark:text-slate-400">
-                {activeBag.items.filter((i) => i.isPacked).length} of {activeBag.items.length} {activeBag.items.length === 1 ? 'item' : 'items'} checked
+                {isFr ? (
+                  <>
+                    {activeBag.items.filter((i) => i.isPacked).length} sur {activeBag.items.length}{' '}
+                    {activeBag.items.length === 1 ? 'article coché' : 'articles cochés'}
+                  </>
+                ) : (
+                  <>
+                    {activeBag.items.filter((i) => i.isPacked).length} of {activeBag.items.length}{' '}
+                    {activeBag.items.length === 1 ? 'item' : 'items'} checked
+                  </>
+                )}
               </span>
 
               <button
@@ -1176,7 +1353,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 className="h-8 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-600 dark:text-slate-400 text-xs font-semibold flex items-center gap-1 cursor-pointer"
               >
                 <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset Checkboxes</span>
+                <span>{isFr ? 'Réinitialiser les cases' : 'Reset Checkboxes'}</span>
               </button>
             </div>
           )}
@@ -1264,7 +1441,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           onClose={() => setShowRebalanceUpgradeModal(false)}
           onSeePlans={() =>
             openPaywall(
-              `Rebalance Bags is included on Silver ($1.99/mo or $19.99/yr). ${FEE_MATH_STATEMENT} ${TRIAL_TERMS_EXACT}`,
+              isFr
+                ? `La fonction Rééquilibrer les bagages est incluse avec Argent (1,99 $/mois ou 19,99 $/an). ${activeFeeMath} ${activeTrialTerms}`
+                : `Rebalance Bags is included on Silver ($1.99/mo or $19.99/yr). ${FEE_MATH_STATEMENT} ${TRIAL_TERMS_EXACT}`,
               { defaultShowPlans: true }
             )
           }

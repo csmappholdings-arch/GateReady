@@ -35,9 +35,38 @@ import { CarrierSearchInput } from './CarrierSearchInput';
 import { TripCountdownBanner } from './TripCountdownBanner';
 import { cleanDuplicateCitySuffix } from '../data/transitStationsData';
 import { DatePickerInput } from './DatePickerInput';
-import { getDefaultChecklistForMode } from '../data/allowances';
 import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { checkPassportValidity } from '../utils/passportValidity';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getDefaultChecklistForModeLocalized } from '../i18n/appFr';
+import { localizeFareFamily } from '../i18n/airlinesFr';
+
+function getLocalizedSeatClassLabel(seatClass: string, isFr: boolean): string {
+  if (!isFr || !seatClass) return seatClass;
+  const map: Record<string, string> = {
+    'Main Cabin': 'Cabine principale',
+    'Basic Economy': 'Économie de base',
+    'Comfort+ / Extra Legroom': 'Confort+ / Économie Privilège',
+    'Business / First Class': 'Classe Affaires / Première',
+    'Balcony Stateroom': 'Cabine avec balcon',
+    'Interior Cabin': 'Cabine intérieure',
+    'Ocean View Porthole': 'Cabine vue mer / hublot',
+    'Suite / Concierge': 'Suite / Concierge',
+    'Mid-Size SUV / Car': 'VUS intermédiaire / Berline',
+    'Large SUV / Suburban': 'Grand VUS / Fourgonnette',
+    'Compact Sedan': 'Berline compacte',
+    'Truck / Pickup': 'Camionnette / Pickup',
+    'RV / Campervan': 'VR / Campeur',
+    'Standard Coach': 'Classe Économie / Standard',
+    'Business Class': 'Classe Affaires',
+    'First Class': 'Première classe',
+    'Sleeper Roomette': 'Voiture-lits / Couchette',
+    'Standard Reserved Seat': 'Siège réservé standard',
+    'Front Row / Extra Legroom': 'Première rangée / Dégagement accru',
+    'Panoramic View (Upper Deck)': 'Vue panoramique (pont supérieur)'
+  };
+  return map[seatClass] || seatClass;
+}
 
 function getValidSeatClassForMode(mode: TravelType, seatClass?: string): string {
   if (mode === 'PLANE') {
@@ -83,6 +112,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
   onOpenAddTrip,
   onOpenAccountSync
 }) => {
+  const { lang, isFr, lPath } = useLanguage();
   const { trips, selectTrip, updateTripDetails, deleteTrip } = usePacking();
   const { isPro, openPaywall } = useSubscription();
   const { user, loading: authLoading, hasCachedAuth } = useAuth();
@@ -177,28 +207,31 @@ export const TripBanner: React.FC<TripBannerProps> = ({
   const currentFareFamilyObj = React.useMemo(() => {
     if (!currentTrip || currentTrip.travelType !== 'PLANE' || !currentTrip.companyName || !currentTrip.fareFamily) return null;
     const families = getAirlineFareFamilies(currentTrip.companyName);
-    return families.find((f) => f.id === currentTrip.fareFamily) || null;
-  }, [currentTrip?.travelType, currentTrip?.companyName, currentTrip?.fareFamily]);
+    const found = families.find((f) => f.id === currentTrip.fareFamily) || null;
+    return found ? localizeFareFamily(found, currentTrip.companyName, lang) : null;
+  }, [currentTrip?.travelType, currentTrip?.companyName, currentTrip?.fareFamily, lang]);
 
   const passportWarning = React.useMemo(() => {
     if (!currentTrip?.passportExpiryDate) return null;
     const res = checkPassportValidity(
       currentTrip.passportExpiryDate,
       currentTrip.returnTripDate,
-      currentTrip.departureDate
+      currentTrip.departureDate,
+      lang
     );
     return res.hasWarning ? res.message : null;
-  }, [currentTrip?.passportExpiryDate, currentTrip?.returnTripDate, currentTrip?.departureDate]);
+  }, [currentTrip?.passportExpiryDate, currentTrip?.returnTripDate, currentTrip?.departureDate, lang]);
 
   const editPassportWarning = React.useMemo(() => {
     if (!editPassportExpiry) return null;
     const res = checkPassportValidity(
       editPassportExpiry,
       editReturnDate,
-      editDate
+      editDate,
+      lang
     );
     return res.hasWarning ? res.message : null;
-  }, [editPassportExpiry, editReturnDate, editDate]);
+  }, [editPassportExpiry, editReturnDate, editDate, lang]);
 
   const dropdownRef = useRef<HTMLDivElement>(null);
 
@@ -268,7 +301,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
 
     const trimmedName = editName.trim() || currentTrip.name?.trim();
     if (!trimmedName) {
-      setEditError('Trip name is required.');
+      setEditError(isFr ? 'Le nom du voyage est requis.' : 'Trip name is required.');
       return;
     }
 
@@ -298,7 +331,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
     let updatedGateChecklist = currentTrip.gateChecklist;
     let updatedBags = currentTrip.bags;
     if (modeChanged) {
-      updatedGateChecklist = getDefaultChecklistForMode(editTravelType);
+      updatedGateChecklist = getDefaultChecklistForModeLocalized(editTravelType, lang);
       updatedBags = currentTrip.bags.map((b) => ({
         ...b,
         maxWeightLimitLbs: editTravelType === 'CAR' ? undefined : (editTravelType !== 'PLANE' && b.type === 'CARRY_ON') ? 50 : (editTravelType === 'PLANE' && b.type === 'CARRY_ON' ? (b.maxWeightLimitLbs && b.maxWeightLimitLbs <= 30 ? b.maxWeightLimitLbs : 22) : b.maxWeightLimitLbs)
@@ -329,7 +362,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
       setIsEditing(false);
     } catch (err: any) {
       console.error('Failed to save trip updates:', err);
-      setEditError(err?.message || 'Failed to save changes. Please try again.');
+      setEditError(err?.message || (isFr ? 'Impossible d’enregistrer les modifications. Veuillez réessayer.' : 'Failed to save changes. Please try again.'));
     } finally {
       setIsSaving(false);
     }
@@ -356,15 +389,15 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-500 shrink-0" />
               <span className="truncate">
-                Saved in this browser only —{' '}
+                {isFr ? 'Enregistré dans ce navigateur seulement — ' : 'Saved in this browser only — '}
                 <button
                   type="button"
                   onClick={onOpenAccountSync}
                   className="font-bold underline text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-white cursor-pointer"
                 >
-                  create a free account
+                  {isFr ? 'créez un compte gratuit' : 'create a free account'}
                 </button>{' '}
-                to keep it forever.
+                {isFr ? 'pour le conserver en permanence.' : 'to keep it forever.'}
               </span>
             </div>
             <button
@@ -376,8 +409,8 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 } catch {}
               }}
               className="text-purple-400 hover:text-purple-700 dark:hover:text-purple-200 p-0.5 rounded cursor-pointer shrink-0"
-              title="Dismiss notice"
-              aria-label="Dismiss notice"
+              title={isFr ? 'Fermer l’avis' : 'Dismiss notice'}
+              aria-label={isFr ? 'Fermer l’avis' : 'Dismiss notice'}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -404,12 +437,12 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               <div className="min-w-0">
                 <div className="flex items-center gap-1.5">
                   <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                    Current Trip
+                    {isFr ? 'Voyage en cours' : 'Current Trip'}
                   </span>
                   <ChevronDown className="w-3.5 h-3.5 text-purple-500 group-hover:translate-y-0.5 transition-transform" />
                 </div>
                 <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                  {currentTrip.name || 'Untitled Trip'}
+                  {currentTrip.name || (isFr ? 'Voyage sans titre' : 'Untitled Trip')}
                 </h1>
               </div>
             </button>
@@ -419,7 +452,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               <div className="absolute left-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-purple-100 dark:border-purple-900/60 p-2 z-50 animate-in fade-in duration-150">
                 <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                    Switch Active Trip ({trips.length})
+                    {isFr ? `Changer de voyage (${trips.length})` : `Switch Active Trip (${trips.length})`}
                   </span>
                   <button
                     onClick={() => {
@@ -429,7 +462,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>New Trip</span>
+                    <span>{isFr ? 'Nouveau voyage' : 'New Trip'}</span>
                   </button>
                 </div>
 
@@ -463,19 +496,21 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                               </p>
                               {isSelected && (
                                 <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400 flex items-center gap-1 shrink-0">
-                                  <CheckCircle2 className="w-3 h-3" /> Active
+                                  <CheckCircle2 className="w-3 h-3" /> {isFr ? 'Actif' : 'Active'}
                                 </span>
                               )}
                             </div>
                             <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 space-y-0.5">
                               <p className="truncate">
-                                <strong>Carrier:</strong> {t.companyName || 'Not specified'}
+                                <strong>{isFr ? 'Transporteur :' : 'Carrier:'}</strong> {t.companyName || (isFr ? 'Non précisé' : 'Not specified')}
                               </p>
                               <p className="truncate">
-                                <strong>Seat:</strong> {t.seatClassOrCarSize || 'Not specified'}
+                                <strong>{isFr ? 'Siège :' : 'Seat:'}</strong> {t.seatClassOrCarSize ? getLocalizedSeatClassLabel(t.seatClassOrCarSize, isFr) : (isFr ? 'Non précisé' : 'Not specified')}
                               </p>
                               <p className="text-[10px] text-purple-600 dark:text-purple-400">
-                                {t.bags.length} {t.bags.length === 1 ? 'bag' : 'bags'} · {packedItems}/{totalItems} {totalItems === 1 ? 'item' : 'items'} packed
+                                {isFr
+                                  ? `${t.bags.length} ${t.bags.length === 1 ? 'bagage' : 'bagages'} · ${packedItems}/${totalItems} ${totalItems === 1 ? 'article emballé' : 'articles emballés'}`
+                                  : `${t.bags.length} ${t.bags.length === 1 ? 'bag' : 'bags'} · ${packedItems}/${totalItems} ${totalItems === 1 ? 'item' : 'items'} packed`}
                               </p>
                             </div>
                           </div>
@@ -487,7 +522,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                             setTripToDelete(t);
                           }}
                           className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors shrink-0 cursor-pointer"
-                          title={`Delete "${t.name}"`}
+                          title={isFr ? `Supprimer « ${t.name} »` : `Delete "${t.name}"`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
@@ -512,16 +547,22 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               className="h-8.5 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-purple-900 dark:text-purple-200 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
             >
               <Edit3 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span>{isEditing ? 'Close Editor' : isFlight ? 'Edit Trip & Flight Info' : 'Edit Trip Info'}</span>
+              <span>
+                {isEditing
+                  ? (isFr ? 'Fermer l’éditeur' : 'Close Editor')
+                  : isFlight
+                    ? (isFr ? 'Modifier voyage et vol' : 'Edit Trip & Flight Info')
+                    : (isFr ? 'Modifier le voyage' : 'Edit Trip Info')}
+              </span>
             </button>
 
             <button
               onClick={() => setTripToDelete(currentTrip)}
               className="h-8.5 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              title="Delete this trip and its bags"
+              title={isFr ? 'Supprimer ce voyage et ses bagages' : 'Delete this trip and its bags'}
             >
               <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-              <span>Delete Trip</span>
+              <span>{isFr ? 'Supprimer' : 'Delete Trip'}</span>
             </button>
 
             <button
@@ -529,7 +570,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               className="h-8.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm shadow-purple-600/20 active:scale-95"
             >
               <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-              <span>New Trip</span>
+              <span>{isFr ? 'Nouveau voyage' : 'New Trip'}</span>
             </button>
           </div>
         </div>
@@ -543,25 +584,35 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             <div className="flex items-center justify-between pb-2 border-b border-purple-100 dark:border-purple-900/40">
               <div>
                 <span className="text-xs font-black uppercase tracking-wider text-purple-900 dark:text-purple-200 block">
-                  Edit & Re-enter Trip Details
+                  {isFr ? 'Modifier les détails du voyage' : 'Edit & Re-enter Trip Details'}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {editTravelType === 'PLANE'
-                    ? 'Update any flight, route, or baggage info you skipped during setup'
-                    : editTravelType === 'TRAIN'
-                      ? 'Update any train, rail route, or baggage info you skipped during setup'
-                      : editTravelType === 'CRUISE'
-                        ? 'Update any cruise, port, or baggage info you skipped during setup'
-                        : editTravelType === 'BUS'
-                          ? 'Update any bus, route, or baggage info you skipped during setup'
-                          : 'Update any vehicle, road route, or baggage info you skipped during setup'}
+                  {isFr
+                    ? (editTravelType === 'PLANE'
+                        ? 'Mettez à jour le vol, le trajet ou les infos de bagages ignorées à la création'
+                        : editTravelType === 'TRAIN'
+                          ? 'Mettez à jour le train, le trajet ferroviaire ou les infos de bagages'
+                          : editTravelType === 'CRUISE'
+                            ? 'Mettez à jour la croisière, le port ou les infos de bagages'
+                            : editTravelType === 'BUS'
+                              ? 'Mettez à jour l’autocar, le trajet ou les infos de bagages'
+                              : 'Mettez à jour le véhicule, l’itinéraire ou les infos de bagages')
+                    : (editTravelType === 'PLANE'
+                        ? 'Update any flight, route, or baggage info you skipped during setup'
+                        : editTravelType === 'TRAIN'
+                          ? 'Update any train, rail route, or baggage info you skipped during setup'
+                          : editTravelType === 'CRUISE'
+                            ? 'Update any cruise, port, or baggage info you skipped during setup'
+                            : editTravelType === 'BUS'
+                              ? 'Update any bus, route, or baggage info you skipped during setup'
+                              : 'Update any vehicle, road route, or baggage info you skipped during setup')}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={() => setIsEditing(false)}
                 className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-slate-500 hover:text-slate-900 flex items-center justify-center cursor-pointer"
-                aria-label="Close editor"
+                aria-label={isFr ? 'Fermer l’éditeur' : 'Close editor'}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -570,15 +621,15 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             {/* Travel Mode Switcher */}
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1.5">
-                Travel Mode
+                {isFr ? 'Mode de transport' : 'Travel Mode'}
               </label>
               <div className="grid grid-cols-5 gap-1.5 p-1 bg-purple-50/70 dark:bg-purple-950/40 rounded-2xl border border-purple-200 dark:border-purple-800">
                 {[
-                  { type: 'PLANE' as TravelType, label: 'Flight', icon: Plane },
+                  { type: 'PLANE' as TravelType, label: isFr ? 'Vol' : 'Flight', icon: Plane },
                   { type: 'TRAIN' as TravelType, label: 'Train', icon: Train },
-                  { type: 'CAR' as TravelType, label: 'Road Trip', icon: Car },
-                  { type: 'CRUISE' as TravelType, label: 'Cruise', icon: Ship },
-                  { type: 'BUS' as TravelType, label: 'Bus', icon: Bus },
+                  { type: 'CAR' as TravelType, label: isFr ? 'Voiture' : 'Road Trip', icon: Car },
+                  { type: 'CRUISE' as TravelType, label: isFr ? 'Croisière' : 'Cruise', icon: Ship },
+                  { type: 'BUS' as TravelType, label: isFr ? 'Autobus' : 'Bus', icon: Bus },
                 ].map(({ type, label, icon: Icon }) => (
                   <button
                     key={type}
@@ -636,25 +687,31 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                  Trip Name / Title *
+                  {isFr ? 'Nom / titre du voyage *' : 'Trip Name / Title *'}
                 </label>
                 <input
                   type="text"
                   required
                   value={editName}
                   onChange={(e) => setEditName(e.target.value)}
-                  placeholder="e.g. Tokyo, Japan or Orlando Trip"
+                  placeholder={isFr ? 'ex. Tokyo, Japon ou Vacances à Orlando' : 'e.g. Tokyo, Japan or Orlando Trip'}
                   className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-purple-50/30 dark:bg-slate-900 text-slate-900 dark:text-white"
                 />
               </div>
 
               <UniversalLocationSearchInput
                 label={
-                  editTravelType === 'TRAIN' ? 'Departing Train Station' :
-                  editTravelType === 'CRUISE' ? 'Departure Port' :
-                  editTravelType === 'BUS' ? 'Bus Departure Terminal' :
-                  editTravelType === 'CAR' ? 'Starting Location / City' :
-                  'Flying From (Origin Airport)'
+                  isFr
+                    ? (editTravelType === 'TRAIN' ? 'Gare de départ' :
+                       editTravelType === 'CRUISE' ? 'Port de départ' :
+                       editTravelType === 'BUS' ? 'Terminus de départ' :
+                       editTravelType === 'CAR' ? 'Lieu / ville de départ' :
+                       'Aéroport de départ')
+                    : (editTravelType === 'TRAIN' ? 'Departing Train Station' :
+                       editTravelType === 'CRUISE' ? 'Departure Port' :
+                       editTravelType === 'BUS' ? 'Bus Departure Terminal' :
+                       editTravelType === 'CAR' ? 'Starting Location / City' :
+                       'Flying From (Origin Airport)')
                 }
                 iconType="origin"
                 travelType={editTravelType}
@@ -664,11 +721,17 @@ export const TripBanner: React.FC<TripBannerProps> = ({
 
               <UniversalLocationSearchInput
                 label={
-                  editTravelType === 'TRAIN' ? 'Arrival Train Station' :
-                  editTravelType === 'CRUISE' ? 'Destination Port' :
-                  editTravelType === 'BUS' ? 'Bus Arrival Terminal' :
-                  editTravelType === 'CAR' ? 'Destination / Stop' :
-                  'Destination Airport (Arrival)'
+                  isFr
+                    ? (editTravelType === 'TRAIN' ? 'Gare d’arrivée' :
+                       editTravelType === 'CRUISE' ? 'Port de destination' :
+                       editTravelType === 'BUS' ? 'Terminus d’arrivée' :
+                       editTravelType === 'CAR' ? 'Destination / arrêt' :
+                       'Aéroport de destination (arrivée)')
+                    : (editTravelType === 'TRAIN' ? 'Arrival Train Station' :
+                       editTravelType === 'CRUISE' ? 'Destination Port' :
+                       editTravelType === 'BUS' ? 'Bus Arrival Terminal' :
+                       editTravelType === 'CAR' ? 'Destination / Stop' :
+                       'Destination Airport (Arrival)')
                 }
                 iconType="destination"
                 travelType={editTravelType}
@@ -680,11 +743,17 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                  {editTravelType === 'CAR' ? 'Vehicle Model' :
-                   editTravelType === 'TRAIN' ? 'Rail Operator' :
-                   editTravelType === 'CRUISE' ? 'Cruise Line / Ship' :
-                   editTravelType === 'BUS' ? 'Bus Operator' :
-                   'Airline / Carrier'}
+                  {isFr
+                    ? (editTravelType === 'CAR' ? 'Modèle de véhicule' :
+                       editTravelType === 'TRAIN' ? 'Transporteur ferroviaire' :
+                       editTravelType === 'CRUISE' ? 'Compagnie / navire' :
+                       editTravelType === 'BUS' ? 'Transporteur par autocar' :
+                       'Compagnie aérienne / transporteur')
+                    : (editTravelType === 'CAR' ? 'Vehicle Model' :
+                       editTravelType === 'TRAIN' ? 'Rail Operator' :
+                       editTravelType === 'CRUISE' ? 'Cruise Line / Ship' :
+                       editTravelType === 'BUS' ? 'Bus Operator' :
+                       'Airline / Carrier')}
                 </label>
                 <CarrierSearchInput
                   value={editCarrier}
@@ -695,11 +764,17 @@ export const TripBanner: React.FC<TripBannerProps> = ({
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                  {editTravelType === 'CAR' ? 'Vehicle Size / Trunk' :
-                   editTravelType === 'TRAIN' ? 'Train Coach Class' :
-                   editTravelType === 'CRUISE' ? 'Stateroom / Cabin' :
-                   editTravelType === 'BUS' ? 'Bus Seat Type' :
-                   'Seat / Cabin Class'}
+                  {isFr
+                    ? (editTravelType === 'CAR' ? 'Gabarit / coffre du véhicule' :
+                       editTravelType === 'TRAIN' ? 'Classe de train' :
+                       editTravelType === 'CRUISE' ? 'Cabine / suite' :
+                       editTravelType === 'BUS' ? 'Type de siège' :
+                       'Classe de siège / cabine')
+                    : (editTravelType === 'CAR' ? 'Vehicle Size / Trunk' :
+                       editTravelType === 'TRAIN' ? 'Train Coach Class' :
+                       editTravelType === 'CRUISE' ? 'Stateroom / Cabin' :
+                       editTravelType === 'BUS' ? 'Bus Seat Type' :
+                       'Seat / Cabin Class')}
                 </label>
                 {editTravelType === 'PLANE' ? (
                   <select
@@ -707,10 +782,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     onChange={(e) => setEditSeatClass(e.target.value)}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
                   >
-                    <option value="Main Cabin">Main Cabin / Standard Economy</option>
-                    <option value="Basic Economy">Basic Economy (Restricted Bin)</option>
-                    <option value="Comfort+ / Extra Legroom">Comfort+ / Premium Economy</option>
-                    <option value="Business / First Class">First / Business Class</option>
+                    <option value="Main Cabin">{isFr ? 'Cabine principale / Économie standard' : 'Main Cabin / Standard Economy'}</option>
+                    <option value="Basic Economy">{isFr ? 'Économie de base (coffre restreint)' : 'Basic Economy (Restricted Bin)'}</option>
+                    <option value="Comfort+ / Extra Legroom">{isFr ? 'Confort+ / Économie Privilège' : 'Comfort+ / Premium Economy'}</option>
+                    <option value="Business / First Class">{isFr ? 'Classe Affaires / Première' : 'First / Business Class'}</option>
                   </select>
                 ) : editTravelType === 'CAR' ? (
                   <select
@@ -718,11 +793,11 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     onChange={(e) => setEditSeatClass(e.target.value)}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
                   >
-                    <option value="Mid-Size SUV / Car">Mid-Size SUV / Crossover</option>
-                    <option value="Large SUV / Suburban">Large 3-Row SUV / Minivan</option>
-                    <option value="Compact Sedan">Compact Sedan</option>
-                    <option value="Truck / Pickup">Pickup Truck</option>
-                    <option value="RV / Campervan">RV / Campervan</option>
+                    <option value="Mid-Size SUV / Car">{isFr ? 'VUS intermédiaire / Multisegment' : 'Mid-Size SUV / Crossover'}</option>
+                    <option value="Large SUV / Suburban">{isFr ? 'Grand VUS 3 rangées / Fourgonnette' : 'Large 3-Row SUV / Minivan'}</option>
+                    <option value="Compact Sedan">{isFr ? 'Berline compacte' : 'Compact Sedan'}</option>
+                    <option value="Truck / Pickup">{isFr ? 'Camionnette / Pickup' : 'Pickup Truck'}</option>
+                    <option value="RV / Campervan">{isFr ? 'VR / Campeur' : 'RV / Campervan'}</option>
                   </select>
                 ) : editTravelType === 'CRUISE' ? (
                   <select
@@ -730,10 +805,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     onChange={(e) => setEditSeatClass(e.target.value)}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
                   >
-                    <option value="Balcony Stateroom">Balcony Ocean View Stateroom</option>
-                    <option value="Interior Cabin">Interior Stateroom</option>
-                    <option value="Ocean View Porthole">Ocean View Window / Porthole</option>
-                    <option value="Suite / Concierge">Suite / Concierge Level</option>
+                    <option value="Balcony Stateroom">{isFr ? 'Cabine avec balcon vue mer' : 'Balcony Ocean View Stateroom'}</option>
+                    <option value="Interior Cabin">{isFr ? 'Cabine intérieure' : 'Interior Stateroom'}</option>
+                    <option value="Ocean View Porthole">{isFr ? 'Cabine fenêtre / hublot vue mer' : 'Ocean View Window / Porthole'}</option>
+                    <option value="Suite / Concierge">{isFr ? 'Suite / Niveau Concierge' : 'Suite / Concierge Level'}</option>
                   </select>
                 ) : editTravelType === 'TRAIN' ? (
                   <select
@@ -741,10 +816,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     onChange={(e) => setEditSeatClass(e.target.value)}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
                   >
-                    <option value="Standard Coach">Standard Coach / Economy</option>
-                    <option value="Business Class">Business Class / Quiet Car</option>
-                    <option value="First Class">First Class</option>
-                    <option value="Sleeper Roomette">Sleeper Cabin / Roomette</option>
+                    <option value="Standard Coach">{isFr ? 'Voiture standard / Économie' : 'Standard Coach / Economy'}</option>
+                    <option value="Business Class">{isFr ? 'Classe Affaires / Voiture silencieuse' : 'Business Class / Quiet Car'}</option>
+                    <option value="First Class">{isFr ? 'Première classe' : 'First Class'}</option>
+                    <option value="Sleeper Roomette">{isFr ? 'Voiture-lits / Couchette' : 'Sleeper Cabin / Roomette'}</option>
                   </select>
                 ) : editTravelType === 'BUS' ? (
                   <select
@@ -752,9 +827,9 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     onChange={(e) => setEditSeatClass(e.target.value)}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
                   >
-                    <option value="Standard Reserved Seat">Standard Reserved Seat</option>
-                    <option value="Front Row / Extra Legroom">Front Row / Extra Legroom</option>
-                    <option value="Panoramic View (Upper Deck)">Upper Deck Panoramic</option>
+                    <option value="Standard Reserved Seat">{isFr ? 'Siège réservé standard' : 'Standard Reserved Seat'}</option>
+                    <option value="Front Row / Extra Legroom">{isFr ? 'Première rangée / Dégagement accru' : 'Front Row / Extra Legroom'}</option>
+                    <option value="Panoramic View (Upper Deck)">{isFr ? 'Pont supérieur panoramique' : 'Upper Deck Panoramic'}</option>
                   </select>
                 ) : (
                   <input
@@ -771,10 +846,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 <div className="sm:col-span-2">
                   <div className="flex items-center justify-between mb-1">
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300">
-                      Published Fare Family / Ticket Tier
+                      {isFr ? 'Famille tarifaire publiée / type de billet' : 'Published Fare Family / Ticket Tier'}
                     </label>
                     <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
-                      Sets checked bag allowances & carry-on rules
+                      {isFr ? 'Définit les franchises enregistrées et les règles de cabine' : 'Sets checked bag allowances & carry-on rules'}
                     </span>
                   </div>
                   <select
@@ -782,11 +857,16 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     onChange={(e) => setEditFareFamily(e.target.value)}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
                   >
-                    {editAirlineFareFamilies.map((fam) => (
-                      <option key={fam.id} value={fam.id}>
-                        {fam.name} {fam.isDefault ? '(Standard)' : ''} — {fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} checked included` : '0 checked included'}
-                      </option>
-                    ))}
+                    {editAirlineFareFamilies.map((fam) => {
+                      const lFam = localizeFareFamily(fam, editCarrier, lang);
+                      return (
+                        <option key={fam.id} value={fam.id}>
+                          {lFam.name} {fam.isDefault ? '(Standard)' : ''} — {isFr
+                            ? (fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} enregistré(s) inclus` : '0 enregistré inclus')
+                            : (fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} checked included` : '0 checked included')}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               )}
@@ -797,7 +877,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1 flex items-center gap-1">
                   <Calendar className="w-3.5 h-3.5 text-purple-600" />
-                  <span>Departure Date</span>
+                  <span>{isFr ? 'Date de départ' : 'Departure Date'}</span>
                 </label>
                 <DatePickerInput
                   value={editDate}
@@ -809,7 +889,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1 flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-purple-600" />
-                  <span>Departure Time</span>
+                  <span>{isFr ? 'Heure de départ' : 'Departure Time'}</span>
                 </label>
                 <input
                   type="time"
@@ -823,24 +903,27 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 <div className="flex items-center justify-between mb-1">
                   <label className="text-[11px] font-bold uppercase tracking-wider text-indigo-950 dark:text-indigo-300 flex items-center gap-1">
                     <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Return Date</span>
+                    <span>{isFr ? 'Date de retour' : 'Return Date'}</span>
                   </label>
                   <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
-                    {!isPro && <Lock className="w-2 h-2" />} Silver+
+                    {!isPro && <Lock className="w-2 h-2" />} {isFr ? 'Argent+' : 'Silver+'}
                   </span>
                 </div>
                 {!isPro ? (
                   <div
-                    onClick={() => openPaywall("Round-Trip & Return Date tracking is a Silver+ feature. Upgrade to track your return journey.")}
+                    onClick={() => openPaywall(isFr
+                      ? 'Le suivi aller-retour et des dates de retour est une fonctionnalité Argent+. Passez à un forfait supérieur pour suivre votre retour.'
+                      : 'Round-Trip & Return Date tracking is a Silver+ feature. Upgrade to track your return journey.'
+                    )}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-indigo-200 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-between cursor-pointer hover:bg-indigo-100 transition-colors"
-                    title="Click to unlock return schedule with Silver+"
+                    title={isFr ? 'Cliquer pour débloquer le calendrier de retour avec Argent+' : 'Click to unlock return schedule with Silver+'}
                   >
                     <span className="flex items-center gap-1.5 font-semibold text-[11px]">
                       <Lock className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Locked (Silver+ Feature)</span>
+                      <span>{isFr ? 'Verrouillé (Argent+)' : 'Locked (Silver+ Feature)'}</span>
                     </span>
                     <span className="text-[9px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded shadow-2xs">
-                      Upgrade
+                      {isFr ? 'Passer à +' : 'Upgrade'}
                     </span>
                   </div>
                 ) : (
@@ -855,7 +938,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-indigo-950 dark:text-indigo-300 mb-1 flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5 text-indigo-600" />
-                  <span>Return Time</span>
+                  <span>{isFr ? 'Heure de retour' : 'Return Time'}</span>
                 </label>
                 <input
                   type="time"
@@ -873,16 +956,18 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1 flex items-center gap-1">
                     <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Passport Expiration Date (Optional)</span>
+                    <span>{isFr ? 'Date d’expiration du passeport (optionnel)' : 'Passport Expiration Date (Optional)'}</span>
                   </label>
                   <DatePickerInput
                     value={editPassportExpiry}
                     onChange={(val) => setEditPassportExpiry(val)}
                     className="h-10 px-3 text-xs"
-                    placeholder="YYYY-MM-DD"
+                    placeholder="AAAA-MM-JJ"
                   />
                   <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                    Checks against the 6-Month Passport Validity Rule for international entry.
+                    {isFr
+                      ? 'Vérifie par rapport à la règle de validité de 6 mois pour les entrées internationales.'
+                      : 'Checks against the 6-Month Passport Validity Rule for international entry.'}
                   </p>
                 </div>
 
@@ -891,16 +976,16 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                     <div className="min-w-0">
                       <p className="font-extrabold text-[11px] uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                        Passport Validity Warning
+                        {isFr ? 'Avertissement de validité du passeport' : 'Passport Validity Warning'}
                       </p>
                       <p className="text-[11px] mt-0.5 leading-snug">
                         {editPassportWarning}
                       </p>
                       <a
-                        href="/entry-requirements"
+                        href={lPath('/entry-requirements')}
                         className="inline-block mt-1 text-[11px] font-bold text-amber-950 dark:text-amber-100 underline hover:no-underline"
                       >
-                        View 6-Month Rule Guidelines →
+                        {isFr ? 'Voir les directives de la règle des 6 mois →' : 'View 6-Month Rule Guidelines →'}
                       </a>
                     </div>
                   </div>
@@ -920,7 +1005,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 onClick={() => setIsEditing(false)}
                 className="h-8.5 px-3 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
               >
-                Cancel
+                {isFr ? 'Annuler' : 'Cancel'}
               </button>
               <button
                 type="submit"
@@ -928,7 +1013,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 className="h-8.5 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 shadow-sm cursor-pointer"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{isSaving ? 'Saving...' : 'Save Changes'}</span>
+                <span>{isSaving ? (isFr ? 'Enregistrement...' : 'Saving...') : (isFr ? 'Enregistrer' : 'Save Changes')}</span>
               </button>
             </div>
           </form>
@@ -943,14 +1028,20 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             </div>
             <div className="min-w-0 flex-1">
               <span className="block text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                {isTrain ? 'Station & Route' :
-                 isCruise ? 'Ports & Cruise' :
-                 isBus ? 'Terminal & Bus' :
-                 isCar ? 'Driving Route' :
-                 'Airports & Route'}
+                {isFr
+                  ? (isTrain ? 'Gare et trajet' :
+                     isCruise ? 'Ports et croisière' :
+                     isBus ? 'Terminus et trajet' :
+                     isCar ? 'Itinéraire routier' :
+                     'Aéroports et itinéraire')
+                  : (isTrain ? 'Station & Route' :
+                     isCruise ? 'Ports & Cruise' :
+                     isBus ? 'Terminal & Bus' :
+                     isCar ? 'Driving Route' :
+                     'Airports & Route')}
               </span>
               <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight mt-0.5">
-                {currentTrip.name || 'Trip Route'}
+                {currentTrip.name || (isFr ? 'Itinéraire du voyage' : 'Trip Route')}
               </p>
               <p className="text-[11px] text-purple-600 dark:text-purple-300 font-semibold leading-tight mt-0.5">
                 {(() => {
@@ -960,9 +1051,9 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     return `${cleanOrigin} ➔ ${cleanDest}`;
                   }
                   if (cleanDest.length > 1) {
-                    return `To ${cleanDest}`;
+                    return isFr ? `Vers ${cleanDest}` : `To ${cleanDest}`;
                   }
-                  return 'Direct Travel Itinerary';
+                  return isFr ? 'Itinéraire de voyage direct' : 'Direct Travel Itinerary';
                 })()}
               </p>
             </div>
@@ -975,35 +1066,43 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             </div>
             <div className="min-w-0 flex-1">
               <span className="block text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
-                {isCar ? 'Vehicle / Rental' :
-                 isTrain ? 'Rail Operator' :
-                 isCruise ? 'Cruise Line / Ship' :
-                 isBus ? 'Bus Operator' :
-                 'Airline'}
+                {isFr
+                  ? (isCar ? 'Véhicule / Location' :
+                     isTrain ? 'Transporteur ferroviaire' :
+                     isCruise ? 'Compagnie / Navire' :
+                     isBus ? 'Transporteur par autocar' :
+                     'Compagnie aérienne')
+                  : (isCar ? 'Vehicle / Rental' :
+                     isTrain ? 'Rail Operator' :
+                     isCruise ? 'Cruise Line / Ship' :
+                     isBus ? 'Bus Operator' :
+                     'Airline')}
               </span>
               <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight mt-0.5">
                 {currentTrip.companyName ? (
                   currentTrip.companyName
                 ) : isCar ? (
-                  'Personal / Rental Vehicle'
+                  (isFr ? 'Véhicule personnel / location' : 'Personal / Rental Vehicle')
                 ) : (
                   <span className="text-slate-400 dark:text-slate-500 font-normal italic text-xs">
-                    Add {isCruise ? 'cruise line' : isTrain ? 'rail operator' : isBus ? 'bus operator' : 'airline'}
+                    {isFr
+                      ? `Ajouter ${isCruise ? 'la croisière' : isTrain ? 'le transporteur' : isBus ? 'le transporteur' : 'la compagnie'}`
+                      : `Add ${isCruise ? 'cruise line' : isTrain ? 'rail operator' : isBus ? 'bus operator' : 'airline'}`}
                   </span>
                 )}
               </p>
               <p className="text-[11px] text-indigo-600 dark:text-indigo-300 font-semibold leading-tight mt-0.5">
                 {isFlight && currentTrip.flightNumber
-                  ? `Flight / Route #${currentTrip.flightNumber}`
+                  ? (isFr ? `Vol / trajet n° ${currentTrip.flightNumber}` : `Flight / Route #${currentTrip.flightNumber}`)
                   : isFlight
-                    ? 'Standard Carrier Allowances'
+                    ? (isFr ? 'Franchises standard du transporteur' : 'Standard Carrier Allowances')
                     : isTrain
-                      ? 'Standard Rail Allowances'
+                      ? (isFr ? 'Franchises ferroviaires standard' : 'Standard Rail Allowances')
                       : isCruise
-                        ? 'Standard Cruise Policies'
+                        ? (isFr ? 'Politiques de croisière standard' : 'Standard Cruise Policies')
                         : isBus
-                          ? 'Standard Bus Allowances'
-                          : 'Highway & Road Navigation'}
+                          ? (isFr ? 'Franchises d’autocar standard' : 'Standard Bus Allowances')
+                          : (isFr ? 'Navigation routière et chargement' : 'Highway & Road Navigation')}
               </p>
             </div>
           </div>
@@ -1015,19 +1114,30 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             </div>
             <div className="min-w-0 flex-1">
               <span className="block text-[10px] font-black uppercase tracking-wider text-fuchsia-700 dark:text-fuchsia-400">
-                {isCar ? 'Vehicle Size / Cargo' :
-                 isCruise ? 'Stateroom / Cabin' :
-                 isTrain ? 'Class of Service' :
-                 isBus ? 'Seat Type' :
-                 'Cabin'}
+                {isFr
+                  ? (isCar ? 'Gabarit / Coffre' :
+                     isCruise ? 'Cabine / Suite' :
+                     isTrain ? 'Classe de service' :
+                     isBus ? 'Type de siège' :
+                     'Cabine')
+                  : (isCar ? 'Vehicle Size / Cargo' :
+                     isCruise ? 'Stateroom / Cabin' :
+                     isTrain ? 'Class of Service' :
+                     isBus ? 'Seat Type' :
+                     'Cabin')}
               </span>
               <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
                 <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
                   {(isFlight ? getValidSeatClassForMode('PLANE', currentTrip.seatClassOrCarSize) : currentTrip.seatClassOrCarSize) ? (
-                    isFlight ? getValidSeatClassForMode('PLANE', currentTrip.seatClassOrCarSize) : currentTrip.seatClassOrCarSize
+                    getLocalizedSeatClassLabel(
+                      isFlight ? getValidSeatClassForMode('PLANE', currentTrip.seatClassOrCarSize) : (currentTrip.seatClassOrCarSize || ''),
+                      isFr
+                    )
                   ) : (
                     <span className="text-slate-400 dark:text-slate-500 font-normal italic text-xs">
-                      Add {isCruise ? 'stateroom' : isCar ? 'vehicle size' : isTrain ? 'class of service' : isBus ? 'seat type' : 'cabin class'}
+                      {isFr
+                        ? `Ajouter ${isCruise ? 'la cabine' : isCar ? 'le gabarit' : isTrain ? 'la classe' : isBus ? 'le type de siège' : 'la classe de cabine'}`
+                        : `Add ${isCruise ? 'stateroom' : isCar ? 'vehicle size' : isTrain ? 'class of service' : isBus ? 'seat type' : 'cabin class'}`}
                     </span>
                   )}
                 </p>
@@ -1039,16 +1149,16 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               </div>
               <p className="text-[11px] text-fuchsia-600 dark:text-fuchsia-300 font-semibold leading-tight mt-0.5">
                 {isFlight && currentTrip.aircraftType
-                  ? `Aircraft: ${currentTrip.aircraftType}`
+                  ? (isFr ? `Appareil : ${currentTrip.aircraftType}` : `Aircraft: ${currentTrip.aircraftType}`)
                   : isFlight
-                    ? 'Overhead Bin & In-Seat Specs'
+                    ? (isFr ? 'Spécifications coffre supérieur et siège' : 'Overhead Bin & In-Seat Specs')
                     : isTrain
-                      ? 'Train Coach & Seat Specs'
+                      ? (isFr ? 'Spécifications voiture et siège' : 'Train Coach & Seat Specs')
                       : isCruise
-                        ? 'Stateroom & Baggage Specs'
+                        ? (isFr ? 'Spécifications cabine et bagages' : 'Stateroom & Baggage Specs')
                         : isCar
-                          ? 'Vehicle Cargo & Trunk Specs'
-                          : 'Bus Luggage & Seat Specs'}
+                          ? (isFr ? 'Spécifications coffre et chargement' : 'Vehicle Cargo & Trunk Specs')
+                          : (isFr ? 'Spécifications soute et siège d’autocar' : 'Bus Luggage & Seat Specs')}
               </p>
             </div>
           </div>
@@ -1061,10 +1171,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-extrabold text-[11px] uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                  Passport Validity Notice
+                  {isFr ? 'Avis de validité du passeport' : 'Passport Validity Notice'}
                 </span>
                 <span className="text-[10px] font-semibold bg-amber-200/70 dark:bg-amber-900/60 text-amber-900 dark:text-amber-200 px-2 py-0.5 rounded-full">
-                  6-Month Rule
+                  {isFr ? 'Règle des 6 mois' : '6-Month Rule'}
                 </span>
               </div>
               <p className="text-xs mt-1 leading-snug">
@@ -1072,10 +1182,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               </p>
               <div className="mt-1.5 flex items-center gap-3">
                 <a
-                  href="/entry-requirements"
+                  href={lPath('/entry-requirements')}
                   className="text-[11px] font-bold text-amber-950 dark:text-amber-100 underline hover:no-underline"
                 >
-                  View destination entry requirements & validity rules →
+                  {isFr ? 'Voir les conditions d’entrée et règles de validité →' : 'View destination entry requirements & validity rules →'}
                 </a>
               </div>
             </div>
@@ -1087,40 +1197,62 @@ export const TripBanner: React.FC<TripBannerProps> = ({
           {currentTrip.departureDate && (
             <span className="flex items-center gap-1.5">
               <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span>Departing: <strong>{currentTrip.departureDate}</strong> {currentTrip.departureTime ? `at ${currentTrip.departureTime}` : ''}</span>
+              <span>
+                {isFr ? 'Départ : ' : 'Departing: '}
+                <strong>{currentTrip.departureDate}</strong>{' '}
+                {currentTrip.departureTime ? `${isFr ? 'à' : 'at'} ${currentTrip.departureTime}` : ''}
+              </span>
             </span>
           )}
 
           {currentTrip.returnTripDate && (
             <span className="flex items-center gap-1.5 text-indigo-700 dark:text-indigo-300">
               <Calendar className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-              <span>Return: <strong>{currentTrip.returnTripDate}</strong> {currentTrip.returnTripTime ? `at ${currentTrip.returnTripTime}` : ''}</span>
+              <span>
+                {isFr ? 'Retour : ' : 'Return: '}
+                <strong>{currentTrip.returnTripDate}</strong>{' '}
+                {currentTrip.returnTripTime ? `${isFr ? 'à' : 'at'} ${currentTrip.returnTripTime}` : ''}
+              </span>
             </span>
           )}
 
           <span className="flex items-center gap-1.5">
             <Luggage className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-            <span><strong>{currentTrip.bags.length}</strong> {currentTrip.bags.length === 1 ? 'Luggage Bag' : 'Luggage Bags'}</span>
+            <span>
+              <strong>{currentTrip.bags.length}</strong>{' '}
+              {isFr
+                ? (currentTrip.bags.length === 1 ? 'Bagage' : 'Bagages')
+                : (currentTrip.bags.length === 1 ? 'Luggage Bag' : 'Luggage Bags')}
+            </span>
           </span>
 
           {currentTrip.familyMembers && currentTrip.familyMembers.length > 0 && (
             <span className="flex items-center gap-1.5">
               <Users className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span><strong>{currentTrip.familyMembers.length}</strong> {currentTrip.familyMembers.length === 1 ? 'Traveler' : 'Travelers'} ({currentTrip.familyMembers.join(', ')})</span>
+              <span>
+                <strong>{currentTrip.familyMembers.length}</strong>{' '}
+                {isFr
+                  ? (currentTrip.familyMembers.length === 1 ? 'Voyageur' : 'Voyageurs')
+                  : (currentTrip.familyMembers.length === 1 ? 'Traveler' : 'Travelers')}{' '}
+                ({currentTrip.familyMembers.join(', ')})
+              </span>
             </span>
           )}
 
           {isFlight && currentTrip.aircraftType && (
             <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
               <Zap className="w-3.5 h-3.5 text-amber-500" />
-              <span>Aircraft: <strong>{currentTrip.aircraftType}</strong></span>
+              <span>{isFr ? 'Appareil : ' : 'Aircraft: '}<strong>{currentTrip.aircraftType}</strong></span>
             </span>
           )}
 
           {currentTrip.passportExpiryDate && (
             <span className="flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
               <ShieldCheck className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span>Passport: <strong>Expires {currentTrip.passportExpiryDate}</strong></span>
+              <span>
+                {isFr ? 'Passeport : ' : 'Passport: '}
+                <strong>{isFr ? `Expire le ${currentTrip.passportExpiryDate}` : `Expires ${currentTrip.passportExpiryDate}`}</strong>
+              </span>
             </span>
           )}
         </div>
@@ -1144,7 +1276,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Delete Trip?
+                  {isFr ? 'Supprimer ce voyage ?' : 'Delete Trip?'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {tripToDelete.name}
@@ -1156,7 +1288,11 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               {(() => {
                 const allDeleteItems = tripToDelete.bags.flatMap((b) => b.items || []);
                 const packedDeleteCount = allDeleteItems.filter((i) => i.isPacked).length;
-                return (
+                return isFr ? (
+                  <>
+                    Voulez-vous vraiment supprimer ce voyage ? Tous les <strong>{tripToDelete.bags.length} {tripToDelete.bags.length === 1 ? 'bagage' : 'bagages'}</strong>, <strong>{packedDeleteCount} {packedDeleteCount === 1 ? 'article emballé' : 'articles emballés'}</strong> (sur {allDeleteItems.length} au total) et les réglages d’horaire seront supprimés définitivement. Cette action est irréversible.
+                  </>
+                ) : (
                   <>
                     Are you sure you want to delete this trip? All <strong>{tripToDelete.bags.length} {tripToDelete.bags.length === 1 ? 'bag' : 'bags'}</strong>, <strong>{packedDeleteCount} {packedDeleteCount === 1 ? 'packed item' : 'packed items'}</strong> ({allDeleteItems.length} total), and departure schedule settings for this trip will be permanently removed. This action cannot be undone.
                   </>
@@ -1170,7 +1306,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 onClick={() => setTripToDelete(null)}
                 className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
-                Keep Trip
+                {isFr ? 'Conserver le voyage' : 'Keep Trip'}
               </button>
               <button
                 type="button"
@@ -1182,7 +1318,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-rose-600/30 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Yes, Delete Trip</span>
+                <span>{isFr ? 'Oui, supprimer' : 'Yes, Delete Trip'}</span>
               </button>
             </div>
           </div>

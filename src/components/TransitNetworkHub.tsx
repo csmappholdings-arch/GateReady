@@ -18,6 +18,7 @@ import {
   Clock
 } from 'lucide-react';
 import { TravelType } from '../types/travel';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface TransitNetworkHubProps {
   onOpenAddTrip: (type?: TravelType, destinationCity?: string) => void;
@@ -30,6 +31,8 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
   onOpenTour,
   onLoadDemo
 }) => {
+  const { isFr } = useLanguage();
+
   return (
     <div className="relative w-full py-8 sm:py-12 px-4 sm:px-6 lg:px-8 xl:px-12 flex flex-col items-center justify-start min-h-[calc(100vh-140px)] overflow-x-hidden">
       {/* 1. Ambient Background Map Grid & Soft Radial Glow Atmosphere */}
@@ -52,16 +55,16 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-fuchsia-400">
-                  Global Gate Dispatch
+                  {isFr ? 'Régulation mondiale' : 'Global Gate Dispatch'}
                 </span>
                 <span className="text-slate-500">·</span>
                 <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">
                   <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
-                  Multi-Modal Route Hub
+                  {isFr ? 'Carrefour multimodal' : 'Multi-Modal Route Hub'}
                 </span>
               </div>
               <h2 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                Central Travel & Baggage Nexus
+                {isFr ? 'Centre névralgique voyages et bagages' : 'Central Travel & Baggage Nexus'}
               </h2>
             </div>
           </div>
@@ -72,10 +75,10 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
               type="button"
               onClick={onLoadDemo}
               className="h-10 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-white font-black text-xs flex items-center gap-2 shadow-md shadow-amber-500/20 transition-all cursor-pointer border border-amber-300/40 active:scale-95"
-              title="Instantly populate a Paris & London sample trip"
+              title={isFr ? 'Charger instantanément un voyage exemple Paris et Londres' : 'Instantly populate a Paris & London sample trip'}
             >
               <Zap className="w-3.5 h-3.5 fill-white" />
-              <span>Load Sample Demo Trip</span>
+              <span>{isFr ? 'Charger un voyage exemple' : 'Load Sample Demo Trip'}</span>
             </button>
 
             {/* Watch Interactive Tour */}
@@ -85,7 +88,7 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
               className="h-10 px-3.5 rounded-xl border border-purple-400/40 bg-purple-950/60 hover:bg-purple-900/60 text-purple-200 hover:text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
-              <span>Watch 60s Tour</span>
+              <span>{isFr ? 'Visite guidée (60 s)' : 'Watch 60s Tour'}</span>
             </button>
           </div>
         </div>
@@ -98,14 +101,16 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
             <div>
               <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-950/90 border border-purple-500/40 text-[10px] font-black uppercase tracking-wider text-purple-200 shadow-xs mb-3">
                 <Sparkles className="w-3 h-3 text-purple-300" />
-                <span>Smart Overweight Protection</span>
+                <span>{isFr ? 'Protection intelligente contre le surpoids' : 'Smart Overweight Protection'}</span>
               </div>
 
               <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight leading-tight">
-                Create Your Next Trip
+                {isFr ? 'Créer votre prochain voyage' : 'Create Your Next Trip'}
               </h3>
               <p className="text-xs text-purple-200/90 mt-2 mb-6 leading-relaxed">
-                Configure your baggage tare limits, liquids checklist, and packing distribution across airline, rail, or cruise networks with published rule calculators.
+                {isFr
+                  ? 'Configurez les limites de poids à vide (tare), votre liste de liquides et la répartition des articles sur les réseaux aériens, ferroviaires ou maritimes avec nos calculateurs de règles publiées.'
+                  : 'Configure your baggage tare limits, liquids checklist, and packing distribution across airline, rail, or cruise networks with published rule calculators.'}
               </p>
 
               {/* Secondary Entry Button - cleanly subordinate to the primary hero CTA */}
@@ -116,7 +121,7 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                   className="w-full h-11 px-5 rounded-2xl bg-purple-700/80 hover:bg-purple-600 active:scale-98 text-white font-bold text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer border border-purple-400/30"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>Start Trip Planner</span>
+                  <span>{isFr ? 'Démarrer le planificateur' : 'Start Trip Planner'}</span>
                 </button>
               </div>
             </div>
@@ -125,15 +130,27 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
             <div className="pt-4 border-t border-purple-800/40 space-y-2 text-[11px] text-purple-200/80 font-medium">
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>Automatic empty bag tare deduction (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked)</span>
+                <span>
+                  {isFr
+                    ? 'Déduction automatique du poids à vide (tare) : 1,5–3,0 lb article personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré'
+                    : 'Automatic empty bag tare deduction (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked)'}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>TSA 3-1-1 toiletry checker & volume converter</span>
+                <span>
+                  {isFr
+                    ? 'Vérificateur de liquides règle 3-1-1 de la TSA / ACSTA et convertisseur de volume'
+                    : 'TSA 3-1-1 toiletry checker & volume converter'}
+                </span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                <span>42 airline sizer limits &amp; checked luggage rules</span>
+                <span>
+                  {isFr
+                    ? 'Gabarits et règles de bagages enregistrés de 42 compagnies aériennes'
+                    : '42 airline sizer limits & checked luggage rules'}
+                </span>
               </div>
             </div>
           </div>
@@ -144,14 +161,14 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
               <div className="flex items-center justify-between pb-3 border-b border-purple-100 dark:border-purple-950/60 mb-4">
                 <div>
                   <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 block">
-                    Mode Selector
+                    {isFr ? 'Sélecteur de mode' : 'Mode Selector'}
                   </span>
                   <h4 className="text-base font-black text-slate-900 dark:text-white">
-                    Select by Transit Corridor
+                    {isFr ? 'Choisir par mode de transport' : 'Select by Transit Corridor'}
                   </h4>
                 </div>
                 <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
-                  Custom rules per vehicle
+                  {isFr ? 'Règles adaptées par véhicule' : 'Custom rules per vehicle'}
                 </span>
               </div>
 
@@ -168,10 +185,18 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-slate-900 dark:text-white">Commercial Aviation</span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-200/70 dark:bg-purple-950 text-purple-800 dark:text-purple-300">42 Airlines</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {isFr ? 'Aviation commerciale' : 'Commercial Aviation'}
+                        </span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-200/70 dark:bg-purple-950 text-purple-800 dark:text-purple-300">
+                          {isFr ? '42 compagnies' : '42 Airlines'}
+                        </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">100ml TSA liquids, sizer &amp; weight caps, empty bag tare</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {isFr
+                          ? 'Liquides 100 mL TSA/ACSTA, gabarits, limites de poids et tare à vide'
+                          : '100ml TSA liquids, sizer & weight caps, empty bag tare'}
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-purple-400 group-hover:translate-x-1 transition-transform" />
@@ -189,10 +214,16 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-slate-900 dark:text-white">Passenger Rail (Amtrak / VIA)</span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-200/70 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">Generous</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {isFr ? 'Train de passagers (VIA / Amtrak)' : 'Passenger Rail (Amtrak / VIA)'}
+                        </span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-emerald-200/70 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
+                          {isFr ? 'Généreux' : 'Generous'}
+                        </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">2x 50lb carry-ons free, zero liquid limits</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {isFr ? '2 bagages de 50 lb gratuits, aucune limite sur les liquides' : '2x 50lb carry-ons free, zero liquid limits'}
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-emerald-400 group-hover:translate-x-1 transition-transform" />
@@ -210,10 +241,18 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-slate-900 dark:text-white">Ocean & River Cruise</span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-cyan-200/70 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300">Stateroom Tags</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {isFr ? 'Croisière océanique et fluviale' : 'Ocean & River Cruise'}
+                        </span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-cyan-200/70 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300">
+                          {isFr ? 'Étiquettes cabine' : 'Stateroom Tags'}
+                        </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">No strict bag limits, embarkation day bag check</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {isFr
+                          ? 'Aucune limite stricte de bagages, remise au port le jour d’embarquement'
+                          : 'No strict bag limits, embarkation day bag check'}
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-cyan-400 group-hover:translate-x-1 transition-transform" />
@@ -231,10 +270,18 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-slate-900 dark:text-white">Road Trip & Overlanding</span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-200/70 dark:bg-amber-950 text-amber-800 dark:text-amber-300">Trunk Volume</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {isFr ? 'Voyage en voiture et plein air' : 'Road Trip & Overlanding'}
+                        </span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-amber-200/70 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
+                          {isFr ? 'Volume du coffre' : 'Trunk Volume'}
+                        </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">Vehicle trunk capacity & multi-passenger distribution</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {isFr
+                          ? 'Capacité du coffre et répartition entre plusieurs passagers'
+                          : 'Vehicle trunk capacity & multi-passenger distribution'}
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-amber-400 group-hover:translate-x-1 transition-transform" />
@@ -252,10 +299,18 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                     </div>
                     <div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-black text-slate-900 dark:text-white">Coach & Express Bus</span>
-                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-fuchsia-200/70 dark:bg-fuchsia-950 text-fuchsia-800 dark:text-fuchsia-300">Undercarriage</span>
+                        <span className="text-xs font-black text-slate-900 dark:text-white">
+                          {isFr ? 'Autocar interurbain et express' : 'Coach & Express Bus'}
+                        </span>
+                        <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-fuchsia-200/70 dark:bg-fuchsia-950 text-fuchsia-800 dark:text-fuchsia-300">
+                          {isFr ? 'Soute' : 'Undercarriage'}
+                        </span>
                       </div>
-                      <p className="text-[11px] text-slate-500 dark:text-slate-400">1x 50lb under-coach bin + 1 small overhead carry-on</p>
+                      <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {isFr
+                          ? '1 bagage en soute de 50 lb + 1 petit sac en cabine'
+                          : '1x 50lb under-coach bin + 1 small overhead carry-on'}
+                      </p>
                     </div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-fuchsia-400 group-hover:translate-x-1 transition-transform" />
@@ -268,10 +323,10 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
           <div className="lg:col-span-3 p-6 sm:p-7 rounded-3xl bg-slate-900/90 dark:bg-slate-950/90 border border-purple-800/60 shadow-xl backdrop-blur-xl flex flex-col justify-between text-white space-y-4">
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-amber-400 block">
-                Popular Corridors
+                {isFr ? 'Corridors populaires' : 'Popular Corridors'}
               </span>
               <h4 className="text-base font-black text-white mt-0.5 mb-3">
-                1-Click Quick Destinations
+                {isFr ? 'Destinations rapides en 1 clic' : '1-Click Quick Destinations'}
               </h4>
 
               <div className="grid grid-cols-1 gap-2">
@@ -281,8 +336,12 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                   className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center justify-between transition-colors cursor-pointer group"
                 >
                   <div>
-                    <span className="text-xs font-bold text-white block">Toronto ➔ London (LHR)</span>
-                    <span className="text-[10px] text-purple-300">Air Canada · 23kg check limit</span>
+                    <span className="text-xs font-bold text-white block">
+                      {isFr ? 'Toronto ➔ Londres (LHR)' : 'Toronto ➔ London (LHR)'}
+                    </span>
+                    <span className="text-[10px] text-purple-300">
+                      {isFr ? 'Air Canada · Limite enregistrée 23 kg' : 'Air Canada · 23kg check limit'}
+                    </span>
                   </div>
                   <Plane className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -294,7 +353,9 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                 >
                   <div>
                     <span className="text-xs font-bold text-white block">New York ➔ Paris (CDG)</span>
-                    <span className="text-[10px] text-purple-300">Air France · 12kg cabin weight limit</span>
+                    <span className="text-[10px] text-purple-300">
+                      {isFr ? 'Air France · Limite cabine 12 kg' : 'Air France · 12kg cabin weight limit'}
+                    </span>
                   </div>
                   <Plane className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -305,8 +366,12 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                   className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center justify-between transition-colors cursor-pointer group"
                 >
                   <div>
-                    <span className="text-xs font-bold text-white block">Vancouver ➔ Tokyo (HND)</span>
-                    <span className="text-[10px] text-purple-300">ANA / JAL · 2x 23kg bags free</span>
+                    <span className="text-xs font-bold text-white block">
+                      {isFr ? 'Vancouver ➔ Tokyo (HND)' : 'Vancouver ➔ Tokyo (HND)'}
+                    </span>
+                    <span className="text-[10px] text-purple-300">
+                      {isFr ? 'ANA / JAL · 2 bagages de 23 kg inclus' : 'ANA / JAL · 2x 23kg bags free'}
+                    </span>
                   </div>
                   <Plane className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -317,8 +382,12 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                   className="p-2.5 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-left flex items-center justify-between transition-colors cursor-pointer group"
                 >
                   <div>
-                    <span className="text-xs font-bold text-white block">Calgary ➔ Banff Rockies</span>
-                    <span className="text-[10px] text-purple-300">Road Trip · Mountain Gear</span>
+                    <span className="text-xs font-bold text-white block">
+                      {isFr ? 'Calgary ➔ Rocheuses de Banff' : 'Calgary ➔ Banff Rockies'}
+                    </span>
+                    <span className="text-[10px] text-purple-300">
+                      {isFr ? 'Voyage en voiture · Équipement de montagne' : 'Road Trip · Mountain Gear'}
+                    </span>
                   </div>
                   <Car className="w-3.5 h-3.5 text-amber-400 group-hover:translate-x-0.5 transition-transform" />
                 </button>
@@ -329,17 +398,19 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
             <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/20 to-purple-600/20 border border-amber-400/40 text-xs">
               <div className="flex items-center gap-1.5 font-black text-amber-300 mb-1">
                 <Zap className="w-3.5 h-3.5 fill-amber-300" />
-                <span>Try a sample trip?</span>
+                <span>{isFr ? 'Essayer un voyage exemple ?' : 'Try a sample trip?'}</span>
               </div>
               <p className="text-[11px] text-slate-300 leading-relaxed mb-2.5">
-                Load a pre-configured sample trip with bags, items, and countdown timers in 1 click.
+                {isFr
+                  ? 'Chargez un voyage exemple préconfiguré avec bagages, articles et compte à rebours en 1 clic.'
+                  : 'Load a pre-configured sample trip with bags, items, and countdown timers in 1 click.'}
               </p>
               <button
                 type="button"
                 onClick={onLoadDemo}
                 className="w-full py-1.5 px-3 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs uppercase tracking-wider transition-colors cursor-pointer text-center"
               >
-                Launch Instant Demo
+                {isFr ? 'Lancer la démo instantanée' : 'Launch Instant Demo'}
               </button>
             </div>
           </div>

@@ -6,9 +6,20 @@ import {
 } from '../data/baggageFeeData';
 import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { AIRLINE_GUIDES, formatAirlineFee } from '../data/airlineGuidesData';
+import { CALCULATOR_INTRO_COPY, SEARCH_STRENGTHENED_GUIDE_LINKS } from '../data/airlineGuideSections';
 import { SocialLinks } from '../components/SocialLinks';
 import { PublicHeader } from '../components/PublicHeader';
 import { applySeoHead } from './PageLayout';
+import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
+import { getPageMetaForLang } from '../i18n/pagesFr';
+import {
+  CALCULATOR_INTRO_COPY_FR,
+  SEARCH_STRENGTHENED_GUIDE_LINKS_FR,
+  formatAirlineFeeFr,
+  getLocalizedAirlineGuide,
+  localizeFareFamily,
+  translateBagFeeResult
+} from '../i18n/airlinesFr';
 import { 
   Receipt, 
   Calculator, 
@@ -29,6 +40,8 @@ interface BaggageFeeCalculatorPageProps {
 }
 
 export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> = ({ onOpenTripBuilder }) => {
+  const { lang, isFr, lPath } = useLanguage();
+
   // Query param support: ?airline=WestJet or ?airline=air-canada
   const [selectedAirlineName, setSelectedAirlineName] = useState(() => {
     if (typeof window !== 'undefined') {
@@ -46,7 +59,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     return 'WestJet'; // Default WestJet to immediately demonstrate published fare families & fees
   });
 
-  const [selectedCabin, setSelectedCabin] = useState<string>('Main Cabin / Economy');
+  const [selectedCabin] = useState<string>('Main Cabin / Economy');
   const [checkedCount, setCheckedCount] = useState<number>(2); // Default 2 checked bags
   const [carryOnCount, setCarryOnCount] = useState<number>(1);
 
@@ -55,8 +68,10 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
   }, [selectedAirlineName]);
 
   const airlineFareFamilies = useMemo(() => {
-    return getAirlineFareFamilies(activeRecord.airlineId || activeRecord.airlineName);
-  }, [activeRecord]);
+    return getAirlineFareFamilies(activeRecord.airlineId || activeRecord.airlineName).map((fam) =>
+      localizeFareFamily(fam, activeRecord.airlineId, lang)
+    );
+  }, [activeRecord, lang]);
 
   const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>('');
 
@@ -85,7 +100,21 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     for (let i = 0; i < checkedCount; i++) {
       list.push({
         id: `fee-chk-${i + 1}`,
-        label: checkedCount === 1 ? 'Checked Bag' : i === 0 ? '1st Checked Bag' : i === 1 ? '2nd Checked Bag' : `${i + 1}th Checked Bag`,
+        label: isFr
+          ? checkedCount === 1
+            ? 'Bagage enregistré'
+            : i === 0
+              ? '1er bagage enregistré'
+              : i === 1
+                ? '2e bagage enregistré'
+                : `${i + 1}e bagage enregistré`
+          : checkedCount === 1
+            ? 'Checked Bag'
+            : i === 0
+              ? '1st Checked Bag'
+              : i === 1
+                ? '2nd Checked Bag'
+                : `${i + 1}th Checked Bag`,
         type: 'CHECKED',
         currentWeightLbs: Math.min(45, Math.max(checkedCapLbs - 2, 20)),
         maxWeightLimitLbs: checkedCapLbs
@@ -96,7 +125,13 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     for (let i = 0; i < carryOnCount; i++) {
       list.push({
         id: `fee-co-${i + 1}`,
-        label: carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On #${i + 1}`,
+        label: isFr
+          ? carryOnCount === 1
+            ? 'Valise de cabine à roulettes'
+            : `Valise de cabine n°${i + 1}`
+          : carryOnCount === 1
+            ? 'Carry-On Roller'
+            : `Carry-On #${i + 1}`,
         type: 'CARRY_ON',
         currentWeightLbs: 18,
         maxWeightLimitLbs: 22
@@ -104,12 +139,14 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     }
 
     return list;
-  }, [checkedCount, carryOnCount, activeGuide]);
+  }, [checkedCount, carryOnCount, activeGuide, isFr]);
 
   // Run official published airline calculation with fare family
-  const feeResult: BagFeeCalculationResult | null = useMemo(() => {
+  const rawFeeResult: BagFeeCalculationResult | null = useMemo(() => {
     return calculateTripBaggageFees(activeRecord.airlineName, simulatedBags, selectedCabin, selectedFareFamilyId);
   }, [activeRecord.airlineName, simulatedBags, selectedCabin, selectedFareFamilyId]);
+
+  const feeResult = useMemo(() => translateBagFeeResult(rawFeeResult, lang), [rawFeeResult, lang]);
 
   // Dynamic USD approximation based on active total fee
   const approxUsd = useMemo(() => {
@@ -125,38 +162,55 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
 
   const feeSummaryBagCountText = useMemo(() => {
     const count = feeBearingBags.length;
-    if (count === 0) return 'no fee-bearing bags';
+    if (count === 0) return isFr ? 'aucun bagage payant' : 'no fee-bearing bags';
     const allChecked = feeBearingBags.every((b) => b.bagType === 'CHECKED');
     if (count === 1) {
-      return allChecked ? '1 checked bag' : '1 bag';
+      return isFr ? (allChecked ? '1 bagage enregistré' : '1 bagage') : (allChecked ? '1 checked bag' : '1 bag');
     }
-    return allChecked ? `${count} checked bags` : `${count} fee-bearing bags`;
-  }, [feeBearingBags]);
+    return isFr
+      ? allChecked
+        ? `${count} bagages enregistrés`
+        : `${count} bagages payants`
+      : allChecked
+        ? `${count} checked bags`
+        : `${count} fee-bearing bags`;
+  }, [feeBearingBags, isFr]);
 
   useEffect(() => {
-    applySeoHead({
-      path: '/baggage-fee-calculator/',
-      title: 'Baggage Fee Calculator — GateReady',
-      description: "Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across 42 airlines with GateReady's standalone fee calculator.",
-      keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
-      heading: 'Airline Baggage Fee Calculator',
-      subheading: 'Instant baggage fee calculations across 42 airlines before heading to the airport.',
-      schemaType: 'WebApplication'
-    });
+    const meta = getPageMetaForLang('/baggage-fee-calculator/', lang);
+    applySeoHead(
+      meta || {
+        path: '/baggage-fee-calculator/',
+        title: 'Baggage Fee Calculator — Checked Bag Fees for 42 Airlines | GateReady',
+        description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 42 airlines including Turkish Airlines, Air Canada, WestJet, and Flair.',
+        keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
+        heading: 'Airline Baggage Fee Calculator',
+        subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 42 airlines before heading to the airport.',
+        schemaType: 'WebApplication'
+      },
+      lang
+    );
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
-  }, []);
+  }, [lang]);
 
   const sortedAirlines = useMemo(() => {
     return [...AIRLINE_BAGGAGE_FEES].sort((a, b) => a.airlineName.localeCompare(b.airlineName));
   }, []);
 
+  const localizedGuides = useMemo(
+    () => AIRLINE_GUIDES.map((g) => getLocalizedAirlineGuide(g, lang)),
+    [lang]
+  );
+
+  const guideLinks = isFr ? SEARCH_STRENGTHENED_GUIDE_LINKS_FR : SEARCH_STRENGTHENED_GUIDE_LINKS;
+
   const handleStartTripWithBags = () => {
     if (onOpenTripBuilder) {
       onOpenTripBuilder(activeRecord.airlineName, checkedCount, carryOnCount);
     } else {
-      window.location.href = `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`;
+      window.location.href = lPath(`/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`);
     }
   };
 
@@ -167,10 +221,10 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         rightAction={
           <div className="flex items-center gap-2">
             <a
-              href="/airlines/"
+              href={lPath('/airlines/')}
               className="text-xs font-bold text-purple-700 hover:text-purple-900 px-3 py-1.5 rounded-xl border border-purple-200 hover:bg-purple-50 transition-colors"
             >
-              Airline Guides
+              {isFr ? 'Guides aériens' : 'Airline Guides'}
             </a>
             <button
               type="button"
@@ -178,7 +232,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
               className="h-9 px-3.5 rounded-xl bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plane className="w-3.5 h-3.5" />
-              <span>Pack with These Bags</span>
+              <span>{isFr ? 'Préparer ces bagages' : 'Pack with These Bags'}</span>
             </button>
           </div>
         }
@@ -189,21 +243,27 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         <div className="max-w-4xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black uppercase tracking-wider">
             <Receipt className="w-3.5 h-3.5 text-purple-600" />
-            <span>BAGGAGE FEE CHECKER · 42 Airlines Audited</span>
+            <span>{isFr ? 'CALCULATEUR DE FRAIS · 42 compagnies vérifiées' : 'BAGGAGE FEE CHECKER · 42 Airlines Audited'}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
-            Airline Baggage Fee Calculator
+            {isFr ? 'Calculateur de frais de bagages aériens' : 'Airline Baggage Fee Calculator'}
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
-            Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across 42 airlines with GateReady's standalone fee calculator.
+            {isFr
+              ? 'Estimez les frais de bagage enregistré, les frais de bagage de cabine et les franchises par famille tarifaire sur 42 compagnies aériennes avec le calculateur gratuit GateReady.'
+              : "Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across 42 airlines with GateReady's standalone fee calculator."}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs text-slate-500">
             <span className="flex items-center gap-1 font-semibold text-slate-600 bg-slate-100 px-2.5 py-1 rounded-lg">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-              <span>Published Carrier Fare Tables · Always confirm at booking</span>
+              <span>
+                {isFr
+                  ? 'Barèmes publiés des transporteurs · Confirmez toujours lors de la réservation'
+                  : 'Published Carrier Fare Tables · Always confirm at booking'}
+              </span>
             </span>
           </div>
         </div>
@@ -211,13 +271,24 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
 
       {/* Main Interactive Baggage Fee Checker Tool */}
       <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1">
+        <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-2">
+          <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
+            {isFr ? 'Estimateur gratuit des frais de bagages · 42 transporteurs' : 'Free Airline Baggage Fee Estimator · 42 Carriers'}
+          </div>
+          <p className="text-sm text-slate-700 leading-relaxed">
+            {isFr ? CALCULATOR_INTRO_COPY_FR : CALCULATOR_INTRO_COPY}
+          </p>
+        </section>
+
         {/* Direct-Answer Summary */}
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
-            Published Airline Fee Summary · Verified November 26, 2026
+            {isFr ? 'Résumé des barèmes publiés · Vérifié le 26 novembre 2026' : 'Published Airline Fee Summary · Verified November 26, 2026'}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
-            Most legacy North American airlines charge $35–$55 for a 1st checked bag (with Delta, American, United, and Southwest Main/Basic at $45 prepaid/online; prepaid savings of $5–$15 online vs. airport counter), enforce a 50 lb (23 kg) weight threshold on Economy tickets with $100–$150 flat overweight surcharges for 51–70 lbs, and require ultra-low-cost carriers (such as Frontier, Allegiant, Flair, and Ryanair, with 40 lb limits on Frontier) to pay extra for overhead carry-on bags. Figures below come from static published airline fee tables verified November 26, 2026—dynamic pricing, routes, fare families, loyalty status, and operating carrier rules apply, so always confirm exact itinerary fees with your airline at booking.
+            {isFr
+              ? 'La plupart des transporteurs nord-américains classiques facturent 35–55 $ pour un 1er bagage enregistré (Delta, American, United et Southwest Main/Basic à 45 $ prépayé en ligne ; rabais de 5–15 $ en ligne par rapport au comptoir), appliquent un plafond de 50 lb (23 kg) en Économie avec suppléments fixes de 100–150 $ pour excédent de poids (51–70 lb), et les transporteurs à très bas prix (Frontier, Allegiant, Flair et Ryanair, avec limite de 40 lb sur Frontier) facturent un supplément pour le bagage de cabine en coffre supérieur. Les montants ci-dessous proviennent de barèmes publiés statiques vérifiés le 26 novembre 2026 — la tarification dynamique, la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant s’appliquent.'
+              : 'Most legacy North American airlines charge $35–$55 for a 1st checked bag (with Delta, American, United, and Southwest Main/Basic at $45 prepaid/online; prepaid savings of $5–$15 online vs. airport counter), enforce a 50 lb (23 kg) weight threshold on Economy tickets with $100–$150 flat overweight surcharges for 51–70 lbs, and require ultra-low-cost carriers (such as Frontier, Allegiant, Flair, and Ryanair, with 40 lb limits on Frontier) to pay extra for overhead carry-on bags. Figures below come from static published airline fee tables verified November 26, 2026—dynamic pricing, routes, fare families, loyalty status, and operating carrier rules apply, so always confirm exact itinerary fees with your airline at booking.'}
           </p>
         </section>
 
@@ -234,15 +305,15 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">
-                        Baggage Fee Checker
+                        {isFr ? 'Vérificateur de frais de bagages' : 'Baggage Fee Checker'}
                       </span>
                       <span className="text-slate-300">·</span>
                       <span className="text-[10px] font-bold text-slate-500">
-                        42 Airlines Audited
+                        {isFr ? '42 compagnies vérifiées' : '42 Airlines Audited'}
                       </span>
                     </div>
                     <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">
-                      Estimate Airline Bag Fees
+                      {isFr ? 'Estimer les frais de bagages aériens' : 'Estimate Airline Bag Fees'}
                     </h2>
                   </div>
                 </div>
@@ -253,9 +324,9 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                     target="_blank"
                     rel="noopener noreferrer"
                     className="h-8 px-2.5 rounded-xl border border-purple-200 hover:bg-purple-50 text-purple-700 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-                    title="View official published airline fee page"
+                    title={isFr ? 'Consulter la page officielle des frais de la compagnie' : 'View official published airline fee page'}
                   >
-                    <span>Official Policy</span>
+                    <span>{isFr ? 'Politique officielle' : 'Official Policy'}</span>
                     <ExternalLink className="w-3 h-3" />
                   </a>
                 )}
@@ -271,7 +342,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                     htmlFor="fee-calculator-airline-select"
                     className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
                   >
-                    Select Airline (42 Available)
+                    {isFr ? 'Choisir la compagnie aérienne (42 offertes)' : 'Select Airline (42 Available)'}
                   </label>
                   <select
                     id="fee-calculator-airline-select"
@@ -294,7 +365,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                     htmlFor="fee-calculator-fare-family-select"
                     className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
                   >
-                    Fare Family / Ticket Tier
+                    {isFr ? 'Famille tarifaire / catégorie de billet' : 'Fare Family / Ticket Tier'}
                   </label>
                   <select
                     id="fee-calculator-fare-family-select"
@@ -305,7 +376,14 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                   >
                     {airlineFareFamilies.map((fam) => (
                       <option key={fam.id} value={fam.id}>
-                        {fam.name} {fam.isDefault ? '(Standard)' : ''} — {fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} checked included` : '0 checked included'}
+                        {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
+                        {isFr
+                          ? fam.includedCheckedBags > 0
+                            ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
+                            : '0 enregistré inclus'
+                          : fam.includedCheckedBags > 0
+                            ? `${fam.includedCheckedBags} checked included`
+                            : '0 checked included'}
                       </option>
                     ))}
                   </select>
@@ -325,8 +403,10 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                 {/* Checked Bags Selector */}
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 flex items-center justify-between">
-                    <span>Checked Bags (to hold)</span>
-                    <span className="text-[10px] text-purple-600 font-bold">{checkedCount} selected</span>
+                    <span>{isFr ? 'Bagages enregistrés (en soute)' : 'Checked Bags (to hold)'}</span>
+                    <span className="text-[10px] text-purple-600 font-bold">
+                      {isFr ? `${checkedCount} sélectionné${checkedCount > 1 ? 's' : ''}` : `${checkedCount} selected`}
+                    </span>
                   </label>
                   <div className="grid grid-cols-4 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
                     {[0, 1, 2, 3].map((num) => (
@@ -340,7 +420,11 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                             : 'text-slate-600 hover:bg-purple-50'
                         }`}
                       >
-                        {num === 0 ? 'None' : `${num} ${num === 1 ? 'Bag' : 'Bags'}`}
+                        {num === 0
+                          ? (isFr ? 'Aucun' : 'None')
+                          : isFr
+                            ? `${num} ${num === 1 ? 'bag.' : 'bag.'}`
+                            : `${num} ${num === 1 ? 'Bag' : 'Bags'}`}
                       </button>
                     ))}
                   </div>
@@ -349,8 +433,10 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                 {/* Carry-On Bags Selector */}
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 flex items-center justify-between">
-                    <span>Overhead Carry-On Rollers</span>
-                    <span className="text-[10px] text-purple-600 font-bold">{carryOnCount} selected</span>
+                    <span>{isFr ? 'Bagages de cabine (coffre)' : 'Overhead Carry-On Rollers'}</span>
+                    <span className="text-[10px] text-purple-600 font-bold">
+                      {isFr ? `${carryOnCount} sélectionné${carryOnCount > 1 ? 's' : ''}` : `${carryOnCount} selected`}
+                    </span>
                   </label>
                   <div className="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
                     {[0, 1, 2].map((num) => (
@@ -364,7 +450,11 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                             : 'text-slate-600 hover:bg-purple-50'
                         }`}
                       >
-                        {num === 0 ? 'None' : `${num} ${num === 1 ? 'Roller' : 'Rollers'}`}
+                        {num === 0
+                          ? (isFr ? 'Aucun' : 'None')
+                          : isFr
+                            ? `${num} ${num === 1 ? 'valise' : 'valises'}`
+                            : `${num} ${num === 1 ? 'Roller' : 'Rollers'}`}
                       </button>
                     ))}
                   </div>
@@ -382,7 +472,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                       {feeResult.totalEstimatedFeeFormatted}
                     </span>
                     <span className="text-xs font-bold text-slate-500">
-                      estimated total · {feeSummaryBagCountText}
+                      {isFr ? `total estimé · ${feeSummaryBagCountText}` : `estimated total · ${feeSummaryBagCountText}`}
                     </span>
                   </div>
                   {approxUsd && (
@@ -395,11 +485,13 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                 {/* Per-Bag Breakdown */}
                 <div className="space-y-1.5">
                   <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    Per-Bag Cost Breakdown:
+                    {isFr ? 'Détail des coûts par bagage :' : 'Per-Bag Cost Breakdown:'}
                   </div>
                   {feeResult.breakdown.length === 0 ? (
                     <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
-                      No bags selected. Choose 1 or more checked or carry-on bags above.
+                      {isFr
+                        ? 'Aucun bagage sélectionné. Choisissez 1 bagage enregistré ou de cabine ou plus ci-dessus.'
+                        : 'No bags selected. Choose 1 or more checked or carry-on bags above.'}
                     </div>
                   ) : (
                     <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
@@ -414,7 +506,9 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                               {item.bagLabel}
                             </span>
                             <span className="text-[10px] text-slate-400 hidden sm:inline">
-                              ({item.bagType === 'CHECKED' ? 'Checked Luggage' : 'Carry-On Overhead'})
+                              ({item.bagType === 'CHECKED'
+                                ? isFr ? 'Bagage enregistré' : 'Checked Luggage'
+                                : isFr ? 'Bagage de cabine (coffre)' : 'Carry-On Overhead'})
                             </span>
                           </div>
                           <span className="font-extrabold text-slate-900 tabular-nums">
@@ -429,7 +523,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                 {/* Airline Fee Notes / UltraBasic Alert */}
                 {feeResult.feeNotes && (
                   <p className="text-[11px] text-slate-500 leading-relaxed bg-purple-50/50 p-2.5 rounded-xl border border-purple-100">
-                    <strong className="text-purple-900">Policy Notes: </strong>
+                    <strong className="text-purple-900">{isFr ? 'Notes de politique : ' : 'Policy Notes: '}</strong>
                     {feeResult.feeNotes}
                   </p>
                 )}
@@ -437,7 +531,11 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                 {/* Estimate Disclaimer with Last-Verified Date */}
                 <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
                   <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="leading-snug">Estimate from published airline fee tables. Airlines change fees — confirm at booking.</span>
+                  <span className="leading-snug">
+                    {isFr
+                      ? 'Estimation d’après les barèmes publiés des compagnies aériennes. Les transporteurs modifient leurs frais — confirmez à la réservation.'
+                      : 'Estimate from published airline fee tables. Airlines change fees — confirm at booking.'}
+                  </span>
                 </div>
               </div>
             )}
@@ -450,14 +548,18 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
               onClick={handleStartTripWithBags}
               className="w-full sm:flex-1 h-11 px-5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
             >
-              <span>Build my full packing list with these bags →</span>
+              <span>
+                {isFr
+                  ? 'Créer ma liste de vérification complète avec ces bagages →'
+                  : 'Build my full packing list with these bags →'}
+              </span>
             </button>
             {activeGuide && (
               <a
-                href={activeGuide.canonicalPath}
+                href={lPath(activeGuide.canonicalPath)}
                 className="w-full sm:w-auto h-11 px-4 rounded-2xl bg-white hover:bg-purple-50 text-purple-900 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors border border-purple-200"
               >
-                <span>View {activeRecord.airlineName} Guide</span>
+                <span>{isFr ? `Voir le guide ${activeRecord.airlineName}` : `View ${activeRecord.airlineName} Guide`}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             )}
@@ -469,44 +571,60 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
           <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
             <HelpCircle className="w-5 h-5 text-purple-600" />
             <h2 className="text-lg font-black text-slate-900">
-              Baggage Fee FAQs & Saving Tips
+              {isFr ? 'FAQ sur les frais de bagages et conseils d’économie' : 'Baggage Fee FAQs & Saving Tips'}
             </h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <h3 className="font-bold text-slate-900">
-                Why do airline baggage fees differ between online and at the airport?
+                {isFr
+                  ? 'Pourquoi les frais de bagages diffèrent-ils en ligne et à l’aéroport ?'
+                  : 'Why do airline baggage fees differ between online and at the airport?'}
               </h3>
               <p className="text-slate-600 leading-relaxed">
-                Most airlines (including United, American, Air Canada, and Spirit) discount baggage by $5 to $15 when prepaid online prior to check-in. Paying at the airport counter or gate incurs higher surcharge rates.
+                {isFr
+                  ? 'La plupart des compagnies aériennes (dont United, American, Air Canada et Spirit) accordent un rabais de 5 $ à 15 $ lorsque vous prépayez vos bagages en ligne avant l’enregistrement. Payer au comptoir de l’aéroport ou à la porte d’embarquement entraîne des tarifs majorés.'
+                  : "Most airlines (including United, American, Air Canada, and Spirit) discount baggage by $5 to $15 when prepaid online prior to check-in. Paying at the airport counter or gate incurs higher surcharge rates."}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <h3 className="font-bold text-slate-900">
-                How much is the overweight baggage fee on major airlines?
+                {isFr
+                  ? 'Combien coûte le supplément pour excédent de poids sur les grandes compagnies ?'
+                  : 'How much is the overweight baggage fee on major airlines?'}
               </h3>
               <p className="text-slate-600 leading-relaxed">
-                Checked bags weighing 51 to 70 lbs (24–32 kg) incur an overweight surcharge ranging from $100 to $150 USD on legacy carriers. Even a bag weighing 50.5 lbs will trigger the full overweight fee.
+                {isFr
+                  ? 'Les bagages enregistrés pesant entre 51 et 70 lb (24–32 kg) entraînent un supplément pour excédent de poids allant de 100 $ à 150 $ USD sur les transporteurs classiques. Même un bagage de 50,5 lb déclenche la totalité du supplément.'
+                  : 'Checked bags weighing 51 to 70 lbs (24–32 kg) incur an overweight surcharge ranging from $100 to $150 USD on legacy carriers. Even a bag weighing 50.5 lbs will trigger the full overweight fee.'}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <h3 className="font-bold text-slate-900">
-                How can I avoid unexpected baggage fees?
+                {isFr
+                  ? 'Comment éviter les frais de bagages imprévus ?'
+                  : 'How can I avoid unexpected baggage fees?'}
               </h3>
               <p className="text-slate-600 leading-relaxed">
-                Deduct empty suitcase tare weight from your allowance, pack dense toiletries in checked bags, use compression cubes, and verify your airline's carry-on dimensions before departure.
+                {isFr
+                  ? 'Soustrayez le poids à vide (tare) de votre valise de la franchise, placez les flacons denses dans le bagage enregistré, utilisez des cubes de compression et vérifiez les dimensions de cabine de votre transporteur avant le départ.'
+                  : "Deduct empty suitcase tare weight from your allowance, pack dense toiletries in checked bags, use compression cubes, and verify your airline's carry-on dimensions before departure."}
               </p>
             </div>
 
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
               <h3 className="font-bold text-slate-900">
-                Are baggage fee estimates guaranteed?
+                {isFr
+                  ? 'Les estimations de frais de bagages sont-elles garanties ?'
+                  : 'Are baggage fee estimates guaranteed?'}
               </h3>
               <p className="text-slate-600 leading-relaxed">
-                No. GateReady calculates estimates strictly from published airline fee tables. Because airlines frequently change rates and ticket restrictions, always verify with your carrier.
+                {isFr
+                  ? 'Non. GateReady calcule ses estimations strictement à partir des tableaux tarifaires publiés par les compagnies aériennes. Comme les tarifs et restrictions de billets évoluent fréquemment, vérifiez toujours auprès de votre transporteur.'
+                  : 'No. GateReady calculates estimates strictly from published airline fee tables. Because airlines frequently change rates and ticket restrictions, always verify with your carrier.'}
               </p>
             </div>
           </div>
@@ -516,43 +634,57 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
           <div className="space-y-1 pb-2 border-b border-slate-100">
             <h2 className="text-lg font-black text-slate-900">
-              All 42 Airlines Published Baggage Fee Reference Table
+              {isFr
+                ? 'Tableau de référence des frais publiés pour les 42 compagnies aériennes'
+                : 'All 42 Airlines Published Baggage Fee Reference Table'}
             </h2>
             <p className="text-xs text-slate-600">
-              Estimates from published airline tables verified November 26, 2026. Dynamic pricing, Basic/UltraBasic fares, codeshare operating carriers, and route rules may change fees—confirm at booking.
+              {isFr
+                ? 'Estimations d’après les barèmes publiés des compagnies vérifiés le 26 novembre 2026. La tarification dynamique, les tarifs Basic/UltraBasic, les vols en partage de code et les règles par liaison peuvent modifier les frais — confirmez à la réservation.'
+                : 'Estimates from published airline tables verified November 26, 2026. Dynamic pricing, Basic/UltraBasic fares, codeshare operating carriers, and route rules may change fees—confirm at booking.'}
             </p>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
             <table className="w-full text-left text-xs">
               <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-black tracking-wider text-[10px]">
                 <tr>
-                  <th className="py-3 px-4">Airline</th>
-                  <th className="py-3 px-4">Carry-On Fee</th>
-                  <th className="py-3 px-4">1st Checked Bag</th>
-                  <th className="py-3 px-4">2nd Checked Bag</th>
-                  <th className="py-3 px-4">Overweight Surcharge (51–70 lbs)</th>
-                  <th className="py-3 px-4">Verified</th>
+                  <th className="py-3 px-4">{isFr ? 'Compagnie aérienne' : 'Airline'}</th>
+                  <th className="py-3 px-4">{isFr ? 'Frais cabine' : 'Carry-On Fee'}</th>
+                  <th className="py-3 px-4">{isFr ? '1er bagage enregistré' : '1st Checked Bag'}</th>
+                  <th className="py-3 px-4">{isFr ? '2e bagage enregistré' : '2nd Checked Bag'}</th>
+                  <th className="py-3 px-4">{isFr ? 'Excédent de poids (51–70 lb)' : 'Overweight Surcharge (51–70 lbs)'}</th>
+                  <th className="py-3 px-4">{isFr ? 'Vérifié' : 'Verified'}</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-slate-700">
-                {AIRLINE_GUIDES.map((g) => (
+                {localizedGuides.map((g) => (
                   <tr key={g.id} className="hover:bg-purple-50/40 transition-colors">
                     <td className="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
-                      <a href={g.canonicalPath} className="hover:text-purple-700 underline">
+                      <a href={lPath(g.canonicalPath)} className="hover:text-purple-700 underline">
                         {g.name}
                       </a>
                     </td>
                     <td className={`py-3 px-4 font-bold whitespace-nowrap ${g.fees.carryOnFee === 0 ? 'text-emerald-700' : 'text-amber-800'}`}>
-                      {g.fees.carryOnFee === 0 ? 'Free ($0)' : formatAirlineFee(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency)}
+                      {g.fees.carryOnFee === 0
+                        ? (isFr ? 'Gratuit (0 $)' : 'Free ($0)')
+                        : isFr
+                          ? formatAirlineFeeFr(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency)
+                          : formatAirlineFee(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency)}
                     </td>
                     <td className="py-3 px-4 font-bold whitespace-nowrap">
-                      {formatAirlineFee(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency)}
+                      {isFr
+                        ? formatAirlineFeeFr(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency)
+                        : formatAirlineFee(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency)}
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
-                      {formatAirlineFee(g.fees.secondCheckedFee, g.fees.currencySymbol, g.fees.currency)}
+                      {isFr
+                        ? formatAirlineFeeFr(g.fees.secondCheckedFee, g.fees.currencySymbol, g.fees.currency)
+                        : formatAirlineFee(g.fees.secondCheckedFee, g.fees.currencySymbol, g.fees.currency)}
                     </td>
                     <td className="py-3 px-4 text-rose-600 font-bold whitespace-nowrap">
-                      +{formatAirlineFee(g.fees.overweightFee51to70lbs, g.fees.currencySymbol, g.fees.currency)}
+                      +{isFr
+                        ? formatAirlineFeeFr(g.fees.overweightFee51to70lbs, g.fees.currencySymbol, g.fees.currency)
+                        : formatAirlineFee(g.fees.overweightFee51to70lbs, g.fees.currencySymbol, g.fees.currency)}
                     </td>
                     <td className="py-3 px-4 text-emerald-700 font-semibold whitespace-nowrap">
                       {g.fees.lastVerified}
@@ -564,19 +696,38 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
           </div>
         </section>
 
+        {/* Popular Airline Baggage Policy Guides (Item 7) */}
+        <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
+          <h2 className="text-lg font-black text-slate-900">
+            {isFr ? 'Guides populaires de politiques de bagages' : 'Popular Airline Baggage Policy Guides'}
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+            {guideLinks.map((link) => (
+              <a
+                key={link.href}
+                href={link.href}
+                className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+              >
+                <div className="font-bold text-purple-700 text-xs underline">{link.anchorText} →</div>
+                <p className="text-[11px] text-slate-600 leading-snug">{link.summary}</p>
+              </a>
+            ))}
+          </div>
+        </section>
+
         {/* Cross-Link Directory Footer */}
         <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
-          <a href="/airlines/" className="text-purple-700 hover:text-purple-900 underline flex items-center gap-1.5">
-            <span>← Directory of all 42 Airline Allowance Guides</span>
+          <a href={lPath('/airlines/')} className="text-purple-700 hover:text-purple-900 underline flex items-center gap-1.5">
+            <span>{isFr ? '← Répertoire des 42 guides de franchises aériennes' : '← Directory of all 42 Airline Allowance Guides'}</span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">
-            <a href="/carry-on-checker" className="hover:text-purple-700">Carry-On Checker</a>
+            <a href={lPath('/carry-on-checker')} className="hover:text-purple-700">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
             <span>·</span>
-            <a href="/tsa-liquids-checker" className="hover:text-purple-700">TSA Liquids Checker</a>
+            <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-700">{isFr ? 'Liquides TSA' : 'TSA Liquids Checker'}</a>
             <span>·</span>
-            <a href="/packing-list-7-day" className="hover:text-purple-700">7-Day Packing List</a>
+            <a href={lPath('/packing-list-7-day')} className="hover:text-purple-700">{isFr ? 'Liste 7 jours' : '7-Day Packing List'}</a>
             <span>·</span>
-            <a href="/tare-weight" className="hover:text-purple-700">Tare Weight Guide</a>
+            <a href={lPath('/tare-weight')} className="hover:text-purple-700">{isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a>
           </div>
         </div>
       </main>
@@ -588,26 +739,36 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
             <div className="flex items-center gap-3">
               <span className="font-black text-lg tracking-tight text-white">Gate<span className="text-purple-400">Ready</span></span>
               <span className="text-slate-600">|</span>
-              <span className="text-slate-400">Smart Trip Packing & Baggage Limits</span>
+              <span className="text-slate-400">
+                {isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}
+              </span>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold">
-              <a href="/airlines/" className="hover:text-purple-300">Airline Guides</a>
-              <a href="/baggage-fee-calculator/" className="hover:text-purple-300">Fee Calculator</a>
-              <a href="/tsa-liquids-checker" className="hover:text-purple-300">TSA Liquids</a>
-              <a href="/carry-on-checker" className="hover:text-purple-300">Carry-On Checker</a>
-              <a href="/packing-list-7-day" className="hover:text-purple-300">7-Day Packing</a>
-              <a href="/tare-weight" className="hover:text-purple-300">Tare Weight</a>
-              <a href="/entry-requirements" className="hover:text-purple-300">Entry Rules</a>
-              <a href="/pricing" className="hover:text-purple-300">Pricing</a>
-              <a href="/faq" className="hover:text-purple-300">FAQ</a>
-              <a href="/about" className="hover:text-purple-300">About</a>
-              <a href="/contact" className="hover:text-purple-300">Contact Support</a>
+              <a href={lPath('/airlines/')} className="hover:text-purple-300">{isFr ? 'Guides aériens' : 'Airline Guides'}</a>
+              <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
+              <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
+              <a href={lPath('/carry-on-checker')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+              <a href={lPath('/packing-list-7-day')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
+              <a href={lPath('/tare-weight')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
+              <a href={lPath('/entry-requirements')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
+              <a href={lPath('/pricing')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
+              <a href={lPath('/faq')} className="hover:text-purple-300">FAQ</a>
+              <a href={lPath('/about')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
+              <a href={lPath('/contact')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
-            <div>© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.</div>
+            <div>
+              {isFr
+                ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.'
+                : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}
+            </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
-              <span>Sole official contact: <a href="mailto:csmappholdings@gmail.com" className="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
+              <span>
+                {isFr ? 'Soutien officiel unique : ' : 'Sole official contact: '}
+                <a href="mailto:csmappholdings@gmail.com" className="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a>
+              </span>
+              <LanguageSwitcher variant="footer" />
               <SocialLinks variant="darkFooter" />
             </div>
           </div>

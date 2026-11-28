@@ -1,0 +1,329 @@
+import { PlainFaqItem } from './faqData';
+
+export interface GuideInternalLink {
+  href: string;
+  anchorText: string;
+  summary: string;
+}
+
+export interface CarryOnWeightSectionData {
+  heading: string;
+  verifiedDate: string;
+  officialLimitText: string;
+  enforcementText: string;
+  gatereadyTipText: string;
+}
+
+export interface SportsEquipmentRuleItem {
+  label: string;
+  detail: string;
+}
+
+export interface SportsEquipmentSectionData {
+  heading: string;
+  verifiedDate: string;
+  intro: string;
+  rules: SportsEquipmentRuleItem[];
+  sourceUrl: string;
+  sourceLabel: string;
+}
+
+export interface CabinBreakdownRow {
+  cabin: string;
+  carryOn: string;
+  checkedAllowance: string;
+  overweightCap: string;
+}
+
+export interface PorterFareComparisonRow {
+  fareName: string;
+  personalItem: string;
+  carryOn: string;
+  checkedBags: string;
+  notes: string;
+}
+
+export const CALCULATOR_INTRO_COPY =
+  'Calculate estimated checked bag fees, carry-on charges, and overweight surcharges across 42 airlines — completely free, with no account needed. Compare published baggage tables for Turkish Airlines, Air Canada, WestJet, Flair Airlines, and 38 more global carriers before you pack.';
+
+export const SEARCH_STRENGTHENED_GUIDE_LINKS: GuideInternalLink[] = [
+  {
+    href: '/airlines/flair-airlines-baggage',
+    anchorText: 'Flair Airlines personal item size & baggage fees',
+    summary: 'Free 17 x 13 x 6 in (43 x 33 x 15 cm) personal bag, CAD $39 carry-on, and CAD $49 checked bag rates.'
+  },
+  {
+    href: '/airlines/finnair-baggage',
+    anchorText: 'Finnair baggage policy & 8 kg carry-on limit',
+    summary: 'Combined 17.6 lbs (8 kg) cabin weight cap, Superlight vs Classic bags, and special sports gear rules.'
+  },
+  {
+    href: '/airlines/singapore-airlines-baggage',
+    anchorText: 'Singapore Airlines baggage rules & 7 kg allowance',
+    summary: 'Economy vs Business cabin-class baggage tables, 15.4 lbs (7 kg) carry-on cap, and sports equipment.'
+  },
+  {
+    href: '/airlines/porter-airlines-baggage',
+    anchorText: 'Porter Airlines carry-on size & Basic vs Standard fares',
+    summary: '21.5 x 15.5 x 9 in overhead carry-on rules, PorterClassic Basic exclusions, and CAD $35 checked bags.'
+  },
+  {
+    href: '/airlines/turkish-airlines-baggage',
+    anchorText: 'Turkish Airlines baggage policy & checked bag guide',
+    summary: '17.6 lbs (8 kg) carry-on cap, 2 free 23 kg Americas bags, sports equipment rules, and fee calculator.'
+  }
+];
+
+export const FLAIR_BAGGAGE_FAQS: PlainFaqItem[] = [
+  {
+    question: 'What is the Flair Airlines personal item size?',
+    answer:
+      "Flair Airlines' maximum personal item size (personal bag) is 17 x 13 x 6 in (43 x 33 x 15 cm), with a weight limit of 15.5 lbs (7 kg). Every ticket includes one free personal item that fits completely underneath the seat in front of you."
+  },
+  {
+    question: 'How strict is Flair Airlines with personal bag size at the gate?',
+    answer:
+      'Flair Airlines enforces airport baggage sizer bins at boarding gates. If a personal bag exceeds 17 x 13 x 6 in (43 x 33 x 15 cm) or cannot slide inside the metal sizer frame, gate agents require it to be paid for as a carry-on or checked bag at airport rates.'
+  },
+  {
+    question: 'How much does a carry-on bag cost on Flair Airlines?',
+    answer:
+      'On unbundled Flair Bare Fare tickets, an overhead carry-on bag (up to 21.5 x 15.5 x 9 in / 55 x 40 x 23 cm and 22 lbs / 10 kg) starts at CAD $39 online (higher at the airport). Carry-on baggage is included with Flair Bundle packages.'
+  }
+];
+
+export const PORTER_BASIC_VS_STANDARD_ROWS: PorterFareComparisonRow[] = [
+  {
+    fareName: 'PorterClassic Basic',
+    personalItem: '1 free personal item (17 x 13 x 6 in / 43 x 33 x 16 cm, under seat)',
+    carryOn: 'Not included (CAD $35 gate-check fee if brought to the gate)',
+    checkedBags: 'CAD $35 1st bag online · CAD $50 2nd bag (max 50 lbs / 23 kg)',
+    notes: 'Personal item only. Overhead bin roller is excluded unless you upgrade fare.'
+  },
+  {
+    fareName: 'PorterClassic Standard',
+    personalItem: '1 free personal item (17 x 13 x 6 in / 43 x 33 x 16 cm, under seat)',
+    carryOn: 'Included free (21.5 x 15.5 x 9 in / 55 x 40 x 23 cm, approx 20 lbs / 9 kg)',
+    checkedBags: 'CAD $35 1st bag online · CAD $50 2nd bag (max 50 lbs / 23 kg)',
+    notes: 'Includes both a personal item and a standard overhead carry-on bag.'
+  },
+  {
+    fareName: 'PorterReserve',
+    personalItem: '1 free personal item (17 x 13 x 6 in / 43 x 33 x 16 cm, under seat)',
+    carryOn: 'Included free (21.5 x 15.5 x 9 in / 55 x 40 x 23 cm, approx 20 lbs / 9 kg)',
+    checkedBags: '2 checked bags included free (max 50 lbs / 23 kg each)',
+    notes: 'All-inclusive fare with overhead carry-on and 2 free checked bags.'
+  }
+];
+
+export const SINGAPORE_CABIN_BREAKDOWN: CabinBreakdownRow[] = [
+  {
+    cabin: 'Economy Class',
+    carryOn: '1 piece · max 15.4 lbs (7 kg) · up to 45.2 in (115 cm) total dimensions + 1 personal item (40 x 30 x 10 cm)',
+    checkedAllowance: '25–30 kg (55–66 lbs) on weight-concept routes · 2 free bags up to 23 kg (50 lbs) each to/from USA & Canada',
+    overweightCap: 'Max 32 kg (70 lbs) per single bag; +$100 overweight fee (51–70 lbs) on piece routes'
+  },
+  {
+    cabin: 'Business Class',
+    carryOn: '2 pieces · max 15.4 lbs (7 kg) each · up to 45.2 in (115 cm) each + 1 personal item',
+    checkedAllowance: '40 kg (88 lbs) on weight-concept routes · 2 free bags up to 32 kg (70 lbs) each on USA & Canada routes',
+    overweightCap: 'Max 32 kg (70 lbs) single-piece occupational safety limit'
+  },
+  {
+    cabin: 'First Class / Suites',
+    carryOn: '2 pieces · max 15.4 lbs (7 kg) each · up to 45.2 in (115 cm) each + 1 personal item',
+    checkedAllowance: '50 kg on weight-concept routes · 2 free bags up to 32 kg (70 lbs) each on piece routes',
+    overweightCap: 'Max 32 kg (70 lbs) single-piece occupational safety limit'
+  }
+];
+
+export const JAL_CABIN_BREAKDOWN: CabinBreakdownRow[] = [
+  {
+    cabin: 'Economy / Premium Economy',
+    carryOn: '1 carry-on bag (22 x 16 x 10 in / 55 x 40 x 25 cm) + 1 personal item · 22 lbs (10 kg) combined max',
+    checkedAllowance: '2 free checked bags up to 50 lbs (23 kg) each (max 80 in / 203 cm total dimensions)',
+    overweightCap: '+$100 overweight surcharge (51–70 lbs) on exceeded bags'
+  },
+  {
+    cabin: 'Business / First Class',
+    carryOn: '1 carry-on bag (22 x 16 x 10 in / 55 x 40 x 25 cm) + 1 personal item · 22 lbs (10 kg) combined max',
+    checkedAllowance: '3 free checked bags up to 70 lbs (32 kg) each (max 80 in / 203 cm total dimensions)',
+    overweightCap: 'Each bag capped at 70 lbs (32 kg) standard Business allowance'
+  }
+];
+
+export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSectionData> = {
+  flair: {
+    heading: 'Flair Airlines Carry-On Weight Limit',
+    verifiedDate: 'November 27, 2026',
+    officialLimitText:
+      'Flair Airlines enforces a strict 22 lbs (10 kg) weight limit on paid overhead carry-on bags (up to 21.5 x 15.5 x 9 in / 55 x 40 x 23 cm) and a 15.5 lbs (7 kg) weight limit on your free under-seat personal bag / personal item (17 x 13 x 6 in / 43 x 33 x 15 cm).',
+    enforcementText:
+      'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
+    gatereadyTipText:
+      "GateReady's at-home luggage scales deduct empty suitcase tare weight from your items so your personal bag stays under 15.5 lbs (7 kg) and your carry-on stays under 22 lbs (10 kg) before departure."
+  },
+  finnair: {
+    heading: 'Finnair Carry-On Weight Limit',
+    verifiedDate: 'November 27, 2026',
+    officialLimitText:
+      'Finnair caps carry-on weight at a combined 17.6 lbs (8 kg) across your overhead bag (21.6 x 15.7 x 9 in / 55 x 40 x 23 cm) and under-seat personal item (15.7 x 11.8 x 5.9 in / 40 x 30 x 15 cm) on Superlight and Classic fares (Superlight tickets permit only the under-seat personal bag unless a carry-on is added).',
+    enforcementText:
+      'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
+    gatereadyTipText:
+      "Use GateReady's at-home scales with bag tare weight enabled to keep both your roller and under-seat bag combined under Finnair's 17.6 lbs (8 kg) cap."
+  },
+  singapore: {
+    heading: 'Singapore Airlines Carry-On Weight Limit',
+    verifiedDate: 'November 27, 2026',
+    officialLimitText:
+      'Singapore Airlines enforces a strict 15.4 lbs (7 kg) carry-on weight limit per piece (45.2 in / 115 cm total dimensions): 1 carry-on piece in Economy and Premium Economy, and 2 pieces up to 15.4 lbs (7 kg) each in Business, First Class, and Suites, plus a small personal item (40 x 30 x 10 cm).',
+    enforcementText:
+      'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
+    gatereadyTipText:
+      "GateReady's at-home bag scales subtract your empty roller tare weight first so heavy electronics or toiletries never push you past Singapore Airlines' 7 kg ceiling."
+  },
+  porter: {
+    heading: 'Porter Airlines Carry-On Weight Limit',
+    verifiedDate: 'November 27, 2026',
+    officialLimitText:
+      'Porter Airlines sets an approximate 20 lbs (9 kg) carry-on weight guideline on PorterClassic Standard and PorterReserve fares (21.5 x 15.5 x 9 in / 55 x 40 x 23 cm) and requires you to be able to lift your carry-on safely into the overhead bin unassisted. PorterClassic Basic allows a personal item only (17 x 13 x 6 in / 43 x 33 x 16 cm).',
+    enforcementText:
+      'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
+    gatereadyTipText:
+      "Checking your packed bag on GateReady's at-home luggage scales before leaving home confirms your overhead carry-on stays comfortable to lift within 20 lbs (9 kg)."
+  },
+  turkish: {
+    heading: 'Turkish Airlines Carry-On Weight Limit',
+    verifiedDate: 'November 27, 2026',
+    officialLimitText:
+      'Turkish Airlines limits cabin baggage to 17.6 lbs (8 kg) per piece (21.6 x 15.7 x 9 in / 55 x 40 x 23 cm): 1 piece in Economy Class and 2 pieces of 8 kg each in Business Class, alongside 1 under-seat personal item up to 8.8 lbs (4 kg) (15.7 x 11.8 x 5.9 in / 40 x 30 x 15 cm).',
+    enforcementText:
+      'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
+    gatereadyTipText:
+      "GateReady's at-home scales help you balance heavier items between your 8 kg cabin roller and checked bag before arriving at the check-in desk."
+  },
+  jal: {
+    heading: 'Japan Airlines (JAL) Carry-On Weight Limit',
+    verifiedDate: 'November 27, 2026',
+    officialLimitText:
+      'Japan Airlines (JAL) caps international cabin baggage at a combined 22 lbs (10 kg) for 1 overhead carry-on bag (22 x 16 x 10 in / 55 x 40 x 25 cm, max 115 cm / 45 in total dimensions) plus 1 under-seat personal item.',
+    enforcementText:
+      'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
+    gatereadyTipText:
+      "Measure your empty suitcase tare weight and clothing totals with GateReady's at-home scales to keep your carry-on and personal item combined under 22 lbs (10 kg)."
+  },
+  jetblue: {
+    heading: 'JetBlue Airways Carry-On Weight Limit',
+    verifiedDate: 'November 27, 2026',
+    officialLimitText:
+      'JetBlue Airways currently has no weight limit published on carry-on bags (up to 22 x 14 x 9 in / 55.88 x 35.56 x 22.86 cm), provided you can lift your bag into the overhead compartment without assistance. Every fare including Blue Basic includes 1 carry-on and 1 personal item (17 x 13 x 8 in / 43.2 x 33 x 20.32 cm), though Blue Basic overhead space is subject to gate bin availability.',
+    enforcementText:
+      'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
+    gatereadyTipText:
+      "Even without a cabin weight cap on JetBlue, GateReady's at-home scales help ensure your checked suitcase stays under 50 lbs (22.68 kg) and that connecting partner flights do not catch an overweight cabin bag."
+  }
+};
+
+export const SPORTS_EQUIPMENT_SECTIONS: Record<string, SportsEquipmentSectionData> = {
+  singapore: {
+    heading: 'Sports Equipment Rules',
+    verifiedDate: 'November 27, 2026',
+    intro:
+      'Singapore Airlines accepts sports gear as checked baggage under its Non-Standard Baggage rules. Large equipment (such as golf bags, skis, surfboards, and bicycles) cannot go into the aircraft cabin as standard carry-on luggage.',
+    rules: [
+      {
+        label: 'Free Checked Allowance Inclusion',
+        detail:
+          'Sporting equipment counts toward your ticket’s standard free checked baggage allowance (by weight on weight-concept routes or piece count on USA/Canada routes, where most sports equipment counts as 1 piece; canoes and kayaks count as 2 pieces).'
+      },
+      {
+        label: 'Weight & Safety Limit',
+        detail:
+          'No single checked bag or sports item may exceed 32 kg (70 lbs) due to occupational health and safety limits. Standard excess baggage charges apply if your equipment pushes you past your ticket’s weight or piece allowance.'
+      },
+      {
+        label: 'Packaging & Advance Notice',
+        detail:
+          'Equipment must be packed securely in a protective hard case or padded bag. Motorized or electrical kayak/canoe components are prohibited on passenger flights, and items exceeding 240 cm in length require advance notice to Singapore Airlines.'
+      }
+    ],
+    sourceUrl: 'https://www.singaporeair.com/en_UK/us/flying-with-us/baggage/non-standard-baggage/',
+    sourceLabel: 'Singapore Airlines Non-Standard Baggage Policy'
+  },
+  finnair: {
+    heading: 'Sports Equipment Rules',
+    verifiedDate: 'November 27, 2026',
+    intro:
+      'Finnair classifies skis, snowboards, golf clubs, and bicycles as special baggage, which are generally excluded from standard checked baggage allowances and require a separate extra-bag fee when pre-booked or checked at the airport.',
+    rules: [
+      {
+        label: 'Skiing & Snowboard Equipment',
+        detail:
+          'A single ski bag holds one pair of skis or a snowboard plus poles, boots, and a helmet up to a standard 23 kg (50 lbs) limit. Skis longer than 220 cm (or 200 cm on ATR aircraft) require prior airline approval and oversized handling charges.'
+      },
+      {
+        label: 'Golf Equipment',
+        detail:
+          'One golf bag containing clubs and golf shoes counts as special baggage up to 23 kg (50 lbs); items over 23 kg incur heavy-bag surcharges at the airport.'
+      },
+      {
+        label: 'Bicycles & Pre-Booking',
+        detail:
+          'Bicycles must be dismantled and packed in a protective case or box, require prior Finnair approval due to aircraft capacity limits, and exclude restricted e-bikes with lithium batteries. Booking special baggage online via Manage Booking is less expensive than paying at the airport; Finnair Plus Platinum and Platinum Lumo members receive 1 free ski, golf, or diving set.'
+      }
+    ],
+    sourceUrl: 'https://www.finnair.com/en/baggage-on-finnair-flights/special-baggage',
+    sourceLabel: 'Finnair Special Baggage Policy'
+  },
+  turkish: {
+    heading: 'Sports Equipment Rules',
+    verifiedDate: 'November 27, 2026',
+    intro:
+      'Turkish Airlines carries sports equipment only as checked baggage in the cargo hold. Each sports set must be packed separately from regular clothing in a protective bag or case, capped at 23 kg per set, and registered at booking up to 2 hours before departure.',
+    rules: [
+      {
+        label: 'Golf & Ski / Snowboard Equipment',
+        detail:
+          'Under published Turkish Airlines promotions running through December 31, 2026, one set of golf equipment or one set of ski/snowboard equipment (packed cleanly without personal clothing, max 23 kg) is transported free of charge on international flights; domestic routes or additional sets incur special sports fees.'
+      },
+      {
+        label: 'Bicycles',
+        detail:
+          'Bicycles must be packed in sturdy boxes or cases with handlebars turned lengthwise, pedals removed, saddle lowered, and tires deflated if needed; battery-powered/motorized bikes are prohibited due to lithium-battery dangerous goods rules. Promotional free bicycle transport applies on eligible arrivals/departures for select Turkish destinations (through December 31, 2026).'
+      },
+      {
+        label: 'Stopovers & Overweight Sets',
+        detail:
+          'Sets exceeding 23 kg are treated as additional equipment sets subject to special fees. Stopovers outside Türkiye incur an added EUR 30 handling fee per sports equipment item.'
+      }
+    ],
+    sourceUrl: 'https://www.turkishairlines.com/en-us/any-questions/sports-equipment/',
+    sourceLabel: 'Turkish Airlines Sports Equipment Policy'
+  },
+  jal: {
+    heading: 'Sports Equipment Rules',
+    verifiedDate: 'November 27, 2026',
+    intro:
+      'On Japan Airlines (JAL) international flights, most sports equipment (such as golf bags, skis, snowboards, bicycles, and diving gear) must be checked into the cargo hold in protective cases and counts toward your free checked baggage allowance.',
+    rules: [
+      {
+        label: 'Allowance & Dimension Limits',
+        detail:
+          'Sports equipment fitting within your piece allowance (2 pieces up to 50 lbs / 23 kg each in Economy/Premium Economy; 3 pieces up to 70 lbs / 32 kg each in Business/First) and within 203 cm (80 in) total linear dimensions travels at no extra charge; oversized or extra pieces incur standard excess fees.'
+      },
+      {
+        label: 'Surfboards & Windsurfing Boards',
+        detail:
+          'Surfboards and windsurfing equipment generally cannot be included in the standard free baggage allowance and require special handling fees.'
+      },
+      {
+        label: 'International Japan-Bound Waiver Campaign',
+        detail:
+          'Through March 31, 2027, JAL exempts the excess baggage fee for 1 extra piece of eligible ski/snowboard, golf, cycling, or diving equipment on qualifying Japan-bound itineraries issued outside Japan when registered by contacting JAL at least 1 day prior to departure (standard class weight caps still apply).'
+      }
+    ],
+    sourceUrl: 'https://www.jal.co.jp/jp/en/inter/baggage/checked/sporting/',
+    sourceLabel: 'Japan Airlines Sporting Goods Policy'
+  }
+};

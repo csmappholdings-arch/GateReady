@@ -73,6 +73,8 @@ import { TsaLiquidsCheckerPage } from './pages/TsaLiquidsCheckerPage';
 import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
+import { getCanonicalBasePath, localizePath } from './i18n/config';
 import { 
   CheckCircle2, 
   Info, 
@@ -166,12 +168,14 @@ function PackingAppContent() {
   // Feature 1: Save Gate state
   const [showSaveGateModal, setShowSaveGateModal] = useState(false);
 
+  const { lang, isFr, lPath } = useLanguage();
+
   // Phase 2: Personalized Travel Dashboard & Workspace State
-  // Root path (/) MUST always render the public homepage, even for authenticated or returning users.
+  // Root path (/) or (/fr/) MUST always render the public homepage, even for authenticated or returning users.
   const [appView, setAppView] = useState<'dashboard' | 'workspace' | 'home'>(() => {
     if (typeof window !== 'undefined') {
-      const p = window.location.pathname.replace(/\/+$/, '') || '/';
-      if (p === '/dashboard') return 'dashboard';
+      const base = getCanonicalBasePath(window.location.pathname);
+      if (base === '/dashboard') return 'dashboard';
     }
     return 'home';
   });
@@ -179,10 +183,10 @@ function PackingAppContent() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const syncViewFromLocation = () => {
-      const p = window.location.pathname.replace(/\/+$/, '') || '/';
-      if (p === '/dashboard') {
+      const base = getCanonicalBasePath(window.location.pathname);
+      if (base === '/dashboard') {
         setAppView('dashboard');
-      } else if (p === '/') {
+      } else if (base === '/') {
         setAppView('home');
       }
     };
@@ -192,10 +196,11 @@ function PackingAppContent() {
 
   const handleGoHome = () => {
     setAppView('home');
+    const targetHome = lPath('/');
     if (typeof window !== 'undefined') {
-      if (window.location.pathname !== '/') {
+      if (window.location.pathname !== targetHome) {
         try {
-          window.history.pushState({}, '', '/');
+          window.history.pushState({}, '', targetHome);
         } catch {}
       }
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -204,9 +209,10 @@ function PackingAppContent() {
 
   const handleOpenDashboard = () => {
     setAppView('dashboard');
-    if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {
+    const targetDash = lPath('/dashboard');
+    if (typeof window !== 'undefined' && window.location.pathname !== targetDash) {
       try {
-        window.history.pushState({}, '', '/dashboard');
+        window.history.pushState({}, '', targetDash);
       } catch {}
     }
   };
@@ -215,7 +221,7 @@ function PackingAppContent() {
   const [showLuggageLibraryModal, setShowLuggageLibraryModal] = useState(false);
   const [showOnboardingModal, setShowOnboardingModal] = useState<boolean>(false);
   const [softLimitNotice, setSoftLimitNotice] = useState<string | null>(null);
-  const [notifications, setNotifications] = useState<InAppNotification[]>(() => generateTripNotifications(trips));
+  const [notifications, setNotifications] = useState<InAppNotification[]>(() => generateTripNotifications(trips, lang));
 
   useEffect(() => {
     const handleSoftNotice = (evt: Event) => {
@@ -244,7 +250,7 @@ function PackingAppContent() {
   // Auto-launch guided onboarding for first-time visitors on home/dashboard
   useEffect(() => {
     if (typeof window !== 'undefined') {
-      const p = window.location.pathname.replace(/\/+$/, '') || '/';
+      const base = getCanonicalBasePath(window.location.pathname);
       // Suppress if user already has trips created (returning user)
       if (trips.length > 0) {
         if (!isOnboardingCompleted()) {
@@ -252,7 +258,7 @@ function PackingAppContent() {
         }
         return;
       }
-      if ((p === '/' || p === '/dashboard') && !isOnboardingCompleted()) {
+      if ((base === '/' || base === '/dashboard') && !isOnboardingCompleted()) {
         try {
           if (sessionStorage.getItem('gateready_onboarding_shown_session') === 'true') {
             return;
@@ -271,8 +277,8 @@ function PackingAppContent() {
   }, [trips.length]);
 
   useEffect(() => {
-    setNotifications(generateTripNotifications(trips));
-  }, [trips]);
+    setNotifications(generateTripNotifications(trips, lang));
+  }, [trips, lang]);
 
   const unreadNotificationsCount = notifications.filter((n) => !n.isRead).length;
 
@@ -286,18 +292,19 @@ function PackingAppContent() {
 
   const prevTripsCountRef = useRef(trips.length);
 
-  // Guest last-trip deletion immediately returns to homepage and resets URL to '/'
+  // Guest last-trip deletion immediately returns to homepage and resets URL to localized root
   useEffect(() => {
     if (!user && prevTripsCountRef.current > 0 && trips.length === 0) {
       setAppView('home');
-      if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+      const targetHome = lPath('/');
+      if (typeof window !== 'undefined' && window.location.pathname !== targetHome) {
         try {
-          window.history.replaceState({}, '', '/');
+          window.history.replaceState({}, '', targetHome);
         } catch {}
       }
     }
     prevTripsCountRef.current = trips.length;
-  }, [user, trips.length]);
+  }, [user, trips.length, lPath]);
 
   useEffect(() => {
     if (appView === 'workspace' && !currentTrip) {
@@ -305,16 +312,17 @@ function PackingAppContent() {
         selectTrip(trips[0]);
       } else if (!user) {
         setAppView('home');
-        if (typeof window !== 'undefined' && window.location.pathname !== '/') {
+        const targetHome = lPath('/');
+        if (typeof window !== 'undefined' && window.location.pathname !== targetHome) {
           try {
-            window.history.replaceState({}, '', '/');
+            window.history.replaceState({}, '', targetHome);
           } catch {}
         }
       } else {
         setAppView('dashboard');
       }
     }
-  }, [appView, currentTrip, trips, selectTrip, user]);
+  }, [appView, currentTrip, trips, selectTrip, user, lPath]);
 
   // Track separate browser visits in localStorage & GA4
   useEffect(() => {
@@ -389,13 +397,25 @@ function PackingAppContent() {
   const isCruise = currentTravelType === 'CRUISE';
   const isBus = currentTravelType === 'BUS';
 
-  const tab1Title = isCar ? 'Luggage & Trunk Manifest' : 'Luggage & Packing Manifest';
-  const tab2Title = isTrain ? 'Station & Rail Intel' : isBus ? 'Terminal & Bus Intel' : isCruise ? 'Port & Cruise Intel' : isCar ? 'Route & Road Trip Intel' : 'Airport & Trip Intel';
-  const tab3Title = isTrain ? 'Train Coach & In-Seat Power' : isBus ? 'Bus Seating & Amenities' : isCruise ? 'Stateroom & Ship Amenities' : isCar ? 'Vehicle Cargo & 12V Power' : 'Aircraft Cabin & In-Seat Power';
-  const tab4Title = isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : '42 Airline Allowances';
-  const tab5Title = isTrain ? 'Train Departure Checklist' : isBus ? 'Bus Departure Checklist' : isCruise ? 'Embarkation Checklist' : isCar ? 'Road Departure Checklist' : 'Gate Clearance Checklist';
+  const tab1Title = isFr
+    ? (isCar ? 'Bagages et coffre' : 'Bagages et liste d’emballage')
+    : (isCar ? 'Luggage & Trunk Manifest' : 'Luggage & Packing Manifest');
+  const tab2Title = isFr
+    ? (isTrain ? 'Gares et infos train' : isBus ? 'Terminus et infos autocar' : isCruise ? 'Ports et croisière' : isCar ? 'Trajet et route' : 'Aéroport et voyage')
+    : (isTrain ? 'Station & Rail Intel' : isBus ? 'Terminal & Bus Intel' : isCruise ? 'Port & Cruise Intel' : isCar ? 'Route & Road Trip Intel' : 'Airport & Trip Intel');
+  const tab3Title = isFr
+    ? (isTrain ? 'Voitures et prises au siège' : isBus ? 'Sièges et commodités' : isCruise ? 'Cabine et navire' : isCar ? 'Coffre et alimentation 12 V' : 'Cabine avion et prises')
+    : (isTrain ? 'Train Coach & In-Seat Power' : isBus ? 'Bus Seating & Amenities' : isCruise ? 'Stateroom & Ship Amenities' : isCar ? 'Vehicle Cargo & 12V Power' : 'Aircraft Cabin & In-Seat Power');
+  const tab4Title = isFr
+    ? (isTrain ? 'Règles bagages train' : isBus ? 'Règles bagages autocar' : isCruise ? 'Règles bagages croisière' : isCar ? 'Guide voiture' : 'Franchises 42 compagnies')
+    : (isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : '42 Airline Allowances');
+  const tab5Title = isFr
+    ? (isTrain ? 'Liste départ train' : isBus ? 'Liste départ autocar' : isCruise ? 'Liste d’embarquement' : isCar ? 'Liste départ route' : 'Contrôle à la porte')
+    : (isTrain ? 'Train Departure Checklist' : isBus ? 'Bus Departure Checklist' : isCruise ? 'Embarkation Checklist' : isCar ? 'Road Departure Checklist' : 'Gate Clearance Checklist');
 
-  const tab5MobileLabel = isCruise ? 'Embark' : isFlight ? 'Gate Ready' : 'Departure';
+  const tab5MobileLabel = isFr
+    ? (isCruise ? 'Embarq.' : isFlight ? 'Prêt porte' : 'Départ')
+    : (isCruise ? 'Embark' : isFlight ? 'Gate Ready' : 'Departure');
   const Tab5IconComponent = isTrain ? Train : isBus ? Bus : isCruise ? Ship : isCar ? Car : PlaneTakeoff;
 
   // Fix 1: Plan-limit notice must die with its trip. Deleting a trip clears its notice immediately.
@@ -484,9 +504,10 @@ function PackingAppContent() {
     setSelectedTravelTypeForAdd(undefined);
     setSelectedDestinationForAdd(undefined);
     setAppView('dashboard');
-    if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {
+    const targetDash = lPath('/dashboard');
+    if (typeof window !== 'undefined' && window.location.pathname !== targetDash) {
       try {
-        window.history.pushState({}, '', '/dashboard');
+        window.history.pushState({}, '', targetDash);
       } catch {}
     }
     setAddTripKey((prev) => prev + 1);
@@ -512,7 +533,9 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isFr
+          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+          : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
@@ -537,12 +560,14 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isFr
+          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+          : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
 
-    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : 'Me';
+    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
     
     // Construct prefilled bags from the preview
     const prefilledBags: Array<{
@@ -556,7 +581,9 @@ function PackingAppContent() {
     for (let i = 0; i < config.checkedCount; i++) {
       prefilledBags.push({
         type: 'CHECKED',
-        label: config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`,
+        label: isFr
+          ? (config.checkedCount === 1 ? 'Bagage enregistré' : `Bagage enregistré ${i + 1}`)
+          : (config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CHECKED', 'HARD_SHELL')
@@ -566,7 +593,9 @@ function PackingAppContent() {
     for (let i = 0; i < config.carryOnCount; i++) {
       prefilledBags.push({
         type: 'CARRY_ON',
-        label: config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`,
+        label: isFr
+          ? (config.carryOnCount === 1 ? 'Valise de cabine' : `Bagage de cabine ${i + 1}`)
+          : (config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
@@ -576,7 +605,7 @@ function PackingAppContent() {
     if (prefilledBags.length === 0) {
       prefilledBags.push({
         type: 'CARRY_ON',
-        label: 'Carry-On Roller',
+        label: isFr ? 'Valise de cabine' : 'Carry-On Roller',
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
@@ -585,7 +614,7 @@ function PackingAppContent() {
 
     const travelers = [defaultUser];
     for (let t = 2; t <= Math.min(config.travelersCount, 4); t++) {
-      travelers.push(`Traveler ${t}`);
+      travelers.push(isFr ? `Voyageur ${t}` : `Traveler ${t}`);
     }
 
     setSelectedTravelTypeForAdd('PLANE');
@@ -617,7 +646,9 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isFr
+          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+          : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
@@ -628,7 +659,7 @@ function PackingAppContent() {
       return;
     }
 
-    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : 'Me';
+    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
     const prefilledBags: Array<{
       type: BagType;
       label: string;
@@ -640,7 +671,9 @@ function PackingAppContent() {
     for (let i = 0; i < config.checkedCount; i++) {
       prefilledBags.push({
         type: 'CHECKED',
-        label: config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`,
+        label: isFr
+          ? (config.checkedCount === 1 ? 'Bagage enregistré' : `Bagage enregistré ${i + 1}`)
+          : (config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CHECKED', 'HARD_SHELL')
@@ -650,7 +683,9 @@ function PackingAppContent() {
     for (let i = 0; i < config.carryOnCount; i++) {
       prefilledBags.push({
         type: 'CARRY_ON',
-        label: config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`,
+        label: isFr
+          ? (config.carryOnCount === 1 ? 'Valise de cabine' : `Bagage de cabine ${i + 1}`)
+          : (config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
@@ -660,14 +695,14 @@ function PackingAppContent() {
     if (prefilledBags.length === 0) {
       prefilledBags.push({
         type: 'PERSONAL',
-        label: 'Personal Backpack',
+        label: isFr ? 'Sac à dos personnel' : 'Personal Backpack',
         assignedTo: defaultUser,
         material: 'FABRIC',
         emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC')
       });
     }
 
-    const tripTitle = `${config.carrier} Journey`;
+    const tripTitle = isFr ? `Voyage ${config.carrier}` : `${config.carrier} Journey`;
     addTrip(
       tripTitle,
       'PLANE',
@@ -691,9 +726,9 @@ function PackingAppContent() {
     leftOutNote: string
   ) => {
     if (!pendingCheckerConfig) return;
-    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : 'Me';
+    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
     const finalBags = allowedBags.map((b) => ({ ...b, assignedTo: defaultUser }));
-    const tripTitle = `${pendingCheckerConfig.carrier} Journey`;
+    const tripTitle = isFr ? `Voyage ${pendingCheckerConfig.carrier}` : `${pendingCheckerConfig.carrier} Journey`;
     const createdTrip = addTrip(
       tripTitle,
       'PLANE',
@@ -715,7 +750,9 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isFr
+          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+          : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
@@ -770,7 +807,7 @@ function PackingAppContent() {
             type="button"
             onClick={() => setSoftLimitNotice(null)}
             className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-            aria-label="Dismiss notice"
+            aria-label={isFr ? 'Fermer l’avis' : 'Dismiss notice'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -795,7 +832,7 @@ function PackingAppContent() {
               setTripNotice(null);
             }}
             className="p-1 rounded-lg text-purple-300 hover:text-white hover:bg-purple-900 transition-colors cursor-pointer shrink-0"
-            aria-label="Dismiss notice"
+            aria-label={isFr ? 'Fermer l’avis' : 'Dismiss notice'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -811,10 +848,14 @@ function PackingAppContent() {
             </div>
             <div className="min-w-0">
               <p className="font-black text-amber-200">
-                🎁 Referral Bonus Detected!
+                {isFr ? '🎁 Prime de parrainage détectée !' : '🎁 Referral Bonus Detected!'}
               </p>
               <p className="text-purple-100 text-[11px] leading-tight">
-                Create an account & sign in to apply your <strong>1 Free Month of Platinum</strong> ($4.99 value). Mandatory to activate.
+                {isFr ? (
+                  <>Créez un compte et connectez-vous pour activer votre <strong>1 mois gratuit de Platinum</strong> (valeur de 4,99 $). Obligatoire pour l’activation.</>
+                ) : (
+                  <>Create an account &amp; sign in to apply your <strong>1 Free Month of Platinum</strong> ($4.99 value). Mandatory to activate.</>
+                )}
               </p>
             </div>
           </div>
@@ -827,13 +868,13 @@ function PackingAppContent() {
               }}
               className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs transition-all cursor-pointer shadow-sm active:scale-95"
             >
-              Claim 1-Mo Platinum
+              {isFr ? 'Réclamer 1 mois Platinum' : 'Claim 1-Mo Platinum'}
             </button>
             <button
               type="button"
               onClick={clearPendingReferralCode}
               className="w-7 h-7 rounded-lg hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
-              title="Dismiss referral offer"
+              title={isFr ? 'Ignorer l’offre de parrainage' : 'Dismiss referral offer'}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -847,7 +888,11 @@ function PackingAppContent() {
           <div className="flex items-center gap-2 min-w-0">
             <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span className="truncate">
-              Please verify your email address (<strong>{user.email}</strong>). We sent a verification link to your inbox.
+              {isFr ? (
+                <>Veuillez vérifier votre adresse courriel (<strong>{user.email}</strong>). Un lien de confirmation a été envoyé à votre boîte de réception.</>
+              ) : (
+                <>Please verify your email address (<strong>{user.email}</strong>). We sent a verification link to your inbox.</>
+              )}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -862,14 +907,16 @@ function PackingAppContent() {
               }}
               className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition-colors cursor-pointer shrink-0"
             >
-              {resentEmailNotice ? 'Verification link sent!' : 'Resend link'}
+              {resentEmailNotice
+                ? (isFr ? 'Lien envoyé !' : 'Verification link sent!')
+                : (isFr ? 'Renvoyer le lien' : 'Resend link')}
             </button>
             <button
               type="button"
               onClick={handleDismissEmailVerify}
               className="p-1 rounded-lg hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 transition-colors cursor-pointer"
-              title="Dismiss verification reminder"
-              aria-label="Dismiss verification banner"
+              title={isFr ? 'Masquer le rappel' : 'Dismiss verification reminder'}
+              aria-label={isFr ? 'Masquer le rappel de vérification' : 'Dismiss verification banner'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -957,7 +1004,7 @@ function PackingAppContent() {
                   reached = Boolean(typeof window !== 'undefined' && sessionStorage.getItem('gateready_value_moment_v1'));
                 } catch {}
                 if (!reached && typeof window !== 'undefined') {
-                  window.location.href = '/pricing';
+                  window.location.href = lPath('/pricing');
                   return;
                 }
                 openPaywall(undefined, { userInitiated: true });
@@ -990,25 +1037,33 @@ function PackingAppContent() {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                    Real GateReady Calculators
+                    {isFr ? 'Calculateurs GateReady authentiques' : 'Real GateReady Calculators'}
                   </span>
                   <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                    Weights, Liquids &amp; Readiness — Computed From Published Rules
+                    {isFr
+                      ? 'Poids, liquides et préparation — calculés selon les règles publiées'
+                      : 'Weights, Liquids & Readiness — Computed From Published Rules'}
                   </h2>
                 </div>
                 <a
-                  href="/airlines/"
+                  href={lPath('/airlines/')}
                   className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline shrink-0"
                 >
-                  Browse 42 Airline Baggage Guides →
+                  {isFr ? 'Parcourir les 42 guides de compagnies aériennes →' : 'Browse 42 Airline Baggage Guides →'}
                 </a>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-                <SmartLuggageScalesPanel linkHref="/carry-on-checker" linkLabel="Explore Carry-On Size Checker" />
-                <TsaCheckerShowcasePanel linkHref="/tsa-liquids-checker" linkLabel="Try the TSA 3-1-1 Checker" />
+                <SmartLuggageScalesPanel
+                  linkHref={lPath('/carry-on-checker')}
+                  linkLabel={isFr ? 'Explorer le vérificateur de format cabine' : 'Explore Carry-On Size Checker'}
+                />
+                <TsaCheckerShowcasePanel
+                  linkHref={lPath('/tsa-liquids-checker')}
+                  linkLabel={isFr ? 'Essayer le vérificateur TSA / ACSTA 3-1-1' : 'Try the TSA 3-1-1 Checker'}
+                />
                 <DepartureReadinessShowcasePanel
                   onAction={() => handleOpenAddTrip()}
-                  actionLabel="Create your free trip"
+                  actionLabel={isFr ? 'Créer votre voyage gratuit' : 'Create your free trip'}
                 />
               </div>
             </section>
@@ -1130,7 +1185,9 @@ function PackingAppContent() {
         onSeePlans={() => {
           setPendingCheckerConfig(null);
           openPaywall(
-            'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
+            isFr
+              ? 'Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour.'
+              : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
             { defaultShowPlans: true, context: 'bag_limit' }
           );
         }}
@@ -1141,7 +1198,7 @@ function PackingAppContent() {
         isOpen={showNotificationsModal}
         onClose={() => setShowNotificationsModal(false)}
         notifications={notifications}
-        onRefreshNotifications={() => setNotifications(generateTripNotifications(trips))}
+        onRefreshNotifications={() => setNotifications(generateTripNotifications(trips, lang))}
         onSelectNotificationAction={(notif) => {
           setShowNotificationsModal(false);
           if (notif.tripId) {
@@ -1177,9 +1234,10 @@ function PackingAppContent() {
         onExploreTools={() => {
           setShowOnboardingModal(false);
           setAppView('dashboard');
-          if (typeof window !== 'undefined' && window.location.pathname !== '/dashboard') {
+          const targetDash = lPath('/dashboard');
+          if (typeof window !== 'undefined' && window.location.pathname !== targetDash) {
             try {
-              window.history.pushState({}, '', '/dashboard');
+              window.history.pushState({}, '', targetDash);
             } catch {}
           }
         }}
@@ -1198,7 +1256,7 @@ function PackingAppContent() {
             reached = Boolean(typeof window !== 'undefined' && sessionStorage.getItem('gateready_value_moment_v1'));
           } catch {}
           if (!reached && typeof window !== 'undefined') {
-            window.location.href = '/pricing';
+            window.location.href = lPath('/pricing');
             return;
           }
           openPaywall(undefined, { userInitiated: true });
@@ -1210,70 +1268,79 @@ function PackingAppContent() {
   );
 }
 
-export default function App() {
+function AppRouter() {
+  const { lang } = useLanguage();
   const [pathname, setPathname] = useState(() => {
     if (typeof window !== 'undefined') {
-      return window.location.pathname.replace(/\/+$/, '') || '/';
+      return window.location.pathname;
     }
     return '/';
   });
 
   useEffect(() => {
     const handlePopState = () => {
-      setPathname(window.location.pathname.replace(/\/+$/, '') || '/');
+      setPathname(window.location.pathname);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
 
-  if (pathname === '/about') return <AboutPage />;
-  if (pathname === '/privacy') return <PrivacyPage />;
-  if (pathname === '/terms') return <TermsPage />;
-  if (pathname === '/contact') return <ContactPage />;
-  if (pathname === '/faq') return <FaqPage />;
-  if (pathname === '/pricing') {
+  const withoutLang =
+    pathname === '/fr' || pathname === '/fr/'
+      ? '/'
+      : pathname.startsWith('/fr/')
+        ? pathname.slice(3)
+        : pathname;
+  const normalized = withoutLang.replace(/\/+$/, '') || '/';
+
+  if (normalized === '/about') return <AboutPage />;
+  if (normalized === '/privacy') return <PrivacyPage />;
+  if (normalized === '/terms') return <TermsPage />;
+  if (normalized === '/contact') return <ContactPage />;
+  if (normalized === '/faq') return <FaqPage />;
+  if (normalized === '/pricing') {
     return (
       <AuthProvider>
         <PricingPage />
       </AuthProvider>
     );
   }
-  if (pathname === '/how-it-works') return <HowItWorksPage />;
-  if (pathname === '/demo') return <DemoPage />;
-  if (pathname === '/cookies') return <CookiesPage />;
-  if (pathname === '/refunds') return <RefundsPage />;
-  if (pathname === '/changelog') return <ChangelogPage />;
-  if (pathname === '/security') return <SecurityPage />;
-  if (pathname === '/reviews') return <ReviewsPage />;
-  if (pathname === '/airline-guides') {
+  if (normalized === '/how-it-works') return <HowItWorksPage />;
+  if (normalized === '/demo') return <DemoPage />;
+  if (normalized === '/cookies') return <CookiesPage />;
+  if (normalized === '/refunds') return <RefundsPage />;
+  if (normalized === '/changelog') return <ChangelogPage />;
+  if (normalized === '/security') return <SecurityPage />;
+  if (normalized === '/reviews') return <ReviewsPage />;
+  if (normalized === '/airline-guides') {
     if (typeof window !== 'undefined') {
-      window.history.replaceState({}, '', '/airlines/');
+      window.history.replaceState({}, '', localizePath('/airlines/', lang));
     }
     return <AirlineIndexPage />;
   }
-  if (pathname === '/airlines') return <AirlineIndexPage />;
-  if (pathname.startsWith('/airlines/')) return <AirlineGuidePage />;
-  if (pathname === '/baggage-fee-calculator') return <BaggageFeeCalculatorPage />;
-  if (pathname === '/fee-calculator' || pathname === '/fee-calculator/') {
+  if (normalized === '/airlines') return <AirlineIndexPage />;
+  if (normalized.startsWith('/airlines/')) return <AirlineGuidePage />;
+  if (normalized === '/baggage-fee-calculator') return <BaggageFeeCalculatorPage />;
+  if (normalized === '/fee-calculator') {
     if (typeof window !== 'undefined') {
-      window.history.replaceState({}, '', '/baggage-fee-calculator/');
+      window.history.replaceState({}, '', localizePath('/baggage-fee-calculator/', lang));
     }
     return <BaggageFeeCalculatorPage />;
   }
-  if (pathname === '/tare-weight') return <TareWeightPage />;
-  if (pathname === '/entry-requirements') return <EntryRequirementsPage />;
-  if (pathname === '/requirements') return <RequirementsPage />;
-  if (pathname === '/tsa-liquids-checker') return <TsaLiquidsCheckerPage />;
-  if (pathname === '/carry-on-checker') return <CarryOnCheckerPage />;
-  if (pathname === '/packing-list-7-day') return <PackingList7DayPage />;
-  if (pathname === '/feedback' || pathname === '/feedback/') {
+  if (normalized === '/tare-weight') return <TareWeightPage />;
+  if (normalized === '/entry-requirements') return <EntryRequirementsPage />;
+  if (normalized === '/requirements') return <RequirementsPage />;
+  if (normalized === '/tsa-liquids-checker') return <TsaLiquidsCheckerPage />;
+  if (normalized === '/carry-on-checker') return <CarryOnCheckerPage />;
+  if (normalized === '/packing-list-7-day') return <PackingList7DayPage />;
+  if (normalized === '/feedback') {
     if (typeof window !== 'undefined') {
-      window.location.replace('/contact');
+      window.location.replace(localizePath('/contact', lang));
     }
     return <ContactPage />;
   }
 
-  if (pathname === '/' || pathname === '/dashboard') {
+  if (normalized === '/' || normalized === '/dashboard') {
     return (
       <AuthProvider>
         <SubscriptionProvider>
@@ -1290,4 +1357,12 @@ export default function App() {
   }
 
   return <NotFoundPage />;
+}
+
+export default function App() {
+  return (
+    <LanguageProvider>
+      <AppRouter />
+    </LanguageProvider>
+  );
 }

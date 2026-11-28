@@ -55,6 +55,7 @@ import { AccountSyncModal } from './AccountSyncModal';
 import { deleteUserAccountAndData } from '../lib/firebase';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { hasReachedValueMoment } from '../utils/valueMoment';
+import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 
 interface HeaderProps {
   onOpenAddTrip: () => void;
@@ -123,6 +124,11 @@ export const Header: React.FC<HeaderProps> = ({
   } = useSubscription();
 
   const { accounts: walletAccounts, openWalletModal } = useTravelWallet();
+  const { isFr, lPath } = useLanguage();
+  const trialCtaLabel = isFr ? 'Essai gratuit de 7 jours' : TRIAL_CTA_LABEL;
+  const trialTermsText = isFr
+    ? 'L’essai Platinum complet de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour.'
+    : TRIAL_TERMS_EXACT;
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -274,12 +280,12 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-3 sm:gap-6 relative z-30">
-        {/* Left: GateReady.ca Stadium Neon Badge — Always returns to public homepage (/) */}
+        {/* Left: GateReady.ca Stadium Neon Badge — Always returns to public homepage (/ or /fr/) */}
         <div className="flex items-center gap-3 min-w-0">
           <a
-            href="/"
-            aria-label="GateReady – Return to homepage"
-            title="GateReady – Return to homepage"
+            href={lPath('/')}
+            aria-label={isFr ? 'GateReady – Retour à la page d’accueil' : 'GateReady – Return to homepage'}
+            title={isFr ? 'GateReady – Retour à la page d’accueil' : 'GateReady – Return to homepage'}
             onClick={(e) => {
               if (onGoHome && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
                 e.preventDefault();
@@ -316,14 +322,14 @@ export const Header: React.FC<HeaderProps> = ({
                   </span>
                 </div>
                 <span className="hidden sm:inline text-[9px] font-bold text-purple-200/90 tracking-wider uppercase -mt-0.5">
-                  Baggage & Packing Intel
+                  {isFr ? 'Intel bagages et préparation' : 'Baggage & Packing Intel'}
                 </span>
               </div>
             </div>
           </a>
 
           {/* Desktop Navigation: 3 Structured Dropdown Groups + Dashboard */}
-          <nav className="hidden xl:flex items-center gap-1.5 ml-2" aria-label="Main travel navigation">
+          <nav className="hidden xl:flex items-center gap-1.5 ml-2" aria-label={isFr ? 'Navigation voyage principale' : 'Main travel navigation'}>
             {onOpenDashboard && (
               <button
                 type="button"
@@ -335,7 +341,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5 text-amber-300" />
-                <span>Dashboard</span>
+                <span>{isFr ? 'Tableau de bord' : 'Dashboard'}</span>
               </button>
             )}
 
@@ -354,7 +360,7 @@ export const Header: React.FC<HeaderProps> = ({
                   planMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>PLAN YOUR TRIP</span>
+                <span>{isFr ? 'PLANIFIER' : 'PLAN YOUR TRIP'}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${planMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -370,8 +376,12 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <Plus className="w-4 h-4 text-purple-600" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Create a Trip</div>
-                      <div className="text-[10px] text-slate-500">Plan dates, route & airlines</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Créer un voyage' : 'Create a Trip'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Dates, itinéraire et transporteurs' : 'Plan dates, route & airlines'}
+                      </div>
                     </div>
                   </button>
 
@@ -389,8 +399,12 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Packing Lists</div>
-                      <div className="text-[10px] text-slate-500">Tailored packing checklist</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Listes de vérification' : 'Packing Lists'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Liste de bagages sur mesure' : 'Tailored packing checklist'}
+                      </div>
                     </div>
                   </button>
 
@@ -404,8 +418,12 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <Wallet className="w-4 h-4 text-amber-500" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Travel Wallet</div>
-                      <div className="text-[10px] text-slate-500">PNR codes & loyalty numbers</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Portefeuille de voyage' : 'Travel Wallet'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Codes PNR et cartes de fidélité' : 'PNR codes & loyalty numbers'}
+                      </div>
                     </div>
                   </button>
                 </div>
@@ -427,57 +445,73 @@ export const Header: React.FC<HeaderProps> = ({
                   toolsMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>TRAVEL TOOLS</span>
+                <span>{isFr ? 'OUTILS' : 'TRAVEL TOOLS'}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${toolsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {toolsMenuOpen && (
                 <div className="absolute left-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-purple-100 dark:border-purple-900/60 p-2 z-[70] animate-in fade-in slide-in-from-top-2 duration-150">
                   <a
-                    href="/airlines"
+                    href={lPath('/airlines/')}
                     onClick={() => setToolsMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <Plane className="w-4 h-4 text-purple-600" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Airline Baggage Guides</div>
-                      <div className="text-[10px] text-slate-500">42 carriers audited tariffs</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Guides des bagages' : 'Airline Baggage Guides'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Tarifs vérifiés de 42 compagnies' : '42 carriers audited tariffs'}
+                      </div>
                     </div>
                   </a>
 
                   <a
-                    href="/baggage-fee-calculator"
+                    href={lPath('/baggage-fee-calculator/')}
                     onClick={() => setToolsMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <Calculator className="w-4 h-4 text-emerald-600" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Baggage Fee Calculator</div>
-                      <div className="text-[10px] text-slate-500">Calculate total checked fees</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Calculateur de frais' : 'Baggage Fee Calculator'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Estimer le coût des bagages enregistrés' : 'Calculate total checked fees'}
+                      </div>
                     </div>
                   </a>
 
                   <a
-                    href="/entry-requirements"
+                    href={lPath('/entry-requirements')}
                     onClick={() => setToolsMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <ShieldCheck className="w-4 h-4 text-sky-500" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Carry-on & Entry Checker</div>
-                      <div className="text-[10px] text-slate-500">Passport validity & sizer rules</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Gabarit cabine et entrée' : 'Carry-on & Entry Checker'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Validité passeport et dimensions' : 'Passport validity & sizer rules'}
+                      </div>
                     </div>
                   </a>
 
                   <a
-                    href="/packing-list-7-day"
+                    href={lPath('/packing-list-7-day')}
                     onClick={() => setToolsMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <Luggage className="w-4 h-4 text-amber-500" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">7-Day Carry-On List</div>
-                      <div className="text-[10px] text-slate-500">Capsule packing &amp; weight matrix</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Liste de vérification 7 jours' : '7-Day Carry-On List'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Garde-robe capsule et matrice de poids' : 'Capsule packing & weight matrix'}
+                      </div>
                     </div>
                   </a>
                 </div>
@@ -499,57 +533,71 @@ export const Header: React.FC<HeaderProps> = ({
                   whyMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>WHY GATEREADY</span>
+                <span>{isFr ? 'POURQUOI GATEREADY' : 'WHY GATEREADY'}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${whyMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {whyMenuOpen && (
                 <div className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-purple-100 dark:border-purple-900/60 p-2 z-[70] animate-in fade-in slide-in-from-top-2 duration-150">
                   <a
-                    href="/how-it-works"
+                    href={lPath('/how-it-works')}
                     onClick={() => setWhyMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <Zap className="w-4 h-4 text-purple-600" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">How It Works</div>
-                      <div className="text-[10px] text-slate-500">3-step travel readiness</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Comment ça fonctionne' : 'How It Works'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Indice de préparation en 3 étapes' : '3-step travel readiness'}
+                      </div>
                     </div>
                   </a>
 
                   <a
-                    href="/demo"
+                    href={lPath('/demo')}
                     onClick={() => setWhyMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <Sparkles className="w-4 h-4 text-amber-500" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Interactive Demo</div>
-                      <div className="text-[10px] text-slate-500">Smart scale, tare &amp; TSA/CATSA</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Démo interactive' : 'Interactive Demo'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Balance, tare et TSA / ACSTA' : 'Smart scale, tare & TSA/CATSA'}
+                      </div>
                     </div>
                   </a>
 
                   <a
-                    href="/pricing"
+                    href={lPath('/pricing')}
                     onClick={() => setWhyMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <CreditCard className="w-4 h-4 text-emerald-600" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">Pricing &amp; Plans</div>
-                      <div className="text-[10px] text-slate-500">Free, Silver, Gold, Platinum</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Gratuit, Argent, Or, Platinum' : 'Free, Silver, Gold, Platinum'}
+                      </div>
                     </div>
                   </a>
 
                   <a
-                    href="/faq"
+                    href={lPath('/faq')}
                     onClick={() => setWhyMenuOpen(false)}
                     className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
                   >
                     <HelpCircle className="w-4 h-4 text-indigo-500" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">FAQs</div>
-                      <div className="text-[10px] text-slate-500">Frequently asked questions</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">FAQ</div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Questions fréquentes' : 'Frequently asked questions'}
+                      </div>
                     </div>
                   </a>
                 </div>
@@ -557,82 +605,79 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </nav>
 
-          {/* Pro / Referral / Trial / Free Plan Badge (Desktop row) */}
-          <div className="hidden sm:flex items-center">
-            {isReferralPlatinumActive ? (
-              <span
-                className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-fuchsia-300/40"
-                title={`Referral 1-Month Free Platinum · ${referralTimeLeftText}`}
-              >
-                <Gift className="w-3 h-3 text-amber-300 shrink-0" />
-                <span className="whitespace-nowrap">Referral Platinum · {referralTimeLeftText}</span>
-              </span>
-            ) : isTrialActive ? (
-              <span
-                className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/40"
-                title={`Platinum 7-Day Trial Active · ${trialTimeLeftText}`}
-              >
-                <Crown className="w-3 h-3 fill-amber-200 text-amber-200 shrink-0" />
-                <span className="whitespace-nowrap">Platinum trial · {trialTimeLeftText}</span>
-              </span>
-            ) : hasPendingReferralCode ? (
-              <button
-                type="button"
-                onClick={() => {
-                  setAccountSyncModalMode('signup');
-                  if (onOpenAccountSync) onOpenAccountSync('signup');
-                  else setAccountSyncModalOpen(true);
-                }}
-                className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/50 cursor-pointer hover:brightness-110 active:scale-95 transition-all animate-pulse"
-                title="Referral detected · Create a free account & sign in to apply 1 Free Month of Platinum"
-              >
-                <Gift className="w-3 h-3 text-amber-200 shrink-0" />
-                <span className="whitespace-nowrap">Claim 1-Mo Platinum</span>
-              </button>
-            ) : isPro ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40">
-                <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? 'VIP Master' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver'}
-              </span>
-            ) : (
-              <span className="hidden sm:inline-flex items-center gap-1 text-[10px] font-bold text-purple-200/90 bg-purple-950/70 border border-purple-800/60 px-2.5 py-1 rounded-full">
-                Free Plan
-              </span>
-            )}
-          </div>
+          {/* Pro / Referral / Trial Badge (Desktop row) */}
+          {(isReferralPlatinumActive || isTrialActive || hasPendingReferralCode || isPro) && (
+            <div className="hidden sm:flex items-center">
+              {isReferralPlatinumActive ? (
+                <span
+                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-fuchsia-300/40"
+                  title={isFr ? `Parrainage Platinum 1 mois gratuit · ${referralTimeLeftText}` : `Referral 1-Month Free Platinum · ${referralTimeLeftText}`}
+                >
+                  <Gift className="w-3 h-3 text-amber-300 shrink-0" />
+                  <span className="whitespace-nowrap">
+                    {isFr ? `Platinum parrainage · ${referralTimeLeftText}` : `Referral Platinum · ${referralTimeLeftText}`}
+                  </span>
+                </span>
+              ) : isTrialActive ? (
+                <span
+                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/40"
+                  title={isFr ? `Essai Platinum 7 jours actif · ${trialTimeLeftText}` : `Platinum 7-Day Trial Active · ${trialTimeLeftText}`}
+                >
+                  <Crown className="w-3 h-3 fill-amber-200 text-amber-200 shrink-0" />
+                  <span className="whitespace-nowrap">
+                    {isFr ? `Essai Platinum · ${trialTimeLeftText}` : `Platinum trial · ${trialTimeLeftText}`}
+                  </span>
+                </span>
+              ) : hasPendingReferralCode ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountSyncModalMode('signup');
+                    if (onOpenAccountSync) onOpenAccountSync('signup');
+                    else setAccountSyncModalOpen(true);
+                  }}
+                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/50 cursor-pointer hover:brightness-110 active:scale-95 transition-all animate-pulse"
+                  title={isFr ? 'Parrainage détecté · Créez un compte gratuit pour obtenir 1 mois Platinum' : 'Referral detected · Create a free account & sign in to apply 1 Free Month of Platinum'}
+                >
+                  <Gift className="w-3 h-3 text-amber-200 shrink-0" />
+                  <span className="whitespace-nowrap">
+                    {isFr ? 'Réclamer 1 mois Platinum' : 'Claim 1-Mo Platinum'}
+                  </span>
+                </button>
+              ) : (
+                <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40">
+                  <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? (isFr ? 'Or' : 'Gold') : (isFr ? 'Argent' : 'Silver')}
+                </span>
+              )}
+            </div>
+          )}
         </div>
 
-        {/* Center / Right: Streamlined Action Buttons, Free Month Pill, Sync Account & Settings */}
+        {/* Center / Right: Streamlined Action Buttons, Language Switcher, Sync Account & Settings */}
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
-          {/* Pro Upgrade Button (only shown for Free / guest users) */}
+          <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
+
+          {/* Plans Button (only shown for Free / guest users) */}
           {!isPro && (
             <button
               type="button"
               onClick={() => {
                 if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                  window.location.href = '/pricing';
+                  window.location.href = lPath('/pricing');
                   return;
                 }
-                openPaywall(`${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Unlock unlimited bags, active trips, and multi-traveler packing.`, { context: 'plans' });
+                openPaywall(
+                  isFr
+                    ? `${trialCtaLabel} — ${trialTermsText} Débloquez les bagages illimités, les voyages multiples et les listes multi-voyageurs.`
+                    : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Unlock unlimited bags, active trips, and multi-traveler packing.`,
+                  { context: 'plans' }
+                );
               }}
               className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-fuchsia-600/25 active:scale-95 transition-all cursor-pointer border border-fuchsia-400/40"
-              title="Upgrade GateReady Plan"
+              title={isFr ? 'Voir les forfaits GateReady' : 'View GateReady Plans'}
             >
               <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-              <span className="hidden sm:inline">Upgrade</span>
-              <span className="text-[10px] bg-amber-400 text-purple-950 font-black px-1.5 py-0.2 rounded-md">PLANS</span>
-            </button>
-          )}
-
-          {/* Item 7: Direct Free Month Referral Pill surfaced next to Sync Account (Desktop) */}
-          {onOpenReferral && (
-            <button
-              type="button"
-              onClick={onOpenReferral}
-              className="hidden sm:flex h-9 px-3 rounded-full bg-gradient-to-r from-purple-700 via-fuchsia-600 to-indigo-600 hover:from-purple-600 hover:to-indigo-500 text-white text-xs font-black items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer border border-fuchsia-300/40"
-              title="Refer a Friend · Get 1 Month Free"
-            >
-              <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span className="text-[11px]">Free Month</span>
+              <span>{isFr ? 'Forfaits' : 'Plans'}</span>
             </button>
           )}
 
@@ -642,8 +687,8 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenNotifications}
               className="relative h-8.5 sm:h-9 w-8.5 sm:w-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
-              title="Departure Reminders"
-              aria-label="Departure Reminders"
+              title={isFr ? 'Rappels de départ' : 'Departure Reminders'}
+              aria-label={isFr ? 'Rappels de départ' : 'Departure Reminders'}
             >
               <Bell className="w-4 h-4 text-purple-200" />
               {unreadNotificationsCount > 0 && (
@@ -667,12 +712,12 @@ export const Header: React.FC<HeaderProps> = ({
                   setWhyMenuOpen(false);
                 }}
                 className="h-9 sm:h-10 px-2 sm:px-2.5 rounded-xl border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 flex items-center gap-2 hover:bg-emerald-900/60 transition-colors cursor-pointer"
-                title="Google Account & Cloud Sync"
+                title={isFr ? 'Compte et synchronisation infonuagique' : 'Google Account & Cloud Sync'}
               >
                 {(user?.photoURL || cachedUser?.photoURL) ? (
                   <img
                     src={user?.photoURL || cachedUser?.photoURL || ''}
-                    alt={user?.displayName || cachedUser?.displayName || 'Google Account'}
+                    alt={user?.displayName || cachedUser?.displayName || (isFr ? 'Compte' : 'Google Account')}
                     className="w-6 h-6 rounded-full border border-emerald-400 shrink-0 object-cover"
                   />
                 ) : (
@@ -683,11 +728,11 @@ export const Header: React.FC<HeaderProps> = ({
 
                 <div className="hidden lg:flex flex-col text-left">
                   <span className="text-[11px] font-bold leading-none truncate max-w-[85px] text-white">
-                    {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || 'Synced'}
+                    {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || (isFr ? 'Synchronisé' : 'Synced')}
                   </span>
                   <span className="text-[9px] text-emerald-400 flex items-center gap-0.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
-                    Cloud Sync
+                    {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}
                   </span>
                 </div>
                 <ChevronDown className="w-3 h-3 text-emerald-400 shrink-0 ml-0.5" />
@@ -705,11 +750,11 @@ export const Header: React.FC<HeaderProps> = ({
                   }
                 }}
                 className="h-8.5 sm:h-9 px-2.5 sm:px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-95 text-purple-950 font-black text-[11px] sm:text-xs flex items-center gap-1.5 shadow-md shadow-amber-400/25 transition-all cursor-pointer shrink-0"
-                title="Log in or create your free account (includes 7-day Platinum trial)"
+                title={isFr ? 'Se connecter ou créer un compte gratuit (inclut un essai Platinum de 7 jours)' : 'Log in or create your free account (includes 7-day Platinum trial)'}
               >
                 <Sparkles className="hidden sm:block w-3.5 h-3.5 text-purple-900 shrink-0" />
-                <span className="sm:hidden whitespace-nowrap">Log In</span>
-                <span className="hidden sm:inline whitespace-nowrap">Log In / Create Account</span>
+                <span className="sm:hidden whitespace-nowrap">{isFr ? 'Connexion' : 'Log In'}</span>
+                <span className="hidden sm:inline whitespace-nowrap">{isFr ? 'Se connecter / Créer un compte' : 'Log In / Create Account'}</span>
               </button>
             )}
 
@@ -720,7 +765,7 @@ export const Header: React.FC<HeaderProps> = ({
                   {user.photoURL ? (
                     <img
                       src={user.photoURL}
-                      alt={user.displayName || 'Google Account'}
+                      alt={user.displayName || (isFr ? 'Compte' : 'Google Account')}
                       className="w-11 h-11 rounded-full border-2 border-emerald-400 object-cover"
                     />
                   ) : (
@@ -730,7 +775,7 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                      {user.displayName || 'Traveler'}
+                      {user.displayName || (isFr ? 'Voyageur' : 'Traveler')}
                     </p>
                     <p className="text-[11px] text-slate-400 truncate">
                       {user.email}
@@ -738,12 +783,12 @@ export const Header: React.FC<HeaderProps> = ({
                     {user.emailVerified ? (
                       <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
                         <CheckCircle className="w-3 h-3 text-emerald-500" />
-                        Account Active
+                        {isFr ? 'Compte actif' : 'Account Active'}
                       </span>
                     ) : (
                       <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md">
-                          Verify email
+                          {isFr ? 'Vérifier le courriel' : 'Verify email'}
                         </span>
                         <button
                           type="button"
@@ -756,7 +801,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="text-[10px] text-purple-700 dark:text-purple-300 hover:underline font-bold cursor-pointer"
                         >
-                          {resentVerification ? 'Link Sent!' : 'Resend link'}
+                          {resentVerification ? (isFr ? 'Lien envoyé !' : 'Link Sent!') : (isFr ? 'Renvoyer le lien' : 'Resend link')}
                         </button>
                       </div>
                     )}
@@ -766,8 +811,8 @@ export const Header: React.FC<HeaderProps> = ({
                     type="button"
                     onClick={() => setUserMenuOpen(false)}
                     className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 self-start"
-                    aria-label="Close menu"
-                    title="Close"
+                    aria-label={isFr ? 'Fermer le menu' : 'Close menu'}
+                    title={isFr ? 'Fermer' : 'Close'}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -778,15 +823,15 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <Crown className={`w-4 h-4 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}`} />
-                      Subscription Plan
+                      {isFr ? 'Forfait' : 'Subscription Plan'}
                     </span>
                     {isPro ? (
                       <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full">
-                        {tier} ({billingCycle})
+                        {tier} ({isFr ? (billingCycle === 'yearly' ? 'annuel' : 'mensuel') : billingCycle})
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                        Free Plan
+                        {isFr ? 'Forfait gratuit' : 'Free Plan'}
                       </span>
                     )}
                   </div>
@@ -795,37 +840,47 @@ export const Header: React.FC<HeaderProps> = ({
                     <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 text-xs space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200 text-[11px]">
                         <Crown className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                        <span>Platinum trial · {trialTimeLeftText}</span>
+                        <span>{isFr ? `Essai Platinum · ${trialTimeLeftText}` : `Platinum trial · ${trialTimeLeftText}`}</span>
                       </div>
                       <p className="text-[10px] text-amber-800/90 dark:text-amber-300/90 leading-snug">
-                        Returns to Free automatically on day 7. No card, no charge.
+                        {isFr
+                          ? 'Revient automatiquement au forfait Gratuit le 7e jour. Sans carte, sans frais.'
+                          : 'Returns to Free automatically on day 7. No card, no charge.'}
                       </p>
                     </div>
                   ) : isReferralPlatinumActive ? (
                     <div className="p-2.5 rounded-xl bg-fuchsia-50/70 dark:bg-fuchsia-950/40 border border-fuchsia-200 dark:border-fuchsia-800/80 text-xs space-y-1">
                       <div className="flex items-center gap-1.5 font-bold text-fuchsia-900 dark:text-fuchsia-200 text-[11px]">
                         <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                        <span>Referral Platinum · {referralTimeLeftText}</span>
+                        <span>{isFr ? `Platinum parrainage · ${referralTimeLeftText}` : `Referral Platinum · ${referralTimeLeftText}`}</span>
                       </div>
                       <p className="text-[10px] text-fuchsia-800/90 dark:text-fuchsia-300/90 leading-snug">
-                        1 Month Free Platinum unlocked via referral. No card, no charge.
+                        {isFr
+                          ? '1 mois gratuit de Platinum débloqué par parrainage. Sans carte, sans frais.'
+                          : '1 Month Free Platinum unlocked via referral. No card, no charge.'}
                       </p>
                     </div>
                   ) : isPro ? (
                     <div className="p-2 rounded-xl bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs">
                       <p className="font-semibold text-amber-950 dark:text-amber-200 text-[11px]">
-                        {tier === 'SILVER'
-                          ? 'Silver: 1 Traveler · 2 Active Trips · Unlimited Bags'
-                          : tier === 'GOLD'
-                            ? 'Gold: 2 Travelers · Unlimited Trips · Cloud Sync'
-                            : 'Platinum: Unlimited Travelers & Trips · Family Sharing'}
+                        {isFr
+                          ? tier === 'SILVER'
+                            ? 'Argent : 1 voyageur · 2 voyages actifs · Bagages illimités'
+                            : tier === 'GOLD'
+                              ? 'Or : 2 voyageurs · Voyages illimités · Synchro infonuagique'
+                              : 'Platinum : Voyageurs et voyages illimités · Partage familial'
+                          : tier === 'SILVER'
+                            ? 'Silver: 1 Traveler · 2 Active Trips · Unlimited Bags'
+                            : tier === 'GOLD'
+                              ? 'Gold: 2 Travelers · Unlimited Trips · Cloud Sync'
+                              : 'Platinum: Unlimited Travelers & Trips · Family Sharing'}
                       </p>
                       <p className="text-[10px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">
                         {tier === 'SILVER'
-                          ? (billingCycle === 'yearly' ? '$19.99/year' : '$1.99/month')
+                          ? (billingCycle === 'yearly' ? (isFr ? '19,99 $/an' : '$19.99/year') : (isFr ? '1,99 $/mois' : '$1.99/month'))
                           : tier === 'GOLD'
-                            ? (billingCycle === 'yearly' ? '$29.99/year' : '$3.99/month')
-                            : (billingCycle === 'yearly' ? '$39.99/year' : '$4.99/month')} · Renews automatically
+                            ? (billingCycle === 'yearly' ? (isFr ? '29,99 $/an' : '$29.99/year') : (isFr ? '3,99 $/mois' : '$3.99/month'))
+                            : (billingCycle === 'yearly' ? (isFr ? '39,99 $/an' : '$39.99/year') : (isFr ? '4,99 $/mois' : '$4.99/month'))} · {isFr ? 'Renouvellement automatique' : 'Renews automatically'}
                       </p>
                       <div className="mt-2 flex items-center justify-end">
                         {showCancelSubConfirm ? (
@@ -838,14 +893,14 @@ export const Header: React.FC<HeaderProps> = ({
                               }}
                               className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
                             >
-                              Confirm Cancel
+                              {isFr ? 'Confirmer l’annulation' : 'Confirm Cancel'}
                             </button>
                             <button
                               type="button"
                               onClick={() => setShowCancelSubConfirm(false)}
                               className="text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer"
                             >
-                              Keep Plan
+                              {isFr ? 'Conserver' : 'Keep Plan'}
                             </button>
                           </div>
                         ) : (
@@ -854,7 +909,7 @@ export const Header: React.FC<HeaderProps> = ({
                             onClick={() => setShowCancelSubConfirm(true)}
                             className="text-[10px] text-rose-500 hover:underline cursor-pointer"
                           >
-                            Cancel Subscription
+                            {isFr ? 'Annuler l’abonnement' : 'Cancel Subscription'}
                           </button>
                         )}
                       </div>
@@ -862,21 +917,30 @@ export const Header: React.FC<HeaderProps> = ({
                   ) : (
                     <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-xs space-y-2">
                       <p className="text-[11px] text-purple-900 dark:text-purple-200 leading-snug">
-                        Free Plan allows <strong>1 traveler</strong>, <strong>1 active trip</strong>, and up to <strong>2 bags</strong>.
+                        {isFr ? (
+                          <>Le forfait Gratuit inclut <strong>1 voyageur</strong>, <strong>1 voyage actif</strong> et jusqu’à <strong>2 bagages</strong>.</>
+                        ) : (
+                          <>Free Plan allows <strong>1 traveler</strong>, <strong>1 active trip</strong>, and up to <strong>2 bags</strong>.</>
+                        )}
                       </p>
                       <button
                         onClick={() => {
                           setUserMenuOpen(false);
                           if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                            window.location.href = '/pricing';
+                            window.location.href = lPath('/pricing');
                             return;
                           }
-                          openPaywall(`${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Or compare Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo).`, { context: 'plans' });
+                          openPaywall(
+                            isFr
+                              ? `${trialCtaLabel} — ${trialTermsText} Ou comparez Argent (1,99 $/mois), Or (3,99 $/mois) et Platinum (4,99 $/mois).`
+                              : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Or compare Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo).`,
+                            { context: 'plans' }
+                          );
                         }}
                         className="w-full h-8 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:from-purple-700 cursor-pointer"
                       >
                         <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                        <span>Upgrade Plan (from $1.99/mo)</span>
+                        <span>{isFr ? 'Voir les forfaits (dès 1,99 $/mois)' : 'Plans (from $1.99/mo)'}</span>
                       </button>
                     </div>
                   )}
@@ -887,30 +951,32 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                       <Cloud className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                      Cloud Firestore Sync
+                      {isFr ? 'Synchronisation infonuagique' : 'Cloud Firestore Sync'}
                     </span>
                     <span className={`text-[11px] font-bold ${
                       cloudSyncStatus === 'synced' ? 'text-emerald-600 dark:text-emerald-400' :
                       cloudSyncStatus === 'syncing' ? 'text-purple-600 dark:text-purple-400' :
                       'text-rose-600 dark:text-rose-400'
                     }`}>
-                      {cloudSyncStatus === 'synced' && 'Cloud Connected'}
-                      {cloudSyncStatus === 'syncing' && 'Syncing...'}
-                      {cloudSyncStatus === 'offline' && 'Offline / Check Rules'}
-                      {cloudSyncStatus === 'guest' && 'Local Only'}
+                      {cloudSyncStatus === 'synced' && (isFr ? 'Connecté' : 'Cloud Connected')}
+                      {cloudSyncStatus === 'syncing' && (isFr ? 'Synchronisation…' : 'Syncing...')}
+                      {cloudSyncStatus === 'offline' && (isFr ? 'Hors ligne' : 'Offline / Check Rules')}
+                      {cloudSyncStatus === 'guest' && (isFr ? 'Local seulement' : 'Local Only')}
                     </span>
                   </div>
 
                   <div className="rounded-xl bg-purple-50/60 dark:bg-purple-950/30 p-2 flex items-start gap-2 border border-purple-100 dark:border-purple-900/40">
                     <Smartphone className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                      Synced across your phone and laptop when traveling.
+                      {isFr
+                        ? 'Synchronisé sur votre téléphone et ordinateur pendant vos déplacements.'
+                        : 'Synced across your phone and laptop when traveling.'}
                     </p>
                   </div>
 
                   {lastSyncedAt && (
                     <p className="text-[10px] text-slate-400 text-right">
-                      Last synced: {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {isFr ? 'Dernière synchro :' : 'Last synced:'} {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   )}
                 </div>
@@ -923,7 +989,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="flex-1 h-9 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-900 dark:text-purple-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isManualSyncing ? 'animate-spin' : ''}`} />
-                    <span>Sync Now</span>
+                    <span>{isFr ? 'Synchroniser' : 'Sync Now'}</span>
                   </button>
 
                   <button
@@ -934,7 +1000,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="h-9 px-3 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/30 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5 text-rose-500" />
-                    <span>Sign Out</span>
+                    <span>{isFr ? 'Déconnexion' : 'Sign Out'}</span>
                   </button>
                 </div>
               </div>
@@ -953,8 +1019,8 @@ export const Header: React.FC<HeaderProps> = ({
                 setWhyMenuOpen(false);
               }}
               className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Settings"
-              title="Settings & Preferences"
+              aria-label={isFr ? 'Paramètres' : 'Settings'}
+              title={isFr ? 'Paramètres et préférences' : 'Settings & Preferences'}
             >
               <Settings className="w-4 h-4 text-white" />
             </button>
@@ -964,16 +1030,18 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
                   <div>
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
-                      Preferences & Settings
+                      {isFr ? 'Préférences et paramètres' : 'Preferences & Settings'}
                     </p>
-                    <p className="text-[11px] text-slate-400">Settings for GateReady.ca</p>
+                    <p className="text-[11px] text-slate-400">
+                      {isFr ? 'Paramètres de GateReady.ca' : 'Settings for GateReady.ca'}
+                    </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(false)}
                     className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                    aria-label="Close settings"
-                    title="Close"
+                    aria-label={isFr ? 'Fermer les paramètres' : 'Close settings'}
+                    title={isFr ? 'Fermer' : 'Close'}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -989,10 +1057,10 @@ export const Header: React.FC<HeaderProps> = ({
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-black text-slate-900 dark:text-white">
-                            You're browsing as a guest
+                            {isFr ? 'Mode invité actif' : "You're browsing as a guest"}
                           </p>
                           <p className="text-[10px] text-purple-700 dark:text-purple-300">
-                            Lists saved locally · Not backed up to cloud
+                            {isFr ? 'Listes enregistrées localement · Non sauvegardées dans le nuage' : 'Lists saved locally · Not backed up to cloud'}
                           </p>
                         </div>
                       </div>
@@ -1010,17 +1078,17 @@ export const Header: React.FC<HeaderProps> = ({
                         className="w-full h-8 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
                       >
                         <Cloud className="w-3.5 h-3.5 text-purple-200" />
-                        <span>Sign in / Create free account</span>
+                        <span>{isFr ? 'Se connecter / Créer un compte' : 'Sign in / Create free account'}</span>
                       </button>
 
                       {hasPendingReferralCode && (
                         <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-center justify-between">
                           <span className="font-bold flex items-center gap-1">
                             <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                            <span>Referral Bonus Pending:</span>
+                            <span>{isFr ? 'Prime de parrainage :' : 'Referral Bonus Pending:'}</span>
                           </span>
                           <span className="font-black text-purple-700 dark:text-purple-300">
-                            1 Mo Platinum
+                            {isFr ? '1 mois Platinum' : '1 Mo Platinum'}
                           </span>
                         </div>
                       )}
@@ -1042,7 +1110,7 @@ export const Header: React.FC<HeaderProps> = ({
                           )}
                           <div className="min-w-0">
                             <p className="text-xs font-black text-slate-900 dark:text-white truncate">
-                              {user.displayName || 'GateReady Traveler'}
+                              {user.displayName || (isFr ? 'Voyageur GateReady' : 'GateReady Traveler')}
                             </p>
                             <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                               {user.email}
@@ -1058,7 +1126,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="h-7 px-2.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-[11px] font-bold hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
                         >
-                          Sign out
+                          {isFr ? 'Déconnexion' : 'Sign out'}
                         </button>
                       </div>
 
@@ -1066,7 +1134,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-[11px] text-purple-700 dark:text-purple-300 flex items-center justify-between">
                           <span className="font-bold flex items-center gap-1">
                             <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                            <span>Referral Platinum:</span>
+                            <span>{isFr ? 'Parrainage Platinum :' : 'Referral Platinum:'}</span>
                           </span>
                           <span className="font-mono font-black text-amber-600 dark:text-amber-400">
                             ⏳ {referralTimeLeftText}
@@ -1078,7 +1146,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-center justify-between">
                           <span className="font-bold flex items-center gap-1">
                             <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                            <span>7-Day Account Trial:</span>
+                            <span>{isFr ? 'Essai de 7 jours :' : '7-Day Account Trial:'}</span>
                           </span>
                           <span className="font-mono font-black text-purple-700 dark:text-purple-300">
                             ⏳ {trialTimeLeftText}
@@ -1094,13 +1162,13 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="relative rounded-xl overflow-hidden border border-purple-500/30 shadow-xs bg-slate-950">
                     <img 
                       src="/thumbnail.jpg" 
-                      alt="GateReady.ca Transit & Baggage Intel" 
+                      alt={isFr ? 'GateReady.ca — Info transport et bagages' : 'GateReady.ca Transit & Baggage Intel'}
                       className="w-full h-24 object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent flex items-end p-2">
                       <span className="text-[10px] font-bold text-white tracking-wide flex items-center gap-1.5 drop-shadow-sm">
                         <Sparkles className="w-3 h-3 text-fuchsia-400" />
-                        <span>GateReady.ca Transit Intel</span>
+                        <span>{isFr ? 'GateReady.ca — Préparation au départ' : 'GateReady.ca Transit Intel'}</span>
                       </span>
                     </div>
                   </div>
@@ -1115,10 +1183,10 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                          Video Walkthrough Tour
+                          {isFr ? 'Visite guidée vidéo' : 'Video Walkthrough Tour'}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          How Gate Ready works & feature guide
+                          {isFr ? 'Fonctionnement et guide des outils' : 'How Gate Ready works & feature guide'}
                         </p>
                       </div>
                     </div>
@@ -1129,7 +1197,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
                     >
-                      Watch
+                      {isFr ? 'Voir' : 'Watch'}
                     </button>
                   </div>
                 )}
@@ -1139,12 +1207,12 @@ export const Header: React.FC<HeaderProps> = ({
                     <CreditCard className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        Travel Wallet & Loyalty
+                        {isFr ? 'Portefeuille de voyage et fidélité' : 'Travel Wallet & Loyalty'}
                       </p>
                       <p className="text-[10px] text-slate-400">
                         {walletAccounts.length === 0 
-                          ? 'Frequent flyer, KTN, PNR codes'
-                          : `${walletAccounts.length} saved · Cloud / Local sync`}
+                          ? (isFr ? 'Numéros de fidélité, KTN, codes PNR' : 'Frequent flyer, KTN, PNR codes')
+                          : (isFr ? `${walletAccounts.length} enregistré${walletAccounts.length > 1 ? 's' : ''} · Synchro nuage/locale` : `${walletAccounts.length} saved · Cloud / Local sync`)}
                       </p>
                     </div>
                   </div>
@@ -1155,26 +1223,44 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white transition-colors cursor-pointer"
                   >
-                    Open
+                    {isFr ? 'Ouvrir' : 'Open'}
                   </button>
                 </div>
 
                 {/* Subscription Row in Settings */}
-                <div className="px-3.5 py-2.5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2">
-                    <Crown className={`w-4 h-4 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-purple-600 dark:text-purple-400'}`} />
-                    <div>
-                      <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : tier === 'SILVER' ? 'Gate Ready Silver' : 'Free Plan'}
-                      </p>
-                      <p className="text-[10px] text-slate-400">
-                        {tier === 'PLATINUM' || isMasterKey
-                          ? 'Unlimited travelers, bags & trips · VIP Priority'
-                          : tier === 'GOLD'
-                          ? 'Up to 6 travelers · Unlimited bags & trips · Cloud sync'
-                          : tier === 'SILVER'
-                          ? 'Up to 2 travelers · Unlimited bags · 2 active trips'
-                          : '1 traveler · Up to 2 bags · 1 active trip'}
+                <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Crown className={`w-4 h-4 shrink-0 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-purple-600 dark:text-purple-400'}`} />
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        {isPro ? (
+                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                            {isFr
+                              ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Or' : 'GateReady Argent')
+                              : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
+                          </p>
+                        ) : (
+                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
+                            {isFr ? 'Forfait gratuit' : 'Free Plan'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-slate-400 mt-0.5">
+                        {isFr
+                          ? (tier === 'PLATINUM' || isMasterKey
+                              ? 'Voyageurs, bagages et voyages illimités · Priorité VIP'
+                              : tier === 'GOLD'
+                              ? 'Jusqu’à 2 voyageurs · Bagages et voyages illimités · Synchro infonuagique'
+                              : tier === 'SILVER'
+                              ? '1 voyageur · Bagages illimités · 2 voyages actifs'
+                              : '1 voyageur · Max 2 bagages · 1 voyage actif')
+                          : (tier === 'PLATINUM' || isMasterKey
+                              ? 'Unlimited travelers, bags & trips · VIP Priority'
+                              : tier === 'GOLD'
+                              ? 'Up to 6 travelers · Unlimited bags & trips · Cloud sync'
+                              : tier === 'SILVER'
+                              ? 'Up to 2 travelers · Unlimited bags · 2 active trips'
+                              : '1 traveler · Up to 2 bags · 1 active trip')}
                       </p>
                     </div>
                   </div>
@@ -1183,14 +1269,14 @@ export const Header: React.FC<HeaderProps> = ({
                       onClick={() => {
                         setSettingsOpen(false);
                         if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                          window.location.href = '/pricing';
+                          window.location.href = lPath('/pricing');
                           return;
                         }
                         openPaywall(undefined, { userInitiated: true, context: 'plans' });
                       }}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer bg-purple-600 hover:bg-purple-700 text-white"
+                      className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer bg-purple-600 hover:bg-purple-700 text-white shrink-0"
                     >
-                      Upgrade
+                      {isFr ? 'Forfaits' : 'Plans'}
                     </button>
                   )}
                 </div>
@@ -1202,10 +1288,12 @@ export const Header: React.FC<HeaderProps> = ({
                       <Key className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                       <div>
                         <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          Silver+ License Key
+                          {isFr ? 'Clé de licence Argent+' : 'Silver+ License Key'}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          {manualLicenseKey ? `Active: ${manualLicenseKey}` : 'Redeem a Silver+ key'}
+                          {manualLicenseKey
+                            ? (isFr ? `Active : ${manualLicenseKey}` : `Active: ${manualLicenseKey}`)
+                            : (isFr ? 'Utiliser une clé Argent+' : 'Redeem a Silver+ key')}
                         </p>
                       </div>
                     </div>
@@ -1214,11 +1302,14 @@ export const Header: React.FC<HeaderProps> = ({
                       <button
                         onClick={() => {
                           removeLicenseKey();
-                          setLicenseFeedback({ type: 'success', message: 'License key removed.' });
+                          setLicenseFeedback({
+                            type: 'success',
+                            message: isFr ? 'Clé de licence retirée.' : 'License key removed.'
+                          });
                         }}
                         className="text-[10px] font-bold text-rose-500 hover:text-rose-600 hover:underline cursor-pointer"
                       >
-                        Remove
+                        {isFr ? 'Retirer' : 'Remove'}
                       </button>
                     ) : (
                       <button
@@ -1228,7 +1319,7 @@ export const Header: React.FC<HeaderProps> = ({
                         }}
                         className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
                       >
-                        {showLicenseField ? 'Cancel' : 'Enter Key'}
+                        {showLicenseField ? (isFr ? 'Annuler' : 'Cancel') : (isFr ? 'Saisir une clé' : 'Enter Key')}
                       </button>
                     )}
                   </div>
@@ -1239,16 +1330,18 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="min-w-0 pr-2">
                         <span className="flex items-center gap-1.5 font-bold truncate">
                           <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span className="truncate">Key: {manualLicenseKey}</span>
+                          <span className="truncate">{isFr ? 'Clé :' : 'Key:'} {manualLicenseKey}</span>
                         </span>
                         {subscriptionExpiresAt && !isMasterKey && (
                           <span className="text-[10px] text-emerald-700/80 dark:text-emerald-300/80 ml-5 block">
-                            Expires: {new Date(subscriptionExpiresAt).toLocaleDateString()}
+                            {isFr ? 'Expire le :' : 'Expires:'} {new Date(subscriptionExpiresAt).toLocaleDateString(isFr ? 'fr-CA' : undefined)}
                           </span>
                         )}
                       </div>
                       <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-200 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-100 px-1.5 py-0.5 rounded-md shrink-0">
-                        {isMasterKey ? 'Master VIP' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Gold VIP' : 'Silver 1-Month'}
+                        {isFr
+                          ? (isMasterKey ? 'VIP Maître' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Or VIP' : 'Argent 1 mois')
+                          : (isMasterKey ? 'Master VIP' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Gold VIP' : 'Silver 1-Month')}
                       </span>
                     </div>
                   )}
@@ -1279,14 +1372,14 @@ export const Header: React.FC<HeaderProps> = ({
                             setLicenseInput(e.target.value);
                             setLicenseFeedback(null);
                           }}
-                          placeholder="Enter license key"
+                          placeholder={isFr ? 'Saisir la clé de licence' : 'Enter license key'}
                           className="flex-1 h-8 px-2.5 text-xs uppercase tracking-wider font-bold rounded-lg border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
                         />
                         <button
                           type="submit"
                           className="h-8 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
                         >
-                          Apply
+                          {isFr ? 'Appliquer' : 'Apply'}
                         </button>
                       </div>
                     </form>
@@ -1311,10 +1404,12 @@ export const Header: React.FC<HeaderProps> = ({
                     <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     <div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                        Weight Unit
+                        {isFr ? 'Unité de poids' : 'Weight Unit'}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        Currently: {weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}
+                        {isFr
+                          ? `Actuel : ${weightUnit === 'LBS' ? 'Livres (lb)' : 'Kilogrammes (kg)'}`
+                          : `Currently: ${weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}`}
                       </p>
                     </div>
                   </div>
@@ -1322,7 +1417,9 @@ export const Header: React.FC<HeaderProps> = ({
                     onClick={toggleWeightUnit}
                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer"
                   >
-                    {weightUnit === 'LBS' ? 'Switch to KG' : 'Switch to LBS'}
+                    {isFr
+                      ? (weightUnit === 'LBS' ? 'Passer en kg' : 'Passer en lb')
+                      : (weightUnit === 'LBS' ? 'Switch to KG' : 'Switch to LBS')}
                   </button>
                 </div>
 
@@ -1332,10 +1429,12 @@ export const Header: React.FC<HeaderProps> = ({
                     <Thermometer className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     <div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                        Temperature Unit
+                        {isFr ? 'Unité de température' : 'Temperature Unit'}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        Currently: {tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}
+                        {isFr
+                          ? `Actuel : ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`
+                          : `Currently: ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`}
                       </p>
                     </div>
                   </div>
@@ -1343,7 +1442,9 @@ export const Header: React.FC<HeaderProps> = ({
                     onClick={toggleTempUnit}
                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer"
                   >
-                    {tempUnit === 'F' ? 'Switch to °C' : 'Switch to °F'}
+                    {isFr
+                      ? (tempUnit === 'F' ? 'Passer en °C' : 'Passer en °F')
+                      : (tempUnit === 'F' ? 'Switch to °C' : 'Switch to °F')}
                   </button>
                 </div>
 
@@ -1357,10 +1458,10 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                     <div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                        Appearance
+                        {isFr ? 'Apparence' : 'Appearance'}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {isDarkMode ? 'Dark theme' : 'Light theme'}
+                        {isFr ? (isDarkMode ? 'Thème sombre' : 'Thème clair') : (isDarkMode ? 'Dark theme' : 'Light theme')}
                       </p>
                     </div>
                   </div>
@@ -1383,10 +1484,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Gift className="w-4 h-4 text-fuchsia-500" />
                       <div>
                         <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                          Refer a Friend
+                          {isFr ? 'Parrainer un ami' : 'Refer a Friend'}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          Get 1 Month Platinum Free
+                          {isFr ? 'Obtenez 1 mois Platinum gratuit' : 'Get 1 Month Platinum Free'}
                         </p>
                       </div>
                     </div>
@@ -1398,7 +1499,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-300 hover:bg-fuchsia-100 dark:hover:bg-fuchsia-900 transition-colors cursor-pointer border border-fuchsia-200 dark:border-fuchsia-800/40"
                     >
-                      Invite & Earn
+                      {isFr ? 'Inviter' : 'Invite & Earn'}
                     </button>
                   </div>
                 )}
@@ -1410,10 +1511,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Sparkles className="w-4 h-4 text-amber-500" />
                       <div>
                         <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                          Onboarding Guide
+                          {isFr ? 'Guide de démarrage' : 'Onboarding Guide'}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          Interactive 5-step walkthrough
+                          {isFr ? 'Visite interactive en 5 étapes' : 'Interactive 5-step walkthrough'}
                         </p>
                       </div>
                     </div>
@@ -1425,7 +1526,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer border border-purple-200 dark:border-purple-800/40"
                     >
-                      Restart Tour
+                      {isFr ? 'Relancer' : 'Restart Tour'}
                     </button>
                   </div>
                 )}
@@ -1433,7 +1534,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {/* Product & Navigation (Crucial for mobile viewports <1280px) */}
                 <div className="py-1 border-b border-slate-100 dark:border-slate-800">
                   <div className="px-3.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Product & Navigation
+                    {isFr ? 'Produit et navigation' : 'Product & Navigation'}
                   </div>
                   {onOpenDashboard && (
                     <button
@@ -1446,43 +1547,49 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <span className="flex items-center gap-2">
                         <LayoutDashboard className="w-3.5 h-3.5 text-amber-500" />
-                        Travel Dashboard
+                        {isFr ? 'Tableau de bord' : 'Travel Dashboard'}
                       </span>
-                      <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">Home Base</span>
+                      <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                        {isFr ? 'Accueil' : 'Home Base'}
+                      </span>
                     </button>
                   )}
                   {!isPro && (
                     <a
-                      href="/pricing"
+                      href={lPath('/pricing')}
                       onClick={() => setSettingsOpen(false)}
                       className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                     >
                       <span className="flex items-center gap-2">
                         <CreditCard className="w-3.5 h-3.5 text-emerald-500" />
-                        Pricing & Plans
+                        {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
                       </span>
-                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">from $1.99</span>
+                      <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                        {isFr ? 'dès 1,99 $' : 'from $1.99'}
+                      </span>
                     </a>
                   )}
                   <a
-                    href="/how-it-works"
+                    href={lPath('/how-it-works')}
                     onClick={() => setSettingsOpen(false)}
                     className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Zap className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      How It Works
+                      {isFr ? 'Comment ça fonctionne' : 'How It Works'}
                     </span>
-                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">5 Steps</span>
+                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                      {isFr ? '5 étapes' : '5 Steps'}
+                    </span>
                   </a>
                   <a
-                    href="/faq"
+                    href={lPath('/faq')}
                     onClick={() => setSettingsOpen(false)}
                     className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <HelpCircle className="w-3.5 h-3.5 text-indigo-500" />
-                      Frequently Asked Questions
+                      {isFr ? 'Foire aux questions' : 'Frequently Asked Questions'}
                     </span>
                     <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">FAQ</span>
                   </a>
@@ -1491,57 +1598,65 @@ export const Header: React.FC<HeaderProps> = ({
                 {/* Travel Guides & Public Directory Tools */}
                 <div className="py-1 border-b border-slate-100 dark:border-slate-800">
                   <div className="px-3.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    Travel Guides & Tools
+                    {isFr ? 'Guides et outils de voyage' : 'Travel Guides & Tools'}
                   </div>
                   <a
-                    href="/airlines"
+                    href={lPath('/airlines/')}
                     className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Plane className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      42 Airline Guides
+                      {isFr ? 'Guides des 42 compagnies' : '42 Airline Guides'}
                     </span>
-                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">Browse</span>
+                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                      {isFr ? 'Parcourir' : 'Browse'}
+                    </span>
                   </a>
                   <a
-                    href="/baggage-fee-calculator"
+                    href={lPath('/baggage-fee-calculator/')}
                     className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Scale className="w-3.5 h-3.5 text-amber-500" />
-                      Baggage Fee Calculator
+                      {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
                     </span>
-                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">Calc</span>
+                    <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
+                      {isFr ? 'Calculer' : 'Calc'}
+                    </span>
                   </a>
                   <a
-                    href="/tare-weight"
+                    href={lPath('/tare-weight')}
                     className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Luggage className="w-3.5 h-3.5 text-indigo-500" />
-                      Tare Weight Luggage Guide
+                      {isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Luggage Guide'}
                     </span>
                     <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">Guide</span>
                   </a>
                   <a
-                    href="/entry-requirements"
+                    href={lPath('/entry-requirements')}
                     className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-                      Official Entry Requirements
+                      {isFr ? 'Conditions d’entrée officielles' : 'Official Entry Requirements'}
                     </span>
-                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">Gov Info</span>
+                    <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
+                      {isFr ? 'Officiel' : 'Gov Info'}
+                    </span>
                   </a>
                   <a
-                    href="/contact"
+                    href={lPath('/contact')}
                     className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center justify-between transition-colors"
                   >
                     <span className="flex items-center gap-2">
                       <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      Contact Support
+                      {isFr ? 'Soutien / Contact' : 'Contact Support'}
                     </span>
-                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">Support</span>
+                    <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
+                      {isFr ? 'Soutien' : 'Support'}
+                    </span>
                   </a>
                 </div>
 
@@ -1556,7 +1671,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>Mark All Items Packed</span>
+                      <span>{isFr ? 'Tout marquer emballé' : 'Mark All Items Packed'}</span>
                     </button>
                     <button
                       onClick={() => {
@@ -1566,7 +1681,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                      <span>Uncheck All Items</span>
+                      <span>{isFr ? 'Tout décocher' : 'Uncheck All Items'}</span>
                     </button>
                   </div>
                 )}
@@ -1588,10 +1703,10 @@ export const Header: React.FC<HeaderProps> = ({
                           ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer'
                           : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
                       }`}
-                      title={currentTrip ? `Delete ${currentTrip.name}` : 'No active trip to delete'}
+                      title={currentTrip ? (isFr ? `Supprimer ${currentTrip.name}` : `Delete ${currentTrip.name}`) : (isFr ? 'Aucun voyage actif' : 'No active trip to delete')}
                     >
                       <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                      <span>Delete Current Trip</span>
+                      <span>{isFr ? 'Supprimer ce voyage' : 'Delete Current Trip'}</span>
                     </button>
                   </div>
                 )}
@@ -1606,10 +1721,10 @@ export const Header: React.FC<HeaderProps> = ({
                         setSettingsOpen(false);
                       }}
                       className="w-full px-3 py-1.5 rounded-lg text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-2 transition-colors cursor-pointer"
-                      title="Permanently delete account and erase all cloud data"
+                      title={isFr ? 'Supprimer définitivement le compte et effacer les données infonuagiques' : 'Permanently delete account and erase all cloud data'}
                     >
                       <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                      <span>Delete Account & Erase Cloud Data</span>
+                      <span>{isFr ? 'Supprimer le compte et les données' : 'Delete Account & Erase Cloud Data'}</span>
                     </button>
                   </div>
                 )}
@@ -1626,7 +1741,7 @@ export const Header: React.FC<HeaderProps> = ({
               setUserMenuOpen(false);
             }}
             className="xl:hidden w-9 sm:w-10 h-9 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-0.5"
-            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-label={mobileMenuOpen ? (isFr ? 'Fermer le menu' : 'Close navigation menu') : (isFr ? 'Ouvrir le menu' : 'Open navigation menu')}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? (
@@ -1638,8 +1753,8 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Sub-Header: Dedicated, uncrowded secondary badge & action row (~390px phone width) */}
-      {(isTrialActive || isReferralPlatinumActive || hasPendingReferralCode || onOpenReferral) && (
+      {/* Mobile Sub-Header: Dedicated, uncrowded secondary badge row (~390px phone width) */}
+      {(isTrialActive || isReferralPlatinumActive || hasPendingReferralCode) && (
         <div className="sm:hidden w-full bg-purple-950/95 border-t border-purple-800/40 px-3 py-1.5 flex items-center justify-between gap-2 z-10 relative">
           <div className="flex items-center gap-1.5 min-w-0">
             {isReferralPlatinumActive ? (
@@ -1647,16 +1762,16 @@ export const Header: React.FC<HeaderProps> = ({
                 className="inline-flex items-center gap-1 text-[11px] font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-fuchsia-300/40 min-h-[32px]"
               >
                 <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span className="truncate">Referral Platinum · {referralTimeLeftText}</span>
+                <span className="truncate">{isFr ? 'Parrainage Platinum' : 'Referral Platinum'} · {referralTimeLeftText}</span>
               </span>
             ) : isTrialActive ? (
               <span
                 className="inline-flex items-center gap-1.5 text-[11px] font-black bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40 min-h-[32px]"
               >
                 <Crown className="w-3.5 h-3.5 fill-amber-200 text-amber-200 shrink-0" />
-                <span className="truncate">Platinum Trial · {trialTimeLeftText}</span>
+                <span className="truncate">{isFr ? 'Essai Platinum' : 'Platinum Trial'} · {trialTimeLeftText}</span>
               </span>
-            ) : hasPendingReferralCode ? (
+            ) : (
               <button
                 type="button"
                 onClick={() => {
@@ -1667,30 +1782,10 @@ export const Header: React.FC<HeaderProps> = ({
                 className="inline-flex items-center gap-1.5 text-[11px] font-black bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/50 cursor-pointer min-h-[32px]"
               >
                 <Gift className="w-3.5 h-3.5 text-amber-200 shrink-0" />
-                <span className="truncate">Claim 1-Mo Platinum</span>
+                <span className="truncate">{isFr ? 'Réclamer 1 mois Platinum' : 'Claim 1-Mo Platinum'}</span>
               </button>
-            ) : isPro ? (
-              <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2.5 py-1 rounded-full shadow-xs">
-                <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? 'VIP Master' : tier} Active
-              </span>
-            ) : (
-              <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-purple-300/80">
-                100% Free · No Card Needed
-              </span>
             )}
           </div>
-
-          {onOpenReferral && (
-            <button
-              type="button"
-              onClick={onOpenReferral}
-              className="inline-flex items-center gap-1 text-[11px] font-black bg-gradient-to-r from-purple-700 via-fuchsia-600 to-indigo-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-fuchsia-300/40 cursor-pointer shrink-0 min-h-[32px]"
-              title="Refer a Friend · Get 1 Month Free"
-            >
-              <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-              <span>Free Month</span>
-            </button>
-          )}
         </div>
       )}
 
@@ -1720,7 +1815,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Delete Trip?
+                  {isFr ? 'Supprimer ce voyage ?' : 'Delete Trip?'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {tripToDeleteFromSettings.name}
@@ -1732,7 +1827,11 @@ export const Header: React.FC<HeaderProps> = ({
               {(() => {
                 const allDeleteItems = tripToDeleteFromSettings.bags.flatMap((b) => b.items || []);
                 const packedDeleteCount = allDeleteItems.filter((i) => i.isPacked).length;
-                return (
+                return isFr ? (
+                  <>
+                    Voulez-vous vraiment supprimer ce voyage ? L’ensemble des <strong>{tripToDeleteFromSettings.bags.length} {tripToDeleteFromSettings.bags.length === 1 ? 'bagage' : 'bagages'}</strong>, <strong>{packedDeleteCount} {packedDeleteCount <= 1 ? 'article emballé' : 'articles emballés'}</strong> ({allDeleteItems.length} au total) et les rappels de départ de ce voyage seront supprimés définitivement. Cette action est irréversible.
+                  </>
+                ) : (
                   <>
                     Are you sure you want to delete this trip? All <strong>{tripToDeleteFromSettings.bags.length} {tripToDeleteFromSettings.bags.length === 1 ? 'bag' : 'bags'}</strong>, <strong>{packedDeleteCount} {packedDeleteCount === 1 ? 'packed item' : 'packed items'}</strong> ({allDeleteItems.length} total), and departure schedule settings for this trip will be permanently removed. This action cannot be undone.
                   </>
@@ -1746,7 +1845,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setTripToDeleteFromSettings(null)}
                 className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
-                Keep Trip
+                {isFr ? 'Conserver' : 'Keep Trip'}
               </button>
               <button
                 type="button"
@@ -1758,7 +1857,7 @@ export const Header: React.FC<HeaderProps> = ({
                 className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-rose-600/30 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>Yes, Delete Trip</span>
+                <span>{isFr ? 'Oui, supprimer' : 'Yes, Delete Trip'}</span>
               </button>
             </div>
           </div>
@@ -1784,7 +1883,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  Permanently Delete Account?
+                  {isFr ? 'Supprimer définitivement le compte ?' : 'Permanently Delete Account?'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {user?.email}
@@ -1794,12 +1893,12 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60 text-xs text-rose-900 dark:text-rose-200 space-y-2 mb-5">
               <p className="font-bold">
-                Warning: This action is permanent and cannot be undone.
+                {isFr ? 'Attention : cette action est irréversible.' : 'Warning: This action is permanent and cannot be undone.'}
               </p>
               <ul className="list-disc pl-4 space-y-1 text-[11px] text-rose-800 dark:text-rose-300">
-                <li>All trips and luggage checklists in Cloud Firestore will be permanently erased.</li>
-                <li>Your user account profile will be permanently deleted.</li>
-                <li>You will be immediately signed out on this device.</li>
+                <li>{isFr ? 'Tous vos voyages et listes de vérification seront effacés du nuage.' : 'All trips and luggage checklists in Cloud Firestore will be permanently erased.'}</li>
+                <li>{isFr ? 'Votre profil de compte utilisateur sera supprimé définitivement.' : 'Your user account profile will be permanently deleted.'}</li>
+                <li>{isFr ? 'Vous serez immédiatement déconnecté sur cet appareil.' : 'You will be immediately signed out on this device.'}</li>
               </ul>
             </div>
 
@@ -1816,7 +1915,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setShowDeleteAccountModal(false)}
                 className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer disabled:opacity-50"
               >
-                Cancel
+                {isFr ? 'Annuler' : 'Cancel'}
               </button>
               <button
                 type="button"
@@ -1850,8 +1949,10 @@ export const Header: React.FC<HeaderProps> = ({
                     const isRecentLogin = err?.code === 'auth/requires-recent-login';
                     setDeleteAccountError(
                       isRecentLogin
-                        ? 'For security reasons, deleting your account requires a recent sign-in. Please sign out and sign back in, then delete your account.'
-                        : (err?.message || 'Failed to delete account. Server deletion could not be completed.')
+                        ? (isFr
+                            ? 'Pour des raisons de sécurité, la suppression exige une connexion récente. Veuillez vous déconnecter puis vous reconnecter avant de réessayer.'
+                            : 'For security reasons, deleting your account requires a recent sign-in. Please sign out and sign back in, then delete your account.')
+                        : (err?.message || (isFr ? 'Échec de la suppression du compte.' : 'Failed to delete account. Server deletion could not be completed.'))
                     );
                   } finally {
                     setIsDeletingAccount(false);
@@ -1860,7 +1961,11 @@ export const Header: React.FC<HeaderProps> = ({
                 className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-rose-600/30 cursor-pointer disabled:opacity-50"
               >
                 <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{isDeletingAccount ? 'Deleting Account...' : 'Permanently Delete Account'}</span>
+                <span>
+                  {isDeletingAccount
+                    ? (isFr ? 'Suppression en cours…' : 'Deleting Account...')
+                    : (isFr ? 'Supprimer définitivement' : 'Permanently Delete Account')}
+                </span>
               </button>
             </div>
           </div>
@@ -1874,7 +1979,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="fixed inset-0 z-[99990] xl:hidden flex justify-end animate-in fade-in duration-200"
           role="dialog"
           aria-modal="true"
-          aria-label="Mobile Navigation and Settings"
+          aria-label={isFr ? 'Navigation mobile et paramètres' : 'Mobile Navigation and Settings'}
         >
           {/* Dark Backdrop */}
           <div
@@ -1888,8 +1993,8 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Drawer Header */}
             <div className="p-4 border-b border-purple-100 dark:border-purple-900/60 bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white flex items-center justify-between gap-3 shrink-0 shadow-xs">
               <a
-                href="/"
-                aria-label="GateReady – Return to homepage"
+                href={lPath('/')}
+                aria-label={isFr ? 'GateReady – Retour à l’accueil' : 'GateReady – Return to homepage'}
                 onClick={(e) => {
                   setMobileMenuOpen(false);
                   if (onGoHome && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
@@ -1907,7 +2012,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <span>Gate<span className="text-fuchsia-300">Ready</span>.ca</span>
                   </div>
                   <span className="text-[10px] text-purple-200/90 font-medium truncate block">
-                    Travel Navigation &amp; Settings
+                    {isFr ? 'Navigation et paramètres' : 'Travel Navigation & Settings'}
                   </span>
                 </div>
               </a>
@@ -1916,7 +2021,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                aria-label="Close menu"
+                aria-label={isFr ? 'Fermer le menu' : 'Close menu'}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1924,6 +2029,9 @@ export const Header: React.FC<HeaderProps> = ({
 
             {/* Scrollable Body */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4 overscroll-contain">
+              {/* Language switcher inside drawer */}
+              <LanguageSwitcher variant="mobile" />
+
               {/* 1. Account & Subscription Card */}
               <div className="rounded-2xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900/50 p-3.5 space-y-3">
                 {user ? (
@@ -1943,10 +2051,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <p className="text-xs font-black text-slate-900 dark:text-white truncate">
-                            {user.displayName || 'GateReady Traveler'}
+                            {user.displayName || (isFr ? 'Voyageur GateReady' : 'GateReady Traveler')}
                           </p>
                           <span className="text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-1.5 py-0.2 rounded-md shrink-0">
-                            {isMasterKey ? 'VIP Master' : tier}
+                            {isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
@@ -1955,11 +2063,11 @@ export const Header: React.FC<HeaderProps> = ({
                         {user.emailVerified ? (
                           <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                             <CheckCircle className="w-3 h-3 text-emerald-500" />
-                            <span>Verified</span>
+                            <span>{isFr ? 'Courriel vérifié' : 'Verified'}</span>
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                            <span>Email unverified</span>
+                            <span>{isFr ? 'Courriel non vérifié' : 'Email unverified'}</span>
                           </span>
                         )}
                       </div>
@@ -1970,7 +2078,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="p-2 rounded-xl bg-fuchsia-50 dark:bg-fuchsia-950/40 border border-fuchsia-200 dark:border-fuchsia-800 text-[11px] text-fuchsia-800 dark:text-fuchsia-300 flex items-center justify-between">
                         <span className="font-bold flex items-center gap-1">
                           <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                          <span>Referral Platinum:</span>
+                          <span>{isFr ? 'Parrainage Platinum :' : 'Referral Platinum:'}</span>
                         </span>
                         <span className="font-mono font-black text-amber-600 dark:text-amber-400">
                           {referralTimeLeftText}
@@ -1981,7 +2089,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-center justify-between">
                         <span className="font-bold flex items-center gap-1">
                           <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                          <span>Platinum Trial:</span>
+                          <span>{isFr ? 'Essai Platinum :' : 'Platinum Trial:'}</span>
                         </span>
                         <span className="font-mono font-black text-purple-700 dark:text-purple-300">
                           {trialTimeLeftText}
@@ -1998,7 +2106,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="flex-1 h-8 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-purple-900 dark:text-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${isManualSyncing ? 'animate-spin' : ''}`} />
-                        <span>Sync Now</span>
+                        <span>{isFr ? 'Synchroniser' : 'Sync Now'}</span>
                       </button>
                       <button
                         type="button"
@@ -2009,7 +2117,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="h-8 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                       >
                         <LogOut className="w-3.5 h-3.5 text-rose-500" />
-                        <span>Sign Out</span>
+                        <span>{isFr ? 'Déconnexion' : 'Sign Out'}</span>
                       </button>
                     </div>
 
@@ -2019,15 +2127,20 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={() => {
                           setMobileMenuOpen(false);
                           if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                            window.location.href = '/pricing';
+                            window.location.href = lPath('/pricing');
                             return;
                           }
-                          openPaywall(`${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Unlock unlimited bags, active trips, and multi-traveler packing.`, { context: 'plans' });
+                          openPaywall(
+                            isFr
+                              ? `${trialCtaLabel} — ${trialTermsText} Débloquez bagages, voyages actifs et voyageurs illimités.`
+                              : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Unlock unlimited bags, active trips, and multi-traveler packing.`,
+                            { context: 'plans' }
+                          );
                         }}
                         className="w-full h-8.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all cursor-pointer"
                       >
                         <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                        <span>Upgrade Plan (from $1.99/mo)</span>
+                        <span>{isFr ? 'Voir les forfaits (dès 1,99 $/mois)' : 'Plans (from $1.99/mo)'}</span>
                       </button>
                     )}
                   </>
@@ -2040,10 +2153,10 @@ export const Header: React.FC<HeaderProps> = ({
                         </div>
                         <div>
                           <p className="text-xs font-black text-slate-900 dark:text-white">
-                            You're browsing as a guest
+                            {isFr ? 'Mode invité actif' : "You're browsing as a guest"}
                           </p>
                           <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                            Saved locally · Sign in for free cloud sync
+                            {isFr ? 'Sauvegardé localement · Connectez-vous pour la synchro infonuagique' : 'Saved locally · Sign in for free cloud sync'}
                           </p>
                         </div>
                       </div>
@@ -2059,10 +2172,10 @@ export const Header: React.FC<HeaderProps> = ({
                           else setAccountSyncModalOpen(true);
                         }}
                         className="w-full h-9 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-98 text-purple-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-sm shadow-amber-400/25 transition-all cursor-pointer"
-                        title="Log in or create your free account (includes 7-day Platinum trial)"
+                        title={isFr ? 'Connexion ou création de compte gratuit (inclut 7 jours Platinum)' : 'Log in or create your free account (includes 7-day Platinum trial)'}
                       >
                         <Sparkles className="w-3.5 h-3.5 text-purple-900 shrink-0" />
-                        <span>Log In / Create Account</span>
+                        <span>{isFr ? 'Se connecter / Créer un compte' : 'Log In / Create Account'}</span>
                       </button>
                     </div>
 
@@ -2071,7 +2184,7 @@ export const Header: React.FC<HeaderProps> = ({
                       onClick={() => {
                         setMobileMenuOpen(false);
                         if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                          window.location.href = '/pricing';
+                          window.location.href = lPath('/pricing');
                           return;
                         }
                         openPaywall(undefined, { userInitiated: true, context: 'plans' });
@@ -2079,7 +2192,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                      <span>View All Plans &amp; Pricing</span>
+                      <span>{isFr ? 'Voir tous les forfaits et tarifs' : 'View All Plans & Pricing'}</span>
                     </button>
                   </>
                 )}
@@ -2102,11 +2215,11 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <div className="flex items-center gap-2.5">
                       <LayoutDashboard className={`w-4 h-4 ${currentView === 'dashboard' ? 'text-amber-300' : 'text-purple-600 dark:text-purple-400'}`} />
-                      <span>Travel Dashboard</span>
+                      <span>{isFr ? 'Tableau de bord' : 'Travel Dashboard'}</span>
                     </div>
                     {currentView === 'dashboard' && (
                       <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
-                        Active
+                        {isFr ? 'Actif' : 'Active'}
                       </span>
                     )}
                   </button>
@@ -2122,9 +2235,11 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <div className="flex items-center gap-2.5">
                     <Plus className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    <span>Create a Trip</span>
+                    <span>{isFr ? 'Créer un voyage' : 'Create a Trip'}</span>
                   </div>
-                  <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">New</span>
+                  <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">
+                    {isFr ? 'Nouveau' : 'New'}
+                  </span>
                 </button>
               </div>
 
@@ -2137,7 +2252,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Plane className="w-3.5 h-3.5" />
-                    <span>PLAN YOUR TRIP</span>
+                    <span>{isFr ? 'PLANIFIER VOTRE VOYAGE' : 'PLAN YOUR TRIP'}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.plan ? 'rotate-180' : ''}`} />
                 </button>
@@ -2154,8 +2269,12 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <Plus className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Create a Trip</div>
-                        <div className="text-[10px] text-slate-500">Plan dates, route &amp; airlines</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Créer un voyage' : 'Create a Trip'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Dates, itinéraire et transporteurs' : 'Plan dates, route & airlines'}
+                        </div>
                       </div>
                     </button>
 
@@ -2173,8 +2292,12 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Packing Lists &amp; Bags</div>
-                        <div className="text-[10px] text-slate-500">Tailored packing checklist &amp; scale</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Listes et bagages' : 'Packing Lists & Bags'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Liste sur mesure et balance intelligente' : 'Tailored packing checklist & scale'}
+                        </div>
                       </div>
                     </button>
 
@@ -2188,8 +2311,12 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <Wallet className="w-4 h-4 text-amber-500 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Travel Wallet</div>
-                        <div className="text-[10px] text-slate-500">PNR codes &amp; loyalty numbers</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Portefeuille de voyage' : 'Travel Wallet'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Codes PNR et cartes de fidélité' : 'PNR codes & loyalty numbers'}
+                        </div>
                       </div>
                     </button>
                   </div>
@@ -2205,7 +2332,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Calculator className="w-3.5 h-3.5" />
-                    <span>TRAVEL TOOLS &amp; CALCULATORS</span>
+                    <span>{isFr ? 'OUTILS ET CALCULATEURS' : 'TRAVEL TOOLS & CALCULATORS'}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.tools ? 'rotate-180' : ''}`} />
                 </button>
@@ -2213,62 +2340,82 @@ export const Header: React.FC<HeaderProps> = ({
                 {mobileSections.tools && (
                   <div className="p-2 space-y-1 divide-y divide-slate-100 dark:divide-slate-800/60">
                     <a
-                      href="/airlines"
+                      href={lPath('/airlines/')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <Plane className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Airline Baggage Guides</div>
-                        <div className="text-[10px] text-slate-500">42 carriers audited tariffs</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Guides bagages par compagnie' : 'Airline Baggage Guides'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? '42 compagnies aériennes vérifiées' : '42 carriers audited tariffs'}
+                        </div>
                       </div>
                     </a>
 
                     <a
-                      href="/baggage-fee-calculator"
+                      href={lPath('/baggage-fee-calculator/')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <Calculator className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Baggage Fee Calculator</div>
-                        <div className="text-[10px] text-slate-500">Calculate total checked fees</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Estimer le total des bagages enregistrés' : 'Calculate total checked fees'}
+                        </div>
                       </div>
                     </a>
 
                     <a
-                      href="/entry-requirements"
+                      href={lPath('/entry-requirements')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <ShieldCheck className="w-4 h-4 text-sky-500 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Carry-on &amp; Entry Checker</div>
-                        <div className="text-[10px] text-slate-500">Passport validity &amp; sizer rules</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Vérificateur cabine et entrée' : 'Carry-on & Entry Checker'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Validité du passeport et gabarits' : 'Passport validity & sizer rules'}
+                        </div>
                       </div>
                     </a>
 
                     <a
-                      href="/packing-list-7-day"
+                      href={lPath('/packing-list-7-day')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <Luggage className="w-4 h-4 text-amber-500 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">7-Day Carry-On List</div>
-                        <div className="text-[10px] text-slate-500">Capsule packing &amp; weight matrix</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Liste 7 jours en cabine' : '7-Day Carry-On List'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Garde-robe capsule et tableau des poids' : 'Capsule packing & weight matrix'}
+                        </div>
                       </div>
                     </a>
 
                     <a
-                      href="/tare-weight"
+                      href={lPath('/tare-weight')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <Scale className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Suitcase Tare Weight</div>
-                        <div className="text-[10px] text-slate-500">Calibrated empty bag deduction</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Poids à vide (tare)' : 'Suitcase Tare Weight'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Déduction calibrée du bagage vide' : 'Calibrated empty bag deduction'}
+                        </div>
                       </div>
                     </a>
                   </div>
@@ -2284,7 +2431,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>WHY GATEREADY</span>
+                    <span>{isFr ? 'POURQUOI GATEREADY' : 'WHY GATEREADY'}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.why ? 'rotate-180' : ''}`} />
                 </button>
@@ -2292,50 +2439,66 @@ export const Header: React.FC<HeaderProps> = ({
                 {mobileSections.why && (
                   <div className="p-2 space-y-1 divide-y divide-slate-100 dark:divide-slate-800/60">
                     <a
-                      href="/how-it-works"
+                      href={lPath('/how-it-works')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <Zap className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">How It Works</div>
-                        <div className="text-[10px] text-slate-500">3-step travel readiness</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Comment ça fonctionne' : 'How It Works'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Préparation en 3 étapes' : '3-step travel readiness'}
+                        </div>
                       </div>
                     </a>
 
                     <a
-                      href="/demo"
+                      href={lPath('/demo')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Interactive Demo</div>
-                        <div className="text-[10px] text-slate-500">Smart scale, tare &amp; TSA/CATSA</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Démo interactive' : 'Interactive Demo'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Balance, tare et TSA / ACSTA' : 'Smart scale, tare & TSA/CATSA'}
+                        </div>
                       </div>
                     </a>
 
                     <a
-                      href="/pricing"
+                      href={lPath('/pricing')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <CreditCard className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">Pricing &amp; Plans</div>
-                        <div className="text-[10px] text-slate-500">Free, Silver, Gold, Platinum</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Gratuit, Argent, Or, Platinum' : 'Free, Silver, Gold, Platinum'}
+                        </div>
                       </div>
                     </a>
 
                     <a
-                      href="/faq"
+                      href={lPath('/faq')}
                       onClick={() => setMobileMenuOpen(false)}
                       className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
                     >
                       <HelpCircle className="w-4 h-4 text-indigo-500 shrink-0" />
                       <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">FAQs</div>
-                        <div className="text-[10px] text-slate-500">Frequently asked questions</div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Foire aux questions' : 'FAQs'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Questions fréquentes' : 'Frequently asked questions'}
+                        </div>
                       </div>
                     </a>
                   </div>
@@ -2351,20 +2514,67 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Settings className="w-3.5 h-3.5" />
-                    <span>ACCOUNT SETTINGS &amp; PREFERENCES</span>
+                    <span>{isFr ? 'PARAMÈTRES ET PRÉFÉRENCES' : 'ACCOUNT SETTINGS & PREFERENCES'}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.settings ? 'rotate-180' : ''}`} />
                 </button>
 
                 {mobileSections.settings && (
                   <div className="p-3 space-y-3 text-xs">
+                    {/* Subscription / Free Plan Row in Mobile Settings */}
+                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <Crown className={`w-4 h-4 shrink-0 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-purple-600 dark:text-purple-400'}`} />
+                        <div className="min-w-0">
+                          {isPro ? (
+                            <p className="font-bold text-slate-800 dark:text-slate-200">
+                              {isFr
+                                ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Or' : 'GateReady Argent')
+                                : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
+                            </p>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
+                              {isFr ? 'Forfait gratuit' : 'Free Plan'}
+                            </span>
+                          )}
+                          <p className="text-[10px] text-slate-400 mt-0.5">
+                            {isFr
+                              ? (isPro ? 'Forfait actif' : '1 voyageur · Max 2 bagages · 1 voyage actif')
+                              : (isPro ? 'Active plan' : '1 traveler · Up to 2 bags · 1 active trip')}
+                          </p>
+                        </div>
+                      </div>
+                      {!isPro && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setMobileMenuOpen(false);
+                            if (!hasReachedValueMoment() && typeof window !== 'undefined') {
+                              window.location.href = lPath('/pricing');
+                              return;
+                            }
+                            openPaywall(undefined, { userInitiated: true, context: 'plans' });
+                          }}
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shrink-0"
+                        >
+                          {isFr ? 'Forfaits' : 'Plans'}
+                        </button>
+                      )}
+                    </div>
+
                     {/* Weight Unit */}
                     <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
                       <div className="flex items-center gap-2">
                         <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                         <div>
-                          <p className="font-semibold text-slate-800 dark:text-slate-200">Weight Unit</p>
-                          <p className="text-[10px] text-slate-400">Currently: {weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}</p>
+                          <p className="font-semibold text-slate-800 dark:text-slate-200">
+                            {isFr ? 'Unité de poids' : 'Weight Unit'}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            {isFr
+                              ? `Actuel : ${weightUnit === 'LBS' ? 'Livres (lb)' : 'Kilogrammes (kg)'}`
+                              : `Currently: ${weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}`}
+                          </p>
                         </div>
                       </div>
                       <button
@@ -2372,7 +2582,9 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={toggleWeightUnit}
                         className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer"
                       >
-                        {weightUnit === 'LBS' ? 'Switch to KG' : 'Switch to LBS'}
+                        {isFr
+                          ? (weightUnit === 'LBS' ? 'Passer en kg' : 'Passer en lb')
+                          : (weightUnit === 'LBS' ? 'Switch to KG' : 'Switch to LBS')}
                       </button>
                     </div>
 
@@ -2381,8 +2593,14 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="flex items-center gap-2">
                         <Thermometer className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                         <div>
-                          <p className="font-semibold text-slate-800 dark:text-slate-200">Temperature</p>
-                          <p className="text-[10px] text-slate-400">Currently: {tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}</p>
+                          <p className="font-semibold text-slate-800 dark:text-slate-200">
+                            {isFr ? 'Température' : 'Temperature'}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            {isFr
+                              ? `Actuel : ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`
+                              : `Currently: ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`}
+                          </p>
                         </div>
                       </div>
                       <button
@@ -2390,7 +2608,9 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={toggleTempUnit}
                         className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer"
                       >
-                        {tempUnit === 'F' ? 'Switch to °C' : 'Switch to °F'}
+                        {isFr
+                          ? (tempUnit === 'F' ? 'Passer en °C' : 'Passer en °F')
+                          : (tempUnit === 'F' ? 'Switch to °C' : 'Switch to °F')}
                       </button>
                     </div>
 
@@ -2399,8 +2619,12 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="flex items-center gap-2">
                         {isDarkMode ? <Moon className="w-4 h-4 text-purple-400" /> : <Sun className="w-4 h-4 text-amber-500" />}
                         <div>
-                          <p className="font-semibold text-slate-800 dark:text-slate-200">Appearance</p>
-                          <p className="text-[10px] text-slate-400">{isDarkMode ? 'Dark theme' : 'Light theme'}</p>
+                          <p className="font-semibold text-slate-800 dark:text-slate-200">
+                            {isFr ? 'Apparence' : 'Appearance'}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            {isFr ? (isDarkMode ? 'Thème sombre' : 'Thème clair') : (isDarkMode ? 'Dark theme' : 'Light theme')}
+                          </p>
                         </div>
                       </div>
                       <button
@@ -2418,8 +2642,12 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="flex items-center gap-2">
                           <Play className="w-4 h-4 text-purple-600 shrink-0" />
                           <div>
-                            <p className="font-semibold text-slate-800 dark:text-slate-200">Video Walkthrough</p>
-                            <p className="text-[10px] text-slate-400">App feature guide</p>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">
+                              {isFr ? 'Visite guidée vidéo' : 'Video Walkthrough'}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {isFr ? 'Guide des fonctionnalités' : 'App feature guide'}
+                            </p>
                           </div>
                         </div>
                         <button
@@ -2430,7 +2658,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 cursor-pointer"
                         >
-                          Watch
+                          {isFr ? 'Voir' : 'Watch'}
                         </button>
                       </div>
                     )}
@@ -2440,8 +2668,12 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="flex items-center gap-2">
                           <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                           <div>
-                            <p className="font-semibold text-slate-800 dark:text-slate-200">Onboarding Guide</p>
-                            <p className="text-[10px] text-slate-400">Interactive walkthrough</p>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">
+                              {isFr ? 'Guide de démarrage' : 'Onboarding Guide'}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {isFr ? 'Parcours interactif' : 'Interactive walkthrough'}
+                            </p>
                           </div>
                         </div>
                         <button
@@ -2452,7 +2684,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 cursor-pointer"
                         >
-                          Start
+                          {isFr ? 'Lancer' : 'Start'}
                         </button>
                       </div>
                     )}
@@ -2462,8 +2694,12 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="flex items-center gap-2">
                           <Gift className="w-4 h-4 text-fuchsia-500 shrink-0" />
                           <div>
-                            <p className="font-semibold text-slate-800 dark:text-slate-200">Refer a Friend</p>
-                            <p className="text-[10px] text-slate-400">Get 1 Month Platinum Free</p>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">
+                              {isFr ? 'Parrainer un ami' : 'Refer a Friend'}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {isFr ? '1 mois Platinum gratuit' : 'Get 1 Month Platinum Free'}
+                            </p>
                           </div>
                         </div>
                         <button
@@ -2474,7 +2710,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-300 cursor-pointer"
                         >
-                          Invite
+                          {isFr ? 'Inviter' : 'Invite'}
                         </button>
                       </div>
                     )}
@@ -2484,8 +2720,14 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="flex items-center gap-2">
                           <Bell className="w-4 h-4 text-purple-600 shrink-0" />
                           <div>
-                            <p className="font-semibold text-slate-800 dark:text-slate-200">Departure Reminders</p>
-                            <p className="text-[10px] text-slate-400">{unreadNotificationsCount > 0 ? `${unreadNotificationsCount} unread reminder${unreadNotificationsCount > 1 ? 's' : ''}` : 'No unread reminders'}</p>
+                            <p className="font-semibold text-slate-800 dark:text-slate-200">
+                              {isFr ? 'Rappels de départ' : 'Departure Reminders'}
+                            </p>
+                            <p className="text-[10px] text-slate-400">
+                              {isFr
+                                ? (unreadNotificationsCount > 0 ? `${unreadNotificationsCount} rappel${unreadNotificationsCount > 1 ? 's' : ''} non lu${unreadNotificationsCount > 1 ? 's' : ''}` : 'Aucun rappel non lu')
+                                : (unreadNotificationsCount > 0 ? `${unreadNotificationsCount} unread reminder${unreadNotificationsCount > 1 ? 's' : ''}` : 'No unread reminders')}
+                            </p>
                           </div>
                         </div>
                         <button
@@ -2496,7 +2738,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 cursor-pointer"
                         >
-                          View
+                          {isFr ? 'Voir' : 'View'}
                         </button>
                       </div>
                     )}
@@ -2513,7 +2755,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2 cursor-pointer"
                         >
                           <CheckCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span className="font-semibold">Mark All Items Packed</span>
+                          <span className="font-semibold">{isFr ? 'Tout marquer emballé' : 'Mark All Items Packed'}</span>
                         </button>
                         <button
                           type="button"
@@ -2524,7 +2766,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2 cursor-pointer"
                         >
                           <RotateCcw className="w-4 h-4 text-slate-400 shrink-0" />
-                          <span className="font-semibold">Uncheck All Items</span>
+                          <span className="font-semibold">{isFr ? 'Tout décocher' : 'Uncheck All Items'}</span>
                         </button>
                         <button
                           type="button"
@@ -2535,7 +2777,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
-                          <span className="font-semibold">Delete Current Trip</span>
+                          <span className="font-semibold">{isFr ? 'Supprimer ce voyage' : 'Delete Current Trip'}</span>
                         </button>
                       </div>
                     )}
@@ -2552,7 +2794,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
-                          <span>Delete Account &amp; Erase Cloud Data</span>
+                          <span>{isFr ? 'Supprimer le compte et les données' : 'Delete Account & Erase Cloud Data'}</span>
                         </button>
                       </div>
                     )}
@@ -2564,7 +2806,9 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Drawer Footer */}
             <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 text-center shrink-0">
               <p className="text-[10px] text-slate-400">
-                GateReady.ca · Smart Trip Packing &amp; Baggage Intel
+                {isFr
+                  ? 'GateReady.ca · Préparation de voyage et franchises de bagages'
+                  : 'GateReady.ca · Smart Trip Packing & Baggage Intel'}
               </p>
             </div>
           </div>

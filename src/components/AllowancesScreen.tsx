@@ -24,12 +24,15 @@ import {
 
 import { BaggageFeeEstimatorCard } from './BaggageFeeEstimatorCard';
 import { inferDepartureLiquidRegion } from '../utils/liquidScanner';
+import { useLanguage } from '../i18n/LanguageContext';
+import { localizeAllowanceLimit, localizeCarCapacities, getModeLabelFr } from '../i18n/appFr';
 
 interface AllowancesScreenProps {
   trip: Trip;
 }
 
 export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
+  const { lang, isFr } = useLanguage();
   const isFlight = (trip.travelType === 'PLANE' || !trip.travelType) && !['CAR', 'TRAIN', 'CRUISE', 'BUS'].includes(trip.travelType || '');
   const isTrain = trip.travelType === 'TRAIN';
   const isCar = trip.travelType === 'CAR';
@@ -121,68 +124,120 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
               <div className="flex items-center gap-2 text-purple-300 font-bold text-xs uppercase tracking-wider mb-2">
                 <Droplets className="w-4 h-4 text-purple-400 stroke-[2.5]" />
                 <span>
-                  {isCanada
-                    ? 'Canadian Departure Security Guidance (CATSA)'
-                    : isUS
-                      ? 'U.S. Departure Security Guidance (TSA 3-1-1)'
-                      : 'Carry-On Aviation Security Guidance (TSA 3-1-1 & CATSA)'}
+                  {isFr
+                    ? isCanada
+                      ? 'Directives de sûreté au départ du Canada (ACSTA)'
+                      : isUS
+                        ? 'Directives de sûreté au départ des É.-U. (règle TSA 3-1-1)'
+                        : 'Directives de sûreté en cabine (TSA 3-1-1 et ACSTA)'
+                    : isCanada
+                      ? 'Canadian Departure Security Guidance (CATSA)'
+                      : isUS
+                        ? 'U.S. Departure Security Guidance (TSA 3-1-1)'
+                        : 'Carry-On Aviation Security Guidance (TSA 3-1-1 & CATSA)'}
                 </span>
               </div>
 
               <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                {isCanada
-                  ? 'Carry-On Liquids & Non-Solid Food: CATSA 100 mL Rule'
-                  : isUS
-                    ? 'Carry-On Liquid Allowance: The TSA 3-1-1 Rule'
-                    : 'Carry-On Liquids: US TSA 3-1-1 & Canada CATSA'}
+                {isFr
+                  ? isCanada
+                    ? 'Liquides et aliments non solides en cabine : règle de 100 mL de l’ACSTA'
+                    : isUS
+                      ? 'Franchise de liquides en cabine : la règle 3-1-1 de la TSA'
+                      : 'Liquides en cabine : TSA 3-1-1 (É.-U.) et ACSTA (Canada)'
+                  : isCanada
+                    ? 'Carry-On Liquids & Non-Solid Food: CATSA 100 mL Rule'
+                    : isUS
+                      ? 'Carry-On Liquid Allowance: The TSA 3-1-1 Rule'
+                      : 'Carry-On Liquids: US TSA 3-1-1 & Canada CATSA'}
               </h2>
               <p className="text-xs sm:text-sm text-purple-200/90 mt-1 max-w-3xl leading-relaxed">
-                {isCanada
-                  ? 'Departures from Canada follow CATSA rules for liquids, aerosols, gels, and non-solid food (such as yogurt, spreads, and syrup). Planning guidance only — screening officers hold final checkpoint authority.'
-                  : isUS
-                    ? 'Departures from the United States follow the TSA 3-1-1 rule for liquids, gels, aerosols, creams, and pastes. Planning guidance only — TSA officers hold final checkpoint authority.'
-                    : 'Commercial flights enforce container caps on liquids, gels, aerosols, creams, pastes, and non-solid food at checkpoint screening. Planning guidance only — check your departure country authority.'}
+                {isFr
+                  ? isCanada
+                    ? 'Les vols au départ du Canada suivent les règles de l’ACSTA pour les liquides, aérosols, gels et aliments non solides (yogourt, tartinades, sirop). Aide à la planification seulement — les agents de contrôle détiennent la décision finale.'
+                    : isUS
+                      ? 'Les vols au départ des États-Unis suivent la règle 3-1-1 de la TSA pour les liquides, gels, aérosols, crèmes et pâtes. Aide à la planification seulement — les agents de la TSA détiennent la décision finale.'
+                      : 'Les vols commerciaux limitent les contenants de liquides, gels, aérosols, crèmes, pâtes et aliments non solides au contrôle de sûreté. Aide à la planification seulement — vérifiez les règles du pays de départ.'
+                  : isCanada
+                    ? 'Departures from Canada follow CATSA rules for liquids, aerosols, gels, and non-solid food (such as yogurt, spreads, and syrup). Planning guidance only — screening officers hold final checkpoint authority.'
+                    : isUS
+                      ? 'Departures from the United States follow the TSA 3-1-1 rule for liquids, gels, aerosols, creams, and pastes. Planning guidance only — TSA officers hold final checkpoint authority.'
+                      : 'Commercial flights enforce container caps on liquids, gels, aerosols, creams, pastes, and non-solid food at checkpoint screening. Planning guidance only — check your departure country authority.'}
               </p>
 
               {/* Rule Formula Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
                 <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                   <span className="text-2xl sm:text-3xl font-black text-amber-300">
-                    {isCanada ? '100 mL' : '3.4 fl oz'}
+                    {isFr ? (isCanada ? '100 mL' : '3,4 oz liq.') : isCanada ? '100 mL' : '3.4 fl oz'}
                   </span>
                   <p className="text-xs font-bold text-white mt-1">
-                    {isCanada ? '100 mL / 100 g Container Cap' : '100 mL Container Cap'}
+                    {isFr
+                      ? isCanada
+                        ? 'Plafond par contenant de 100 mL / 100 g'
+                        : 'Plafond par contenant de 100 mL'
+                      : isCanada
+                        ? '100 mL / 100 g Container Cap'
+                        : '100 mL Container Cap'}
                   </p>
                   <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                    {isCanada
-                      ? 'Containers must be 100 mL (or 100 g for gels/non-solid foods) or less. Half-empty larger containers do not qualify.'
-                      : 'Every liquid container must hold 3.4 fl oz (100 mL) or less. Half-empty larger bottles are evaluated by printed capacity.'}
+                    {isFr
+                      ? isCanada
+                        ? 'Les contenants doivent mesurer 100 mL (ou 100 g pour gels/aliments non solides) ou moins. Un plus grand format à moitié vide est refusé.'
+                        : 'Chaque contenant de liquide doit contenir 3,4 oz liq. (100 mL) ou moins. Les plus grandes bouteilles à moitié vides sont évaluées selon la capacité imprimée.'
+                      : isCanada
+                        ? 'Containers must be 100 mL (or 100 g for gels/non-solid foods) or less. Half-empty larger containers do not qualify.'
+                        : 'Every liquid container must hold 3.4 fl oz (100 mL) or less. Half-empty larger bottles are evaluated by printed capacity.'}
                   </p>
                 </div>
 
                 <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                   <span className="text-2xl sm:text-3xl font-black text-purple-300">
-                    {isCanada ? '1 Liter' : isUS ? '1 Quart' : '1 Qt / 1 L'}
+                    {isFr
+                      ? isCanada
+                        ? '1 litre'
+                        : isUS
+                          ? '1 pinte'
+                          : '1 pinte / 1 L'
+                      : isCanada
+                        ? '1 Liter'
+                        : isUS
+                          ? '1 Quart'
+                          : '1 Qt / 1 L'}
                   </span>
                   <p className="text-xs font-bold text-white mt-1">
-                    {isCanada ? 'Clear Closed Resealable Bag' : 'Clear Resealable Bag'}
+                    {isFr
+                      ? isCanada
+                        ? 'Sac transparent fermé et refermable'
+                        : 'Sac transparent refermable'
+                      : isCanada
+                        ? 'Clear Closed Resealable Bag'
+                        : 'Clear Resealable Bag'}
                   </p>
                   <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                    {isCanada
-                      ? 'Items must fit comfortably in 1 clear, closed, resealable plastic bag no larger than 1 liter (1 L).'
-                      : isUS
-                        ? 'All ≤ 3.4 fl oz containers must fit inside a single clear, quart-sized zip-top plastic bag.'
-                        : 'Pack inside 1 clear quart-sized zip-top bag (US TSA) or 1 clear, closed, resealable 1 L bag (Canada CATSA).'}
+                    {isFr
+                      ? isCanada
+                        ? 'Les articles doivent entrer aisément dans 1 sac de plastique transparent, fermé et refermable d’au plus 1 litre (1 L).'
+                        : isUS
+                          ? 'Tous les contenants ≤ 3,4 oz liq. doivent entrer dans un seul sac transparent refermable de format 1 pinte (1 quart).'
+                          : 'Rangez dans 1 sac refermable transparent de 1 pinte (TSA É.-U.) ou 1 sac transparent, fermé et refermable de 1 L (ACSTA Canada).'
+                      : isCanada
+                        ? 'Items must fit comfortably in 1 clear, closed, resealable plastic bag no larger than 1 liter (1 L).'
+                        : isUS
+                          ? 'All ≤ 3.4 fl oz containers must fit inside a single clear, quart-sized zip-top plastic bag.'
+                          : 'Pack inside 1 clear quart-sized zip-top bag (US TSA) or 1 clear, closed, resealable 1 L bag (Canada CATSA).'}
                   </p>
                 </div>
 
                 <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                   <span className="text-2xl sm:text-3xl font-black text-fuchsia-300">
-                    1 Bag
+                    {isFr ? '1 sac' : '1 Bag'}
                   </span>
-                  <p className="text-xs font-bold text-white mt-1">Per Passenger</p>
+                  <p className="text-xs font-bold text-white mt-1">{isFr ? 'Par passager' : 'Per Passenger'}</p>
                   <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                    One liquids bag per passenger. Keep it accessible at the top of your carry-on for screening inspection.
+                    {isFr
+                      ? 'Un sac de liquides par passager. Gardez-le accessible sur le dessus du bagage de cabine pour le contrôle de sûreté.'
+                      : 'One liquids bag per passenger. Keep it accessible at the top of your carry-on for screening inspection.'}
                   </p>
                 </div>
               </div>
@@ -195,15 +250,19 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
                   rel="noopener noreferrer"
                   className="underline hover:text-white font-semibold"
                 >
-                  Official US TSA 3-1-1 Rule ↗
+                  {isFr ? 'Règle officielle 3-1-1 de la TSA (É.-U.) ↗' : 'Official US TSA 3-1-1 Rule ↗'}
                 </a>
                 <a
-                  href="https://www.catsa-acsta.gc.ca/en/what-can-bring/liquids-non-solid-food-personal-items"
+                  href={
+                    isFr
+                      ? 'https://www.catsa-acsta.gc.ca/fr/ce-que-vous-pouvez-apporter/liquides-aliments-non-solides-articles-personnels'
+                      : 'https://www.catsa-acsta.gc.ca/en/what-can-bring/liquids-non-solid-food-personal-items'
+                  }
                   target="_blank"
                   rel="noopener noreferrer"
                   className="underline hover:text-white font-semibold"
                 >
-                  Official Canadian CATSA Liquids &amp; Non-Solid Food Rule ↗
+                  {isFr ? 'Règle officielle de l’ACSTA (liquides et aliments non solides) ↗' : 'Official Canadian CATSA Liquids & Non-Solid Food Rule ↗'}
                 </a>
               </div>
 
@@ -212,9 +271,13 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
                 <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-start gap-2.5">
                   <Baby className="w-4 h-4 text-amber-300 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-bold text-white">Exemption: Infant &amp; Toddler Care</p>
+                    <p className="font-bold text-white">
+                      {isFr ? 'Exemption : soins pour nourrissons et tout-petits' : 'Exemption: Infant & Toddler Care'}
+                    </p>
                     <p className="text-[11px] text-purple-200 mt-0.5">
-                      Breast milk, infant formula, and baby food/purées over 100 mL (3.4 fl oz) are exempt in reasonable quantities under TSA and CATSA rules. Declare them separately at screening.
+                      {isFr
+                        ? 'Le lait maternel, les préparations pour nourrissons et les purées pour bébé de plus de 100 mL (3,4 oz liq.) sont exemptés en quantités raisonnables selon la TSA et l’ACSTA. Déclarez-les séparément au contrôle.'
+                        : 'Breast milk, infant formula, and baby food/purées over 100 mL (3.4 fl oz) are exempt in reasonable quantities under TSA and CATSA rules. Declare them separately at screening.'}
                     </p>
                   </div>
                 </div>
@@ -222,9 +285,13 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
                 <div className="bg-white/5 rounded-xl p-3 border border-white/10 flex items-start gap-2.5">
                   <Pill className="w-4 h-4 text-emerald-300 shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-bold text-white">Exemption: Essential Medications</p>
+                    <p className="font-bold text-white">
+                      {isFr ? 'Exemption : médicaments essentiels' : 'Exemption: Essential Medications'}
+                    </p>
                     <p className="text-[11px] text-purple-200 mt-0.5">
-                      Liquid prescription and essential over-the-counter medications (saline solution, eye drops, cough syrup) may exceed 100 mL (3.4 fl oz) when declared at screening.
+                      {isFr
+                        ? 'Les médicaments liquides sur ordonnance ou essentiels en vente libre (solution saline, gouttes pour les yeux, sirop contre la toux) peuvent dépasser 100 mL (3,4 oz liq.) lorsqu’ils sont déclarés au contrôle.'
+                        : 'Liquid prescription and essential over-the-counter medications (saline solution, eye drops, cough syrup) may exceed 100 mL (3.4 fl oz) when declared at screening.'}
                     </p>
                   </div>
                 </div>
@@ -243,44 +310,52 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="relative z-10">
             <div className="flex items-center gap-2 text-purple-300 font-bold text-xs uppercase tracking-wider mb-2">
               <Train className="w-4 h-4 text-purple-400 stroke-[2.5]" />
-              <span>Rail Baggage Policies & Allowances</span>
+              <span>{isFr ? 'Politiques et franchises bagages ferroviaires' : 'Rail Baggage Policies & Allowances'}</span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Rail Baggage: Generous Allowances & Zero Liquid Bans
+              {isFr ? 'Bagages en train : franchises généreuses et aucune restriction de liquides' : 'Rail Baggage: Generous Allowances & Zero Liquid Bans'}
             </h2>
             <p className="text-xs sm:text-sm text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
-              Unlike airlines, passenger trains have NO liquid volume restrictions. You can bring full-sized toiletries, beverages, perfumes, and groceries directly on board.
+              {isFr
+                ? 'Contrairement aux compagnies aériennes, les trains de passagers n’imposent AUCUNE limite de volume pour les liquides. Vous pouvez apporter articles de toilette pleine grandeur, boissons, parfums et collations directement à bord.'
+                : 'Unlike airlines, passenger trains have NO liquid volume restrictions. You can bring full-sized toiletries, beverages, perfumes, and groceries directly on board.'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-emerald-300">
-                  No Limit
+                  {isFr ? 'Sans limite' : 'No Limit'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Zero Liquid Checkpoint Bans</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Aucun contrôle de liquides' : 'Zero Liquid Checkpoint Bans'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  No 3.4 oz (100ml) containers or clear quart bags required. Bring full bottles of shampoo, drinks, and snacks without airport sizers.
+                  {isFr
+                    ? 'Aucun format 100 mL ni sac refermable requis. Apportez shampoings pleine grandeur, boissons et collations sans gabarit d’aéroport.'
+                    : 'No 3.4 oz (100ml) containers or clear quart bags required. Bring full bottles of shampoo, drinks, and snacks without airport sizers.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-purple-300">
-                  2 + 2 Free
+                  {isFr ? '2 + 2 gratuits' : '2 + 2 Free'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Carry-On & Personal Allowance</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Bagages à main et articles personnels' : 'Carry-On & Personal Allowance'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Amtrak & VIA Rail permit 2 free carry-on bags (up to 50 lbs each) plus 2 free personal items per passenger at zero charge.
+                  {isFr
+                    ? 'Amtrak autorise 2 bagages à main gratuits (jusqu’à 50 lb chacun) plus 2 articles personnels sans frais ; VIA Rail prévoit également des franchises généreuses.'
+                    : 'Amtrak & VIA Rail permit 2 free carry-on bags (up to 50 lbs each) plus 2 free personal items per passenger at zero charge.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-amber-300">
-                  50 LBS
+                  {isFr ? '50 LB' : '50 LBS'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Luggage Tower Storage</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Tours à bagages en voiture' : 'Luggage Tower Storage'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Large rolling suitcases (up to 28") ride safely in open overhead racks or vestibule luggage towers without gate-check penalties.
+                  {isFr
+                    ? 'Les grandes valises à roulettes (jusqu’à 28 po) se rangent sur les porte-bagages ouverts ou dans les tours près des portes sans mise en soute forcée.'
+                    : 'Large rolling suitcases (up to 28") ride safely in open overhead racks or vestibule luggage towers without gate-check penalties.'}
                 </p>
               </div>
             </div>
@@ -297,44 +372,52 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="relative z-10">
             <div className="flex items-center gap-2 text-purple-300 font-bold text-xs uppercase tracking-wider mb-2">
               <Bus className="w-4 h-4 text-purple-400 stroke-[2.5]" />
-              <span>Motorcoach Baggage Policy</span>
+              <span>{isFr ? 'Politique de bagages en autocar' : 'Motorcoach Baggage Policy'}</span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Bus Luggage: Under-Coach Cargo Hold & Parcel Shelves
+              {isFr ? 'Bagages en autobus : soute inférieure et tablettes supérieures' : 'Bus Luggage: Under-Coach Cargo Hold & Parcel Shelves'}
             </h2>
             <p className="text-xs sm:text-sm text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
-              Intercity buses (FlixBus, Greyhound, Megabus) include 1 checked bag under the coach and 1 small personal item onboard with zero airport security liquid limits.
+              {isFr
+                ? 'Les autocars interurbains (FlixBus, Greyhound, Megabus) incluent 1 bagage en soute et 1 petit article personnel en cabine sans aucune limite de liquides.'
+                : 'Intercity buses (FlixBus, Greyhound, Megabus) include 1 checked bag under the coach and 1 small personal item onboard with zero airport security liquid limits.'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-emerald-300">
-                  No 3-1-1
+                  {isFr ? 'Sans 3-1-1' : 'No 3-1-1'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">No Liquid Screening</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Aucun contrôle de liquides' : 'No Liquid Screening'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Bring full-sized drinks, coffee, toiletries, and meals freely into the bus cabin.
+                  {isFr
+                    ? 'Apportez boissons pleine grandeur, café, articles de toilette et repas librement dans l’habitacle.'
+                    : 'Bring full-sized drinks, coffee, toiletries, and meals freely into the bus cabin.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-purple-300">
-                  1 Under-Coach
+                  {isFr ? '1 en soute' : '1 Under-Coach'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Hold Luggage (50 lbs)</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Bagage en soute (50 lb)' : 'Hold Luggage (50 lbs)'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Heavy 50-lb suitcases are stowed beneath the passenger deck by the driver upon boarding.
+                  {isFr
+                    ? 'Les valises lourdes jusqu’à 50 lb sont rangées sous le plancher de l’autocar par le chauffeur à l’embarquement.'
+                    : 'Heavy 50-lb suitcases are stowed beneath the passenger deck by the driver upon boarding.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-amber-300">
-                  Overhead
+                  {isFr ? 'Tablettes' : 'Overhead'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Compact Parcel Racks</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Rangements supérieurs compacts' : 'Compact Parcel Racks'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Shelves above seats are narrow—ideal for coats, purses, and lightweight daypacks under 20 lbs.
+                  {isFr
+                    ? 'Les tablettes au-dessus des sièges sont étroites — idéales pour manteaux, sacs à main et petits sacs de moins de 20 lb.'
+                    : 'Shelves above seats are narrow—ideal for coats, purses, and lightweight daypacks under 20 lbs.'}
                 </p>
               </div>
             </div>
@@ -351,44 +434,52 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="relative z-10">
             <div className="flex items-center gap-2 text-purple-300 font-bold text-xs uppercase tracking-wider mb-2">
               <Ship className="w-4 h-4 text-purple-400 stroke-[2.5]" />
-              <span>Cruise Embarkation Baggage & Safety Guidelines</span>
+              <span>{isFr ? 'Consignes d’embarquement et de sécurité en croisière' : 'Cruise Embarkation Baggage & Safety Guidelines'}</span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Cruise Baggage: Curbside Porters & Stateroom Delivery
+              {isFr ? 'Bagages en croisière : porteurs au terminal et livraison en cabine' : 'Cruise Baggage: Curbside Porters & Stateroom Delivery'}
             </h2>
             <p className="text-xs sm:text-sm text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
-              Hand off tagged suitcases to port terminal porters upon arrival. Toiletries have zero liquid restrictions, but electrical fire hazards are strictly banned.
+              {isFr
+                ? 'Confiez vos valises étiquetées aux porteurs du terminal portuaire à l’arrivée. Aucune limite sur les produits de toilette, mais les appareils électriques à risque d’incendie sont strictement interdits.'
+                : 'Hand off tagged suitcases to port terminal porters upon arrival. Toiletries have zero liquid restrictions, but electrical fire hazards are strictly banned.'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-emerald-300">
-                  Full Size
+                  {isFr ? 'Grand format' : 'Full Size'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">No Liquid Restrictions</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Aucune limite sur les liquides' : 'No Liquid Restrictions'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Full-sized sunscreens, shampoos, and beauty products are 100% permitted in both checked bags and carry-ons.
+                  {isFr
+                    ? 'Crèmes solaires, shampoings et soins pleine grandeur sont acceptés à 100 % en soute et en bagage à main.'
+                    : 'Full-sized sunscreens, shampoos, and beauty products are 100% permitted in both checked bags and carry-ons.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-purple-300">
-                  Door Delivery
+                  {isFr ? 'À la porte' : 'Door Delivery'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Stateroom Porters</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Porteurs vers la cabine' : 'Stateroom Porters'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Bags are screened at the terminal and delivered directly outside your stateroom door by afternoon or early evening.
+                  {isFr
+                    ? 'Les bagages sont contrôlés au terminal puis livrés directement devant la porte de votre cabine en après-midi ou en début de soirée.'
+                    : 'Bags are screened at the terminal and delivered directly outside your stateroom door by afternoon or early evening.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-rose-300">
-                  Banned
+                  {isFr ? 'Interdit' : 'Banned'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Surge Strips & Irons</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Parasurtenseurs et fers à repasser' : 'Surge Strips & Irons'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Surge protectors, clothes irons, candles, and heating pads are confiscated by security due to marine electrical fire rules.
+                  {isFr
+                    ? 'Les multiprises parasurtenseurs, fers à repasser, chandelles et coussins chauffants sont confisqués par sécurité maritime.'
+                    : 'Surge protectors, clothes irons, candles, and heating pads are confiscated by security due to marine electrical fire rules.'}
                 </p>
               </div>
             </div>
@@ -405,44 +496,52 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="relative z-10">
             <div className="flex items-center gap-2 text-purple-300 font-bold text-xs uppercase tracking-wider mb-2">
               <Car className="w-4 h-4 text-purple-400 stroke-[2.5]" />
-              <span>Road Trip Vehicle Packing Architecture</span>
+              <span>{isFr ? 'Chargement du véhicule pour voyage en voiture' : 'Road Trip Vehicle Packing Architecture'}</span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Vehicle Cargo: Zero Baggage Fees & Full Trunk Flexibility
+              {isFr ? 'Coffre de voiture : 0 $ de frais et flexibilité totale' : 'Vehicle Cargo: Zero Baggage Fees & Full Trunk Flexibility'}
             </h2>
             <p className="text-xs sm:text-sm text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
-              No airline scale surcharges, no liquids limits, and no gate checks. Pack for convenience with proper center-of-gravity weight distribution.
+              {isFr
+                ? 'Aucune surcharge de balance aérienne, aucune limite de liquides ni mise en soute. Chargez selon la répartition du poids dans le coffre.'
+                : 'No airline scale surcharges, no liquids limits, and no gate checks. Pack for convenience with proper center-of-gravity weight distribution.'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mt-5">
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-emerald-300">
-                  $0 Fees
+                  {isFr ? '0 $ frais' : '$0 Fees'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">No Weight Penalties</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Aucune pénalité de poids' : 'No Weight Penalties'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Pack without worrying about 50-lb airline overweight fees, sizer box tests, or bag count restrictions.
+                  {isFr
+                    ? 'Faites vos bagages sans craindre de frais d’excédent de 50 lb, de gabarits ni de limite de pièces.'
+                    : 'Pack without worrying about 50-lb airline overweight fees, sizer box tests, or bag count restrictions.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-purple-300">
-                  Low & Forward
+                  {isFr ? 'Bas et avant' : 'Low & Forward'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Trunk Weight Balance</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Équilibre du chargement' : 'Trunk Weight Balance'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Place heavy hard-shell bags flat against the rear seatback to prevent cargo shift during braking and preserve tire balance.
+                  {isFr
+                    ? 'Placez les valises rigides lourdes à plat contre le dossier arrière pour éviter tout déplacement au freinage.'
+                    : 'Place heavy hard-shell bags flat against the rear seatback to prevent cargo shift during braking and preserve tire balance.'}
                 </p>
               </div>
 
               <div className="rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 p-4">
                 <span className="text-2xl sm:text-3xl font-black text-amber-300">
-                  Reach-Ready
+                  {isFr ? 'À portée' : 'Reach-Ready'}
                 </span>
-                <p className="text-xs font-bold text-white mt-1">Console & Emergency Kit</p>
+                <p className="text-xs font-bold text-white mt-1">{isFr ? 'Console et trousse d’urgence' : 'Console & Emergency Kit'}</p>
                 <p className="text-[11px] text-purple-200 mt-1 leading-snug">
-                  Keep vehicle registration, emergency roadside flare/jumper cables, sunglasses, and snacks accessible without unpacking.
+                  {isFr
+                    ? 'Gardez immatriculation, câbles de démarrage, fusées routières, lunettes et collations accessibles sans vider le coffre.'
+                    : 'Keep vehicle registration, emergency roadside flare/jumper cables, sunglasses, and snacks accessible without unpacking.'}
                 </p>
               </div>
             </div>
@@ -469,10 +568,11 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
             </div>
             <div>
               <h2 className="text-sm font-bold text-slate-900 dark:text-white">
-                Trip Allowance Target: {trip.name}
+                {isFr ? `Franchise visée pour le voyage : ${trip.name}` : `Trip Allowance Target: ${trip.name}`}
               </h2>
               <p className="text-xs text-slate-500">
-                Mode: {trip.travelType} {trip.companyName ? `· ${trip.companyName}` : ''}
+                {isFr ? 'Mode :' : 'Mode:'} {isFr ? getModeLabelFr(trip.travelType || 'PLANE') : trip.travelType}{' '}
+                {trip.companyName ? `· ${trip.companyName}` : ''}
               </p>
             </div>
           </div>
@@ -495,7 +595,11 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="mt-4 pt-1">
             <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-900 dark:text-white">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Matched Airline: {matchedAirline.company} Official Limits</span>
+              <span>
+                {isFr
+                  ? `Transporteur associé : limites officielles ${matchedAirline.company}`
+                  : `Matched Airline: ${matchedAirline.company} Official Limits`}
+              </span>
             </div>
             <AllowanceCard info={matchedAirline} isHighlighted />
           </div>
@@ -505,7 +609,11 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="mt-4 pt-1">
             <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-900 dark:text-white">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Matched Train Carrier: {matchedTrain.company} Official Limits</span>
+              <span>
+                {isFr
+                  ? `Transporteur ferroviaire associé : limites officielles ${matchedTrain.company}`
+                  : `Matched Train Carrier: ${matchedTrain.company} Official Limits`}
+              </span>
             </div>
             <AllowanceCard info={matchedTrain} isHighlighted />
           </div>
@@ -515,7 +623,11 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="mt-4 pt-1">
             <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-900 dark:text-white">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Matched Bus Operator: {matchedBus.company} Official Limits</span>
+              <span>
+                {isFr
+                  ? `Transporteur par autocar associé : limites officielles ${matchedBus.company}`
+                  : `Matched Bus Operator: ${matchedBus.company} Official Limits`}
+              </span>
             </div>
             <AllowanceCard info={matchedBus} isHighlighted />
           </div>
@@ -525,7 +637,11 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="mt-4 pt-1">
             <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-900 dark:text-white">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>Matched Cruise Line: {matchedCruise.company} Official Guidelines</span>
+              <span>
+                {isFr
+                  ? `Compagnie de croisière associée : directives officielles ${matchedCruise.company}`
+                  : `Matched Cruise Line: ${matchedCruise.company} Official Guidelines`}
+              </span>
             </div>
             <AllowanceCard info={matchedCruise} isHighlighted />
           </div>
@@ -535,9 +651,13 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           <div className="mt-4 pt-1">
             <div className="flex items-center gap-2 mb-2 text-xs font-bold text-slate-900 dark:text-white">
               <Car className="w-4 h-4 text-amber-500" />
-              <span>Car Trunk Capacity Guide: {matchedCar.sizeCategory}</span>
+              <span>
+                {isFr
+                  ? `Guide de capacité du coffre : ${localizeCarCapacities(lang, [matchedCar])[0].sizeCategory}`
+                  : `Car Trunk Capacity Guide: ${matchedCar.sizeCategory}`}
+              </span>
             </div>
-            <CarCapacityCard capacity={matchedCar} />
+            <CarCapacityCard capacity={localizeCarCapacities(lang, carCapacities)[carCapacities.indexOf(matchedCar)] || matchedCar} />
           </div>
         )}
       </div>
@@ -547,13 +667,19 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
         <div className="rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200/80 dark:border-amber-900/50 p-4.5">
           <div className="flex items-center gap-2 text-amber-900 dark:text-amber-300 font-bold text-xs uppercase tracking-wider mb-2">
             <BatteryCharging className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-            <span>FAA Mandatory Safety Rule: Lithium Power Banks</span>
+            <span>
+              {isFr ? 'Règle de sécurité obligatoire FAA : batteries au lithium' : 'FAA Mandatory Safety Rule: Lithium Power Banks'}
+            </span>
           </div>
           <p className="text-xs text-amber-950 dark:text-amber-200 font-bold mb-1">
-            Never put portable power banks or spare batteries in checked luggage!
+            {isFr
+              ? 'Ne mettez jamais de chargeurs portatifs ni de batteries de rechange dans un bagage enregistré !'
+              : 'Never put portable power banks or spare batteries in checked luggage!'}
           </p>
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Due to thermal runaway fire hazards, all loose lithium-ion battery packs, external phone chargers, and rechargeable items must travel in your Carry-on or Personal bag where cabin crew can access them.
+            {isFr
+              ? 'En raison du risque d’emballement thermique et d’incendie, toutes les batteries externes au lithium-ion, chargeurs portatifs et appareils rechargeables de rechange doivent voyager dans votre bagage de cabine ou article personnel.'
+              : 'Due to thermal runaway fire hazards, all loose lithium-ion battery packs, external phone chargers, and rechargeable items must travel in your Carry-on or Personal bag where cabin crew can access them.'}
           </p>
         </div>
       )}
@@ -563,10 +689,12 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
         <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
           <div>
             <h3 className="text-sm font-bold text-slate-900 dark:text-white">
-              Carrier Baggage Limit Reference Guide
+              {isFr ? 'Répertoire de référence des limites par transporteur' : 'Carrier Baggage Limit Reference Guide'}
             </h3>
             <p className="text-xs text-slate-500">
-              Verified allowances for personal items, carry-on bags, and checked luggage
+              {isFr
+                ? 'Franchises vérifiées pour articles personnels, bagages de cabine et bagages enregistrés'
+                : 'Verified allowances for personal items, carry-on bags, and checked luggage'}
             </p>
           </div>
 
@@ -582,7 +710,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
                 }`}
               >
                 <Plane className="w-3.5 h-3.5" />
-                <span>Airlines</span>
+                <span>{isFr ? 'Compagnies' : 'Airlines'}</span>
               </button>
             )}
             <button
@@ -594,7 +722,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
               }`}
             >
               <Train className="w-3.5 h-3.5" />
-              <span>Trains</span>
+              <span>{isFr ? 'Trains' : 'Trains'}</span>
             </button>
             <button
               onClick={() => setSelectedCategory('bus')}
@@ -605,7 +733,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
               }`}
             >
               <Bus className="w-3.5 h-3.5" />
-              <span>Buses</span>
+              <span>{isFr ? 'Autocars' : 'Buses'}</span>
             </button>
             <button
               onClick={() => setSelectedCategory('cruise')}
@@ -616,7 +744,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
               }`}
             >
               <Ship className="w-3.5 h-3.5" />
-              <span>Cruises</span>
+              <span>{isFr ? 'Croisières' : 'Cruises'}</span>
             </button>
             <button
               onClick={() => setSelectedCategory('car')}
@@ -627,7 +755,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
               }`}
             >
               <Car className="w-3.5 h-3.5" />
-              <span>Vehicles</span>
+              <span>{isFr ? 'Véhicules' : 'Vehicles'}</span>
             </button>
           </div>
         </div>
@@ -641,15 +769,25 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
               value={carrierSearch}
               onChange={(e) => setCarrierSearch(e.target.value)}
               placeholder={
-                selectedCategory === 'plane'
-                  ? "Search airlines (Delta, Air Canada, British Airways, Singapore Airlines, etc.)..."
-                  : selectedCategory === 'train'
-                  ? "Search train carriers (Amtrak, Eurostar, VIA Rail, etc.)..."
-                  : selectedCategory === 'bus'
-                  ? "Search bus operators (Greyhound, FlixBus, Megabus, etc.)..."
-                  : selectedCategory === 'cruise'
-                  ? "Search cruise lines (Royal Caribbean, Carnival, etc.)..."
-                  : "Search vehicles..."
+                isFr
+                  ? selectedCategory === 'plane'
+                    ? 'Rechercher une compagnie (Air Canada, Delta, British Airways, Singapore Airlines...)'
+                    : selectedCategory === 'train'
+                      ? 'Rechercher un transporteur ferroviaire (VIA Rail, Amtrak, Eurostar...)'
+                      : selectedCategory === 'bus'
+                        ? 'Rechercher un autocariste (Greyhound, FlixBus, Megabus...)'
+                        : selectedCategory === 'cruise'
+                          ? 'Rechercher une compagnie de croisière (Royal Caribbean, Carnival...)'
+                          : 'Rechercher un véhicule...'
+                  : selectedCategory === 'plane'
+                    ? 'Search airlines (Delta, Air Canada, British Airways, Singapore Airlines, etc.)...'
+                    : selectedCategory === 'train'
+                      ? 'Search train carriers (Amtrak, Eurostar, VIA Rail, etc.)...'
+                      : selectedCategory === 'bus'
+                        ? 'Search bus operators (Greyhound, FlixBus, Megabus, etc.)...'
+                        : selectedCategory === 'cruise'
+                          ? 'Search cruise lines (Royal Caribbean, Carnival, etc.)...'
+                          : 'Search vehicles...'
               }
               className="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 placeholder-slate-400 focus:outline-hidden focus:border-purple-500 transition-colors"
             />
@@ -659,14 +797,14 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           {selectedCategory === 'plane' && (
             <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
               <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500 uppercase tracking-wider shrink-0 mr-1">
-                Region:
+                {isFr ? 'Région :' : 'Region:'}
               </span>
               {[
-                { id: 'ALL', label: 'All Airlines', count: airlineLimits.length },
-                { id: 'USA', label: 'USA', count: airlineLimits.filter((a) => a.region === 'USA').length },
+                { id: 'ALL', label: isFr ? 'Toutes' : 'All Airlines', count: airlineLimits.length },
+                { id: 'USA', label: isFr ? 'États-Unis' : 'USA', count: airlineLimits.filter((a) => a.region === 'USA').length },
                 { id: 'Canada', label: 'Canada', count: airlineLimits.filter((a) => a.region === 'Canada').length },
                 { id: 'Europe', label: 'Europe', count: airlineLimits.filter((a) => a.region === 'Europe').length },
-                { id: 'Asia', label: 'Asia & Pacific', count: airlineLimits.filter((a) => a.region === 'Asia').length }
+                { id: 'Asia', label: isFr ? 'Asie et Pacifique' : 'Asia & Pacific', count: airlineLimits.filter((a) => a.region === 'Asia').length }
               ].map((reg) => (
                 <button
                   key={reg.id}
@@ -699,7 +837,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
             <>
               {filteredAirlines.length === 0 ? (
                 <div className="text-center py-8 text-xs text-slate-500">
-                  No airlines found matching "{carrierSearch}"
+                  {isFr ? `Aucune compagnie trouvée pour « ${carrierSearch} »` : `No airlines found matching "${carrierSearch}"`}
                 </div>
               ) : (
                 filteredAirlines.map((airline) => (
@@ -713,7 +851,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
             <>
               {filteredTrains.length === 0 ? (
                 <div className="text-center py-8 text-xs text-slate-500">
-                  No train operators found matching "{carrierSearch}"
+                  {isFr ? `Aucun transporteur ferroviaire trouvé pour « ${carrierSearch} »` : `No train operators found matching "${carrierSearch}"`}
                 </div>
               ) : (
                 filteredTrains.map((train) => (
@@ -727,7 +865,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
             <>
               {filteredBuses.length === 0 ? (
                 <div className="text-center py-8 text-xs text-slate-500">
-                  No bus operators found matching "{carrierSearch}"
+                  {isFr ? `Aucun autocariste trouvé pour « ${carrierSearch} »` : `No bus operators found matching "${carrierSearch}"`}
                 </div>
               ) : (
                 filteredBuses.map((bus) => (
@@ -741,7 +879,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
             <>
               {filteredCruises.length === 0 ? (
                 <div className="text-center py-8 text-xs text-slate-500">
-                  No cruise lines found matching "{carrierSearch}"
+                  {isFr ? `Aucune compagnie de croisière trouvée pour « ${carrierSearch} »` : `No cruise lines found matching "${carrierSearch}"`}
                 </div>
               ) : (
                 filteredCruises.map((cruise) => (
@@ -753,7 +891,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
 
           {selectedCategory === 'car' && (
             <div className="space-y-3 xl:col-span-2">
-              {carCapacities.map((car, idx) => (
+              {localizeCarCapacities(lang, carCapacities).map((car, idx) => (
                 <CarCapacityCard key={idx} capacity={car} />
               ))}
             </div>
@@ -766,9 +904,11 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
         <div className="flex items-start gap-2">
           <ShieldAlert className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
           <div>
-            <p className="font-bold">Carrier Policy & Dimension Notice</p>
+            <p className="font-bold">{isFr ? 'Avis sur les politiques et dimensions des transporteurs' : 'Carrier Policy & Dimension Notice'}</p>
             <p className="text-[11px] text-purple-800/80 dark:text-purple-300 mt-0.5 leading-relaxed">
-              Always verify your specific fare class directly on your official ticket or carrier website prior to travel. Transportation providers periodically update luggage size dimensions, excess baggage fees, and checkpoint guidelines.
+              {isFr
+                ? 'Vérifiez toujours votre classe tarifaire exacte sur votre billet officiel ou le site du transporteur avant le départ. Les transporteurs ajustent périodiquement leurs gabarits, frais d’excédent et consignes de contrôle.'
+                : 'Always verify your specific fare class directly on your official ticket or carrier website prior to travel. Transportation providers periodically update luggage size dimensions, excess baggage fees, and checkpoint guidelines.'}
             </p>
           </div>
         </div>
@@ -783,6 +923,22 @@ interface AllowanceCardProps {
 }
 
 const AllowanceCard: React.FC<AllowanceCardProps> = ({ info, isHighlighted = false }) => {
+  const { lang, isFr } = useLanguage();
+  const localized = localizeAllowanceLimit(info, lang);
+  const typeLabel = isFr
+    ? info.type === 'PLANE'
+      ? 'Compagnie aérienne'
+      : info.type === 'TRAIN'
+        ? 'Train'
+        : info.type === 'BUS'
+          ? 'Autocar'
+          : info.type === 'CRUISE'
+            ? 'Croisière'
+            : info.type === 'CAR'
+              ? 'Voiture'
+              : info.type
+    : info.type;
+
   return (
     <div
       className={`rounded-2xl border p-4 sm:p-5 transition-all ${
@@ -794,20 +950,24 @@ const AllowanceCard: React.FC<AllowanceCardProps> = ({ info, isHighlighted = fal
       <div className="flex items-center justify-between gap-2 mb-3">
         <div className="flex items-center gap-2">
           <span className="font-bold text-sm text-slate-900 dark:text-white">
-            {info.company}
+            {localized.company}
           </span>
-          {info.region && (
+          {localized.region && (
             <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-950/80 px-2 py-0.5 rounded-md">
-              {info.region}
+              {isFr && localized.region === 'Asia'
+                ? 'Asie'
+                : isFr && localized.region === 'USA'
+                  ? 'É.-U.'
+                  : localized.region}
             </span>
           )}
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md">
-            {info.type}
+            {typeLabel}
           </span>
         </div>
-        {info.carryOnWeightLimit && (
+        {localized.carryOnWeightLimit && (
           <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            Carry-on: {info.carryOnWeightLimit}
+            {isFr ? 'Cabine :' : 'Carry-on:'} {localized.carryOnWeightLimit}
           </span>
         )}
       </div>
@@ -815,36 +975,36 @@ const AllowanceCard: React.FC<AllowanceCardProps> = ({ info, isHighlighted = fal
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
         <div className="rounded-xl bg-purple-50/50 dark:bg-slate-800/60 p-3 border border-purple-100/60 dark:border-slate-800">
           <p className="text-[11px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider mb-1">
-            Personal Item
+            {isFr ? 'Article personnel' : 'Personal Item'}
           </p>
           <p className="text-slate-800 dark:text-slate-200 leading-snug font-medium">
-            {info.personalLimit}
+            {localized.personalLimit}
           </p>
         </div>
 
         <div className="rounded-xl bg-purple-50/50 dark:bg-slate-800/60 p-3 border border-purple-100/60 dark:border-slate-800">
           <p className="text-[11px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider mb-1">
-            Carry-On Luggage
+            {isFr ? 'Bagage de cabine' : 'Carry-On Luggage'}
           </p>
           <p className="text-slate-800 dark:text-slate-200 leading-snug font-medium">
-            {info.carryOnLimit}
+            {localized.carryOnLimit}
           </p>
         </div>
 
         <div className="rounded-xl bg-purple-50/50 dark:bg-slate-800/60 p-3 border border-purple-100/60 dark:border-slate-800">
           <p className="text-[11px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider mb-1">
-            Checked Luggage
+            {isFr ? 'Bagage enregistré' : 'Checked Luggage'}
           </p>
           <p className="text-slate-800 dark:text-slate-200 leading-snug font-medium">
-            {info.checkedLimit}
+            {localized.checkedLimit}
           </p>
         </div>
       </div>
 
-      {info.notes && (
+      {localized.notes && (
         <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800 flex items-start gap-1.5 text-[11px] text-slate-500 dark:text-slate-400">
           <Info className="w-3.5 h-3.5 text-purple-500 shrink-0 mt-0.5" />
-          <span>{info.notes}</span>
+          <span>{localized.notes}</span>
         </div>
       )}
     </div>
@@ -863,6 +1023,7 @@ interface CarCapacityCardProps {
 }
 
 const CarCapacityCard: React.FC<CarCapacityCardProps> = ({ capacity }) => {
+  const { isFr } = useLanguage();
   return (
     <div className="rounded-2xl border border-purple-100 dark:border-purple-950/60 bg-white dark:bg-slate-900 p-4 sm:p-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1 mb-2">
@@ -870,21 +1031,23 @@ const CarCapacityCard: React.FC<CarCapacityCardProps> = ({ capacity }) => {
           {capacity.sizeCategory}
         </h4>
         <span className="text-xs font-semibold text-amber-600 dark:text-amber-400">
-          Approx. {capacity.suitcaseCount} Standard Suitcases
+          {isFr ? `Env. ${capacity.suitcaseCount} valises standards` : `Approx. ${capacity.suitcaseCount} Standard Suitcases`}
         </span>
       </div>
 
       <p className="text-xs text-slate-500 mb-3">
-        Examples: {capacity.exampleVehicles} · Trunk Volume: {capacity.trunkVolumeCuFt}
+        {isFr
+          ? `Exemples : ${capacity.exampleVehicles} · Volume du coffre : ${capacity.trunkVolumeCuFt}`
+          : `Examples: ${capacity.exampleVehicles} · Trunk Volume: ${capacity.trunkVolumeCuFt}`}
       </p>
 
       <div className="p-3 bg-amber-50/50 dark:bg-amber-950/20 rounded-xl border border-amber-100 dark:border-amber-900/40 text-xs mb-3 font-medium text-amber-900 dark:text-amber-200">
-        Estimated cargo load: {capacity.capacityLuggage}
+        {isFr ? `Capacité estimée : ${capacity.capacityLuggage}` : `Estimated cargo load: ${capacity.capacityLuggage}`}
       </div>
 
       <div className="space-y-1.5">
         <p className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-          Road-trip packing recommendations:
+          {isFr ? 'Recommandations pour voyage en voiture :' : 'Road-trip packing recommendations:'}
         </p>
         <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1">
           {capacity.recommendations.map((rec, i) => (

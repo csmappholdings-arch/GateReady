@@ -1,4 +1,5 @@
-import { LuggageProfile, BagType, BagMaterial } from '../types/travel';
+import { LuggageProfile } from '../types/travel';
+import { AppLang, detectLangFromPath } from '../i18n/config';
 
 const LUGGAGE_LIBRARY_STORAGE_KEY = 'gateready_luggage_library_v1';
 
@@ -50,8 +51,60 @@ export const DEFAULT_LUGGAGE_LIBRARY: LuggageProfile[] = [
   }
 ];
 
-export function getLuggageLibrary(): LuggageProfile[] {
-  if (typeof window === 'undefined') return DEFAULT_LUGGAGE_LIBRARY;
+const DEFAULT_LUGGAGE_LIBRARY_FR: LuggageProfile[] = [
+  {
+    id: 'prof_away_carry_on',
+    name: 'Away The Carry-On (Cabine)',
+    type: 'CARRY_ON',
+    material: 'HARD_SHELL',
+    emptyBagWeightLbs: 7.1,
+    lengthInches: 21.7,
+    widthInches: 13.7,
+    heightInches: 9.0,
+    brand: 'Away',
+    color: 'Bleu marine',
+    notes: 'Convient aux coffres supérieurs de la plupart des vols intérieurs et internationaux',
+    isDemo: true,
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 'prof_samsonite_28',
+    name: 'Samsonite Winfield 28 po (Enregistrée)',
+    type: 'CHECKED',
+    material: 'HARD_SHELL',
+    emptyBagWeightLbs: 11.2,
+    lengthInches: 30.5,
+    widthInches: 20.5,
+    heightInches: 13.25,
+    brand: 'Samsonite',
+    color: 'Gris anthracite',
+    notes: 'Grande valise enregistrée à 4 roues avec serrure à combinaison TSA',
+    isDemo: true,
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 'prof_patagonia_black_hole',
+    name: 'Sac à dos Patagonia Black Hole 25 L',
+    type: 'PERSONAL',
+    material: 'FABRIC',
+    emptyBagWeightLbs: 1.4,
+    lengthInches: 18.0,
+    widthInches: 11.5,
+    heightInches: 6.0,
+    brand: 'Patagonia',
+    color: 'Noir',
+    notes: 'Article personnel format sac à dos pour rangement sous le siège',
+    isDemo: true,
+    createdAt: new Date().toISOString()
+  }
+];
+
+export function getLuggageLibrary(lang?: AppLang): LuggageProfile[] {
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  const defaults = activeLang === 'fr-CA' ? DEFAULT_LUGGAGE_LIBRARY_FR : DEFAULT_LUGGAGE_LIBRARY;
+
+  if (typeof window === 'undefined') return defaults;
   try {
     if (localStorage.getItem('gateready_demo_luggage_cleared') === 'true') {
       const raw = localStorage.getItem(LUGGAGE_LIBRARY_STORAGE_KEY);
@@ -68,7 +121,7 @@ export function getLuggageLibrary(): LuggageProfile[] {
       if (Array.isArray(parsed)) return parsed;
     }
   } catch {}
-  return DEFAULT_LUGGAGE_LIBRARY;
+  return defaults;
 }
 
 export function saveLuggageProfile(profile: Omit<LuggageProfile, 'id' | 'createdAt'> & { id?: string }): LuggageProfile {

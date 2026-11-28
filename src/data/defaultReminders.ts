@@ -1,74 +1,152 @@
 import { DepartureReminder } from '../types/travel';
+import { AppLang } from '../i18n/config';
 
-export const getDefaultDepartureReminders = (): DepartureReminder[] => [
-  {
-    id: 'rem-pre-1',
-    title: 'Laundry & Wardrobe: wash and fold all travel outfits',
-    category: 'PRE_TRIP',
-    dueOffsetHours: 72,
-    completed: false
-  },
-  {
-    id: 'rem-pre-2',
-    title: 'Verify baggage dimensions and strict weight allowances',
-    category: 'PRE_TRIP',
-    dueOffsetHours: 48,
-    completed: false
-  },
-  {
-    id: 'rem-pre-3',
-    title: 'Prepare TSA liquids: 3.4oz (100ml) in 1 clear quart bag',
-    category: 'PRE_TRIP',
-    dueOffsetHours: 48,
-    completed: false
-  },
-  {
-    id: 'rem-pre-4',
-    title: '24-hour online check-in: confirm seats & download offline boarding passes',
-    category: 'PRE_TRIP',
-    dueOffsetHours: 24,
-    completed: false
-  },
-  {
-    id: 'rem-pre-5',
-    title: 'Charge all devices, mobile phones, iPads, laptops & power banks',
-    category: 'PRE_TRIP',
-    dueOffsetHours: 24,
-    completed: false
-  },
-  {
-    id: 'rem-day-1',
-    title: 'Passports, Real IDs, Driver Licenses & Visa documents in Personal Item',
-    category: 'DAY_OF',
-    dueOffsetHours: 6,
-    completed: false
-  },
-  {
-    id: 'rem-day-2',
-    title: 'Pick up foreign cash / currency exchange or ATM cash withdrawal',
-    category: 'DAY_OF',
-    dueOffsetHours: 5,
-    completed: false
-  },
-  {
-    id: 'rem-day-3',
-    title: 'Pack daily prescription medications & inhalers in carry-on',
-    category: 'DAY_OF',
-    dueOffsetHours: 4,
-    completed: false
-  },
-  {
-    id: 'rem-day-4',
-    title: 'Empty reusable water bottles before airport security line',
-    category: 'DAY_OF',
-    dueOffsetHours: 3,
-    completed: false
-  },
-  {
-    id: 'rem-day-5',
-    title: 'Home security: lock all windows, unplug appliances, set thermostat',
-    category: 'DAY_OF',
-    dueOffsetHours: 2,
-    completed: false
+export const getDefaultDepartureReminders = (lang: AppLang = 'en-CA'): DepartureReminder[] => {
+  if (lang === 'fr-CA') {
+    return [
+      {
+        id: 'rem-pre-1',
+        title: 'Lessive et tenue : laver et plier tous les vêtements de voyage',
+        category: 'PRE_TRIP',
+        dueOffsetHours: 72,
+        completed: false
+      },
+      {
+        id: 'rem-pre-2',
+        title: 'Vérifier les dimensions des bagages et les limites de poids strictes',
+        category: 'PRE_TRIP',
+        dueOffsetHours: 48,
+        completed: false
+      },
+      {
+        id: 'rem-pre-3',
+        title: 'Préparer les liquides TSA/ACSTA : 100 mL (3,4 oz) dans 1 sac refermable de 1 L / 1 pinte',
+        category: 'PRE_TRIP',
+        dueOffsetHours: 48,
+        completed: false
+      },
+      {
+        id: 'rem-pre-4',
+        title: 'Enregistrement en ligne 24 h avant : confirmer les sièges et télécharger les cartes d’embarquement',
+        category: 'PRE_TRIP',
+        dueOffsetHours: 24,
+        completed: false
+      },
+      {
+        id: 'rem-pre-5',
+        title: 'Recharger tous les appareils, téléphones, tablettes, portables et batteries externes',
+        category: 'PRE_TRIP',
+        dueOffsetHours: 24,
+        completed: false
+      },
+      {
+        id: 'rem-day-1',
+        title: 'Passeports, pièces d’identité avec photo, permis de conduire et visas dans l’article personnel',
+        category: 'DAY_OF',
+        dueOffsetHours: 6,
+        completed: false
+      },
+      {
+        id: 'rem-day-2',
+        title: 'Retirer de l’argent comptant ou des devises étrangères au guichet',
+        category: 'DAY_OF',
+        dueOffsetHours: 5,
+        completed: false
+      },
+      {
+        id: 'rem-day-3',
+        title: 'Placer les médicaments sur ordonnance et inhalateurs dans le bagage de cabine',
+        category: 'DAY_OF',
+        dueOffsetHours: 4,
+        completed: false
+      },
+      {
+        id: 'rem-day-4',
+        title: 'Vider les gourdes réutilisables avant la file du contrôle de sûreté',
+        category: 'DAY_OF',
+        dueOffsetHours: 3,
+        completed: false
+      },
+      {
+        id: 'rem-day-5',
+        title: 'Sécurité à la maison : verrouiller les fenêtres, débrancher les appareils, régler le thermostat',
+        category: 'DAY_OF',
+        dueOffsetHours: 2,
+        completed: false
+      }
+    ];
   }
-];
+
+  return [
+    {
+      id: 'rem-pre-1',
+      title: 'Laundry & Wardrobe: wash and fold all travel outfits',
+      category: 'PRE_TRIP',
+      dueOffsetHours: 72,
+      completed: false
+    },
+    {
+      id: 'rem-pre-2',
+      title: 'Verify baggage dimensions and strict weight allowances',
+      category: 'PRE_TRIP',
+      dueOffsetHours: 48,
+      completed: false
+    },
+    {
+      id: 'rem-pre-3',
+      title: 'Prepare TSA liquids: 3.4oz (100ml) in 1 clear quart bag',
+      category: 'PRE_TRIP',
+      dueOffsetHours: 48,
+      completed: false
+    },
+    {
+      id: 'rem-pre-4',
+      title: '24-hour online check-in: confirm seats & download offline boarding passes',
+      category: 'PRE_TRIP',
+      dueOffsetHours: 24,
+      completed: false
+    },
+    {
+      id: 'rem-pre-5',
+      title: 'Charge all devices, mobile phones, iPads, laptops & power banks',
+      category: 'PRE_TRIP',
+      dueOffsetHours: 24,
+      completed: false
+    },
+    {
+      id: 'rem-day-1',
+      title: 'Passports, Real IDs, Driver Licenses & Visa documents in Personal Item',
+      category: 'DAY_OF',
+      dueOffsetHours: 6,
+      completed: false
+    },
+    {
+      id: 'rem-day-2',
+      title: 'Pick up foreign cash / currency exchange or ATM cash withdrawal',
+      category: 'DAY_OF',
+      dueOffsetHours: 5,
+      completed: false
+    },
+    {
+      id: 'rem-day-3',
+      title: 'Pack daily prescription medications & inhalers in carry-on',
+      category: 'DAY_OF',
+      dueOffsetHours: 4,
+      completed: false
+    },
+    {
+      id: 'rem-day-4',
+      title: 'Empty reusable water bottles before airport security line',
+      category: 'DAY_OF',
+      dueOffsetHours: 3,
+      completed: false
+    },
+    {
+      id: 'rem-day-5',
+      title: 'Home security: lock all windows, unplug appliances, set thermostat',
+      category: 'DAY_OF',
+      dueOffsetHours: 2,
+      completed: false
+    }
+  ];
+};

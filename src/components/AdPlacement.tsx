@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSubscription } from '../context/SubscriptionContext';
 import { ADS_CONFIG } from '../config/adsConfig';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface AdPlacementProps {
   slotId: string;
@@ -25,6 +26,7 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
   className = ''
 }) => {
   const { isPro } = useSubscription();
+  const { isFr } = useLanguage();
   const [isMounted, setIsMounted] = useState(false);
 
   // Lazy render after initial paint to prevent impacting initial page load performance
@@ -65,13 +67,13 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
 
   return (
     <aside 
-      aria-label="Advertisement" 
+      aria-label={isFr ? 'Publicité' : 'Advertisement'} 
       className={`w-full my-4 flex flex-col items-center justify-center transition-opacity duration-300 animate-in fade-in ${className}`}
     >
       <div className="w-full max-w-4xl mx-auto flex flex-col items-center">
         {/* Subtle Disclosure Label */}
         <span className="text-[9px] font-bold uppercase tracking-widest text-slate-400 dark:text-slate-500 mb-1 select-none">
-          Advertisement
+          {isFr ? 'Publicité' : 'Advertisement'}
         </span>
 
         {/* Ad Container Box */}
@@ -87,10 +89,10 @@ export const AdPlacement: React.FC<AdPlacementProps> = ({
           <div className="flex flex-col items-center justify-center space-y-1">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-500 dark:text-slate-400">
               <span className="w-2 h-2 rounded-full bg-purple-400/60 shrink-0" />
-              <span>Ad Placement Slot · {format.toUpperCase()}</span>
+              <span>{isFr ? `Emplacement publicitaire · ${format.toUpperCase()}` : `Ad Placement Slot · ${format.toUpperCase()}`}</span>
             </div>
             <p className="text-[10px] text-slate-400 dark:text-slate-500 font-mono">
-              ID: {slotId} {ADS_CONFIG.publisherId ? `(Pub: ${ADS_CONFIG.publisherId})` : '(Ready for Ad Network ID)'}
+              ID: {slotId} {ADS_CONFIG.publisherId ? `(Pub: ${ADS_CONFIG.publisherId})` : isFr ? '(Prêt pour réseau publicitaire)' : '(Ready for Ad Network ID)'}
             </p>
           </div>
         </div>

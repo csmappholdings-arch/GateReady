@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { useSubscription } from '../context/SubscriptionContext';
 import { hasReachedValueMoment } from '../utils/valueMoment';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface WalkthroughStep {
   id: string;
@@ -50,7 +51,129 @@ interface WalkthroughStep {
   mockupType: 'TRIP_SETUP' | 'BAGGAGE_WEIGHT' | 'TRIP_INTEL' | 'TERMINAL_MAPS' | 'CABIN_PLUGS' | 'QR_RECOVERY' | 'PRO_VS_FREE';
 }
 
-const WALKTHROUGH_STEPS: WalkthroughStep[] = [
+function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
+  if (isFr) {
+    return [
+      {
+        id: 'intro',
+        title: '1. Réseau mondial multi-modes',
+        tagline: 'Avion, train à grande vitesse, croisière, autocar et voiture',
+        description:
+          'GateReady s’adapte aux 5 grands réseaux de transport : vol avec limites de liquides en cabine, train en Europe ou au Japon, croisière océanique, autocar express ou escapade en voiture.',
+        duration: 6.5,
+        icon: Plane,
+        color: 'from-purple-600 to-indigo-600',
+        features: [
+          'Les 5 modes synchronisés : avion, train, croisière, autocar, voiture',
+          'Saisie semi-automatique des aéroports, gares et 42 compagnies aériennes',
+          'Profils multi-voyageurs pour familles, solos et voyages de groupe'
+        ],
+        mockupType: 'TRIP_SETUP'
+      },
+      {
+        id: 'bags',
+        title: '2. Jauges de poids et liquides 3-1-1',
+        tagline: 'Évitez les frais d’excédent et les saisies au contrôle',
+        description:
+          'Préparez chaque bagage avec des jauges calibrées selon les plafonds publiés (50 lb / 23 kg en soute, 22 lb en cabine). Les barres de couleur signalent les seuils critiques tandis que le vérificateur TSA / ACSTA 3-1-1 contrôle vos contenants.',
+        duration: 7,
+        icon: Luggage,
+        color: 'from-blue-600 to-indigo-600',
+        features: [
+          'Jauges de poids calibrées avec marge avant les frais de surpoids',
+          'Vérification des liquides 3-1-1 (≤ 100 mL / 3,4 oz par contenant)',
+          'Modèles en 1 clic : affaires, plage, ski, trousse bébé et bambin'
+        ],
+        mockupType: 'BAGGAGE_WEIGHT'
+      },
+      {
+        id: 'intel',
+        title: '3. Guide climat et modes de paiement',
+        tagline: 'Préparez vos tenues et le ratio comptant vs carte',
+        description:
+          'GateReady affiche les normales climatiques saisonnières pour recommander manteaux, imperméables ou protection solaire, ainsi que le profil de paiement du pays (comptant ou paiement sans contact).',
+        duration: 6.5,
+        icon: CloudSun,
+        color: 'from-amber-500 to-rose-500',
+        features: [
+          'Normales saisonnières à destination avec conseils d’emballage adaptés',
+          'Répartition comptant vs carte sans contact pour plus de 50 pays',
+          'Listes de départ : domicile, validité du passeport et médicaments'
+        ],
+        mockupType: 'TRIP_INTEL'
+      },
+      {
+        id: 'terminal_maps',
+        title: '4. [Argent+] Plans d’aérogares et orientation',
+        tagline: 'Fontaines d’eau froide, toilettes et repérage vers la porte',
+        description:
+          'GateReady Argent+ débloque les schémas d’aérogares, grandes gares ferroviaires et terminaux de croisière pour estimer la distance à pied vers les fontaines d’eau filtrée et toilettes sur le trajet de votre porte.',
+        duration: 7.5,
+        icon: Compass,
+        color: 'from-cyan-600 to-blue-600',
+        isPro: true,
+        features: [
+          'Plans des aérogares de départ et d’arrivée (aéroports, trains et ports)',
+          'Distance et temps de marche estimés vers les commodités du hall',
+          'Repérage des stations de remplissage d’eau froide et toilettes accessibles'
+        ],
+        mockupType: 'TERMINAL_MAPS'
+      },
+      {
+        id: 'cabin',
+        title: '5. [Argent+] Fiches cabine et prises électriques',
+        tagline: 'Prises secteur, puissance USB-C et coffres supérieurs',
+        description:
+          'Ne restez plus avec un portable déchargé ou une valise mise en soute à la porte. Consultez les prises 110 V / USB-C PD et le dégagement des coffres sur plus de 20 appareils commerciaux et classes ferroviaires.',
+        duration: 6.5,
+        icon: Zap,
+        color: 'from-violet-600 to-purple-600',
+        isPro: true,
+        features: [
+          'Présence de prises 110 V CA au siège et puissance de charge USB-C',
+          'Géométrie des coffres à bagages et alertes de compartiments étroits',
+          'Espace bagages ferroviaire pour Amtrak, Eurostar, Shinkansen et VIA Rail'
+        ],
+        mockupType: 'CABIN_PLUGS'
+      },
+      {
+        id: 'recovery',
+        title: '6. [Argent+] Étiquettes QR confidentielles et PDF',
+        tagline: 'Protégez votre adresse avec contact direct WhatsApp',
+        description:
+          'GateReady Argent+ génère des étiquettes QR qui masquent votre adresse domiciliaire tout en permettant aux transporteurs ou à un tiers de vous joindre par WhatsApp ou téléphone. Exportez aussi vos listes en PDF haute résolution.',
+        duration: 6.5,
+        icon: QrCode,
+        color: 'from-emerald-600 to-teal-600',
+        isPro: true,
+        features: [
+          'Étiquettes QR confidentielles protégeant votre adresse personnelle',
+          'Contact direct WhatsApp et téléphone si un bagage est égaré',
+          'Exportations PDF haute résolution pour impression hors ligne'
+        ],
+        mockupType: 'QR_RECOVERY'
+      },
+      {
+        id: 'pro_vs_free',
+        title: '7. Forfaits : Gratuit, Argent, Or et Platinum',
+        tagline: 'Choisissez la formule adaptée à vos voyages',
+        description:
+          'Commencez gratuitement avec les jauges de poids et listes d’emballage. Passez à Argent, Or ou Platinum pour les bagages illimités, les plans d’aérogares, les étiquettes QR et la synchronisation familiale. Garantie de remboursement de 14 jours.',
+        duration: 8.5,
+        icon: Crown,
+        color: 'from-purple-600 to-fuchsia-600',
+        isPro: true,
+        features: [
+          'Gratuit (0 $) : 1 voyageur, 1 voyage actif, 2 bagages, jauges de poids, vérificateur 3-1-1, synchro perso',
+          'Argent (1,99 $/mois ou 19,99 $/an) : 1 voyageur, 2 voyages actifs, bagages illimités et outils complets',
+          'Or (3,99 $/mois ou 29,99 $/an) : 2 voyageurs, voyages illimités, synchro compagnon (Le plus populaire)',
+          'Platinum (4,99 $/mois ou 39,99 $/an) : voyageurs illimités, partage familial sur tous vos appareils'
+        ],
+        mockupType: 'PRO_VS_FREE'
+      }
+    ];
+  }
+  return [
   {
     id: 'intro',
     title: '1. Multi-Modal Global Transit Network',
@@ -162,6 +285,7 @@ const WALKTHROUGH_STEPS: WalkthroughStep[] = [
     mockupType: 'PRO_VS_FREE'
   }
 ];
+}
 
 interface WalkthroughVideoModalProps {
   isOpen: boolean;
@@ -174,6 +298,8 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
   onClose,
   onOpenTripDialog
 }) => {
+  const { isFr, lPath } = useLanguage();
+  const walkthroughSteps = getWalkthroughSteps(isFr);
   const [currentStepIndex, setCurrentStepIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [progress, setProgress] = useState(0); // 0 to 100% of current step
@@ -181,7 +307,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
   const [playbackSpeed, setPlaybackSpeed] = useState<1 | 1.5>(1);
   const { isPro, openPaywall } = useSubscription();
 
-  const step = WALKTHROUGH_STEPS[currentStepIndex];
+  const step = walkthroughSteps[currentStepIndex];
 
   // Self-contained Web Audio API chime on slide transition (when unmuted)
   const audioContextRef = useRef<AudioContext | null>(null);
@@ -226,7 +352,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
       setProgress((prev) => {
         if (prev + increment >= 100) {
           // Transition to next slide
-          if (currentStepIndex < WALKTHROUGH_STEPS.length - 1) {
+          if (currentStepIndex < walkthroughSteps.length - 1) {
             setCurrentStepIndex((idx) => {
               const nextIdx = idx + 1;
               playChime();
@@ -259,7 +385,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
   if (typeof document === 'undefined') return null;
 
   const handleNext = () => {
-    if (currentStepIndex < WALKTHROUGH_STEPS.length - 1) {
+    if (currentStepIndex < walkthroughSteps.length - 1) {
       setCurrentStepIndex((prev) => prev + 1);
       setProgress(0);
       playChime();
@@ -309,18 +435,20 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black flex items-center gap-2">
-                <span>Gate Ready Product Tour & Guide</span>
+                <span>{isFr ? 'Visite guidée GateReady' : 'Gate Ready Product Tour & Guide'}</span>
                 <span className="text-[10px] bg-purple-500/30 text-purple-300 border border-purple-400/30 font-bold px-2 py-0.2 rounded-full hidden sm:inline">
-                  Interactive Walkthrough
+                  {isFr ? 'Visite interactive' : 'Interactive Walkthrough'}
                 </span>
                 {step.isPro && (
                   <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 px-2 py-0.2 rounded-full flex items-center gap-1 shadow-sm">
-                    <Crown className="w-3 h-3 fill-purple-950" /> Silver+ Feature
+                    <Crown className="w-3 h-3 fill-purple-950" /> {isFr ? 'Fonction Argent+' : 'Silver+ Feature'}
                   </span>
                 )}
               </h3>
               <p className="text-[11px] text-slate-400">
-                Step {currentStepIndex + 1} of {WALKTHROUGH_STEPS.length}: {step.title}
+                {isFr
+                  ? `Étape ${currentStepIndex + 1} sur ${walkthroughSteps.length} : ${step.title}`
+                  : `Step ${currentStepIndex + 1} of ${walkthroughSteps.length}: ${step.title}`}
               </p>
             </div>
           </div>
@@ -331,7 +459,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
               type="button"
               onClick={() => setPlaybackSpeed(playbackSpeed === 1 ? 1.5 : 1)}
               className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold transition-colors cursor-pointer"
-              title="Playback speed"
+              title={isFr ? 'Vitesse de lecture' : 'Playback speed'}
             >
               {playbackSpeed}x
             </button>
@@ -344,7 +472,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 if (isMuted) playChime();
               }}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors cursor-pointer"
-              title={isMuted ? "Unmute sound effects" : "Mute sound effects"}
+              title={isMuted ? (isFr ? 'Activer le son' : 'Unmute sound effects') : (isFr ? 'Couper le son' : 'Mute sound effects')}
             >
               {isMuted ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-purple-300" />}
             </button>
@@ -354,7 +482,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
               type="button"
               onClick={handleRestart}
               className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs transition-colors cursor-pointer"
-              title="Restart from beginning"
+              title={isFr ? 'Recommencer depuis le début' : 'Restart from beginning'}
             >
               <RotateCcw className="w-4 h-4" />
             </button>
@@ -364,7 +492,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
               type="button"
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center transition-colors cursor-pointer"
-              aria-label="Close walkthrough"
+              aria-label={isFr ? 'Fermer la visite guidée' : 'Close walkthrough'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -373,7 +501,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
 
         {/* Video Story Progress Bars (Instagram / YouTube Stories style) */}
         <div className="px-5 pt-3 pb-1 bg-slate-950/60 flex items-center gap-1.5">
-          {WALKTHROUGH_STEPS.map((s, idx) => {
+          {walkthroughSteps.map((s, idx) => {
             const isCompleted = idx < currentStepIndex;
             const isCurrent = idx === currentStepIndex;
 
@@ -383,7 +511,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 type="button"
                 onClick={() => handleSelectStep(idx)}
                 className="flex-1 h-1.5 rounded-full bg-slate-800 overflow-hidden cursor-pointer group relative"
-                title={`Go to ${s.title}`}
+                title={isFr ? `Aller à ${s.title}` : `Go to ${s.title}`}
               >
                 <div
                   className={`h-full transition-all ${
@@ -421,7 +549,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
             {/* Core Capabilities Checklist */}
             <div className="p-4 rounded-2xl bg-slate-800/60 border border-slate-700/60 space-y-2">
               <p className="text-[11px] font-bold uppercase tracking-wider text-purple-300">
-                Key Highlights:
+                {isFr ? 'Points clés :' : 'Key Highlights:'}
               </p>
               <ul className="space-y-1.5 text-xs text-slate-300">
                 {step.features.map((feat, fIdx) => (
@@ -438,21 +566,21 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs text-amber-200">
                   <Crown className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>Silver+ feature included in Silver, Gold & Platinum plans</span>
+                  <span>{isFr ? 'Fonction Argent+ incluse dans Argent, Or et Platinum' : 'Silver+ feature included in Silver, Gold & Platinum plans'}</span>
                 </div>
                 <button
                   type="button"
                   onClick={() => {
                     if (!hasReachedValueMoment() && typeof window !== 'undefined') {
                       onClose();
-                      window.location.href = '/pricing';
+                      window.location.href = lPath('/pricing');
                       return;
                     }
                     openPaywall('tour_prompt');
                   }}
                   className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-purple-950 text-[10px] font-black uppercase tracking-wider cursor-pointer shrink-0 transition-colors"
                 >
-                  Upgrade
+                  {isFr ? 'Voir les forfaits' : 'Upgrade'}
                 </button>
               </div>
             )}
@@ -469,7 +597,9 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80 inline-block" />
                   <span className="ml-2 font-mono text-[10px] text-slate-500">gateready.ca</span>
                 </div>
-                <span className="text-[10px] font-bold text-purple-400">Interactive Feature Showcase</span>
+                <span className="text-[10px] font-bold text-purple-400">
+                  {isFr ? 'Vitrine interactive des fonctions' : 'Interactive Feature Showcase'}
+                </span>
               </div>
 
               {/* 1. Dynamic Mockup: TRIP_SETUP */}
@@ -477,46 +607,52 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 <div className="space-y-3 animate-in fade-in duration-300">
                   <div className="p-3.5 rounded-xl bg-purple-900/30 border border-purple-500/40 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300">5 Syncable Transit Networks</span>
-                      <h4 className="text-sm font-black text-white">Paris Vacation · Multi-Modal</h4>
-                      <p className="text-[11px] text-purple-200">New York (JFK) → Paris (CDG) • Air France</p>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-purple-300">
+                        {isFr ? '5 réseaux de transport pris en charge' : '5 Syncable Transit Networks'}
+                      </span>
+                      <h4 className="text-sm font-black text-white">
+                        {isFr ? 'Vacances à Paris · Multi-modes' : 'Paris Vacation · Multi-Modal'}
+                      </h4>
+                      <p className="text-[11px] text-purple-200">
+                        {isFr ? 'New York (JFK) → Paris (CDG) • Air France' : 'New York (JFK) → Paris (CDG) • Air France'}
+                      </p>
                     </div>
                     <span className="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold shadow-xs">
-                      Flights
+                      {isFr ? 'Avion' : 'Flights'}
                     </span>
                   </div>
 
                   <div className="grid grid-cols-5 gap-1.5 text-center text-[10px] font-bold text-slate-300">
                     <div className="p-2 rounded-xl bg-purple-950/80 border border-fuchsia-400/50 text-fuchsia-300">
                       <Plane className="w-4 h-4 mx-auto mb-1" />
-                      <span>Flights</span>
+                      <span>{isFr ? 'Vols' : 'Flights'}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-emerald-950/80 border border-emerald-400/50 text-emerald-300">
                       <Train className="w-4 h-4 mx-auto mb-1" />
-                      <span>Rail</span>
+                      <span>{isFr ? 'Train' : 'Rail'}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-cyan-950/80 border border-cyan-400/50 text-cyan-300">
                       <Ship className="w-4 h-4 mx-auto mb-1" />
-                      <span>Cruise</span>
+                      <span>{isFr ? 'Croisière' : 'Cruise'}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-indigo-950/80 border border-indigo-400/50 text-indigo-300">
                       <Bus className="w-4 h-4 mx-auto mb-1" />
-                      <span>Bus</span>
+                      <span>{isFr ? 'Autocar' : 'Bus'}</span>
                     </div>
                     <div className="p-2 rounded-xl bg-amber-950/80 border border-amber-400/50 text-amber-300">
                       <Car className="w-4 h-4 mx-auto mb-1" />
-                      <span>Road Trip</span>
+                      <span>{isFr ? 'Voiture' : 'Road Trip'}</span>
                     </div>
                   </div>
 
                   <div className="grid grid-cols-2 gap-2 text-xs">
                     <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                      <span className="text-[10px] text-slate-400">Travelers</span>
-                      <p className="font-bold text-white mt-0.5">Family (Mom, Dad, Child)</p>
+                      <span className="text-[10px] text-slate-400">{isFr ? 'Voyageurs' : 'Travelers'}</span>
+                      <p className="font-bold text-white mt-0.5">{isFr ? 'Famille (Maman, Papa, Enfant)' : 'Family (Mom, Dad, Child)'}</p>
                     </div>
                     <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
-                      <span className="text-[10px] text-slate-400">Luggage Allowance</span>
-                      <p className="font-bold text-emerald-400 mt-0.5">2 Free Bags + Unlimited (Silver+)</p>
+                      <span className="text-[10px] text-slate-400">{isFr ? 'Franchise bagages' : 'Luggage Allowance'}</span>
+                      <p className="font-bold text-emerald-400 mt-0.5">{isFr ? '2 bagages gratuits + Illimité (Argent+)' : '2 Free Bags + Unlimited (Silver+)'}</p>
                     </div>
                   </div>
                 </div>
@@ -529,9 +665,9 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
                         <Luggage className="w-4 h-4 text-purple-400" />
-                        <span>Suitcase (Checked Bag 1)</span>
+                        <span>{isFr ? 'Valise (Bagage enregistré 1)' : 'Suitcase (Checked Bag 1)'}</span>
                       </span>
-                      <span className="text-xs font-black text-emerald-400">42.5 / 50.0 lbs (85%)</span>
+                      <span className="text-xs font-black text-emerald-400">{isFr ? '42,5 / 50,0 lb (85 %)' : '42.5 / 50.0 lbs (85%)'}</span>
                     </div>
 
                     {/* Animated Progress Meter */}
@@ -539,7 +675,10 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                       <div className="h-full bg-gradient-to-r from-emerald-500 to-amber-500 rounded-full w-[85%]" />
                     </div>
                     <p className="text-[10px] text-emerald-300 flex items-center gap-1">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-400" /> Safe weight — 7.5 lbs headroom before $100–$150 overweight baggage fees trigger
+                      <CheckCircle2 className="w-3 h-3 text-emerald-400" />{' '}
+                      {isFr
+                        ? 'Poids sûr — marge de 7,5 lb avant les frais de surpoids de 100 $–150 $'
+                        : 'Safe weight — 7.5 lbs headroom before $100–$150 overweight baggage fees trigger'}
                     </p>
                   </div>
 
@@ -549,11 +688,15 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         3-1-1
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-white">TSA Liquids Pass Verified</p>
-                        <p className="text-[10px] text-slate-400">All carry-on bottles ≤ 3.4 oz in 1 clear quart bag</p>
+                        <p className="text-xs font-bold text-white">{isFr ? 'Liquides 3-1-1 vérifiés' : 'TSA Liquids Pass Verified'}</p>
+                        <p className="text-[10px] text-slate-400">
+                          {isFr ? 'Tous les flacons de cabine ≤ 100 mL / 3,4 oz dans 1 sac 1 L' : 'All carry-on bottles ≤ 3.4 oz in 1 clear quart bag'}
+                        </p>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">Compliant</span>
+                    <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
+                      {isFr ? 'Conforme' : 'Compliant'}
+                    </span>
                   </div>
                 </div>
               )}
@@ -563,19 +706,27 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 <div className="space-y-3 animate-in fade-in duration-300">
                   <div className="p-3.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-rose-500/20 border border-amber-500/30 flex items-center justify-between">
                     <div>
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">Paris Seasonal Climate (Spring Avg)</span>
-                      <h4 className="text-sm font-black text-white">16°C / 61°F — Spring Mild Afternoon</h4>
-                      <p className="text-[11px] text-slate-300 mt-0.5">Scattered light showers. Pack light trench coat & compact travel umbrella.</p>
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-amber-300">
+                        {isFr ? 'Climat saisonnier à Paris (moy. printemps)' : 'Paris Seasonal Climate (Spring Avg)'}
+                      </span>
+                      <h4 className="text-sm font-black text-white">
+                        {isFr ? '16 °C / 61 °F — Après-midi doux de printemps' : '16°C / 61°F — Spring Mild Afternoon'}
+                      </h4>
+                      <p className="text-[11px] text-slate-300 mt-0.5">
+                        {isFr ? 'Averses éparses. Prévoyez un imperméable léger et un parapluie compact.' : 'Scattered light showers. Pack light trench coat & compact travel umbrella.'}
+                      </p>
                     </div>
                     <CloudSun className="w-8 h-8 text-amber-400 shrink-0" />
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-xs">
                     <div>
-                      <span className="text-[10px] text-slate-400">Destination Payment Profile</span>
-                      <p className="font-bold text-white">France: 90% Contactless Card / 10% Cash</p>
+                      <span className="text-[10px] text-slate-400">{isFr ? 'Profil de paiement à destination' : 'Destination Payment Profile'}</span>
+                      <p className="font-bold text-white">{isFr ? 'France : 90 % carte sans contact / 10 % comptant' : 'France: 90% Contactless Card / 10% Cash'}</p>
                     </div>
-                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-1 rounded-md">€ Euro Tap-to-Pay</span>
+                    <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-1 rounded-md">
+                      {isFr ? '€ Paiement sans contact' : '€ Euro Tap-to-Pay'}
+                    </span>
                   </div>
                 </div>
               )}
@@ -589,12 +740,12 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <Compass className="w-4 h-4 text-cyan-400" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-black text-white">CDG Terminal 2E Wayfinding</h4>
-                        <p className="text-[10px] text-cyan-200">Post-Security Airside Concourse K</p>
+                        <h4 className="text-xs font-black text-white">{isFr ? 'Orientation CDG Terminal 2E' : 'CDG Terminal 2E Wayfinding'}</h4>
+                        <p className="text-[10px] text-cyan-200">{isFr ? 'Zone après sûreté · Hall K' : 'Post-Security Airside Concourse K'}</p>
                       </div>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold border border-cyan-400/30 flex items-center gap-1">
-                      <Crown className="w-3 h-3 text-amber-400" /> Silver+ Feature
+                      <Crown className="w-3 h-3 text-amber-400" /> {isFr ? 'Argent+' : 'Silver+ Feature'}
                     </span>
                   </div>
 
@@ -609,8 +760,8 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     </svg>
 
                     <div className="flex items-center justify-between text-[10px] text-slate-400 relative z-10">
-                      <span>Gate K32 · Concourse Center</span>
-                      <span className="text-emerald-400 font-bold">Airside Verified</span>
+                      <span>{isFr ? 'Porte K32 · Centre du hall' : 'Gate K32 · Concourse Center'}</span>
+                      <span className="text-emerald-400 font-bold">{isFr ? 'Zone sûreté vérifiée' : 'Airside Verified'}</span>
                     </div>
 
                     <div className="relative z-10 flex items-center justify-around">
@@ -619,7 +770,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <div className="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center ring-4 ring-blue-500/30 shadow-md">
                           <Smartphone className="w-3.5 h-3.5" />
                         </div>
-                        <span className="text-[9px] font-black text-blue-300 mt-1">Concourse Gate</span>
+                        <span className="text-[9px] font-black text-blue-300 mt-1">{isFr ? 'Porte d’embarq.' : 'Concourse Gate'}</span>
                       </div>
 
                       {/* Water Bottle Station */}
@@ -627,7 +778,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <div className="w-7 h-7 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center shadow-md">
                           <Droplets className="w-3.5 h-3.5 fill-slate-950" />
                         </div>
-                        <span className="text-[9px] font-bold text-cyan-300 mt-1">Water (45m · 35s)</span>
+                        <span className="text-[9px] font-bold text-cyan-300 mt-1">{isFr ? 'Eau (45 m · 35 s)' : 'Water (45m · 35s)'}</span>
                       </div>
 
                       {/* Restroom */}
@@ -635,13 +786,13 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <div className="w-7 h-7 rounded-full bg-pink-500 text-white flex items-center justify-center shadow-md">
                           <span className="text-[10px] font-black">WC</span>
                         </div>
-                        <span className="text-[9px] font-bold text-pink-300 mt-1">Restroom (65m)</span>
+                        <span className="text-[9px] font-bold text-pink-300 mt-1">{isFr ? 'Toilettes (65 m)' : 'Restroom (65m)'}</span>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[10px] text-slate-400 relative z-10">
-                      <span className="text-cyan-300 font-bold">Filtered Cold Water</span>
-                      <span className="text-pink-300 font-bold">ADA Restroom</span>
+                      <span className="text-cyan-300 font-bold">{isFr ? 'Eau froide filtrée' : 'Filtered Cold Water'}</span>
+                      <span className="text-pink-300 font-bold">{isFr ? 'Toilettes accessibles' : 'ADA Restroom'}</span>
                     </div>
                   </div>
                 </div>
@@ -654,24 +805,26 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-white flex items-center gap-1.5">
                         <Zap className="w-4 h-4 text-violet-400" />
-                        <span>Boeing 787-9 Dreamliner Cabin Specs</span>
+                        <span>{isFr ? 'Spécifications cabine Boeing 787-9 Dreamliner' : 'Boeing 787-9 Dreamliner Cabin Specs'}</span>
                       </span>
-                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded">High Power In-Seat</span>
+                      <span className="text-[10px] font-bold text-emerald-400 bg-emerald-500/20 px-2 py-0.5 rounded">
+                        {isFr ? 'Haute puissance au siège' : 'High Power In-Seat'}
+                      </span>
                     </div>
 
                     <div className="grid grid-cols-2 gap-2 text-[11px] text-slate-300 pt-1">
                       <div className="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
-                        ⚡ 110V AC In-Seat Power (Every Seat)
+                        {isFr ? '⚡ Prise 110 V CA (chaque siège)' : '⚡ 110V AC In-Seat Power (Every Seat)'}
                       </div>
                       <div className="p-2 rounded-xl bg-slate-900/80 border border-slate-800">
-                        🔌 65W High-Speed USB-C PD
+                        {isFr ? '🔌 USB-C PD haute vitesse 65 W' : '🔌 65W High-Speed USB-C PD'}
                       </div>
                     </div>
                   </div>
 
                   <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 text-[11px] text-slate-300 flex items-center justify-between">
-                    <span>Overhead Bin Clearance: Deep Pivot Bins (Rollers fit on side)</span>
-                    <span className="text-emerald-400 font-bold">Zero Gate-Check Risk</span>
+                    <span>{isFr ? 'Coffres supérieurs : compartiments profonds (valises sur le côté)' : 'Overhead Bin Clearance: Deep Pivot Bins (Rollers fit on side)'}</span>
+                    <span className="text-emerald-400 font-bold">{isFr ? 'Risque minimal en soute' : 'Zero Gate-Check Risk'}</span>
                   </div>
                 </div>
               )}
@@ -685,8 +838,10 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         100%
                       </div>
                       <div>
-                        <h4 className="text-sm font-black text-white">Gate Ready Pass Issued</h4>
-                        <p className="text-[11px] text-emerald-300">Luggage weights verified • Liquids certified • Passport ready</p>
+                        <h4 className="text-sm font-black text-white">{isFr ? 'Laissez-passer GateReady émis' : 'Gate Ready Pass Issued'}</h4>
+                        <p className="text-[11px] text-emerald-300">
+                          {isFr ? 'Poids des sacs vérifiés • Liquides conformes • Passeport prêt' : 'Luggage weights verified • Liquids certified • Passport ready'}
+                        </p>
                       </div>
                     </div>
                     <CheckCircle2 className="w-6 h-6 text-emerald-400 shrink-0" />
@@ -696,15 +851,15 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2">
                       <QrCode className="w-5 h-5 text-indigo-400 shrink-0" />
                       <div>
-                        <p className="font-bold text-white text-[11px]">Emergency QR Bag Tag</p>
-                        <p className="text-[10px] text-emerald-400">Home address hidden</p>
+                        <p className="font-bold text-white text-[11px]">{isFr ? 'Étiquette QR d’urgence' : 'Emergency QR Bag Tag'}</p>
+                        <p className="text-[10px] text-emerald-400">{isFr ? 'Adresse domiciliaire masquée' : 'Home address hidden'}</p>
                       </div>
                     </div>
                     <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 flex items-center gap-2">
                       <FileDown className="w-5 h-5 text-purple-400 shrink-0" />
                       <div>
-                        <p className="font-bold text-white text-[11px]">Formatted PDF List</p>
-                        <p className="text-[10px] text-slate-400">Printable offline sheet</p>
+                        <p className="font-bold text-white text-[11px]">{isFr ? 'Liste PDF formatée' : 'Formatted PDF List'}</p>
+                        <p className="text-[10px] text-slate-400">{isFr ? 'Feuille imprimable hors ligne' : 'Printable offline sheet'}</p>
                       </div>
                     </div>
                   </div>
@@ -717,61 +872,61 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
                     {/* 1. Free Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Free</span>
-                      <p className="font-black text-white text-xs">$0 Free</p>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">{isFr ? 'Gratuit' : 'Free'}</span>
+                      <p className="font-black text-white text-xs">{isFr ? '0 $ Gratuit' : '$0 Free'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> 1 traveler</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> 1 active trip</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> 2 bags total</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> Luggage scales</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> TSA 3-1-1 checker</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> Seasonal climate guide</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? '1 voyageur' : '1 traveler'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? '1 voyage actif' : '1 active trip'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? '2 bagages max' : '2 bags total'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? 'Balances à bagages' : 'Luggage scales'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? 'Contrôle 3-1-1' : 'TSA 3-1-1 checker'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? 'Guide climat' : 'Seasonal climate guide'}</li>
                       </ul>
                     </div>
 
                     {/* 2. Silver Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                      <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider block">Silver</span>
-                      <p className="font-black text-white text-xs">$1.99<span className="text-[8px] text-slate-400 font-normal">/mo</span></p>
-                      <p className="text-[8px] text-emerald-400 font-bold">$19.99/year ($1.67/mo) · 2 months free</p>
+                      <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider block">{isFr ? 'Argent' : 'Silver'}</span>
+                      <p className="font-black text-white text-xs">$1.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '19,99 $/an (1,67 $/mois) · 2 mois offerts' : '$19.99/year ($1.67/mo) · 2 months free'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> 1 traveler</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> 2 active trips</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> Unlimited bags</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> Core packing tools</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> Terminal maps</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> Cabin & plugs intel</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? '1 voyageur' : '1 traveler'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? '2 voyages actifs' : '2 active trips'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Outils complets' : 'Core packing tools'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Plans aérogares' : 'Terminal maps'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Cabine et prises' : 'Cabin & plugs intel'}</li>
                       </ul>
                     </div>
 
                     {/* 3. Gold Card (Most Popular) */}
                     <div className="p-2.5 rounded-xl bg-gradient-to-br from-purple-950/90 via-slate-900 to-amber-950/40 border-2 border-amber-400/90 space-y-1 relative shadow-lg">
                       <div className="flex items-center justify-between">
-                        <span className="text-[9px] font-black text-amber-400 uppercase tracking-wider">Gold</span>
-                        <span className="text-[7px] bg-amber-400 text-purple-950 font-black px-1 py-0.2 rounded uppercase">Popular</span>
+                        <span className="text-[9px] font-black text-amber-400 uppercase tracking-wider">{isFr ? 'Or' : 'Gold'}</span>
+                        <span className="text-[7px] bg-amber-400 text-purple-950 font-black px-1 py-0.2 rounded uppercase">{isFr ? 'Populaire' : 'Popular'}</span>
                       </div>
-                      <p className="font-black text-white text-xs">$3.99<span className="text-[8px] text-slate-400 font-normal">/mo</span></p>
-                      <p className="text-[8px] text-emerald-400 font-bold">$29.99/year ($2.50/mo) · save 37%</p>
+                      <p className="font-black text-white text-xs">$3.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '29,99 $/an (2,50 $/mois) · -37 %' : '$29.99/year ($2.50/mo) · save 37%'}</p>
                       <ul className="space-y-0.5 text-[9px] text-amber-200/90 pt-1">
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> 2 travelers</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> Unlimited trips</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> Unlimited bags</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> Cloud sync</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> All core tools</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? '2 voyageurs' : '2 travelers'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Voyages illimités' : 'Unlimited trips'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Synchro nuage' : 'Cloud sync'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Tous les outils' : 'All core tools'}</li>
                       </ul>
                     </div>
 
                     {/* 4. Platinum Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-indigo-500/50 space-y-1">
                       <span className="text-[9px] font-bold text-indigo-300 uppercase tracking-wider block">Platinum</span>
-                      <p className="font-black text-white text-xs">$4.99<span className="text-[8px] text-slate-400 font-normal">/mo</span></p>
-                      <p className="text-[8px] text-emerald-400 font-bold">$39.99/year ($3.33/mo) · save 33%</p>
+                      <p className="font-black text-white text-xs">$4.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '39,99 $/an (3,33 $/mois) · -33 %' : '$39.99/year ($3.33/mo) · save 33%'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> Unlimited travelers</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> Family sharing</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> Unlimited trips</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> Unlimited bags</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> Cloud sync</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Voyageurs illimités' : 'Unlimited travelers'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Partage familial' : 'Family sharing'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Voyages illimités' : 'Unlimited trips'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Synchro nuage' : 'Cloud sync'}</li>
                       </ul>
                     </div>
                   </div>
@@ -780,9 +935,9 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                   <div className="flex items-center justify-between px-1 text-[10px] text-slate-400">
                     <span className="flex items-center gap-1 text-emerald-400 font-bold">
                       <ShieldCheck className="w-3.5 h-3.5" />
-                      14-day money-back guarantee
+                      {isFr ? 'Garantie de remboursement de 14 jours' : '14-day money-back guarantee'}
                     </span>
-                    <span>All paid plans include instant access</span>
+                    <span>{isFr ? 'Accès immédiat à tous les forfaits payants' : 'All paid plans include instant access'}</span>
                   </div>
 
                   {!isPro && (
@@ -792,7 +947,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         onClick={() => {
                           if (!hasReachedValueMoment() && typeof window !== 'undefined') {
                             onClose();
-                            window.location.href = '/pricing';
+                            window.location.href = lPath('/pricing');
                             return;
                           }
                           openPaywall('tour_footer');
@@ -800,7 +955,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-fuchsia-500 hover:from-amber-300 hover:to-fuchsia-400 text-purple-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
                       >
                         <Crown className="w-3.5 h-3.5 fill-purple-950" />
-                        <span>Compare Plans & Upgrade</span>
+                        <span>{isFr ? 'Comparer les forfaits' : 'Compare Plans & Upgrade'}</span>
                       </button>
                     </div>
                   )}
@@ -821,18 +976,20 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
               {isPlaying ? (
                 <>
                   <Pause className="w-3.5 h-3.5 fill-white" />
-                  <span>Pause</span>
+                  <span>{isFr ? 'Pause' : 'Pause'}</span>
                 </>
               ) : (
                 <>
                   <Play className="w-3.5 h-3.5 fill-white" />
-                  <span>Play</span>
+                  <span>{isFr ? 'Lecture' : 'Play'}</span>
                 </>
               )}
             </button>
 
             <span className="text-[11px] text-slate-400 hidden sm:inline">
-              Slide {currentStepIndex + 1} of {WALKTHROUGH_STEPS.length}
+              {isFr
+                ? `Diapo ${currentStepIndex + 1} sur ${walkthroughSteps.length}`
+                : `Slide ${currentStepIndex + 1} of ${walkthroughSteps.length}`}
             </span>
           </div>
 
@@ -844,7 +1001,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 className="h-9 px-3 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Prev</span>
+                <span>{isFr ? 'Préc.' : 'Prev'}</span>
               </button>
             )}
 
@@ -853,7 +1010,11 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
               onClick={handleNext}
               className="h-9 px-4 sm:px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/30 active:scale-95 transition-all cursor-pointer"
             >
-              <span>{currentStepIndex === WALKTHROUGH_STEPS.length - 1 ? 'Start Packing Now' : 'Next Feature'}</span>
+              <span>
+                {currentStepIndex === walkthroughSteps.length - 1
+                  ? (isFr ? 'Commencer à préparer' : 'Start Packing Now')
+                  : (isFr ? 'Fonction suivante' : 'Next Feature')}
+              </span>
               <ChevronRight className="w-4 h-4" />
             </button>
           </div>

@@ -7,66 +7,91 @@ import {
   PACKING_LIST_7_DAY_FAQS,
   PlainFaqItem
 } from '../data/faqData';
+import { FLAIR_BAGGAGE_FAQS } from '../data/airlineGuideSections';
+import {
+  MAIN_FAQS_FR,
+  TSA_LIQUIDS_FAQS_FR,
+  CARRY_ON_FAQS_FR,
+  PACKING_LIST_7_DAY_FAQS_FR,
+  FLAIR_BAGGAGE_FAQS_FR
+} from '../i18n/faqFr';
+import {
+  AppLang,
+  SITE_ORIGIN,
+  getCanonicalPathForLang,
+  getCanonicalUrlForLang,
+  localizePath,
+  stripLangPrefix
+} from '../i18n/config';
 
 export const FAQ_BY_PATH: Record<string, PlainFaqItem[]> = {
   '/faq': MAIN_FAQS,
   '/tsa-liquids-checker': TSA_LIQUIDS_FAQS,
   '/carry-on-checker': CARRY_ON_FAQS,
-  '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS
+  '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS,
+  '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS
+};
+
+export const FAQ_BY_PATH_FR: Record<string, PlainFaqItem[]> = {
+  '/faq': MAIN_FAQS_FR,
+  '/tsa-liquids-checker': TSA_LIQUIDS_FAQS_FR,
+  '/carry-on-checker': CARRY_ON_FAQS_FR,
+  '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_FR,
+  '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_FR
 };
 
 /**
- * Normalizes a route path to the canonical URL matching sitemap.xml.
- * Preserves trailing slash on `/`, `/airlines/`, and `/baggage-fee-calculator/`.
+ * Normalizes a route path to the canonical URL matching sitemap-en.xml / sitemap-fr.xml.
+ * Preserves trailing slash on `/`, `/airlines/`, `/baggage-fee-calculator/` and `/fr/` mirrors.
  */
-export function getCanonicalPath(rawPath: string): string {
-  const normalized = rawPath.replace(/\/+$/, '') || '/';
-  if (normalized === '/airlines' || normalized === '/airline-guides') return '/airlines/';
-  if (normalized === '/baggage-fee-calculator' || normalized === '/fee-calculator') {
-    return '/baggage-fee-calculator/';
-  }
-  return normalized;
+export function getCanonicalPath(rawPath: string, lang?: AppLang): string {
+  return getCanonicalPathForLang(rawPath, lang);
 }
 
-export function getCanonicalUrl(rawPath: string): string {
-  const canonicalPath = getCanonicalPath(rawPath);
-  return `https://gateready.ca${canonicalPath}`;
+export function getCanonicalUrl(rawPath: string, lang?: AppLang): string {
+  return getCanonicalUrlForLang(rawPath, lang);
 }
 
 /**
  * Builds the single unified Schema.org JSON-LD @graph emitted per page:
  * - Organization + WebSite sitewide
- * - SoftwareApplication (with 4 pricing tiers) on / and /pricing
- * - FAQPage on /faq, /tsa-liquids-checker, /carry-on-checker, /packing-list-7-day
+ * - SoftwareApplication (with 4 pricing tiers) on / and /pricing (and /fr/, /fr/pricing)
+ * - FAQPage on /faq, /tsa-liquids-checker, /carry-on-checker, /packing-list-7-day, Flair guide
  * - BreadcrumbList on airline guides and intent/detail pages
  */
-export function buildStructuredDataGraph(meta: StaticPageMeta): Record<string, unknown> {
-  const normalized = meta.path.replace(/\/+$/, '') || '/';
-  const pageUrl = getCanonicalUrl(meta.path);
+export function buildStructuredDataGraph(
+  meta: StaticPageMeta,
+  lang: AppLang = 'en-CA'
+): Record<string, unknown> {
+  const normalized = stripLangPrefix(meta.path).replace(/\/+$/, '') || '/';
+  const pageUrl = getCanonicalUrl(meta.path, lang);
+  const homeUrl = `${SITE_ORIGIN}${localizePath('/', lang)}`;
+  const airlinesHubUrl = `${SITE_ORIGIN}${localizePath('/airlines/', lang)}`;
 
   const organizationNode = {
     '@type': 'Organization',
-    '@id': 'https://gateready.ca/#organization',
+    '@id': `${SITE_ORIGIN}/#organization`,
     name: 'GateReady',
     legalName: 'CSM App Holdings',
-    url: 'https://gateready.ca',
-    logo: 'https://gateready.ca/thumbnail.jpg',
+    url: SITE_ORIGIN,
+    logo: `${SITE_ORIGIN}/thumbnail.jpg`,
     email: 'csmappholdings@gmail.com',
     sameAs: OFFICIAL_SAME_AS,
     contactPoint: {
       '@type': 'ContactPoint',
       email: 'csmappholdings@gmail.com',
-      contactType: 'customer support'
+      contactType: lang === 'fr-CA' ? 'soutien à la clientèle' : 'customer support'
     }
   };
 
   const websiteNode = {
     '@type': 'WebSite',
-    '@id': 'https://gateready.ca/#website',
+    '@id': `${SITE_ORIGIN}/#website`,
     name: 'GateReady',
-    url: 'https://gateready.ca',
+    url: homeUrl,
+    inLanguage: lang,
     publisher: {
-      '@id': 'https://gateready.ca/#organization'
+      '@id': `${SITE_ORIGIN}/#organization`
     }
   };
 
@@ -75,26 +100,27 @@ export function buildStructuredDataGraph(meta: StaticPageMeta): Record<string, u
   if (normalized === '/' || normalized === '/pricing') {
     graph.push({
       '@type': 'SoftwareApplication',
-      '@id': 'https://gateready.ca/#software',
+      '@id': `${SITE_ORIGIN}/#software`,
       name: 'GateReady',
       applicationCategory: 'TravelApplication',
       operatingSystem: 'Web',
-      url: 'https://gateready.ca/',
+      inLanguage: lang,
+      url: homeUrl,
       description: meta.description,
       publisher: {
-        '@id': 'https://gateready.ca/#organization'
+        '@id': `${SITE_ORIGIN}/#organization`
       },
       sameAs: OFFICIAL_SAME_AS,
       offers: [
         {
           '@type': 'Offer',
-          name: 'Free Starter',
+          name: lang === 'fr-CA' ? 'Démarrage gratuit' : 'Free Starter',
           price: '0',
           priceCurrency: 'USD'
         },
         {
           '@type': 'Offer',
-          name: 'Silver Monthly',
+          name: lang === 'fr-CA' ? 'Argent mensuel' : 'Silver Monthly',
           price: '1.99',
           priceCurrency: 'USD',
           priceSpecification: {
@@ -106,7 +132,7 @@ export function buildStructuredDataGraph(meta: StaticPageMeta): Record<string, u
         },
         {
           '@type': 'Offer',
-          name: 'Gold Monthly',
+          name: lang === 'fr-CA' ? 'Or mensuel' : 'Gold Monthly',
           price: '3.99',
           priceCurrency: 'USD',
           priceSpecification: {
@@ -118,7 +144,7 @@ export function buildStructuredDataGraph(meta: StaticPageMeta): Record<string, u
         },
         {
           '@type': 'Offer',
-          name: 'Platinum Monthly',
+          name: lang === 'fr-CA' ? 'Platinum mensuel' : 'Platinum Monthly',
           price: '4.99',
           priceCurrency: 'USD',
           priceSpecification: {
@@ -132,12 +158,13 @@ export function buildStructuredDataGraph(meta: StaticPageMeta): Record<string, u
     });
   }
 
-  const faqs = FAQ_BY_PATH[normalized];
+  const faqs = lang === 'fr-CA' ? FAQ_BY_PATH_FR[normalized] : FAQ_BY_PATH[normalized];
   if (faqs && faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
       '@id': `${pageUrl}#faq`,
       url: pageUrl,
+      inLanguage: lang,
       mainEntity: faqs.map((item) => ({
         '@type': 'Question',
         name: item.question,
@@ -168,14 +195,14 @@ export function buildStructuredDataGraph(meta: StaticPageMeta): Record<string, u
         {
           '@type': 'ListItem',
           position: 1,
-          name: 'Home',
-          item: 'https://gateready.ca/'
+          name: lang === 'fr-CA' ? 'Accueil' : 'Home',
+          item: homeUrl
         },
         {
           '@type': 'ListItem',
           position: 2,
-          name: 'Airlines',
-          item: 'https://gateready.ca/airlines/'
+          name: lang === 'fr-CA' ? 'Compagnies aériennes' : 'Airlines',
+          item: airlinesHubUrl
         },
         {
           '@type': 'ListItem',
@@ -192,8 +219,8 @@ export function buildStructuredDataGraph(meta: StaticPageMeta): Record<string, u
         {
           '@type': 'ListItem',
           position: 1,
-          name: 'Home',
-          item: 'https://gateready.ca/'
+          name: lang === 'fr-CA' ? 'Accueil' : 'Home',
+          item: homeUrl
         },
         {
           '@type': 'ListItem',

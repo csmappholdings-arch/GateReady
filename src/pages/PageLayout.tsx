@@ -2,17 +2,33 @@ import React, { useEffect } from 'react';
 import { Plane } from 'lucide-react';
 import { AppFooter } from '../components/AppFooter';
 import { PublicHeader } from '../components/PublicHeader';
-import { STATIC_PAGES, StaticPageMeta } from './pageMetadata';
+import { StaticPageMeta } from './pageMetadata';
 import { buildStructuredDataGraph, getCanonicalUrl } from './structuredData';
+import {
+  AppLang,
+  detectLangFromPath,
+  getAlternateUrls,
+  stripLangPrefix
+} from '../i18n/config';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getPageMetaForLang } from '../i18n/pagesFr';
 
 export function applySeoHead(
   meta: Pick<StaticPageMeta, 'path' | 'title' | 'description' | 'keywords' | 'heading' | 'subheading' | 'schemaType'> & {
     robots?: string;
-  }
+  },
+  lang?: AppLang
 ) {
   if (typeof document === 'undefined') return;
-  const canonicalUrl = getCanonicalUrl(meta.path);
+  const effectiveLang: AppLang =
+    lang ??
+    detectLangFromPath(
+      typeof window !== 'undefined' ? window.location.pathname : meta.path
+    );
+  const canonicalUrl = getCanonicalUrl(meta.path, effectiveLang);
+  const { enUrl, frUrl, xDefaultUrl } = getAlternateUrls(meta.path);
 
+  document.documentElement.lang = effectiveLang;
   document.title = meta.title;
 
   const setMetaTag = (attrName: string, attrVal: string, content: string) => {
@@ -28,6 +44,7 @@ export function applySeoHead(
   setMetaTag('name', 'robots', meta.robots || 'index, follow');
   setMetaTag('name', 'description', meta.description);
   setMetaTag('name', 'keywords', meta.keywords || 'GateReady, baggage fees, travel packing');
+  setMetaTag('property', 'og:locale', effectiveLang === 'fr-CA' ? 'fr_CA' : 'en_CA');
   setMetaTag('property', 'og:title', meta.title);
   setMetaTag('property', 'og:description', meta.description);
   setMetaTag('property', 'og:url', canonicalUrl);
@@ -42,6 +59,21 @@ export function applySeoHead(
   }
   canonical.setAttribute('href', canonicalUrl);
 
+  const setHreflangLink = (hreflang: string, href: string) => {
+    let el = document.querySelector(`link[rel="alternate"][hreflang="${hreflang}"]`);
+    if (!el) {
+      el = document.createElement('link');
+      el.setAttribute('rel', 'alternate');
+      el.setAttribute('hreflang', hreflang);
+      document.head.appendChild(el);
+    }
+    el.setAttribute('href', href);
+  };
+
+  setHreflangLink('en-CA', enUrl);
+  setHreflangLink('fr-CA', frUrl);
+  setHreflangLink('x-default', xDefaultUrl);
+
   let jsonLdScript = document.getElementById('gateready-jsonld') as HTMLScriptElement | null;
   if (!jsonLdScript) {
     jsonLdScript = document.querySelector('script[type="application/ld+json"]') as HTMLScriptElement | null;
@@ -55,15 +87,18 @@ export function applySeoHead(
     }
   }
   jsonLdScript.textContent = JSON.stringify(
-    buildStructuredDataGraph({
-      path: meta.path,
-      title: meta.title,
-      description: meta.description,
-      keywords: meta.keywords,
-      heading: meta.heading,
-      subheading: meta.subheading,
-      schemaType: meta.schemaType
-    })
+    buildStructuredDataGraph(
+      {
+        path: meta.path,
+        title: meta.title,
+        description: meta.description,
+        keywords: meta.keywords,
+        heading: meta.heading,
+        subheading: meta.subheading,
+        schemaType: meta.schemaType
+      },
+      effectiveLang
+    )
   );
 }
 
@@ -74,33 +109,49 @@ interface PageLayoutProps {
 }
 
 export const PageLayout: React.FC<PageLayoutProps> = ({ pathname, children, fullWidthContent = false }) => {
-  const meta = STATIC_PAGES[pathname] || {
-    path: pathname,
-    title: 'GateReady – Smart Trip Packing & Luggage Limit App',
-    description: 'Smart trip packing checklist, calibrated luggage weight scale, and airline baggage allowance guide.',
+  const { lang, isFr } = useLanguage();
+  const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
+
+  const meta = getPageMetaForLang(basePath, lang) || {
+    path: basePath,
+    title: isFr
+      ? 'GateReady – Préparation intelligente des bagages et limites aériennes'
+      : 'GateReady – Smart Trip Packing & Luggage Limit App',
+    description: isFr
+      ? 'Liste de vérification des bagages, balance avec tare et guide des franchises de 42 compagnies aériennes.'
+      : 'Smart trip packing checklist, calibrated luggage weight scale, and airline baggage allowance guide.',
     keywords: 'GateReady, baggage fees, travel packing',
-    heading: 'GateReady Information',
-    subheading: 'Travel smart with verified baggage limits and tare-deducted packing.'
+    heading: isFr ? 'Renseignements GateReady' : 'GateReady Information',
+    subheading: isFr
+      ? 'Voyagez intelligemment avec des limites vérifiées et le calcul du poids à vide (tare).'
+      : 'Travel smart with verified baggage limits and tare-deducted packing.'
   };
 
   useEffect(() => {
-    applySeoHead({
-      ...meta,
-      path: meta.path || pathname
-    });
+    applySeoHead(
+      {
+        ...meta,
+        path: meta.path || basePath
+      },
+      lang
+    );
     window.scrollTo(0, 0);
-  }, [meta, pathname]);
+  }, [meta, basePath, lang]);
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
-      <PublicHeader activePath={pathname} />
+      <PublicHeader activePath={basePath} />
 
       {/* Hero Header for Document */}
       <section className="w-full bg-gradient-to-b from-purple-950/15 via-purple-900/5 to-transparent border-b border-purple-100/60 dark:border-purple-950/60 py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto text-center space-y-3">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-[11px] font-black uppercase tracking-wider">
             <Plane className="w-3.5 h-3.5" />
-            <span>GateReady Travel Guide & Policy Reference</span>
+            <span>
+              {isFr
+                ? 'Référence de voyage et politiques GateReady'
+                : 'GateReady Travel Guide & Policy Reference'}
+            </span>
           </div>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
             {meta.heading}

@@ -30,6 +30,9 @@ import { BagType } from '../types/travel';
 import { trackEvent } from '../utils/analytics';
 import { TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
+import { useLanguage } from '../i18n/LanguageContext';
+import { localizeAllowanceLimit } from '../i18n/appFr';
+import { TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 
 export interface TripPreviewConfig {
   originCity: string;
@@ -50,9 +53,10 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
   onSaveAndCreateAccount,
   onOpenTripCreator
 }) => {
+  const { lang, isFr } = useLanguage();
   // Input fields
   const [originCity, setOriginCity] = useState('Toronto (YYZ)');
-  const [destinationCity, setDestinationCity] = useState('London (LHR)');
+  const [destinationCity, setDestinationCity] = useState(isFr ? 'Londres (LHR)' : 'London (LHR)');
   const [selectedAirline, setSelectedAirline] = useState('Air Canada');
   const [departureDate, setDepartureDate] = useState(() => {
     const d = new Date();
@@ -73,7 +77,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
     return match || AIRLINE_BAGGAGE_FEES[0];
   }, [selectedAirline]);
 
-  const airlineLimit = useMemo(() => {
+  const rawAirlineLimit = useMemo(() => {
     const match = airlineLimits.find(
       (l) => l.company.toLowerCase() === selectedAirline.toLowerCase() ||
              selectedAirline.toLowerCase().includes(l.company.toLowerCase()) ||
@@ -82,18 +86,20 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
     return match || airlineLimits[0];
   }, [selectedAirline]);
 
+  const airlineLimit = useMemo(() => localizeAllowanceLimit(rawAirlineLimit, lang), [rawAirlineLimit, lang]);
+
   const fareFamilies = useMemo(() => {
     return getAirlineFareFamilies(airlineRecord.airlineId || airlineRecord.airlineName);
   }, [airlineRecord]);
 
   const checkedCapLbs = useMemo(() => {
-    const m = airlineLimit.checkedWeightLimit?.match(/(\d+(?:\.\d+)?)\s*lbs/i);
+    const m = rawAirlineLimit.checkedWeightLimit?.match(/(\d+(?:\.\d+)?)\s*lbs/i);
     return m ? parseFloat(m[1]) : 50;
-  }, [airlineLimit]);
+  }, [rawAirlineLimit]);
 
   const carryOnPolicy = useMemo(() => {
-    return getCarrierCarryOnPolicy(airlineLimit.company);
-  }, [airlineLimit]);
+    return getCarrierCarryOnPolicy(rawAirlineLimit.company, 'PLANE', lang);
+  }, [rawAirlineLimit, lang]);
 
   // Compute fees
   const feeResult: BagFeeCalculationResult = useMemo(() => {
@@ -198,13 +204,21 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
         <div className="text-center max-w-3xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-900/60 border border-purple-400/40 text-[11px] font-black uppercase tracking-wider text-purple-200">
             <Sparkles className="w-3.5 h-3.5 text-purple-300" />
-            <span>Interactive Trip Preview · Test Before You Sign Up</span>
+            <span>
+              {isFr
+                ? 'Aperçu interactif de voyage · Testez avant de vous inscrire'
+                : 'Interactive Trip Preview · Test Before You Sign Up'}
+            </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            See Your Airline's Exact Baggage Rules & Estimated Fees
+            {isFr
+              ? 'Voyez les règles exactes et les frais estimés de votre compagnie aérienne'
+              : "See Your Airline's Exact Baggage Rules & Estimated Fees"}
           </h2>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            Enter your flight details below to get instant carry-on dimensions, checked luggage allowances, and estimated fees from published 2026 airline tables.
+            {isFr
+              ? 'Entrez les détails de votre vol ci-dessous pour consulter les dimensions de bagage de cabine, les franchises de bagages enregistrés et les frais estimés selon les grilles publiées en 2026.'
+              : 'Enter your flight details below to get instant carry-on dimensions, checked luggage allowances, and estimated fees from published 2026 airline tables.'}
           </p>
         </div>
 
@@ -218,8 +232,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             {/* 1. Departure */}
             <div>
               <AirportCitySearchInput
-                label="Departure City / Airport"
-                placeholder="e.g. Toronto (YYZ)"
+                label={isFr ? 'Ville / aéroport de départ' : 'Departure City / Airport'}
+                placeholder={isFr ? 'ex. Toronto (YYZ)' : 'e.g. Toronto (YYZ)'}
                 value={originCity}
                 onChange={(city) => {
                   setOriginCity(city);
@@ -233,8 +247,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             {/* 2. Destination */}
             <div>
               <AirportCitySearchInput
-                label="Destination City / Airport"
-                placeholder="e.g. London (LHR)"
+                label={isFr ? 'Ville / aéroport de destination' : 'Destination City / Airport'}
+                placeholder={isFr ? 'ex. Londres (LHR)' : 'e.g. London (LHR)'}
                 value={destinationCity}
                 onChange={(city) => {
                   setDestinationCity(city);
@@ -249,7 +263,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
                 <Plane className="w-3.5 h-3.5 text-purple-400" />
-                <span>Airline (42 Audited)</span>
+                <span>{isFr ? 'Compagnie aérienne (42 vérifiées)' : 'Airline (42 Audited)'}</span>
               </label>
               <select
                 value={selectedAirline}
@@ -271,7 +285,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-purple-400" />
-                <span>Departure Date</span>
+                <span>{isFr ? 'Date de départ' : 'Departure Date'}</span>
               </label>
               <input
                 type="date"
@@ -290,7 +304,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-purple-400" />
-                  <span>Number of Travellers</span>
+                  <span>{isFr ? 'Nombre de voyageurs' : 'Number of Travellers'}</span>
                 </span>
                 <span className="text-[11px] text-purple-300 font-mono font-bold">{travelersCount}</span>
               </label>
@@ -317,7 +331,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Luggage className="w-3.5 h-3.5 text-purple-400" />
-                  <span>Checked Suitcases</span>
+                  <span>{isFr ? 'Valises enregistrées' : 'Checked Suitcases'}</span>
                 </span>
                 <span className="text-[11px] text-purple-300 font-mono font-bold">{checkedCount}</span>
               </label>
@@ -344,7 +358,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-                  <span>Overhead Carry-On Rollers</span>
+                  <span>{isFr ? 'Valises de cabine' : 'Overhead Carry-On Rollers'}</span>
                 </span>
                 <span className="text-[11px] text-purple-300 font-mono font-bold">{carryOnCount}</span>
               </label>
@@ -369,13 +383,15 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
 
           <div className="flex items-center justify-between flex-wrap gap-3 pt-2">
             <span className="text-xs text-slate-400">
-              ⚡ Instant allowance lookup using published 2026 airline tariff data
+              {isFr
+                ? '⚡ Consultation instantanée selon les grilles tarifaires publiées en 2026'
+                : '⚡ Instant allowance lookup using published 2026 airline tariff data'}
             </span>
             <button
               type="submit"
               className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white font-black text-xs flex items-center gap-2 shadow-lg shadow-purple-600/30 transition-all cursor-pointer"
             >
-              <span>Refresh Allowance & Fee Preview</span>
+              <span>{isFr ? 'Actualiser les franchises et frais' : 'Refresh Allowance & Fee Preview'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -396,15 +412,24 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                     <span className="text-sm font-black text-white">{selectedAirline}</span>
                     <span className="text-slate-400">·</span>
                     <span className="text-xs font-semibold text-purple-300">
-                      {originCity || 'Departure'} → {destinationCity || 'Destination'}
+                      {originCity || (isFr ? 'Départ' : 'Departure')} → {destinationCity || (isFr ? 'Destination' : 'Destination')}
                     </span>
                   </div>
                   <div className="flex items-center gap-2 text-xs text-slate-300 mt-0.5">
-                    <span>{departureDate || 'Upcoming'}</span>
+                    <span>{departureDate || (isFr ? 'À venir' : 'Upcoming')}</span>
                     <span>·</span>
-                    <span>{travelersCount} {travelersCount === 1 ? 'Traveler' : 'Travelers'}</span>
+                    <span>
+                      {travelersCount}{' '}
+                      {isFr
+                        ? (travelersCount === 1 ? 'voyageur' : 'voyageurs')
+                        : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
+                    </span>
                     <span>·</span>
-                    <span>{checkedCount} Checked, {carryOnCount} Carry-On</span>
+                    <span>
+                      {isFr
+                        ? `${checkedCount} enregistré${checkedCount > 1 ? 's' : ''}, ${carryOnCount} cabine`
+                        : `${checkedCount} Checked, ${carryOnCount} Carry-On`}
+                    </span>
                   </div>
                 </div>
               </div>
@@ -412,7 +437,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               {/* Fee total callout */}
               <div className="text-right">
                 <div className="text-[10px] font-black uppercase tracking-wider text-purple-300">
-                  Estimated Baggage Fees
+                  {isFr ? 'Frais de bagages estimés' : 'Estimated Baggage Fees'}
                 </div>
                 <div className="text-2xl font-black text-white">
                   {feeResult.currencySymbol.includes(feeResult.currency)
@@ -420,7 +445,9 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                     : `${feeResult.currencySymbol}${feeResult.totalEstimatedFee.toFixed(2)} ${feeResult.currency}`}
                 </div>
                 <div className="text-[11px] text-slate-400">
-                  {feeResult.totalEstimatedFee === 0 ? '✓ Free allowances cover selection' : 'Based on standard published fees'}
+                  {feeResult.totalEstimatedFee === 0
+                    ? (isFr ? '✓ Inclus dans les franchises gratuites' : '✓ Free allowances cover selection')
+                    : (isFr ? 'Selon les frais standards publiés' : 'Based on standard published fees')}
                 </div>
               </div>
             </div>
@@ -432,20 +459,20 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <div className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase text-purple-400 flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4" /> Carry-On Limits
+                    <Briefcase className="w-4 h-4" /> {isFr ? 'Limites en cabine' : 'Carry-On Limits'}
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-950 text-purple-300 border border-purple-800 font-bold">
-                    Sizer Rule
+                    {isFr ? 'Gabarit' : 'Sizer Rule'}
                   </span>
                 </div>
                 <div className="text-base font-black text-white">
                   {airlineLimit.carryOnLimit}
                 </div>
                 <p className="text-xs text-slate-400">
-                  <strong>Weight Limit:</strong> {airlineLimit.carryOnWeightLimit}
+                  <strong>{isFr ? 'Limite de poids :' : 'Weight Limit:'}</strong> {airlineLimit.carryOnWeightLimit}
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  <strong>Personal Item:</strong> {airlineLimit.personalLimit}
+                  <strong>{isFr ? 'Article personnel :' : 'Personal Item:'}</strong> {airlineLimit.personalLimit}
                 </p>
               </div>
 
@@ -453,20 +480,22 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <div className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase text-purple-400 flex items-center gap-1.5">
-                    <Luggage className="w-4 h-4" /> Checked Luggage
+                    <Luggage className="w-4 h-4" /> {isFr ? 'Bagages enregistrés' : 'Checked Luggage'}
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-950 text-purple-300 border border-purple-800 font-bold">
-                    Weight Cap
+                    {isFr ? 'Plafond poids' : 'Weight Cap'}
                   </span>
                 </div>
                 <div className="text-base font-black text-white">
                   {airlineLimit.checkedWeightLimit}
                 </div>
                 <p className="text-xs text-slate-400">
-                  <strong>Max Linear Size:</strong> {airlineLimit.checkedLimit}
+                  <strong>{isFr ? 'Dimensions linéaires max. :' : 'Max Linear Size:'}</strong> {airlineLimit.checkedLimit}
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  Overweight charge applies above {checkedCapLbs} lbs ({(checkedCapLbs * 0.45359237).toFixed(1)} kg) — starting at {checkedCapLbs + 1} lbs.
+                  {isFr
+                    ? `Des frais d’excédent s’appliquent au-delà de ${checkedCapLbs} lb (${(checkedCapLbs * 0.45359237).toFixed(1)} kg) — à partir de ${checkedCapLbs + 1} lb.`
+                    : `Overweight charge applies above ${checkedCapLbs} lbs (${(checkedCapLbs * 0.45359237).toFixed(1)} kg) — starting at ${checkedCapLbs + 1} lbs.`}
                 </p>
               </div>
 
@@ -474,20 +503,28 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <div className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4" /> Gate Readiness Intel
+                    <AlertTriangle className="w-4 h-4" /> {isFr ? 'Conseils d’embarquement' : 'Gate Readiness Intel'}
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-950 text-amber-300 border border-amber-800 font-bold">
-                    Security Guard
+                    {isFr ? 'Contrôle sûreté' : 'Security Guard'}
                   </span>
                 </div>
                 <ul className="text-xs text-slate-300 space-y-1">
                   <li className="flex items-start gap-1.5">
                     <span className="text-amber-400 font-bold">·</span>
-                    <span>Liquids over 3.4 oz (100ml) must pack in checked luggage.</span>
+                    <span>
+                      {isFr
+                        ? 'Les liquides de plus de 3,4 oz liq. (100 mL) doivent voyager en bagage enregistré.'
+                        : 'Liquids over 3.4 oz (100ml) must pack in checked luggage.'}
+                    </span>
                   </li>
                   <li className="flex items-start gap-1.5">
                     <span className="text-amber-400 font-bold">·</span>
-                    <span>Empty suitcase tare averages 5.5–7.0 lbs for carry-ons and 8.5–10.5 lbs for checked bags.</span>
+                    <span>
+                      {isFr
+                        ? 'Le poids à vide (tare) moyen est de 5,5 à 7,0 lb en cabine et 8,5 à 10,5 lb en soute.'
+                        : 'Empty suitcase tare averages 5.5–7.0 lbs for carry-ons and 8.5–10.5 lbs for checked bags.'}
+                    </span>
                   </li>
                   {airlineLimit.notes && (
                     <li className="flex items-start gap-1.5 text-slate-400 text-[11px]">
@@ -504,7 +541,11 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-400 px-2">
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                <span>Published airline fee tables · Always confirm at booking</span>
+                <span>
+                  {isFr
+                    ? 'Grilles tarifaires publiées · Vérifiez toujours lors de la réservation'
+                    : 'Published airline fee tables · Always confirm at booking'}
+                </span>
               </span>
               {airlineRecord.officialBaggagePageUrl && (
                 <a
@@ -513,7 +554,11 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   rel="noopener noreferrer"
                   className="text-purple-400 hover:text-purple-300 flex items-center gap-1 underline decoration-dotted"
                 >
-                  <span>Official {selectedAirline} baggage policy</span>
+                  <span>
+                    {isFr
+                      ? `Politique officielle des bagages — ${selectedAirline}`
+                      : `Official ${selectedAirline} baggage policy`}
+                  </span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
               )}
@@ -523,10 +568,12 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-purple-800 via-indigo-900 to-purple-900 border-2 border-purple-400 shadow-2xl text-center space-y-4">
               <div className="space-y-2 max-w-2xl mx-auto">
                 <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                  Save Your Trip and Get Travel Ready
+                  {isFr ? 'Enregistrez votre voyage et préparez-vous' : 'Save Your Trip and Get Travel Ready'}
                 </h3>
                 <p className="text-xs sm:text-sm text-purple-200 leading-relaxed">
-                  Create your free GateReady account to save your airline information, manage your luggage, build your packing checklist, and prepare for departure.
+                  {isFr
+                    ? 'Créez votre compte gratuit GateReady pour sauvegarder les détails de votre compagnie aérienne, gérer vos bagages, bâtir votre liste d’articles et préparer le départ.'
+                    : 'Create your free GateReady account to save your airline information, manage your luggage, build your packing checklist, and prepare for departure.'}
                 </p>
               </div>
 
@@ -540,7 +587,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   }}
                   className="w-full sm:w-auto h-12 px-8 rounded-2xl bg-white hover:bg-slate-100 text-purple-900 font-black text-xs sm:text-sm tracking-wide shadow-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <span>CREATE MY FREE ACCOUNT</span>
+                  <span>{isFr ? 'CRÉER MON COMPTE GRATUIT' : 'CREATE MY FREE ACCOUNT'}</span>
                   <ArrowRight className="w-4 h-4 text-purple-900" />
                 </button>
 
@@ -552,12 +599,16 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   }}
                   className="w-full sm:w-auto h-12 px-6 rounded-2xl bg-purple-700/60 hover:bg-purple-700 border border-purple-300/40 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
                 >
-                  <span>Continue in Trip Creator (No Account Needed)</span>
+                  <span>
+                    {isFr
+                      ? 'Continuer dans le créateur de voyage (sans compte)'
+                      : 'Continue in Trip Creator (No Account Needed)'}
+                  </span>
                 </button>
               </div>
 
               <div className="text-[11px] text-purple-200/90 pt-1 flex items-center justify-center gap-3 flex-wrap">
-                <span>✓ {TRIAL_TERMS_EXACT}</span>
+                <span>✓ {isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}</span>
               </div>
             </div>
 

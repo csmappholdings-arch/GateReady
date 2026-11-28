@@ -2,6 +2,7 @@ import { Trip, Bag, PackingItem, BagType, getBagEmptyWeightLbs } from '../types/
 import { DefaultSuggestions } from '../data/suggestions';
 import { computeBagWeightStatus } from './bagWeightAnalysis';
 import { scanItemForLiquids } from './liquidScanner';
+import { AppLang, detectLangFromPath } from '../i18n/config';
 
 export interface BagWeightSnapshot {
   bagId: string;
@@ -200,7 +201,9 @@ export function computeBagSnapshot(bag: Bag, companyName: string | undefined, tr
  * 4. Exclude items without weight and notify the user.
  * 5. If no safe move exists, return clear explanation without fabricating moves.
  */
-export function computeRebalanceSuggestions(trip: Trip): RebalanceComputationResult {
+export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): RebalanceComputationResult {
+  const effectiveLang: AppLang = lang ?? (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  const isFr = effectiveLang === 'fr-CA';
   const bags = trip.bags || [];
 
   if (bags.length <= 1) {
@@ -211,7 +214,9 @@ export function computeRebalanceSuggestions(trip: Trip): RebalanceComputationRes
       allBagsBalanced: !singleSnapshot.some((s) => s.isOverweight),
       singleBagOnly: true,
       unweightedItemsCount: 0,
-      noSafeMoveReason: 'Trip contains only 1 bag. Add a Personal Item or Checked Bag to rebalance items between luggage.'
+      noSafeMoveReason: isFr
+        ? 'Ce voyage ne contient qu’un seul bagage. Ajoutez un article personnel ou un bagage enregistré pour rééquilibrer vos effets.'
+        : 'Trip contains only 1 bag. Add a Personal Item or Checked Bag to rebalance items between luggage.'
     };
   }
 
@@ -353,7 +358,7 @@ export function computeRebalanceSuggestions(trip: Trip): RebalanceComputationRes
         const sourceAfter = prospectiveSourceWeight;
         const destAfter = prospectiveDestWeight;
         const displayName = moveQty < cand.originalQuantity
-          ? `${moveQty} of ${cand.originalQuantity} ${cand.item.name}`
+          ? (isFr ? `${moveQty} sur ${cand.originalQuantity} ${cand.item.name}` : `${moveQty} of ${cand.originalQuantity} ${cand.item.name}`)
           : cand.originalQuantity > 1
             ? `${moveQty}x ${cand.item.name}`
             : cand.item.name;
@@ -404,9 +409,13 @@ export function computeRebalanceSuggestions(trip: Trip): RebalanceComputationRes
     });
 
     if (hasOnlyEssentialsLeft) {
-      noSafeMoveReason = 'No safe move found — remove an item or repack by hand. Remaining overweight items include essential documents or medications that cannot be placed into checked luggage.';
+      noSafeMoveReason = isFr
+        ? 'Aucun déplacement sûr trouvé — retirez un article ou réorganisez manuellement. Les articles restants en excédent incluent des documents essentiels ou des médicaments qui ne doivent pas être mis en bagage enregistré.'
+        : 'No safe move found — remove an item or repack by hand. Remaining overweight items include essential documents or medications that cannot be placed into checked luggage.';
     } else {
-      noSafeMoveReason = 'No safe move found — remove an item or repack by hand.';
+      noSafeMoveReason = isFr
+        ? 'Aucun déplacement sûr trouvé — retirez un article ou réorganisez vos bagages manuellement.'
+        : 'No safe move found — remove an item or repack by hand.';
     }
   }
 

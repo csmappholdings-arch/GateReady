@@ -10,6 +10,10 @@ import {
   signOutUser,
   resendVerificationEmail as fbResendVerificationEmail
 } from '../lib/firebase';
+import { detectLangFromPath } from '../i18n/config';
+
+const isFrenchEnv = () =>
+  typeof window !== 'undefined' && detectLangFromPath(window.location.pathname) === 'fr-CA';
 
 export interface CachedAuthUser {
   uid: string;
@@ -83,12 +87,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const handleAuthError = (err: any, providerName: string) => {
+    const fr = isFrenchEnv();
     console.error(`${providerName} sign-in failed:`, err);
     if (err.code === 'auth/popup-closed-by-user') {
       return null;
     }
     if (err.code === 'auth/popup-blocked') {
-      const msg = `The sign-in popup was blocked by your browser. Please allow popups for this page or sign in using email and password.`;
+      const msg = fr
+        ? 'La fenêtre contextuelle de connexion a été bloquée par votre navigateur. Veuillez autoriser les fenêtres contextuelles ou vous connecter par courriel et mot de passe.'
+        : 'The sign-in popup was blocked by your browser. Please allow popups for this page or sign in using email and password.';
       setError(msg);
       const friendlyErr = new Error(msg);
       (friendlyErr as any).code = 'auth/popup-blocked';
@@ -96,7 +103,9 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
     if (err.code === 'auth/unauthorized-domain' || err?.message?.includes('unauthorized-domain')) {
       const currentHost = typeof window !== 'undefined' ? window.location.hostname : 'current domain';
-      const msg = `Domain "${currentHost}" is not yet added to Firebase Authorized Domains for Google OAuth. You can use instant Email Sign-In below without any setup, or add "${currentHost}" in Firebase Console.`;
+      const msg = fr
+        ? `Le domaine « ${currentHost} » n’est pas encore autorisé pour Google OAuth dans Firebase. Utilisez la connexion par courriel ci-dessous ou ajoutez « ${currentHost} » dans la console Firebase.`
+        : `Domain "${currentHost}" is not yet added to Firebase Authorized Domains for Google OAuth. You can use instant Email Sign-In below without any setup, or add "${currentHost}" in Firebase Console.`;
       setError(msg);
       const friendlyErr = new Error(msg);
       (friendlyErr as any).code = 'auth/unauthorized-domain';
@@ -104,11 +113,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       return friendlyErr;
     }
     if (err.code === 'auth/operation-not-allowed') {
-      const msg = `${providerName} is not enabled in Firebase. Go to Firebase Console → Authentication → Sign-in method and enable ${providerName}.`;
+      const msg = fr
+        ? `${providerName} n’est pas activé dans Firebase. Activez-le dans la console Firebase → Authentification.`
+        : `${providerName} is not enabled in Firebase. Go to Firebase Console → Authentication → Sign-in method and enable ${providerName}.`;
       setError(msg);
       return new Error(msg);
     }
-    const msg = err.message || `Failed to sign in with ${providerName}`;
+    const msg = err.message || (fr ? `Échec de la connexion avec ${providerName}` : `Failed to sign in with ${providerName}`);
     setError(msg);
     return err;
   };
@@ -136,17 +147,24 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signUpWithEmail = async (email: string, pass: string, name?: string) => {
     setError(null);
+    const fr = isFrenchEnv();
     try {
       await fbSignUpWithEmail(email, pass, name);
     } catch (err: any) {
       console.error('Email sign-up failed:', err);
-      let msg = err.message || 'Failed to create account';
+      let msg = err.message || (fr ? 'Impossible de créer le compte' : 'Failed to create account');
       if (err.code === 'auth/email-already-in-use') {
-        msg = 'An account with this email already exists. Try signing in instead.';
+        msg = fr
+          ? 'Un compte existe déjà avec ce courriel. Essayez plutôt de vous connecter.'
+          : 'An account with this email already exists. Try signing in instead.';
       } else if (err.code === 'auth/weak-password') {
-        msg = 'Password is too weak. Please use at least 6 characters.';
+        msg = fr
+          ? 'Le mot de passe est trop faible. Veuillez utiliser au moins 6 caractères.'
+          : 'Password is too weak. Please use at least 6 characters.';
       } else if (err.code === 'auth/invalid-email') {
-        msg = 'Please enter a valid email address.';
+        msg = fr
+          ? 'Veuillez entrer une adresse courriel valide.'
+          : 'Please enter a valid email address.';
       }
       setError(msg);
       throw new Error(msg);
@@ -155,15 +173,20 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const signInWithEmail = async (email: string, pass: string) => {
     setError(null);
+    const fr = isFrenchEnv();
     try {
       await fbSignInWithEmail(email, pass);
     } catch (err: any) {
       console.error('Email sign-in failed:', err);
-      let msg = err.message || 'Failed to sign in';
+      let msg = err.message || (fr ? 'Échec de la connexion' : 'Failed to sign in');
       if (err.code === 'auth/user-not-found' || err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
-        msg = 'Incorrect email or password, or no active account exists for this email. If this account was recently deleted, all records were permanently erased.';
+        msg = fr
+          ? 'Courriel ou mot de passe incorrect, ou aucun compte actif pour ce courriel. Si ce compte a récemment été supprimé, toutes ses données ont été effacées.'
+          : 'Incorrect email or password, or no active account exists for this email. If this account was recently deleted, all records were permanently erased.';
       } else if (err.code === 'auth/too-many-requests') {
-        msg = 'Too many failed login attempts. Please reset your password or try again later.';
+        msg = fr
+          ? 'Trop de tentatives échouées. Veuillez réinitialiser votre mot de passe ou réessayer plus tard.'
+          : 'Too many failed login attempts. Please reset your password or try again later.';
       }
       setError(msg);
       throw new Error(msg);
@@ -172,13 +195,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const resetPassword = async (email: string) => {
     setError(null);
+    const fr = isFrenchEnv();
     try {
       await fbResetPassword(email);
     } catch (err: any) {
       console.error('Password reset failed:', err);
-      let msg = err.message || 'Failed to send password reset email';
+      let msg = err.message || (fr ? 'Échec de l’envoi du courriel de réinitialisation' : 'Failed to send password reset email');
       if (err.code === 'auth/user-not-found') {
-        msg = 'No account found with this email address.';
+        msg = fr ? 'Aucun compte trouvé pour cette adresse courriel.' : 'No account found with this email address.';
       }
       setError(msg);
       throw new Error(msg);
@@ -186,19 +210,21 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const resendVerificationEmail = async () => {
-    if (!user) throw new Error('No user is currently signed in.');
+    const fr = isFrenchEnv();
+    if (!user) throw new Error(fr ? 'Aucun utilisateur n’est actuellement connecté.' : 'No user is currently signed in.');
     setError(null);
     try {
       await fbResendVerificationEmail(user);
     } catch (err: any) {
       console.error('Failed to resend verification email:', err);
-      const msg = err.message || 'Failed to send verification email.';
+      const msg = err.message || (fr ? 'Échec de l’envoi du courriel de vérification.' : 'Failed to send verification email.');
       setError(msg);
       throw new Error(msg);
     }
   };
 
   const signOut = async () => {
+    const fr = isFrenchEnv();
     setError(null);
     try {
       setCachedUser(null);
@@ -209,7 +235,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       await signOutUser();
     } catch (err: any) {
       console.error('Sign-out failed:', err);
-      setError(err.message || 'Failed to sign out');
+      setError(err.message || (fr ? 'Échec de la déconnexion' : 'Failed to sign out'));
     }
   };
 

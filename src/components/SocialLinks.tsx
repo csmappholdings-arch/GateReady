@@ -1,5 +1,6 @@
 import React from 'react';
 import { OFFICIAL_SOCIAL_LINKS } from '../data/socialLinks';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface SocialLinksProps {
   variant?: 'footer' | 'darkFooter' | 'card';
@@ -10,6 +11,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   variant = 'footer',
   className = ''
 }) => {
+  const { isFr } = useLanguage();
   const buttonClasses =
     variant === 'darkFooter'
       ? 'w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors'
@@ -23,8 +25,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
         href={OFFICIAL_SOCIAL_LINKS.facebook}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="GateReady on Facebook"
-        title="Follow GateReady on Facebook"
+        aria-label={isFr ? 'GateReady sur Facebook' : 'GateReady on Facebook'}
+        title={isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}
         className={buttonClasses}
       >
         <svg
@@ -42,8 +44,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
         href={OFFICIAL_SOCIAL_LINKS.instagram}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="GateReady on Instagram"
-        title="Follow GateReady on Instagram"
+        aria-label={isFr ? 'GateReady sur Instagram' : 'GateReady on Instagram'}
+        title={isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}
         className={buttonClasses}
       >
         <svg

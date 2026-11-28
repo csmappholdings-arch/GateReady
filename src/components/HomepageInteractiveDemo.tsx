@@ -20,13 +20,15 @@ import { computeRebalanceSuggestions, SuggestedMove } from '../utils/rebalanceAl
 import { inferDepartureLiquidRegion, scanItemForLiquids } from '../utils/liquidScanner';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { markValueMomentReached } from '../utils/valueMoment';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface HomepageInteractiveDemoProps {
   onCreateOwnTrip: () => void;
 }
 
 export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = ({ onCreateOwnTrip }) => {
-  const [trip, setTrip] = useState<Trip>(() => createAirCanadaSampleTrip('homepage-demo'));
+  const { lang, isFr } = useLanguage();
+  const [trip, setTrip] = useState<Trip>(() => createAirCanadaSampleTrip('homepage-demo', lang));
   const [appliedHistory, setAppliedHistory] = useState<
     Array<{
       moveId: string;
@@ -55,13 +57,13 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
     () =>
       effectiveTrip.bags.map((bag) => ({
         bag,
-        status: computeBagWeightStatus(bag, 'LBS', effectiveTrip.companyName, effectiveTrip.travelType)
+        status: computeBagWeightStatus(bag, 'LBS', effectiveTrip.companyName, effectiveTrip.travelType, lang)
       })),
-    [effectiveTrip]
+    [effectiveTrip, lang]
   );
 
-  const rebalanceAnalysis = useMemo(() => computeRebalanceSuggestions(effectiveTrip), [effectiveTrip]);
-  const readiness = useMemo(() => calculateTravelReadinessScore(effectiveTrip), [effectiveTrip]);
+  const rebalanceAnalysis = useMemo(() => computeRebalanceSuggestions(effectiveTrip, lang), [effectiveTrip, lang]);
+  const readiness = useMemo(() => calculateTravelReadinessScore(effectiveTrip, lang), [effectiveTrip, lang]);
 
   const handleTogglePacked = (bagId: string, itemId: string) => {
     let becamePacked = false;
@@ -158,7 +160,9 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         originalItemId: move.itemId,
         movedItemId,
         movedQuantity: actualMoveQty,
-        description: `Moved ${move.itemName} (${move.itemWeightLbs.toFixed(1)} lbs) → ${move.destBagLabel}`
+        description: isFr
+          ? `Déplacé : ${move.itemName} (${move.itemWeightLbs.toFixed(1)} lb) → ${move.destBagLabel}`
+          : `Moved ${move.itemName} (${move.itemWeightLbs.toFixed(1)} lbs) → ${move.destBagLabel}`
       }
     ]);
     markValueMomentReached('REBALANCE_APPLIED');
@@ -220,7 +224,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
   };
 
   const handleResetDemo = () => {
-    setTrip(createAirCanadaSampleTrip('homepage-demo'));
+    setTrip(createAirCanadaSampleTrip('homepage-demo', lang));
     setAppliedHistory([]);
   };
 
@@ -238,30 +242,34 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400 text-purple-950">
-                Sample trip
+                {isFr ? 'Voyage exemple' : 'Sample trip'}
               </span>
               <h2 id="see-it-in-action-heading" className="text-lg sm:text-xl font-black tracking-tight text-white">
-                See it in action: Air Canada · Toronto (YYZ) → London (LHR)
+                {isFr
+                  ? 'Voyez-le à l’œuvre : Air Canada · Toronto (YYZ) → Londres (LHR)'
+                  : 'See it in action: Air Canada · Toronto (YYZ) → London (LHR)'}
               </h2>
             </div>
             <p className="text-xs text-purple-200/90">
-              Toggle packed checkboxes, adjust quantities, or apply the suggest-first rebalance proposal — no account needed.
+              {isFr
+                ? 'Cochez des articles, ajustez les quantités ou appliquez la suggestion de rééquilibrage avec confirmation — sans compte requis.'
+                : 'Toggle packed checkboxes, adjust quantities, or apply the suggest-first rebalance proposal — no account needed.'}
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold tabular-nums flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Readiness: {readiness.totalScore}/100</span>
+              <span>{isFr ? `Préparation : ${readiness.totalScore}/100` : `Readiness: ${readiness.totalScore}/100`}</span>
             </div>
             <button
               type="button"
               onClick={handleResetDemo}
               className="h-8 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-              title="Reset sample trip"
+              title={isFr ? 'Réinitialiser le voyage exemple' : 'Reset sample trip'}
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset</span>
+              <span>{isFr ? 'Réinitialiser' : 'Reset'}</span>
             </button>
           </div>
         </div>
@@ -279,7 +287,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
               className="h-8 px-3 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs inline-flex items-center gap-1 hover:bg-emerald-100/50 transition-colors cursor-pointer shrink-0"
             >
               <Undo2 className="w-3.5 h-3.5" />
-              <span>Undo</span>
+              <span>{isFr ? 'Annuler' : 'Undo'}</span>
             </button>
           </div>
         )}
@@ -298,14 +306,34 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                   <Scale className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <div className="font-black text-slate-900 dark:text-white">
-                      Suggest-first Rebalance proposal: Move{' '}
-                      <span className="text-purple-700 dark:text-purple-300">{primarySuggestion.itemName}</span> (
-                      {primarySuggestion.itemWeightLbs.toFixed(1)} lbs) from {primarySuggestion.sourceBagLabel} to{' '}
-                      {primarySuggestion.destBagLabel}
+                      {isFr ? (
+                        <>
+                          Proposition de rééquilibrage : déplacer{' '}
+                          <span className="text-purple-700 dark:text-purple-300">{primarySuggestion.itemName}</span> (
+                          {primarySuggestion.itemWeightLbs.toFixed(1)} lb) de {primarySuggestion.sourceBagLabel} vers{' '}
+                          {primarySuggestion.destBagLabel}
+                        </>
+                      ) : (
+                        <>
+                          Suggest-first Rebalance proposal: Move{' '}
+                          <span className="text-purple-700 dark:text-purple-300">{primarySuggestion.itemName}</span> (
+                          {primarySuggestion.itemWeightLbs.toFixed(1)} lbs) from {primarySuggestion.sourceBagLabel} to{' '}
+                          {primarySuggestion.destBagLabel}
+                        </>
+                      )}
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
-                      Checked drops from {primarySuggestion.sourceBeforeLbs.toFixed(1)} lbs to{' '}
-                      <strong>{primarySuggestion.sourceAfterLbs.toFixed(1)} lbs</strong> (under 50.0 lb limit) · Items never move until you click Apply.
+                      {isFr ? (
+                        <>
+                          Le bagage enregistré passe de {primarySuggestion.sourceBeforeLbs.toFixed(1)} lb à{' '}
+                          <strong>{primarySuggestion.sourceAfterLbs.toFixed(1)} lb</strong> (sous le plafond de 50,0 lb) · Aucun article n’est déplacé avant de cliquer sur Appliquer.
+                        </>
+                      ) : (
+                        <>
+                          Checked drops from {primarySuggestion.sourceBeforeLbs.toFixed(1)} lbs to{' '}
+                          <strong>{primarySuggestion.sourceAfterLbs.toFixed(1)} lbs</strong> (under 50.0 lb limit) · Items never move until you click Apply.
+                        </>
+                      )}
                     </p>
                   </div>
                 </div>
@@ -316,7 +344,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>Apply</span>
+                    <span>{isFr ? 'Appliquer' : 'Apply'}</span>
                   </button>
                   {appliedHistory.length > 0 && (
                     <button
@@ -325,7 +353,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       className="h-9 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Undo2 className="w-3.5 h-3.5" />
-                      <span>Undo</span>
+                      <span>{isFr ? 'Annuler' : 'Undo'}</span>
                     </button>
                   )}
                 </div>
@@ -335,7 +363,9 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                 <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-bold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>
-                    All bags within Air Canada weight limits.{' '}
+                    {isFr
+                      ? 'Tous les bagages respectent les limites Air Canada. '
+                      : 'All bags within Air Canada weight limits. '}
                     {appliedHistory[appliedHistory.length - 1]?.description}
                   </span>
                 </div>
@@ -346,7 +376,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     className="h-9 px-3.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-emerald-100/50 transition-colors cursor-pointer shrink-0"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
-                    <span>Undo move</span>
+                    <span>{isFr ? 'Annuler le déplacement' : 'Undo move'}</span>
                   </button>
                 )}
               </>
@@ -383,8 +413,9 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       <div className="min-w-0">
                         <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">{bag.label}</h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                          {packedCount} of {totalCount} {totalCount === 1 ? 'item' : 'items'} packed in this bag · Tare{' '}
-                          {status.emptyLbs.toFixed(1)} lbs
+                          {isFr
+                            ? `${packedCount} sur ${totalCount} article${totalCount > 1 ? 's' : ''} préparé${packedCount > 1 ? 's' : ''} dans ce bagage · Tare ${status.emptyLbs.toFixed(1)} lb`
+                            : `${packedCount} of ${totalCount} ${totalCount === 1 ? 'item' : 'items'} packed in this bag · Tare ${status.emptyLbs.toFixed(1)} lbs`}
                         </p>
                       </div>
                     </div>
@@ -401,12 +432,12 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       }`}
                     >
                       {status.hasNoWeightLimit
-                        ? 'No weight limit'
+                        ? (isFr ? 'Sans limite de poids' : 'No weight limit')
                         : status.isOverweight
-                          ? 'Over 50 lb limit'
+                          ? (isFr ? 'Dépasse 50 lb' : 'Over 50 lb limit')
                           : status.isNearLimit
-                            ? 'Near limit'
-                            : 'Within limit'}
+                            ? (isFr ? 'Près de la limite' : 'Near limit')
+                            : (isFr ? 'Sous la limite' : 'Within limit')}
                     </span>
                   </div>
 
@@ -414,12 +445,14 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                   <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2 text-xs">
                       <span className="font-black text-slate-900 dark:text-white text-base tabular-nums">
-                        {status.displayedWeightLbs.toFixed(1)} lbs
+                        {status.displayedWeightLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'}
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                         {status.hasNoWeightLimit
-                          ? `Air Canada cabin bag (${status.emptyLbs.toFixed(1)} lb tare + ${status.itemsLbs.toFixed(1)} lb items)`
-                          : `/ ${status.limitLbs?.toFixed(0)} lb max (${status.pct.toFixed(1)}%)`}
+                          ? (isFr
+                              ? `Bagage cabine Air Canada (${status.emptyLbs.toFixed(1)} lb tare + ${status.itemsLbs.toFixed(1)} lb articles)`
+                              : `Air Canada cabin bag (${status.emptyLbs.toFixed(1)} lb tare + ${status.itemsLbs.toFixed(1)} lb items)`)
+                          : `/ ${status.limitLbs?.toFixed(0)} ${isFr ? 'lb max' : 'lb max'} (${status.pct.toFixed(1)}%)`}
                       </span>
                     </div>
                     <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -445,7 +478,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       const liquidScan = scanItemForLiquids(
                         item.name,
                         bag.type,
-                        inferDepartureLiquidRegion(trip.originCity)
+                        inferDepartureLiquidRegion(trip.originCity),
+                        lang
                       );
                       const showTsaWarn = liquidScan.status === 'NON_COMPLIANT' && qty > 0;
                       const showTsaPass = liquidScan.status === 'COMPLIANT' && qty > 0;
@@ -465,7 +499,11 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                             <button
                               type="button"
                               onClick={() => handleTogglePacked(bag.id, item.id)}
-                              aria-label={`Mark ${item.name} as ${item.isPacked ? 'unpacked' : 'packed'}`}
+                              aria-label={
+                                isFr
+                                  ? `Marquer ${item.name} comme ${item.isPacked ? 'non emballé' : 'emballé'}`
+                                  : `Mark ${item.name} as ${item.isPacked ? 'unpacked' : 'packed'}`
+                              }
                               className={`mt-0.5 w-4.5 h-4.5 rounded-md border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                                 item.isPacked
                                   ? 'bg-purple-600 border-purple-600 text-white'
@@ -512,7 +550,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                                 type="button"
                                 onClick={() => handleAdjustQuantity(bag.id, item.id, -1)}
                                 disabled={qty === 0}
-                                aria-label={`Decrease ${item.name} quantity`}
+                                aria-label={isFr ? `Diminuer la quantité de ${item.name}` : `Decrease ${item.name} quantity`}
                                 className="w-6 h-6 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-purple-600 disabled:opacity-35 cursor-pointer"
                               >
                                 <Minus className="w-3 h-3" />
@@ -523,7 +561,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                               <button
                                 type="button"
                                 onClick={() => handleAdjustQuantity(bag.id, item.id, 1)}
-                                aria-label={`Increase ${item.name} quantity`}
+                                aria-label={isFr ? `Augmenter la quantité de ${item.name}` : `Increase ${item.name} quantity`}
                                 className="w-6 h-6 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-purple-600 cursor-pointer"
                               >
                                 <Plus className="w-3 h-3" />
@@ -543,14 +581,16 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         {/* Footer CTA inside interactive demo */}
         <div className="px-5 sm:px-7 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">
-            Powered by GateReady&apos;s published 42-airline tables, suitcase tare deduction, TSA 3-1-1 &amp; CATSA liquid rules, and suggest-first bag balancing.
+            {isFr
+              ? 'Propulsé par les barèmes publiés de 42 compagnies aériennes, la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
+              : "Powered by GateReady's published 42-airline tables, suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
           </p>
           <button
             type="button"
             onClick={onCreateOwnTrip}
             className="w-full sm:w-auto h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
           >
-            <span>Make your own trip free</span>
+            <span>{isFr ? 'Créer votre voyage gratuitement' : 'Make your own trip free'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

@@ -34,7 +34,28 @@ function extractCarryOnDimSnippet(carryOnLimit: string): string {
 }
 
 export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
-  const { name, limits, fees } = guide;
+  const { id, name, limits, fees } = guide;
+
+  if (id === 'flair') {
+    return `Flair Airlines permits one free personal item (under-seat personal bag) up to ${limits.personalLimit.replace(' - FREE', '')}. An overhead carry-on bag (${limits.carryOnLimit.replace(' - FEE APPLIES', '')}) starts at ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} on Bare Fare tickets (included with Bundle fares). Checked bags up to 50 lbs (23 kg) and 62 linear in (158 cm) start at ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} for the 1st bag (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} for the 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
+  }
+
+  if (id === 'finnair') {
+    return `Finnair Economy Classic and Flex fares include 1 free checked bag up to ${limits.checkedLimit} (${limits.checkedWeightLimit}), while Business Class includes 2 bags up to 70 lbs (32 kg) each. Carry-on allowance is ${limits.carryOnLimit} plus an under-seat personal item (${limits.personalLimit.replace(' under seat', '')}) with a combined 17.6 lbs (8 kg) weight limit on Superlight and Classic fares (Superlight includes an under-seat personal bag only unless an overhead bag is added). When a checked bag is not included in your ticket (Superlight or Light), the 1st checked bag costs €30 online (€60 for a 2nd bag; +€60 overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
+  }
+
+  if (id === 'singapore') {
+    return `Singapore Airlines baggage rules give Economy travelers 1 carry-on piece up to 15.4 lbs (7 kg) (${limits.carryOnLimit.split(',')[0].trim()}) plus a personal item (${limits.personalLimit.split(' - ')[0].trim()}), and a checked baggage allowance of 25–30 kg (55–66 lbs) on weight-concept routes or 2 free bags up to 23 kg (50 lbs) each on USA and Canada routes. Business Class includes 2 carry-on pieces up to 15.4 lbs (7 kg) each and 40 kg (88 lbs) checked baggage (First/Suites 50 kg; piece routes 2 free bags). Sporting equipment counts toward your standard free checked baggage allowance, with standard excess charges if you exceed your ticket limit. Verified ${fees.lastVerified}.`;
+  }
+
+  if (id === 'porter') {
+    return `Porter Airlines carry-on size is ${limits.carryOnLimit} (personal item: 17 x 13 x 6 in / 43 x 33 x 16 cm free on all fares). Under Porter Airlines' baggage policy, PorterClassic Standard and PorterReserve include a free overhead carry-on (approx 20 lbs / 9 kg, liftable unassisted), whereas PorterClassic Basic allows a personal item only (no overhead carry-on included). Checked bags up to 50 lbs (23 kg) are CAD $35 for the 1st bag online and CAD $50 for the 2nd bag (PorterReserve includes 2 checked bags). Verified ${fees.lastVerified}.`;
+  }
+
+  if (id === 'turkish') {
+    return `Under Turkish Airlines' baggage policy, carry-on allowance is 1 piece up to 17.6 lbs (8 kg) (21.6 x 15.7 x 9 in / 55 x 40 x 23 cm) in Economy or 2 pieces of 8 kg in Business Class, plus a personal item up to 8.8 lbs (4 kg) (15.7 x 11.8 x 5.9 in / 40 x 30 x 15 cm). International flights to and from the Americas include 2 free checked bags up to 23 kg (50 lbs) each in Economy (70 lbs Business), while regional EcoFly fares exclude checked bags. Overweight bags (51–70 lbs) incur a +$80 USD surcharge. Verified ${fees.lastVerified}.`;
+  }
+
   const weightText = limits.carryOnWeightLimit
     ? (limits.carryOnWeightLimit.toLowerCase().includes('no ')
         ? 'has no fixed carry-on weight limit (bag must be lifted into the overhead bin unassisted)'
@@ -97,10 +118,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇦',
     limits: airlineLimits.find((l) => l.id === 'porter')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'porter')!,
-    title: 'Porter Airlines Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Porter Airlines baggage rules: carry-on size (21.5 x 15.5 x 9 in, max 20 lbs / 9 kg), personal item allowances, PorterClassic Basic vs Standard carry-on, and checked fees.',
-    keywords: 'Porter Airlines baggage allowance, Porter carry on weight limit, Porter baggage fees, PorterClassic carry on, Porter checked bag dimensions',
-    h1: 'Porter Airlines Baggage Allowance & Fee Guide'
+    title: 'Porter Airlines Carry-On Size, Weight Limits & Fares | GateReady',
+    metaDescription: 'Porter Airlines baggage policy: carry-on 21.5 x 15.5 x 9 in (20 lbs / 9 kg), personal item 17 x 13 x 6 in, PorterClassic Basic vs Standard, CAD $35 checked.',
+    keywords: 'Porter Airlines baggage policy, Porter carry on size, Porter Airlines carry on size, Porter carry on weight limit, PorterClassic Basic vs Standard, Porter checked bag fees',
+    h1: 'Porter Airlines Baggage Policy & Carry-On Size Guide'
   },
   {
     id: 'airtransat',
@@ -129,10 +150,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇦',
     limits: airlineLimits.find((l) => l.id === 'flair')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'flair')!,
-    title: 'Flair Airlines Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Canadian ULCC Flair Airlines baggage guide: free personal item size (17 x 13 x 6 in, 15.5 lbs), paid carry-on fees ($39 CAD, 22 lbs max), and checked luggage fees.',
-    keywords: 'Flair Airlines baggage allowance, Flair carry on fee, Flair personal item size, Flair baggage fees, Flair checked bag weight limit, Flair sizer at gate',
-    h1: 'Flair Airlines Baggage Allowance & Fee Guide'
+    title: 'Flair Airlines Personal Item Size (17 x 13 x 6 in) | GateReady',
+    metaDescription: 'Flair Airlines personal item size is 17 x 13 x 6 in (43 x 33 x 15 cm, free), carry-on (21.5 x 15.5 x 9 in) starts at CAD $39, and 1st checked bag at CAD $49.',
+    keywords: 'Flair personal item size, Flair Airlines baggage fees, Flair personal bag size, Flair Airlines carry on size, Flair Airlines baggage allowance, Flair sizer at gate',
+    h1: 'Flair Airlines Baggage: Personal Item Size, Carry-On & Checked Bag Fees'
   },
 
   // ================= USA (11) =================
@@ -405,10 +426,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇹🇷',
     limits: airlineLimits.find((l) => l.id === 'turkish')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'turkish')!,
-    title: 'Turkish Airlines Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Turkish Airlines baggage rules: 17.6 lbs (8 kg) carry-on limit, 2 free checked bags (23 kg each) on Americas routes, weight-concept allowances, and excess baggage rates.',
-    keywords: 'Turkish Airlines baggage allowance, Turkish Airlines carry on weight 8kg, Turkish Airlines free baggage, Turkish Airlines piece concept, Turkish Airlines checked bag',
-    h1: 'Turkish Airlines Baggage Allowance & Fee Guide'
+    title: 'Turkish Airlines Baggage Policy, Weight Limits & Fees | GateReady',
+    metaDescription: 'Turkish Airlines baggage policy: 17.6 lbs (8 kg) carry-on, 2 free 23 kg Americas bags, EcoFly rules, sports gear, and baggage fee calculator.',
+    keywords: 'Turkish Airlines baggage policy, Turkish Airlines baggage calculator, Turkish Airlines carry on weight 8kg, Turkish Airlines free baggage, Turkish Airlines checked bag',
+    h1: 'Turkish Airlines Baggage Policy, Allowance & Fee Guide'
   },
   {
     id: 'iberia',
@@ -501,10 +522,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇫🇮',
     limits: airlineLimits.find((l) => l.id === 'finnair')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'finnair')!,
-    title: 'Finnair Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Finnair baggage policy: combined 17.6 lbs (8 kg) carry-on and accessory limit, Superlight ticket restrictions (personal item only), and checked bag fees (€30 online).',
-    keywords: 'Finnair baggage allowance, Finnair carry on weight limit 8kg, Finnair Superlight baggage, Finnair baggage fees, Finnair checked bag weight',
-    h1: 'Finnair Baggage Allowance & Fee Guide'
+    title: 'Finnair Baggage Policy: Allowance, Weight Limits & Fees | GateReady',
+    metaDescription: 'Finnair baggage policy: 55 x 40 x 23 cm carry-on (17.6 lbs / 8 kg combined), 1st checked bag 23 kg included on Classic/Flex or €30 on Superlight/Light.',
+    keywords: 'Finnair baggage policy, Finnair baggage allowance, Finnair carry on weight limit 8kg, Finnair Superlight baggage, Finnair baggage fees, Finnair sports equipment',
+    h1: 'Finnair Baggage Policy: Allowance, Weight Limits & Fees'
   },
   {
     id: 'wizzair',
@@ -535,10 +556,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇸🇬',
     limits: airlineLimits.find((l) => l.id === 'singapore')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'singapore')!,
-    title: 'Singapore Airlines Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Singapore Airlines baggage limits: strictly weighed 15.4 lbs (7 kg) carry-on limit, 2 FREE checked bags (23 kg each) on USA/Canada flights, and Business Class perks.',
-    keywords: 'Singapore Airlines baggage allowance, Singapore Airlines carry on weight 7kg, Singapore Airlines free checked bags, Singapore Airlines baggage fees',
-    h1: 'Singapore Airlines Baggage Allowance & Fee Guide'
+    title: 'Singapore Airlines Baggage Rules, Allowance & Fees | GateReady',
+    metaDescription: 'Singapore Airlines baggage rules: 15.4 lbs (7 kg) carry-on (1 Economy, 2 Business), 25–30 kg or 2 free 23 kg US/Canada bags, and sports equipment rules.',
+    keywords: 'Singapore Airlines baggage rules, Singapore Airlines baggage allowance, Singapore Airlines carry on weight 7kg, Singapore Airlines free checked bags, Singapore Airlines sports equipment',
+    h1: 'Singapore Airlines Baggage Rules, Allowance & Fees'
   },
   {
     id: 'ana',
@@ -734,7 +755,12 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
   }
 ];
 
+const SEARCH_STRENGTHENED_META_IDS = new Set(['flair', 'finnair', 'singapore', 'porter', 'turkish']);
+
 export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide) => {
+  if (SEARCH_STRENGTHENED_META_IDS.has(guide.id)) {
+    return guide;
+  }
   const shortDim = extractCarryOnDimSnippet(guide.limits.carryOnLimit);
   const firstBag = formatAirlineFee(
     guide.fees.firstCheckedFee,

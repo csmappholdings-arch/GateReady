@@ -14,6 +14,7 @@ import { scanItemForLiquids } from '../utils/liquidScanner';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { createAirCanadaSampleTrip } from '../data/sampleTrip';
 import { PACKING_7_DAY_CAPSULE } from '../data/faqData';
+import { useLanguage } from '../i18n/LanguageContext';
 
 /**
  * Panel 1: Smart Luggage Scales — mid-pack tare + items visualization powered by computeBagWeightStatus.
@@ -26,51 +27,56 @@ export const SmartLuggageScalesPanel: React.FC<{
 }> = ({
   carryOnCapLbs = 22,
   airlineName = 'Porter / Standard Cabin',
-  linkHref = '/carry-on-checker',
-  linkLabel = 'Check airline carry-on limits'
+  linkHref,
+  linkLabel
 }) => {
+  const { lang, isFr, lPath } = useLanguage();
+  const resolvedHref = linkHref ?? lPath('/carry-on-checker');
+  const resolvedLabel = linkLabel ?? (isFr ? 'Vérifier les limites de cabine par compagnie' : 'Check airline carry-on limits');
+
   const checkedBag: Bag = useMemo(
     () => ({
       id: 'showcase-checked',
       type: 'CHECKED',
-      label: 'Checked Spinner',
+      label: isFr ? 'Valise enregistrée' : 'Checked Spinner',
       material: 'HARD_SHELL',
       emptyBagWeightLbs: 10.5,
       maxWeightLimitLbs: 50,
       items: [
-        { id: 'sc-1', name: 'Outerwear & Shirts', location: 'Main', quantity: 5, isPacked: true, customWeightLbs: 2.8 },
-        { id: 'sc-2', name: 'Denim Trousers', location: 'Main', quantity: 2, isPacked: true, customWeightLbs: 2.1 },
-        { id: 'sc-3', name: 'Sneakers & Boots', location: 'Shoe Pocket', quantity: 1, isPacked: true, customWeightLbs: 3.5 },
-        { id: 'sc-4', name: 'Toiletry & Gift Pouch', location: 'Side', quantity: 1, isPacked: true, customWeightLbs: 10.6 }
+        { id: 'sc-1', name: isFr ? 'Manteaux et chemises' : 'Outerwear & Shirts', location: 'Main', quantity: 5, isPacked: true, customWeightLbs: 2.8 },
+        { id: 'sc-2', name: isFr ? 'Pantalons en denim' : 'Denim Trousers', location: 'Main', quantity: 2, isPacked: true, customWeightLbs: 2.1 },
+        { id: 'sc-3', name: isFr ? 'Baskets et bottes' : 'Sneakers & Boots', location: 'Shoe Pocket', quantity: 1, isPacked: true, customWeightLbs: 3.5 },
+        { id: 'sc-4', name: isFr ? 'Trousse de toilette et cadeaux' : 'Toiletry & Gift Pouch', location: 'Side', quantity: 1, isPacked: true, customWeightLbs: 10.6 }
       ]
     }),
-    []
+    [isFr]
   );
 
   const carryOnBag: Bag = useMemo(
     () => ({
       id: 'showcase-carryon',
       type: 'CARRY_ON',
-      label: 'Fabric Carry-On',
+      label: isFr ? 'Bagage de cabine en tissu' : 'Fabric Carry-On',
       material: 'FABRIC',
       emptyBagWeightLbs: 5.5,
       maxWeightLimitLbs: carryOnCapLbs ?? 22,
       items: [
-        { id: 'sc-c1', name: '5-Day Capsule Shirts & Knitwear', location: 'Main', quantity: 4, isPacked: true, customWeightLbs: 1.5 },
-        { id: 'sc-c2', name: '10,000mAh Power Bank & Adapter', location: 'Front', quantity: 1, isPacked: true, customWeightLbs: 1.2 },
-        { id: 'sc-c3', name: '3-1-1 Quart Toiletries', location: 'Top', quantity: 1, isPacked: true, customWeightLbs: 1.5 },
-        { id: 'sc-c4', name: 'Travel Sneakers', location: 'Base', quantity: 1, isPacked: true, customWeightLbs: 2.5 }
+        { id: 'sc-c1', name: isFr ? 'Garde-robe capsule 5 jours' : '5-Day Capsule Shirts & Knitwear', location: 'Main', quantity: 4, isPacked: true, customWeightLbs: 1.5 },
+        { id: 'sc-c2', name: isFr ? 'Batterie 10 000 mAh et adaptateur' : '10,000mAh Power Bank & Adapter', location: 'Front', quantity: 1, isPacked: true, customWeightLbs: 1.2 },
+        { id: 'sc-c3', name: isFr ? 'Liquides 3-1-1 (sac 1 L / 1 pinte)' : '3-1-1 Quart Toiletries', location: 'Top', quantity: 1, isPacked: true, customWeightLbs: 1.5 },
+        { id: 'sc-c4', name: isFr ? 'Espadrilles de voyage' : 'Travel Sneakers', location: 'Base', quantity: 1, isPacked: true, customWeightLbs: 2.5 }
       ]
     }),
-    [carryOnCapLbs]
+    [carryOnCapLbs, isFr]
   );
 
-  const checkedStatus = computeBagWeightStatus(checkedBag, 'LBS', airlineName, 'PLANE');
+  const checkedStatus = computeBagWeightStatus(checkedBag, 'LBS', airlineName, 'PLANE', lang);
   const carryOnStatus = computeBagWeightStatus(
     carryOnBag,
     'LBS',
     carryOnCapLbs ? undefined : 'Air Canada',
-    'PLANE'
+    'PLANE',
+    lang
   );
 
   const renderMeter = (label: string, status: ReturnType<typeof computeBagWeightStatus>, subMeta: string) => {
@@ -85,11 +91,15 @@ export const SmartLuggageScalesPanel: React.FC<{
         <div className="flex items-center justify-between gap-2 text-xs">
           <span className="font-bold text-slate-900 dark:text-white truncate">{label}</span>
           <span className="font-black text-slate-800 dark:text-slate-100 tabular-nums shrink-0">
-            {status.displayedWeightLbs.toFixed(1)} lbs
+            {status.displayedWeightLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'}
             {!status.hasNoWeightLimit && status.limitLbs ? (
-              <span className="font-medium text-slate-500 dark:text-slate-400"> / {status.limitLbs} lb cap</span>
+              <span className="font-medium text-slate-500 dark:text-slate-400">
+                {' '}/ {status.limitLbs} {isFr ? 'lb max' : 'lb cap'}
+              </span>
             ) : (
-              <span className="font-medium text-emerald-600 dark:text-emerald-400"> · No carrier weight cap</span>
+              <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                {isFr ? ' · Aucun plafond de poids' : ' · No carrier weight cap'}
+              </span>
             )}
           </span>
         </div>
@@ -100,8 +110,10 @@ export const SmartLuggageScalesPanel: React.FC<{
           <span>{subMeta}</span>
           <span>
             {status.hasNoWeightLimit
-              ? 'Lift unassisted'
-              : `${status.pct.toFixed(0)}% of allowance`}
+              ? (isFr ? 'À soulever seul' : 'Lift unassisted')
+              : isFr
+                ? `${status.pct.toFixed(0)} % de la franchise`
+                : `${status.pct.toFixed(0)}% of allowance`}
           </span>
         </div>
       </div>
@@ -117,38 +129,44 @@ export const SmartLuggageScalesPanel: React.FC<{
               <Scale className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-              Smart Luggage Scales
+              {isFr ? 'Balances à bagages intelligentes' : 'Smart Luggage Scales'}
             </h3>
           </div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Tare deducted
+            {isFr ? 'Tare déduite' : 'Tare deducted'}
           </span>
         </div>
 
         <div className="space-y-2.5">
           {renderMeter(
-            'Fabric Carry-On (mid-pack)',
+            isFr ? 'Cabine en tissu (en cours)' : 'Fabric Carry-On (mid-pack)',
             carryOnStatus,
-            `5.5 lb shell + ${carryOnStatus.itemsLbs.toFixed(1)} lb items`
+            isFr
+              ? `Coque 5,5 lb + ${carryOnStatus.itemsLbs.toFixed(1)} lb d’articles`
+              : `5.5 lb shell + ${carryOnStatus.itemsLbs.toFixed(1)} lb items`
           )}
           {renderMeter(
-            'Hard-Shell Checked (mid-pack)',
+            isFr ? 'Enregistrée coque rigide (en cours)' : 'Hard-Shell Checked (mid-pack)',
             checkedStatus,
-            `10.5 lb shell + ${checkedStatus.itemsLbs.toFixed(1)} lb items`
+            isFr
+              ? `Coque 10,5 lb + ${checkedStatus.itemsLbs.toFixed(1)} lb d’articles`
+              : `10.5 lb shell + ${checkedStatus.itemsLbs.toFixed(1)} lb items`
           )}
         </div>
       </div>
 
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          Deducts your empty suitcase shell (5.5–10.5 lbs) automatically against airline weight limits.
+          {isFr
+            ? 'Soustrait automatiquement le poids à vide de votre valise (5,5–10,5 lb) par rapport aux limites des compagnies.'
+            : 'Deducts your empty suitcase shell (5.5–10.5 lbs) automatically against airline weight limits.'}
         </p>
-        {linkHref && (
+        {resolvedHref && (
           <a
-            href={linkHref}
+            href={resolvedHref}
             className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline"
           >
-            <span>{linkLabel}</span>
+            <span>{resolvedLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         )}
@@ -164,16 +182,27 @@ export const TsaCheckerShowcasePanel: React.FC<{
   linkHref?: string;
   linkLabel?: string;
 }> = ({
-  linkHref = '/tsa-liquids-checker',
-  linkLabel = 'Open TSA / CATSA liquids checker'
+  linkHref,
+  linkLabel
 }) => {
+  const { lang, isFr, lPath } = useLanguage();
+  const resolvedHref = linkHref ?? lPath('/tsa-liquids-checker');
+  const resolvedLabel = linkLabel ?? (isFr ? 'Ouvrir le vérificateur de liquides TSA / ACSTA' : 'Open TSA / CATSA liquids checker');
+
   const sampleItems = useMemo(
-    () => [
-      { name: 'Sunscreen Lotion (6.7 fl oz)', bagType: 'CARRY_ON' as const },
-      { name: 'Travel Shampoo (3.0 fl oz)', bagType: 'CARRY_ON' as const },
-      { name: 'Contact Lens Saline Solution', bagType: 'CARRY_ON' as const }
-    ],
-    []
+    () =>
+      isFr
+        ? [
+            { name: 'Crème solaire (200 mL / 6,7 oz liq.)', bagType: 'CARRY_ON' as const },
+            { name: 'Shampooing format voyage (89 mL / 3,0 oz)', bagType: 'CARRY_ON' as const },
+            { name: 'Solution saline pour lentilles cornéennes', bagType: 'CARRY_ON' as const }
+          ]
+        : [
+            { name: 'Sunscreen Lotion (6.7 fl oz)', bagType: 'CARRY_ON' as const },
+            { name: 'Travel Shampoo (3.0 fl oz)', bagType: 'CARRY_ON' as const },
+            { name: 'Contact Lens Saline Solution', bagType: 'CARRY_ON' as const }
+          ],
+    [isFr]
   );
 
   return (
@@ -185,17 +214,17 @@ export const TsaCheckerShowcasePanel: React.FC<{
               <Droplets className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-              TSA 3-1-1 &amp; CATSA Liquids Checker
+              {isFr ? 'Vérificateur liquides TSA 3-1-1 & ACSTA' : 'TSA 3-1-1 & CATSA Liquids Checker'}
             </h3>
           </div>
           <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            Rule-based
+            {isFr ? 'Par règles' : 'Rule-based'}
           </span>
         </div>
 
         <div className="space-y-2">
           {sampleItems.map((item) => {
-            const scan = scanItemForLiquids(item.name, item.bagType, 'INTL');
+            const scan = scanItemForLiquids(item.name, item.bagType, 'INTL', lang);
             const isWarning = scan.status === 'NON_COMPLIANT';
             const isPass = scan.status === 'COMPLIANT';
             return (
@@ -228,7 +257,7 @@ export const TsaCheckerShowcasePanel: React.FC<{
                         : 'bg-amber-100 dark:bg-amber-900/60 text-amber-800 dark:text-amber-200'
                   }`}
                 >
-                  {scan.badgeLabel || 'Checked'}
+                  {scan.badgeLabel || (isFr ? 'Vérifié' : 'Checked')}
                 </span>
               </div>
             );
@@ -238,14 +267,16 @@ export const TsaCheckerShowcasePanel: React.FC<{
 
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          Flags carry-on liquids &amp; non-solid foods over 3.4 fl oz / 100 mL (1-quart TSA or 1-liter CATSA bag). Medical/infant liquids exempt; guidance only.
+          {isFr
+            ? 'Signale les liquides et aliments non solides de plus de 100 mL (3,4 oz) en cabine (sac de 1 L ACSTA / 1 pinte TSA). Médicaments et lait pour bébé exemptés ; à titre indicatif.'
+            : 'Flags carry-on liquids & non-solid foods over 3.4 fl oz / 100 mL (1-quart TSA or 1-liter CATSA bag). Medical/infant liquids exempt; guidance only.'}
         </p>
-        {linkHref && (
+        {resolvedHref && (
           <a
-            href={linkHref}
+            href={resolvedHref}
             className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline"
           >
-            <span>{linkLabel}</span>
+            <span>{resolvedLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         )}
@@ -263,15 +294,19 @@ export const DepartureReadinessShowcasePanel: React.FC<{
   onAction?: () => void;
   actionLabel?: string;
 }> = ({
-  linkHref = '/how-it-works',
-  linkLabel = 'See how departure readiness works',
+  linkHref,
+  linkLabel,
   onAction,
   actionLabel
 }) => {
+  const { lang, isFr, lPath } = useLanguage();
+  const resolvedHref = linkHref ?? lPath('/how-it-works');
+  const resolvedLabel = linkLabel ?? (isFr ? 'Voir comment fonctionne l’indice de préparation' : 'See how departure readiness works');
+
   const readiness = useMemo(() => {
-    const trip = createAirCanadaSampleTrip('showcase-readiness');
-    return calculateTravelReadinessScore(trip);
-  }, []);
+    const trip = createAirCanadaSampleTrip('showcase-readiness', lang);
+    return calculateTravelReadinessScore(trip, lang);
+  }, [lang]);
 
   const categories = [
     readiness.categories.packing,
@@ -290,7 +325,7 @@ export const DepartureReadinessShowcasePanel: React.FC<{
               <ShieldCheck className="w-4 h-4" />
             </div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-              Departure Readiness
+              {isFr ? 'Indice de préparation au départ' : 'Departure Readiness'}
             </h3>
           </div>
           <div className="text-right tabular-nums">
@@ -325,7 +360,9 @@ export const DepartureReadinessShowcasePanel: React.FC<{
 
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-          Tracks packed bags, airline weight headroom, travel documents, and departure tasks across five checks.
+          {isFr
+            ? 'Suit les bagages emballés, la marge de poids des compagnies, les documents de voyage et les tâches avant le départ.'
+            : 'Tracks packed bags, airline weight headroom, travel documents, and departure tasks across five checks.'}
         </p>
         {onAction ? (
           <button
@@ -333,15 +370,15 @@ export const DepartureReadinessShowcasePanel: React.FC<{
             onClick={onAction}
             className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
           >
-            <span>{actionLabel || linkLabel}</span>
+            <span>{actionLabel || resolvedLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
-        ) : linkHref ? (
+        ) : resolvedHref ? (
           <a
-            href={linkHref}
+            href={resolvedHref}
             className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline"
           >
-            <span>{linkLabel}</span>
+            <span>{resolvedLabel}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         ) : null}
@@ -357,6 +394,7 @@ export const DepartureReadinessShowcasePanel: React.FC<{
 export const Capsule7DayScaleShowcase: React.FC<{
   bagShell?: 'FABRIC' | 'HARDSHELL';
 }> = ({ bagShell = 'FABRIC' }) => {
+  const { lang, isFr } = useLanguage();
   const tareLbs = bagShell === 'FABRIC' ? 5.5 : 7.0;
   const tableTotalLbs = useMemo(() => {
     const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + row.quantity * row.unitWeightLbs, 0);
@@ -369,14 +407,23 @@ export const Capsule7DayScaleShowcase: React.FC<{
     () => ({
       id: `capsule-7day-${bagShell}`,
       type: 'CARRY_ON',
-      label: bagShell === 'FABRIC' ? 'Fabric Carry-On (5.5 lb tare)' : 'Hard-Shell Spinner (7.0 lb tare)',
+      label:
+        bagShell === 'FABRIC'
+          ? isFr
+            ? 'Cabine en tissu (tare 5,5 lb)'
+            : 'Fabric Carry-On (5.5 lb tare)'
+          : isFr
+            ? 'Cabine rigide (tare 7,0 lb)'
+            : 'Hard-Shell Spinner (7.0 lb tare)',
       material: bagShell === 'FABRIC' ? 'FABRIC' : 'HARD_SHELL',
       emptyBagWeightLbs: tareLbs,
       maxWeightLimitLbs: 22,
       items: [
         {
           id: 'cap-packed-net',
-          name: '5-4-3-2-1 Capsule Inside Bag (15.2 − ~3.5 worn)',
+          name: isFr
+            ? 'Capsule 5-4-3-2-1 dans le sac (15,2 − ~3,5 lb portés)'
+            : '5-4-3-2-1 Capsule Inside Bag (15.2 − ~3.5 worn)',
           location: 'Main Compartment',
           quantity: 1,
           isPacked: true,
@@ -384,10 +431,10 @@ export const Capsule7DayScaleShowcase: React.FC<{
         }
       ]
     }),
-    [bagShell, tareLbs, packedInsideLbs]
+    [bagShell, tareLbs, packedInsideLbs, isFr]
   );
 
-  const status = computeBagWeightStatus(simulatedBag, 'LBS', 'Porter Airlines', 'PLANE');
+  const status = computeBagWeightStatus(simulatedBag, 'LBS', 'Porter Airlines', 'PLANE', lang);
 
   return (
     <div className="rounded-2xl border border-purple-200 dark:border-purple-800/70 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-xs">
@@ -398,15 +445,21 @@ export const Capsule7DayScaleShowcase: React.FC<{
           </div>
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-              5-4-3-2-1 Capsule Meter ({bagShell === 'FABRIC' ? '5.5 lb Fabric' : '7.0 lb Hard-Shell'})
+              {isFr
+                ? `Jauge capsule 5-4-3-2-1 (${bagShell === 'FABRIC' ? 'Tissu 5,5 lb' : 'Coque rigide 7,0 lb'})`
+                : `5-4-3-2-1 Capsule Meter (${bagShell === 'FABRIC' ? '5.5 lb Fabric' : '7.0 lb Hard-Shell'})`}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-              {tableTotalLbs.toFixed(1)} lb table − ~{wornLbs.toFixed(1)} lb worn on travel day = ~{packedInsideLbs.toFixed(1)} lb packed + {tareLbs.toFixed(1)} lb tare
+              {isFr
+                ? `Tableau ${tableTotalLbs.toFixed(1)} lb − ~${wornLbs.toFixed(1)} lb portés le jour du vol = ~${packedInsideLbs.toFixed(1)} lb emballés + ${tareLbs.toFixed(1)} lb tare`
+                : `${tableTotalLbs.toFixed(1)} lb table − ~${wornLbs.toFixed(1)} lb worn on travel day = ~${packedInsideLbs.toFixed(1)} lb packed + ${tareLbs.toFixed(1)} lb tare`}
             </p>
           </div>
         </div>
         <span className="text-sm font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
-          {status.displayedWeightLbs.toFixed(1)} lbs gross / 22.0 lb reference cap
+          {isFr
+            ? `${status.displayedWeightLbs.toFixed(1)} lb brut / plafond de réf. 22,0 lb`
+            : `${status.displayedWeightLbs.toFixed(1)} lbs gross / 22.0 lb reference cap`}
         </span>
       </div>
 

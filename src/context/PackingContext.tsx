@@ -2,7 +2,6 @@ import React, { createContext, useContext, useState, useEffect, useCallback, use
 import { Trip, Bag, BagType, BagMaterial, WeightUnit, DepartureReminder, getBagEmptyWeightLbs, getUpdatedBagLabelForType, TravelType } from '../types/travel';
 import { initialTrips } from '../data/seedTrips';
 import { getDefaultDepartureReminders } from '../data/defaultReminders';
-import { getDefaultChecklistForMode } from '../data/allowances';
 import { useAuth } from './AuthContext';
 import { 
   subscribeToUserTrips, 
@@ -13,6 +12,8 @@ import {
 import { clearDemoLuggageProfiles } from '../utils/luggageLibrary';
 import { createAirCanadaSampleTrip } from '../data/sampleTrip';
 import { markValueMomentReached } from '../utils/valueMoment';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getDefaultChecklistForModeLocalized, getBagTypeLabelFr } from '../i18n/appFr';
 
 export type CloudSyncStatus = 'synced' | 'syncing' | 'offline' | 'guest';
 
@@ -158,6 +159,7 @@ export function recordDeletedTripId(id: string): void {
 
 export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user } = useAuth();
+  const { lang, isFr } = useLanguage();
 
   const [trips, setTrips] = useState<Trip[]>(() => {
     try {
@@ -509,14 +511,14 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const newTripId = 'trip-' + Date.now();
     const resolvedFamily = familyMembers && familyMembers.length > 0 
       ? familyMembers 
-      : ['Traveler 1'];
+      : [isFr ? 'Voyageur 1' : 'Traveler 1'];
 
     // Provide default carry-on bag if bag setup was skipped
     const resolvedBagConfig = bagConfig && bagConfig.length > 0
       ? bagConfig
       : [
-          { type: 'CARRY_ON' as BagType, label: 'Carry-On Roller', assignedTo: resolvedFamily[0] },
-          { type: 'PERSONAL' as BagType, label: 'Personal Backpack', assignedTo: resolvedFamily[0] }
+          { type: 'CARRY_ON' as BagType, label: isFr ? 'Valise de cabine à roulettes' : 'Carry-On Roller', assignedTo: resolvedFamily[0] },
+          { type: 'PERSONAL' as BagType, label: isFr ? 'Sac à dos personnel' : 'Personal Backpack', assignedTo: resolvedFamily[0] }
         ];
 
     const newBags: Bag[] = resolvedBagConfig.map((cfg, idx) => {
@@ -525,8 +527,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return {
         id: `bag-${Date.now()}-${idx}`,
         type: cfg.type,
-        label: cfg.label || `${cfg.type} Bag`,
-        assignedTo: cfg.assignedTo || resolvedFamily[0] || 'Traveler 1',
+        label: cfg.label || (isFr ? getBagTypeLabelFr(cfg.type) : `${cfg.type} Bag`),
+        assignedTo: cfg.assignedTo || resolvedFamily[0] || (isFr ? 'Voyageur 1' : 'Traveler 1'),
         material: mat,
         emptyBagWeightLbs: emptyLbs,
         items: [],
@@ -546,11 +548,11 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
               ? 'BUS'
               : 'PLANE';
 
-    const defaultGateChecks = getDefaultChecklistForMode(deducedType);
+    const defaultGateChecks = getDefaultChecklistForModeLocalized(deducedType, lang);
 
     const newTrip: Trip = {
       id: newTripId,
-      name: name.trim() || 'My Upcoming Trip',
+      name: name.trim() || (isFr ? 'Mon prochain voyage' : 'My Upcoming Trip'),
       travelType: deducedType,
       companyName: company.trim(),
       seatClassOrCarSize: seatOrSize.trim(),
@@ -565,7 +567,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       returnTripDate: extraDetails?.returnTripDate?.trim() || '',
       returnTripTime: extraDetails?.returnTripTime?.trim() || '',
       departureCountdownEnabled: true,
-      departureReminders: getDefaultDepartureReminders(),
+      departureReminders: getDefaultDepartureReminders(lang),
       familyMembers: resolvedFamily,
       bags: newBags,
       gateChecklist: defaultGateChecks,
@@ -722,7 +724,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ...trip,
           bags: trip.bags.map((bag) => {
             if (bag.id !== bagId) return bag;
-            const targetPacker = packedFor || bag.assignedTo || trip.familyMembers?.[0] || 'Traveler 1';
+            const targetPacker = packedFor || bag.assignedTo || trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
             const newItem = {
               id: 'item-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
               name: name.trim(),
@@ -1002,13 +1004,13 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     emptyBagWeightLbs?: number
   ) => {
     const trip = trips.find((t) => t.id === tripId);
-    const defaultOwner = assignedTo || trip?.familyMembers?.[0] || 'Traveler 1';
+    const defaultOwner = assignedTo || trip?.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
     const mat: BagMaterial = material || (type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL');
     const emptyLbs: number = emptyBagWeightLbs ?? getBagEmptyWeightLbs({ type, material: mat });
     const newBag: Bag = {
       id: 'bag-' + Date.now(),
       type,
-      label: label.trim() || `${type} Bag`,
+      label: label.trim() || (isFr ? getBagTypeLabelFr(type) : `${type} Bag`),
       assignedTo: defaultOwner,
       material: mat,
       emptyBagWeightLbs: emptyLbs,
@@ -1416,7 +1418,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           departureCountdownEnabled: countdownEnabled,
           departureReminders: t.departureReminders && t.departureReminders.length > 0
             ? t.departureReminders
-            : getDefaultDepartureReminders()
+            : getDefaultDepartureReminders(lang)
         };
         updatedTripToSave = updated;
         return updated;
@@ -1432,7 +1434,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (t.id !== tripId) return t;
         const currentReminders = t.departureReminders && t.departureReminders.length > 0
           ? t.departureReminders
-          : getDefaultDepartureReminders();
+          : getDefaultDepartureReminders(lang);
         const updated = {
           ...t,
           departureReminders: currentReminders.map((r) =>
@@ -1459,7 +1461,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (t.id !== tripId) return t;
         const currentReminders = t.departureReminders && t.departureReminders.length > 0
           ? t.departureReminders
-          : getDefaultDepartureReminders();
+          : getDefaultDepartureReminders(lang);
         const newRem: DepartureReminder = {
           id: 'rem-custom-' + Date.now(),
           title: title.trim(),

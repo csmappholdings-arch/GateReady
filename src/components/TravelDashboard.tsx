@@ -43,7 +43,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { usePacking } from '../context/PackingContext';
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
@@ -87,6 +89,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   } = useSubscription();
   const { clearDemoData, weightUnit } = usePacking();
   const { openWalletModal, accounts: walletAccounts } = useTravelWallet();
+  const { lang, isFr, lPath } = useLanguage();
+  const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
+  const trialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
 
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
   const [showPastTrips, setShowPastTrips] = useState(false);
@@ -116,12 +121,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           daysRemaining: 999, 
           isToday: false, 
           isTomorrow: false,
-          formattedCountdown: 'Draft Trip' 
+          formattedCountdown: isFr ? 'Brouillon' : 'Draft Trip' 
         });
         return;
       }
 
-      const countdown = computeDepartureCountdown(trip.departureDate, trip.departureTime);
+      const countdown = computeDepartureCountdown(trip.departureDate, trip.departureTime, lang);
 
       if (countdown.isPast) {
         past.push({ trip, daysPassed: Math.abs(countdown.daysRemaining) });
@@ -140,11 +145,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     past.sort((a, b) => a.daysPassed - b.daysPassed);
 
     return { upcomingTrips: upcoming, pastTrips: past, hasDemoTrip: foundDemo };
-  }, [trips]);
+  }, [trips, lang, isFr]);
 
   const primaryTripItem = upcomingTrips[0];
   const primaryTrip = primaryTripItem?.trip;
-  const primaryScore = primaryTrip ? calculateTravelReadinessScore(primaryTrip) : null;
+  const primaryScore = primaryTrip ? calculateTravelReadinessScore(primaryTrip, lang) : null;
 
   // Single truth for weight compliance across the primary trip
   const primaryTripWeightStatus = useMemo(() => {
@@ -154,7 +159,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     let nearLimitCount = 0;
 
     primaryTrip.bags.forEach((bag) => {
-      const status = computeBagWeightStatus(bag, weightUnit, primaryTrip.companyName, primaryTrip.travelType);
+      const status = computeBagWeightStatus(bag, weightUnit, primaryTrip.companyName, primaryTrip.travelType, lang);
       if (status.isOverweight) {
         overweightBagCount++;
         const over = status.overweightAmountLbs;
@@ -171,7 +176,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
       isNearLimit: nearLimitCount > 0,
       allCompliant: overweightBagCount === 0 && nearLimitCount === 0
     };
-  }, [primaryTrip, weightUnit]);
+  }, [primaryTrip, weightUnit, lang]);
 
   // Smart greeting rule: decided strictly by created (non-demo) trips, never by visit count or sign-in state
   const hasCreatedTrips = useMemo(() => {
@@ -210,12 +215,33 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   const totalBagsCount = trips.reduce((acc, t) => acc + t.bags.length, 0);
   const totalTravelersCount = primaryTrip?.familyMembers?.length || 1;
 
-  const planLimits = {
-    FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver ($1.99/mo)' },
-    SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver Plan', nextUpgrade: 'Gold ($3.99/mo)' },
-    GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Gold Plan (Most Popular)', nextUpgrade: 'Platinum ($4.99/mo)' },
-    PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum All-Inclusive', nextUpgrade: null }
-  }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver ($1.99/mo)' };
+  const planLimits = (isFr
+    ? {
+        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Gratuit', nextUpgrade: 'Argent (1,99 $/mois)' },
+        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Forfait Argent', nextUpgrade: 'Or (3,99 $/mois)' },
+        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Forfait Or (Le plus populaire)', nextUpgrade: 'Platinum (4,99 $/mois)' },
+        PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum Tout-Inclus', nextUpgrade: null }
+      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Gratuit', nextUpgrade: 'Argent (1,99 $/mois)' }
+    : {
+        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver ($1.99/mo)' },
+        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver Plan', nextUpgrade: 'Gold ($3.99/mo)' },
+        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Gold Plan (Most Popular)', nextUpgrade: 'Platinum ($4.99/mo)' },
+        PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum All-Inclusive', nextUpgrade: null }
+      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver ($1.99/mo)' });
+
+  const getRecTabLabel = (tab: string) => {
+    if (!isFr) return tab;
+    switch (tab) {
+      case 'Overview': return 'Aperçu';
+      case 'Travellers': return 'Voyageurs';
+      case 'Luggage': return 'Bagages';
+      case 'Checklist': return 'Liste de bagages';
+      case 'AirlineRules': return 'Règles';
+      case 'Documents': return 'Documents';
+      case 'Summary': return 'Résumé';
+      default: return tab;
+    }
+  };
 
   return (
     <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-8 animate-in fade-in duration-200">
@@ -225,17 +251,23 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         <div className="space-y-3 max-w-2xl relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[11px] font-bold text-purple-200 border border-white/15">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Travel Command Center</span>
+            <span>{isFr ? 'Centre de commande voyage' : 'Travel Command Center'}</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
-            {hasCreatedTrips
-              ? `Welcome Back to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`
-              : `Welcome to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`}
+            {isFr
+              ? hasCreatedTrips
+                ? `Bon retour sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
+                : `Bienvenue sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
+              : hasCreatedTrips
+                ? `Welcome Back to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`
+                : `Welcome to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`}
           </h1>
 
           <p className="text-sm sm:text-base text-purple-100/90 font-medium leading-relaxed">
-            Let&apos;s get your next trip ready. Track baggage limits, deduct empty suitcase tare weight, and monitor departure readiness.
+            {isFr
+              ? 'Préparez votre prochain voyage. Suivez les limites de bagages, déduisez le poids à vide (tare) des valises et vérifiez votre état de préparation.'
+              : "Let's get your next trip ready. Track baggage limits, deduct empty suitcase tare weight, and monitor departure readiness."}
           </p>
 
           <div className="pt-2 flex items-center gap-3 flex-wrap">
@@ -245,7 +277,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               className="h-10 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-purple-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-md shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
-              <span>Create My Next Trip</span>
+              <span>{isFr ? 'Créer mon prochain voyage' : 'Create My Next Trip'}</span>
             </button>
 
             <button
@@ -254,7 +286,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer border border-white/20"
             >
               <Luggage className="w-4 h-4 text-purple-200" />
-              <span>Luggage Library</span>
+              <span>{isFr ? 'Bibliothèque de bagages' : 'Luggage Library'}</span>
             </button>
 
             {onOpenOnboarding && (
@@ -264,7 +296,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 className="h-10 px-3.5 rounded-xl text-purple-200 hover:text-white hover:bg-white/10 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                <span>Onboarding Guide</span>
+                <span>{isFr ? 'Guide de démarrage' : 'Onboarding Guide'}</span>
               </button>
             )}
 
@@ -274,10 +306,10 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 onClick={handleClearDemo}
                 disabled={clearingDemo}
                 className="h-10 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-rose-400/30"
-                title="Remove sample demo trip and demo suitcases"
+                title={isFr ? 'Supprimer le voyage exemple et les valises de démonstration' : 'Remove sample demo trip and demo suitcases'}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${clearingDemo ? 'animate-spin' : ''}`} />
-                <span>Clear Demo Data</span>
+                <span>{isFr ? 'Effacer la démo' : 'Clear Demo Data'}</span>
               </button>
             )}
           </div>
@@ -288,10 +320,10 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shrink-0 w-full md:w-80 space-y-3 relative z-10">
             <div className="flex items-center justify-between text-xs">
               <span className="font-black uppercase tracking-wider text-purple-200 text-[10px] flex items-center gap-1">
-                <span>Next Departure</span>
+                <span>{isFr ? 'Prochain départ' : 'Next Departure'}</span>
                 {primaryTrip.isDemo && (
                   <span className="px-1.5 py-0.2 rounded bg-amber-400 text-purple-950 font-black text-[9px]">
-                    DEMO
+                    {isFr ? 'DÉMO' : 'DEMO'}
                   </span>
                 )}
               </span>
@@ -317,13 +349,13 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
 
             <div className="text-[11px] text-purple-100 flex items-center justify-between">
-              <span className="truncate">{cleanDuplicateCitySuffix(primaryTrip.originCity) || 'Origin'} → {cleanDuplicateCitySuffix(primaryTrip.destinationCity) || primaryTrip.name}</span>
+              <span className="truncate">{cleanDuplicateCitySuffix(primaryTrip.originCity) || (isFr ? 'Départ' : 'Origin')} → {cleanDuplicateCitySuffix(primaryTrip.destinationCity) || primaryTrip.name}</span>
               <button
                 type="button"
                 onClick={() => onOpenTripWorkspace(primaryTrip, 'Overview')}
                 className="font-bold text-amber-300 hover:underline flex items-center gap-1 shrink-0 ml-2 cursor-pointer"
               >
-                <span>Manage</span>
+                <span>{isFr ? 'Gérer' : 'Manage'}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -331,9 +363,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         ) : (
           <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shrink-0 w-full md:w-80 space-y-3 text-center relative z-10">
             <Compass className="w-8 h-8 text-amber-300 mx-auto" />
-            <div className="text-xs font-bold text-white">No Upcoming Trips Planned</div>
+            <div className="text-xs font-bold text-white">{isFr ? 'Aucun voyage à venir' : 'No Upcoming Trips Planned'}</div>
             <p className="text-[11px] text-purple-200">
-              Create your first trip to unlock baggage fee calculations and packing checklists.
+              {isFr
+                ? 'Créez votre premier voyage pour calculer les frais de bagages et préparer vos listes.'
+                : 'Create your first trip to unlock baggage fee calculations and packing checklists.'}
             </p>
             <button
               type="button"
@@ -341,7 +375,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               className="w-full h-8 rounded-lg bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs flex items-center justify-center gap-1 shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
-              <span>Create My First Trip</span>
+              <span>{isFr ? 'Créer mon premier voyage' : 'Create My First Trip'}</span>
             </button>
           </div>
         )}
@@ -352,7 +386,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="text-xs font-black uppercase tracking-wider text-slate-500">Your Subscription Plan</span>
+              <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+                {isFr ? 'Votre forfait actuel' : 'Your Subscription Plan'}
+              </span>
               <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
                 <span>{planLimits.label}</span>
@@ -360,32 +396,32 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
               {isTrialActive && (
                 <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <span>⏳ 7-Day Platinum Trial · {trialTimeLeftText}</span>
+                  <span>⏳ {isFr ? 'Essai Platinum 7 jours' : '7-Day Platinum Trial'} · {trialTimeLeftText}</span>
                 </span>
               )}
 
               {isReferralPlatinumActive && (
                 <span className="text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-50 dark:bg-fuchsia-950/60 border border-fuchsia-200 dark:border-fuchsia-800 px-2.5 py-0.5 rounded-full">
-                  🎁 Referral Platinum · {referralTimeLeftText}
+                  🎁 {isFr ? 'Platinum parrainage' : 'Referral Platinum'} · {referralTimeLeftText}
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-300 pt-1 flex-wrap">
               <span>
-                <strong>Travelers:</strong> {totalTravelersCount} / {planLimits.travelers === 999 ? 'Unlimited' : planLimits.travelers}
+                <strong>{isFr ? 'Voyageurs :' : 'Travelers:'}</strong> {totalTravelersCount} / {planLimits.travelers === 999 ? (isFr ? 'Illimité' : 'Unlimited') : planLimits.travelers}
               </span>
               <span>·</span>
               <span>
-                <strong>Active Trips:</strong> {activeTripsCount} / {planLimits.activeTrips === 999 ? 'Unlimited' : planLimits.activeTrips}
+                <strong>{isFr ? 'Voyages actifs :' : 'Active Trips:'}</strong> {activeTripsCount} / {planLimits.activeTrips === 999 ? (isFr ? 'Illimité' : 'Unlimited') : planLimits.activeTrips}
               </span>
               <span>·</span>
               <span>
-                <strong>Bags Allowed:</strong> {totalBagsCount} / {planLimits.bags === 999 ? 'Unlimited' : `${planLimits.bags} max`}
+                <strong>{isFr ? 'Bagages permis :' : 'Bags Allowed:'}</strong> {totalBagsCount} / {planLimits.bags === 999 ? (isFr ? 'Illimité' : 'Unlimited') : `${planLimits.bags} max`}
               </span>
               <span>·</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                ✓ Multi-Device Cloud Sync Included
+                ✓ {isFr ? 'Synchronisation infonuagique multi-appareils incluse' : 'Multi-Device Cloud Sync Included'}
               </span>
             </div>
           </div>
@@ -399,26 +435,32 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     trackEvent('premium_feature_clicked', { feature: 'plan_card_upgrade', target_tier: planLimits.nextUpgrade });
                     trackEvent('upgrade_button_clicked', { source: 'dashboard_plan_card' });
                     openPaywall(
-                      tier === 'FREE'
-                        ? `Free plan includes 1 active trip and 2 bags. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
-                        : `Upgrade to ${planLimits.nextUpgrade} for more active trips and companion luggage sharing.`,
+                      isFr
+                        ? tier === 'FREE'
+                          ? `Le forfait Gratuit inclut 1 voyage actif et 2 bagages. ${trialCta} — ${trialTerms}`
+                          : `Passez à ${planLimits.nextUpgrade} pour débloquer plus de voyages actifs et le partage de bagages.`
+                        : tier === 'FREE'
+                          ? `Free plan includes 1 active trip and 2 bags. ${trialCta} — ${trialTerms}`
+                          : `Upgrade to ${planLimits.nextUpgrade} for more active trips and companion luggage sharing.`,
                       {
                         context: 'plans',
-                        preValueNotice: 'Finish packing this trip first — or view all plans on the Pricing page.'
+                        preValueNotice: isFr
+                          ? 'Terminez d’abord de préparer ce voyage — ou consultez tous les forfaits sur la page Tarifs.'
+                          : 'Finish packing this trip first — or view all plans on the Pricing page.'
                       }
                     );
                   }}
                   className="h-9 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/20 active:scale-95 transition-all cursor-pointer"
                 >
                   <Crown className="w-3.5 h-3.5 text-amber-300" />
-                  <span>{tier === 'FREE' ? 'Try 7 days free' : `Upgrade: ${planLimits.nextUpgrade}`}</span>
+                  <span>{isFr ? (tier === 'FREE' ? 'Essayer 7 jours gratuits' : `Passer à : ${planLimits.nextUpgrade}`) : (tier === 'FREE' ? 'Try 7 days free' : `Upgrade: ${planLimits.nextUpgrade}`)}</span>
                 </button>
               )}
               <a
-                href="/pricing"
+                href={lPath('/pricing')}
                 className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold flex items-center transition-colors cursor-pointer"
               >
-                View All Plans
+                {isFr ? 'Voir tous les forfaits' : 'View All Plans'}
               </a>
             </div>
           )}
@@ -430,10 +472,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-              Quick Travel Tools
+              {isFr ? 'Outils de voyage rapides' : 'Quick Travel Tools'}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Immediate access to GateReady&apos;s real luggage calculators and travel tools.
+              {isFr
+                ? 'Accès immédiat aux calculateurs de bagages et outils pratiques de GateReady.'
+                : "Immediate access to GateReady's real luggage calculators and travel tools."}
             </p>
           </div>
         </div>
@@ -442,7 +486,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           
           {/* Card 1: Baggage Fee Calculator */}
           <div 
-            onClick={() => handleQuickCardClick('baggage_fee_calculator', '/baggage-fee-calculator')}
+            onClick={() => handleQuickCardClick('baggage_fee_calculator', lPath('/baggage-fee-calculator'))}
             className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
           >
             <div className="space-y-2">
@@ -450,21 +494,23 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Calculator className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                Baggage Fee Calculator
+                {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Calculate carry-on and checked luggage fees across 42 airlines by fare family (Basic Economy, Standard, Flex).
+                {isFr
+                  ? 'Calculez les frais de bagages de cabine et enregistrés pour 42 compagnies aériennes selon votre classe tarifaire.'
+                  : 'Calculate carry-on and checked luggage fees across 42 airlines by fare family (Basic Economy, Standard, Flex).'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>Open Calculator</span>
+              <span>{isFr ? 'Ouvrir le calculateur' : 'Open Calculator'}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
 
           {/* Card 2: 42 Airline Baggage Guides */}
           <div 
-            onClick={() => handleQuickCardClick('airline_guides', '/airlines')}
+            onClick={() => handleQuickCardClick('airline_guides', lPath('/airlines'))}
             className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
           >
             <div className="space-y-2">
@@ -472,14 +518,16 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Plane className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                42 Airline Baggage Guides
+                {isFr ? 'Guides de 42 compagnies aériennes' : '42 Airline Baggage Guides'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Check published carry-on sizer box dimensions, weight caps, and baggage tariffs verified continuously.
+                {isFr
+                  ? 'Consultez les dimensions des gabarits de cabine, les limites de poids et les tarifs publiés, vérifiés régulièrement.'
+                  : 'Check published carry-on sizer box dimensions, weight caps, and baggage tariffs verified continuously.'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>Browse Airline Guides</span>
+              <span>{isFr ? 'Parcourir les guides' : 'Browse Airline Guides'}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -494,14 +542,16 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Luggage className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                Luggage Library & Tare Scales
+                {isFr ? 'Bibliothèque de bagages et tare' : 'Luggage Library & Tare Scales'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Subtract empty suitcase tare weight (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) and calibrate your bags before packing.
+                {isFr
+                  ? 'Soustrayez le poids à vide (tare : 5,5–7,0 lb en cabine, 8,5–10,5 lb enregistré) et calibrez vos valises avant de faire vos bagages.'
+                  : 'Subtract empty suitcase tare weight (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) and calibrate your bags before packing.'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>Manage Luggage Profiles</span>
+              <span>{isFr ? 'Gérer mes valises' : 'Manage Luggage Profiles'}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -516,21 +566,27 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Wallet className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                Travel Wallet & PNRs
+                {isFr ? 'Portefeuille de voyage et PNR' : 'Travel Wallet & PNRs'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Store airline reservation codes, frequent flyer accounts, and passport expiry reminders offline.
+                {isFr
+                  ? 'Conservez vos codes de réservation, numéros de fidélité aérienne et dates d’expiration de passeport hors ligne.'
+                  : 'Store airline reservation codes, frequent flyer accounts, and passport expiry reminders offline.'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>Open Travel Wallet ({walletAccounts.length} saved)</span>
+              <span>
+                {isFr
+                  ? `Ouvrir le portefeuille (${walletAccounts.length} enregistré${walletAccounts.length > 1 ? 's' : ''})`
+                  : `Open Travel Wallet (${walletAccounts.length} saved)`}
+              </span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
 
           {/* Card 5: Carry-on & Entry Checker */}
           <div 
-            onClick={() => handleQuickCardClick('entry_requirements', '/entry-requirements')}
+            onClick={() => handleQuickCardClick('entry_requirements', lPath('/entry-requirements'))}
             className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
           >
             <div className="space-y-2">
@@ -538,14 +594,16 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                Carry-On & Entry Quick-Check
+                {isFr ? 'Vérificateur entrée et cabine' : 'Carry-On & Entry Quick-Check'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Check 6-month passport validity buffers, electronic travel authorizations, and CATSA/TSA liquids rules.
+                {isFr
+                  ? 'Vérifiez la règle des 6 mois de passeport, les autorisations AVE/ESTA et les règles 3-1-1 de l’ACSTA/TSA sur les liquides.'
+                  : 'Check 6-month passport validity buffers, electronic travel authorizations, and CATSA/TSA liquids rules.'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>Check Requirements</span>
+              <span>{isFr ? 'Vérifier les exigences' : 'Check Requirements'}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -566,14 +624,20 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                Packing & Departure Checklist
+                {isFr ? 'Liste de bagages et préparation' : 'Packing & Departure Checklist'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                Customized checklists organized by traveler and suitcase with tare weight subtraction and bag rebalancing.
+                {isFr
+                  ? 'Listes personnalisées par voyageur et par valise avec déduction du poids à vide (tare) et rééquilibrage des bagages.'
+                  : 'Customized checklists organized by traveler and suitcase with tare weight subtraction and bag rebalancing.'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{primaryTrip ? 'Open Active Checklist' : 'Create Trip to Start Checklist'}</span>
+              <span>
+                {isFr
+                  ? primaryTrip ? 'Ouvrir la liste active' : 'Créer un voyage pour commencer'
+                  : primaryTrip ? 'Open Active Checklist' : 'Create Trip to Start Checklist'}
+              </span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -586,13 +650,13 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <span>Your Upcoming Travel</span>
+              <span>{isFr ? 'Vos prochains voyages' : 'Your Upcoming Travel'}</span>
               <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-                {upcomingTrips.length} {upcomingTrips.length === 1 ? 'Trip' : 'Trips'}
+                {upcomingTrips.length} {isFr ? (upcomingTrips.length === 1 ? 'voyage' : 'voyages') : (upcomingTrips.length === 1 ? 'Trip' : 'Trips')}
               </span>
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Select a trip to enter the dedicated preparation workspace.
+              {isFr ? 'Sélectionnez un voyage pour ouvrir son espace de préparation dédié.' : 'Select a trip to enter the dedicated preparation workspace.'}
             </p>
           </div>
 
@@ -602,7 +666,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             className="h-8.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition-all"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>Add Trip</span>
+            <span>{isFr ? 'Ajouter un voyage' : 'Add Trip'}</span>
           </button>
         </div>
 
@@ -614,10 +678,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
             <div className="max-w-md mx-auto space-y-1.5">
               <h3 className="font-black text-base sm:text-lg text-slate-900 dark:text-white">
-                No Trips Yet — Ready for Your Next Adventure?
+                {isFr ? 'Aucun voyage pour l’instant — prêt pour le départ ?' : 'No Trips Yet — Ready for Your Next Adventure?'}
               </h3>
               <p className="text-xs text-slate-500 leading-relaxed">
-                Create your first trip to start organizing your travel plans, deducting empty suitcase tare, and checking published airline baggage limits.
+                {isFr
+                  ? 'Créez votre premier voyage pour organiser vos préparatifs, soustraire le poids à vide des valises et vérifier les franchises des transporteurs.'
+                  : 'Create your first trip to start organizing your travel plans, deducting empty suitcase tare, and checking published airline baggage limits.'}
               </p>
             </div>
             <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
@@ -627,7 +693,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-md"
               >
                 <Plus className="w-4 h-4" />
-                <span>Create My First Trip</span>
+                <span>{isFr ? 'Créer mon premier voyage' : 'Create My First Trip'}</span>
               </button>
               {onLoadDemoTrip && (
                 <button
@@ -635,7 +701,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                   onClick={onLoadDemoTrip}
                   className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs cursor-pointer"
                 >
-                  Start with a sample trip
+                  {isFr ? 'Commencer avec un voyage exemple' : 'Start with a sample trip'}
                 </button>
               )}
             </div>
@@ -643,7 +709,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {upcomingTrips.map(({ trip, daysRemaining, isToday, isTomorrow, formattedCountdown }) => {
-              const score = calculateTravelReadinessScore(trip);
+              const score = calculateTravelReadinessScore(trip, lang);
               const allItems = trip.bags.flatMap((b) => b.items);
               const totalItems = allItems.length;
               const packedItems = allItems.filter((i) => i.isPacked).length;
@@ -655,7 +721,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               let hasOverweight = false;
               let hasApproaching = false;
               trip.bags.forEach((bag) => {
-                const status = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType);
+                const status = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang);
                 if (status.isOverweight) hasOverweight = true;
                 else if (status.isNearLimit) hasApproaching = true;
               });
@@ -680,7 +746,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               originLabel && destLabel
                                 ? `${originLabel} → ${destLabel}`
                                 : destLabel || originLabel || '';
-                            const cardTitle = trip.name?.trim() || routeText || 'Untitled Trip';
+                            const cardTitle = trip.name?.trim() || routeText || (isFr ? 'Voyage sans titre' : 'Untitled Trip');
                             return (
                               <>
                                 <div className="flex items-center gap-2">
@@ -689,7 +755,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                                   </h3>
                                   {trip.isDemo && (
                                     <span className="px-1.5 py-0.2 rounded bg-amber-400 text-purple-950 font-black text-[9px] shrink-0">
-                                      Sample trip
+                                      {isFr ? 'Voyage exemple' : 'Sample trip'}
                                     </span>
                                   )}
                                 </div>
@@ -726,7 +792,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         </span>
                         {trip.departureDate && (
                           <p className="text-[10px] text-slate-400 mt-1">
-                            {trip.departureDate} {trip.departureTime ? `at ${trip.departureTime}` : ''}
+                            {trip.departureDate} {trip.departureTime ? `${isFr ? 'à' : 'at'} ${trip.departureTime}` : ''}
                           </p>
                         )}
                       </div>
@@ -737,10 +803,19 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-purple-600" />
-                          <span>Packing Progress: {totalItems > 0 ? `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)` : 'No items added yet'}</span>
+                          <span>
+                            {isFr ? 'Avancement :' : 'Packing Progress:'}{' '}
+                            {totalItems > 0
+                              ? isFr
+                                ? `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`
+                                : `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`
+                              : isFr
+                                ? 'Aucun article ajouté'
+                                : 'No items added yet'}
+                          </span>
                         </span>
                         <span className="font-black text-slate-900 dark:text-white">
-                          Score: {score.totalScore}/100
+                          {isFr ? 'Indice :' : 'Score:'} {score.totalScore}/100
                         </span>
                       </div>
 
@@ -757,25 +832,25 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Users className="w-3 h-3 text-purple-600" />
-                          {travelersCount} {travelersCount === 1 ? 'Traveler' : 'Travelers'}
+                          {travelersCount} {isFr ? (travelersCount === 1 ? 'voyageur' : 'voyageurs') : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
                         </span>
                         <span>·</span>
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Luggage className="w-3 h-3 text-purple-600" />
-                          {bagsCount} {bagsCount === 1 ? 'Suitcase' : 'Suitcases'}
+                          {bagsCount} {isFr ? (bagsCount === 1 ? 'valise' : 'valises') : (bagsCount === 1 ? 'Suitcase' : 'Suitcases')}
                         </span>
                         <span>·</span>
                         {hasOverweight ? (
                           <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-bold">
-                            <AlertCircle className="w-3 h-3" /> Exceeds Weight Limit
+                            <AlertCircle className="w-3 h-3" /> {isFr ? 'Dépasse la limite de poids' : 'Exceeds Weight Limit'}
                           </span>
                         ) : hasApproaching ? (
                           <span className="inline-flex items-center gap-1 text-amber-600 font-bold">
-                            <AlertCircle className="w-3 h-3" /> Approaching Limit
+                            <AlertCircle className="w-3 h-3" /> {isFr ? 'Près de la limite' : 'Approaching Limit'}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-                            <Check className="w-3 h-3" /> All Bags Within Limits
+                            <Check className="w-3 h-3" /> {isFr ? 'Tous les bagages conformes' : 'All Bags Within Limits'}
                           </span>
                         )}
                       </div>
@@ -790,21 +865,21 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         onClick={() => onOpenTripWorkspace(trip, 'Checklist')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        Checklist
+                        {isFr ? 'Liste' : 'Checklist'}
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'Luggage')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        Luggage ({trip.bags.length})
+                        {isFr ? 'Bagages' : 'Luggage'} ({trip.bags.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'AirlineRules')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        Allowances
+                        {isFr ? 'Franchises' : 'Allowances'}
                       </button>
                     </div>
 
@@ -813,7 +888,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         type="button"
                         onClick={() => setTripToDelete(trip)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                        title="Delete Trip"
+                        title={isFr ? 'Supprimer le voyage' : 'Delete Trip'}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -823,7 +898,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         onClick={() => onOpenTripWorkspace(trip, 'Overview')}
                         className="h-8.5 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
                       >
-                        <span>Open Workspace</span>
+                        <span>{isFr ? 'Ouvrir l’espace' : 'Open Workspace'}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -842,14 +917,20 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             <div className="space-y-0.5">
               <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
                 <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
-                <span>Recommended Next Actions for {primaryTrip.name}</span>
+                <span>
+                  {isFr
+                    ? `Prochaines actions recommandées pour ${primaryTrip.name}`
+                    : `Recommended Next Actions for ${primaryTrip.name}`}
+                </span>
               </h3>
               <p className="text-xs text-slate-500">
-                Complete these high-priority steps to raise your Travel Readiness Score to 100%.
+                {isFr
+                  ? 'Complétez ces étapes prioritaires pour porter votre indice de préparation à 100 %.'
+                  : 'Complete these high-priority steps to raise your Travel Readiness Score to 100%.'}
               </p>
             </div>
             <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-              {primaryScore.recommendedNextActions.length} Pending
+              {primaryScore.recommendedNextActions.length} {isFr ? 'en attente' : 'Pending'}
             </span>
           </div>
 
@@ -865,10 +946,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.2 rounded ${
                       rec.priority === 'HIGH' ? 'bg-rose-100 text-rose-700' : 'bg-purple-100 text-purple-700'
                     }`}>
-                      {rec.priority} Priority
+                      {isFr
+                        ? `Priorité ${rec.priority === 'HIGH' ? 'haute' : rec.priority === 'MEDIUM' ? 'moyenne' : 'basse'}`
+                        : `${rec.priority} Priority`}
                     </span>
                     <span className="text-[10px] font-bold text-slate-400 group-hover:text-purple-600 transition-colors">
-                      {rec.targetTab}
+                      {getRecTabLabel(rec.targetTab)}
                     </span>
                   </div>
                   <h4 className="font-bold text-xs text-slate-900 dark:text-white">
@@ -898,7 +981,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             className="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none"
           >
             <ChevronDown className={`w-4 h-4 transition-transform ${showPastTrips ? 'rotate-180' : ''}`} />
-            <span>Past Departed Trips ({pastTrips.length})</span>
+            <span>{isFr ? `Voyages passés (${pastTrips.length})` : `Past Departed Trips (${pastTrips.length})`}</span>
           </button>
 
           {showPastTrips && (
@@ -913,11 +996,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       {trip.name}
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      Departed {trip.departureDate || 'past'}
+                      {isFr ? `Parti (${trip.departureDate || 'passé'})` : `Departed ${trip.departureDate || 'past'}`}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    {trip.companyName} · {trip.bags.length} {trip.bags.length === 1 ? 'bag' : 'bags'} · {trip.bags.flatMap((b) => b.items).length} {trip.bags.flatMap((b) => b.items).length === 1 ? 'item' : 'items'}
+                    {trip.companyName} · {trip.bags.length} {isFr ? (trip.bags.length === 1 ? 'bagage' : 'bagages') : (trip.bags.length === 1 ? 'bag' : 'bags')} · {trip.bags.flatMap((b) => b.items).length} {isFr ? (trip.bags.flatMap((b) => b.items).length === 1 ? 'article' : 'articles') : (trip.bags.flatMap((b) => b.items).length === 1 ? 'item' : 'items')}
                   </p>
                   <div className="pt-2 flex items-center justify-between">
                     <button
@@ -925,7 +1008,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       onClick={() => onOpenTripWorkspace(trip, 'Overview')}
                       className="text-purple-600 dark:text-purple-400 font-bold hover:underline"
                     >
-                      View Trip Record
+                      {isFr ? 'Voir la fiche du voyage' : 'View Trip Record'}
                     </button>
                     <button
                       type="button"
@@ -952,13 +1035,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </div>
               <div>
                 <h3 className="font-black text-sm text-slate-900 dark:text-white">
-                  Delete &ldquo;{tripToDelete.name}&rdquo;?
+                  {isFr ? `Supprimer « ${tripToDelete.name} » ?` : <>Delete &ldquo;{tripToDelete.name}&rdquo;?</>}
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   {(() => {
                     const allDeleteItems = tripToDelete.bags.flatMap((b) => b.items || []);
                     const packedDeleteCount = allDeleteItems.filter((i) => i.isPacked).length;
-                    return (
+                    return isFr ? (
+                      <>
+                        Ce voyage contient {tripToDelete.bags.length} {tripToDelete.bags.length === 1 ? 'bagage' : 'bagages'} et {packedDeleteCount} {packedDeleteCount === 1 ? 'article emballé' : 'articles emballés'} ({allDeleteItems.length} au total).
+                      </>
+                    ) : (
                       <>
                         This trip contains {tripToDelete.bags.length} {tripToDelete.bags.length === 1 ? 'bag' : 'bags'} and {packedDeleteCount} {packedDeleteCount === 1 ? 'packed item' : 'packed items'} ({allDeleteItems.length} total).
                       </>
@@ -969,7 +1056,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Are you sure you want to delete this trip? All baggage tare settings, packed items, and travel document checks for this trip will be removed.
+              {isFr
+                ? 'Voulez-vous vraiment supprimer ce voyage ? Tous les réglages de tare, articles emballés et vérifications de documents pour ce voyage seront supprimés.'
+                : 'Are you sure you want to delete this trip? All baggage tare settings, packed items, and travel document checks for this trip will be removed.'}
             </p>
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -978,7 +1067,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 onClick={() => setTripToDelete(null)}
                 className="h-9 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer"
               >
-                Cancel
+                {isFr ? 'Annuler' : 'Cancel'}
               </button>
               <button
                 type="button"
@@ -989,7 +1078,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 }}
                 className="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
               >
-                Confirm Delete
+                {isFr ? 'Confirmer la suppression' : 'Confirm Delete'}
               </button>
             </div>
           </div>

@@ -7,6 +7,13 @@ import dotenv from 'dotenv';
 import { getPageHtmlContent, getNotFoundPageHtml } from './src/pages/serverPagesHtml';
 import { getAirlineGuideByAnySlug } from './src/data/airlineGuidesData';
 import { buildStructuredDataGraph, getCanonicalUrl } from './src/pages/structuredData';
+import {
+  AppLang,
+  buildHreflangHtml,
+  detectLangFromPath,
+  localizePath,
+  stripLangPrefix
+} from './src/i18n/config';
 
 dotenv.config();
 
@@ -190,20 +197,43 @@ app.post('/api/send-packing-list', async (req: Request, res: Response) => {
   }
 });
 
-// 301 Permanent Redirect: /feedback/ -> /contact/
+// 301 Permanent Redirects: deprecated/alias routes (EN & FR)
 app.get(['/feedback', '/feedback/'], (_req: Request, res: Response) => {
   return res.redirect(301, '/contact');
 });
+app.get(['/fr/feedback', '/fr/feedback/'], (_req: Request, res: Response) => {
+  return res.redirect(301, '/fr/contact');
+});
 
-// 301 Permanent Redirect: /fee-calculator -> /baggage-fee-calculator/
 app.get(['/fee-calculator', '/fee-calculator/'], (_req: Request, res: Response) => {
   return res.redirect(301, '/baggage-fee-calculator/');
 });
+app.get(['/fr/fee-calculator', '/fr/fee-calculator/'], (_req: Request, res: Response) => {
+  return res.redirect(301, '/fr/baggage-fee-calculator/');
+});
 
-// 301 Permanent Redirect: /airline-guides -> /airlines/
 app.get(['/airline-guides', '/airline-guides/'], (_req: Request, res: Response) => {
   return res.redirect(301, '/airlines/');
 });
+app.get(['/fr/airline-guides', '/fr/airline-guides/'], (_req: Request, res: Response) => {
+  return res.redirect(301, '/fr/airlines/');
+});
+
+// Helper to resolve XML/text static files from public/ or dist/
+function servePublicOrDistFile(res: Response, filename: string, contentType: string) {
+  const publicPath = path.resolve(__dirname, 'public', filename);
+  const distPath = path.resolve(__dirname, 'dist', filename);
+  const resolved = fs.existsSync(publicPath) ? publicPath : distPath;
+  if (fs.existsSync(resolved)) {
+    res.setHeader('Content-Type', contentType);
+    return res.sendFile(resolved);
+  }
+  return res.status(404).type('text/plain').send('Not Found');
+}
+
+function escapeAttr(val: string): string {
+  return val.replace(/"/g, '&quot;');
+}
 
 // Setup Vite middleware in dev or static files in production
 async function startServer() {
@@ -219,14 +249,7 @@ async function startServer() {
 
   // Explicit route for llms.txt (plain text/markdown, never SPA fallback)
   app.get('/llms.txt', (_req: Request, res: Response) => {
-    const publicLlmsPath = path.resolve(__dirname, 'public', 'llms.txt');
-    const distLlmsPath = path.resolve(__dirname, 'dist', 'llms.txt');
-    const llmsPath = fs.existsSync(publicLlmsPath) ? publicLlmsPath : distLlmsPath;
-    if (fs.existsSync(llmsPath)) {
-      res.setHeader('Content-Type', 'text/plain; charset=utf-8');
-      return res.sendFile(llmsPath);
-    }
-    res.status(404).type('text/plain').send('Not Found');
+    return servePublicOrDistFile(res, 'llms.txt', 'text/plain; charset=utf-8');
   });
 
   // Explicit route for robots.txt
@@ -244,16 +267,15 @@ async function startServer() {
     );
   });
 
-  // Explicit route for sitemap.xml
+  // Explicit routes for sitemap index and EN/FR sub-sitemaps
   app.get('/sitemap.xml', (_req: Request, res: Response) => {
-    const publicSitemapPath = path.resolve(__dirname, 'public', 'sitemap.xml');
-    const distSitemapPath = path.resolve(__dirname, 'dist', 'sitemap.xml');
-    const sitemapPath = fs.existsSync(publicSitemapPath) ? publicSitemapPath : distSitemapPath;
-    if (fs.existsSync(sitemapPath)) {
-      res.setHeader('Content-Type', 'application/xml; charset=utf-8');
-      return res.sendFile(sitemapPath);
-    }
-    res.status(404).send('Not Found');
+    return servePublicOrDistFile(res, 'sitemap.xml', 'application/xml; charset=utf-8');
+  });
+  app.get('/sitemap-en.xml', (_req: Request, res: Response) => {
+    return servePublicOrDistFile(res, 'sitemap-en.xml', 'application/xml; charset=utf-8');
+  });
+  app.get('/sitemap-fr.xml', (_req: Request, res: Response) => {
+    return servePublicOrDistFile(res, 'sitemap-fr.xml', 'application/xml; charset=utf-8');
   });
 
   async function sendTemplatedPage(
@@ -262,8 +284,10 @@ async function startServer() {
     meta: ReturnType<typeof getNotFoundPageHtml>['meta'],
     bodyHtml: string,
     statusCode: number,
-    robotsDirective?: string
+    robotsDirective?: string,
+    lang: AppLang = 'en-CA'
   ): Promise<boolean> {
+    const isFr = lang === 'fr-CA';
     const indexPath = isProduction
       ? path.resolve(__dirname, 'dist', 'index.html')
       : path.resolve(__dirname, 'index.html');
@@ -274,14 +298,20 @@ async function startServer() {
 
     let template = fs.readFileSync(indexPath, 'utf-8');
 
+    template = template.replace(/<html\s+lang="[^"]*">/, `<html lang="${lang}">`);
+    template = template.replace(
+      /<meta\s+property="og:locale"\s+content=".*?"\s*\/?>/,
+      `<meta property="og:locale" content="${isFr ? 'fr_CA' : 'en_CA'}" />`
+    );
+
     template = template.replace(/<title>.*?<\/title>/, `<title>${meta.title}</title>`);
     template = template.replace(
       /<meta\s+name="description"\s+content=".*?"\s*\/?>/,
-      `<meta name="description" content="${meta.description}" />`
+      `<meta name="description" content="${escapeAttr(meta.description)}" />`
     );
     template = template.replace(
       /<meta\s+name="keywords"\s+content=".*?"\s*\/?>/,
-      `<meta name="keywords" content="${meta.keywords}" />`
+      `<meta name="keywords" content="${escapeAttr(meta.keywords)}" />`
     );
     if (robotsDirective) {
       if (/<meta\s+name="robots"\s+content=".*?"\s*\/?>/i.test(template)) {
@@ -295,13 +325,13 @@ async function startServer() {
     }
     template = template.replace(
       /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/,
-      `<meta property="og:title" content="${meta.title}" />`
+      `<meta property="og:title" content="${escapeAttr(meta.title)}" />`
     );
     template = template.replace(
       /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/,
-      `<meta property="og:description" content="${meta.description}" />`
+      `<meta property="og:description" content="${escapeAttr(meta.description)}" />`
     );
-    const canonicalUrl = getCanonicalUrl(meta.path);
+    const canonicalUrl = getCanonicalUrl(meta.path, lang);
     template = template.replace(
       /<meta\s+property="og:url"\s+content=".*?"\s*\/?>/,
       `<meta property="og:url" content="${canonicalUrl}" />`
@@ -312,11 +342,11 @@ async function startServer() {
     );
     template = template.replace(
       /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/,
-      `<meta name="twitter:title" content="${meta.title}" />`
+      `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`
     );
     template = template.replace(
       /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/,
-      `<meta name="twitter:description" content="${meta.description}" />`
+      `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`
     );
     template = template.replace(
       /<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/,
@@ -327,8 +357,19 @@ async function startServer() {
       `<link rel="canonical" href="${canonicalUrl}" />`
     );
 
+    const localizedRoute = localizePath(meta.path, lang);
+    const hreflangTags = buildHreflangHtml(localizedRoute);
+    if (/<!-- HREFLANG_START -->[\s\S]*?<!-- HREFLANG_END -->/.test(template)) {
+      template = template.replace(
+        /<!-- HREFLANG_START -->[\s\S]*?<!-- HREFLANG_END -->/,
+        `<!-- HREFLANG_START -->\n    ${hreflangTags}\n    <!-- HREFLANG_END -->`
+      );
+    } else {
+      template = template.replace('</head>', `    ${hreflangTags}\n  </head>`);
+    }
+
     const jsonLdScript = `<script id="gateready-jsonld" type="application/ld+json">${JSON.stringify(
-      buildStructuredDataGraph(meta)
+      buildStructuredDataGraph(meta, lang)
     )}</script>`;
     if (/<!-- JSONLD_START -->[\s\S]*?<!-- JSONLD_END -->/.test(template)) {
       template = template.replace(
@@ -359,7 +400,7 @@ async function startServer() {
     return true;
   }
 
-  // Pre-rendered HTML routes for all informational pages, 42 airline guides, intent hubs, and true HTTP 404
+  // Pre-rendered HTML routes for all EN + FR informational pages, 42 airline guides, intent hubs, and true HTTP 404
   app.get('*', async (req: Request, res: Response, next) => {
     const pathname = req.path.replace(/\/+$/, '') || '/';
     if (
@@ -373,42 +414,46 @@ async function startServer() {
       return next();
     }
 
-    // Known app workspace route (/dashboard): serve SPA shell cleanly (200 OK)
-    if (pathname === '/dashboard') {
+    const lang = detectLangFromPath(pathname);
+    const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
+
+    // Known app workspace route (/dashboard or /fr/dashboard): serve SPA shell cleanly (200 OK)
+    if (basePath === '/dashboard') {
       return next();
     }
 
-    // 301 Permanent Redirect for non-canonical airline guide URLs / aliases
-    if (pathname.startsWith('/airlines/')) {
-      const slug = pathname.replace(/^\/airlines\//, '');
+    // 301 Permanent Redirect for non-canonical airline guide URLs / aliases (both EN and FR)
+    if (basePath.startsWith('/airlines/')) {
+      const slug = basePath.replace(/^\/airlines\//, '');
       if (slug) {
         const match = getAirlineGuideByAnySlug(slug);
         if (match && !match.isCanonical) {
-          return res.redirect(301, match.guide.canonicalPath);
+          return res.redirect(301, localizePath(match.guide.canonicalPath, lang));
         }
       }
     }
 
-    const pageData = getPageHtmlContent(pathname);
+    const pageData = getPageHtmlContent(basePath, lang);
     try {
       if (pageData) {
-        const sent = await sendTemplatedPage(req, res, pageData.meta, pageData.bodyHtml, 200);
+        const sent = await sendTemplatedPage(req, res, pageData.meta, pageData.bodyHtml, 200, undefined, lang);
         if (sent) return;
         return next();
       }
 
-      // Unrecognized path (including invalid /airlines/<unknown> slugs): return true HTTP 404 + noindex, nofollow
-      const notFound = getNotFoundPageHtml(req.path);
+      // Unrecognized path (including unknown /fr/... or /airlines/<unknown> slugs): return true HTTP 404 + noindex, nofollow
+      const notFound = getNotFoundPageHtml(req.path, lang);
       const sent = await sendTemplatedPage(
         req,
         res,
         notFound.meta,
         notFound.bodyHtml,
         404,
-        'noindex, nofollow'
+        'noindex, nofollow',
+        lang
       );
       if (sent) return;
-      return res.status(404).type('text/html').send('<h1>Page not found</h1>');
+      return res.status(404).type('text/html').send(lang === 'fr-CA' ? '<h1>Page introuvable</h1>' : '<h1>Page not found</h1>');
     } catch (e) {
       next(e);
     }
@@ -420,17 +465,24 @@ async function startServer() {
     app.use(express.static(path.resolve(__dirname, 'dist')));
     app.get('*', async (req: Request, res: Response) => {
       const pathname = req.path.replace(/\/+$/, '') || '/';
-      if (pathname === '/' || pathname === '/dashboard') {
+      const lang = detectLangFromPath(pathname);
+      const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
+      if (basePath === '/' || basePath === '/dashboard') {
+        const frIndex = path.resolve(__dirname, 'dist', 'fr', 'index.html');
+        if (lang === 'fr-CA' && fs.existsSync(frIndex)) {
+          return res.sendFile(frIndex);
+        }
         return res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
       }
-      const notFound = getNotFoundPageHtml(req.path);
+      const notFound = getNotFoundPageHtml(req.path, lang);
       const sent = await sendTemplatedPage(
         req,
         res,
         notFound.meta,
         notFound.bodyHtml,
         404,
-        'noindex, nofollow'
+        'noindex, nofollow',
+        lang
       );
       if (!sent) {
         res.status(404).sendFile(path.resolve(__dirname, 'dist', 'index.html'));

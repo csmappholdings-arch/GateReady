@@ -1,0 +1,274 @@
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { Globe } from 'lucide-react';
+import {
+  AppLang,
+  LANG_STORAGE_KEY,
+  detectLangFromPath,
+  localizePath,
+  stripLangPrefix
+} from './config';
+
+interface LanguageContextValue {
+  lang: AppLang;
+  isFr: boolean;
+  lPath: (rawPath: string) => string;
+  getSwitchHref: (targetLang: AppLang) => string;
+  switchLanguage: (targetLang: AppLang) => void;
+  setPreferredLang: (targetLang: AppLang) => void;
+}
+
+const LanguageContext = createContext<LanguageContextValue | null>(null);
+
+function resolveInitialLang(): AppLang {
+  if (typeof window === 'undefined') return 'en-CA';
+  const pathLang = detectLangFromPath(window.location.pathname);
+  if (pathLang === 'fr-CA') {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, 'fr-CA');
+    } catch {}
+    return 'fr-CA';
+  }
+  return 'en-CA';
+}
+
+export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const [lang, setLang] = useState<AppLang>(resolveInitialLang);
+
+  useEffect(() => {
+    const syncFromUrl = () => {
+      const next = detectLangFromPath(window.location.pathname);
+      setLang(next);
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, next);
+      } catch {}
+    };
+    window.addEventListener('popstate', syncFromUrl);
+    return () => window.removeEventListener('popstate', syncFromUrl);
+  }, []);
+
+  useEffect(() => {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = lang;
+    }
+  }, [lang]);
+
+  const setPreferredLang = useCallback((targetLang: AppLang) => {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, targetLang);
+    } catch {}
+  }, []);
+
+  const lPath = useCallback(
+    (rawPath: string) => localizePath(rawPath, lang),
+    [lang]
+  );
+
+  const getSwitchHref = useCallback((targetLang: AppLang) => {
+    if (typeof window === 'undefined') {
+      return targetLang === 'fr-CA' ? '/fr/' : '/';
+    }
+    const base = stripLangPrefix(window.location.pathname);
+    const fullWithQuery = `${base}${window.location.search}${window.location.hash}`;
+    return localizePath(fullWithQuery, targetLang);
+  }, []);
+
+  const switchLanguage = useCallback(
+    (targetLang: AppLang) => {
+      setPreferredLang(targetLang);
+      if (typeof window === 'undefined') return;
+      const targetHref = getSwitchHref(targetLang);
+      if (window.location.pathname + window.location.search + window.location.hash !== targetHref) {
+        window.location.assign(targetHref);
+      } else {
+        setLang(targetLang);
+      }
+    },
+    [getSwitchHref, setPreferredLang]
+  );
+
+  return (
+    <LanguageContext.Provider
+      value={{
+        lang,
+        isFr: lang === 'fr-CA',
+        lPath,
+        getSwitchHref,
+        switchLanguage,
+        setPreferredLang
+      }}
+    >
+      {children}
+    </LanguageContext.Provider>
+  );
+};
+
+export function useLanguage(): LanguageContextValue {
+  const ctx = useContext(LanguageContext);
+  if (ctx) return ctx;
+  const fallbackLang: AppLang =
+    typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA';
+  return {
+    lang: fallbackLang,
+    isFr: fallbackLang === 'fr-CA',
+    lPath: (rawPath: string) => localizePath(rawPath, fallbackLang),
+    getSwitchHref: (targetLang: AppLang) => {
+      if (typeof window === 'undefined') return targetLang === 'fr-CA' ? '/fr/' : '/';
+      const base = stripLangPrefix(window.location.pathname);
+      return localizePath(`${base}${window.location.search}${window.location.hash}`, targetLang);
+    },
+    switchLanguage: (targetLang: AppLang) => {
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, targetLang);
+      } catch {}
+      if (typeof window !== 'undefined') {
+        const base = stripLangPrefix(window.location.pathname);
+        window.location.assign(
+          localizePath(`${base}${window.location.search}${window.location.hash}`, targetLang)
+        );
+      }
+    },
+    setPreferredLang: (targetLang: AppLang) => {
+      try {
+        localStorage.setItem(LANG_STORAGE_KEY, targetLang);
+      } catch {}
+    }
+  };
+}
+
+export const useLanguageOptional = useLanguage;
+
+interface LanguageSwitcherProps {
+  variant?: 'header' | 'mobile' | 'footer';
+  className?: string;
+}
+
+export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
+  variant = 'header',
+  className = ''
+}) => {
+  const { lang, getSwitchHref, setPreferredLang } = useLanguage();
+  const enHref = getSwitchHref('en-CA');
+  const frHref = getSwitchHref('fr-CA');
+
+  if (variant === 'footer') {
+    return (
+      <div
+        className={`inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold ${className}`}
+        aria-label={lang === 'fr-CA' ? 'Sélecteur de langue' : 'Language switcher'}
+      >
+        <Globe className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+        <a
+          href={enHref}
+          hrefLang="en-CA"
+          lang="en-CA"
+          onClick={() => setPreferredLang('en-CA')}
+          aria-current={lang === 'en-CA' ? 'true' : undefined}
+          className={`px-1.5 py-0.5 rounded-md transition-colors ${
+            lang === 'en-CA'
+              ? 'bg-purple-600 text-white'
+              : 'text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300'
+          }`}
+        >
+          English
+        </a>
+        <span className="text-slate-300 dark:text-slate-700">/</span>
+        <a
+          href={frHref}
+          hrefLang="fr-CA"
+          lang="fr-CA"
+          onClick={() => setPreferredLang('fr-CA')}
+          aria-current={lang === 'fr-CA' ? 'true' : undefined}
+          className={`px-1.5 py-0.5 rounded-md transition-colors ${
+            lang === 'fr-CA'
+              ? 'bg-purple-600 text-white'
+              : 'text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300'
+          }`}
+        >
+          Français
+        </a>
+      </div>
+    );
+  }
+
+  if (variant === 'mobile') {
+    return (
+      <div
+        className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-bold ${className}`}
+        aria-label={lang === 'fr-CA' ? 'Langue' : 'Language'}
+      >
+        <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
+          <Globe className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+          <span>{lang === 'fr-CA' ? 'Langue' : 'Language'}</span>
+        </span>
+        <div className="inline-flex items-center gap-1">
+          <a
+            href={enHref}
+            hrefLang="en-CA"
+            lang="en-CA"
+            onClick={() => setPreferredLang('en-CA')}
+            aria-current={lang === 'en-CA' ? 'true' : undefined}
+            className={`px-2.5 py-1 rounded-lg transition-colors ${
+              lang === 'en-CA'
+                ? 'bg-purple-600 text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            EN
+          </a>
+          <a
+            href={frHref}
+            hrefLang="fr-CA"
+            lang="fr-CA"
+            onClick={() => setPreferredLang('fr-CA')}
+            aria-current={lang === 'fr-CA' ? 'true' : undefined}
+            className={`px-2.5 py-1 rounded-lg transition-colors ${
+              lang === 'fr-CA'
+                ? 'bg-purple-600 text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            FR
+          </a>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div
+      className={`inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-extrabold shrink-0 ${className}`}
+      aria-label={lang === 'fr-CA' ? 'Changer de langue' : 'Switch language'}
+    >
+      <a
+        href={enHref}
+        hrefLang="en-CA"
+        lang="en-CA"
+        title="English (Canada)"
+        onClick={() => setPreferredLang('en-CA')}
+        aria-current={lang === 'en-CA' ? 'true' : undefined}
+        className={`px-2 py-1 rounded-lg transition-colors ${
+          lang === 'en-CA'
+            ? 'bg-purple-600 text-white shadow-2xs'
+            : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
+        }`}
+      >
+        EN
+      </a>
+      <a
+        href={frHref}
+        hrefLang="fr-CA"
+        lang="fr-CA"
+        title="Français (Québec / Canada)"
+        onClick={() => setPreferredLang('fr-CA')}
+        aria-current={lang === 'fr-CA' ? 'true' : undefined}
+        className={`px-2 py-1 rounded-lg transition-colors ${
+          lang === 'fr-CA'
+            ? 'bg-purple-600 text-white shadow-2xs'
+            : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
+        }`}
+      >
+        FR
+      </a>
+    </div>
+  );
+};

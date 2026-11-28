@@ -1,0 +1,1366 @@
+import { AppLang } from './config';
+import { AirlineGuideItem } from '../data/airlineGuidesData';
+import { AirlineFeeData, BagFeeCalculationResult, getSplitBagUsdNotes } from '../data/baggageFeeData';
+import { AirlineFareFamily } from '../data/airlineFareFamilies';
+import { BaggageLimitInfo } from '../types/travel';
+import {
+  CarryOnWeightSectionData,
+  SportsEquipmentSectionData,
+  CabinBreakdownRow,
+  PorterFareComparisonRow,
+  GuideInternalLink
+} from '../data/airlineGuideSections';
+
+export function formatVerifiedDateFr(dateStr: string): string {
+  if (!dateStr) return dateStr;
+  const map: Record<string, string> = {
+    'November 27, 2026': '27 novembre 2026',
+    'November 26, 2026': '26 novembre 2026',
+    'November 4, 2026': '4 novembre 2026',
+    'October 15, 2026': '15 octobre 2026',
+    'Archived (Ceased May 2, 2026)': 'Archivé (cessation des vols le 2 mai 2026)'
+  };
+  return map[dateStr] || dateStr;
+}
+
+export function formatAirlineFeeFr(amount: number, currencySymbol: string, currency: string): string {
+  if (amount === 0) return 'Gratuit (0 $)';
+  if (currencySymbol === 'CAD $') return `${amount} $ CAD`;
+  if (currencySymbol === 'AUD $') return `${amount} $ AUD`;
+  if (currencySymbol === '€') return `${amount} € EUR`;
+  if (currencySymbol === '£') return `${amount} £ GBP`;
+  if (currencySymbol === '$') return `${amount} $ ${currency}`;
+  if (currencySymbol.includes(currency)) return `${currencySymbol}${amount}`;
+  return `${currencySymbol}${amount} ${currency}`;
+}
+
+export const CALCULATOR_INTRO_COPY_FR =
+  'Calculez les frais estimatifs pour bagage enregistré, bagage de cabine et supplément pour excédent de poids sur 42 compagnies aériennes — entièrement gratuit, sans compte requis. Comparez les barèmes publiés pour Turkish Airlines, Air Canada, WestJet, Flair Airlines et 38 autres transporteurs mondiaux avant de faire vos valises.';
+
+export const SEARCH_STRENGTHENED_GUIDE_LINKS_FR: GuideInternalLink[] = [
+  {
+    href: '/fr/airlines/flair-airlines-baggage',
+    anchorText: 'Taille de l’article personnel et frais chez Flair Airlines',
+    summary: 'Article personnel gratuit de 17 x 13 x 6 po (43 x 33 x 15 cm), bagage de cabine dès 39 $ CAD et bagage enregistré dès 49 $ CAD.'
+  },
+  {
+    href: '/fr/airlines/finnair-baggage',
+    anchorText: 'Politique de bagages Finnair et limite de 8 kg en cabine',
+    summary: 'Plafond combiné de 17,6 lb (8 kg) en cabine, comparaison Superlight vs Classic et règles pour équipement sportif.'
+  },
+  {
+    href: '/fr/airlines/singapore-airlines-baggage',
+    anchorText: 'Règles de bagages Singapore Airlines et limite de 7 kg',
+    summary: 'Tableaux Économie vs Affaires par cabine, plafond de 15,4 lb (7 kg) en cabine et équipement sportif.'
+  },
+  {
+    href: '/fr/airlines/porter-airlines-baggage',
+    anchorText: 'Format de cabine Porter Airlines et tarifs Basic vs Standard',
+    summary: 'Dimensions de cabine 21,5 x 15,5 x 9 po, exclusions PorterClassic Basic et bagage enregistré à 35 $ CAD.'
+  },
+  {
+    href: '/fr/airlines/turkish-airlines-baggage',
+    anchorText: 'Politique de bagages Turkish Airlines et guide des bagages enregistrés',
+    summary: 'Plafond de 17,6 lb (8 kg) en cabine, 2 bagages de 23 kg gratuits vers les Amériques, équipement sportif et calculateur.'
+  }
+];
+
+export const PORTER_BASIC_VS_STANDARD_ROWS_FR: PorterFareComparisonRow[] = [
+  {
+    fareName: 'PorterClassic Basic',
+    personalItem: '1 article personnel gratuit (17 x 13 x 6 po / 43 x 33 x 16 cm, sous le siège)',
+    carryOn: 'Non inclus (frais d’enregistrement à la porte de 35 $ CAD si apporté à l’embarquement)',
+    checkedBags: '35 $ CAD 1er bagage en ligne · 50 $ CAD 2e bagage (max 50 lb / 23 kg)',
+    notes: 'Article personnel uniquement. Le bagage de cabine dans le coffre supérieur est exclu sauf surclassement.'
+  },
+  {
+    fareName: 'PorterClassic Standard',
+    personalItem: '1 article personnel gratuit (17 x 13 x 6 po / 43 x 33 x 16 cm, sous le siège)',
+    carryOn: 'Inclus gratuitement (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, env. 20 lb / 9 kg)',
+    checkedBags: '35 $ CAD 1er bagage en ligne · 50 $ CAD 2e bagage (max 50 lb / 23 kg)',
+    notes: 'Comprend un article personnel et un bagage de cabine standard dans le coffre supérieur.'
+  },
+  {
+    fareName: 'PorterReserve',
+    personalItem: '1 article personnel gratuit (17 x 13 x 6 po / 43 x 33 x 16 cm, sous le siège)',
+    carryOn: 'Inclus gratuitement (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, env. 20 lb / 9 kg)',
+    checkedBags: '2 bagages enregistrés inclus gratuitement (max 50 lb / 23 kg chacun)',
+    notes: 'Tarif tout compris incluant le bagage de cabine et 2 bagages enregistrés gratuits.'
+  }
+];
+
+export const SINGAPORE_CABIN_BREAKDOWN_FR: CabinBreakdownRow[] = [
+  {
+    cabin: 'Classe Économie',
+    carryOn: '1 pièce · max 15,4 lb (7 kg) · jusqu’à 45,2 po (115 cm) au total + 1 article personnel (40 x 30 x 10 cm)',
+    checkedAllowance: '25–30 kg (55–66 lb) sur les liaisons au poids · 2 bagages gratuits jusqu’à 23 kg (50 lb) chacun vers/depuis les É.-U. et le Canada',
+    overweightCap: 'Max 32 kg (70 lb) par bagage ; supplément excédent de poids de +100 $ (51–70 lb) sur les liaisons à la pièce'
+  },
+  {
+    cabin: 'Classe Affaires',
+    carryOn: '2 pièces · max 15,4 lb (7 kg) chacune · jusqu’à 45,2 po (115 cm) chacune + 1 article personnel',
+    checkedAllowance: '40 kg (88 lb) sur les liaisons au poids · 2 bagages gratuits jusqu’à 32 kg (70 lb) chacun vers/depuis les É.-U. et le Canada',
+    overweightCap: 'Plafond de sécurité au travail de 32 kg (70 lb) par pièce unique'
+  },
+  {
+    cabin: 'Première Classe / Suites',
+    carryOn: '2 pièces · max 15,4 lb (7 kg) chacune · jusqu’à 45,2 po (115 cm) chacune + 1 article personnel',
+    checkedAllowance: '50 kg sur les liaisons au poids · 2 bagages gratuits jusqu’à 32 kg (70 lb) chacun sur les liaisons à la pièce',
+    overweightCap: 'Plafond de sécurité au travail de 32 kg (70 lb) par pièce unique'
+  }
+];
+
+export const JAL_CABIN_BREAKDOWN_FR: CabinBreakdownRow[] = [
+  {
+    cabin: 'Économie / Économie Privilège',
+    carryOn: '1 bagage de cabine (22 x 16 x 10 po / 55 x 40 x 25 cm) + 1 article personnel · 22 lb (10 kg) combinés max',
+    checkedAllowance: '2 bagages enregistrés gratuits jusqu’à 50 lb (23 kg) chacun (max 80 po / 203 cm au total)',
+    overweightCap: 'Supplément excédent de poids de +100 $ (51–70 lb) par bagage dépassant la limite'
+  },
+  {
+    cabin: 'Affaires / Première Classe',
+    carryOn: '1 bagage de cabine (22 x 16 x 10 po / 55 x 40 x 25 cm) + 1 article personnel · 22 lb (10 kg) combinés max',
+    checkedAllowance: '3 bagages enregistrés gratuits jusqu’à 70 lb (32 kg) chacun (max 80 po / 203 cm au total)',
+    overweightCap: 'Chaque bagage limité à 70 lb (32 kg) selon la franchise Affaires standard'
+  }
+];
+
+export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSectionData> = {
+  flair: {
+    heading: 'Limite de poids du bagage de cabine chez Flair Airlines',
+    verifiedDate: '27 novembre 2026',
+    officialLimitText:
+      'Flair Airlines applique une limite stricte de 22 lb (10 kg) pour le bagage de cabine payant en coffre supérieur (jusqu’à 21,5 x 15,5 x 9 po / 55 x 40 x 23 cm) et une limite de 15,5 lb (7 kg) pour votre article personnel gratuit sous le siège (17 x 13 x 6 po / 43 x 33 x 15 cm).',
+    enforcementText:
+      'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
+    gatereadyTipText:
+      'Les balances à bagages maison de GateReady déduisent le poids à vide (tare) de votre valise afin que votre article personnel reste sous 15,5 lb (7 kg) et votre bagage de cabine sous 22 lb (10 kg) avant le départ.'
+  },
+  finnair: {
+    heading: 'Limite de poids du bagage de cabine chez Finnair',
+    verifiedDate: '27 novembre 2026',
+    officialLimitText:
+      'Finnair limite le poids en cabine à un total combiné de 17,6 lb (8 kg) pour le bagage de cabine (21,6 x 15,7 x 9 po / 55 x 40 x 23 cm) et l’article personnel sous le siège (15,7 x 11,8 x 5,9 po / 40 x 30 x 15 cm) sur les tarifs Superlight et Classic (Superlight n’inclut que l’article personnel sous le siège sauf ajout d’un bagage de cabine).',
+    enforcementText:
+      'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
+    gatereadyTipText:
+      'Utilisez les balances maison de GateReady avec le poids à vide (tare) activé pour maintenir votre valise à roulettes et votre sac sous le siège sous le plafond combiné de 17,6 lb (8 kg) de Finnair.'
+  },
+  singapore: {
+    heading: 'Limite de poids du bagage de cabine chez Singapore Airlines',
+    verifiedDate: '27 novembre 2026',
+    officialLimitText:
+      'Singapore Airlines impose une limite stricte de 15,4 lb (7 kg) par bagage de cabine (45,2 po / 115 cm au total) : 1 pièce en Économie et Économie Privilège, et 2 pièces de 15,4 lb (7 kg) chacune en Affaires, Première Classe et Suites, plus un petit article personnel (40 x 30 x 10 cm).',
+    enforcementText:
+      'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
+    gatereadyTipText:
+      'Les balances maison de GateReady soustraient d’abord le poids à vide (tare) de votre valise à roulettes pour éviter que vos appareils électroniques ou liquides ne vous fassent dépasser les 7 kg de Singapore Airlines.'
+  },
+  porter: {
+    heading: 'Limite de poids du bagage de cabine chez Porter Airlines',
+    verifiedDate: '27 novembre 2026',
+    officialLimitText:
+      'Porter Airlines établit une limite approximative de 20 lb (9 kg) pour le bagage de cabine sur les tarifs PorterClassic Standard et PorterReserve (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm) et exige que vous puissiez hisser votre sac seul dans le coffre supérieur. PorterClassic Basic n’inclut qu’un article personnel (17 x 13 x 6 po / 43 x 33 x 16 cm).',
+    enforcementText:
+      'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
+    gatereadyTipText:
+      'Vérifier votre valise sur les balances de GateReady avant de partir confirme que votre bagage de cabine reste facile à soulever et sous la barre des 20 lb (9 kg).'
+  },
+  turkish: {
+    heading: 'Limite de poids du bagage de cabine chez Turkish Airlines',
+    verifiedDate: '27 novembre 2026',
+    officialLimitText:
+      'Turkish Airlines limite les bagages de cabine à 17,6 lb (8 kg) par pièce (21,6 x 15,7 x 9 po / 55 x 40 x 23 cm) : 1 pièce en Économie et 2 pièces de 8 kg en Classe Affaires, avec 1 article personnel sous le siège jusqu’à 8,8 lb (4 kg) (15,7 x 11,8 x 5,9 po / 40 x 30 x 15 cm).',
+    enforcementText:
+      'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
+    gatereadyTipText:
+      'Les balances GateReady vous aident à répartir les articles lourds entre votre bagage de cabine de 8 kg et votre bagage enregistré avant d’arriver au comptoir d’enregistrement.'
+  },
+  jal: {
+    heading: 'Limite de poids du bagage de cabine chez Japan Airlines (JAL)',
+    verifiedDate: '27 novembre 2026',
+    officialLimitText:
+      'Japan Airlines (JAL) limite les bagages de cabine internationaux à 22 lb (10 kg) combinés pour 1 bagage de cabine (22 x 16 x 10 po / 55 x 40 x 25 cm, max 115 cm / 45 po au total) plus 1 article personnel sous le siège.',
+    enforcementText:
+      'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
+    gatereadyTipText:
+      'Calculez le poids à vide (tare) de votre valise et vos vêtements avec les balances GateReady pour garder votre bagage de cabine et article personnel combinés sous 22 lb (10 kg).'
+  },
+  jetblue: {
+    heading: 'Limite de poids du bagage de cabine chez JetBlue Airways',
+    verifiedDate: '27 novembre 2026',
+    officialLimitText:
+      'JetBlue Airways ne publie aucune limite de poids pour le bagage de cabine (jusqu’à 22 x 14 x 9 po / 55,88 x 35,56 x 22,86 cm), à condition de pouvoir le placer vous-même dans le coffre supérieur. Tous les tarifs, y compris Blue Basic, incluent 1 bagage de cabine et 1 article personnel (17 x 13 x 8 po / 43,2 x 33 x 20,32 cm), selon l’espace disponible à l’embarquement pour Blue Basic.',
+    enforcementText:
+      'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
+    gatereadyTipText:
+      'Même sans plafond en cabine sur JetBlue, les balances GateReady confirment que votre bagage enregistré reste sous 50 lb (22,68 kg) et que vos vols partenaires en correspondance ne vous pénaliseront pas.'
+  }
+};
+
+export const SPORTS_EQUIPMENT_SECTIONS_FR: Record<string, SportsEquipmentSectionData> = {
+  singapore: {
+    heading: 'Règles pour l’équipement sportif',
+    verifiedDate: '27 novembre 2026',
+    intro:
+      'Singapore Airlines accepte l’équipement sportif en bagage enregistré selon ses règles de bagages non standard. Les équipements volumineux (sacs de golf, skis, planches de surf et vélos) ne peuvent pas voyager en cabine.',
+    rules: [
+      {
+        label: 'Inclusion dans la franchise enregistrée gratuite',
+        detail:
+          'L’équipement sportif est déduit de la franchise de bagages enregistrés gratuite de votre billet (au poids sur les liaisons au poids, ou au nombre de pièces vers/depuis les É.-U. et le Canada, où la plupart des équipements sportifs comptent pour 1 pièce ; les canoës et kayaks comptent pour 2 pièces).'
+      },
+      {
+        label: 'Limite de poids et de sécurité',
+        detail:
+          'Aucun bagage enregistré ni équipement sportif ne peut dépasser 32 kg (70 lb) pour des raisons de santé et de sécurité au travail. Des frais d’excédent standard s’appliquent si l’équipement dépasse la franchise de votre billet.'
+      },
+      {
+        label: 'Emballage et préavis',
+        detail:
+          'L’équipement doit être protégé dans un étui rigide ou un sac matelassé. Les composants motorisés ou électriques de kayak/canoë sont interdits sur les vols commerciaux, et tout article de plus de 240 cm de long exige un préavis à Singapore Airlines.'
+      }
+    ],
+    sourceUrl: 'https://www.singaporeair.com/en_UK/us/flying-with-us/baggage/non-standard-baggage/',
+    sourceLabel: 'Politique de bagages non standard Singapore Airlines'
+  },
+  finnair: {
+    heading: 'Règles pour l’équipement sportif',
+    verifiedDate: '27 novembre 2026',
+    intro:
+      'Finnair classe les skis, planches à neige, bâtons de golf et vélos parmi les bagages spéciaux, généralement exclus de la franchise enregistrée standard et assujettis à des frais de bagage supplémentaire distincts.',
+    rules: [
+      {
+        label: 'Équipement de ski et planche à neige',
+        detail:
+          'Un sac de ski peut contenir une paire de skis ou une planche à neige avec bâtons, bottes et casque jusqu’à la limite standard de 23 kg (50 lb). Les skis de plus de 220 cm (ou 200 cm sur appareil ATR) exigent une approbation préalable et des frais hors format.'
+      },
+      {
+        label: 'Équipement de golf',
+        detail:
+          'Un sac de golf contenant bâtons et souliers compte comme bagage spécial jusqu’à 23 kg (50 lb) ; au-delà de 23 kg, un supplément pour bagage lourd s’applique à l’aéroport.'
+      },
+      {
+        label: 'Vélos et réservation préalable',
+        detail:
+          'Les vélos doivent être démontés et emballés dans un étui ou boîte de protection, requièrent une approbation préalable selon la capacité de l’appareil et excluent les vélos électriques à batterie au lithium. Prépayé via Gérer ma réservation coûte moins cher qu’à l’aéroport ; les membres Finnair Plus Platinum et Platinum Lumo obtiennent 1 ensemble de ski, golf ou plongée gratuit.'
+      }
+    ],
+    sourceUrl: 'https://www.finnair.com/en/baggage-on-finnair-flights/special-baggage',
+    sourceLabel: 'Politique de bagages spéciaux Finnair'
+  },
+  turkish: {
+    heading: 'Règles pour l’équipement sportif',
+    verifiedDate: '27 novembre 2026',
+    intro:
+      'Turkish Airlines transporte l’équipement sportif uniquement en bagage enregistré dans la soute. Chaque ensemble doit être emballé séparément des vêtements personnels dans un étui ou sac protecteur, plafonné à 23 kg par ensemble et enregistré au moins 2 heures avant le départ.',
+    rules: [
+      {
+        label: 'Équipement de golf, de ski et planche à neige',
+        detail:
+          'Selon les promotions publiées de Turkish Airlines en vigueur jusqu’au 31 décembre 2026, un ensemble de golf ou un ensemble de ski/planche à neige (sans vêtements personnels, max 23 kg) est transporté gratuitement sur les vols internationaux ; les vols intérieurs ou ensembles additionnels entraînent des frais spéciaux.'
+      },
+      {
+        label: 'Vélos',
+        detail:
+          'Les vélos doivent être rangés dans des boîtes ou étuis rigides, guidon tourné dans le sens de la longueur, pédales retirées, selle abaissée et pneus dégonflés au besoin ; les vélos électriques/motorisés sont interdits en vertu des règles sur les batteries au lithium. Le transport promotionnel gratuit s’applique vers/depuis certaines destinations turques (jusqu’au 31 décembre 2026).'
+      },
+      {
+        label: 'Escales et ensembles en surpoids',
+        detail:
+          'Les ensembles dépassant 23 kg sont facturés comme ensembles supplémentaires. Les escales à l’extérieur de la Türkiye entraînent des frais de manutention additionnels de 30 EUR par article sportif.'
+      }
+    ],
+    sourceUrl: 'https://www.turkishairlines.com/en-us/any-questions/sports-equipment/',
+    sourceLabel: 'Politique d’équipement sportif Turkish Airlines'
+  },
+  jal: {
+    heading: 'Règles pour l’équipement sportif',
+    verifiedDate: '27 novembre 2026',
+    intro:
+      'Sur les vols internationaux de Japan Airlines (JAL), la plupart des équipements sportifs (sacs de golf, skis, planches à neige, vélos et équipement de plongée) doivent être enregistrés en soute dans des étuis protecteurs et sont déduits de votre franchise gratuite de bagages enregistrés.',
+    rules: [
+      {
+        label: 'Franchise et limites de dimensions',
+        detail:
+          'L’équipement respectant votre nombre de pièces (2 pièces jusqu’à 50 lb / 23 kg en Économie/Économie Privilège ; 3 pièces jusqu’à 70 lb / 32 kg en Affaires/Première) et un total linéaire maximal de 203 cm (80 po) voyage sans frais ; les pièces excédentaires ou hors format entraînent les frais standards.'
+      },
+      {
+        label: 'Planches de surf et de planche à voile',
+        detail:
+          'Les planches de surf et l’équipement de planche à voile ne peuvent généralement pas être inclus dans la franchise standard gratuite et nécessitent des frais de manutention spéciaux.'
+      },
+      {
+        label: 'Campagne d’exonération vers le Japon',
+        detail:
+          'Jusqu’au 31 mars 2027, JAL exonère des frais d’excédent 1 pièce supplémentaire admissible d’équipement de ski/planche à neige, golf, vélo ou plongée sur les billets internationaux à destination du Japon émis hors du Japon, sur inscription auprès de JAL au moins 1 jour avant le départ (les plafonds de poids de la classe demeurent applicables).'
+      }
+    ],
+    sourceUrl: 'https://www.jal.co.jp/jp/en/inter/baggage/checked/sporting/',
+    sourceLabel: 'Politique d’articles de sport Japan Airlines'
+  }
+};
+
+interface FrGuideMeta {
+  title: string;
+  h1: string;
+  keywords: string;
+  countryLabel: string;
+  metaDescription?: string;
+}
+
+const FR_GUIDE_META: Record<string, FrGuideMeta> = {
+  aircanada: {
+    title: 'Franchise et frais de bagages Air Canada – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Air Canada',
+    keywords: 'franchise bagages Air Canada, dimensions bagage de cabine Air Canada, frais bagages Air Canada, poids limite cabine Air Canada, bagage enregistré',
+    countryLabel: 'Canada'
+  },
+  westjet: {
+    title: 'Franchise et frais de bagages WestJet – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages WestJet',
+    keywords: 'franchise bagages WestJet, format bagage de cabine WestJet, frais bagages WestJet, UltraBasic bagages, bagage enregistré WestJet',
+    countryLabel: 'Canada'
+  },
+  porter: {
+    title: 'Format de cabine, limite de poids et tarifs Porter Airlines | GateReady',
+    h1: 'Politique de bagages et format de cabine Porter Airlines',
+    keywords: 'politique bagages Porter Airlines, format bagage cabine Porter, limite poids cabine Porter, PorterClassic Basic vs Standard, frais bagage enregistré Porter',
+    countryLabel: 'Canada',
+    metaDescription: 'Politique de bagages Porter Airlines : bagage de cabine 21,5 x 15,5 x 9 po (20 lb / 9 kg), article personnel 17 x 13 x 6 po, PorterClassic Basic vs Standard et bagage enregistré 35 $ CAD.'
+  },
+  airtransat: {
+    title: 'Franchise et frais de bagages Air Transat – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Air Transat',
+    keywords: 'franchise bagages Air Transat, poids bagage cabine Air Transat, frais bagages Air Transat, gabarit Air Transat',
+    countryLabel: 'Canada'
+  },
+  flair: {
+    title: 'Taille de l’article personnel Flair Airlines (17 x 13 x 6 po) | GateReady',
+    h1: 'Bagages Flair Airlines : article personnel, bagage de cabine et bagage enregistré',
+    keywords: 'article personnel Flair Airlines, frais bagages Flair Airlines, format sac personnel Flair, bagage de cabine Flair, gabarit Flair',
+    countryLabel: 'Canada',
+    metaDescription: 'Taille de l’article personnel Flair Airlines : 17 x 13 x 6 po (43 x 33 x 15 cm, gratuit), bagage de cabine (21,5 x 15,5 x 9 po) dès 39 $ CAD et 1er bagage enregistré dès 49 $ CAD.'
+  },
+  delta: {
+    title: 'Franchise et frais de bagages Delta Air Lines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Delta Air Lines',
+    keywords: 'franchise bagages Delta, format bagage cabine Delta, frais bagages Delta, Delta One bagages',
+    countryLabel: 'États-Unis'
+  },
+  american: {
+    title: 'Franchise et frais de bagages American Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages American Airlines',
+    keywords: 'franchise bagages American Airlines, format cabine American Airlines, frais bagages AA',
+    countryLabel: 'États-Unis'
+  },
+  united: {
+    title: 'Franchise et frais de bagages United Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages United Airlines',
+    keywords: 'franchise bagages United Airlines, format cabine United, United Basic Economy bagage cabine, frais bagages United',
+    countryLabel: 'États-Unis'
+  },
+  southwest: {
+    title: 'Franchise et frais de bagages Southwest Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Southwest Airlines',
+    keywords: 'franchise bagages Southwest, frais bagages Southwest 2026, bagage de cabine Southwest',
+    countryLabel: 'États-Unis'
+  },
+  jetblue: {
+    title: 'Franchise et frais de bagages JetBlue Airways – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages JetBlue Airways',
+    keywords: 'franchise bagages JetBlue, dimensions cabine JetBlue, Blue Basic bagage cabine, frais bagages JetBlue',
+    countryLabel: 'États-Unis'
+  },
+  alaska: {
+    title: 'Franchise et frais de bagages Alaska Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Alaska Airlines',
+    keywords: 'franchise bagages Alaska Airlines, format cabine Alaska, frais bagages Alaska',
+    countryLabel: 'États-Unis'
+  },
+  hawaiian: {
+    title: 'Franchise et frais de bagages Hawaiian Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Hawaiian Airlines',
+    keywords: 'franchise bagages Hawaiian Airlines, limite poids cabine Hawaiian, frais bagages Hawaiian',
+    countryLabel: 'États-Unis (Hawaï)'
+  },
+  spirit: {
+    title: 'Franchise et frais de bagages Spirit Airlines (Archivé) – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Spirit Airlines',
+    keywords: 'franchise bagages Spirit Airlines, bagage enregistré 40 lb Spirit, politique archivée Spirit',
+    countryLabel: 'États-Unis'
+  },
+  frontier: {
+    title: 'Franchise et frais de bagages Frontier Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Frontier Airlines',
+    keywords: 'franchise bagages Frontier Airlines, limite poids cabine 35 lb Frontier, bagage enregistré 40 lb Frontier',
+    countryLabel: 'États-Unis'
+  },
+  allegiant: {
+    title: 'Franchise et frais de bagages Allegiant Air – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Allegiant Air',
+    keywords: 'franchise bagages Allegiant Air, dimensions cabine Allegiant, frais bagages Allegiant',
+    countryLabel: 'États-Unis'
+  },
+  suncountry: {
+    title: 'Franchise et frais de bagages Sun Country Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Sun Country Airlines',
+    keywords: 'franchise bagages Sun Country, frais bagages Sun Country, article personnel Sun Country',
+    countryLabel: 'États-Unis'
+  },
+  britishairways: {
+    title: 'Franchise et frais de bagages British Airways – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages British Airways',
+    keywords: 'franchise bagages British Airways, poids cabine 23 kg BA, frais bagages British Airways',
+    countryLabel: 'Royaume-Uni'
+  },
+  airfrance_klm: {
+    title: 'Franchise et frais de bagages Air France / KLM – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Air France / KLM',
+    keywords: 'franchise bagages Air France, franchise bagages KLM, poids cabine 12 kg Air France, tarif Light KLM',
+    countryLabel: 'France / Pays-Bas'
+  },
+  lufthansa: {
+    title: 'Franchise et frais de bagages Lufthansa Group (SWISS / Austrian) – Guide GateReady',
+    h1: 'Guide des bagages Lufthansa Group (SWISS / Austrian)',
+    keywords: 'franchise bagages Lufthansa, SWISS bagages, Austrian Airlines bagages, limite poids 8 kg Lufthansa',
+    countryLabel: 'Allemagne / Suisse / Autriche'
+  },
+  ryanair: {
+    title: 'Franchise et frais de bagages Ryanair – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Ryanair',
+    keywords: 'franchise bagages Ryanair, dimensions cabine Ryanair, priorité 2 bagages Ryanair, frais bagages Ryanair',
+    countryLabel: 'Irlande'
+  },
+  easyjet: {
+    title: 'Franchise et frais de bagages easyJet – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages easyJet',
+    keywords: 'franchise bagages easyJet, format cabine easyJet, frais grand bagage cabine easyJet, bagage en soute easyJet',
+    countryLabel: 'Royaume-Uni'
+  },
+  turkish: {
+    title: 'Politique de bagages, limites de poids et frais Turkish Airlines | GateReady',
+    h1: 'Politique de bagages, franchises et frais Turkish Airlines',
+    keywords: 'politique bagages Turkish Airlines, calculateur bagages Turkish Airlines, poids cabine 8 kg Turkish, bagage gratuit Turkish Airlines',
+    countryLabel: 'Türkiye',
+    metaDescription: 'Politique de bagages Turkish Airlines : 17,6 lb (8 kg) en cabine, 2 bagages de 23 kg gratuits vers les Amériques, règles EcoFly, équipement sportif et calculateur de frais.'
+  },
+  iberia: {
+    title: 'Franchise et frais de bagages Iberia – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Iberia',
+    keywords: 'franchise bagages Iberia, dimensions cabine Iberia, frais bagages Iberia',
+    countryLabel: 'Espagne'
+  },
+  sas: {
+    title: 'Franchise et frais de bagages Scandinavian Airlines (SAS) – Guide GateReady',
+    h1: 'Guide des bagages Scandinavian Airlines (SAS)',
+    keywords: 'franchise bagages SAS, format cabine Scandinavian Airlines, SAS Go Light bagages, frais bagages SAS',
+    countryLabel: 'Suède / Danemark / Norvège'
+  },
+  virgin: {
+    title: 'Franchise et frais de bagages Virgin Atlantic – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Virgin Atlantic',
+    keywords: 'franchise bagages Virgin Atlantic, limite poids cabine Virgin Atlantic, Economy Light Virgin',
+    countryLabel: 'Royaume-Uni'
+  },
+  ita: {
+    title: 'Franchise et frais de bagages ITA Airways – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages ITA Airways (Alitalia)',
+    keywords: 'franchise bagages ITA Airways, limite 8 kg cabine ITA, Alitalia bagages',
+    countryLabel: 'Italie'
+  },
+  tap: {
+    title: 'Franchise et frais de bagages TAP Air Portugal – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages TAP Air Portugal',
+    keywords: 'franchise bagages TAP Air Portugal, limite 10 kg cabine TAP, tarif Discount TAP',
+    countryLabel: 'Portugal'
+  },
+  finnair: {
+    title: 'Politique de bagages Finnair : franchises, limites de poids et frais | GateReady',
+    h1: 'Politique de bagages Finnair : franchises, limites de poids et frais',
+    keywords: 'politique bagages Finnair, franchise bagages Finnair, limite poids cabine 8 kg Finnair, Superlight Finnair, équipement sportif Finnair',
+    countryLabel: 'Finlande',
+    metaDescription: 'Politique de bagages Finnair : bagage de cabine 55 x 40 x 23 cm (17,6 lb / 8 kg combinés), 1er bagage enregistré de 23 kg inclus sur Classic/Flex ou 30 € sur Superlight/Light.'
+  },
+  wizzair: {
+    title: 'Franchise et frais de bagages Wizz Air – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Wizz Air',
+    keywords: 'franchise bagages Wizz Air, WIZZ Priority bagage cabine, frais bagages Wizz Air',
+    countryLabel: 'Hongrie'
+  },
+  singapore: {
+    title: 'Règles de bagages, franchises et frais Singapore Airlines | GateReady',
+    h1: 'Règles de bagages, franchises et frais Singapore Airlines',
+    keywords: 'règles bagages Singapore Airlines, franchise bagages Singapore Airlines, limite cabine 7 kg Singapore, bagages enregistrés gratuits Singapore, équipement sportif Singapore',
+    countryLabel: 'Singapour',
+    metaDescription: 'Règles de bagages Singapore Airlines : 15,4 lb (7 kg) en cabine (1 Économie, 2 Affaires), 25–30 kg ou 2 bagages de 23 kg gratuits vers les É.-U./Canada, et règles pour équipement sportif.'
+  },
+  ana: {
+    title: 'Franchise et frais de bagages All Nippon Airways (ANA) – Guide GateReady',
+    h1: 'Guide des bagages All Nippon Airways (ANA)',
+    keywords: 'franchise bagages ANA, 2 bagages gratuits All Nippon Airways, poids cabine 10 kg ANA',
+    countryLabel: 'Japon'
+  },
+  jal: {
+    title: 'Franchise et frais de bagages Japan Airlines (JAL) – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Japan Airlines (JAL)',
+    keywords: 'franchise bagages Japan Airlines, 2 bagages gratuits JAL, poids cabine 10 kg JAL',
+    countryLabel: 'Japon'
+  },
+  cathay: {
+    title: 'Franchise et frais de bagages Cathay Pacific – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Cathay Pacific',
+    keywords: 'franchise bagages Cathay Pacific, limite 7 kg cabine Cathay, 2 bagages gratuits Cathay',
+    countryLabel: 'Hong Kong'
+  },
+  koreanair: {
+    title: 'Franchise et frais de bagages Korean Air – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Korean Air',
+    keywords: 'franchise bagages Korean Air, limite 10 kg cabine Korean Air, bagages gratuits Korean Air',
+    countryLabel: 'Corée du Sud'
+  },
+  eva: {
+    title: 'Franchise et frais de bagages EVA Air – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages EVA Air',
+    keywords: 'franchise bagages EVA Air, limite 7 kg cabine EVA Air, 2 bagages gratuits EVA Air',
+    countryLabel: 'Taïwan'
+  },
+  emirates: {
+    title: 'Franchise et frais de bagages Emirates – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Emirates',
+    keywords: 'franchise bagages Emirates, limite 7 kg cabine Emirates, poids bagages enregistrés Emirates',
+    countryLabel: 'Émirats arabes unis'
+  },
+  qantas: {
+    title: 'Franchise et frais de bagages Qantas – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Qantas',
+    keywords: 'franchise bagages Qantas, limite 7 kg cabine Qantas, bagages transpacifiques Qantas',
+    countryLabel: 'Australie'
+  },
+  qatar: {
+    title: 'Franchise et frais de bagages Qatar Airways – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Qatar Airways',
+    keywords: 'franchise bagages Qatar Airways, limite 7 kg cabine Qatar Airways, bagages gratuits Qatar Airways',
+    countryLabel: 'Qatar'
+  },
+  etihad: {
+    title: 'Franchise et frais de bagages Etihad Airways – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Etihad Airways',
+    keywords: 'franchise bagages Etihad Airways, limite 7 kg cabine Etihad, bagages gratuits Etihad',
+    countryLabel: 'Émirats arabes unis'
+  },
+  airindia: {
+    title: 'Franchise et frais de bagages Air India – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Air India',
+    keywords: 'franchise bagages Air India, limite 7 kg cabine Air India, 2 bagages gratuits Air India',
+    countryLabel: 'Inde'
+  },
+  asiana: {
+    title: 'Franchise et frais de bagages Asiana Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Asiana Airlines',
+    keywords: 'franchise bagages Asiana Airlines, limite 10 kg cabine Asiana, 2 bagages gratuits Asiana',
+    countryLabel: 'Corée du Sud'
+  },
+  vietnam: {
+    title: 'Franchise et frais de bagages Vietnam Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Vietnam Airlines',
+    keywords: 'franchise bagages Vietnam Airlines, poids cabine 12 kg Vietnam Airlines, frais bagages Vietnam Airlines',
+    countryLabel: 'Vietnam'
+  }
+};
+
+interface FrAllowanceText {
+  personalLimit: string;
+  carryOnLimit: string;
+  checkedLimit: string;
+  carryOnWeightLimit?: string;
+  checkedWeightLimit?: string;
+  notes?: string;
+}
+
+export const AIRLINE_LIMITS_FR: Record<string, FrAllowanceText> = {
+  delta: {
+    personalLimit: '1 article (sac à main, sac d’ordinateur) à glisser sous le siège devant vous (env. 18 x 14 x 8 po)',
+    carryOnLimit: '22 x 14 x 9 po (56 x 35 x 23 cm) / 45 po linéaires',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids sur la majorité des vols intérieurs et internationaux',
+    checkedWeightLimit: '50 lb (23 kg) standard ; 70 lb en Première / Delta One',
+    notes: 'Aucune limite de poids maximale pour le bagage de cabine sur la plupart des liaisons, sauf Singapour (15 lb) et Pékin/Shanghai (22 lb).'
+  },
+  american: {
+    personalLimit: '18 x 14 x 8 po (45 x 35 x 20 cm) — doit entrer sous le siège devant vous',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), poignées et roulettes incluses',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids (doit entrer seul dans le coffre supérieur)',
+    checkedWeightLimit: '50 lb (23 kg) cabine principale ; 70 lb en Affaires / Première',
+    notes: 'Le tarif Basic Economy inclut 1 bagage de cabine gratuit plus 1 article personnel vers toutes les destinations.'
+  },
+  united: {
+    personalLimit: '17 x 10 x 9 po (43 x 25 x 22 cm) — entre sous le siège devant vous',
+    carryOnLimit: '22 x 14 x 9 po (56 x 35 x 22 cm), roulettes et poignées incluses',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids officielle',
+    checkedWeightLimit: '50 lb (23 kg) standard ; 70 lb en United Polaris / Affaires',
+    notes: 'IMPORTANT : Les billets Basic Economy à l’intérieur des É.-U. autorisent UNIQUEMENT un article personnel. Le bagage de cabine n’est PAS permis sauf membre Premier ou titulaire de carte admissible.'
+  },
+  southwest: {
+    personalLimit: '16,25 x 13,5 x 8 po (41 x 34 x 20 cm)',
+    carryOnLimit: '24 x 16 x 10 po (61 x 41 x 25 cm) — Gratuit sur tous les tarifs',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids stricte',
+    checkedWeightLimit: '50 lb (23 kg) Choice/Basic (45 $ 1er / 55 $ 2e) ; Choice Extra inclut 2 bagages GRATUITS',
+    notes: 'Le bagage de cabine en coffre reste gratuit sur tous les tarifs. Les tarifs Choice/Basic facturent 45 $ pour le 1er bagage et 55 $ pour le 2e (exemptions pour Choice Extra, A-List Preferred, titulaires de carte Rapid Rewards et militaires actifs).'
+  },
+  jetblue: {
+    personalLimit: '17 x 13 x 8 po (43,2 x 33 x 20,32 cm)',
+    carryOnLimit: '22 x 14 x 9 po (55,88 x 35,56 x 22,86 cm)',
+    checkedLimit: '62 po linéaires (157,48 cm), 50 lb (22,68 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids',
+    checkedWeightLimit: '50 lb (22,68 kg)',
+    notes: 'Tous les tarifs, incluant Blue Basic, comprennent désormais un bagage de cabine en plus d’un article personnel.'
+  },
+  alaska: {
+    personalLimit: '1 article (porte-documents, sac à main ou sac d’ordinateur) à placer sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), roulettes et poignées incluses',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids (doit pouvoir être hissé dans le coffre supérieur)',
+    checkedWeightLimit: '50 lb (23 kg)',
+    notes: 'Garantie de livraison des bagages en 20 minutes au carrousel après l’arrivée à la porte.'
+  },
+  hawaiian: {
+    personalLimit: '1 article (porte-documents, petit sac à dos) à glisser sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), max 25 lb (11,5 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: '25 lb (11,5 kg)',
+    checkedWeightLimit: '50 lb (23 kg) Coach ; 70 lb Première Classe',
+    notes: 'La limite de poids du bagage de cabine est strictement appliquée sur les vols inter-îles à Hawaï.'
+  },
+  spirit: {
+    personalLimit: '18 x 14 x 8 po (45 x 35 x 20 cm) — POLITIQUE ARCHIVÉE',
+    carryOnLimit: '22 x 18 x 10 po (56 x 46 x 25 cm) — POLITIQUE ARCHIVÉE',
+    checkedLimit: '62 po linéaires (158 cm), STRICTEMENT 40 lb (18,1 kg) max (archivé)',
+    carryOnWeightLimit: 'Devait entrer en sécurité dans le coffre supérieur (transporteur arrêté le 2 mai 2026)',
+    checkedWeightLimit: '40 lb (18,1 kg) — Politique historique (cessation des vols le 2 mai 2026)',
+    notes: 'POLITIQUE ARCHIVÉE : Spirit Airlines a cessé ses opérations aériennes le 2 mai 2026. Conservée à titre de référence historique uniquement.'
+  },
+  frontier: {
+    personalLimit: '18 x 14 x 8 po (45,7 x 35,6 x 20,3 cm) — INCLUS GRATUITEMENT',
+    carryOnLimit: '24 x 16 x 10 po (61 x 40,6 x 25,4 cm) — max 35 lb (15,9 kg)',
+    checkedLimit: '62 po linéaires (158 cm), max 40 lb (18,1 kg)',
+    carryOnWeightLimit: 'Limite stricte de 35 lb (15,9 kg)',
+    checkedWeightLimit: '40 lb (18,1 kg) — pesée stricte au comptoir d’enregistrement',
+    notes: 'Frontier pèse strictement les bagages à la porte. Gardez votre bagage de cabine sous 35 lb.'
+  },
+  allegiant: {
+    personalLimit: '16 x 15 x 7 po (40,6 x 38,1 x 17,8 cm) — INCLUS GRATUITEMENT sous le siège',
+    carryOnLimit: '22 x 16 x 10 po (55,9 x 40,6 x 25,4 cm) — FRAIS APPLICABLES',
+    checkedLimit: '80 po linéaires (203 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite numérique stricte (doit être hissé seul au-dessus)',
+    checkedWeightLimit: '50 lb (23 kg) limite standard — Suppléments pour excédent de poids au-delà de 50 lb',
+    notes: 'Transporteur à très bas prix. Gabarits contrôlés à la porte d’embarquement. Franchise standard de bagage enregistré de 50 lb (23 kg) et 80 po linéaires.'
+  },
+  suncountry: {
+    personalLimit: '17 x 13 x 9 po (43 x 33 x 23 cm) — INCLUS GRATUITEMENT',
+    carryOnLimit: '24 x 16 x 11 po (61 x 40,6 x 27,9 cm), max 35 lb (15,9 kg) — FRAIS APPLICABLES',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Limite de 35 lb (15,9 kg)',
+    checkedWeightLimit: '50 lb (23 kg)',
+    notes: 'Transporteur basé à Minneapolis. Le bagage de cabine en coffre exige un siège ou forfait payant.'
+  },
+  aircanada: {
+    personalLimit: '17 x 13 x 6 po (43 x 33 x 16 cm) — à placer sous le siège',
+    carryOnLimit: '21,5 x 15,5 x 9 po (55 x 40 x 23 cm), roulettes et poignées incluses',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids (doit être assez léger pour être rangé seul dans le coffre)',
+    checkedWeightLimit: '50 lb (23 kg) Économie (45 $ CAD 1er bagage sur Base/Standard ; Flex inclut le 1er) ; 70 lb (32 kg) Signature / Affaires',
+    notes: 'Les tarifs Standard et Flex incluent 1 bagage de cabine gratuit ; les tarifs Base Amérique du Nord/Soleil n’autorisent qu’un article personnel. En Amérique du Nord/Soleil, le 1er bagage enregistré coûte 45 $ CAD (2e : 60 $ CAD) sur Base/Standard ; Économie Flex inclut le 1er bagage.'
+  },
+  westjet: {
+    personalLimit: '16 x 13 x 6 po (41 x 33 x 15 cm) — entre sous le siège avant',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), roulettes et poignées incluses',
+    checkedLimit: '62 po linéaires (157 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite de poids maximale (doit entrer dans le gabarit et se soulever seul)',
+    checkedWeightLimit: '50 lb (23 kg) Économie (40–55 $+ CAD prépayé 1er bagage sur Écono/UltraBasic ; ÉconoFlex inclut le 1er) ; 70 lb Affaires/Privilège',
+    notes: 'Les tarifs Écono incluent un bagage de cabine gratuit ; le 1er bagage enregistré prépayé débute vers 35–45 $ CAD (50–65 $+ au comptoir), inclus avec ÉconoFlex. UltraBasic exclut le bagage de cabine sur les vols Canada/É.-U./Soleil.'
+  },
+  porter: {
+    personalLimit: '17 x 13 x 6 po (43 x 33 x 16 cm) — Inclus dans tous les tarifs',
+    carryOnLimit: '21,5 x 15,5 x 9 po (55 x 40 x 23 cm), env. 20 lb (9 kg)',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: '20 lb (9 kg) sur PorterReserve et Standard',
+    checkedWeightLimit: '50 lb (23 kg)',
+    notes: 'Le tarif PorterClassic Basic ne permet qu’un article personnel. Le bagage de cabine standard requiert PorterClassic Standard ou PorterReserve.'
+  },
+  airtransat: {
+    personalLimit: '17 x 12 x 5 po (43 x 31 x 13 cm) — gratuit sous le siège',
+    carryOnLimit: '20 x 15,7 x 9 po (51 x 40 x 23 cm), roulettes et poignées incluses',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: 'Aucune limite numérique stricte en cabine (doit être hissé seul dans le coffre)',
+    checkedWeightLimit: '50 lb (23 kg) ; Classe Club permet 2 x 70 lb (32 kg)',
+    notes: 'Transporteur loisirs reliant le Canada à l’Europe, aux É.-U. et aux Caraïbes. Les dimensions du gabarit de cabine sont strictement de 51 x 40 x 23 cm.'
+  },
+  flair: {
+    personalLimit: '17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg) — GRATUIT',
+    carryOnLimit: '21,5 x 15,5 x 9 po (55 x 40 x 23 cm), max 22 lb (10 kg) — FRAIS APPLICABLES',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Limite stricte de 22 lb (10 kg)',
+    checkedWeightLimit: '50 lb (23 kg)',
+    notes: 'Transporteur canadien à très bas prix. Gabarits de vérification strictement contrôlés à la porte.'
+  },
+  britishairways: {
+    personalLimit: '16 x 12 x 6 po (40 x 30 x 15 cm) jusqu’à 51 lb (23 kg)',
+    carryOnLimit: '22 x 18 x 10 po (56 x 45 x 25 cm) jusqu’à 51 lb (23 kg)',
+    checkedLimit: '35,5 x 29,5 x 16 po (90 x 75 x 43 cm), 51 lb (23 kg)',
+    carryOnWeightLimit: '51 lb (23 kg) par bagage — très généreux !',
+    checkedWeightLimit: '51 lb (23 kg) Économie ; 70 lb (32 kg) Club World / Première',
+    notes: 'L’une des franchises de poids en cabine les plus généreuses d’Europe : 23 kg (51 lb) pour le bagage de cabine et l’article personnel.'
+  },
+  airfrance: {
+    personalLimit: '15,7 x 11,8 x 5,8 po (40 x 30 x 15 cm)',
+    carryOnLimit: '21,6 x 13,7 x 9,8 po (55 x 35 x 25 cm)',
+    checkedLimit: '62,2 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Poids combiné bagage de cabine + article personnel : 26,4 lb (12 kg)',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70,5 lb (32 kg) Affaires',
+    notes: 'Attention : la limite de 12 kg (26,4 lb) s’applique au poids COMBINÉ du bagage de cabine et de l’article personnel.'
+  },
+  lufthansa: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm)',
+    carryOnLimit: '21,6 x 15,7 x 9 po (55 x 40 x 23 cm), max 17,6 lb (8 kg)',
+    checkedLimit: '62 po linéaires (158 cm), max 50 lb (23 kg)',
+    carryOnWeightLimit: 'Maximum strict de 17,6 lb (8 kg)',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70,5 lb (32 kg) Affaires',
+    notes: 'Les bagages de cabine sont fréquemment pesés aux portes de Francfort, Munich et Zurich. Restez sous 8 kg.'
+  },
+  ryanair: {
+    personalLimit: '15,7 x 11,8 x 7,8 po (40 x 30 x 20 cm) — Doit entrer dans le gabarit',
+    carryOnLimit: '21,6 x 15,7 x 7,8 po (55 x 40 x 20 cm), 22 lb (10 kg) — Priorité seulement',
+    checkedLimit: 'Option 10 kg ou 20 kg, max 31,8 x 47 x 47 po',
+    carryOnWeightLimit: '22 lb (10 kg) avec billet Embarquement Prioritaire',
+    checkedWeightLimit: 'Choix de 10 kg (22 lb) ou 20 kg (44 lb)',
+    notes: 'Les billets standard n’incluent QU’un petit article personnel sous le siège. Gabarits rigides contrôlés à la porte.'
+  },
+  easyjet: {
+    personalLimit: '17,7 x 14,1 x 7,8 po (45 x 36 x 20 cm), max 33 lb (15 kg) — GRATUIT',
+    carryOnLimit: '22 x 17,7 x 9,8 po (56 x 45 x 25 cm), max 33 lb (15 kg) — Upfront / Extra Legroom seulement',
+    checkedLimit: 'Total 108 po linéaires (275 cm), standard 50 lb (23 kg)',
+    carryOnWeightLimit: '33 lb (15 kg) — doit pouvoir être hissé seul',
+    checkedWeightLimit: 'Standard 23 kg (50 lb) ; option 15 kg ou 32 kg',
+    notes: 'Tous les passagers ont 1 sac gratuit sous le siège. Le grand bagage en coffre requiert un siège Plus ou Speedy Boarding.'
+  },
+  turkish: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm), max 8,8 lb (4 kg)',
+    carryOnLimit: '21,6 x 15,7 x 9 po (55 x 40 x 23 cm), max 17,6 lb (8 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie ; 70 lb Affaires',
+    carryOnWeightLimit: '17,6 lb (8 kg) en Économie ; 2 x 8 kg en Affaires',
+    checkedWeightLimit: '23 kg (50 lb) Économie (Concept à la pièce : 2 x 23 kg sur les liaisons Amériques)',
+    notes: 'Dessert plus de pays que toute autre compagnie. Le poids est strictement vérifié à la plaque tournante d’Istanbul.'
+  },
+  iberia: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm) — sous le siège avant',
+    carryOnLimit: '22 x 15,7 x 9,8 po (56 x 40 x 25 cm), max 22 lb (10 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: '22 lb (10 kg) Touriste ; 30 lb (14 kg) Affaires',
+    checkedWeightLimit: '50 lb (23 kg) standard',
+    notes: 'Transporteur national d’Espagne. Dimensions de cabine généreuses sur les longs courriers vers l’Amérique latine.'
+  },
+  sas: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm) — sous le siège (max 18 L)',
+    carryOnLimit: '21,6 x 15,7 x 9 po (55 x 40 x 23 cm), max 17,6 lb (8 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: 'Maximum 17,6 lb (8 kg) (exclu sur Go Light sauf ajout)',
+    checkedWeightLimit: '50 lb (23 kg) SAS Go ; 70 lb (32 kg) SAS Affaires',
+    notes: 'Les tarifs SAS Go Light excluent le bagage de cabine en coffre (article personnel sous le siège uniquement sauf option payante) ; SAS Go Standard+ inclut le bagage de cabine.'
+  },
+  virginatlantic: {
+    personalLimit: '1 article (sac à main ou petit sac à dos) à glisser sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), max 22 lb (10 kg)',
+    checkedLimit: '35,5 x 29,5 x 17 po (90 x 75 x 43 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: '22 lb (10 kg) Économie et Privilège ; 2 x 26 lb (12 kg) Upper Class',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Upper Class',
+    notes: 'Les tarifs Economy Light n’autorisent que les bagages à main. La limite de 10 kg en cabine est strictement contrôlée à Londres Heathrow.'
+  },
+  itaairways: {
+    personalLimit: '14,1 x 11,8 x 3,9 po (36 x 30 x 10 cm) — sac à main ou mallette',
+    carryOnLimit: '21,6 x 13,7 x 9,8 po (55 x 35 x 25 cm), max 17,6 lb (8 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: 'Maximum 17,6 lb (8 kg)',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70,5 lb (32 kg) Affaires',
+    notes: 'Transporteur national d’Italie. Bagage de cabine strictement limité à 8 kg et devant entrer dans le gabarit supérieur.'
+  },
+  tap: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm) jusqu’à 4,4 lb (2 kg)',
+    carryOnLimit: '21,6 x 15,7 x 9,8 po (55 x 40 x 25 cm), max 22 lb (10 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: '22 lb (10 kg) Économie ; 2 pièces jusqu’à 16 kg au total en Classe Executive',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Executive',
+    notes: 'Grande porte transatlantique vers l’Europe et le Brésil via la plaque tournante de Lisbonne.'
+  },
+  finnair: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm) sous le siège',
+    carryOnLimit: '21,6 x 15,7 x 9 po (55 x 40 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: 'Bagage de cabine + article personnel combinés : 17,6 lb (8 kg) sur Superlight/Classic',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Affaires',
+    notes: 'Relie l’Europe et l’Asie via Helsinki. Les billets Superlight n’incluent que le petit sac sous le siège.'
+  },
+  wizzair: {
+    personalLimit: '15,7 x 11,8 x 7,8 po (40 x 30 x 20 cm), max 22 lb (10 kg) — GRATUIT',
+    carryOnLimit: '21,6 x 15,7 x 9 po (55 x 40 x 23 cm), max 22 lb (10 kg) — WIZZ Priority requis',
+    checkedLimit: 'Choix de paliers 10 kg, 20 kg, 26 kg ou 32 kg (max 58 x 46 x 67 po)',
+    carryOnWeightLimit: '22 lb (10 kg) avec WIZZ Priority',
+    checkedWeightLimit: 'Paliers de 10 kg jusqu’à 32 kg',
+    notes: 'Leader à bas prix en Europe centrale et orientale. Gabarits strictement contrôlés à la porte.'
+  },
+  singapore: {
+    personalLimit: '15,7 x 11,8 x 3,9 po (40 x 30 x 10 cm) — sac à main ou sac photo',
+    carryOnLimit: 'Longueur + largeur + hauteur ≤ 45,2 po (115 cm), max 15,4 lb (7 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 55 lb (25 kg) ou 66 lb (30 kg) selon le tarif',
+    carryOnWeightLimit: 'Strictement 15,4 lb (7 kg) par pièce (1 en Économie, 2 en Affaires/Première)',
+    checkedWeightLimit: '25–30 kg (55–66 lb) Économie ; 40 kg (88 lb) Affaires',
+    notes: 'Les bagages à main sont pesés au comptoir d’enregistrement ; limite stricte de 7 kg.'
+  },
+  ana: {
+    personalLimit: '1 article personnel (sac à main, caméra, ordinateur) à glisser sous le siège',
+    carryOnLimit: '22 x 16 x 10 po (55 x 40 x 25 cm), total 45 po linéaires, max 22 lb (10 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 2 pièces jusqu’à 50 lb (23 kg) chacune en Économie !',
+    carryOnWeightLimit: '22 lb (10 kg) poids combiné du bagage de cabine et de l’article personnel',
+    checkedWeightLimit: '2 bagages enregistrés GRATUITS (23 kg / 50 lb chacun) en Économie internationale !',
+    notes: 'Franchise internationale exceptionnelle : 2 bagages gratuits jusqu’à 50 lb chacun pour tous les passagers Économie.'
+  },
+  japanairlines: {
+    personalLimit: '1 petit sac personnel, sac d’ordinateur ou mallette',
+    carryOnLimit: '22 x 16 x 10 po (55 x 40 x 25 cm), max 22 lb (10 kg)',
+    checkedLimit: '2 pièces jusqu’à 50 lb (23 kg) chacune gratuites sur les vols internationaux',
+    carryOnWeightLimit: '22 lb (10 kg) poids combiné en cabine',
+    checkedWeightLimit: '2 bagages GRATUITS jusqu’à 50 lb (23 kg) chacun en Économie ; 3 x 70 lb en Affaires',
+    notes: 'Comme ANA, JAL offre 2 bagages enregistrés gratuits de 50 lb sur les vols transpacifiques et internationaux.'
+  },
+  cathaypacific: {
+    personalLimit: '15,7 x 11,8 x 6 po (40 x 30 x 15 cm) à placer sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), max 15,4 lb (7 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie (concept à 2 pièces)',
+    carryOnWeightLimit: '15,4 lb (7 kg) Économie ; 22 lb (10 kg) Économie Privilège ; 27,5 lb Affaires',
+    checkedWeightLimit: '23 kg (50 lb) Économie ; 32 kg (70 lb) Affaires',
+    notes: 'Transporteur national de Hong Kong. Les bagages de cabine sont pesés à la porte d’embarquement à l’aéroport HKG.'
+  },
+  koreanair: {
+    personalLimit: '1 petit article personnel (sac d’ordinateur, sac à main)',
+    carryOnLimit: '21,6 x 15,7 x 7,8 po (55 x 40 x 20 cm), max 22 lb (10 kg) au total',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) sur les vols internationaux',
+    carryOnWeightLimit: '22 lb (10 kg) Économie (total avec article personnel) ; 40 lb (18 kg) Prestige',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 2 x 70 lb (32 kg) Classe Prestige',
+    notes: 'La somme des 3 dimensions du bagage de cabine ne doit pas dépasser 45 po (115 cm).'
+  },
+  evaair: {
+    personalLimit: '16 x 12 x 4 po (40 x 30 x 10 cm), max 11 lb (5 kg)',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), max 15,4 lb (7 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 2 pièces jusqu’à 50 lb (23 kg) chacune en Économie',
+    carryOnWeightLimit: '15,4 lb (7 kg) en Économie ; 2 pièces de 7 kg en Royal Laurel',
+    checkedWeightLimit: '2 x 23 kg (50 lb) sur les vols transpacifiques vers l’Amérique du Nord',
+    notes: 'Gabarits rigides vérifiés aux portes de départ de Taipei Taoyuan.'
+  },
+  emirates: {
+    personalLimit: 'Sac à main ou petite mallette jusqu’à 18 x 14 x 8 po',
+    carryOnLimit: '22 x 15 x 8 po (55 x 38 x 20 cm), max 15,4 lb (7 kg)',
+    checkedLimit: 'Concept à la pièce : 2 bagages jusqu’à 50 lb (23 kg) chacun en Économie',
+    carryOnWeightLimit: '15,4 lb (7 kg) Économie ; 2 bagages de 7 kg en Affaires',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Affaires / Première',
+    notes: 'Limite stricte de 7 kg (15,4 lb) en cabine pesée au comptoir d’enregistrement en Économie.'
+  },
+  qantas: {
+    personalLimit: '1 petit article (sac à main, étui d’ordinateur) à glisser sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), max 15,4 lb (7 kg) par pièce',
+    checkedLimit: '62 po linéaires (158 cm), 66 lb (30 kg) au total ou 2 x 50 lb (23 kg)',
+    carryOnWeightLimit: 'Limite stricte de 15,4 lb (7 kg) sur les vols intérieurs australiens et internationaux',
+    checkedWeightLimit: '30 kg (66 lb) Économie ; 40 kg (88 lb) Affaires',
+    notes: 'Les portes intérieures australiennes pèsent strictement les bagages de cabine. Restez sous 7 kg !'
+  },
+  qatarairways: {
+    personalLimit: '1 article personnel (sac à main, petite mallette) à glisser sous le siège',
+    carryOnLimit: '20 x 15 x 10 po (50 x 37 x 25 cm), max 15,4 lb (7 kg)',
+    checkedLimit: 'Concept à la pièce : 2 bagages jusqu’à 50 lb (23 kg) chacun vers/depuis les Amériques ; 30 kg au poids ailleurs',
+    carryOnWeightLimit: '15,4 lb (7 kg) Économie ; 2 bagages jusqu’à 33 lb (15 kg) Affaires / Première',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Affaires',
+    notes: 'Plaque tournante primée Hamad International. Bagage de cabine strictement limité à 7 kg en Économie.'
+  },
+  etihad: {
+    personalLimit: '1 article personnel (mallette, sac à main) jusqu’à 11 lb (5 kg)',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm), max 15,4 lb (7 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie (franchise 2 bagages vers les É.-U.)',
+    carryOnWeightLimit: '15,4 lb (7 kg) Économie ; 26,5 lb (12 kg) Affaires',
+    checkedWeightLimit: '23 kg (50 lb) Économie ; 32 kg (70 lb) Affaires',
+    notes: 'L’aéroport d’Abou Dabi offre le prédédouanement américain (US CBP).'
+  },
+  airindia: {
+    personalLimit: '1 article personnel (sac d’ordinateur, sac à main, couverture) max 6,6 lb (3 kg)',
+    carryOnLimit: '21,6 x 15,7 x 7,8 po (55 x 40 x 20 cm), max 15,4 lb (7 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 2 pièces jusqu’à 50 lb (23 kg) chacune vers les É.-U.',
+    carryOnWeightLimit: '15,4 lb (7 kg) Économie ; 26,4 lb (12 kg) Executive',
+    checkedWeightLimit: '2 x 23 kg (50 lb) Économie sur les vols long-courriers',
+    notes: 'Membre Star Alliance. Le poids des bagages à main est strictement vérifié à l’enregistrement.'
+  },
+  asiana: {
+    personalLimit: '1 petit article personnel à placer sous le siège avant',
+    carryOnLimit: 'Total 3 dimensions 45 po (115 cm), max 22 lb (10 kg)',
+    checkedLimit: '62 po linéaires (158 cm), 2 bagages jusqu’à 50 lb (23 kg) chacun vers les Amériques',
+    carryOnWeightLimit: '22 lb (10 kg) Économie ; 2 bagages de 10 kg en Affaires',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Affaires',
+    notes: 'Limite généreuse de 10 kg (22 lb) en cabine par rapport à la moyenne asiatique de 7 kg.'
+  },
+  vietnamairlines: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm) jusqu’à 6,6 lb (3 kg)',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: 'Bagage de cabine + accessoire combinés : 26,4 lb (12 kg) Économie ; 40 lb (18 kg) Affaires',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Affaires',
+    notes: 'Membre SkyTeam. La limite combinée de 12 kg en cabine est strictement contrôlée aux portes de Hanoï et Hô Chi Minh-Ville.'
+  }
+};
+
+interface FrFeeText {
+  feeNotes: string;
+  usdEquivalentNote?: string;
+  firstCheckedUsdNote?: string;
+  secondCheckedUsdNote?: string;
+}
+
+const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
+  delta: {
+    feeNotes: 'Tarifs intérieurs américains Main Cabin et Basic Economy (45 $ 1er, 55 $ 2e). Première / Delta One inclut 2 bagages enregistrés gratuits jusqu’à 70 lb. Confirmez les exemptions liées au statut Medallion ou à la liaison lors de la réservation.'
+  },
+  american: {
+    feeNotes: 'Main Cabin intérieur : 45 $ en ligne (50 $ aéroport) pour le 1er bagage, 55 $ en ligne (60 $ aéroport) pour le 2e ; Basic Economy coûte 50 $ en ligne / 55 $ à l’aéroport pour le 1er. Affaires et Première incluent 2–3 bagages gratuits jusqu’à 70 lb.'
+  },
+  united: {
+    feeNotes: '45 $ 1er bagage prépayé (50 $ aéroport), 55 $ 2e bagage prépayé (60 $ aéroport) en Main Cabin intérieur. Basic Economy exclut le bagage de cabine sur les vols intérieurs américains (article personnel seulement ; frais de 75 $ à la porte si apporté).'
+  },
+  southwest: {
+    feeNotes: 'Les tarifs Basic/Choice/Choice Preferred facturent 45 $ pour le 1er bagage et 55 $ pour le 2e (3e+ : 150 $). Choice Extra, A-List Preferred, titulaires de carte Rapid Rewards et militaires actifs bénéficient d’exemptions. Le bagage de cabine et l’article personnel demeurent gratuits.'
+  },
+  jetblue: {
+    feeNotes: 'Tarification dynamique hors pointe / pointe sur Blue et Blue Basic : env. 50–55 $ 1er bagage prépayé en ligne (60–70 $ à moins de 24 h / aéroport) ; 2e bagage env. 70–85 $. Blue Plus inclut 1 bagage gratuit ; Mint inclut 2 bagages gratuits (70 lb). Tous les tarifs incluent bagage de cabine et article personnel.'
+  },
+  alaska: {
+    feeNotes: 'Amérique du Nord Saver/Main Cabin : généralement 35 $ 1er bagage, 45 $ 2e bagage (les tarifs peuvent varier de 35–45 $ / 45–55 $ selon la liaison et la saison). Garantie de livraison des bagages en 20 minutes ; Première Classe inclut 2 bagages gratuits jusqu’à 70 lb.'
+  },
+  hawaiian: {
+    feeNotes: 'Amérique du Nord continental Main Cabin : 45 $ 1er bagage, 55 $ 2e bagage (vols inter-îles Hawaï 30 $ 1er / 40 $ 2e ; rabais HawaiianMiles offerts). Bagage de cabine plafonné à 25 lb (11,5 kg). Première Classe inclut 2 bagages gratuits (70 lb).'
+  },
+  spirit: {
+    feeNotes: 'POLITIQUE ARCHIVÉE — Spirit Airlines a cessé ses vols le 2 mai 2026. Conservée comme référence historique : bagage de cabine standard env. 45–60 $ ; la limite enregistrée était strictement de 40 lb (41–50 lb +79 $ ; 51–70 lb +125 $).'
+  },
+  frontier: {
+    feeNotes: 'Tarification dynamique très bas prix (selon la liaison et le moment) : bagage de cabine env. 49–60 $+ ; limite de bagage enregistré STRICTEMENT à 40 lb (41–50 lb +75 $+ ; 51–100 lb +100 $). Article personnel 18 x 14 x 8 po gratuit.'
+  },
+  allegiant: {
+    feeNotes: 'Tarification dynamique très bas prix : le bagage de cabine (env. 35 $+ en ligne) et les bagages enregistrés sont payants. Limite standard de bagage enregistré à 50 lb (23 kg) / 80 po linéaires ; suppléments pour excédent de poids au-delà de 50 lb.'
+  },
+  suncountry: {
+    feeNotes: 'Tarification dynamique à bas prix : bagage de cabine (max 35 lb) env. 30–40 $+ en ligne ; 1er bagage enregistré (max 50 lb) env. 35–45 $+ en ligne. Excédent de poids 51–60 lb +60 $ ; 61–70 lb +100 $.'
+  },
+  aircanada: {
+    usdEquivalentNote: 'env. ~33 $ USD (1er bagage Standard/Base) / ~44 $ USD (2e bagage)',
+    firstCheckedUsdNote: 'env. ~33 $ USD (45 $ CAD Base/Standard ; 0 $ Flex+)',
+    secondCheckedUsdNote: 'env. ~44 $ USD (60 $ CAD)',
+    feeNotes: 'Liaisons Amérique du Nord et Soleil : Base et Standard facturent typiquement 35–55 $ CAD (~45 $ CAD représentatif) pour le 1er bagage / 50–72 $ CAD (~60 $ CAD) pour le 2e ; Flex inclut le 1er bagage gratuit ; Confort/Latitude/Affaires en incluent 2. Le tarif Base AN/Soleil autorise l’article personnel seulement (65 $ CAD à la porte).'
+  },
+  westjet: {
+    usdEquivalentNote: 'env. ~30 $ USD (1er bagage Écono prépayé) / ~44 $ USD (2e bagage)',
+    firstCheckedUsdNote: 'env. ~30 $ USD (40 $ CAD Écono prépayé ; 0 $ ÉconoFlex)',
+    secondCheckedUsdNote: 'env. ~44 $ USD (60 $ CAD prépayé)',
+    feeNotes: 'Le 1er bagage prépayé Écono débute vers 35–45 $ CAD (40 $ représentatif ; 50–65 $+ à l’enregistrement), 2e bagage env. 60 $ CAD ; ÉconoFlex inclut le 1er bagage gratuit. UltraBasic exclut le bagage de cabine sur les liaisons Canada/É.-U./Soleil (45–65 $+ prépayé 1er enregistré).'
+  },
+  porter: {
+    usdEquivalentNote: 'env. ~26 $ USD (1er bagage) / ~37 $ USD (2e bagage)',
+    feeNotes: 'PorterClassic Standard inclut le bagage de cabine gratuit (env. 20 lb / 9 kg à hisser seul). PorterClassic Basic exclut le bagage de cabine en coffre (article personnel uniquement). 1er bagage enregistré env. 35 $ CAD en ligne (50 $ 2e).'
+  },
+  airtransat: {
+    usdEquivalentNote: 'env. ~30 $ USD (1er bagage) / ~41 $ USD (2e bagage)',
+    feeNotes: 'Les tarifs Éco Budget excluent les bagages enregistrés (env. 30–40 $+ CAD en ligne, 62–78 $+ CAD à l’aéroport). Le bagage de cabine standard (51 x 40 x 23 cm ; à hisser seul) est inclus.'
+  },
+  flair: {
+    usdEquivalentNote: 'env. ~29 $ USD bagage de cabine / ~36 $ USD 1er bagage',
+    feeNotes: 'Tarification dynamique canadienne à très bas prix : le tarif Bare inclut uniquement l’article personnel (7 kg). Le bagage de cabine en coffre (10 kg) commence vers 29–49 $ CAD en ligne (plus cher à l’aéroport) ; bagages enregistrés env. 49–69 $+ CAD en ligne.'
+  },
+  britishairways: {
+    firstCheckedUsdNote: 'Inclus en Économie Standard (Basic sans bagage facture 35 £ / ~45 $ USD)',
+    secondCheckedUsdNote: 'env. ~85 $ USD (2e bagage)',
+    feeNotes: 'Économie Standard / Club Europe inclut 1–2 bagages enregistrés gratuits (51 lb / 23 kg). Les tarifs Hand Baggage Only (Basic) facturent 35 £ pour le 1er bagage enregistré.'
+  },
+  airfrance_klm: {
+    firstCheckedUsdNote: 'Inclus en Standard / Classic (Light sans bagage facture 30 € / ~33 $ USD)',
+    secondCheckedUsdNote: 'env. ~82 $ USD (2e bagage)',
+    feeNotes: 'L’économie Standard inclut 1 bagage enregistré gratuit (23 kg). Les tarifs « Light » sans bagage facturent 30 € en ligne pour le 1er bagage enregistré (70 € à l’aéroport).'
+  },
+  lufthansa: {
+    firstCheckedUsdNote: 'Inclus en Classic / Flex (Economy Light facture 30 € / ~33 $ USD)',
+    secondCheckedUsdNote: 'env. ~87 $ USD (2e bagage)',
+    feeNotes: 'Economy Classic et Flex incluent 1 bagage enregistré gratuit (23 kg). Economy Light facture 30 € en ligne pour le 1er bagage (60 € à l’aéroport). Excédent jusqu’à 32 kg : 65 €.'
+  },
+  ryanair: {
+    usdEquivalentNote: 'env. ~16 $ USD bagage de cabine / ~27 $ USD 1er bagage',
+    feeNotes: 'Très bas prix : le tarif standard inclut UNIQUEMENT le petit sac personnel. « Priorité & 2 bagages de cabine » (ajoute la valise à roulettes 10 kg en coffre) coûte 15–25 €. Bagage enregistré 10 kg : 20–25 € ; 20 kg : 30–45 €.'
+  },
+  easyjet: {
+    usdEquivalentNote: 'env. ~20 $ USD bagage de cabine / ~39 $ USD 1er bagage',
+    feeNotes: 'Le tarif Basic inclut uniquement un petit sac sous le siège. Le grand bagage de cabine coûte 15–25 £. Bagage en soute 15 kg : 20–30 £ ; 23 kg : 30–40 £ en ligne.'
+  },
+  turkish: {
+    feeNotes: 'Les vols internationaux vers/depuis les Amériques incluent 2 bagages enregistrés gratuits jusqu’à 23 kg chacun. Les tarifs régionaux EcoFly facturent env. 30–50 $ selon la liaison.'
+  },
+  iberia: {
+    firstCheckedUsdNote: 'Inclus en Standard / Optimal (Basic facture 25 € / ~27 $ USD)',
+    secondCheckedUsdNote: 'env. ~49 $ USD (2e bagage)',
+    feeNotes: 'Les tarifs Standard incluent 1 bagage enregistré gratuit (23 kg). Les tarifs « Basic » facturent 25–35 € en ligne pour le 1er bagage. Bagage de cabine + article personnel gratuits.'
+  },
+  sas: {
+    firstCheckedUsdNote: 'Inclus en SAS Go / Standard (SAS Go Light facture 30 €+ / ~33 $ USD)',
+    secondCheckedUsdNote: 'env. ~65 $ USD (2e bagage)',
+    feeNotes: 'SAS Go / Standard inclut 1 bagage enregistré gratuit (23 kg) + bagage de cabine 8 kg. Les billets SAS Go Light n’incluent qu’un sac sous le siège sauf ajout payant (~12–35 €+ cabine / 30 €+ soute).'
+  },
+  virgin: {
+    firstCheckedUsdNote: 'Inclus en Economy Classic / Delight (Economy Light facture ~80 £ / ~100 $ USD)',
+    secondCheckedUsdNote: 'env. ~85 $ USD (2e bagage)',
+    feeNotes: 'Economy Classic et Delight incluent 1 bagage enregistré gratuit (23 kg / 50 lb). Economy Light sans bagage facture env. 80 £ / 100 $ USD pour ajouter un 1er bagage enregistré (selon la liaison).'
+  },
+  ita: {
+    firstCheckedUsdNote: 'Inclus en Classic Economy (tarif Light facture 30–60 €+ selon la liaison)',
+    secondCheckedUsdNote: 'env. ~65 $ USD (2e bagage)',
+    feeNotes: 'Classic Economy inclut 1 bagage de 23 kg gratuit. Les tarifs Light excluent les bagages enregistrés (30–60 €+ court/long courrier en ligne, plus cher à l’aéroport). Affaires inclut 2 bagages (32 kg).'
+  },
+  tap: {
+    firstCheckedUsdNote: 'Inclus en Classic / Plus (Discount facture 30 €+ / ~33 $ USD)',
+    secondCheckedUsdNote: 'env. ~60 $ USD (2e bagage)',
+    feeNotes: 'Basic/Classic inclut 1 bagage enregistré gratuit ; le tarif Discount facture 30 €+ en ligne pour le 1er bagage. Cabine Économie jusqu’à 10 kg (22 lb) + article personnel 2 kg. Executive inclut 2 bagages (32 kg).'
+  },
+  finnair: {
+    firstCheckedUsdNote: 'Inclus en Classic / Flex (Superlight / Light facture 30 € / ~33 $ USD)',
+    secondCheckedUsdNote: 'env. ~65 $ USD (2e bagage)',
+    feeNotes: 'Classic/Flex inclut 1 bagage enregistré (23 kg). « Superlight » / « Light » facture 30 € pour le bagage enregistré et 9–14 € pour la valise en coffre supérieur. Affaires inclut 1–2 bagages.'
+  },
+  wizzair: {
+    usdEquivalentNote: 'env. ~20 $ USD bagage de cabine / ~27 $ USD 1er bagage',
+    feeNotes: 'Très bas prix : article personnel gratuit uniquement (40 x 30 x 20 cm). WIZZ Priority (valise en coffre) coûte 15–25 €. Bagage 10 kg : 20–30 € ; 20 kg : 30–50 € en ligne.'
+  },
+  singapore: {
+    feeNotes: 'Franchise complète généreuse : les vols vers/depuis les É.-U. et le Canada incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. 3e bagage env. 150–200 $.'
+  },
+  ana: {
+    feeNotes: 'L’Économie internationale inclut 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Économie Privilège : 2 bagages gratuits ; Affaires : 2 bagages jusqu’à 32 kg (70 lb).'
+  },
+  jal: {
+    feeNotes: 'L’Économie internationale et l’Économie Privilège incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Classe Affaires inclut 3 bagages gratuits (32 kg chacun).'
+  },
+  cathay: {
+    feeNotes: 'Les liaisons vers les Amériques incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Hors Amériques : concept au poids (30 kg total en Économie).'
+  },
+  koreanair: {
+    feeNotes: 'Les vols transpacifiques vers/depuis les Amériques incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg chacun. Classe Prestige : 2 bagages jusqu’à 32 kg (70 lb).'
+  },
+  eva: {
+    feeNotes: 'Les longs courriers vers/depuis l’Amérique du Nord incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg chacun. Économie Privilège : 2 bagages jusqu’à 28 kg ; Royal Laurel : 2 bagages jusqu’à 32 kg.'
+  },
+  emirates: {
+    feeNotes: 'Liaisons à la pièce (vers/depuis les Amériques) : 2 bagages enregistrés GRATUITS jusqu’à 23 kg chacun. Liaisons au poids : 25–35 kg au total gratuits.'
+  },
+  qantas: {
+    usdEquivalentNote: 'Liaisons Amériques incluent 2 bagages gratuits',
+    feeNotes: 'Les vols transpacifiques vers les É.-U. et le Canada incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Vols intérieurs australiens : 1 bagage gratuit (23 kg).'
+  },
+  qatar: {
+    feeNotes: 'Les vols vers/depuis les Amériques incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Autres liaisons : concept au poids généreux de 25–35 kg.'
+  },
+  etihad: {
+    feeNotes: 'Les vols vers/depuis les É.-U. et le Canada incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg chacun. Classe Affaires : 2 bagages jusqu’à 32 kg (70 lb).'
+  },
+  airindia: {
+    feeNotes: 'Les vols directs et internationaux entre les É.-U./Canada et l’Inde incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg chacun. Affaires : 2 bagages jusqu’à 32 kg.'
+  },
+  asiana: {
+    feeNotes: 'Les vols Économie vers/depuis les Amériques incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg chacun. Classe Affaires : 2 bagages gratuits jusqu’à 32 kg.'
+  },
+  vietnam: {
+    feeNotes: 'Economy Standard sur les longs courriers / Amériques inclut 2 bagages enregistrés gratuits (23 kg chacun). Economy Lite intérieur/régional facture 25–50 $.'
+  }
+};
+
+export function localizeAirlineLimits(limits: BaggageLimitInfo, lang: AppLang): BaggageLimitInfo {
+  if (lang === 'en-CA') return limits;
+  const fr = AIRLINE_LIMITS_FR[limits.id];
+  if (!fr) return limits;
+  return {
+    ...limits,
+    personalLimit: fr.personalLimit,
+    carryOnLimit: fr.carryOnLimit,
+    checkedLimit: fr.checkedLimit,
+    carryOnWeightLimit: fr.carryOnWeightLimit ?? limits.carryOnWeightLimit,
+    checkedWeightLimit: fr.checkedWeightLimit ?? limits.checkedWeightLimit,
+    notes: fr.notes ?? limits.notes
+  };
+}
+
+export function localizeAirlineFeeData(fee: AirlineFeeData, lang: AppLang): AirlineFeeData {
+  if (lang === 'en-CA') return fee;
+  const fr = AIRLINE_FEES_FR[fee.airlineId];
+  return {
+    ...fee,
+    feeNotes: fr?.feeNotes ?? fee.feeNotes,
+    usdEquivalentNote: fr?.usdEquivalentNote ?? fee.usdEquivalentNote,
+    firstCheckedUsdNote: fr?.firstCheckedUsdNote ?? fee.firstCheckedUsdNote,
+    secondCheckedUsdNote: fr?.secondCheckedUsdNote ?? fee.secondCheckedUsdNote,
+    lastVerified: formatVerifiedDateFr(fee.lastVerified)
+  };
+}
+
+export function getLocalizedAirlineGuide(guide: AirlineGuideItem, lang: AppLang): AirlineGuideItem {
+  if (lang === 'en-CA') return guide;
+  const frMeta = FR_GUIDE_META[guide.id];
+  const localizedLimits = localizeAirlineLimits(guide.limits, lang);
+  const localizedFees = localizeAirlineFeeData(guide.fees, lang);
+
+  if (!frMeta) {
+    return {
+      ...guide,
+      limits: localizedLimits,
+      fees: localizedFees
+    };
+  }
+
+  let metaDescription = frMeta.metaDescription;
+  if (!metaDescription) {
+    const dimMatch = localizedLimits.carryOnLimit.match(/\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*(?:po|in|cm)/i);
+    const shortDim = dimMatch ? dimMatch[0].trim() : localizedLimits.carryOnLimit.split(',')[0].split('(')[0].trim();
+    const firstBag = formatAirlineFeeFr(localizedFees.firstCheckedFee, localizedFees.currencySymbol, localizedFees.currency);
+    metaDescription = `Franchise et frais de bagages ${guide.name} — cabine ${shortDim}, 1er bagage enregistré ${firstBag}. Vérifié le ${localizedFees.lastVerified}.`;
+  }
+
+  return {
+    ...guide,
+    countryLabel: frMeta.countryLabel,
+    title: frMeta.title,
+    h1: frMeta.h1,
+    keywords: frMeta.keywords,
+    metaDescription,
+    limits: localizedLimits,
+    fees: localizedFees
+  };
+}
+
+export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
+  const { id, name, limits, fees } = guide;
+
+  if (id === 'flair') {
+    return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets Bare Fare (inclus avec les forfaits Bundle). Les bagages enregistrés jusqu’à 50 lb (23 kg) et 62 po linéaires (158 cm) commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} pour le 1er bagage (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} pour excédent de 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+  }
+
+  if (id === 'finnair') {
+    return `Les tarifs Economy Classic et Flex de Finnair incluent 1 bagage enregistré gratuit jusqu’à ${limits.checkedLimit} (${limits.checkedWeightLimit}), tandis que la Classe Affaires inclut 2 bagages jusqu’à 70 lb (32 kg) chacun. La franchise cabine est de ${limits.carryOnLimit} plus un article personnel sous le siège (15,7 x 11,8 x 5,9 po / 40 x 30 x 15 cm) avec une limite de poids combinée de 17,6 lb (8 kg) en Superlight et Classic (Superlight n’inclut que le sac sous le siège sauf ajout payant). Sans bagage enregistré inclus (Superlight ou Light), le 1er bagage coûte 30 € en ligne (60 € pour un 2e ; +60 € excédent 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+  }
+
+  if (id === 'singapore') {
+    return `Les règles de Singapore Airlines accordent aux voyageurs Économie 1 bagage de cabine jusqu’à 15,4 lb (7 kg) (${limits.carryOnLimit.split(',')[0].trim()}) plus un article personnel (${limits.personalLimit.split(' — ')[0].trim()}), et une franchise enregistrée de 25–30 kg (55–66 lb) sur les liaisons au poids ou 2 bagages gratuits jusqu’à 23 kg (50 lb) chacun vers/depuis les É.-U. et le Canada. La Classe Affaires inclut 2 bagages de cabine de 15,4 lb (7 kg) chacun et 40 kg (88 lb) enregistrés (Première/Suites 50 kg ; liaisons à la pièce 2 bagages gratuits). L’équipement sportif compte dans la franchise enregistrée gratuite standard, avec frais d’excédent habituels au-delà de la limite. Vérifié le ${fees.lastVerified}.`;
+  }
+
+  if (id === 'porter') {
+    return `Le format du bagage de cabine Porter Airlines est de ${limits.carryOnLimit} (article personnel : 17 x 13 x 6 po / 43 x 33 x 16 cm gratuit sur tous les tarifs). Selon la politique Porter Airlines, PorterClassic Standard et PorterReserve incluent un bagage de cabine gratuit en coffre supérieur (env. 20 lb / 9 kg, à soulever seul), alors que PorterClassic Basic n’autorise qu’un article personnel (aucun bagage en coffre inclus). Les bagages enregistrés jusqu’à 50 lb (23 kg) coûtent 35 $ CAD pour le 1er en ligne et 50 $ CAD pour le 2e (PorterReserve inclut 2 bagages enregistrés). Vérifié le ${fees.lastVerified}.`;
+  }
+
+  if (id === 'turkish') {
+    return `Selon la politique de bagages Turkish Airlines, la franchise cabine est de 1 pièce jusqu’à 17,6 lb (8 kg) (21,6 x 15,7 x 9 po / 55 x 40 x 23 cm) en Économie ou 2 pièces de 8 kg en Classe Affaires, plus un article personnel jusqu’à 8,8 lb (4 kg) (15,7 x 11,8 x 5,9 po / 40 x 30 x 15 cm). Les vols internationaux vers/depuis les Amériques incluent 2 bagages enregistrés gratuits jusqu’à 23 kg (50 lb) chacun en Économie (70 lb Affaires), tandis que les tarifs régionaux EcoFly excluent les bagages enregistrés. Les bagages en surpoids (51–70 lb) entraînent un supplément de +80 $ USD. Vérifié le ${fees.lastVerified}.`;
+  }
+
+  const weightText = limits.carryOnWeightLimit
+    ? (limits.carryOnWeightLimit.toLowerCase().includes('aucune')
+        ? 'n’impose aucune limite de poids fixe en cabine (le bagage doit pouvoir être hissé seul dans le coffre)'
+        : `plafonne le poids en cabine à ${limits.carryOnWeightLimit.split(';')[0].trim()}`)
+    : 'exige que le bagage entre seul dans le gabarit de porte';
+  const personalText = limits.personalLimit.split(' — ')[0].trim();
+  const firstChecked = formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency);
+  const overweightText = formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency);
+  const carryOnFeeNote = fees.carryOnFee > 0
+    ? ` Les bagages de cabine en coffre entraînent des frais de ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets sans options.`
+    : '';
+
+  return `${name} autorise un bagage de cabine jusqu’à ${limits.carryOnLimit} et ${weightText}.${carryOnFeeNote} Chaque passager peut aussi apporter un article personnel gratuit sous le siège (${personalText}). Les frais standards pour le 1er bagage enregistré sont de ${firstChecked}, et les bagages pesant 51–70 lb (24–32 kg) entraînent un supplément pour excédent de poids de ${overweightText}. Vérifié le ${fees.lastVerified}.`;
+}
+
+export function getLocalizedSplitBagUsdNotes(
+  feeData: AirlineFeeData,
+  lang: AppLang
+): { firstBagNote: string; secondBagNote: string } {
+  const split = getSplitBagUsdNotes(feeData);
+  if (lang === 'en-CA') return split;
+  const translateCommon = (txt: string) => {
+    if (txt === 'Standard economy ticket') return 'Billet économique standard';
+    if (txt === 'Online rate (airport desk fees may be higher)') return 'Tarif en ligne (plus élevé au comptoir de l’aéroport)';
+    return txt.replace(/^approx /i, 'env. ');
+  };
+  return {
+    firstBagNote: translateCommon(split.firstBagNote),
+    secondBagNote: translateCommon(split.secondBagNote)
+  };
+}
+
+export function localizeFareFamily(fam: AirlineFareFamily, airlineId: string, lang: AppLang): AirlineFareFamily {
+  if (lang === 'en-CA') return fam;
+
+  const translateNotice = (s?: string) => {
+    if (!s) return s;
+    return s
+      .replace(/No overhead carry-on on North America\/Sun flights \(personal item only\)\. \$65 CAD gate-check fee\./i, 'Aucun bagage de cabine sur les vols Amérique du Nord/Soleil (article personnel seulement). Frais de 65 $ CAD à la porte.')
+      .replace(/No overhead carry-on allowed on Canada\/US flights \(under-seat personal item only\)\./i, 'Aucun bagage de cabine autorisé sur les vols Canada/É.-U. (article personnel sous le siège seulement).')
+      .replace(/Overhead carry-on bag is not included \(personal under-seat item only\)\. \$35 CAD fee to check at gate\./i, 'Bagage de cabine en coffre non inclus (article personnel sous le siège seulement). Frais de 35 $ CAD à la porte.')
+      .replace(/ULCC unbundled: Carry-on roller costs ~\$39 CAD\. Only a small personal item \(17 x 13 x 6 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 39 $ CAD. Seul un petit article personnel (17 x 13 x 6 po) est gratuit.')
+      .replace(/Overhead carry-on roller NOT permitted on domestic US flights \(personal under-seat item only; \$75 gate-handling fee if brought\)\./i, 'Bagage de cabine NON permis sur les vols intérieurs É.-U. (article personnel sous le siège seulement ; frais de 75 $ à la porte).')
+      .replace(/ULCC unbundled: Carry-on roller requires a fee \(~\$45 USD\)\. Only a personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : frais requis pour le bagage de cabine (env. 45 $ USD). Seul un article personnel (18 x 14 x 8 po) est gratuit.')
+      .replace(/ULCC unbundled: Carry-on roller costs ~\$49 USD\. Only personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 49 $ USD. Seul l’article personnel (18 x 14 x 8 po) est gratuit.')
+      .replace(/ULCC unbundled: Carry-on roller costs ~\$35 USD\. Only 1 personal item is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 35 $ USD. Seul 1 article personnel est gratuit.')
+      .replace(/ULCC unbundled: Carry-on roller costs ~\$30 USD online\. Only 1 personal under-seat item is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 30 $ USD en ligne. Seul 1 article personnel sous le siège est gratuit.')
+      .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead wheelie bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). Le bagage en coffre exige l’option Priorité (15–25 €).')
+      .replace(/Small under-seat bag only \(45 x 36 x 20 cm\)\. Large overhead cabin bag requires a fee \(£15–£30\)\./i, 'Petit sac sous le siège uniquement (45 x 36 x 20 cm). Le grand bagage de cabine est payant (15–30 £).')
+      .replace(/Under-seat personal item only \(40 x 30 x 15 cm\)\. Overhead cabin bag requires paid add-on \(~€12–€35\+\) or SAS Go Standard\+\./i, 'Article personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage de cabine exige une option payante (~12–35 €+) ou SAS Go Standard+.')
+      .replace(/Under-seat personal bag only \(40 x 30 x 15 cm\)\. Overhead roller requires Classic fare or extra fee\./i, 'Sac personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage en coffre requiert le tarif Classic ou un supplément.')
+      .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead trolley bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). La valise en coffre exige l’option Priority (15–25 €).');
+  };
+
+  const nameMap: Record<string, string> = {
+    'Standard Economy': 'Économie Standard',
+    'Basic Economy': 'Économie Base',
+    'Economy Flex': 'Économie Flex',
+    'Comfort / Latitude': 'Confort / Latitude',
+    'Business Class / Signature': 'Classe Affaires / Signature',
+    'Premium / Business': 'Privilège / Affaires',
+    'Standard / Eco Budget': 'Standard / Éco Budget',
+    'Club Class': 'Classe Club',
+    'Bare Fare (Unbundled)': 'Tarif Bare (sans options)',
+    'Bundle / Big Forward Seat': 'Forfait Bundle / Siège avant',
+    'Main Cabin': 'Cabine Principale',
+    'First Class / Delta One': 'Première Classe / Delta One',
+    'Business / First Class': 'Classe Affaires / Première',
+    'Economy / Main Cabin': 'Économie / Cabine Principale',
+    'Choice / Basic / Choice Preferred': 'Choice / Basic / Choice Preferred',
+    'Blue / Standard': 'Blue / Standard',
+    'Blue Plus / Mint': 'Blue Plus / Mint',
+    'Saver (Basic)': 'Saver (Base)',
+    'First Class': 'Première Classe',
+    'First / Business': 'Première / Affaires',
+    'Standard (Unbundled)': 'Standard (sans options)',
+    'Basic (Unbundled)': 'Base (sans options)',
+    'Economy / Business Bundle': 'Forfait Économie / Affaires',
+    'Bonus / Total Bundle': 'Forfait Bonus / Total',
+    'Bundle / Best Fare': 'Forfait Bundle / Best Fare',
+    'Economy Standard': 'Économie Standard',
+    'Economy Basic': 'Économie Base',
+    'Standard / Classic': 'Standard / Classic',
+    'Light (Hand Baggage Only)': 'Light (bagage à main seulement)',
+    'Economy Light': 'Économie Light',
+    'Basic Fare': 'Tarif Base',
+    'Regular / Priority & 2 Cabin Bags': 'Regular / Priorité et 2 bagages cabine',
+    'Plus Fare': 'Tarif Plus',
+    'Standard Fare': 'Tarif Standard',
+    'Standard / Americas Economy': 'Standard / Économie Amériques',
+    'EcoFly (Regional / Domestic)': 'EcoFly (Régional / Intérieur)',
+    'Business Class': 'Classe Affaires',
+    'Standard / Optimal': 'Standard / Optimal',
+    'Economy Classic / Delight': 'Économie Classic / Delight',
+    'Premium / Upper Class': 'Privilège / Upper Class',
+    'Classic Economy': 'Économie Classic',
+    'Light Fare': 'Tarif Light',
+    'Superior / Business': 'Superior / Affaires',
+    'Classic / Plus': 'Classic / Plus',
+    'Discount (Hand Baggage Only)': 'Discount (bagage à main seulement)',
+    'Executive / Business': 'Executive / Affaires',
+    'Economy Standard / Flexi': 'Économie Standard / Flexi',
+    'Business / First Suites': 'Affaires / Suites Première',
+    'Business / First': 'Affaires / Première',
+    'Economy Essential / Flex': 'Économie Essential / Flex',
+    'Economy Flex / Standard': 'Économie Flex / Standard',
+    'Economy Special': 'Économie Special',
+    'Economy Standard (Americas / Transpacific)': 'Économie Standard (Amériques / Transpacifique)',
+    'Domestic Australia / Trans-Tasman': 'Intérieur Australie / Trans-Tasman',
+    'Premium Economy / Business': 'Économie Privilège / Affaires',
+    'Economy Classic / Convenience': 'Économie Classic / Convenience',
+    'Economy Value / Choice': 'Économie Value / Choice',
+    'Economy Basic (Hand Baggage Only)': 'Économie Basic (bagage à main seulement)',
+    'Economy Lite (Domestic / Short-Haul)': 'Économie Lite (Intérieur / Court-courrier)',
+    'Standard / Published Policy': 'Politique standard publiée'
+  };
+
+  let localizedNote = fam.fareNote
+    .replace(/\bNorth America & Sun flights:/gi, 'Vols Amérique du Nord et Soleil :')
+    .replace(/\bIncludes 1 free overhead carry-on roller \+ personal item\./gi, 'Inclut 1 bagage de cabine gratuit + article personnel.')
+    .replace(/\bIncludes free overhead carry-on \+ personal item\./gi, 'Inclut bagage de cabine gratuit + article personnel.')
+    .replace(/\bfree overhead carry-on\b/gi, 'bagage de cabine gratuit')
+    .replace(/\boverhead carry-on\b/gi, 'bagage de cabine')
+    .replace(/\bpersonal item only\b/gi, 'article personnel seulement')
+    .replace(/\bpersonal item\b/gi, 'article personnel')
+    .replace(/\b1st checked bag is\b/gi, '1er bagage enregistré :')
+    .replace(/\b1st checked bag\b/gi, '1er bagage enregistré')
+    .replace(/\b2nd checked bag is\b/gi, '2e bagage enregistré :')
+    .replace(/\b2nd checked bag\b/gi, '2e bagage enregistré')
+    .replace(/\b2nd bag is\b/gi, '2e bagage :')
+    .replace(/\b1 free checked bag\b/gi, '1 bagage enregistré gratuit')
+    .replace(/\b2 free checked bags\b/gi, '2 bagages enregistrés gratuits')
+    .replace(/\b3 free checked bags\b/gi, '3 bagages enregistrés gratuits')
+    .replace(/\bfree checked bags\b/gi, 'bagages enregistrés gratuits')
+    .replace(/\bfree checked bag\b/gi, 'bagage enregistré gratuit')
+    .replace(/\bfree carry-on included\./gi, 'Bagage de cabine gratuit inclus.')
+    .replace(/\bfree carry-on\b/gi, 'bagage de cabine gratuit')
+    .replace(/\bunder seat only\b/gi, 'sous le siège uniquement')
+    .replace(/\bunder-seat bag\b/gi, 'sac sous le siège')
+    .replace(/\bprepaid\b/gi, 'prépayé')
+    .replace(/\bonline\b/gi, 'en ligne')
+    .replace(/\bat airport\b/gi, 'à l’aéroport')
+    .replace(/\bat gate\b/gi, 'à la porte')
+    .replace(/\bincluded\b/gi, 'inclus')
+    .replace(/\beach\b/gi, 'chacun')
+    .replace(/\bup to\b/gi, 'jusqu’à')
+    .replace(/\blbs\b/g, 'lb')
+    .replace(/\bAmericas routes include\b/gi, 'Les liaisons Amériques incluent')
+    .replace(/\bEstimate from published airline fee tables\. Airlines change fees — confirm at booking\./gi, 'Estimation selon les barèmes publiés. Les transporteurs modifient leurs tarifs — confirmez à la réservation.');
+
+  // Prefix minor custom phrasing tweaks for flagship Canadian airlines
+  if (airlineId === 'aircanada' && fam.id === 'basic') {
+    localizedNote = 'Tarif Économie Base Amérique du Nord et Soleil : article personnel uniquement (aucun bagage de cabine). 1er bagage enregistré 45 $ CAD, 2e 60 $ CAD.';
+  } else if (airlineId === 'westjet' && fam.id === 'ultrabasic') {
+    localizedNote = 'Les tarifs UltraBasic n’incluent PAS le bagage de cabine sur les vols Canada/É.-U. Article personnel sous le siège seulement. Bagages enregistrés 45–55 $+ prépayés 1er, 70–83 $ 2e.';
+  } else if (airlineId === 'porter' && fam.id === 'basic') {
+    localizedNote = 'PorterClassic Basic exclut le bagage de cabine en coffre (article personnel seulement). 1er bagage enregistré 35 $ CAD en ligne.';
+  } else if (airlineId === 'flair' && fam.id === 'basic') {
+    localizedNote = 'Tarif Bare Flair sans options : bagage de cabine dès 39 $ CAD en ligne ; 1er bagage enregistré env. 49 $ CAD, 2e env. 69 $ CAD.';
+  }
+
+  return {
+    ...fam,
+    name: nameMap[fam.name] || fam.name,
+    carryOnRestrictionNotice: translateNotice(fam.carryOnRestrictionNotice),
+    fareNote: localizedNote
+  };
+}
+
+export function translateBagFeeResult(res: BagFeeCalculationResult | null, lang: AppLang): BagFeeCalculationResult | null {
+  if (!res || lang === 'en-CA') return res;
+  if (!res.hasFeeData) {
+    return {
+      ...res,
+      feeNotes: 'Estimation non disponible — vérifiez la politique de la compagnie aérienne',
+      disclaimer: 'Estimation non disponible — vérifiez la politique de la compagnie aérienne. Confirmez toujours les frais de bagages directement auprès du transporteur avant le départ.'
+    };
+  }
+  return {
+    ...res,
+    lastVerified: res.lastVerified ? formatVerifiedDateFr(res.lastVerified) : res.lastVerified,
+    usdEquivalentNote: res.usdEquivalentNote ? res.usdEquivalentNote.replace(/^approx /i, 'env. ') : undefined,
+    breakdown: res.breakdown.map((b) => ({
+      ...b,
+      baseFeeFormatted: b.baseFee === 0 ? 'Inclus dans le tarif (0 $)' : b.baseFeeFormatted,
+      subtotalFormatted: b.subtotal === 0 ? 'Inclus (0 $)' : b.subtotalFormatted,
+      overweightReason: b.overweightReason
+        ? b.overweightReason
+            .replace(/exceeds carry-on limit/i, 'dépasse la limite de cabine')
+            .replace(/(\d+(?:\.\d+)?)\s*lbs exceeds (\d+)\s*lbs limit/i, '$1 lb dépasse la limite de $2 lb')
+        : undefined
+    })),
+    disclaimer: 'Estimation d’après les barèmes publiés. Les frais varient selon la liaison, la famille tarifaire, le statut de fidélité et le moment d’achat — confirmez auprès de votre transporteur.'
+  };
+}
