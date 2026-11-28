@@ -11,6 +11,7 @@ import {
   AppLang,
   buildHreflangHtml,
   detectLangFromPath,
+  getCanonicalPathForLang,
   localizePath,
   stripLangPrefix
 } from './src/i18n/config';
@@ -199,10 +200,10 @@ app.post('/api/send-packing-list', async (req: Request, res: Response) => {
 
 // 301 Permanent Redirects: deprecated/alias routes (EN & FR)
 app.get(['/feedback', '/feedback/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/contact');
+  return res.redirect(301, '/contact/');
 });
 app.get(['/fr/feedback', '/fr/feedback/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/fr/contact');
+  return res.redirect(301, '/fr/contact/');
 });
 
 app.get(['/fee-calculator', '/fee-calculator/'], (_req: Request, res: Response) => {
@@ -428,7 +429,7 @@ async function startServer() {
       if (slug) {
         const match = getAirlineGuideByAnySlug(slug);
         if (match && !match.isCanonical) {
-          return res.redirect(301, localizePath(match.guide.canonicalPath, lang));
+          return res.redirect(301, getCanonicalPathForLang(match.guide.canonicalPath, lang));
         }
       }
     }

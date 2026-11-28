@@ -972,7 +972,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         return {
           allowed: false,
           reason: isFr
-            ? 'Le forfait Or inclut jusqu’à 2 voyageurs. Passez à Platinum pour des voyageurs illimités et le partage familial.'
+            ? 'Le forfait Gold inclut jusqu’à 2 voyageurs. Passez à Platinum pour des voyageurs illimités et le partage familial.'
             : 'Gold plan includes up to 2 travelers. Upgrade to Platinum for unlimited travelers and family sharing.'
         };
       }
@@ -983,7 +983,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         return {
           allowed: false,
           reason: isFr
-            ? 'Le forfait Argent inclut 1 voyageur. Passez à Or (2 voyageurs) ou Platinum (illimité) pour vos accompagnateurs.'
+            ? 'Le forfait Silver inclut 1 voyageur. Passez à Gold (2 voyageurs) ou Platinum (illimité) pour vos accompagnateurs.'
             : 'Silver plan includes 1 traveler. Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for companions.'
         };
       }
@@ -994,7 +994,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return {
         allowed: false,
         reason: isFr
-          ? 'Le forfait Gratuit autorise 1 voyageur. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour — ou consultez Or (2 voyageurs) et Platinum (illimité).'
+          ? 'Le forfait Free autorise 1 voyageur. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour — ou consultez Gold (2 voyageurs) et Platinum (illimité).'
           : 'Free plan allows 1 traveler. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7 — or see plans for Gold (2 travelers) or Platinum (unlimited).'
       };
     }
@@ -1015,7 +1015,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         return {
           allowed: false,
           reason: isFr
-            ? 'Le forfait Argent inclut 2 voyages actifs. Passez à Or ou Platinum pour des voyages actifs illimités.'
+            ? 'Le forfait Silver inclut 2 voyages actifs. Passez à Gold ou Platinum pour des voyages actifs illimités.'
             : 'Silver plan includes 2 active trips. Upgrade to Gold or Platinum for unlimited active trips.'
         };
       }
@@ -1026,7 +1026,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return {
         allowed: false,
         reason: isFr
-          ? 'Le forfait Gratuit inclut 1 voyage actif. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour.'
+          ? 'Le forfait Free inclut 1 voyage actif. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.'
           : 'Free plan includes 1 active trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
       };
     }
@@ -1046,7 +1046,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return {
         allowed: false,
         reason: isFr
-          ? 'Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum s’active à l’inscription gratuite, sans carte requise.'
+          ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum s’active à l’inscription gratuite, sans carte requise.'
           : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
       };
     }
@@ -1057,10 +1057,10 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         allowed: false,
         reason: newBagType === 'CHECKED'
           ? (isFr
-              ? 'Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.'
+              ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.'
               : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.')
           : (isFr
-              ? 'Le forfait Gratuit inclut jusqu’à 2 bagages par voyage. Essayez tout gratuitement pendant 7 jours — sans carte requise.'
+              ? 'Le forfait Free inclut jusqu’à 2 bagages par voyage. Essayez tout gratuitement pendant 7 jours — sans carte requise.'
               : 'Free plan includes up to 2 bags per trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.')
       };
     }
@@ -1074,7 +1074,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return {
         allowed: false,
         reason: isFr
-          ? `Le forfait Gratuit autorise 1 ${bagLabel} par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.`
+          ? `Le forfait Free autorise 1 ${bagLabel} par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.`
           : `Free plan allows 1 ${bagLabel} per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.`
       };
     }

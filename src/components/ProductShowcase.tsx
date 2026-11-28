@@ -89,7 +89,7 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
         ? [
             'Jauges par couleur Conforme, Attention (≥75 %) et Surpoids calibrées selon les limites aériennes',
             'Déduction automatique du poids à vide de la valise pour ne jamais oublier la coque',
-            'Suggestions de rééquilibrage (Argent+) avec confirmation en 1 clic et annulation complète'
+            'Suggestions de rééquilibrage (Silver+) avec confirmation en 1 clic et annulation complète'
           ]
         : [
             'Color-coded Safe, Caution (≥75%), and Overweight headroom bars calibrated to airline caps',
@@ -147,7 +147,7 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
         ? [
             'Aucune adresse civique exposée sur l’extérieur de votre valise',
             'Fiche contact vCard numérisable pour les comptoirs bagages ou un trouveur',
-            'Aperçu avec filigrane sur Gratuit ; étiquettes haute résolution sans filigrane sur Argent, Or et Platinum'
+            'Aperçu avec filigrane sur Free ; étiquettes haute résolution sans filigrane sur Silver, Gold et Platinum'
           ]
         : [
             'Zero home street address exposed on your suitcase exterior',
@@ -172,7 +172,7 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
       highlights: isFr
         ? [
             'Score de préparation 0–100 suivant bagages, documents, liquides et articles essentiels',
-            'Plans de référence des aérogares (Argent+) et stockage PNR / fidélité dans le Portefeuille de voyage',
+            'Plans de référence des aérogares (Silver+) et stockage PNR / fidélité dans le Portefeuille de voyage',
             'Les frais et franchises sont des estimations selon les tableaux publiés — vérifiez toujours à l’enregistrement'
           ]
         : [
@@ -410,7 +410,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
               </span>
             </div>
             <div className="text-[10px] font-bold text-slate-600 mt-2 text-center">
-              {isFr ? 'Gratuit : Aperçu filigrané · Argent+ : Impression complète' : 'Free: Watermarked Preview · Silver+: Full Print'}
+              {isFr ? 'Free : Aperçu filigrané · Silver+ : Impression complète' : 'Free: Watermarked Preview · Silver+: Full Print'}
             </div>
           </div>
 
@@ -467,7 +467,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
                 {isFr ? 'Guide de référence des halls — Grands aéroports' : 'Reference Concourse Guide — Major Hubs'}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/25 text-purple-200">
-                {isFr ? 'Argent+ (Argent, Or et Platinum)' : 'Silver+ (Silver, Gold & Platinum)'}
+                {isFr ? 'Silver+ (Silver, Gold et Platinum)' : 'Silver+ (Silver, Gold & Platinum)'}
               </span>
             </div>
             <p className="text-[11px] text-slate-300 leading-relaxed">
@@ -711,7 +711,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
                   <span>
                     {isFr ? (
                       <>
-                        <strong>Accès aux forfaits :</strong> Les comptes gratuits peuvent prévisualiser les étiquettes QR avec filigrane. Argent (1,99 $/mois), Or (3,99 $/mois) et Platinum (4,99 $/mois) débloquent l’impression haute résolution sans filigrane — également inclus dans l’essai gratuit Platinum de 7 jours.
+                        <strong>Accès aux forfaits :</strong> Les comptes gratuits peuvent prévisualiser les étiquettes QR avec filigrane. Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois) débloquent l’impression haute résolution sans filigrane — également inclus dans l’essai gratuit Platinum de 7 jours.
                       </>
                     ) : (
                       <>

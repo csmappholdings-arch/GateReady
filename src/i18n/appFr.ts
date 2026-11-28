@@ -8,7 +8,7 @@ import { AIRLINE_LIMITS_FR, formatVerifiedDateFr } from './airlinesFr';
 export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', PlanDefinition> = {
   FREE: {
     ...PLAN_DEFINITIONS.FREE,
-    name: 'Gratuit Départ',
+    name: 'Free',
     badge: 'Départ',
     tagline: 'Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois.',
     features: [
@@ -23,7 +23,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
   },
   SILVER: {
     ...PLAN_DEFINITIONS.SILVER,
-    name: 'Argent',
+    name: 'Silver',
     badge: 'Voyageurs solos',
     tagline: 'Pour les voyageurs solos et d’affaires qui veulent bagages illimités, tare et outils de valise.',
     features: [
@@ -41,7 +41,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
   },
   GOLD: {
     ...PLAN_DEFINITIONS.GOLD,
-    name: 'Or',
+    name: 'Gold',
     badge: 'Couples et petites familles',
     tagline: 'Pour les couples et petites familles souhaitant des voyages illimités et la synchronisation pour 2 voyageurs.',
     features: [
@@ -49,12 +49,12 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
       'Voyages actifs illimités',
       'Bagages et balances illimités',
       'Synchronisation compagnon (2 voyageurs)',
-      'Tout ce qui est inclus dans Argent'
+      'Tout ce qui est inclus dans Silver'
     ]
   },
   PLATINUM: {
     ...PLAN_DEFINITIONS.PLATINUM,
-    name: 'Platinum Tout-Inclus',
+    name: 'Platinum',
     badge: 'VIP Tout-Inclus',
     tagline: 'Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.',
     features: [
@@ -64,7 +64,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
       'Partage familial sur appareils illimités',
       'Demandes prioritaires de mise à jour des tarifs',
       'Réponse prioritaire VIP du soutien',
-      'Tout ce qui est inclus dans Or'
+      'Tout ce qui est inclus dans Gold'
     ]
   }
 };

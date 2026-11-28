@@ -1186,7 +1186,7 @@ function PackingAppContent() {
           setPendingCheckerConfig(null);
           openPaywall(
             isFr
-              ? 'Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour.'
+              ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.'
               : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
             { defaultShowPlans: true, context: 'bag_limit' }
           );

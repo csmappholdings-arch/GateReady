@@ -125,7 +125,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
           </span>
           {isPro ? (
             <span className="inline-flex items-center gap-0.5 bg-purple-500/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.2 rounded border border-amber-300/30">
-              <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isFr ? 'Argent+ débloqué' : 'Silver+ Unlocked'}
+              <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isFr ? 'Silver+ débloqué' : 'Silver+ Unlocked'}
             </span>
           ) : (
             <span className="inline-flex items-center gap-0.5 bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-1.5 py-0.2 rounded border border-emerald-400/30">

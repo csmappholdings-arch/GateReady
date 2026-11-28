@@ -158,7 +158,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             new CustomEvent('gateready:soft-limit-notice', {
               detail: {
                 message: isFr
-                  ? 'Emballez d’abord un article ou consultez votre score de préparation. La fonction suggérée Rééquilibrer les bagages est incluse avec Argent (1,99 $/mois ou 19,99 $/an) et l’essai de 7 jours.'
+                  ? 'Emballez d’abord un article ou consultez votre score de préparation. La fonction suggérée Rééquilibrer les bagages est incluse avec Silver (1,99 $/mois ou 19,99 $/an) et l’essai de 7 jours.'
                   : 'Pack an item or check your readiness score first. Suggest-first Rebalance Bags is included on Silver ($1.99/mo or $19.99/yr) and 7-day trial accounts.'
               }
             })
@@ -231,7 +231,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
     if (!isPro && trip.bags.length >= 2) {
       openPaywall(
         isFr
-          ? `Le forfait Gratuit est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
+          ? `Le forfait Free est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
           : `Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
       );
       return;
@@ -243,7 +243,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
     if (!isPro) {
       openPaywall(
         isFr
-          ? `Les étiquettes bagage QR d’urgence sont débloquées avec les forfaits Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+          ? `Les étiquettes bagage QR d’urgence sont débloquées avec les forfaits Silver+. ${activeTrialCta} — ${activeTrialTerms}`
           : `Emergency QR Luggage Tags are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
       );
       return;
@@ -258,7 +258,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       if (bundle === 'CHECKED_PLUS_CARRY') {
         openPaywall(
           isFr
-            ? `Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
+            ? `Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
             : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
         );
         return;
@@ -266,7 +266,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       if (trip.bags.length >= 2) {
         openPaywall(
           isFr
-            ? `Le forfait Gratuit est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
+            ? `Le forfait Free est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
             : `Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
         );
         return;
@@ -290,7 +290,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       if (!isPro) {
         openPaywall(
           isFr
-            ? `Le forfait Gratuit autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
+            ? `Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
             : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
         );
         return;
@@ -525,7 +525,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             <div>
               <span className="font-extrabold text-purple-950 dark:text-purple-200">
                 {isFr
-                  ? `Forfait Gratuit : 2 bagages inclus (${Math.min(trip.bags.length, 2)}/2 utilisés)`
+                  ? `Forfait Free : 2 bagages inclus (${Math.min(trip.bags.length, 2)}/2 utilisés)`
                   : `Free Plan: 2 Bags Included (${Math.min(trip.bags.length, 2)}/2 used)`}
               </span>
               <p className="text-[11px] text-purple-800/80 dark:text-purple-300/80">
@@ -539,7 +539,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           <button
             onClick={() => openPaywall(
               isFr
-                ? `Le forfait Gratuit inclut 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
+                ? `Le forfait Free inclut 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
                 : `Free plan includes 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
             )}
             className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 font-black text-xs uppercase tracking-wider shrink-0 cursor-pointer shadow-xs hover:from-amber-500 hover:to-amber-600"
@@ -653,7 +653,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               <span>{isFr ? 'Rééquilibrer les bagages' : 'Rebalance Bags'}</span>
               {!isProOrLoading && (
                 <span className="text-[9px] font-black uppercase bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md">
-                  {isFr ? 'Argent+' : 'Silver+'}
+                  Silver+
                 </span>
               )}
             </button>
@@ -880,7 +880,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 className="h-8 px-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                 title={
                   isFr
-                    ? (isPro ? 'Générer une étiquette QR d’urgence imprimable' : 'Étiquette bagage QR d’urgence (Argent+)')
+                    ? (isPro ? 'Générer une étiquette QR d’urgence imprimable' : 'Étiquette bagage QR d’urgence (Silver+)')
                     : (isPro ? 'Generate printable emergency QR luggage tag' : 'Emergency QR Luggage Tag (Silver+)')
                 }
               >
@@ -888,7 +888,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 <span>{isFr ? 'Étiquette QR' : 'QR Tag'}</span>
                 {!isPro && (
                   <span className="inline-flex items-center gap-0.5 bg-amber-400 text-purple-950 font-black text-[9px] px-1.5 py-0.2 rounded shadow-2xs">
-                    <Lock className="w-2.5 h-2.5" /> {isFr ? 'ARGENT+' : 'SILVER+'}
+                    <Lock className="w-2.5 h-2.5" /> SILVER+
                   </span>
                 )}
               </button>
@@ -1442,7 +1442,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           onSeePlans={() =>
             openPaywall(
               isFr
-                ? `La fonction Rééquilibrer les bagages est incluse avec Argent (1,99 $/mois ou 19,99 $/an). ${activeFeeMath} ${activeTrialTerms}`
+                ? `La fonction Rééquilibrer les bagages est incluse avec Silver (1,99 $/mois ou 19,99 $/an). ${activeFeeMath} ${activeTrialTerms}`
                 : `Rebalance Bags is included on Silver ($1.99/mo or $19.99/yr). ${FEE_MATH_STATEMENT} ${TRIAL_TERMS_EXACT}`,
               { defaultShowPlans: true }
             )

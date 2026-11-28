@@ -20,7 +20,6 @@ import {
   SITE_ORIGIN,
   getCanonicalPathForLang,
   getCanonicalUrlForLang,
-  localizePath,
   stripLangPrefix
 } from '../i18n/config';
 
@@ -65,15 +64,15 @@ export function buildStructuredDataGraph(
 ): Record<string, unknown> {
   const normalized = stripLangPrefix(meta.path).replace(/\/+$/, '') || '/';
   const pageUrl = getCanonicalUrl(meta.path, lang);
-  const homeUrl = `${SITE_ORIGIN}${localizePath('/', lang)}`;
-  const airlinesHubUrl = `${SITE_ORIGIN}${localizePath('/airlines/', lang)}`;
+  const homeUrl = getCanonicalUrl('/', lang);
+  const airlinesHubUrl = getCanonicalUrl('/airlines/', lang);
 
   const organizationNode = {
     '@type': 'Organization',
     '@id': `${SITE_ORIGIN}/#organization`,
     name: 'GateReady',
     legalName: 'CSM App Holdings',
-    url: SITE_ORIGIN,
+    url: `${SITE_ORIGIN}/`,
     logo: `${SITE_ORIGIN}/thumbnail.jpg`,
     email: 'csmappholdings@gmail.com',
     sameAs: OFFICIAL_SAME_AS,
@@ -114,13 +113,13 @@ export function buildStructuredDataGraph(
       offers: [
         {
           '@type': 'Offer',
-          name: lang === 'fr-CA' ? 'Démarrage gratuit' : 'Free Starter',
+          name: lang === 'fr-CA' ? 'Free' : 'Free Starter',
           price: '0',
           priceCurrency: 'USD'
         },
         {
           '@type': 'Offer',
-          name: lang === 'fr-CA' ? 'Argent mensuel' : 'Silver Monthly',
+          name: lang === 'fr-CA' ? 'Silver mensuel' : 'Silver Monthly',
           price: '1.99',
           priceCurrency: 'USD',
           priceSpecification: {
@@ -132,7 +131,7 @@ export function buildStructuredDataGraph(
         },
         {
           '@type': 'Offer',
-          name: lang === 'fr-CA' ? 'Or mensuel' : 'Gold Monthly',
+          name: lang === 'fr-CA' ? 'Gold mensuel' : 'Gold Monthly',
           price: '3.99',
           priceCurrency: 'USD',
           priceSpecification: {

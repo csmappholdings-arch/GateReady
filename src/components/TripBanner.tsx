@@ -906,21 +906,21 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     <span>{isFr ? 'Date de retour' : 'Return Date'}</span>
                   </label>
                   <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
-                    {!isPro && <Lock className="w-2 h-2" />} {isFr ? 'Argent+' : 'Silver+'}
+                    {!isPro && <Lock className="w-2 h-2" />} Silver+
                   </span>
                 </div>
                 {!isPro ? (
                   <div
                     onClick={() => openPaywall(isFr
-                      ? 'Le suivi aller-retour et des dates de retour est une fonctionnalité Argent+. Passez à un forfait supérieur pour suivre votre retour.'
+                      ? 'Le suivi aller-retour et des dates de retour est une fonctionnalité Silver+. Passez à un forfait supérieur pour suivre votre retour.'
                       : 'Round-Trip & Return Date tracking is a Silver+ feature. Upgrade to track your return journey.'
                     )}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-indigo-200 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-between cursor-pointer hover:bg-indigo-100 transition-colors"
-                    title={isFr ? 'Cliquer pour débloquer le calendrier de retour avec Argent+' : 'Click to unlock return schedule with Silver+'}
+                    title={isFr ? 'Cliquer pour débloquer le calendrier de retour avec Silver+' : 'Click to unlock return schedule with Silver+'}
                   >
                     <span className="flex items-center gap-1.5 font-semibold text-[11px]">
                       <Lock className="w-3.5 h-3.5 text-amber-500" />
-                      <span>{isFr ? 'Verrouillé (Argent+)' : 'Locked (Silver+ Feature)'}</span>
+                      <span>{isFr ? 'Verrouillé (Silver+)' : 'Locked (Silver+ Feature)'}</span>
                     </span>
                     <span className="text-[9px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 bg-white dark:bg-slate-800 px-1.5 py-0.5 rounded shadow-2xs">
                       {isFr ? 'Passer à +' : 'Upgrade'}

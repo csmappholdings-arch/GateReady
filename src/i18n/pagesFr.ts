@@ -35,9 +35,9 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/pricing',
     title: 'Tarifs et forfaits – GateReady',
     description:
-      'Découvrez les forfaits GateReady : Gratuit (0 $), Argent (1,99 $/mois), Or (3,99 $/mois) et Platinum (4,99 $/mois). Garantie de remboursement de 14 jours incluse.',
+      'Découvrez les forfaits GateReady : Free (0 $), Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois). Garantie de remboursement de 14 jours incluse.',
     keywords:
-      'tarifs GateReady, forfaits application bagages, calculateur frais bagages, forfait Argent Or Platinum, Lemon Squeezy, essai gratuit 7 jours',
+      'tarifs GateReady, forfaits application bagages, calculateur frais bagages, forfait Silver Gold Platinum, Lemon Squeezy, essai gratuit 7 jours',
     heading: 'Tarification simple et transparente',
     subheading: 'Gratuit pour les voyages de base, avec des forfaits abordables pour les bagages illimités, les voyages en famille et les plans des aérogares.',
     schemaType: 'ItemPage'
@@ -306,7 +306,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <p class="text-xs text-slate-600 mt-1">Listes de vérification article par article, rappels de sécurité (batteries au lithium, pièces d’identité, médicaments) et compte à rebours avant le départ.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">Optimiseur Rééquilibrer les bagages (Argent+)</h3>
+            <h3 class="font-bold text-slate-900">Optimiseur Rééquilibrer les bagages (Silver+)</h3>
             <p class="text-xs text-slate-600 mt-1">Suggère des transferts sécuritaires entre vos bagages lorsqu’une valise dépasse la limite. Sur suggestion uniquement, avec application en 1 clic et annulation complète, tout en respectant les règles de sûreté aérienne.</p>
           </div>
         </div>
@@ -391,7 +391,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Forfaits, essai gratuit de 7 jours et garantie de 14 jours</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Gratuit (${PLAN_DEFINITIONS.FREE.formattedMonthly}) ; Argent (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mois ou ${PLAN_DEFINITIONS.SILVER.formattedYearly}/an) ; Or (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mois ou ${PLAN_DEFINITIONS.GOLD.formattedYearly}/an) ; Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mois ou ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/an). ${TRIAL_TERMS_EXACT_FR} Les forfaits payants sont facturés par Lemon Squeezy et couverts par une garantie de remboursement de 14 jours (écrivez à csmappholdings@gmail.com).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $) ; Silver (1,99 $/mois ou 19,99 $/an) ; Gold (3,99 $/mois ou 29,99 $/an) ; Platinum (4,99 $/mois ou 39,99 $/an). ${TRIAL_TERMS_EXACT_FR} Les forfaits payants sont facturés par Lemon Squeezy et couverts par une garantie de remboursement de 14 jours (écrivez à csmappholdings@gmail.com).</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">4. Stockage local invité vs synchronisation infonuagique</h3>
@@ -399,7 +399,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">5. Étiquettes de récupération QR et limitation de responsabilité</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Les étiquettes de récupération QR omettent votre adresse civique résidentielle (aperçu avec filigrane sur Gratuit ; versions imprimables sans filigrane sur Argent, Or et Platinum). GateReady est fourni « tel quel ».</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Les étiquettes de récupération QR omettent votre adresse civique résidentielle (aperçu avec filigrane sur Free ; versions imprimables sans filigrane sur Silver, Gold et Platinum). GateReady est fourni « tel quel ».</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">6. Contact</h3>
@@ -465,7 +465,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-slate-900">Gratuit ($0)</h3>
+              <h3 class="font-bold text-slate-900">Free (0 $)</h3>
               <p class="text-[11px] font-semibold text-slate-500">Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois. ${TRIAL_DROP_NOTE_FR}</p>
               <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 42 compagnies et synchronisation infonuagique personnelle.</p>
             </div>
@@ -473,38 +473,38 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-purple-900">Argent (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mois · ${PLAN_DEFINITIONS.SILVER.formattedYearly}/an)</h3>
+              <h3 class="font-bold text-purple-900">Silver (1,99 $/mois · 19,99 $/an)</h3>
               <p class="text-[11px] font-semibold text-purple-700">Pour les voyageurs solos et d’affaires qui veulent bagages illimités, poids à vide (tare) et étiquettes QR.</p>
               <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, plans des aérogares, Portefeuille de voyage et listes PDF imprimables.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${silverMonthlyUrl}" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Argent mensuel ($1.99/mois)</a>
-              <a href="${silverYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel ($19.99/an)</a>
+              <a href="${silverMonthlyUrl}" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $/mois)</a>
+              <a href="${silverYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">LE PLUS POPULAIRE</div>
-              <h3 class="font-bold text-slate-900 mt-0.5">Or (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mois · ${PLAN_DEFINITIONS.GOLD.formattedYearly}/an)</h3>
+              <h3 class="font-bold text-slate-900 mt-0.5">Gold (3,99 $/mois · 29,99 $/an)</h3>
               <p class="text-[11px] font-semibold text-amber-800">Pour les couples et petites familles souhaitant des voyages illimités et la synchronisation pour 2 voyageurs.</p>
-              <p class="text-xs text-slate-600 mt-1">2 voyageurs, voyages actifs illimités, bagages et balances illimités, synchronisation compagnon et tous les avantages Argent inclus.</p>
+              <p class="text-xs text-slate-600 mt-1">2 voyageurs, voyages actifs illimités, bagages et balances illimités, synchronisation compagnon et tous les avantages Silver inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${goldMonthlyUrl}" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Or mensuel ($3.99/mois)</a>
-              <a href="${goldYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel ($29.99/an)</a>
+              <a href="${goldMonthlyUrl}" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $/mois)</a>
+              <a href="${goldYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-indigo-900">Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mois · ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/an)</h3>
+              <h3 class="font-bold text-indigo-900">Platinum (4,99 $/mois · 39,99 $/an)</h3>
               <p class="text-[11px] font-semibold text-indigo-700">Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.</p>
-              <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils, demandes prioritaires de mise à jour des tarifs et tout Or inclus.</p>
+              <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils, demandes prioritaires de mise à jour des tarifs et tout Gold inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${platinumMonthlyUrl}" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel ($4.99/mois)</a>
-              <a href="${platinumYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel ($39.99/an)</a>
+              <a href="${platinumMonthlyUrl}" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $/mois)</a>
+              <a href="${platinumYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
             </div>
           </div>
@@ -585,7 +585,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Aidez vos bagages égarés à revenir plus vite.</h3>
-            <p class="text-xs text-slate-600 mt-1">Étiquettes de récupération QR respectueuses de la vie privée sans adresse domiciliaire (aperçu sur Gratuit ; complet sur Argent+).</p>
+            <p class="text-xs text-slate-600 mt-1">Étiquettes de récupération QR respectueuses de la vie privée sans adresse domiciliaire (aperçu sur Free ; complet sur Silver+).</p>
           </div>
         </div>
         <div class="flex flex-wrap gap-3 pt-4">
@@ -612,7 +612,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 24 octobre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique de remboursement et garantie de 14 jours</h2>
-        <p class="text-slate-700 leading-relaxed">Tous les forfaits payants GateReady (Argent, Or, Platinum) bénéficient d’une garantie de remboursement intégral de 14 jours. Si vous n’êtes pas satisfait, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> avec votre courriel ou numéro de commande Lemon Squeezy pour un remboursement complet en 3 à 5 jours ouvrables.</p>
+        <p class="text-slate-700 leading-relaxed">Tous les forfaits payants GateReady (Silver, Gold, Platinum) bénéficient d’une garantie de remboursement intégral de 14 jours. Si vous n’êtes pas satisfait, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> avec votre courriel ou numéro de commande Lemon Squeezy pour un remboursement complet en 3 à 5 jours ouvrables.</p>
         <p class="text-xs text-slate-600">Annulez les renouvellements en tout temps depuis les paramètres de votre compte. ${TRIAL_TERMS_EXACT_FR}</p>
       </section>
     `;

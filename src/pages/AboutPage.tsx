@@ -110,7 +110,7 @@ export const AboutPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <QrCode className="w-4 h-4 text-amber-500" />
-              <span>{isFr ? 'Étiquettes de récupération QR d’urgence (Argent+)' : 'Emergency QR Bag Recovery Tags (Silver+)'}</span>
+              <span>{isFr ? 'Étiquettes de récupération QR d’urgence (Silver+)' : 'Emergency QR Bag Recovery Tags (Silver+)'}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr
@@ -122,7 +122,7 @@ export const AboutPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <ArrowRightLeft className="w-4 h-4 text-purple-600" />
-              <span>{isFr ? 'Rééquilibrer les bagages — sur suggestion uniquement (Argent+)' : 'Rebalance Bags Luggage Optimizer (Silver+)'}</span>
+              <span>{isFr ? 'Rééquilibrer les bagages — sur suggestion uniquement (Silver+)' : 'Rebalance Bags Luggage Optimizer (Silver+)'}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr

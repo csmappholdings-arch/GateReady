@@ -1,23 +1,23 @@
 import { PlainFaqItem, TsaLiquidRuleRow, CapsulePackingItem } from '../data/faqData';
 
-export const TRIAL_CTA_LABEL_FR = 'Commencer gratuitement — 7 jours Platinum, sans carte';
+export const TRIAL_CTA_LABEL_FR = 'Commencez gratuitement — 7 jours de Platinum, sans carte';
 export const TRIAL_SECONDARY_CTA_LABEL_FR = 'Voir les forfaits';
-export const TRIAL_DROP_NOTE_FR = 'Après 7 jours, vous passez au forfait Gratuit — rien ne vous est facturé.';
+export const TRIAL_DROP_NOTE_FR = 'Après 7 jours, vous passez au forfait Free — rien ne vous est facturé.';
 export const TRIAL_TERMS_EXACT_FR =
-  'Un essai complet Platinum de 7 jours s’active automatiquement dès l’inscription gratuite, sans carte de crédit. Après 7 jours, vous passez au forfait Gratuit — rien ne vous est facturé.';
+  'Un essai complet Platinum de 7 jours s’active automatiquement dès l’inscription gratuite, sans carte de crédit. Après 7 jours, vous passez au forfait Free — rien ne vous est facturé.';
 export const FEE_MATH_STATEMENT_FR =
-  'Un seul supplément pour bagage en surpoids coûte de 100 $ à 150 $. Le forfait Argent est à 19,99 $/an — un seul frais évité rembourse plus de 5 ans d’abonnement Argent.';
+  'Un seul supplément pour bagage en surpoids coûte de 100 $ à 150 $. Le forfait Silver est à 19,99 $/an — un seul frais évité rembourse plus de 5 ans d’abonnement Silver.';
 export const FEE_MATH_YEARLY_FRAME_FR =
-  'Même si vous ne voyagez qu’une fois par année, la couverture annuelle Argent est rentabilisée dès qu’elle vous évite un seul supplément pour excédent de poids de 100 $ à 150 $.';
+  'Même si vous ne voyagez qu’une fois par année, la couverture annuelle Silver est rentabilisée dès qu’elle vous évite un seul supplément pour excédent de poids de 100 $ à 150 $.';
 
 export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment fonctionnent le compte gratuit et l’essai Platinum de 7 jours ?',
-    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages, plans des aérogares et étiquettes de récupération QR d’urgence. L’accès gratuit de départ (1 voyage actif, 2 bagages, consultation des franchises de 42 compagnies aériennes et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
+    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages, plans des aérogares et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 42 compagnies aériennes et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
   },
   {
     question: 'Que se passe-t-il au 7e jour à la fin de l’essai ?',
-    answer: `${TRIAL_TERMS_EXACT_FR} Vos listes demeurent enregistrées dans votre compte. Vous n’êtes jamais facturé ni débité automatiquement. Si vous souhaitez continuer à utiliser les fonctions Argent, Or ou Platinum, vous pouvez passer à un forfait payant volontairement via Lemon Squeezy ; sinon, vos listes de vérification des bagages et votre accès Gratuit se poursuivent indéfiniment.`
+    answer: `${TRIAL_TERMS_EXACT_FR} Vos listes demeurent enregistrées dans votre compte. Vous n’êtes jamais facturé ni débité automatiquement. Si vous souhaitez continuer à utiliser les fonctions Silver, Gold ou Platinum, vous pouvez passer à un forfait payant volontairement via Lemon Squeezy ; sinon, vos listes de vérification des bagages et votre accès Free se poursuivent indéfiniment.`
   },
   {
     question: 'Les frais de bagages affichés sont-ils exacts ou estimatifs ?',
@@ -42,7 +42,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment annuler un abonnement et comment fonctionne la garantie de 14 jours ?',
     answer:
-      'Tous les forfaits payants (Argent, Or, Platinum) incluent une garantie de remboursement de 14 jours. Si vous jugez que GateReady ne vous convient pas dans les 14 jours suivant votre abonnement, écrivez simplement à csmappholdings@gmail.com avec votre adresse courriel ou votre numéro de commande Lemon Squeezy, et nous émettrons un remboursement complet. Vous pouvez aussi annuler les renouvellements futurs en tout temps depuis les paramètres de votre compte ou directement via le lien de gestion dans votre reçu Lemon Squeezy.'
+      'Tous les forfaits payants (Silver, Gold, Platinum) incluent une garantie de remboursement de 14 jours. Si vous jugez que GateReady ne vous convient pas dans les 14 jours suivant votre abonnement, écrivez simplement à csmappholdings@gmail.com avec votre adresse courriel ou votre numéro de commande Lemon Squeezy, et nous émettrons un remboursement complet. Vous pouvez aussi annuler les renouvellements futurs en tout temps depuis les paramètres de votre compte ou directement via le lien de gestion dans votre reçu Lemon Squeezy.'
   },
   {
     question: 'Pourquoi le poids à vide (tare) de la valise est-il si important ?',
@@ -255,18 +255,18 @@ export const PACKING_LIST_7_DAY_FAQS_FR: PlainFaqItem[] = [
 
 export const FLAIR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
   {
-    question: 'Quelle est la taille de l’article personnel chez Flair Airlines ?',
+    question: 'Combien coûte un bagage enregistré chez Flair ?',
+    answer:
+      'Sur les billets Flair Bare Fare sans options, un 1er bagage enregistré (jusqu’à 50 lb / 23 kg et 62 po linéaires / 158 cm) commence à 49 $ CAD en ligne, et un 2e bagage enregistré commence à 69 $ CAD en ligne (plus cher à l’aéroport). Un bagage de 51 à 70 lb ou dépassant 62 po linéaires entraîne un supplément de +99 $ CAD. Un bagage enregistré peut être inclus avec les forfaits Flair Bundle.'
+  },
+  {
+    question: "Quelle est la taille d'un article personnel chez Flair ?",
     answer:
       'La taille maximale de l’article personnel (sac personnel) chez Flair Airlines est de 17 x 13 x 6 po (43 x 33 x 15 cm), avec une limite de poids de 15,5 lb (7 kg). Chaque billet inclut gratuitement un article personnel qui doit entrer entièrement sous le siège devant vous.'
   },
   {
-    question: 'Flair Airlines est-elle stricte sur la taille du sac personnel à la porte d’embarquement ?',
+    question: 'Un sac personnel compte-t-il comme un bagage de cabine chez Flair ?',
     answer:
-      'Flair Airlines contrôle strictement les bagages dans les gabarits métalliques aux portes d’embarquement. Si un article personnel dépasse 17 x 13 x 6 po (43 x 33 x 15 cm) ou ne glisse pas dans le cadre de mesure, les agents exigent de le payer comme bagage de cabine ou bagage enregistré au tarif de l’aéroport.'
-  },
-  {
-    question: 'Combien coûte un bagage de cabine sur Flair Airlines ?',
-    answer:
-      'Sur les billets sans options Flair Bare Fare, un bagage de cabine en coffre supérieur (jusqu’à 21,5 x 15,5 x 9 po / 55 x 40 x 23 cm et 22 lb / 10 kg) commence à 39 $ CAD en ligne (plus cher à l’aéroport). Le bagage de cabine est inclus avec les forfaits Flair Bundle.'
+      'Non — chez Flair Airlines, l’article personnel sous le siège (17 x 13 x 6 po / 43 x 33 x 15 cm, max 15,5 lb / 7 kg) est distinct du bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg). Chaque billet Flair inclut gratuitement un article personnel sous le siège, tandis qu’un bagage de cabine commence à 39 $ CAD en ligne sur les billets Bare Fare (inclus avec les forfaits Flair Bundle). Si un sac personnel dépasse 17 x 13 x 6 po ou ne glisse pas dans le gabarit à la porte, les agents exigent de le payer comme bagage de cabine ou enregistré au tarif de l’aéroport.'
   }
 ];

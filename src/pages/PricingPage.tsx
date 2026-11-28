@@ -138,7 +138,7 @@ export const PricingPage: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-slate-500 uppercase tracking-wider">
-                {isFr ? 'Gratuit' : 'Free'}
+                Free
               </span>
               <span className="text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase">
                 {isFr ? 'Départ' : 'Starter'}
@@ -181,7 +181,7 @@ export const PricingPage: React.FC = () => {
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-purple-600 dark:text-purple-400 uppercase tracking-wider">
-                {isFr ? 'Argent' : 'Silver'}
+                Silver
               </span>
               <span className="text-[10px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-full">
                 {isFr ? 'Voyageurs solos' : 'Individual Travelers'}
@@ -223,8 +223,8 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Argent Mensuel (1,99 $/mois)'
-                  : 'Choisir Argent Annuel (19,99 $/an)'
+                  ? 'Choisir Silver Mensuel (1,99 $/mois)'
+                  : 'Choisir Silver Annuel (19,99 $/an)'
                 : billingCycle === 'monthly'
                   ? 'Choose Silver Monthly ($1.99/mo)'
                   : 'Choose Silver Annual ($19.99/yr)'}
@@ -262,7 +262,7 @@ export const PricingPage: React.FC = () => {
           <div className="space-y-3 pt-1">
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-amber-600 dark:text-amber-400 uppercase tracking-wider">
-                {isFr ? 'Or' : 'Gold'}
+                Gold
               </span>
               <span className="text-[10px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full">
                 {isFr ? 'Couples et petites familles' : 'Couples & Small Families'}
@@ -304,8 +304,8 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Or Mensuel (3,99 $/mois)'
-                  : 'Choisir Or Annuel (29,99 $/an)'
+                  ? 'Choisir Gold Mensuel (3,99 $/mois)'
+                  : 'Choisir Gold Annuel (29,99 $/an)'
                 : billingCycle === 'monthly'
                   ? 'Choose Gold Monthly ($3.99/mo)'
                   : 'Choose Gold Annual ($29.99/yr)'}
@@ -418,7 +418,7 @@ export const PricingPage: React.FC = () => {
         <div className="space-y-1">
           <div className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300">
             {isFr
-              ? 'Vous ne voyagez qu’une fois par an ? Voyez Argent comme une assurance bagages annuelle'
+              ? 'Vous ne voyagez qu’une fois par an ? Voyez Silver comme une assurance bagages annuelle'
               : 'Only travel once a year? Think of Silver as annual baggage insurance'}
           </div>
           <p className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
@@ -434,7 +434,7 @@ export const PricingPage: React.FC = () => {
             onClick={() => handlePaidCheckout('SILVER', 'yearly')}
             className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs whitespace-nowrap shadow-sm transition-colors cursor-pointer"
           >
-            {isFr ? 'Obtenir Argent (19,99 $/an)' : 'Get Silver ($19.99/yr)'}
+            {isFr ? 'Obtenir Silver (19,99 $/an)' : 'Get Silver ($19.99/yr)'}
           </button>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 text-center sm:text-right">
             {guaranteeNote}
@@ -483,13 +483,13 @@ export const PricingPage: React.FC = () => {
                   {isFr ? 'Fonctionnalité' : 'Feature'}
                 </th>
                 <th className="p-4 font-bold text-slate-700 dark:text-slate-300">
-                  {isFr ? 'Gratuit' : 'Free'}
+                  Free
                 </th>
                 <th className="p-4 font-bold text-purple-700 dark:text-purple-300">
-                  {isFr ? 'Argent (1,99 $/m · 19,99 $/an)' : 'Silver ($1.99/mo · $19.99/yr)'}
+                  {isFr ? 'Silver (1,99 $/m · 19,99 $/an)' : 'Silver ($1.99/mo · $19.99/yr)'}
                 </th>
                 <th className="p-4 font-bold text-amber-700 dark:text-amber-300">
-                  {isFr ? 'Or (3,99 $/m · 29,99 $/an)' : 'Gold ($3.99/mo · $29.99/yr)'}
+                  {isFr ? 'Gold (3,99 $/m · 29,99 $/an)' : 'Gold ($3.99/mo · $29.99/yr)'}
                 </th>
                 <th className="p-4 font-bold text-indigo-700 dark:text-indigo-300">
                   {isFr ? 'Platinum (4,99 $/m · 39,99 $/an)' : 'Platinum ($4.99/mo · $39.99/yr)'}
@@ -613,7 +613,7 @@ export const PricingPage: React.FC = () => {
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
               <strong>{trialDropNote}</strong>{' '}
               {isFr
-                ? 'Aucune carte de crédit n’est demandée pour créer un compte gratuit. Tous vos voyages, bagages et listes restent sauvegardés sur le forfait Gratuit.'
+                ? 'Aucune carte de crédit n’est demandée pour créer un compte gratuit. Tous vos voyages, bagages et listes restent sauvegardés sur le forfait Free.'
                 : 'No credit card is collected when you create a free account. All trips, bags, and packing lists you created remain saved and readable on the Free tier.'}
             </p>
           </div>
@@ -625,7 +625,7 @@ export const PricingPage: React.FC = () => {
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
               {isFr ? (
                 <>
-                  Chaque achat Argent, Or ou Platinum est couvert par une <strong>garantie de remboursement de 14 jours via Lemon Squeezy</strong>. Écrivez à{' '}
+                  Chaque achat Silver, Gold ou Platinum est couvert par une <strong>garantie de remboursement de 14 jours via Lemon Squeezy</strong>. Écrivez à{' '}
                   <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                     csmappholdings@gmail.com
                   </a>{' '}

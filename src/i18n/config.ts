@@ -95,9 +95,14 @@ export function localizePath(rawUrlOrPath: string, lang: AppLang): string {
   return `${localizedBase}${searchPart}${hashPart}`;
 }
 
+export function ensureTrailingSlash(pathStr: string): string {
+  if (!pathStr || pathStr === '/') return '/';
+  return pathStr.endsWith('/') ? pathStr : `${pathStr}/`;
+}
+
 export function getCanonicalPathForLang(rawPath: string, lang?: AppLang): string {
   const effectiveLang = lang ?? detectLangFromPath(rawPath);
-  return localizePath(getCanonicalBasePath(rawPath), effectiveLang);
+  return ensureTrailingSlash(localizePath(getCanonicalBasePath(rawPath), effectiveLang));
 }
 
 export function getCanonicalUrlForLang(rawPath: string, lang?: AppLang): string {
@@ -110,8 +115,8 @@ export function getAlternateUrls(rawPath: string): {
   xDefaultUrl: string;
 } {
   const base = getCanonicalBasePath(rawPath);
-  const enPath = localizePath(base, 'en-CA');
-  const frPath = localizePath(base, 'fr-CA');
+  const enPath = ensureTrailingSlash(localizePath(base, 'en-CA'));
+  const frPath = ensureTrailingSlash(localizePath(base, 'fr-CA'));
   const enUrl = `${SITE_ORIGIN}${enPath}`;
   const frUrl = `${SITE_ORIGIN}${frPath}`;
   return {

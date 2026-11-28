@@ -48,8 +48,8 @@ export const TrialNudgeBanner: React.FC = () => {
             <p className="text-[11px] text-white/90 leading-tight">
               {isFr
                 ? showReferralNudge
-                  ? 'Platinum parrainage (1 mois) actif — repasse au forfait Gratuit automatiquement à l’expiration. Sans carte, sans frais.'
-                  : 'Passe au forfait Gratuit automatiquement au 7e jour — rien ne vous est facturé.'
+                  ? 'Platinum parrainage (1 mois) actif — repasse au forfait Free automatiquement à l’expiration. Sans carte, sans frais.'
+                  : 'Passe au forfait Free automatiquement au 7e jour — rien ne vous est facturé.'
                 : showReferralNudge
                   ? '1-Month Referral Platinum active — returns to Free automatically upon expiry. No card, no charge.'
                   : 'Returns to Free automatically on day 7. No card, no charge.'}

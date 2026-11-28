@@ -22,7 +22,7 @@ export const RefundsPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           {isFr ? (
             <>
-              Nous voulons que vous planifiiez vos voyages en toute confiance avec GateReady. C’est pourquoi chaque abonnement payant (Argent, Or et Platinum) est couvert par notre <strong>garantie complète de remboursement de 14 jours</strong>.
+              Nous voulons que vous planifiiez vos voyages en toute confiance avec GateReady. C’est pourquoi chaque abonnement payant (Silver, Gold et Platinum) est couvert par notre <strong>garantie complète de remboursement de 14 jours</strong>.
             </>
           ) : (
             <>

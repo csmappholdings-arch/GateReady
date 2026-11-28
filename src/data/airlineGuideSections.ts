@@ -76,19 +76,19 @@ export const SEARCH_STRENGTHENED_GUIDE_LINKS: GuideInternalLink[] = [
 
 export const FLAIR_BAGGAGE_FAQS: PlainFaqItem[] = [
   {
-    question: 'What is the Flair Airlines personal item size?',
+    question: 'How much does Flair charge for a checked bag?',
+    answer:
+      'On unbundled Flair Bare Fare tickets, a 1st checked bag (up to 50 lbs / 23 kg and 62 linear in / 158 cm) starts at CAD $49 online, and a 2nd checked bag starts at CAD $69 online (higher at the airport). Checked bags weighing 51–70 lbs or exceeding 62 linear in incur a +CAD $99 overweight or oversize fee. Checked baggage may be included with Flair Bundle packages.'
+  },
+  {
+    question: "What is Flair's personal item size?",
     answer:
       "Flair Airlines' maximum personal item size (personal bag) is 17 x 13 x 6 in (43 x 33 x 15 cm), with a weight limit of 15.5 lbs (7 kg). Every ticket includes one free personal item that fits completely underneath the seat in front of you."
   },
   {
-    question: 'How strict is Flair Airlines with personal bag size at the gate?',
+    question: 'Does a personal bag count as carry-on on Flair?',
     answer:
-      'Flair Airlines enforces airport baggage sizer bins at boarding gates. If a personal bag exceeds 17 x 13 x 6 in (43 x 33 x 15 cm) or cannot slide inside the metal sizer frame, gate agents require it to be paid for as a carry-on or checked bag at airport rates.'
-  },
-  {
-    question: 'How much does a carry-on bag cost on Flair Airlines?',
-    answer:
-      'On unbundled Flair Bare Fare tickets, an overhead carry-on bag (up to 21.5 x 15.5 x 9 in / 55 x 40 x 23 cm and 22 lbs / 10 kg) starts at CAD $39 online (higher at the airport). Carry-on baggage is included with Flair Bundle packages.'
+      'No — on Flair Airlines, an under-seat personal bag (17 x 13 x 6 in / 43 x 33 x 15 cm, max 15.5 lbs / 7 kg) is separate from an overhead carry-on bag (21.5 x 15.5 x 9 in / 55 x 40 x 23 cm, max 22 lbs / 10 kg). Every Flair ticket includes one free personal item under the seat, whereas an overhead carry-on starts at CAD $39 online on Bare Fare tickets (included with Flair Bundle packages). If a personal bag exceeds 17 x 13 x 6 in or does not fit the gate sizer, agents require it to be paid for as a carry-on or checked bag at airport rates.'
   }
 ];
 

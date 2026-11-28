@@ -127,7 +127,7 @@ export const Header: React.FC<HeaderProps> = ({
   const { isFr, lPath } = useLanguage();
   const trialCtaLabel = isFr ? 'Essai gratuit de 7 jours' : TRIAL_CTA_LABEL;
   const trialTermsText = isFr
-    ? 'L’essai Platinum complet de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Gratuit le 7e jour.'
+    ? 'L’essai Platinum complet de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.'
     : TRIAL_TERMS_EXACT;
 
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -582,7 +582,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Gratuit, Argent, Or, Platinum' : 'Free, Silver, Gold, Platinum'}
+                        {isFr ? 'Free, Silver, Gold, Platinum' : 'Free, Silver, Gold, Platinum'}
                       </div>
                     </div>
                   </a>
@@ -646,7 +646,7 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               ) : (
                 <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40">
-                  <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? (isFr ? 'Or' : 'Gold') : (isFr ? 'Argent' : 'Silver')}
+                  <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver'}
                 </span>
               )}
             </div>
@@ -831,7 +831,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                        {isFr ? 'Forfait gratuit' : 'Free Plan'}
+                        {isFr ? 'Forfait Free' : 'Free Plan'}
                       </span>
                     )}
                   </div>
@@ -844,7 +844,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <p className="text-[10px] text-amber-800/90 dark:text-amber-300/90 leading-snug">
                         {isFr
-                          ? 'Revient automatiquement au forfait Gratuit le 7e jour. Sans carte, sans frais.'
+                          ? 'Revient automatiquement au forfait Free le 7e jour. Sans carte, sans frais.'
                           : 'Returns to Free automatically on day 7. No card, no charge.'}
                       </p>
                     </div>
@@ -865,9 +865,9 @@ export const Header: React.FC<HeaderProps> = ({
                       <p className="font-semibold text-amber-950 dark:text-amber-200 text-[11px]">
                         {isFr
                           ? tier === 'SILVER'
-                            ? 'Argent : 1 voyageur · 2 voyages actifs · Bagages illimités'
+                            ? 'Silver : 1 voyageur · 2 voyages actifs · Bagages illimités'
                             : tier === 'GOLD'
-                              ? 'Or : 2 voyageurs · Voyages illimités · Synchro infonuagique'
+                              ? 'Gold : 2 voyageurs · Voyages illimités · Synchro infonuagique'
                               : 'Platinum : Voyageurs et voyages illimités · Partage familial'
                           : tier === 'SILVER'
                             ? 'Silver: 1 Traveler · 2 Active Trips · Unlimited Bags'
@@ -918,7 +918,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-xs space-y-2">
                       <p className="text-[11px] text-purple-900 dark:text-purple-200 leading-snug">
                         {isFr ? (
-                          <>Le forfait Gratuit inclut <strong>1 voyageur</strong>, <strong>1 voyage actif</strong> et jusqu’à <strong>2 bagages</strong>.</>
+                          <>Le forfait Free inclut <strong>1 voyageur</strong>, <strong>1 voyage actif</strong> et jusqu’à <strong>2 bagages</strong>.</>
                         ) : (
                           <>Free Plan allows <strong>1 traveler</strong>, <strong>1 active trip</strong>, and up to <strong>2 bags</strong>.</>
                         )}
@@ -932,7 +932,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }
                           openPaywall(
                             isFr
-                              ? `${trialCtaLabel} — ${trialTermsText} Ou comparez Argent (1,99 $/mois), Or (3,99 $/mois) et Platinum (4,99 $/mois).`
+                              ? `${trialCtaLabel} — ${trialTermsText} Ou comparez Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois).`
                               : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Or compare Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo).`,
                             { context: 'plans' }
                           );
@@ -1236,12 +1236,12 @@ export const Header: React.FC<HeaderProps> = ({
                         {isPro ? (
                           <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
                             {isFr
-                              ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Or' : 'GateReady Argent')
+                              ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
                               : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
                           </p>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
-                            {isFr ? 'Forfait gratuit' : 'Free Plan'}
+                            {isFr ? 'Forfait Free' : 'Free Plan'}
                           </span>
                         )}
                       </div>
@@ -1288,12 +1288,12 @@ export const Header: React.FC<HeaderProps> = ({
                       <Key className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                       <div>
                         <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          {isFr ? 'Clé de licence Argent+' : 'Silver+ License Key'}
+                          {isFr ? 'Clé de licence Silver+' : 'Silver+ License Key'}
                         </p>
                         <p className="text-[10px] text-slate-400">
                           {manualLicenseKey
                             ? (isFr ? `Active : ${manualLicenseKey}` : `Active: ${manualLicenseKey}`)
-                            : (isFr ? 'Utiliser une clé Argent+' : 'Redeem a Silver+ key')}
+                            : (isFr ? 'Utiliser une clé Silver+' : 'Redeem a Silver+ key')}
                         </p>
                       </div>
                     </div>
@@ -1340,7 +1340,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-200 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-100 px-1.5 py-0.5 rounded-md shrink-0">
                         {isFr
-                          ? (isMasterKey ? 'VIP Maître' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Or VIP' : 'Argent 1 mois')
+                          ? (isMasterKey ? 'VIP Maître' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Gold VIP' : 'Silver 1 mois')
                           : (isMasterKey ? 'Master VIP' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Gold VIP' : 'Silver 1-Month')}
                       </span>
                     </div>
@@ -2481,7 +2481,7 @@ export const Header: React.FC<HeaderProps> = ({
                           {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Gratuit, Argent, Or, Platinum' : 'Free, Silver, Gold, Platinum'}
+                          {isFr ? 'Free, Silver, Gold, Platinum' : 'Free, Silver, Gold, Platinum'}
                         </div>
                       </div>
                     </a>
@@ -2529,12 +2529,12 @@ export const Header: React.FC<HeaderProps> = ({
                           {isPro ? (
                             <p className="font-bold text-slate-800 dark:text-slate-200">
                               {isFr
-                                ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Or' : 'GateReady Argent')
+                                ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
                                 : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
                             </p>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
-                              {isFr ? 'Forfait gratuit' : 'Free Plan'}
+                              {isFr ? 'Forfait Free' : 'Free Plan'}
                             </span>
                           )}
                           <p className="text-[10px] text-slate-400 mt-0.5">

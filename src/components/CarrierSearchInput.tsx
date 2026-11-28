@@ -2,6 +2,8 @@ import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { AIRLINES_DATABASE, Airline, TRAIN_OPERATORS, CRUISE_LINES, BUS_OPERATORS, CAR_VEHICLES } from '../data/airlinesData';
 import { Plane, Train, Ship, Bus, Car, Search, X, Check } from 'lucide-react';
 import { TravelType } from '../types/travel';
+import { useLanguage } from '../i18n/LanguageContext';
+import { COUNTRY_NAME_FR } from '../i18n/appFr';
 
 export interface CarrierItem {
   name: string;
@@ -28,6 +30,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
   className = '',
   autoFocus = false
 }) => {
+  const { isFr } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -52,6 +55,20 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
   // Dynamic default placeholder
   const dynamicPlaceholder = useMemo(() => {
     if (placeholder) return placeholder;
+    if (isFr) {
+      switch (travelType) {
+        case 'TRAIN':
+          return 'Rechercher un opérateur ferroviaire (ex. VIA Rail, Amtrak, Eurostar)...';
+        case 'CRUISE':
+          return 'Rechercher une compagnie de croisière (ex. Royal Caribbean, Carnival, Disney)...';
+        case 'BUS':
+          return 'Rechercher un transporteur par autocar (ex. Orléans Express, FlixBus, Megabus)...';
+        case 'CAR':
+          return 'Rechercher ou saisir un véhicule (ex. Toyota RAV4, VUS de location, Berline)...';
+        default:
+          return 'Rechercher une compagnie aérienne (ex. Air Canada, Air Transat, Porter, WestJet)...';
+      }
+    }
     switch (travelType) {
       case 'TRAIN':
         return 'Search train operator (e.g. Amtrak, VIA Rail, Eurostar, Brightline)...';
@@ -64,7 +81,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
       default:
         return 'Search airline (e.g. Porter, Delta, Air Canada, WestJet)...';
     }
-  }, [placeholder, travelType]);
+  }, [placeholder, travelType, isFr]);
 
   // List of suggestions filtered as user types
   const suggestions: CarrierItem[] = useMemo(() => {
@@ -151,6 +168,15 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
   };
 
   const dropdownHeaderLabel = useMemo(() => {
+    if (isFr) {
+      switch (travelType) {
+        case 'TRAIN': return 'Opérateurs ferroviaires et trains';
+        case 'CRUISE': return 'Compagnies de croisière et traversiers';
+        case 'BUS': return 'Lignes d’autocars et d’autobus';
+        case 'CAR': return 'Suggestions de véhicules et locations';
+        default: return 'Compagnies aériennes et transporteurs';
+      }
+    }
     switch (travelType) {
       case 'TRAIN': return 'Train & Rail Operators';
       case 'CRUISE': return 'Cruise Lines & Ferries';
@@ -158,7 +184,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
       case 'CAR': return 'Vehicle & Rental Suggestions';
       default: return 'Airlines & Carriers (Auto-complete)';
     }
-  }, [travelType]);
+  }, [travelType, isFr]);
 
   return (
     <div className={`relative ${className}`} ref={containerRef}>
@@ -192,7 +218,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
               inputRef.current?.focus();
             }}
             className="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-            aria-label="Clear carrier search"
+            aria-label={isFr ? 'Effacer la recherche' : 'Clear carrier search'}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -204,13 +230,17 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
         <div className="absolute z-50 left-0 right-0 mt-1 rounded-2xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 shadow-xl overflow-hidden animate-in fade-in duration-100">
           <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950/60 border-b border-purple-100 dark:border-purple-900/40 flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider">
             <span>{dropdownHeaderLabel}</span>
-            <span className="text-purple-600 dark:text-purple-400 font-semibold">{suggestions.length} choices</span>
+            <span className="text-purple-600 dark:text-purple-400 font-semibold">
+              {suggestions.length} {isFr ? 'choix' : 'choices'}
+            </span>
           </div>
 
           <div className="max-h-60 overflow-y-auto py-1">
             {suggestions.length === 0 ? (
               <div className="p-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                No matching suggestions found. You can keep typing "{value}" as a custom name.
+                {isFr
+                  ? `Aucune suggestion trouvée. Vous pouvez continuer à saisir « ${value} » comme nom personnalisé.`
+                  : `No matching suggestions found. You can keep typing "${value}" as a custom name.`}
               </div>
             ) : (
               suggestions.map((item, idx) => {
@@ -247,13 +277,13 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
                           <span>{item.name}</span>
                           {item.isRegional && (
                             <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-semibold">
-                              Regional
+                              {isFr ? 'Régional' : 'Regional'}
                             </span>
                           )}
                         </p>
                         {item.country && (
                           <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                            {item.country}
+                            {isFr ? (COUNTRY_NAME_FR[item.country] || item.country) : item.country}
                           </p>
                         )}
                       </div>

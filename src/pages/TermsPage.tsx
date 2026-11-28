@@ -108,7 +108,7 @@ export const TermsPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
             <div className="font-bold text-slate-900 dark:text-white">
-              {isFr ? `Gratuit (${plans.FREE.formattedMonthly})` : `Free Starter (${plans.FREE.formattedMonthly})`}
+              {isFr ? `Free (${plans.FREE.formattedMonthly})` : `Free Starter (${plans.FREE.formattedMonthly})`}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {plans.FREE.features.join(', ')}. {isFr ? 'Aucune carte requise.' : 'No credit card required.'}
@@ -117,7 +117,7 @@ export const TermsPage: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/40">
             <div className="font-bold text-purple-900 dark:text-purple-200">
               {isFr
-                ? `Argent (${plans.SILVER.formattedMonthly}/mois ou ${plans.SILVER.formattedYearly}/an)`
+                ? `Silver (${plans.SILVER.formattedMonthly}/mois ou ${plans.SILVER.formattedYearly}/an)`
                 : `Silver (${plans.SILVER.formattedMonthly}/mo or ${plans.SILVER.formattedYearly}/yr)`}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{plans.SILVER.features.join(', ')}.</div>
@@ -125,7 +125,7 @@ export const TermsPage: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40">
             <div className="font-bold text-amber-900 dark:text-amber-200">
               {isFr
-                ? `Or (${plans.GOLD.formattedMonthly}/mois ou ${plans.GOLD.formattedYearly}/an) — Le plus populaire`
+                ? `Gold (${plans.GOLD.formattedMonthly}/mois ou ${plans.GOLD.formattedYearly}/an) — Le plus populaire`
                 : `Gold (${plans.GOLD.formattedMonthly}/mo or ${plans.GOLD.formattedYearly}/yr) — Most Popular`}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{plans.GOLD.features.join(', ')}.</div>
@@ -144,7 +144,7 @@ export const TermsPage: React.FC = () => {
           <p>
             <strong>
               {isFr
-                ? 'Essai Platinum gratuit de 7 jours et retour automatique au forfait Gratuit : '
+                ? 'Essai Platinum gratuit de 7 jours et retour automatique au forfait Free : '
                 : '7-Day Free Platinum Trial & Automatic Revert to Free: '}
             </strong>
             {trialTerms}{' '}
@@ -160,7 +160,7 @@ export const TermsPage: React.FC = () => {
             <strong>{isFr ? 'Marchand officiel et facturation récurrente : ' : 'Merchant of Record & Recurring Billing: '}</strong>
             {isFr ? (
               <>
-                Tous les abonnements payants (Argent, Or et Platinum — mensuels ou annuels) sont traités par <strong>Lemon Squeezy</strong> à titre de marchand officiel. Les abonnements payants se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation. GateReady ne reçoit ni ne conserve jamais vos numéros complets de carte de paiement.
+                Tous les abonnements payants (Silver, Gold et Platinum — mensuels ou annuels) sont traités par <strong>Lemon Squeezy</strong> à titre de marchand officiel. Les abonnements payants se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation. GateReady ne reçoit ni ne conserve jamais vos numéros complets de carte de paiement.
               </>
             ) : (
               <>
@@ -172,7 +172,7 @@ export const TermsPage: React.FC = () => {
             <strong>{isFr ? 'Garantie de remboursement de 14 jours : ' : '14-Day Money-Back Guarantee: '}</strong>
             {isFr ? (
               <>
-                Chaque achat Argent, Or ou Platinum est couvert par une garantie complète de remboursement de 14 jours. Si vous n’êtes pas satisfait pour quelque raison que ce soit dans les 14 jours suivant l’achat, écrivez à{' '}
+                Chaque achat Silver, Gold ou Platinum est couvert par une garantie complète de remboursement de 14 jours. Si vous n’êtes pas satisfait pour quelque raison que ce soit dans les 14 jours suivant l’achat, écrivez à{' '}
                 <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                   csmappholdings@gmail.com
                 </a>{' '}
@@ -264,7 +264,7 @@ export const TermsPage: React.FC = () => {
         <div className="space-y-2 text-xs leading-relaxed">
           <p>
             {isFr
-              ? 'GateReady permet aux utilisateurs admissibles de générer des étiquettes de récupération QR imprimables encodant leurs coordonnées (téléphone/WhatsApp ou courriel) tout en omettant votre adresse civique résidentielle afin de protéger votre vie privée en voyage. Les comptes gratuits offrent un aperçu avec filigrane, tandis que les abonnements Argent, Or et Platinum débloquent les étiquettes imprimables haute résolution sans filigrane.'
+              ? 'GateReady permet aux utilisateurs admissibles de générer des étiquettes de récupération QR imprimables encodant leurs coordonnées (téléphone/WhatsApp ou courriel) tout en omettant votre adresse civique résidentielle afin de protéger votre vie privée en voyage. Les comptes gratuits offrent un aperçu avec filigrane, tandis que les abonnements Silver, Gold et Platinum débloquent les étiquettes imprimables haute résolution sans filigrane.'
               : 'GateReady allows eligible users to generate printable Emergency QR luggage tags encoding contact information (such as phone/WhatsApp or email) designed to omit your home street address to help protect your privacy while traveling. Free accounts may preview or face watermarked/tier restrictions, whereas Silver, Gold, and Platinum subscriptions unlock unwatermarked high-resolution printable tags.'}
           </p>
           <p>

@@ -217,11 +217,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
   const planLimits = (isFr
     ? {
-        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Gratuit', nextUpgrade: 'Argent (1,99 $/mois)' },
-        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Forfait Argent', nextUpgrade: 'Or (3,99 $/mois)' },
-        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Forfait Or (Le plus populaire)', nextUpgrade: 'Platinum (4,99 $/mois)' },
-        PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum Tout-Inclus', nextUpgrade: null }
-      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Gratuit', nextUpgrade: 'Argent (1,99 $/mois)' }
+        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $/mois)' },
+        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Forfait Silver', nextUpgrade: 'Gold (3,99 $/mois)' },
+        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Forfait Gold (Le plus populaire)', nextUpgrade: 'Platinum (4,99 $/mois)' },
+        PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum', nextUpgrade: null }
+      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $/mois)' }
     : {
         FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver ($1.99/mo)' },
         SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver Plan', nextUpgrade: 'Gold ($3.99/mo)' },
@@ -437,7 +437,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     openPaywall(
                       isFr
                         ? tier === 'FREE'
-                          ? `Le forfait Gratuit inclut 1 voyage actif et 2 bagages. ${trialCta} — ${trialTerms}`
+                          ? `Le forfait Free inclut 1 voyage actif et 2 bagages. ${trialCta} — ${trialTerms}`
                           : `Passez à ${planLimits.nextUpgrade} pour débloquer plus de voyages actifs et le partage de bagages.`
                         : tier === 'FREE'
                           ? `Free plan includes 1 active trip and 2 bags. ${trialCta} — ${trialTerms}`

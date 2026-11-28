@@ -44,7 +44,9 @@ import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { checkPassportValidity } from '../utils/passportValidity';
 import { trackEvent } from '../utils/analytics';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { hasReachedValueMoment, VALUE_MOMENT_EVENT } from '../utils/valueMoment';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface AddTripDialogProps {
   isOpen: boolean;
@@ -102,6 +104,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   const { addTrip, updateTripDetails, loadDemoTrip, selectTrip } = usePacking();
   const { isPro, tier, canAddTraveler, canAddBag, canAddTrip, openPaywall } = useSubscription();
   const { user } = useAuth();
+  const { lang, isFr, lPath } = useLanguage();
+  const activeTrialCtaLabel = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
+  const activeTrialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
 
   // Dialog expand/fullscreen mode (default: expanded for spacious, easy-to-read view)
   const [isExpanded, setIsExpanded] = useState<boolean>(() => {
@@ -146,9 +151,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
   const passportWarning = React.useMemo(() => {
     if (!passportExpiryDate) return null;
-    const res = checkPassportValidity(passportExpiryDate, returnTripDate, departureDate);
+    const res = checkPassportValidity(passportExpiryDate, returnTripDate, departureDate, lang);
     return res.hasWarning ? res.message : null;
-  }, [passportExpiryDate, returnTripDate, departureDate]);
+  }, [passportExpiryDate, returnTripDate, departureDate, lang]);
 
   const airlineFareFamilies = React.useMemo(() => {
     if (travelType !== 'PLANE' || !companyName) return [];
@@ -180,7 +185,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   }, [isOpen]);
 
   // Tab 2: Traveler & Baggage State
-  const defaultTraveler = user?.displayName ? user.displayName.split(' ')[0] : 'Me';
+  const defaultTraveler = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
   const [familyMembers, setFamilyMembers] = useState<string[]>([defaultTraveler]);
   const [newMemberInput, setNewMemberInput] = useState('');
   const [travelerError, setTravelerError] = useState('');
@@ -194,8 +199,8 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
     material?: BagMaterial;
     emptyBagWeightLbs?: number;
   }>>([
-    { type: 'CARRY_ON', label: 'Carry-On Roller', assignedTo: defaultTraveler, material: 'HARD_SHELL', emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL') },
-    { type: 'PERSONAL', label: 'Personal Backpack', assignedTo: defaultTraveler, material: 'FABRIC', emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC') }
+    { type: 'CARRY_ON', label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller', assignedTo: defaultTraveler, material: 'HARD_SHELL', emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL') },
+    { type: 'PERSONAL', label: isFr ? 'Sac à dos personnel' : 'Personal Backpack', assignedTo: defaultTraveler, material: 'FABRIC', emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC') }
   ]);
 
   // Adjust default seat class / vehicle label whenever travelType changes
@@ -248,9 +253,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       if (initialTripTitle) {
         setName(initialTripTitle);
       } else if (safeDest) {
-        setName(`${safeDest.split(',')[0].trim()} Trip`);
+        setName(isFr ? `Voyage à ${safeDest.split(',')[0].trim()}` : `${safeDest.split(',')[0].trim()} Trip`);
       } else if (safeCarrier) {
-        setName(`${safeCarrier} Journey`);
+        setName(isFr ? `Trajet ${safeCarrier}` : `${safeCarrier} Journey`);
       } else {
         setName('');
       }
@@ -262,7 +267,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       setAircraftType(initialAircraftType || '');
       setFareFamily(initialFareFamily || '');
       setPassportExpiryDate(initialPassportExpiryDate || '');
-      const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : 'Me';
+      const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
       if (initialTravelers && initialTravelers.length > 0) {
         setFamilyMembers(initialTravelers);
       } else {
@@ -288,14 +293,14 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               safeBags.push(b);
             }
           }
-          setBags(safeBags.length > 0 ? safeBags : [{ type: 'CARRY_ON', label: 'Carry-On Roller', assignedTo: defaultUser }]);
+          setBags(safeBags.length > 0 ? safeBags : [{ type: 'CARRY_ON', label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller', assignedTo: defaultUser }]);
         } else {
           setBags(initialBags);
         }
       } else {
         setBags([
-          { type: 'CARRY_ON', label: 'Carry-On Roller', assignedTo: defaultUser },
-          { type: 'PERSONAL', label: 'Personal Backpack', assignedTo: defaultUser }
+          { type: 'CARRY_ON', label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller', assignedTo: defaultUser },
+          { type: 'PERSONAL', label: isFr ? 'Sac à dos personnel' : 'Personal Backpack', assignedTo: defaultUser }
         ]);
       }
     }
@@ -330,14 +335,23 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   if (!isOpen) return null;
 
   // Quick Trip Name Suggestions
-  const quickTripNames = [
-    'Tokyo Vacation',
-    'London & Paris Holiday',
-    'Hawaii Beach Getaway',
-    'Orlando Disney Trip',
-    'New York Weekend',
-    'Rocky Mountain Road Trip'
-  ];
+  const quickTripNames = isFr
+    ? [
+        'Vacances à Tokyo',
+        'Séjour à Londres et Paris',
+        'Escapade à Hawaï',
+        'Voyage à Orlando',
+        'Week-end à New York',
+        'Road trip dans les Rocheuses'
+      ]
+    : [
+        'Tokyo Vacation',
+        'London & Paris Holiday',
+        'Hawaii Beach Getaway',
+        'Orlando Disney Trip',
+        'New York Weekend',
+        'Rocky Mountain Road Trip'
+      ];
 
   // Mode-aware suggestions
   const airlineSuggestions = [
@@ -372,7 +386,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
     const raw = nameToAdd !== undefined ? nameToAdd : newMemberInput;
     const trimmed = raw.trim();
     if (!trimmed) {
-      setTravelerError('Please enter a name for the traveler.');
+      setTravelerError(isFr ? 'Veuillez entrer un nom pour le voyageur.' : 'Please enter a name for the traveler.');
       return;
     }
 
@@ -381,8 +395,8 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       if (isPro || showPreValueFlow) {
         setTravelerError(
           isPro
-            ? travelerCheck.reason || 'Traveler limit reached for your current plan.'
-            : 'Free Starter supports 1 traveler per trip.'
+            ? travelerCheck.reason || (isFr ? 'Limite de voyageurs atteinte pour votre forfait actuel.' : 'Traveler limit reached for your current plan.')
+            : (isFr ? 'Le forfait Free comprend 1 voyageur par voyage.' : 'Free Starter supports 1 traveler per trip.')
         );
         return;
       }
@@ -391,7 +405,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
     }
 
     if (familyMembers.includes(trimmed)) {
-      setTravelerError('A traveler with this name has already been added.');
+      setTravelerError(isFr ? 'Un voyageur portant ce nom a déjà été ajouté.' : 'A traveler with this name has already been added.');
       return;
     }
 
@@ -403,7 +417,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
   const handleRemoveFamilyMember = (memberToRemove: string) => {
     if (familyMembers.length <= 1) {
-      setTravelerError('At least one traveler is required.');
+      setTravelerError(isFr ? 'Au moins un voyageur est requis.' : 'At least one traveler is required.');
       return;
     }
     const updated = familyMembers.filter((m) => m !== memberToRemove);
@@ -416,19 +430,19 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   // 1-Click Luggage Bundles
   const applyLuggageBundle = (bundle: 'CARRY_ON_ONLY' | 'CHECKED_PLUS_CARRY' | 'MINIMALIST') => {
     setBagError('');
-    const primary = familyMembers[0] || 'Traveler';
+    const primary = familyMembers[0] || (isFr ? 'Voyageur' : 'Traveler');
     if (bundle === 'CARRY_ON_ONLY') {
       setBags([
         { 
           type: 'CARRY_ON', 
-          label: 'Carry-On Roller', 
+          label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller', 
           assignedTo: primary,
           material: 'HARD_SHELL',
           emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
         },
         { 
           type: 'PERSONAL', 
-          label: 'Personal Backpack', 
+          label: isFr ? 'Sac à dos personnel' : 'Personal Backpack', 
           assignedTo: primary,
           material: 'FABRIC',
           emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC')
@@ -438,30 +452,35 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       // 3 Bags Bundle: Requires Silver+
       if (!isPro) {
         if (showPreValueFlow) {
-          setBagError('Free Starter supports up to 2 bags per trip (max 1 checked bag).');
+          setBagError(isFr ? 'Le forfait Free comprend jusqu’à 2 bagages par voyage (max. 1 bagage enregistré).' : 'Free Starter supports up to 2 bags per trip (max 1 checked bag).');
           return;
         }
-        openPaywall(`Packing 3 or more bags (Checked + Carry-On + Personal Item) requires unlocking beyond the 2-bag Free limit. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`, { context: 'bag_limit' });
+        openPaywall(
+          isFr
+            ? `Préparer 3 bagages ou plus (enregistré + cabine + article personnel) nécessite de débloquer la limite de 2 bagages du forfait Free. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+            : `Packing 3 or more bags (Checked + Carry-On + Personal Item) requires unlocking beyond the 2-bag Free limit. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
+          { context: 'bag_limit' }
+        );
         return;
       }
       setBags([
         { 
           type: 'CHECKED', 
-          label: 'Checked Suitcase (50 lbs)', 
+          label: isFr ? 'Valise enregistrée (50 lb)' : 'Checked Suitcase (50 lbs)', 
           assignedTo: primary,
           material: 'HARD_SHELL',
           emptyBagWeightLbs: getUserPresetWeightLbs('CHECKED', 'HARD_SHELL')
         },
         { 
           type: 'CARRY_ON', 
-          label: 'Carry-On Roller', 
+          label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller', 
           assignedTo: primary,
           material: 'HARD_SHELL',
           emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
         },
         { 
           type: 'PERSONAL', 
-          label: 'Personal Item / Backpack', 
+          label: isFr ? 'Article personnel / Sac à dos' : 'Personal Item / Backpack', 
           assignedTo: primary,
           material: 'FABRIC',
           emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC')
@@ -471,7 +490,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       setBags([
         { 
           type: 'PERSONAL', 
-          label: 'Underseat Personal Backpack', 
+          label: isFr ? 'Sac à dos sous le siège' : 'Underseat Personal Backpack', 
           assignedTo: primary,
           material: 'FABRIC',
           emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC')
@@ -485,7 +504,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
     const bagCheck = canAddBag(bags as any, type);
     if (!bagCheck.allowed) {
       if (showPreValueFlow) {
-        setBagError('Free Starter supports up to 2 bags per trip (max 1 checked bag).');
+        setBagError(isFr ? 'Le forfait Free comprend jusqu’à 2 bagages par voyage (max. 1 bagage enregistré).' : 'Free Starter supports up to 2 bags per trip (max 1 checked bag).');
         return;
       }
       openPaywall(bagCheck.reason, { context: 'bag_limit' });
@@ -494,10 +513,10 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
     const defaultLabel =
       type === 'PERSONAL'
-        ? 'Personal Backpack'
+        ? (isFr ? 'Sac à dos personnel' : 'Personal Backpack')
         : type === 'CARRY_ON'
-        ? 'Carry-On Roller'
-        : 'Checked Suitcase';
+        ? (isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller')
+        : (isFr ? 'Valise enregistrée' : 'Checked Suitcase');
 
     const defaultMat: BagMaterial = type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL';
     const defaultTare = getUserPresetWeightLbs(type, defaultMat);
@@ -507,7 +526,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       { 
         type, 
         label: defaultLabel, 
-        assignedTo: familyMembers[0] || 'Traveler',
+        assignedTo: familyMembers[0] || (isFr ? 'Voyageur' : 'Traveler'),
         material: defaultMat,
         emptyBagWeightLbs: defaultTare
       }
@@ -525,7 +544,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
     const bagCheck = canAddBag(otherBags as any, newType);
     if (!bagCheck.allowed) {
       if (showPreValueFlow) {
-        setBagError('Free Starter supports up to 2 bags per trip (max 1 checked bag).');
+        setBagError(isFr ? 'Le forfait Free comprend jusqu’à 2 bagages par voyage (max. 1 bagage enregistré).' : 'Free Starter supports up to 2 bags per trip (max 1 checked bag).');
         return;
       }
       openPaywall(bagCheck.reason, { context: 'bag_limit' });
@@ -581,14 +600,18 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   const validateStep1 = (): boolean => {
     if (!originCity.trim() || !originSelected) {
       setStep1Error(
-        `Please select a ${travelType === 'PLANE' ? 'departing airport' : 'starting location'} from the search dropdown.`
+        isFr
+          ? `Veuillez sélectionner ${travelType === 'PLANE' ? 'un aéroport de départ' : 'un lieu de départ'} dans la liste de recherche.`
+          : `Please select a ${travelType === 'PLANE' ? 'departing airport' : 'starting location'} from the search dropdown.`
       );
       setActiveTab('destination');
       return false;
     }
     if (!destinationCity.trim()) {
       setStep1Error(
-        `Please enter or select a ${travelType === 'PLANE' ? 'destination airport or city' : 'destination'}.`
+        isFr
+          ? `Veuillez saisir ou sélectionner ${travelType === 'PLANE' ? 'un aéroport ou une ville de destination' : 'une destination'}.`
+          : `Please enter or select a ${travelType === 'PLANE' ? 'destination airport or city' : 'destination'}.`
       );
       setActiveTab('destination');
       return false;
@@ -603,11 +626,11 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
     if (!validateStep1()) return;
 
-    const tripTitle = name.trim() || destinationCity.trim() || 'My Upcoming Trip';
+    const tripTitle = name.trim() || destinationCity.trim() || (isFr ? 'Mon prochain voyage' : 'My Upcoming Trip');
     const finalFamily = familyMembers.length > 0 ? familyMembers : [defaultTraveler];
     const finalBags = bags.length > 0 
       ? bags 
-      : [{ type: 'CARRY_ON' as BagType, label: 'Carry-On Roller', assignedTo: finalFamily[0] }];
+      : [{ type: 'CARRY_ON' as BagType, label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller', assignedTo: finalFamily[0] }];
     const cleanAircraft = travelType === 'PLANE' ? aircraftType : '';
     const cleanFare = travelType === 'PLANE' ? fareFamily : '';
 
@@ -616,20 +639,30 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       const checkedCount = finalBags.filter((b) => b.type === 'CHECKED').length;
       if (checkedCount > 1) {
         if (showPreValueFlow) {
-          setBagError('Free Starter allows 1 Checked Bag per trip (up to 2 bags total).');
+          setBagError(isFr ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total).' : 'Free Starter allows 1 Checked Bag per trip (up to 2 bags total).');
           setActiveTab('baggage');
           return;
         }
-        openPaywall(`Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`, { context: 'bag_limit' });
+        openPaywall(
+          isFr
+            ? `Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+            : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
+          { context: 'bag_limit' }
+        );
         return;
       }
       if (finalBags.length > 2) {
         if (showPreValueFlow) {
-          setBagError('Free Starter supports up to 2 bags per trip.');
+          setBagError(isFr ? 'Le forfait Free comprend jusqu’à 2 bagages par voyage.' : 'Free Starter supports up to 2 bags per trip.');
           setActiveTab('baggage');
           return;
         }
-        openPaywall(`Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`, { context: 'bag_limit' });
+        openPaywall(
+          isFr
+            ? `Le forfait Free est limité à 2 bagages au total. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+            : `Free plan is limited to 2 bags total. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
+          { context: 'bag_limit' }
+        );
         return;
       }
     }
@@ -698,6 +731,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
   // Dynamic wording depending on selected travel mode
   const getOriginLabel = () => {
+    if (isFr) {
+      switch (travelType) {
+        case 'TRAIN': return 'Gare / ville de départ';
+        case 'CRUISE': return 'Port de départ';
+        case 'BUS': return 'Terminus de départ';
+        case 'CAR': return 'Ville / point de départ';
+        default: return 'Aéroport de départ';
+      }
+    }
     switch (travelType) {
       case 'TRAIN': return 'Departing Station / City';
       case 'CRUISE': return 'Departure Port / Harbor';
@@ -708,6 +750,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   };
 
   const getDestinationLabel = () => {
+    if (isFr) {
+      switch (travelType) {
+        case 'TRAIN': return 'Gare / ville d’arrivée';
+        case 'CRUISE': return 'Port d’arrivée / escales';
+        case 'BUS': return 'Terminus / ville d’arrivée';
+        case 'CAR': return 'Destination / étape';
+        default: return 'Aéroport de destination (arrivée)';
+      }
+    }
     switch (travelType) {
       case 'TRAIN': return 'Arrival Station / Destination';
       case 'CRUISE': return 'Destination Port / Ports of Call';
@@ -718,6 +769,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   };
 
   const getCarrierLabel = () => {
+    if (isFr) {
+      switch (travelType) {
+        case 'TRAIN': return 'Opérateur ferroviaire';
+        case 'CRUISE': return 'Compagnie de croisière / navire';
+        case 'BUS': return 'Transporteur par autocar';
+        case 'CAR': return 'Véhicule / agence de location';
+        default: return 'Compagnie aérienne / transporteur';
+      }
+    }
     switch (travelType) {
       case 'TRAIN': return 'Rail Operator (Auto-complete)';
       case 'CRUISE': return 'Cruise Line / Ship Name';
@@ -728,6 +788,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   };
 
   const getSeatOrSizeLabel = () => {
+    if (isFr) {
+      switch (travelType) {
+        case 'TRAIN': return 'Classe / type de voiture';
+        case 'CRUISE': return 'Type de cabine';
+        case 'BUS': return 'Sélection du siège';
+        case 'CAR': return 'Format de véhicule / coffre';
+        default: return 'Classe / cabine';
+      }
+    }
     switch (travelType) {
       case 'TRAIN': return 'Class / Coach Type';
       case 'CRUISE': return 'Stateroom / Cabin Type';
@@ -779,19 +848,31 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               <h3 className={`font-black leading-tight flex items-center gap-2 ${
                 isExpanded ? 'text-xl' : 'text-base sm:text-lg'
               }`}>
-                <span>{editingTripId ? 'Edit Trip Details' : isOnboarding ? "Let's Get Your Next Trip Ready!" : 'Set Trip Details & Luggage'}</span>
+                <span>
+                  {editingTripId
+                    ? (isFr ? 'Modifier le voyage' : 'Edit Trip Details')
+                    : isOnboarding
+                    ? (isFr ? 'Préparons votre prochain voyage !' : "Let's Get Your Next Trip Ready!")
+                    : (isFr ? 'Configurer le voyage et les bagages' : 'Set Trip Details & Luggage')}
+                </span>
                 {isExpanded && (
                   <span className="text-[10px] font-bold uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-full text-purple-200">
-                    Spacious Mode
+                    {isFr ? 'Mode étendu' : 'Spacious Mode'}
                   </span>
                 )}
               </h3>
               <p className={`text-purple-200/90 mt-0.5 ${isExpanded ? 'text-xs' : 'text-[11px]'}`}>
                 {editingTripId
-                  ? `Update departure, destination, ${travelType === 'PLANE' ? 'airline' : 'carrier'}, schedule & travelers`
-                  : isOnboarding 
-                  ? `Step 1: Enter route and ${travelType === 'PLANE' ? 'flight' : 'carrier'} · Step 2: Configure luggage & travelers`
-                  : 'Plan your departure, transit hubs, luggage allowances & travelers'}
+                  ? (isFr
+                      ? `Mettre à jour départ, destination, ${travelType === 'PLANE' ? 'compagnie aérienne' : 'transporteur'}, horaire et voyageurs`
+                      : `Update departure, destination, ${travelType === 'PLANE' ? 'airline' : 'carrier'}, schedule & travelers`)
+                  : isOnboarding
+                  ? (isFr
+                      ? `Étape 1 : Entrez l'itinéraire et ${travelType === 'PLANE' ? 'le vol' : 'le transporteur'} · Étape 2 : Configurez les bagages et les voyageurs`
+                      : `Step 1: Enter route and ${travelType === 'PLANE' ? 'flight' : 'carrier'} · Step 2: Configure luggage & travelers`)
+                  : (isFr
+                      ? 'Planifiez votre départ, les gares ou aéroports, les franchises et les voyageurs'
+                      : 'Plan your departure, transit hubs, luggage allowances & travelers')}
               </p>
             </div>
           </div>
@@ -802,18 +883,22 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               type="button"
               onClick={toggleExpanded}
               className="h-8 px-2.5 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer shadow-xs active:scale-95"
-              title={isExpanded ? "Collapse to standard size" : "Expand window for larger font & more room"}
-              aria-label={isExpanded ? "Collapse view" : "Expand view"}
+              title={
+                isExpanded
+                  ? (isFr ? 'Réduire à la taille standard' : 'Collapse to standard size')
+                  : (isFr ? 'Agrandir la fenêtre pour plus d’espace' : 'Expand window for larger font & more room')
+              }
+              aria-label={isExpanded ? (isFr ? 'Mode compact' : 'Collapse view') : (isFr ? 'Agrandir' : 'Expand view')}
             >
               {isExpanded ? (
                 <>
                   <Minimize2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Compact</span>
+                  <span className="hidden sm:inline">{isFr ? 'Compact' : 'Compact'}</span>
                 </>
               ) : (
                 <>
                   <Maximize2 className="w-3.5 h-3.5" />
-                  <span className="hidden sm:inline">Expand</span>
+                  <span className="hidden sm:inline">{isFr ? 'Agrandir' : 'Expand'}</span>
                 </>
               )}
             </button>
@@ -822,8 +907,8 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               type="button"
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-white/20 hover:bg-white/30 text-white flex items-center justify-center transition-all cursor-pointer shadow-xs active:scale-95"
-              aria-label="Close dialog"
-              title="Close (Esc)"
+              aria-label={isFr ? 'Fermer la fenêtre' : 'Close dialog'}
+              title={isFr ? 'Fermer (Échap)' : 'Close (Esc)'}
             >
               <X className="w-4 h-4 stroke-[2.5]" />
             </button>
@@ -868,7 +953,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               }`}
             >
               <Plane className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">2. Carrier & Dates</span>
+              <span className="truncate">{isFr ? '2. Transporteur et dates' : '2. Carrier & Dates'}</span>
               {(companyName.trim() || departureDate) && (
                 <Check className={`w-3 h-3 shrink-0 ${activeTab === 'carrier' ? 'text-white' : 'text-emerald-500'}`} />
               )}
@@ -889,7 +974,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               }`}
             >
               <Briefcase className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">3. Luggage ({bags.length})</span>
+              <span className="truncate">{isFr ? `3. Bagages (${bags.length})` : `3. Luggage (${bags.length})`}</span>
             </button>
           </div>
 
@@ -898,7 +983,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
             <div className="flex items-center gap-1.5 truncate">
               <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
               <span className="truncate">
-                Skip any details you don't know yet — edit or re-enter anytime from your banner!
+                {isFr
+                  ? 'Ignorez les détails que vous n’avez pas encore — modifiez-les en tout temps depuis la bannière !'
+                  : "Skip any details you don't know yet — edit or re-enter anytime from your banner!"}
               </span>
             </div>
             <button
@@ -906,7 +993,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               onClick={handleFinalSubmit}
               className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:underline shrink-0 ml-2 cursor-pointer"
             >
-              ⚡ Quick Create
+              {isFr ? '⚡ Création rapide' : '⚡ Quick Create'}
             </button>
           </div>
         </div>
@@ -923,7 +1010,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               {!editingTripId && (
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-wrap items-center justify-between gap-2">
                   <div className="text-xs text-slate-600 dark:text-slate-300">
-                    Prefer to test luggage scales, tare math, and TSA 3-1-1 checks before entering your own details?
+                    {isFr
+                      ? 'Vous préférez tester les jauges de poids, le calcul de tare et les vérifications 3-1-1 avant d’entrer vos détails ?'
+                      : 'Prefer to test luggage scales, tare math, and TSA 3-1-1 checks before entering your own details?'}
                   </div>
                   <button
                     type="button"
@@ -938,7 +1027,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     }}
                     className="px-3.5 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-300 dark:border-purple-700 hover:bg-purple-50 dark:hover:bg-purple-950/50 text-purple-700 dark:text-purple-300 font-bold text-xs cursor-pointer transition-colors shrink-0"
                   >
-                    Start with a sample trip
+                    {isFr ? 'Commencer avec un voyage exemple' : 'Start with a sample trip'}
                   </button>
                 </div>
               )}
@@ -949,9 +1038,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider ${
                     isExpanded ? 'text-xs' : 'text-[11px]'
                   }`}>
-                    Trip Name / Destination Title *
+                    {isFr ? 'Nom du voyage / Titre *' : 'Trip Name / Destination Title *'}
                   </label>
-                  <span className="text-[10px] text-slate-400">Required</span>
+                  <span className="text-[10px] text-slate-400">{isFr ? 'Requis' : 'Required'}</span>
                 </div>
                 <input
                   type="text"
@@ -960,7 +1049,11 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   onChange={(e) => {
                     setName(e.target.value);
                   }}
-                  placeholder="e.g. Tokyo Vacation, London Eurostar Trip, Alaska Cruise 2026"
+                  placeholder={
+                    isFr
+                      ? 'ex. Vacances à Tokyo, Séjour à Paris, Croisière en Alaska 2026'
+                      : 'e.g. Tokyo Vacation, London Eurostar Trip, Alaska Cruise 2026'
+                  }
                   className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500 ${
                     isExpanded ? 'h-12 px-4 text-sm' : 'h-11 px-3.5 text-xs'
                   }`}
@@ -969,7 +1062,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
                 {/* Quick Trip Name Chips */}
                 <div className="flex items-center gap-1.5 overflow-x-auto pt-2 no-scrollbar">
-                  <span className="text-[10px] text-slate-400 shrink-0">Ideas:</span>
+                  <span className="text-[10px] text-slate-400 shrink-0">{isFr ? 'Idées :' : 'Ideas:'}</span>
                   {quickTripNames.map((tripIdea) => (
                     <button
                       key={tripIdea}
@@ -991,20 +1084,31 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider ${
                     isExpanded ? 'text-xs' : 'text-[11px]'
                   }`}>
-                    Mode of Travel
+                    {isFr ? 'Mode de transport' : 'Mode of Travel'}
                   </label>
                   <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
-                    Adjusts transit stations, airports, ports & carriers
+                    {isFr
+                      ? 'Adapte les gares, aéroports, ports et transporteurs'
+                      : 'Adjusts transit stations, airports, ports & carriers'}
                   </span>
                 </div>
                 <div className="grid grid-cols-5 gap-2">
-                  {[
-                    { type: 'PLANE' as TravelType, label: 'Flight', icon: Plane, desc: 'Airports & Airlines' },
-                    { type: 'TRAIN' as TravelType, label: 'Train', icon: Train, desc: 'Rail & High Speed' },
-                    { type: 'CAR' as TravelType, label: 'Car / Road', icon: Car, desc: 'Driving & Routes' },
-                    { type: 'CRUISE' as TravelType, label: 'Cruise', icon: Ship, desc: 'Ports & Ships' },
-                    { type: 'BUS' as TravelType, label: 'Bus / Coach', icon: Bus, desc: 'Terminals & Lines' }
-                  ].map(({ type, label, icon: Icon, desc }) => (
+                  {(isFr
+                    ? [
+                        { type: 'PLANE' as TravelType, label: 'Vol', icon: Plane, desc: 'Aéroports et lignes' },
+                        { type: 'TRAIN' as TravelType, label: 'Train', icon: Train, desc: 'Rail et TGV' },
+                        { type: 'CAR' as TravelType, label: 'Voiture', icon: Car, desc: 'Route et coffre' },
+                        { type: 'CRUISE' as TravelType, label: 'Croisière', icon: Ship, desc: 'Ports et navires' },
+                        { type: 'BUS' as TravelType, label: 'Autocar', icon: Bus, desc: 'Terminus et lignes' }
+                      ]
+                    : [
+                        { type: 'PLANE' as TravelType, label: 'Flight', icon: Plane, desc: 'Airports & Airlines' },
+                        { type: 'TRAIN' as TravelType, label: 'Train', icon: Train, desc: 'Rail & High Speed' },
+                        { type: 'CAR' as TravelType, label: 'Car / Road', icon: Car, desc: 'Driving & Routes' },
+                        { type: 'CRUISE' as TravelType, label: 'Cruise', icon: Ship, desc: 'Ports & Ships' },
+                        { type: 'BUS' as TravelType, label: 'Bus / Coach', icon: Bus, desc: 'Terminals & Lines' }
+                      ]
+                  ).map(({ type, label, icon: Icon, desc }) => (
                     <button
                       key={type}
                       type="button"
@@ -1036,18 +1140,28 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 <div className="flex items-center justify-between text-xs text-purple-900 dark:text-purple-300 font-bold border-b border-purple-100 dark:border-purple-900/40 pb-2">
                   <span className="flex items-center gap-1.5">
                     <MapPin className="w-4 h-4 text-purple-600" />
-                    <span>Locations & Transit Hubs ({travelType})</span>
+                    <span>{isFr ? 'Lieux et points d’embarquement' : `Locations & Transit Hubs (${travelType})`}</span>
                   </span>
                   <span className="text-[10px] text-slate-400 font-normal">
-                    {travelType === 'PLANE'
-                      ? 'Includes Toronto Island (YTZ), regional hubs & international terminals'
-                      : travelType === 'TRAIN'
-                        ? 'Includes Union Station, regional rail networks & international routes'
-                        : travelType === 'CRUISE'
-                          ? 'Includes cruise ports, harbor terminals & embarkation points'
-                          : travelType === 'BUS'
-                            ? 'Includes city transit hubs, coach terminals & regional stations'
-                            : 'Includes cities, highway waypoints & road trip stops'}
+                    {isFr
+                      ? (travelType === 'PLANE'
+                          ? 'Inclut Montréal (YUL), Toronto Island (YTZ) et aéroports internationaux'
+                          : travelType === 'TRAIN'
+                            ? 'Inclut Gare Centrale, VIA Rail et réseaux ferroviaires'
+                            : travelType === 'CRUISE'
+                              ? 'Inclut ports de croisière et terminaux maritimes'
+                              : travelType === 'BUS'
+                                ? 'Inclut terminus d’autocars et gares routières'
+                                : 'Inclut villes, étapes et itinéraires routiers')
+                      : (travelType === 'PLANE'
+                          ? 'Includes Toronto Island (YTZ), regional hubs & international terminals'
+                          : travelType === 'TRAIN'
+                            ? 'Includes Union Station, regional rail networks & international routes'
+                            : travelType === 'CRUISE'
+                              ? 'Includes cruise ports, harbor terminals & embarkation points'
+                              : travelType === 'BUS'
+                                ? 'Includes city transit hubs, coach terminals & regional stations'
+                                : 'Includes cities, highway waypoints & road trip stops')}
                   </span>
                 </div>
 
@@ -1079,7 +1193,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                       setDestinationCity(formatted);
                       if (step1Error) setStep1Error('');
                       if (!name || name === 'My Trip') {
-                        setName(`${formatted.split(' ')[0]} Trip`);
+                        setName(isFr ? `Voyage à ${formatted.split(' ')[0]}` : `${formatted.split(' ')[0]} Trip`);
                       }
                     }}
                     inputClassName={isExpanded ? 'h-11 text-sm' : 'h-10 text-xs'}
@@ -1131,11 +1245,11 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                         isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
                       }`}
                     >
-                      <option value="Mid-Size SUV / Car">Mid-Size SUV / Crossover (4-5 passengers)</option>
-                      <option value="Large SUV / Suburban">Large 3-Row SUV / Minivan (6-8 passengers)</option>
-                      <option value="Compact Sedan">Compact Sedan (1-4 passengers, limited trunk)</option>
-                      <option value="Truck / Pickup">Pickup Truck / Cargo Bed</option>
-                      <option value="RV / Campervan">RV / Campervan</option>
+                      <option value="Mid-Size SUV / Car">{isFr ? 'VUS intermédiaire / Multisegment (4-5 passagers)' : 'Mid-Size SUV / Crossover (4-5 passengers)'}</option>
+                      <option value="Large SUV / Suburban">{isFr ? 'Grand VUS / Fourgonnette (6-8 passagers)' : 'Large 3-Row SUV / Minivan (6-8 passengers)'}</option>
+                      <option value="Compact Sedan">{isFr ? 'Berline compacte (1-4 passagers, coffre limité)' : 'Compact Sedan (1-4 passengers, limited trunk)'}</option>
+                      <option value="Truck / Pickup">{isFr ? 'Camionnette / Plateau' : 'Pickup Truck / Cargo Bed'}</option>
+                      <option value="RV / Campervan">{isFr ? 'VR / Fourgon aménagé' : 'RV / Campervan'}</option>
                     </select>
                   ) : travelType === 'CRUISE' ? (
                     <select
@@ -1145,10 +1259,10 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                         isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
                       }`}
                     >
-                      <option value="Balcony Stateroom">Balcony Ocean View Stateroom</option>
-                      <option value="Interior Cabin">Interior Stateroom (Standard)</option>
-                      <option value="Ocean View Porthole">Ocean View (Window / Porthole)</option>
-                      <option value="Suite / Concierge">Suite / Concierge Level</option>
+                      <option value="Balcony Stateroom">{isFr ? 'Cabine avec balcon vue mer' : 'Balcony Ocean View Stateroom'}</option>
+                      <option value="Interior Cabin">{isFr ? 'Cabine intérieure (standard)' : 'Interior Stateroom (Standard)'}</option>
+                      <option value="Ocean View Porthole">{isFr ? 'Cabine vue mer (hublot)' : 'Ocean View (Window / Porthole)'}</option>
+                      <option value="Suite / Concierge">{isFr ? 'Suite / Concierge' : 'Suite / Concierge Level'}</option>
                     </select>
                   ) : travelType === 'TRAIN' ? (
                     <select
@@ -1158,10 +1272,10 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                         isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
                       }`}
                     >
-                      <option value="Standard Coach">Standard Coach / Economy</option>
-                      <option value="Business Class">Business Class / Quiet Car</option>
-                      <option value="First Class">First Class (Eurostar / Shinkansen Green)</option>
-                      <option value="Sleeper Roomette">Sleeper Cabin / Roomette</option>
+                      <option value="Standard Coach">{isFr ? 'Classe Économie / Standard' : 'Standard Coach / Economy'}</option>
+                      <option value="Business Class">{isFr ? 'Classe Affaires / Voiture calme' : 'Business Class / Quiet Car'}</option>
+                      <option value="First Class">{isFr ? 'Première classe' : 'First Class (Eurostar / Shinkansen Green)'}</option>
+                      <option value="Sleeper Roomette">{isFr ? 'Voiture-lits / Couchette' : 'Sleeper Cabin / Roomette'}</option>
                     </select>
                   ) : travelType === 'BUS' ? (
                     <select
@@ -1171,9 +1285,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                         isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
                       }`}
                     >
-                      <option value="Standard Reserved Seat">Standard Reserved Seat</option>
-                      <option value="Front Row / Extra Legroom">Front Row / Extra Legroom</option>
-                      <option value="Panoramic View (Upper Deck)">Upper Deck Front Panoramic</option>
+                      <option value="Standard Reserved Seat">{isFr ? 'Siège réservé standard' : 'Standard Reserved Seat'}</option>
+                      <option value="Front Row / Extra Legroom">{isFr ? 'Première rangée / Plus d’espace' : 'Front Row / Extra Legroom'}</option>
+                      <option value="Panoramic View (Upper Deck)">{isFr ? 'Pont supérieur panoramique' : 'Upper Deck Front Panoramic'}</option>
                     </select>
                   ) : (
                     <select
@@ -1183,10 +1297,10 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                         isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
                       }`}
                     >
-                      <option value="Main Cabin">Main Cabin / Standard Economy</option>
-                      <option value="Basic Economy">Basic Economy (Restricted Bin)</option>
-                      <option value="Comfort+ / Extra Legroom">Comfort+ / Premium Economy</option>
-                      <option value="Business / First Class">First / Business Class</option>
+                      <option value="Main Cabin">{isFr ? 'Cabine principale / Économie standard' : 'Main Cabin / Standard Economy'}</option>
+                      <option value="Basic Economy">{isFr ? 'Économie de base (coffre restreint)' : 'Basic Economy (Restricted Bin)'}</option>
+                      <option value="Comfort+ / Extra Legroom">{isFr ? 'Économie Privilège / Confort+' : 'Comfort+ / Premium Economy'}</option>
+                      <option value="Business / First Class">{isFr ? 'Classe Affaires / Première classe' : 'First / Business Class'}</option>
                     </select>
                   )}
                 </div>
@@ -1199,10 +1313,10 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider ${
                       isExpanded ? 'text-xs' : 'text-[11px]'
                     }`}>
-                      Published Fare Family / Ticket Tier
+                      {isFr ? 'Famille tarifaire publiée' : 'Published Fare Family / Ticket Tier'}
                     </label>
                     <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
-                      Sets checked bag allowances & carry-on rules
+                      {isFr ? 'Définit les bagages inclus et règles de cabine' : 'Sets checked bag allowances & carry-on rules'}
                     </span>
                   </div>
                   <select
@@ -1214,7 +1328,14 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   >
                     {airlineFareFamilies.map((fam) => (
                       <option key={fam.id} value={fam.id}>
-                        {fam.name} {fam.isDefault ? '(Standard)' : ''} — {fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} checked included` : '0 checked included'}
+                        {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
+                        {isFr
+                          ? fam.includedCheckedBags > 0
+                            ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
+                            : '0 enregistré inclus'
+                          : fam.includedCheckedBags > 0
+                            ? `${fam.includedCheckedBags} checked included`
+                            : '0 checked included'}
                       </option>
                     ))}
                   </select>
@@ -1223,7 +1344,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
               {/* Popular Carrier Suggestions */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
-                <span className="text-[10px] text-slate-400 shrink-0">Popular:</span>
+                <span className="text-[10px] text-slate-400 shrink-0">{isFr ? 'Populaires :' : 'Popular:'}</span>
                 {carrierSuggestions.slice(0, 7).map((c) => (
                   <button
                     key={c}
@@ -1243,10 +1364,10 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     label={
                       <>
                         <Calendar className="w-3.5 h-3.5 text-purple-600" />
-                        <span>Departure Date</span>
+                        <span>{isFr ? 'Date de départ' : 'Departure Date'}</span>
                       </>
                     }
-                    placeholder="Select date"
+                    placeholder={isFr ? 'Choisir une date' : 'Select date'}
                     value={departureDate}
                     onChange={(val) => setDepartureDate(val)}
                     className={isExpanded ? 'h-11 px-3.5 text-sm' : 'h-10 px-3 text-xs'}
@@ -1256,7 +1377,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 <div>
                   <label className="block text-[11px] font-bold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1 flex items-center gap-1">
                     <Clock className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Departure Time</span>
+                    <span>{isFr ? 'Heure de départ' : 'Departure Time'}</span>
                   </label>
                   <input
                     type="time"
@@ -1280,16 +1401,20 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-black text-indigo-950 dark:text-indigo-200">
-                          Round-Trip & Return Tracking
+                          {isFr ? 'Aller-retour et suivi du retour' : 'Round-Trip & Return Tracking'}
                         </span>
                         <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
                           {showLockedUpsells && <Lock className="w-2.5 h-2.5" />} SILVER+
                         </span>
                       </div>
                       <p className="text-[10px] text-indigo-700/80 dark:text-indigo-300/80">
-                        {travelType === 'PLANE'
-                          ? 'Track return flight countdowns, 2-way baggage allowances & return day reminders'
-                          : 'Track return departure countdowns, 2-way baggage allowances & return day reminders'}
+                        {isFr
+                          ? (travelType === 'PLANE'
+                              ? 'Suivez le compte à rebours du vol retour et vos franchises aller-retour'
+                              : 'Suivez le compte à rebours du retour et vos franchises aller-retour')
+                          : (travelType === 'PLANE'
+                              ? 'Track return flight countdowns, 2-way baggage allowances & return day reminders'
+                              : 'Track return departure countdowns, 2-way baggage allowances & return day reminders')}
                       </p>
                     </div>
                   </div>
@@ -1297,15 +1422,22 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   {showLockedUpsells ? (
                     <button
                       type="button"
-                      onClick={() => openPaywall(`Round-Trip & Return Date tracking is unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`, { context: 'return_tracking' })}
+                      onClick={() =>
+                        openPaywall(
+                          isFr
+                            ? `Le suivi aller-retour est débloqué avec Silver+. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+                            : `Round-Trip & Return Date tracking is unlocked on Silver+ plans. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
+                          { context: 'return_tracking' }
+                        )
+                      }
                       className="h-7 px-2.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-[10px] flex items-center justify-center gap-1 shadow-xs cursor-pointer active:scale-95 transition-all shrink-0 self-start sm:self-auto"
                     >
                       <Lock className="w-3 h-3" />
-                      <span>Try 7 days free</span>
+                      <span>{isFr ? 'Essai 7 jours gratuit' : 'Try 7 days free'}</span>
                     </button>
                   ) : isPro ? (
                     <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-                      <CheckCircle2 className="w-3.5 h-3.5" /> Unlocked
+                      <CheckCircle2 className="w-3.5 h-3.5" /> {isFr ? 'Débloqué' : 'Unlocked'}
                     </span>
                   ) : null}
                 </div>
@@ -1315,15 +1447,19 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-indigo-100 dark:border-indigo-900/50 text-[11px] text-slate-700 dark:text-slate-300 space-y-1.5">
                     <p className="font-bold text-indigo-900 dark:text-indigo-300 flex items-center gap-1 text-[10.5px]">
                       <Sparkles className="w-3 h-3 text-amber-500 shrink-0" />
-                      <span>Included with Silver, Gold & Platinum Plans:</span>
+                      <span>
+                        {isFr
+                          ? 'Inclus avec les forfaits Silver, Gold et Platinum :'
+                          : 'Included with Silver, Gold & Platinum Plans:'}
+                      </span>
                     </p>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[10px] text-slate-600 dark:text-slate-400">
-                      <span className="flex items-center gap-1">✓ Round-trip schedules & return countdowns</span>
-                      <span className="flex items-center gap-1">✓ 3+ bags & unlimited multiple luggage</span>
-                      <span className="flex items-center gap-1">✓ Unlimited travelers (family, kids, toddlers)</span>
-                      <span className="flex items-center gap-1">✓ Printable high-res PDF baggage checklists</span>
-                      <span className="flex items-center gap-1">✓ Emergency privacy-safe QR luggage tags</span>
-                      <span className="flex items-center gap-1">✓ Cabin Intel & in-seat AC plug specs</span>
+                      <span className="flex items-center gap-1">✓ {isFr ? 'Horaires aller-retour et comptes à rebours' : 'Round-trip schedules & return countdowns'}</span>
+                      <span className="flex items-center gap-1">✓ {isFr ? '3+ bagages et valises illimitées' : '3+ bags & unlimited multiple luggage'}</span>
+                      <span className="flex items-center gap-1">✓ {isFr ? 'Voyageurs illimités (famille, enfants)' : 'Unlimited travelers (family, kids, toddlers)'}</span>
+                      <span className="flex items-center gap-1">✓ {isFr ? 'Listes de vérification PDF imprimables' : 'Printable high-res PDF baggage checklists'}</span>
+                      <span className="flex items-center gap-1">✓ {isFr ? 'Étiquettes QR sans adresse civique' : 'Emergency privacy-safe QR luggage tags'}</span>
+                      <span className="flex items-center gap-1">✓ {isFr ? 'Infos cabine et prises AC' : 'Cabin Intel & in-seat AC plug specs'}</span>
                     </div>
                   </div>
                 )}
@@ -1332,13 +1468,20 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 <div className="relative">
                   {showLockedUpsells && (
                     <div 
-                      onClick={() => openPaywall(`Round-Trip & Return Date tracking is unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`, { context: 'return_tracking' })}
+                      onClick={() =>
+                        openPaywall(
+                          isFr
+                            ? `Le suivi aller-retour est débloqué avec Silver+. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+                            : `Round-Trip & Return Date tracking is unlocked on Silver+ plans. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
+                          { context: 'return_tracking' }
+                        )
+                      }
                       className="absolute inset-0 z-10 bg-slate-900/5 dark:bg-slate-950/20 backdrop-blur-[1px] rounded-xl flex items-center justify-center cursor-pointer group"
-                      title="Click to unlock with your free 7-day Platinum trial"
+                      title={isFr ? 'Cliquez pour débloquer avec votre essai Platinum gratuit de 7 jours' : 'Click to unlock with your free 7-day Platinum trial'}
                     >
                       <div className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 shadow-md border border-purple-200 dark:border-purple-800 text-[11px] font-bold text-purple-900 dark:text-purple-200 flex items-center gap-1.5 group-hover:scale-105 transition-transform">
                         <Lock className="w-3.5 h-3.5 text-amber-500" />
-                        <span>Return Date Locked — Try 7 days free</span>
+                        <span>{isFr ? 'Date de retour verrouillée — Essai 7 jours gratuit' : 'Return Date Locked — Try 7 days free'}</span>
                       </div>
                     </div>
                   )}
@@ -1347,7 +1490,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     <div>
                       <label className="block text-[11px] font-bold text-indigo-950 dark:text-indigo-300 uppercase tracking-wider mb-1 flex items-center gap-1">
                         <Calendar className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>Return Date</span>
+                        <span>{isFr ? 'Date de retour' : 'Return Date'}</span>
                       </label>
                       <DatePickerInput
                         value={showLockedUpsells ? '' : returnTripDate}
@@ -1359,7 +1502,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     <div>
                       <label className="block text-[11px] font-bold text-indigo-950 dark:text-indigo-300 uppercase tracking-wider mb-1 flex items-center gap-1">
                         <Clock className="w-3.5 h-3.5 text-indigo-600" />
-                        <span>Return Time</span>
+                        <span>{isFr ? 'Heure de retour' : 'Return Time'}</span>
                       </label>
                       <input
                         type="time"
@@ -1381,22 +1524,24 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-slate-800 dark:text-slate-200">
                     <ShieldCheck className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    <span>Passport Expiration Date (Optional)</span>
+                    <span>{isFr ? "Date d'expiration du passeport (Optionnel)" : 'Passport Expiration Date (Optional)'}</span>
                   </div>
                   <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                    Checks against 6-Month Validity Rule
+                    {isFr ? 'Vérifie la règle des 6 mois de validité' : 'Checks against 6-Month Validity Rule'}
                   </span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-start">
                   <div>
                     <DatePickerInput
-                      placeholder="Select passport expiration date"
+                      placeholder={isFr ? "Choisir la date d'expiration du passeport" : 'Select passport expiration date'}
                       value={passportExpiryDate}
                       onChange={(val) => setPassportExpiryDate(val)}
                       className={isExpanded ? 'h-11 px-3.5 text-sm' : 'h-10 px-3 text-xs'}
                     />
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                      Helps avoid denied boarding for {travelType === 'PLANE' ? 'international flights' : 'international borders'} requiring 6 months remaining validity.
+                      {isFr
+                        ? `Aide à éviter un refus d’embarquement pour les ${travelType === 'PLANE' ? 'vols internationaux' : 'frontières internationales'} exigeant 6 mois de validité.`
+                        : `Helps avoid denied boarding for ${travelType === 'PLANE' ? 'international flights' : 'international borders'} requiring 6 months remaining validity.`}
                     </p>
                   </div>
 
@@ -1405,16 +1550,16 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                       <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
                       <div className="min-w-0">
                         <p className="font-extrabold text-[11px] uppercase tracking-wider text-amber-800 dark:text-amber-300">
-                          6-Month Passport Validity Warning
+                          {isFr ? 'Avis : Règle de validité de 6 mois' : '6-Month Passport Validity Warning'}
                         </p>
                         <p className="text-[11px] mt-0.5 leading-snug">
                           {passportWarning}
                         </p>
                         <a
-                          href="/entry-requirements"
+                          href={lPath('/entry-requirements')}
                           className="inline-block mt-1 text-[11px] font-bold text-amber-950 dark:text-amber-100 underline hover:no-underline"
                         >
-                          View 6-Month Rule Guidelines →
+                          {isFr ? 'Voir les directives de la règle des 6 mois →' : 'View 6-Month Rule Guidelines →'}
                         </a>
                       </div>
                     </div>
@@ -1436,27 +1581,40 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-purple-950 dark:text-purple-200">
                     <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    <span>Who is Traveling? ({familyMembers.length})</span>
+                    <span>{isFr ? `Qui voyage ? (${familyMembers.length})` : `Who is Traveling? (${familyMembers.length})`}</span>
                   </div>
                   {tier === 'FREE' ? (
                     showPreValueFlow ? (
                       <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full">
-                        Free: 1 Traveler
+                        {isFr ? 'Free : 1 voyageur' : 'Free: 1 Traveler'}
                       </span>
                     ) : (
                       <button
                         type="button"
-                        onClick={() => openPaywall(`Free plan allows 1 traveler. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`, { context: 'traveler_limit' })}
+                        onClick={() =>
+                          openPaywall(
+                            isFr
+                              ? `Le forfait Free comprend 1 voyageur. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+                              : `Free plan allows 1 traveler. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
+                            { context: 'traveler_limit' }
+                          )
+                        }
                         className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 rounded-full flex items-center gap-1 hover:bg-amber-200 cursor-pointer"
                       >
                         <Crown className="w-3 h-3 fill-amber-500 text-amber-500" />
-                        <span>Free: 1 Traveler</span>
+                        <span>{isFr ? 'Free : 1 voyageur' : 'Free: 1 Traveler'}</span>
                       </button>
                     )
                   ) : (
                     <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full flex items-center gap-1">
                       <Crown className="w-3 h-3 fill-purple-600 text-purple-600" />
-                      <span>{tier === 'PLATINUM' ? 'Platinum: Unlimited' : tier === 'GOLD' ? 'Gold: 2 Travelers' : 'Silver: 1 Traveler'}</span>
+                      <span>
+                        {tier === 'PLATINUM'
+                          ? (isFr ? 'Platinum : Illimité' : 'Platinum: Unlimited')
+                          : tier === 'GOLD'
+                          ? (isFr ? 'Gold : 2 voyageurs' : 'Gold: 2 Travelers')
+                          : (isFr ? 'Silver : 1 voyageur' : 'Silver: 1 Traveler')}
+                      </span>
                     </span>
                   )}
                 </div>
@@ -1471,7 +1629,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                       <User className="w-3 h-3 text-purple-500" />
                       <span>{member}</span>
                       {idx === 0 && (
-                        <span className="text-[9px] font-bold text-purple-500 uppercase">Primary</span>
+                        <span className="text-[9px] font-bold text-purple-500 uppercase">{isFr ? 'Principal' : 'Primary'}</span>
                       )}
                       {familyMembers.length > 1 && (
                         <button
@@ -1501,7 +1659,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                         handleAddFamilyMember();
                       }
                     }}
-                    placeholder="Add family member (e.g. Toddler, Sarah, Dad)..."
+                    placeholder={isFr ? 'Ajouter un voyageur (ex. Tout-petit, Sarah, Papa)...' : 'Add family member (e.g. Toddler, Sarah, Dad)...'}
                     className={`flex-1 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-white ${
                       isExpanded ? 'h-10 px-3.5 text-sm' : 'h-9 px-3 text-xs'
                     }`}
@@ -1514,7 +1672,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     }`}
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Add</span>
+                    <span>{isFr ? 'Ajouter' : 'Add'}</span>
                   </button>
                 </div>
 
@@ -1527,8 +1685,11 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
 
                 {/* Quick Add helper chips */}
                 <div className="flex items-center gap-1 overflow-x-auto no-scrollbar pt-0.5">
-                  <span className="text-[10px] text-slate-400 shrink-0">Quick add:</span>
-                  {['Mom', 'Dad', 'Partner', 'Child', 'Toddler', 'Baby'].map((label) => (
+                  <span className="text-[10px] text-slate-400 shrink-0">{isFr ? 'Ajout rapide :' : 'Quick add:'}</span>
+                  {(isFr
+                    ? ['Maman', 'Papa', 'Conjoint(e)', 'Enfant', 'Tout-petit', 'Bébé']
+                    : ['Mom', 'Dad', 'Partner', 'Child', 'Toddler', 'Baby']
+                  ).map((label) => (
                     <button
                       key={label}
                       type="button"
@@ -1547,9 +1708,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   <span className={`font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider ${
                     isExpanded ? 'text-xs' : 'text-[11px]'
                   }`}>
-                    Quick Luggage Bundles (1-Click Setup)
+                    {isFr ? 'Ensembles de bagages rapides (1 clic)' : 'Quick Luggage Bundles (1-Click Setup)'}
                   </span>
-                  <span className="text-[10px] text-slate-400">Pre-configures bags</span>
+                  <span className="text-[10px] text-slate-400">{isFr ? 'Préconfigure vos bagages' : 'Pre-configures bags'}</span>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
@@ -1560,11 +1721,13 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   >
                     <p className="text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
                       <Luggage className="w-3.5 h-3.5 text-purple-600" />
-                      <span>Carry-On Only</span>
-                      <span className="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.2 rounded ml-auto">Free (2 bags)</span>
+                      <span>{isFr ? 'Cabine seulement' : 'Carry-On Only'}</span>
+                      <span className="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.2 rounded ml-auto">
+                        {isFr ? 'Free (2 bagages)' : 'Free (2 bags)'}
+                      </span>
                     </p>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                      1 Roller Carry-On + 1 Personal Backpack
+                      {isFr ? '1 valise cabine + 1 sac à dos personnel' : '1 Roller Carry-On + 1 Personal Backpack'}
                     </p>
                   </button>
 
@@ -1575,23 +1738,23 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   >
                     <p className="text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
                       <Briefcase className="w-3.5 h-3.5 text-indigo-600" />
-                      <span>Checked + Carry</span>
+                      <span>{isFr ? 'Enregistré + Cabine' : 'Checked + Carry'}</span>
                       {isPro ? (
                         <span className="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.2 rounded ml-auto">
-                          Included (3 bags)
+                          {isFr ? 'Inclus (3 bagages)' : 'Included (3 bags)'}
                         </span>
                       ) : showPreValueFlow ? (
                         <span className="text-[9px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold px-1.5 py-0.2 rounded ml-auto">
-                          3 bags
+                          {isFr ? '3 bagages' : '3 bags'}
                         </span>
                       ) : (
                         <span className="text-[9px] bg-amber-400 text-purple-950 font-black px-1.5 py-0.2 rounded flex items-center gap-0.5 ml-auto">
-                          <Lock className="w-2.5 h-2.5" /> Silver+ (3 bags)
+                          <Lock className="w-2.5 h-2.5" /> {isFr ? 'Silver+ (3 bagages)' : 'Silver+ (3 bags)'}
                         </span>
                       )}
                     </p>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                      1 Checked Suitcase (50lb) + 1 Carry + Backpack
+                      {isFr ? '1 valise enregistrée (50 lb) + 1 cabine + 1 sac à dos' : '1 Checked Suitcase (50lb) + 1 Carry + Backpack'}
                     </p>
                   </button>
 
@@ -1602,11 +1765,13 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   >
                     <p className="text-xs font-bold text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
                       <Zap className="w-3.5 h-3.5 text-amber-500" />
-                      <span>Minimalist Light</span>
-                      <span className="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.2 rounded ml-auto">Free (1 bag)</span>
+                      <span>{isFr ? 'Minimaliste léger' : 'Minimalist Light'}</span>
+                      <span className="text-[9px] bg-emerald-100 text-emerald-700 font-bold px-1.5 py-0.2 rounded ml-auto">
+                        {isFr ? 'Free (1 bagage)' : 'Free (1 bag)'}
+                      </span>
                     </p>
                     <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1">
-                      1 Underseat Personal Backpack only
+                      {isFr ? '1 sac à dos sous le siège seulement' : '1 Underseat Personal Backpack only'}
                     </p>
                   </button>
                 </div>
@@ -1619,22 +1784,30 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     <span className={`font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider ${
                       isExpanded ? 'text-xs' : 'text-[11px]'
                     }`}>
-                      Configured Bags ({bags.length})
+                      {isFr ? `Bagages configurés (${bags.length})` : `Configured Bags (${bags.length})`}
                     </span>
                     {!isPro ? (
                       showPreValueFlow ? (
                         <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full">
-                          Free: Up to 2 Bags
+                          {isFr ? 'Free : max. 2 bagages' : 'Free: Up to 2 Bags'}
                         </span>
                       ) : (
                         <span className="text-[10px] font-bold text-amber-700 dark:text-amber-300 bg-amber-100 dark:bg-amber-950/60 px-2 py-0.5 rounded-full flex items-center gap-1">
                           <Crown className="w-3 h-3 text-amber-500 fill-amber-500" />
-                          <span>Free Limit: 2 Bags Max (3+ Requires Silver+)</span>
+                          <span>
+                            {isFr
+                              ? 'Limite Free : 2 bagages max (3+ avec Silver+)'
+                              : 'Free Limit: 2 Bags Max (3+ Requires Silver+)'}
+                          </span>
                         </span>
                       )
                     ) : (
                       <span className="text-[10px] font-bold text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full">
-                        {tier === 'PLATINUM' ? 'Platinum: Unlimited Bags' : tier === 'GOLD' ? 'Gold: Unlimited Bags' : 'Silver: Unlimited Bags'}
+                        {tier === 'PLATINUM'
+                          ? (isFr ? 'Platinum : Bagages illimités' : 'Platinum: Unlimited Bags')
+                          : tier === 'GOLD'
+                          ? (isFr ? 'Gold : Bagages illimités' : 'Gold: Unlimited Bags')
+                          : (isFr ? 'Silver : Bagages illimités' : 'Silver: Unlimited Bags')}
                       </span>
                     )}
                   </div>
@@ -1645,7 +1818,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
-                    <span>Add Custom Bag</span>
+                    <span>{isFr ? 'Ajouter un bagage' : 'Add Custom Bag'}</span>
                   </button>
                 </div>
 
@@ -1670,16 +1843,16 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                             isExpanded ? 'h-10 text-xs' : 'h-9 text-xs'
                           }`}
                         >
-                          <option value="PERSONAL">Personal Item</option>
-                          <option value="CARRY_ON">Carry-on</option>
-                          <option value="CHECKED">Checked Bag</option>
+                          <option value="PERSONAL">{isFr ? 'Article personnel' : 'Personal Item'}</option>
+                          <option value="CARRY_ON">{isFr ? 'Bagage de cabine' : 'Carry-on'}</option>
+                          <option value="CHECKED">{isFr ? 'Bagage enregistré' : 'Checked Bag'}</option>
                         </select>
 
                         <input
                           type="text"
                           value={bag.label}
                           onChange={(e) => handleUpdateBagLabel(idx, e.target.value)}
-                          placeholder="Bag Label"
+                          placeholder={isFr ? 'Nom du bagage' : 'Bag Label'}
                           className={`flex-1 px-3 rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-700 text-slate-800 dark:text-slate-200 focus:outline-hidden ${
                             isExpanded ? 'h-10 text-xs' : 'h-9 text-xs'
                           }`}
@@ -1697,10 +1870,14 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                                 ? 'bg-purple-600 text-white shadow-2xs'
                                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                             }`}
-                            title={`Hard Shell preset: ${getUserPresetWeightLbs(bag.type, 'HARD_SHELL')} lbs`}
+                            title={
+                              isFr
+                                ? `Poids à vide coque rigide : ${getUserPresetWeightLbs(bag.type, 'HARD_SHELL')} lb`
+                                : `Hard Shell preset: ${getUserPresetWeightLbs(bag.type, 'HARD_SHELL')} lbs`
+                            }
                           >
                             <Shield className="w-2.5 h-2.5" />
-                            <span>Hard ({getUserPresetWeightLbs(bag.type, 'HARD_SHELL')}lb)</span>
+                            <span>{isFr ? `Rigide (${getUserPresetWeightLbs(bag.type, 'HARD_SHELL')} lb)` : `Hard (${getUserPresetWeightLbs(bag.type, 'HARD_SHELL')}lb)`}</span>
                           </button>
                           <button
                             type="button"
@@ -1710,10 +1887,14 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                                 ? 'bg-purple-600 text-white shadow-2xs'
                                 : 'text-slate-600 dark:text-slate-300 hover:text-slate-900'
                             }`}
-                            title={`Fabric preset: ${getUserPresetWeightLbs(bag.type, 'FABRIC')} lbs`}
+                            title={
+                              isFr
+                                ? `Poids à vide tissu souple : ${getUserPresetWeightLbs(bag.type, 'FABRIC')} lb`
+                                : `Fabric preset: ${getUserPresetWeightLbs(bag.type, 'FABRIC')} lbs`
+                            }
                           >
                             <Layers className="w-2.5 h-2.5" />
-                            <span>Fabric ({getUserPresetWeightLbs(bag.type, 'FABRIC')}lb)</span>
+                            <span>{isFr ? `Souple (${getUserPresetWeightLbs(bag.type, 'FABRIC')} lb)` : `Fabric (${getUserPresetWeightLbs(bag.type, 'FABRIC')}lb)`}</span>
                           </button>
                         </div>
 
@@ -1723,7 +1904,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                           className={`px-2 font-semibold rounded-xl bg-white dark:bg-slate-700 border border-purple-200 dark:border-slate-600 text-purple-800 dark:text-purple-300 focus:outline-hidden flex-1 sm:flex-initial ${
                             isExpanded ? 'h-10 text-xs' : 'h-9 text-xs'
                           }`}
-                          title="Assignee"
+                          title={isFr ? 'Attribuer à' : 'Assignee'}
                         >
                           {familyMembers.map((m) => (
                             <option key={m} value={m}>
@@ -1737,7 +1918,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                             type="button"
                             onClick={() => handleRemoveBag(idx)}
                             className="w-9 h-9 rounded-xl flex items-center justify-center text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
-                            aria-label="Remove bag"
+                            aria-label={isFr ? 'Retirer le bagage' : 'Remove bag'}
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -1764,7 +1945,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   isExpanded ? 'h-11 px-5 text-xs' : 'h-10 px-4 text-xs'
                 }`}
               >
-                Cancel
+                {isFr ? 'Annuler' : 'Cancel'}
               </button>
 
               <div className="flex items-center gap-2">
@@ -1774,9 +1955,9 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   className={`rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 text-purple-700 dark:text-purple-300 font-bold transition-all cursor-pointer shadow-2xs ${
                     isExpanded ? 'h-11 px-4 text-xs' : 'h-10 px-3.5 text-xs'
                   }`}
-                  title="Quick create with defaults"
+                  title={isFr ? 'Création rapide avec les valeurs par défaut' : 'Quick create with defaults'}
                 >
-                  ⚡ Quick Create
+                  {isFr ? '⚡ Création rapide' : '⚡ Quick Create'}
                 </button>
 
                 <button
@@ -1789,7 +1970,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     isExpanded ? 'h-11 px-6 text-sm' : 'h-10 px-5 text-xs'
                   }`}
                 >
-                  <span>Next: Carrier & Dates</span>
+                  <span>{isFr ? 'Suivant : Transporteur et dates' : 'Next: Carrier & Dates'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -1804,7 +1985,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 }`}
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Destination</span>
+                <span>{isFr ? 'Retour à la destination' : 'Back to Destination'}</span>
               </button>
 
               <div className="flex items-center gap-2">
@@ -1814,9 +1995,13 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   className={`rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 text-purple-700 dark:text-purple-300 font-bold transition-all cursor-pointer shadow-2xs ${
                     isExpanded ? 'h-11 px-4 text-xs' : 'h-10 px-3.5 text-xs'
                   }`}
-                  title={editingTripId ? "Save with current values" : "Quick create with defaults"}
+                  title={
+                    editingTripId
+                      ? (isFr ? 'Enregistrer avec les valeurs actuelles' : 'Save with current values')
+                      : (isFr ? 'Création rapide avec les valeurs par défaut' : 'Quick create with defaults')
+                  }
                 >
-                  {editingTripId ? 'Save Now' : '⚡ Quick Create'}
+                  {editingTripId ? (isFr ? 'Enregistrer maintenant' : 'Save Now') : (isFr ? '⚡ Création rapide' : '⚡ Quick Create')}
                 </button>
 
                 <button
@@ -1826,7 +2011,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     isExpanded ? 'h-11 px-6 text-sm' : 'h-10 px-5 text-xs'
                   }`}
                 >
-                  <span>Next: Luggage & Travelers</span>
+                  <span>{isFr ? 'Suivant : Bagages et voyageurs' : 'Next: Luggage & Travelers'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </button>
               </div>
@@ -1841,7 +2026,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 }`}
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Back to Dates</span>
+                <span>{isFr ? 'Retour aux dates' : 'Back to Dates'}</span>
               </button>
 
               <div className="flex items-center gap-2">
@@ -1853,7 +2038,11 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   }`}
                 >
                   <Check className="w-4 h-4 stroke-[2.5]" />
-                  <span>{editingTripId ? 'Save Changes' : 'Finish & Create Trip'}</span>
+                  <span>
+                    {editingTripId
+                      ? (isFr ? 'Enregistrer les modifications' : 'Save Changes')
+                      : (isFr ? 'Terminer et créer le voyage' : 'Finish & Create Trip')}
+                  </span>
                 </button>
               </div>
             </>

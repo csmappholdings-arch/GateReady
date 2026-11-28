@@ -175,14 +175,14 @@ async function prerender() {
     for (const alias of guide.aliases) {
       writeRedirectHtml(
         path.join(distDir, 'airlines', alias),
-        `https://gateready.ca${guide.canonicalPath}`,
+        getCanonicalUrl(guide.canonicalPath, 'en-CA'),
         `Redirecting to ${guide.title}...`,
         `${guide.name} Baggage Allowance`,
         'en-CA'
       );
       writeRedirectHtml(
         path.join(distDir, 'fr', 'airlines', alias),
-        `https://gateready.ca/fr${guide.canonicalPath}`,
+        getCanonicalUrl(guide.canonicalPath, 'fr-CA'),
         `Redirection vers ${guide.name} – GateReady...`,
         `Franchise de bagages ${guide.name}`,
         'fr-CA'
@@ -193,14 +193,14 @@ async function prerender() {
   // Deprecated / alias static redirects (EN & FR)
   writeRedirectHtml(
     path.join(distDir, 'feedback'),
-    'https://gateready.ca/contact',
+    'https://gateready.ca/contact/',
     'Redirecting to Contact Support – GateReady',
     'Contact Support',
     'en-CA'
   );
   writeRedirectHtml(
     path.join(distDir, 'fr', 'feedback'),
-    'https://gateready.ca/fr/contact',
+    'https://gateready.ca/fr/contact/',
     'Redirection vers Contacter le soutien – GateReady',
     'Contacter le soutien',
     'fr-CA'

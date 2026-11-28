@@ -152,7 +152,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {modeTitle}
               </h1>
               <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1">
-                <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Fonction Argent+' : 'Silver+ Feature'}
+                <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Fonction Silver+' : 'Silver+ Feature'}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -167,7 +167,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
           <div className="relative z-10 max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-black uppercase tracking-wider">
               <Crown className="w-3.5 h-3.5 fill-amber-400" />
-              <span>{isFr ? 'Exclusivité Argent+' : 'Silver+ Exclusive'}</span>
+              <span>{isFr ? 'Exclusivité Silver+' : 'Silver+ Exclusive'}</span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
@@ -177,7 +177,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
             <p className="text-xs sm:text-sm text-purple-200/90 leading-relaxed">
               {isFr
                 ? isFlight
-                  ? 'Évitez les mises en soute forcées à la porte d’embarquement, les bagages hors format et les appareils à plat à 35 000 pieds. Passez à Argent (1,99 $/mois), Or ou Platinum pour accéder aux fiches techniques complètes.'
+                  ? 'Évitez les mises en soute forcées à la porte d’embarquement, les bagages hors format et les appareils à plat à 35 000 pieds. Passez à Silver (1,99 $/mois), Gold ou Platinum pour accéder aux fiches techniques complètes.'
                   : isTrain
                   ? 'Débloquez les schémas de voitures ferroviaires, l’emplacement des prises 120 V CA, la capacité des tablettes supérieures et les casiers de bout de voiture pour VIA Rail, Amtrak, Eurostar et les trains régionaux.'
                   : isBus
@@ -201,7 +201,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 type="button"
                 onClick={() => openPaywall(
                   isFr
-                    ? `Passez au forfait Argent, Or ou Platinum pour débloquer : ${modeTitle}.`
+                    ? `Passez au forfait Silver, Gold ou Platinum pour débloquer : ${modeTitle}.`
                     : `Upgrade to Silver, Gold, or Platinum to unlock full ${modeTitle}.`
                 )}
                 className="h-11 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-purple-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 cursor-pointer active:scale-95 transition-all"
@@ -209,7 +209,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 <Crown className="w-4 h-4 fill-purple-950" />
                 <span>
                   {isFr
-                    ? `Passer à Argent+ pour débloquer les infos ${isFlight ? 'cabine' : isTrain ? 'ferroviaires' : isBus ? 'autocar' : isCruise ? 'navire' : 'coffre'}`
+                    ? `Passer à Silver+ pour débloquer les infos ${isFlight ? 'cabine' : isTrain ? 'ferroviaires' : isBus ? 'autocar' : isCruise ? 'navire' : 'coffre'}`
                     : `Upgrade to Silver+ to Unlock ${isFlight ? 'Cabin' : isTrain ? 'Rail' : isBus ? 'Coach' : isCruise ? 'Ship' : 'Cargo'} Intel`}
                 </span>
               </button>
@@ -234,7 +234,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Infos voiture ferroviaire et prises à bord' : 'Train Coach & In-Seat Power Intel'}
               </h1>
               <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs">
-                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> {isFr ? 'Argent+' : 'Silver+'}
+                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> Silver+
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -340,7 +340,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Infos sièges et commodités en autocar' : 'Bus Seating & Amenities Intel'}
               </h1>
               <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs">
-                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> {isFr ? 'Argent+' : 'Silver+'}
+                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> Silver+
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -433,7 +433,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Infos cabine et électricité à bord du navire' : 'Stateroom & Ship Electrical Intel'}
               </h1>
               <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs">
-                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> {isFr ? 'Argent+' : 'Silver+'}
+                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> Silver+
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -544,7 +544,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Infos coffre du véhicule et alimentation 12 V' : 'Vehicle Cargo & 12V Power Intel'}
               </h1>
               <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs">
-                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> {isFr ? 'Argent+' : 'Silver+'}
+                <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> Silver+
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -637,7 +637,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
               {isFr ? 'Infos cabine, coffres et prises d’avion' : 'Aircraft & Cabin Power Intel'}
             </h1>
             <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs">
-              <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> {isFr ? 'Argent+' : 'Silver+'}
+              <Crown className="w-2.5 h-2.5 fill-white inline mr-1" /> Silver+
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">

@@ -52,7 +52,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
     if (!isPro) {
       openPaywall(
         isFr
-          ? `Le mode de remballage retour est débloqué avec les forfaits Argent+. ${trialCta} — ${trialTerms}`
+          ? `Le mode de remballage retour est débloqué avec les forfaits Silver+. ${trialCta} — ${trialTerms}`
           : `Return Trip Repack Mode is unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
       );
       return;
@@ -150,7 +150,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
     if (!isPro) {
       openPaywall(
         isFr
-          ? `Les rappels intelligents du jour du départ sont débloqués avec Argent+. ${trialCta} — ${trialTerms}`
+          ? `Les rappels intelligents du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
           : `Smart Day-Of Travel Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
       );
       return;
@@ -165,7 +165,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
       setShowAddReminderModal(false);
       openPaywall(
         isFr
-          ? `Les rappels personnalisés du jour du départ sont débloqués avec Argent+. ${trialCta} — ${trialTerms}`
+          ? `Les rappels personnalisés du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
           : `Custom Day-Of Travel Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
       );
       return;
@@ -191,7 +191,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                   : 'Departure Countdown Clock & Travel Day Reminders'}
               </span>
               <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500 text-white px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs shrink-0">
-                <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Argent+ requis' : 'Silver+ Required'}
+                <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Silver+ requis' : 'Silver+ Required'}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
@@ -206,7 +206,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
           onClick={() =>
             openPaywall(
               isFr
-                ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec les forfaits Argent+. ${trialCta} — ${trialTerms}`
+                ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec les forfaits Silver+. ${trialCta} — ${trialTerms}`
                 : `The Departure Countdown Clock & Day-of Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
             )
           }
@@ -234,20 +234,20 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
               </h3>
               {isPro ? (
                 <span className="text-[10px] bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-xs">
-                  <Crown className="w-2.5 h-2.5 fill-purple-950" /> {isFr ? 'ARGENT+' : 'SILVER+'}
+                  <Crown className="w-2.5 h-2.5 fill-purple-950" /> SILVER+
                 </span>
               ) : (
                 <button
                   onClick={() =>
                     openPaywall(
                       isFr
-                        ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Argent+. ${trialCta} — ${trialTerms}`
+                        ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
                         : `Departure Countdown Clock & Day-of Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
                     )
                   }
                   className="text-[10px] bg-amber-400/25 border border-amber-300/40 text-amber-300 font-bold px-2 py-0.5 rounded-full flex items-center gap-1 hover:bg-amber-400/40 transition-colors cursor-pointer"
                 >
-                  <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isFr ? 'Fonction Argent+' : 'Silver+ Feature'}
+                  <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isFr ? 'Fonction Silver+' : 'Silver+ Feature'}
                 </button>
               )}
             </div>
@@ -274,7 +274,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
               if (!isPro) {
                 openPaywall(
                   isFr
-                    ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Argent+. ${trialCta} — ${trialTerms}`
+                    ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
                     : `Departure Countdown Clock & Travel Day Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
                 );
                 return;
@@ -411,8 +411,8 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                       ? trip.isReturnRepackMode
                         ? 'Quitter le mode remballage retour'
                         : !trip.travelType || trip.travelType === 'PLANE'
-                          ? 'Démarrer le remballage du vol retour (Argent+)'
-                          : 'Démarrer le remballage du retour (Argent+)'
+                          ? 'Démarrer le remballage du vol retour (Silver+)'
+                          : 'Démarrer le remballage du retour (Silver+)'
                       : trip.isReturnRepackMode
                         ? 'Exit Return Repack Mode'
                         : !trip.travelType || trip.travelType === 'PLANE'
@@ -499,14 +499,14 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 <div className="flex items-center gap-2">
                   <Crown className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
                   <span className="text-xs font-semibold text-amber-950 dark:text-amber-200">
-                    {isFr ? 'Suivi du départ Argent+' : 'Silver+ Departure Tracking'}
+                    {isFr ? 'Suivi du départ Silver+' : 'Silver+ Departure Tracking'}
                   </span>
                 </div>
                 <button
                   onClick={() =>
                     openPaywall(
                       isFr
-                        ? `Les minuteurs de départ et rappels du jour J sont débloqués avec Argent+. ${trialCta} — ${trialTerms}`
+                        ? `Les minuteurs de départ et rappels du jour J sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
                         : `Departure countdown timers and day-of packing reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
                     )
                   }

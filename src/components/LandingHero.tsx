@@ -106,15 +106,15 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     ? [
         {
           q: 'GateReady est-il vraiment gratuit ?',
-          a: 'Oui ! GateReady propose un forfait Départ 100 % gratuit pour toujours. Vous pouvez créer 1 voyage actif, suivre jusqu’à 2 bagages, consulter les limites de 42 compagnies aériennes, vérifier les liquides TSA 3-1-1 / ACSTA et synchroniser vos données sur vos appareils sans carte de crédit.'
+          a: 'Oui ! GateReady propose un forfait Free 100 % gratuit pour toujours. Vous pouvez créer 1 voyage actif, suivre jusqu’à 2 bagages, consulter les limites de 42 compagnies aériennes, vérifier les liquides TSA 3-1-1 / ACSTA et synchroniser vos données sur vos appareils sans carte de crédit.'
         },
         {
           q: 'Qu’est-ce qui est inclus dans l’essai Platinum de 7 jours ?',
           a: `${TRIAL_TERMS_EXACT_FR} Vous pouvez ainsi tester les bagages illimités, la déduction du poids à vide (tare), la coordination familiale multivoyageurs, l’exportation PDF et les étiquettes de récupération QR d’urgence sans frais cachés.`
         },
         {
-          q: 'La synchronisation infonuagique fonctionne-t-elle avec le forfait Gratuit ?',
-          a: 'Oui ! La synchronisation infonuagique est offerte sur tous les forfaits (Gratuit, Argent, Or, Platinum). Lorsque vous vous connectez sur téléphone, tablette ou ordinateur, vos voyages, valises et listes se synchronisent en toute sécurité.'
+          q: 'La synchronisation infonuagique fonctionne-t-elle avec le forfait Free ?',
+          a: 'Oui ! La synchronisation infonuagique est offerte sur tous les forfaits (Free, Silver, Gold, Platinum). Lorsque vous vous connectez sur téléphone, tablette ou ordinateur, vos voyages, valises et listes se synchronisent en toute sécurité.'
         },
         {
           q: 'Comment la déduction du poids à vide (tare) aide-t-elle à économiser ?',
@@ -1211,7 +1211,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>{isFr ? 'Synchronisation compagnon sur les forfaits Or et Platinum' : 'Companion cloud sync on Gold and Platinum tiers'}</span>
+                    <span>{isFr ? 'Synchronisation compagnon sur les forfaits Gold et Platinum' : 'Companion cloud sync on Gold and Platinum tiers'}</span>
                   </li>
                 </ul>
               </div>

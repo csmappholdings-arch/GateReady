@@ -1,12 +1,17 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react';
+import { AppLang, detectLangFromPath } from '../i18n/config';
+import { useLanguage } from '../i18n/LanguageContext';
 
-export function formatFriendlyDate(dStr: string): string {
+export function formatFriendlyDate(dStr: string, lang?: AppLang): string {
   if (!dStr) return '';
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  const locale = activeLang === 'fr-CA' ? 'fr-CA' : 'en-US';
   const parts = dStr.split('-').map(Number);
   if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
     const d = new Date(parts[0], parts[1] - 1, parts[2]);
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString(locale, {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -15,7 +20,7 @@ export function formatFriendlyDate(dStr: string): string {
   }
   const d = new Date(dStr);
   if (!isNaN(d.getTime())) {
-    return d.toLocaleDateString('en-US', {
+    return d.toLocaleDateString(locale, {
       weekday: 'short',
       month: 'short',
       day: 'numeric',
@@ -45,11 +50,13 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
   value,
   onChange,
   className = '',
-  placeholder = 'Select date',
+  placeholder,
   required = false,
   id,
   label
 }) => {
+  const { lang, isFr } = useLanguage();
+  const effectivePlaceholder = placeholder || (isFr ? 'Choisir une date' : 'Select date');
   const containerRef = useRef<HTMLDivElement>(null);
   const [showCustomCalendar, setShowCustomCalendar] = useState(false);
 
@@ -124,10 +131,15 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
   // Generate calendar days for viewMonth and viewYear
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
   const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay(); // 0 = Sun
-  const monthNames = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December'
-  ];
+  const monthNames = isFr
+    ? [
+        'Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin',
+        'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'
+      ]
+    : [
+        'January', 'February', 'March', 'April', 'May', 'June',
+        'July', 'August', 'September', 'October', 'November', 'December'
+      ];
 
   const handlePrevMonth = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -190,7 +202,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
               : 'text-slate-400 dark:text-slate-500 font-normal'
           }`}
         >
-          {value ? formatFriendlyDate(value) : placeholder}
+          {value ? formatFriendlyDate(value, lang) : effectivePlaceholder}
         </span>
 
         <div className="flex items-center gap-1 shrink-0 ml-2">
@@ -202,8 +214,8 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 handleClearDate();
               }}
               className="p-1 rounded-md text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer"
-              title="Clear date"
-              aria-label="Clear date"
+              title={isFr ? 'Effacer la date' : 'Clear date'}
+              aria-label={isFr ? 'Effacer la date' : 'Clear date'}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -242,8 +254,8 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 type="button"
                 onClick={handlePrevMonth}
                 className="p-1 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-950/60 text-slate-600 dark:text-slate-300 cursor-pointer"
-                title="Previous month"
-                aria-label="Previous month"
+                title={isFr ? 'Mois précédent' : 'Previous month'}
+                aria-label={isFr ? 'Mois précédent' : 'Previous month'}
               >
                 <ChevronLeft className="w-4 h-4" />
               </button>
@@ -251,8 +263,8 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 type="button"
                 onClick={handleNextMonth}
                 className="p-1 rounded-lg hover:bg-purple-50 dark:hover:bg-purple-950/60 text-slate-600 dark:text-slate-300 cursor-pointer"
-                title="Next month"
-                aria-label="Next month"
+                title={isFr ? 'Mois suivant' : 'Next month'}
+                aria-label={isFr ? 'Mois suivant' : 'Next month'}
               >
                 <ChevronRight className="w-4 h-4" />
               </button>
@@ -260,8 +272,8 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
                 type="button"
                 onClick={() => setShowCustomCalendar(false)}
                 className="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 cursor-pointer ml-1"
-                title="Close calendar"
-                aria-label="Close calendar"
+                title={isFr ? 'Fermer le calendrier' : 'Close calendar'}
+                aria-label={isFr ? 'Fermer le calendrier' : 'Close calendar'}
               >
                 <X className="w-3.5 h-3.5" />
               </button>
@@ -274,46 +286,46 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
               type="button"
               onClick={handleClearDate}
               className="px-2 py-0.5 rounded-md text-slate-500 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
-              title="Clear date"
+              title={isFr ? 'Effacer la date' : 'Clear date'}
             >
-              Clear
+              {isFr ? 'Effacer' : 'Clear'}
             </button>
             <div className="flex items-center gap-1 overflow-x-auto">
               <button
                 type="button"
                 onClick={handleTodayDate}
                 className="px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-200 transition-colors cursor-pointer shrink-0 font-black"
-                title="Today"
+                title={isFr ? "Aujourd'hui" : 'Today'}
               >
-                Today
+                {isFr ? "Aujourd'hui" : 'Today'}
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickAddDays(1)}
                 className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer shrink-0"
               >
-                Tomorrow
+                {isFr ? 'Demain' : 'Tomorrow'}
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickAddDays(7)}
                 className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer shrink-0"
               >
-                +1 Wk
+                {isFr ? '+1 sem.' : '+1 Wk'}
               </button>
               <button
                 type="button"
                 onClick={() => handleQuickAddDays(14)}
                 className="px-2 py-0.5 rounded-md bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer shrink-0"
               >
-                +2 Wks
+                {isFr ? '+2 sem.' : '+2 Wks'}
               </button>
             </div>
           </div>
 
           {/* Weekday Labels */}
           <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 mb-1">
-            {['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'].map((d) => (
+            {(isFr ? ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'] : ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa']).map((d) => (
               <span key={d}>{d}</span>
             ))}
           </div>
@@ -360,14 +372,14 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
               onClick={handleClearDate}
               className="text-slate-500 hover:text-rose-600 transition-colors cursor-pointer px-1 py-0.5"
             >
-              Clear
+              {isFr ? 'Effacer' : 'Clear'}
             </button>
             <button
               type="button"
               onClick={handleTodayDate}
               className="text-purple-600 dark:text-purple-400 font-bold hover:underline transition-colors cursor-pointer px-1 py-0.5"
             >
-              Today
+              {isFr ? "Aujourd'hui" : 'Today'}
             </button>
           </div>
         </div>

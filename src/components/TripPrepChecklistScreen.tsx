@@ -620,7 +620,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 {isFr ? 'Infos voyage et listes de préparation' : 'Trip Intel & Travel Checklists'}
               </h1>
               <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1">
-                <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Fonction Argent+' : 'Silver+ Feature'}
+                <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Fonction Silver+' : 'Silver+ Feature'}
               </span>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -637,7 +637,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
           <div className="relative z-10 max-w-2xl space-y-4">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/20 text-amber-300 border border-amber-400/30 text-xs font-black uppercase tracking-wider">
               <Crown className="w-3.5 h-3.5 fill-amber-400" />
-              <span>{isFr ? 'Exclusivité Argent+' : 'Silver+ Exclusive'}</span>
+              <span>{isFr ? 'Exclusivité Silver+' : 'Silver+ Exclusive'}</span>
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
@@ -693,7 +693,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 onClick={() =>
                   openPaywall(
                     isFr
-                      ? `Les infos voyage complètes, plans des terminaux et guides climatiques sont débloqués avec Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+                      ? `Les infos voyage complètes, plans des terminaux et guides climatiques sont débloqués avec Silver+. ${activeTrialCta} — ${activeTrialTerms}`
                       : `Full Trip Intel, Terminal Maps & Seasonal Climate Guide are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
                   )
                 }
@@ -735,7 +735,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
               {isFr ? 'Infos voyage et listes de préparation' : 'Trip Intel & Travel Checklists'}
             </h1>
             <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full shadow-xs flex items-center gap-1">
-              <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Argent+' : 'Silver+'}
+              <Crown className="w-2.5 h-2.5 fill-white" /> Silver+
             </span>
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -774,7 +774,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 <Compass className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
                 <span>{isFr ? 'Plans aérogares et gares' : 'Terminal & Station Maps'}</span>
                 <span className="text-[8px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1 py-0.2 rounded-sm ml-0.5 shrink-0">
-                  {isFr ? 'ARGENT+' : 'SILVER+'}
+                  SILVER+
                 </span>
               </button>
             )}
@@ -1162,7 +1162,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 </span>
                 {!isPro && (
                   <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
-                    <Crown className="w-2.5 h-2.5 fill-purple-950" /> {isFr ? 'Argent+' : 'Silver+'}
+                    <Crown className="w-2.5 h-2.5 fill-purple-950" /> Silver+
                   </span>
                 )}
               </h2>
@@ -1266,7 +1266,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 </p>
                 <p className="text-[11px] text-purple-200">
                   {isFr
-                    ? 'Voyez exactement où l’argent comptant est requis et les particularités sans contact avec Argent+.'
+                    ? 'Voyez exactement où l’argent comptant est requis et les particularités sans contact avec Silver+.'
                     : 'See exact mandatory cash locations and contactless quirks with Silver+.'}
                 </p>
               </div>
@@ -1275,7 +1275,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
               onClick={() =>
                 openPaywall(
                   isFr
-                    ? `Les infos paiement à destination et pièges de change GAB sont débloquées avec Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+                    ? `Les infos paiement à destination et pièges de change GAB sont débloquées avec Silver+. ${activeTrialCta} — ${activeTrialTerms}`
                     : `Destination Payment Intelligence & ATM FX Traps are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
                 )
               }
@@ -1349,7 +1349,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 </span>
                 {!isPro && (
                   <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
-                    <Crown className="w-2.5 h-2.5 fill-purple-950" /> {isFr ? 'Argent+' : 'Silver+'}
+                    <Crown className="w-2.5 h-2.5 fill-purple-950" /> Silver+
                   </span>
                 )}
               </h2>
@@ -1379,7 +1379,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
               onClick={() =>
                 openPaywall(
                   isFr
-                    ? `Le guide d’exemption douanière est débloqué avec Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+                    ? `Le guide d’exemption douanière est débloqué avec Silver+. ${activeTrialCta} — ${activeTrialTerms}`
                     : `Customs Exemption Guide is unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
                 )
               }
@@ -1468,7 +1468,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 </span>
                 {!isPro && (
                   <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
-                    <Crown className="w-2.5 h-2.5 fill-purple-950" /> {isFr ? 'Argent+' : 'Silver+'}
+                    <Crown className="w-2.5 h-2.5 fill-purple-950" /> Silver+
                   </span>
                 )}
               </h2>
@@ -1522,7 +1522,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
               onClick={() =>
                 openPaywall(
                   isFr
-                    ? `Le conseiller ${isFlight ? 'décalage horaire et rythme circadien' : isCar ? 'fatigue au volant et pauses' : 'repos et fatigue de voyage'} est débloqué avec Argent+. ${activeTrialCta} — ${activeTrialTerms}`
+                    ? `Le conseiller ${isFlight ? 'décalage horaire et rythme circadien' : isCar ? 'fatigue au volant et pauses' : 'repos et fatigue de voyage'} est débloqué avec Silver+. ${activeTrialCta} — ${activeTrialTerms}`
                     : `${isFlight ? 'Jet Lag & Circadian Rhythm' : isCar ? 'Driver Fatigue & Rest Stop' : 'Travel Rest & Fatigue'} Advisor is unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
                 )
               }

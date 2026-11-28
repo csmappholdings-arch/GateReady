@@ -104,10 +104,10 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'terminal_maps',
-        title: '4. [Argent+] Plans d’aérogares et orientation',
+        title: '4. [Silver+] Plans d’aérogares et orientation',
         tagline: 'Fontaines d’eau froide, toilettes et repérage vers la porte',
         description:
-          'GateReady Argent+ débloque les schémas d’aérogares, grandes gares ferroviaires et terminaux de croisière pour estimer la distance à pied vers les fontaines d’eau filtrée et toilettes sur le trajet de votre porte.',
+          'GateReady Silver+ débloque les schémas d’aérogares, grandes gares ferroviaires et terminaux de croisière pour estimer la distance à pied vers les fontaines d’eau filtrée et toilettes sur le trajet de votre porte.',
         duration: 7.5,
         icon: Compass,
         color: 'from-cyan-600 to-blue-600',
@@ -121,7 +121,7 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'cabin',
-        title: '5. [Argent+] Fiches cabine et prises électriques',
+        title: '5. [Silver+] Fiches cabine et prises électriques',
         tagline: 'Prises secteur, puissance USB-C et coffres supérieurs',
         description:
           'Ne restez plus avec un portable déchargé ou une valise mise en soute à la porte. Consultez les prises 110 V / USB-C PD et le dégagement des coffres sur plus de 20 appareils commerciaux et classes ferroviaires.',
@@ -138,10 +138,10 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'recovery',
-        title: '6. [Argent+] Étiquettes QR confidentielles et PDF',
+        title: '6. [Silver+] Étiquettes QR confidentielles et PDF',
         tagline: 'Protégez votre adresse avec contact direct WhatsApp',
         description:
-          'GateReady Argent+ génère des étiquettes QR qui masquent votre adresse domiciliaire tout en permettant aux transporteurs ou à un tiers de vous joindre par WhatsApp ou téléphone. Exportez aussi vos listes en PDF haute résolution.',
+          'GateReady Silver+ génère des étiquettes QR qui masquent votre adresse domiciliaire tout en permettant aux transporteurs ou à un tiers de vous joindre par WhatsApp ou téléphone. Exportez aussi vos listes en PDF haute résolution.',
         duration: 6.5,
         icon: QrCode,
         color: 'from-emerald-600 to-teal-600',
@@ -155,18 +155,18 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'pro_vs_free',
-        title: '7. Forfaits : Gratuit, Argent, Or et Platinum',
+        title: '7. Forfaits : Free, Silver, Gold et Platinum',
         tagline: 'Choisissez la formule adaptée à vos voyages',
         description:
-          'Commencez gratuitement avec les jauges de poids et listes d’emballage. Passez à Argent, Or ou Platinum pour les bagages illimités, les plans d’aérogares, les étiquettes QR et la synchronisation familiale. Garantie de remboursement de 14 jours.',
+          'Commencez gratuitement avec les jauges de poids et listes d’emballage. Passez à Silver, Gold ou Platinum pour les bagages illimités, les plans d’aérogares, les étiquettes QR et la synchronisation familiale. Garantie de remboursement de 14 jours.',
         duration: 8.5,
         icon: Crown,
         color: 'from-purple-600 to-fuchsia-600',
         isPro: true,
         features: [
-          'Gratuit (0 $) : 1 voyageur, 1 voyage actif, 2 bagages, jauges de poids, vérificateur 3-1-1, synchro perso',
-          'Argent (1,99 $/mois ou 19,99 $/an) : 1 voyageur, 2 voyages actifs, bagages illimités et outils complets',
-          'Or (3,99 $/mois ou 29,99 $/an) : 2 voyageurs, voyages illimités, synchro compagnon (Le plus populaire)',
+          'Free (0 $) : 1 voyageur, 1 voyage actif, 2 bagages, jauges de poids, vérificateur 3-1-1, synchro perso',
+          'Silver (1,99 $/mois ou 19,99 $/an) : 1 voyageur, 2 voyages actifs, bagages illimités et outils complets',
+          'Gold (3,99 $/mois ou 29,99 $/an) : 2 voyageurs, voyages illimités, synchro compagnon (Le plus populaire)',
           'Platinum (4,99 $/mois ou 39,99 $/an) : voyageurs illimités, partage familial sur tous vos appareils'
         ],
         mockupType: 'PRO_VS_FREE'
@@ -441,7 +441,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 </span>
                 {step.isPro && (
                   <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 px-2 py-0.2 rounded-full flex items-center gap-1 shadow-sm">
-                    <Crown className="w-3 h-3 fill-purple-950" /> {isFr ? 'Fonction Argent+' : 'Silver+ Feature'}
+                    <Crown className="w-3 h-3 fill-purple-950" /> {isFr ? 'Fonction Silver+' : 'Silver+ Feature'}
                   </span>
                 )}
               </h3>
@@ -566,7 +566,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
               <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2 text-xs text-amber-200">
                   <Crown className="w-4 h-4 text-amber-400 shrink-0" />
-                  <span>{isFr ? 'Fonction Argent+ incluse dans Argent, Or et Platinum' : 'Silver+ feature included in Silver, Gold & Platinum plans'}</span>
+                  <span>{isFr ? 'Fonction Silver+ incluse dans Silver, Gold et Platinum' : 'Silver+ feature included in Silver, Gold & Platinum plans'}</span>
                 </div>
                 <button
                   type="button"
@@ -652,7 +652,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     </div>
                     <div className="p-3 rounded-xl bg-slate-900 border border-slate-800">
                       <span className="text-[10px] text-slate-400">{isFr ? 'Franchise bagages' : 'Luggage Allowance'}</span>
-                      <p className="font-bold text-emerald-400 mt-0.5">{isFr ? '2 bagages gratuits + Illimité (Argent+)' : '2 Free Bags + Unlimited (Silver+)'}</p>
+                      <p className="font-bold text-emerald-400 mt-0.5">{isFr ? '2 bagages gratuits + Illimité (Silver+)' : '2 Free Bags + Unlimited (Silver+)'}</p>
                     </div>
                   </div>
                 </div>
@@ -745,7 +745,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                       </div>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold border border-cyan-400/30 flex items-center gap-1">
-                      <Crown className="w-3 h-3 text-amber-400" /> {isFr ? 'Argent+' : 'Silver+ Feature'}
+                      <Crown className="w-3 h-3 text-amber-400" /> {isFr ? 'Silver+' : 'Silver+ Feature'}
                     </span>
                   </div>
 
@@ -872,8 +872,8 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
                     {/* 1. Free Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">{isFr ? 'Gratuit' : 'Free'}</span>
-                      <p className="font-black text-white text-xs">{isFr ? '0 $ Gratuit' : '$0 Free'}</p>
+                      <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Free</span>
+                      <p className="font-black text-white text-xs">{isFr ? '0 $ Free' : '$0 Free'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? '1 voyageur' : '1 traveler'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? '1 voyage actif' : '1 active trip'}</li>
@@ -886,7 +886,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
 
                     {/* 2. Silver Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
-                      <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider block">{isFr ? 'Argent' : 'Silver'}</span>
+                      <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider block">Silver</span>
                       <p className="font-black text-white text-xs">$1.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
                       <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '19,99 $/an (1,67 $/mois) · 2 mois offerts' : '$19.99/year ($1.67/mo) · 2 months free'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
@@ -902,7 +902,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     {/* 3. Gold Card (Most Popular) */}
                     <div className="p-2.5 rounded-xl bg-gradient-to-br from-purple-950/90 via-slate-900 to-amber-950/40 border-2 border-amber-400/90 space-y-1 relative shadow-lg">
                       <div className="flex items-center justify-between">
-                        <span className="text-[9px] font-black text-amber-400 uppercase tracking-wider">{isFr ? 'Or' : 'Gold'}</span>
+                        <span className="text-[9px] font-black text-amber-400 uppercase tracking-wider">Gold</span>
                         <span className="text-[7px] bg-amber-400 text-purple-950 font-black px-1 py-0.2 rounded uppercase">{isFr ? 'Populaire' : 'Popular'}</span>
                       </div>
                       <p className="font-black text-white text-xs">$3.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
