@@ -1,12 +1,13 @@
 import React, { useState, useMemo } from 'react';
 import { createPortal } from 'react-dom';
-import { Trip, WeightUnit, BagType } from '../types/travel';
+import { Trip, BagType } from '../types/travel';
 import {
   computeRebalanceSuggestions,
   SuggestedMove,
   BagWeightSnapshot
 } from '../utils/rebalanceAlgorithm';
 import { usePacking } from '../context/PackingContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { markValueMomentReached } from '../utils/valueMoment';
 import {
   Scale,
@@ -44,22 +45,23 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
   trip
 }) => {
   const { weightUnit, moveItemBetweenBags } = usePacking();
+  const { lang, isFr } = useLanguage();
   const [appliedMoves, setAppliedMoves] = useState<AppliedMoveRecord[]>([]);
 
   // Compute live rebalance analysis based on the current trip state
   const analysis = useMemo(() => {
-    return computeRebalanceSuggestions(trip);
-  }, [trip]);
+    return computeRebalanceSuggestions(trip, lang);
+  }, [trip, lang]);
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
   const formatWeight = (lbs: number | null | undefined): string => {
-    if (lbs === null || lbs === undefined) return 'No limit';
+    if (lbs === null || lbs === undefined) return isFr ? 'Sans limite' : 'No limit';
     if (weightUnit === 'KG') {
       return `${(lbs * 0.45359237).toFixed(1)} kg`;
     }
-    return `${lbs.toFixed(1)} lbs`;
+    return `${lbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
   };
 
   const getBagIcon = (type: BagType) => {
@@ -115,7 +117,6 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
 
   // Handle undoing a specific applied move
   const handleUndoMove = (applied: AppliedMoveRecord) => {
-    // Revert by moving from destBag back to sourceBag (merging back if split)
     moveItemBetweenBags(
       trip.id,
       applied.destBagId,
@@ -141,7 +142,6 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
 
   // Handle undoing all moves applied in this modal session
   const handleUndoAll = () => {
-    // Revert in reverse order
     [...appliedMoves].reverse().forEach((record) => {
       moveItemBetweenBags(
         trip.id,
@@ -177,14 +177,14 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                  Luggage Optimizer
+                  {isFr ? 'Optimiseur de bagages' : 'Luggage Optimizer'}
                 </span>
                 <span className="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                  Silver+ Feature
+                  {isFr ? 'Fonction Silver+' : 'Silver+ Feature'}
                 </span>
               </div>
               <h2 id="rebalance-bags-title" className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-                Rebalance Bags
+                {isFr ? 'Rééquilibrer les bagages' : 'Rebalance Bags'}
               </h2>
             </div>
           </div>
@@ -193,7 +193,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close dialog"
+            aria-label={isFr ? 'Fermer la fenêtre' : 'Close dialog'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -203,17 +203,29 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
         <div className="p-5 sm:p-6 space-y-5 overflow-y-auto flex-1">
           {/* Introductory notice */}
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            Review proposed item shifts below to bring heavy bags under limits. <strong>Items are never moved without your confirmation.</strong>
+            {isFr ? (
+              <>
+                Passez en revue les déplacements suggérés ci-dessous pour ramener les bagages lourds sous les limites.{' '}
+                <strong>Vos articles ne sont jamais déplacés sans votre confirmation.</strong>
+              </>
+            ) : (
+              <>
+                Review proposed item shifts below to bring heavy bags under limits.{' '}
+                <strong>Items are never moved without your confirmation.</strong>
+              </>
+            )}
           </p>
 
           {/* Bag Weights Overview */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Current Bag Weights &amp; Allowances
+                {isFr ? 'Poids et franchises actuels' : 'Current Bag Weights & Allowances'}
               </span>
               <span className="text-[10px] font-bold text-slate-400">
-                {trip.companyName || (trip.travelType === 'PLANE' ? 'Airline' : 'Carrier')} {trip.travelType === 'PLANE' ? 'Limits' : 'Allowance'}
+                {isFr
+                  ? `Limites ${trip.companyName || (trip.travelType === 'PLANE' ? 'de la compagnie aérienne' : 'du transporteur')}`
+                  : `${trip.companyName || (trip.travelType === 'PLANE' ? 'Airline' : 'Carrier')} ${trip.travelType === 'PLANE' ? 'Limits' : 'Allowance'}`}
               </span>
             </div>
 
@@ -250,7 +262,9 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                                 : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                         }`}
                       >
-                        {snap.hasNoLimit ? 'No Weight Limit' : isOver ? 'Over Limit' : isNear ? '85%+ Limit' : 'Within Limit'}
+                        {isFr
+                          ? (snap.hasNoLimit ? 'Aucune limite' : isOver ? 'Au-dessus de la limite' : isNear ? '85 %+ de la limite' : 'Dans la limite')
+                          : (snap.hasNoLimit ? 'No Weight Limit' : isOver ? 'Over Limit' : isNear ? '85%+ Limit' : 'Within Limit')}
                       </span>
                     </div>
 
@@ -264,12 +278,12 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                         )}
                         {snap.hasNoLimit && (
                           <span className="font-normal text-emerald-600 dark:text-emerald-400 ml-1">
-                            (No airline weight limit)
+                            {isFr ? '(Aucune limite de poids)' : '(No airline weight limit)'}
                           </span>
                         )}
                       </span>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                        Tare: {formatWeight(snap.emptyLbs)}
+                        {isFr ? 'Tare :' : 'Tare:'} {formatWeight(snap.emptyLbs)}
                       </span>
                     </div>
                   </div>
@@ -283,7 +297,9 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
             <div className="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/60 flex items-start gap-2.5 text-xs text-slate-600 dark:text-slate-300">
               <Info className="w-4 h-4 text-slate-400 shrink-0 mt-0.5" />
               <p className="leading-relaxed text-[11px]">
-                Items without a weight can&apos;t be suggested ({analysis.unweightedItemsCount} {analysis.unweightedItemsCount === 1 ? 'item has' : 'items have'} no recorded weight). Add weights to your items in the checklist to include them.
+                {isFr
+                  ? `Les articles sans poids enregistré ne peuvent pas être suggérés (${analysis.unweightedItemsCount} ${analysis.unweightedItemsCount === 1 ? "article n'a" : "articles n'ont"} aucun poids). Ajoutez un poids dans la liste pour les inclure.`
+                  : `Items without a weight can't be suggested (${analysis.unweightedItemsCount} ${analysis.unweightedItemsCount === 1 ? 'item has' : 'items have'} no recorded weight). Add weights to your items in the checklist to include them.`}
               </p>
             </div>
           )}
@@ -292,7 +308,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
           <div className="space-y-3">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                Suggested Moves
+                {isFr ? 'Déplacements suggérés' : 'Suggested Moves'}
               </span>
 
               {analysis.suggestedMoves.length > 1 && (
@@ -301,7 +317,9 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                   onClick={handleApplyAll}
                   className="text-xs font-black text-purple-700 dark:text-purple-300 hover:text-purple-800 underline decoration-purple-300 underline-offset-2 cursor-pointer"
                 >
-                  Apply All ({analysis.suggestedMoves.length})
+                  {isFr
+                    ? `Tout appliquer (${analysis.suggestedMoves.length})`
+                    : `Apply All (${analysis.suggestedMoves.length})`}
                 </button>
               )}
             </div>
@@ -309,9 +327,13 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
             {/* Case A: Single bag only */}
             {analysis.singleBagOnly && (
               <div className="p-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200 space-y-1">
-                <p className="font-bold">Add a second bag to enable rebalancing</p>
+                <p className="font-bold">
+                  {isFr ? 'Ajoutez un deuxième bagage pour activer le rééquilibrage' : 'Add a second bag to enable rebalancing'}
+                </p>
                 <p className="text-[11px] text-amber-800/90 dark:text-amber-300/90">
-                  Rebalance Bags distributes weight between 2 or more bags. Add another carry-on, personal item, or suitcase to shift items.
+                  {isFr
+                    ? 'Rééquilibrer les bagages répartit le poids entre 2 bagages ou plus. Ajoutez un autre bagage de cabine, un article personnel ou une valise.'
+                    : 'Rebalance Bags distributes weight between 2 or more bags. Add another carry-on, personal item, or suitcase to shift items.'}
                 </p>
               </div>
             )}
@@ -321,9 +343,13 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
               <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-emerald-950 dark:text-emerald-200 space-y-0.5">
-                  <p className="font-black">All bags are safely balanced within limits!</p>
+                  <p className="font-black">
+                    {isFr ? 'Tous vos bagages respectent les limites de poids !' : 'All bags are safely balanced within limits!'}
+                  </p>
                   <p className="text-[11px] text-emerald-800/90 dark:text-emerald-300/90">
-                    No bag exceeds carrier caps or warning thresholds. You&apos;re ready to fly fee-free.
+                    {isFr
+                      ? 'Aucun bagage ne dépasse les limites du transporteur ni les seuils d’avertissement.'
+                      : "No bag exceeds carrier caps or warning thresholds. You're ready to fly fee-free."}
                   </p>
                 </div>
               </div>
@@ -334,10 +360,15 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
               <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-rose-950 dark:text-rose-200 space-y-1">
-                  <p className="font-black">No safe move found — remove an item or repack by hand.</p>
+                  <p className="font-black">
+                    {isFr
+                      ? 'Aucun déplacement sécuritaire trouvé — retirez un article ou réorganisez manuellement.'
+                      : 'No safe move found — remove an item or repack by hand.'}
+                  </p>
                   <p className="text-[11px] text-rose-800/90 dark:text-rose-300/90 leading-relaxed">
-                    {analysis.noSafeMoveReason ||
-                      'Items in the over-limit bag are either protected essentials (like passports, medications, or electronics that cannot be checked) or would push destination bags over their limits.'}
+                    {analysis.noSafeMoveReason || (isFr
+                      ? 'Les articles dans le bagage en surpoids sont soit protégés (passeports, médicaments ou appareils électroniques interdits en soute), soit feraient dépasser la limite aux autres bagages.'
+                      : 'Items in the over-limit bag are either protected essentials (like passports, medications, or electronics that cannot be checked) or would push destination bags over their limits.')}
                   </p>
                 </div>
               </div>
@@ -358,13 +389,13 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                       {formatWeight(move.itemWeightLbs)}
                       {move.quantity > 1 && (
                         <span className="ml-1 text-[10px] font-normal text-purple-600/80 dark:text-purple-300/80">
-                          ({formatWeight(move.unitWeightLbs)} each)
+                          ({formatWeight(move.unitWeightLbs)} {isFr ? 'chacun' : 'each'})
                         </span>
                       )}
                     </span>
                     {move.isEssential && (
                       <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300 flex items-center gap-1">
-                        <ShieldCheck className="w-3 h-3" /> Carry-On Safe
+                        <ShieldCheck className="w-3 h-3" /> {isFr ? 'Protégé en cabine' : 'Carry-On Safe'}
                       </span>
                     )}
                   </div>
@@ -388,7 +419,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                     className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-black text-xs uppercase tracking-wider flex items-center gap-1.5 transition-all shadow-xs cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5 stroke-[3]" />
-                    <span>Apply Move</span>
+                    <span>{isFr ? 'Appliquer' : 'Apply Move'}</span>
                   </button>
                 </div>
               </div>
@@ -401,7 +432,9 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
               <div className="flex items-center justify-between">
                 <span className="text-[11px] font-extrabold uppercase tracking-wider text-purple-900 dark:text-purple-300 flex items-center gap-1.5">
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-                  Applied in This Session ({appliedMoves.length})
+                  {isFr
+                    ? `Appliqués dans cette séance (${appliedMoves.length})`
+                    : `Applied in This Session (${appliedMoves.length})`}
                 </span>
                 <button
                   type="button"
@@ -409,7 +442,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                   className="text-xs font-bold text-slate-600 dark:text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 flex items-center gap-1 cursor-pointer"
                 >
                   <RotateCcw className="w-3 h-3" />
-                  <span>Undo All</span>
+                  <span>{isFr ? 'Annuler tout' : 'Undo All'}</span>
                 </button>
               </div>
 
@@ -420,7 +453,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                     className="flex items-center justify-between text-xs py-1 px-2.5 rounded-lg bg-white/80 dark:bg-slate-900/60 border border-purple-100 dark:border-purple-900/40"
                   >
                     <span className="font-semibold text-slate-800 dark:text-slate-200">
-                      Moved &ldquo;{rec.itemName}&rdquo;
+                      {isFr ? `Déplacé : « ${rec.itemName} »` : `Moved “${rec.itemName}”`}
                     </span>
                     <button
                       type="button"
@@ -428,7 +461,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                       className="text-[11px] font-bold text-purple-700 dark:text-purple-300 hover:underline flex items-center gap-1 cursor-pointer"
                     >
                       <RotateCcw className="w-3 h-3" />
-                      <span>Undo</span>
+                      <span>{isFr ? 'Annuler' : 'Undo'}</span>
                     </button>
                   </div>
                 ))}
@@ -440,7 +473,9 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
         {/* Footer */}
         <div className="p-4 sm:p-5 border-t border-slate-100 dark:border-slate-800/80 bg-slate-50/60 dark:bg-slate-900/60 flex items-center justify-between gap-3 shrink-0">
           <div className="text-[11px] text-slate-500 dark:text-slate-400">
-            Checklist items and packed states are fully preserved.
+            {isFr
+              ? 'Les articles et leur statut d’emballage sont entièrement conservés.'
+              : 'Checklist items and packed states are fully preserved.'}
           </div>
 
           <button
@@ -448,7 +483,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
             onClick={onClose}
             className="h-10 px-5 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-white dark:hover:bg-slate-100 text-white dark:text-slate-900 font-bold text-xs transition-colors cursor-pointer"
           >
-            Done
+            {isFr ? 'Terminé' : 'Done'}
           </button>
         </div>
       </div>

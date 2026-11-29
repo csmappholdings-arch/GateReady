@@ -11,6 +11,7 @@ import {
   Trip
 } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { 
   Scale, 
   X, 
@@ -21,7 +22,6 @@ import {
   Briefcase, 
   Luggage, 
   Package, 
-  Sparkles,
   Info
 } from 'lucide-react';
 
@@ -39,6 +39,10 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
   trip
 }) => {
   const { updateBag } = usePacking();
+  const { isFr } = useLanguage();
+
+  const unitUpper = weightUnit === 'KG' ? 'KG' : isFr ? 'LB' : 'LBS';
+  const unitLower = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
 
   const [presets, setPresets] = useState<Record<BagType, Record<BagMaterial, number>>>({
     PERSONAL: {
@@ -62,7 +66,11 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
   const loadValues = () => {
     const types: BagType[] = ['PERSONAL', 'CARRY_ON', 'CHECKED'];
     const mats: BagMaterial[] = ['FABRIC', 'HARD_SHELL'];
-    const next: any = { PERSONAL: {}, CARRY_ON: {}, CHECKED: {} };
+    const next: Record<BagType, Record<BagMaterial, number>> = {
+      PERSONAL: { FABRIC: 1.5, HARD_SHELL: 3.0 },
+      CARRY_ON: { FABRIC: 5.5, HARD_SHELL: 7.0 },
+      CHECKED: { FABRIC: 8.5, HARD_SHELL: 10.5 }
+    };
 
     types.forEach((t) => {
       mats.forEach((m) => {
@@ -156,6 +164,16 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
   };
 
   const getBagTypeTitle = (t: BagType) => {
+    if (isFr) {
+      switch (t) {
+        case 'PERSONAL':
+          return 'Article personnel (Sac à dos / Fourre-tout / Sous le siège)';
+        case 'CARRY_ON':
+          return 'Bagage de cabine (Valise à roulettes / Polochon)';
+        case 'CHECKED':
+          return 'Valise enregistrée (Grande valise)';
+      }
+    }
     switch (t) {
       case 'PERSONAL':
         return 'Personal Item (Backpack / Tote / Underseat)';
@@ -187,16 +205,19 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                Preset Luggage Tare Weights
+                {isFr ? 'Poids à vide (tare) prédéfinis' : 'Preset Luggage Tare Weights'}
               </h2>
               <p className="text-xs text-slate-400">
-                Configure empty bag weights for Hard Shell & Fabric luggage
+                {isFr
+                  ? 'Configurer le poids à vide des bagages rigides et en tissu'
+                  : 'Configure empty bag weights for Hard Shell & Fabric luggage'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
+            aria-label={isFr ? 'Fermer' : 'Close'}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -207,9 +228,13 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
         <div className="my-3 p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 flex items-start gap-2">
           <Info className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-bold">Real-World Luggage Weight Fact:</p>
+            <p className="font-bold">
+              {isFr ? 'Fait réel sur le poids des valises :' : 'Real-World Luggage Weight Fact:'}
+            </p>
             <p className="text-[11px] text-purple-800 dark:text-purple-300 leading-relaxed">
-              Default empty bag presets range from 1.5–3.0 lbs (personal items), 5.5–7.0 lbs (carry-ons), and 8.5–10.5 lbs (checked suitcases). GateReady incorporates your empty bag weight into airline weight meters so you never get surprised at airport check-in scales.
+              {isFr
+                ? 'À vide, les bagages pèsent généralement de 1,5 à 3,0 lb (articles personnels), de 5,5 à 7,0 lb (cabine) et de 8,5 à 10,5 lb (enregistrés). GateReady intègre ce poids à vide dans les jauges de poids pour vous éviter toute surprise à la balance de l’aéroport.'
+                : 'Default empty bag presets range from 1.5–3.0 lbs (personal items), 5.5–7.0 lbs (carry-ons), and 8.5–10.5 lbs (checked suitcases). GateReady incorporates your empty bag weight into airline weight meters so you never get surprised at airport check-in scales.'}
             </p>
           </div>
         </div>
@@ -233,10 +258,10 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300">
                     <span className="flex items-center gap-1 text-purple-700 dark:text-purple-300">
                       <Shield className="w-3 h-3 text-purple-600" />
-                      <span>Hard Shell</span>
+                      <span>{isFr ? 'Coque rigide' : 'Hard Shell'}</span>
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      std: {formatDisplay(BAG_MATERIAL_PRESETS[t].HARD_SHELL.defaultLbs)} {weightUnit.toLowerCase()}
+                      {isFr ? 'std :' : 'std:'} {formatDisplay(BAG_MATERIAL_PRESETS[t].HARD_SHELL.defaultLbs)} {unitLower}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 pt-0.5">
@@ -249,7 +274,7 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                       onChange={(e) => handleWeightChange(t, 'HARD_SHELL', e.target.value)}
                       className="w-full h-8 px-2 text-xs font-black rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500"
                     />
-                    <span className="text-xs font-bold text-slate-400 uppercase">{weightUnit}</span>
+                    <span className="text-xs font-bold text-slate-400 uppercase">{unitUpper}</span>
                   </div>
                 </div>
 
@@ -258,10 +283,10 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300">
                     <span className="flex items-center gap-1 text-indigo-700 dark:text-indigo-300">
                       <Layers className="w-3 h-3 text-indigo-500" />
-                      <span>Fabric / Softside</span>
+                      <span>{isFr ? 'Tissu souple' : 'Fabric / Softside'}</span>
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      std: {formatDisplay(BAG_MATERIAL_PRESETS[t].FABRIC.defaultLbs)} {weightUnit.toLowerCase()}
+                      {isFr ? 'std :' : 'std:'} {formatDisplay(BAG_MATERIAL_PRESETS[t].FABRIC.defaultLbs)} {unitLower}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 pt-0.5">
@@ -274,7 +299,7 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                       onChange={(e) => handleWeightChange(t, 'FABRIC', e.target.value)}
                       className="w-full h-8 px-2 text-xs font-black rounded-lg border border-purple-200 dark:border-purple-800 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500"
                     />
-                    <span className="text-xs font-bold text-slate-400 uppercase">{weightUnit}</span>
+                    <span className="text-xs font-bold text-slate-400 uppercase">{unitUpper}</span>
                   </div>
                 </div>
               </div>
@@ -290,7 +315,11 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                 onChange={(e) => setApplyToExisting(e.target.checked)}
                 className="w-4 h-4 rounded text-purple-600 focus:ring-purple-500"
               />
-              <span>Apply updated tare weights to {trip.bags.length === 1 ? 'the 1 bag' : `all ${trip.bags.length} bags`} in current trip</span>
+              <span>
+                {isFr
+                  ? `Appliquer les poids à vide mis à jour ${trip.bags.length === 1 ? 'au bagage' : `aux ${trip.bags.length} bagages`} du voyage en cours`
+                  : `Apply updated tare weights to ${trip.bags.length === 1 ? 'the 1 bag' : `all ${trip.bags.length} bags`} in current trip`}
+              </span>
             </label>
           )}
 
@@ -302,7 +331,7 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
               className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>Defaults</span>
+              <span>{isFr ? 'Valeurs par défaut' : 'Defaults'}</span>
             </button>
 
             <div className="flex items-center gap-2">
@@ -311,14 +340,18 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                 onClick={onClose}
                 className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
-                Cancel
+                {isFr ? 'Annuler' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-md shadow-purple-600/20 flex items-center gap-1.5 cursor-pointer active:scale-95"
               >
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{saveSuccess ? 'Saved!' : 'Save Presets'}</span>
+                <span>
+                  {saveSuccess
+                    ? (isFr ? 'Enregistré !' : 'Saved!')
+                    : (isFr ? 'Enregistrer' : 'Save Presets')}
+                </span>
               </button>
             </div>
           </div>

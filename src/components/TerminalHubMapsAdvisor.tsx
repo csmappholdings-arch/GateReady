@@ -39,9 +39,12 @@ import {
   HubMode, 
   FacilityFilter, 
   CURATED_TERMINAL_DATA, 
-  resolveTerminalHub 
+  resolveTerminalHub,
+  localizeTerminalHub
 } from '../data/terminalHubsData';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface TerminalHubMapsAdvisorProps {
   trip: Trip;
@@ -51,6 +54,7 @@ type LegView = 'DEPARTURE' | 'ARRIVAL' | 'CUSTOM';
 
 export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ trip }) => {
   const { isPro, openPaywall } = useSubscription();
+  const { lang, isFr } = useLanguage();
 
   // Mode selection: Flights, Rail, Cruise
   const initialMode: HubMode = useMemo(() => {
@@ -83,8 +87,8 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
   }, [legView, departureLocation, arrivalLocation, customLocationQuery]);
 
   const hub: TerminalHubData = useMemo(() => {
-    return resolveTerminalHub(currentQuery, activeMode);
-  }, [currentQuery, activeMode]);
+    return resolveTerminalHub(currentQuery, activeMode, undefined, lang);
+  }, [currentQuery, activeMode, lang]);
 
   // Facilities & Filters
   const [activeFilter, setActiveFilter] = useState<FacilityFilter>('ALL');
@@ -105,7 +109,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
     isLocated: true,
     isLocating: false,
     accuracyMeters: 4,
-    locationLabel: 'Airside Checkpoint Exit'
+    locationLabel: isFr ? 'Sortie du contrôle de sûreté' : 'Airside Checkpoint Exit'
   });
 
   const [phoneTrackingActive, setPhoneTrackingActive] = useState(false);
@@ -138,11 +142,11 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
       const minutes = Math.ceil(seconds / 60);
 
       // Cardinal direction relative to concourse
-      let direction = 'Forward';
-      if (dx > 5) direction = 'East / Forward';
-      else if (dx < -5) direction = 'West / Back';
-      if (dy > 8) direction += ' (South side)';
-      else if (dy < -8) direction += ' (North side)';
+      let direction = isFr ? 'Vers l’avant' : 'Forward';
+      if (dx > 5) direction = isFr ? 'Est / Avant' : 'East / Forward';
+      else if (dx < -5) direction = isFr ? 'Ouest / Arrière' : 'West / Back';
+      if (dy > 8) direction += isFr ? ' (côté sud)' : ' (South side)';
+      else if (dy < -8) direction += isFr ? ' (côté nord)' : ' (North side)';
 
       return { poi, meters, feet, seconds, minutes, direction };
     };
@@ -160,7 +164,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
       closestRestroom: restroomPOIs[0] || null,
       closestPower: powerPOIs[0] || null
     };
-  }, [hub.facilities, userLocation]);
+  }, [hub.facilities, userLocation, isFr]);
 
   // Wayfinding estimate to selected gate
   const wayfindingInfo = useMemo(() => {
@@ -200,7 +204,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
             isLocated: true,
             isLocating: false,
             accuracyMeters: Math.round(pos.coords.accuracy || 4),
-            locationLabel: `Phone GPS Beacon (±${Math.round(pos.coords.accuracy || 4)}m)`
+            locationLabel: isFr
+              ? `Balise GPS téléphone (±${Math.round(pos.coords.accuracy || 4)} m)`
+              : `Phone GPS Beacon (±${Math.round(pos.coords.accuracy || 4)}m)`
           });
         },
         () => {
@@ -211,7 +217,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
             isLocated: true,
             isLocating: false,
             accuracyMeters: 3,
-            locationLabel: 'Terminal Indoor Beacon (Mid-Concourse)'
+            locationLabel: isFr ? 'Balise intérieure de l’aérogare (Hall central)' : 'Terminal Indoor Beacon (Mid-Concourse)'
           });
         },
         { enableHighAccuracy: true, timeout: 5000 }
@@ -223,7 +229,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
         isLocated: true,
         isLocating: false,
         accuracyMeters: 3,
-        locationLabel: 'Terminal Indoor Beacon'
+        locationLabel: isFr ? 'Balise intérieure de l’aérogare' : 'Terminal Indoor Beacon'
       });
     }
   };
@@ -241,7 +247,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
       isLocated: true,
       isLocating: false,
       accuracyMeters: 2,
-      locationLabel: `Pinned Near ${x < 35 ? 'Security Exit' : x < 65 ? 'Concourse Center' : 'East Concourse Gates'}`
+      locationLabel: isFr
+        ? `Point épinglé près de : ${x < 35 ? 'Sortie de sûreté' : x < 65 ? 'Centre du hall' : 'Portes côté est'}`
+        : `Pinned Near ${x < 35 ? 'Security Exit' : x < 65 ? 'Concourse Center' : 'East Concourse Gates'}`
     });
     setPhoneTrackingActive(true);
   };
@@ -257,8 +265,10 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
 
   // All curated hubs in current mode for quick switcher
   const curatedInMode = useMemo(() => {
-    return Object.values(CURATED_TERMINAL_DATA).filter(h => h.hubMode === activeMode);
-  }, [activeMode]);
+    return Object.values(CURATED_TERMINAL_DATA)
+      .filter(h => h.hubMode === activeMode)
+      .map(h => localizeTerminalHub(h, lang));
+  }, [activeMode, lang]);
 
   return (
     <div className="space-y-6 animate-in fade-in duration-200">
@@ -272,14 +282,16 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                  Dynamic Terminal & Station Maps
+                  {isFr ? 'Plans interactifs des aérogares et gares' : 'Dynamic Terminal & Station Maps'}
                 </h2>
                 <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
                   <Crown className="w-2.5 h-2.5 fill-purple-950" /> Silver+
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                Explore departure and arrival hubs. Locate water refill & restrooms post-security.
+                {isFr
+                  ? 'Explorez les terminaux de départ et d’arrivée. Repérez fontaines d’eau et toilettes après la sûreté.'
+                  : 'Explore departure and arrival hubs. Locate water refill & restrooms post-security.'}
               </p>
             </div>
           </div>
@@ -301,7 +313,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 }`}
               >
                 <Plane className="w-3.5 h-3.5 shrink-0" />
-                <span>Airports</span>
+                <span>{isFr ? 'Aéroports' : 'Airports'}</span>
               </button>
 
               <button
@@ -318,7 +330,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 }`}
               >
                 <Train className="w-3.5 h-3.5 shrink-0" />
-                <span>Rail</span>
+                <span>{isFr ? 'Train' : 'Rail'}</span>
               </button>
 
               <button
@@ -335,7 +347,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 }`}
               >
                 <Ship className="w-3.5 h-3.5 shrink-0" />
-                <span>Cruise</span>
+                <span>{isFr ? 'Croisière' : 'Cruise'}</span>
               </button>
             </div>
 
@@ -344,16 +356,24 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               type="button"
               onClick={() => {
                 if (!isPro) {
-                  openPaywall(`Worldwide terminal floorplans & refill station locators are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+                  openPaywall(
+                    isFr
+                      ? `Les plans d’aérogares mondiaux et localisateurs de fontaines sont débloqués avec Silver+. ${TRIAL_CTA_LABEL_FR} — ${TRIAL_TERMS_EXACT_FR}`
+                      : `Worldwide terminal floorplans & refill station locators are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+                  );
                 } else {
-                  setFloorplanNotice(`Offline floorplan vector bundle for ${hub.name} (${hub.code}) saved to your browser cache.`);
+                  setFloorplanNotice(
+                    isFr
+                      ? `Plan vectoriel hors ligne pour ${hub.name} (${hub.code}) enregistré dans le cache du navigateur.`
+                      : `Offline floorplan vector bundle for ${hub.name} (${hub.code}) saved to your browser cache.`
+                  );
                 }
               }}
               className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-purple-300 dark:border-purple-700 bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 text-purple-900 dark:text-purple-200 text-xs font-bold transition-colors cursor-pointer shrink-0"
-              title="Download offline floorplan"
+              title={isFr ? 'Télécharger le plan hors ligne' : 'Download offline floorplan'}
             >
               <Download className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-              <span>Floorplan</span>
+              <span>{isFr ? 'Plan hors ligne' : 'Floorplan'}</span>
             </button>
           </div>
         </div>
@@ -366,7 +386,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               onClick={() => setFloorplanNotice(null)}
               className="text-[11px] font-bold px-2 py-0.5 rounded-lg bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 hover:bg-emerald-200 cursor-pointer shrink-0"
             >
-              Dismiss
+              {isFr ? 'Fermer' : 'Dismiss'}
             </button>
           </div>
         )}
@@ -389,7 +409,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                     : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-purple-100/60 border border-purple-200 dark:border-purple-800'
                 }`}
               >
-                <span>🛫 Departure Hub:</span>
+                <span>{isFr ? '🛫 Aérogare de départ :' : '🛫 Departure Hub:'}</span>
                 <span className="underline decoration-purple-300 underline-offset-2">
                   {departureLocation}
                 </span>
@@ -399,7 +419,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               <button
                 type="button"
                 onClick={handleSwapLegs}
-                title="Swap Departure and Arrival Hubs"
+                title={isFr ? 'Inverser départ et arrivée' : 'Swap Departure and Arrival Hubs'}
                 className="p-2 rounded-xl bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800 transition-all cursor-pointer"
               >
                 <ArrowLeftRight className="w-3.5 h-3.5" />
@@ -419,7 +439,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                     : 'bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-indigo-100/60 border border-indigo-200 dark:border-indigo-800'
                 }`}
               >
-                <span>🛬 Arrival Hub:</span>
+                <span>{isFr ? '🛬 Aérogare d’arrivée :' : '🛬 Arrival Hub:'}</span>
                 <span className="underline decoration-indigo-300 underline-offset-2">
                   {arrivalLocation}
                 </span>
@@ -432,7 +452,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               onClick={() => setIsEditingLocations(!isEditingLocations)}
               className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 hover:underline self-start sm:self-auto cursor-pointer"
             >
-              {isEditingLocations ? 'Done Customizing' : '✏️ Change Trip Locations'}
+              {isEditingLocations
+                ? (isFr ? 'Terminé' : 'Done Customizing')
+                : (isFr ? '✏️ Modifier les lieux' : '✏️ Change Trip Locations')}
             </button>
           </div>
 
@@ -441,26 +463,34 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
             <div className="pt-3 border-t border-purple-100 dark:border-purple-900/60 grid grid-cols-1 sm:grid-cols-2 gap-3 animate-in fade-in">
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                  Departure City / Airport / Station:
+                  {isFr ? 'Ville / Aéroport / Gare de départ :' : 'Departure City / Airport / Station:'}
                 </label>
                 <input
                   type="text"
                   value={departureLocation}
                   onChange={(e) => setDepartureLocation(e.target.value)}
-                  placeholder="e.g. New York (JFK), London St Pancras, PortMiami"
+                  placeholder={
+                    isFr
+                      ? 'ex. Montréal (YUL), Londres St Pancras, PortMiami'
+                      : 'e.g. New York (JFK), London St Pancras, PortMiami'
+                  }
                   className="w-full h-8 px-3 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-400 mb-1">
-                  Arrival City / Airport / Station:
+                  {isFr ? 'Ville / Aéroport / Gare d’arrivée :' : 'Arrival City / Airport / Station:'}
                 </label>
                 <input
                   type="text"
                   value={arrivalLocation}
                   onChange={(e) => setArrivalLocation(e.target.value)}
-                  placeholder="e.g. Paris (CDG), Tokyo Station, Southampton"
+                  placeholder={
+                    isFr
+                      ? 'ex. Paris (CDG), Gare de Tokyo, Southampton'
+                      : 'e.g. Paris (CDG), Tokyo Station, Southampton'
+                  }
                   className="w-full h-8 px-3 text-xs rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 />
               </div>
@@ -469,7 +499,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
 
           {/* Worldwide Major Hubs Quick Selector Bar */}
           <div className="pt-1 flex items-center gap-1.5 flex-wrap">
-            <span className="text-[11px] font-bold text-slate-500">Global Hubs:</span>
+            <span className="text-[11px] font-bold text-slate-500">
+              {isFr ? 'Grands pôles mondiaux :' : 'Global Hubs:'}
+            </span>
             {curatedInMode.map((h) => (
               <button
                 key={h.id}
@@ -505,14 +537,16 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               <div>
                 <div className="flex items-center gap-2">
                   <span className="text-xs font-black text-white tracking-wide">
-                    Concourse Proximity &amp; Wayfinding Preview
+                    {isFr ? 'Proximité et orientation dans le hall' : 'Concourse Proximity & Wayfinding Preview'}
                   </span>
                   <span className="text-[9px] font-mono px-1.5 py-0.2 rounded-md bg-blue-500/40 text-blue-200 border border-blue-400/30">
                     {userLocation.locationLabel}
                   </span>
                 </div>
                 <p className="text-[11px] text-blue-200/80 mt-0.5">
-                  Estimated walking distance &amp; direction to nearest hydration point and restrooms. Tap map to set your position.
+                  {isFr
+                    ? 'Distance de marche et direction estimées vers le point d’eau et les toilettes les plus proches. Touchez le plan pour définir votre position.'
+                    : 'Estimated walking distance & direction to nearest hydration point and restrooms. Tap map to set your position.'}
                 </p>
               </div>
             </div>
@@ -524,7 +558,11 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-bold transition-all shadow-md active:scale-95 cursor-pointer self-start sm:self-auto shrink-0"
             >
               <Crosshair className={`w-4 h-4 ${userLocation.isLocating ? 'animate-spin' : ''}`} />
-              <span>{userLocation.isLocating ? 'Locating...' : 'Pin Location'}</span>
+              <span>
+                {userLocation.isLocating
+                  ? (isFr ? 'Localisation...' : 'Locating...')
+                  : (isFr ? 'Épingler ma position' : 'Pin Location')}
+              </span>
             </button>
           </div>
 
@@ -541,10 +579,10 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 </div>
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold text-cyan-300 uppercase tracking-wider block">
-                    Closest Water Bottle Station
+                    {isFr ? 'Fontaine d’eau la plus proche' : 'Closest Water Bottle Station'}
                   </span>
                   <p className="text-xs font-black text-white truncate group-hover:text-cyan-200">
-                    {proximityAnalysis.closestWater ? proximityAnalysis.closestWater.poi.name : 'Searching...'}
+                    {proximityAnalysis.closestWater ? proximityAnalysis.closestWater.poi.name : (isFr ? 'Recherche...' : 'Searching...')}
                   </p>
                   <p className="text-[10px] text-slate-300 truncate">
                     📍 {proximityAnalysis.closestWater?.poi.locationNear} · {proximityAnalysis.closestWater?.direction}
@@ -557,7 +595,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                   {proximityAnalysis.closestWater?.meters}m
                 </span>
                 <span className="text-[10px] text-slate-300 block">
-                  ~{proximityAnalysis.closestWater?.seconds}s walk
+                  {isFr
+                    ? `À ~${proximityAnalysis.closestWater?.seconds} s de marche`
+                    : `~${proximityAnalysis.closestWater?.seconds}s walk`}
                 </span>
               </div>
             </div>
@@ -573,10 +613,10 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 </div>
                 <div className="min-w-0">
                   <span className="text-[10px] font-bold text-indigo-300 uppercase tracking-wider block">
-                    Closest Restroom
+                    {isFr ? 'Toilettes les plus proches' : 'Closest Restroom'}
                   </span>
                   <p className="text-xs font-black text-white truncate group-hover:text-indigo-200">
-                    {proximityAnalysis.closestRestroom ? proximityAnalysis.closestRestroom.poi.name : 'Searching...'}
+                    {proximityAnalysis.closestRestroom ? proximityAnalysis.closestRestroom.poi.name : (isFr ? 'Recherche...' : 'Searching...')}
                   </p>
                   <p className="text-[10px] text-slate-300 truncate">
                     📍 {proximityAnalysis.closestRestroom?.poi.locationNear} · {proximityAnalysis.closestRestroom?.direction}
@@ -589,7 +629,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                   {proximityAnalysis.closestRestroom?.meters}m
                 </span>
                 <span className="text-[10px] text-slate-300 block">
-                  ~{proximityAnalysis.closestRestroom?.seconds}s walk
+                  {isFr
+                    ? `À ~${proximityAnalysis.closestRestroom?.seconds} s de marche`
+                    : `~${proximityAnalysis.closestRestroom?.seconds}s walk`}
                 </span>
               </div>
             </div>
@@ -607,7 +649,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 <span>{hub.name} · {hub.terminalName}</span>
               </span>
               <span className="text-[10px] font-black px-2 py-0.5 rounded-full bg-cyan-100 dark:bg-cyan-900 text-cyan-800 dark:text-cyan-200">
-                💧 {waterCount} Verified Refill Stations
+                {isFr
+                  ? `💧 ${waterCount} points d’eau vérifiés`
+                  : `💧 ${waterCount} Verified Refill Stations`}
               </span>
             </div>
             <p className="text-xs text-cyan-900/90 dark:text-cyan-200/90 leading-relaxed">
@@ -630,7 +674,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200'
                 }`}
               >
-                All Stations ({hub.facilities.length})
+                {isFr ? `Toutes (${hub.facilities.length})` : `All Stations (${hub.facilities.length})`}
               </button>
 
               <button
@@ -643,7 +687,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 }`}
               >
                 <Droplets className="w-3.5 h-3.5 text-cyan-500 fill-cyan-500" />
-                <span>Water Filling Stations ({waterCount})</span>
+                <span>{isFr ? `Fontaines d’eau (${waterCount})` : `Water Filling Stations (${waterCount})`}</span>
               </button>
 
               <button
@@ -655,7 +699,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                     : 'bg-indigo-50 dark:bg-indigo-950/50 text-indigo-700 dark:text-indigo-300 hover:bg-indigo-100 border border-indigo-200/60'
                 }`}
               >
-                <span>Restrooms & Family ({restroomCount})</span>
+                <span>{isFr ? `Toilettes et famille (${restroomCount})` : `Restrooms & Family (${restroomCount})`}</span>
               </button>
 
               <button
@@ -668,7 +712,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 }`}
               >
                 <BatteryCharging className="w-3.5 h-3.5 text-amber-500" />
-                <span>Power Outlets ({powerCount})</span>
+                <span>{isFr ? `Prises électriques (${powerCount})` : `Power Outlets (${powerCount})`}</span>
               </button>
             </div>
 
@@ -682,20 +726,26 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                     ? 'bg-cyan-500 text-white shadow-xs'
                     : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
-                title="Highlight Water & Restroom Stations with glowing pulses"
+                title={
+                  isFr
+                    ? 'Surligner les fontaines d’eau et toilettes avec un halo lumineux'
+                    : 'Highlight Water & Restroom Stations with glowing pulses'
+                }
               >
                 <Eye className="w-3.5 h-3.5" />
-                <span>Highlight Water & WC</span>
+                <span>{isFr ? 'Surligner eau et toilettes' : 'Highlight Water & WC'}</span>
               </button>
 
               <div className="flex items-center gap-1">
-                <span className="text-xs font-bold text-slate-500">Departure:</span>
+                <span className="text-xs font-bold text-slate-500">
+                  {isFr ? 'Départ :' : 'Departure:'}
+                </span>
                 <select
                   value={selectedGate}
                   onChange={(e) => setSelectedGate(e.target.value)}
                   className="h-8 px-2 text-xs font-bold rounded-lg border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white cursor-pointer"
                 >
-                  <option value="">Choose gate/platform...</option>
+                  <option value="">{isFr ? 'Choisir porte/quai...' : 'Choose gate/platform...'}</option>
                   {hub.gates.map((g) => (
                     <option key={g} value={g}>{g}</option>
                   ))}
@@ -709,7 +759,11 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
             ref={mapContainerRef}
             onClick={handleMapCanvasClick}
             className="relative w-full h-[340px] sm:h-[400px] rounded-3xl bg-gradient-to-b from-slate-900 via-slate-950 to-slate-900 border-2 border-purple-500/40 p-4 overflow-hidden shadow-inner select-none cursor-crosshair"
-            title="Click anywhere to calibrate your phone position"
+            title={
+              isFr
+                ? 'Cliquez n’importe où pour calibrer votre position'
+                : 'Click anywhere to calibrate your phone position'
+            }
           >
             {/* Grid Pattern */}
             <div className="absolute inset-0 opacity-15 pointer-events-none bg-[radial-gradient(#a855f7_1.5px,transparent_1.5px)] [background-size:24px_24px]" />
@@ -718,24 +772,24 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
             <div className="absolute left-0 top-0 bottom-0 w-[14%] bg-rose-950/20 border-r-2 border-dashed border-rose-500/70 flex flex-col justify-between p-2 pointer-events-none">
               <div>
                 <span className="text-[8px] font-black uppercase text-rose-400 block tracking-tight">
-                  Pre-Security
+                  {isFr ? 'Pré-contrôle' : 'Pre-Security'}
                 </span>
                 <span className="text-[7px] text-rose-300/80 block mt-0.5">
-                  Landside
+                  {isFr ? 'Zone publique' : 'Landside'}
                 </span>
               </div>
               <div className="p-1 rounded-sm bg-rose-950/80 border border-rose-500/50 text-[7px] font-mono text-rose-300 text-center leading-tight">
-                Liquids &gt;100ml Banned
+                {isFr ? 'Liquides >100 ml interdits' : 'Liquids >100ml Banned'}
               </div>
               <span className="text-[8px] font-black uppercase text-rose-400 tracking-tight">
-                TSA / Border X-Ray
+                {isFr ? 'Contrôle / Rayons X' : 'TSA / Border X-Ray'}
               </span>
             </div>
 
             {/* 2. Security Checkpoint Walkthrough */}
             <div className="absolute left-[14%] top-0 bottom-0 w-[5%] bg-slate-900/60 border-r border-purple-500/30 flex flex-col items-center justify-center pointer-events-none gap-2">
               <span className="text-[8px] font-black uppercase text-amber-400 rotate-[-90deg] origin-center whitespace-nowrap">
-                Checkpoint
+                {isFr ? 'Contrôle' : 'Checkpoint'}
               </span>
               <ShieldCheck className="w-4 h-4 text-emerald-400" />
             </div>
@@ -745,7 +799,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               <div className="flex items-center gap-1.5">
                 <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
                 <span className="text-[9px] font-mono uppercase tracking-wider text-emerald-400">
-                  Airside Post-Security · Free Liquids Permitted
+                  {isFr ? 'Zone sûreté · Liquides permis' : 'Airside Post-Security · Free Liquids Permitted'}
                 </span>
               </div>
               <span className="text-[9px] font-mono text-purple-300/70 hidden sm:inline">
@@ -756,10 +810,10 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
             {/* Central Concourse Corridor */}
             <div className="absolute left-[21%] right-4 top-1/2 -translate-y-1/2 h-16 bg-purple-950/30 border-y border-purple-400/30 rounded-xl flex items-center justify-between px-6 pointer-events-none">
               <span className="text-[10px] font-mono text-purple-300/60 uppercase tracking-widest">
-                Main Concourse Walkway
+                {isFr ? 'Allée principale du hall' : 'Main Concourse Walkway'}
               </span>
               <div className="flex items-center gap-2 text-cyan-400/60 text-[9px] font-mono">
-                <span>Follow Signs to Gates</span>
+                <span>{isFr ? 'Suivre les panneaux vers les portes' : 'Follow Signs to Gates'}</span>
                 <ArrowRight className="w-4 h-4 text-cyan-400/50" />
               </div>
             </div>
@@ -839,7 +893,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                 <Smartphone className="w-3.5 h-3.5" />
               </div>
               <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-2 py-0.5 rounded-full bg-blue-950/95 border border-blue-400 text-[8px] font-black text-blue-200 whitespace-nowrap shadow-lg">
-                📍 You Are Here
+                {isFr ? '📍 Vous êtes ici' : '📍 You Are Here'}
               </div>
             </div>
 
@@ -880,7 +934,9 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                   {/* Highlighting label */}
                   {spotlightAmenities && (isWater || isRestroom) && (
                     <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1 px-1.5 py-0.2 rounded-sm bg-slate-950/90 border border-slate-700 text-[8px] font-black whitespace-nowrap text-white pointer-events-none">
-                      {isWater ? '💧 Water' : '🚻 Restroom'}
+                      {isWater
+                        ? (isFr ? '💧 Eau' : '💧 Water')
+                        : (isFr ? '🚻 Toilettes' : '🚻 Restroom')}
                     </div>
                   )}
 
@@ -918,17 +974,17 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
                   <div className="flex items-center gap-2 mt-2">
                     {selectedPoi.isColdFiltered && (
                       <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-cyan-100 dark:bg-cyan-950 text-cyan-800 dark:text-cyan-300">
-                        ❄️ Chilled & Filtered
+                        {isFr ? '❄️ Eau froide filtrée' : '❄️ Chilled & Filtered'}
                       </span>
                     )}
                     {selectedPoi.isAccessible && (
                       <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300">
-                        ♿ ADA Accessible
+                        {isFr ? '♿ Accessible PMR' : '♿ ADA Accessible'}
                       </span>
                     )}
                     {selectedPoi.hasBabyChanging && (
                       <span className="text-[10px] font-extrabold px-2 py-0.5 rounded-md bg-indigo-100 dark:bg-indigo-950 text-indigo-800 dark:text-indigo-300">
-                        👶 Baby Changing Suite
+                        {isFr ? '👶 Table à langer' : '👶 Baby Changing Suite'}
                       </span>
                     )}
                   </div>
@@ -952,21 +1008,29 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               </div>
               <div>
                 <span className="text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                  {selectedGate ? `Walking Estimate to ${selectedGate}` : 'Concourse Walking Estimate'}
+                  {isFr
+                    ? (selectedGate ? `Temps de marche jusqu’à ${selectedGate}` : 'Estimation de marche dans le hall')
+                    : (selectedGate ? `Walking Estimate to ${selectedGate}` : 'Concourse Walking Estimate')}
                 </span>
                 <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                  ~{wayfindingInfo.walkMinutes} min walk ({wayfindingInfo.distanceMeters} meters from Security Exit)
+                  {isFr
+                    ? `~${wayfindingInfo.walkMinutes} min à pied (${wayfindingInfo.distanceMeters} mètres après le contrôle)`
+                    : `~${wayfindingInfo.walkMinutes} min walk (${wayfindingInfo.distanceMeters} meters from Security Exit)`}
                 </p>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  Route passes {wayfindingInfo.waterEnRoute} water filling station(s) and {wayfindingInfo.restroomsEnRoute} restroom cluster(s).
+                  {isFr
+                    ? `Le trajet passe devant ${wayfindingInfo.waterEnRoute} fontaine(s) d’eau et ${wayfindingInfo.restroomsEnRoute} bloc(s) de toilettes.`
+                    : `Route passes ${wayfindingInfo.waterEnRoute} water filling station(s) and ${wayfindingInfo.restroomsEnRoute} restroom cluster(s).`}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2 self-start sm:self-center">
-              <span className="text-[10px] font-mono text-slate-500">Avg Security Wait:</span>
+              <span className="text-[10px] font-mono text-slate-500">
+                {isFr ? 'Délai moyen au contrôle :' : 'Avg Security Wait:'}
+              </span>
               <span className="text-xs font-black text-emerald-600 dark:text-emerald-400 bg-white dark:bg-slate-900 px-2.5 py-1 rounded-xl border border-slate-200 dark:border-slate-800">
-                ~{hub.securityWaitAvgMin} mins
+                {isFr ? `~${hub.securityWaitAvgMin} min` : `~${hub.securityWaitAvgMin} mins`}
               </span>
             </div>
           </div>
@@ -979,10 +1043,16 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
               <Droplets className="w-4 h-4 text-cyan-500 fill-cyan-500" />
-              <span>Airside Hydration & Restroom Directory for {hub.name}</span>
+              <span>
+                {isFr
+                  ? `Répertoire des fontaines et toilettes en zone sûreté — ${hub.name}`
+                  : `Airside Hydration & Restroom Directory for ${hub.name}`}
+              </span>
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              Verified locations post-security in {hub.terminalName}.
+              {isFr
+                ? `Emplacements vérifiés après le contrôle dans : ${hub.terminalName}.`
+                : `Verified locations post-security in ${hub.terminalName}.`}
             </p>
           </div>
         </div>

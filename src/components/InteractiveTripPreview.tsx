@@ -32,6 +32,7 @@ import { TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit } from '../i18n/appFr';
+import { formatFeeAmountFr } from '../i18n/airlinesFr';
 import { TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 
 export interface TripPreviewConfig {
@@ -440,7 +441,9 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   {isFr ? 'Frais de bagages estimés' : 'Estimated Baggage Fees'}
                 </div>
                 <div className="text-2xl font-black text-white">
-                  {feeResult.currencySymbol.includes(feeResult.currency)
+                  {isFr
+                    ? formatFeeAmountFr(Number(feeResult.totalEstimatedFee.toFixed(2)), feeResult.currencySymbol, feeResult.currency).replace(/^(\d+)(?!,)\b/, '$1,00')
+                    : feeResult.currencySymbol.includes(feeResult.currency)
                     ? `${feeResult.currencySymbol}${feeResult.totalEstimatedFee.toFixed(2)}`
                     : `${feeResult.currencySymbol}${feeResult.totalEstimatedFee.toFixed(2)} ${feeResult.currency}`}
                 </div>

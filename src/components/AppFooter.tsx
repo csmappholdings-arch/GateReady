@@ -45,7 +45,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {isFr
                 ? 'Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et guides de franchise de bagages pour 42 compagnies aériennes.'
-                : 'Calibrated luggage tare weight meters, TSA 3-1-1 compliance, and 42 airline baggage allowance guides.'}
+                : 'Calibrated luggage tare weight meters, US TSA 3-1-1 & Canadian CATSA compliance, and 42 airline baggage allowance guides.'}
             </p>
           </div>
 
@@ -102,7 +102,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               </li>
               <li>
                 <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isFr ? 'Vérificateur de liquides 3-1-1' : 'TSA 3-1-1 Liquids Checker'}
+                  {isFr ? 'Vérificateur de liquides TSA / ACSTA' : 'TSA & CATSA Liquids Checker'}
                 </a>
               </li>
               <li>

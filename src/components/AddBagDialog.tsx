@@ -2,9 +2,11 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
-import { BagType, BagMaterial, Trip, getUserPresetWeightLbs, BAG_MATERIAL_PRESETS } from '../types/travel';
+import { useLanguage } from '../i18n/LanguageContext';
+import { BagType, BagMaterial, Trip, getUserPresetWeightLbs } from '../types/travel';
 import { X, Backpack, Briefcase, Luggage, User, Crown, AlertTriangle, Shield, Layers, Scale, Check } from 'lucide-react';
 import { TRIAL_CTA_LABEL, TRIAL_SECONDARY_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_SECONDARY_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 
 interface AddBagDialogProps {
   isOpen: boolean;
@@ -19,10 +21,27 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
 }) => {
   const { addBagToTrip } = usePacking();
   const { isPro, canAddBag, openPaywall } = useSubscription();
+  const { isFr } = useLanguage();
 
+  const trialCtaLabel = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
+  const trialSecondaryCtaLabel = isFr ? TRIAL_SECONDARY_CTA_LABEL_FR : TRIAL_SECONDARY_CTA_LABEL;
+  const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
+  const unitLb = isFr ? 'lb' : 'lbs';
+
+  const getDefaultNameForBag = (travelerName: string, type: BagType) => {
+    const first = travelerName.split(' ')[0];
+    if (isFr) {
+      if (type === 'PERSONAL') return `Sac à dos de ${first}`;
+      if (type === 'CARRY_ON') return `Valise de cabine de ${first}`;
+      return `Valise de ${first}`;
+    }
+    return `${first}'s ${type === 'PERSONAL' ? 'Backpack' : type === 'CARRY_ON' ? 'Carry-on' : 'Suitcase'}`;
+  };
+
+  const defaultFallbackTraveler = isFr ? 'Voyageur 1' : 'Traveler 1';
   const familyMembers = trip.familyMembers && trip.familyMembers.length > 0 
     ? trip.familyMembers 
-    : ['Traveler 1'];
+    : [defaultFallbackTraveler];
 
   // Select initial bag type that user does not have yet if on free plan
   const defaultInitialType: BagType = !isPro
@@ -38,8 +57,8 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
   const [emptyBagWeight, setEmptyBagWeight] = useState<string>(
     String(getUserPresetWeightLbs(defaultInitialType, defaultMaterial))
   );
-  const [label, setLabel] = useState(`${familyMembers[0].split(' ')[0]}'s ${defaultInitialType === 'PERSONAL' ? 'Backpack' : defaultInitialType === 'CARRY_ON' ? 'Carry-on' : 'Suitcase'}`);
-  const [assignedTo, setAssignedTo] = useState<string>(familyMembers[0] || 'Traveler 1');
+  const [label, setLabel] = useState(getDefaultNameForBag(familyMembers[0], defaultInitialType));
+  const [assignedTo, setAssignedTo] = useState<string>(familyMembers[0] || defaultFallbackTraveler);
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
@@ -75,17 +94,21 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
     // If on Free plan and they already have this type, prompt paywall
     if (!isPro && trip.bags.some(b => b.type === type)) {
       onClose();
-      openPaywall(`You already have a ${type === 'PERSONAL' ? 'Personal Item' : type === 'CARRY_ON' ? 'Carry-On' : 'Checked Bag'}. Free plan allows 1 of each bag type (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`);
+      const typeName = isFr
+        ? (type === 'PERSONAL' ? 'un article personnel' : type === 'CARRY_ON' ? 'un bagage de cabine' : 'un bagage enregistré')
+        : (type === 'PERSONAL' ? 'a Personal Item' : type === 'CARRY_ON' ? 'a Carry-On' : 'a Checked Bag');
+      openPaywall(
+        isFr
+          ? `Vous avez déjà ${typeName}. Le forfait Free permet 1 bagage de chaque type (jusqu'à 2 bagages au total). ${trialCtaLabel} — ${trialTermsExact}`
+          : `You already have ${typeName}. Free plan allows 1 of each bag type (up to 2 bags total). ${trialCtaLabel} — ${trialTermsExact}`
+      );
       return;
     }
 
     setBagType(type);
     const newPreset = getUserPresetWeightLbs(type, material);
     setEmptyBagWeight(String(newPreset));
-
-    if (type === 'PERSONAL') setLabel(`${assignedTo.split(' ')[0]}'s Backpack`);
-    if (type === 'CARRY_ON') setLabel(`${assignedTo.split(' ')[0]}'s Carry-on`);
-    if (type === 'CHECKED') setLabel(`${assignedTo.split(' ')[0]}'s Suitcase`);
+    setLabel(getDefaultNameForBag(assignedTo, type));
   };
 
   const hardPreset = getUserPresetWeightLbs(bagType, 'HARD_SHELL');
@@ -105,16 +128,19 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
         <div className="px-6 py-4 border-b border-purple-50 dark:border-purple-950/60 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              Add Bag to Trip
+              {isFr ? 'Ajouter un bagage au voyage' : 'Add Bag to Trip'}
             </h3>
             {!isPro && (
               <span className="text-[10px] text-slate-400">
-                Free Plan: {trip.bags.length}/2 bags total
+                {isFr
+                  ? `Forfait Free : ${trip.bags.length}/2 bagages au total`
+                  : `Free Plan: ${trip.bags.length}/2 bags total`}
               </span>
             )}
           </div>
           <button
             onClick={onClose}
+            aria-label={isFr ? 'Fermer' : 'Close'}
             className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -128,9 +154,13 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
               <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
               <div className="space-y-2">
                 <div>
-                  <p className="font-bold text-amber-900 dark:text-amber-200">2-Bag Free Limit Reached</p>
+                  <p className="font-bold text-amber-900 dark:text-amber-200">
+                    {isFr ? 'Limite de 2 bagages (Free) atteinte' : '2-Bag Free Limit Reached'}
+                  </p>
                   <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5 leading-relaxed">
-                    Free plan is limited to 2 bags total. {TRIAL_TERMS_EXACT}
+                    {isFr
+                      ? `Le forfait Free est limité à 2 bagages au total. ${trialTermsExact}`
+                      : `Free plan is limited to 2 bags total. ${trialTermsExact}`}
                   </p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
@@ -146,20 +176,22 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                     }}
                     className="h-8 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] cursor-pointer transition-colors"
                   >
-                    {TRIAL_CTA_LABEL}
+                    {trialCtaLabel}
                   </button>
                   <button
                     type="button"
                     onClick={() => {
                       onClose();
                       openPaywall(
-                        `Free plan allows 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+                        isFr
+                          ? `Le forfait Free permet 2 bagages au total. ${trialCtaLabel} — ${trialTermsExact}`
+                          : `Free plan allows 2 bags total. ${trialCtaLabel} — ${trialTermsExact}`,
                         { defaultShowPlans: true }
                       );
                     }}
                     className="h-8 px-3 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-amber-900 dark:text-amber-200 font-bold text-[11px] cursor-pointer hover:bg-amber-100/60 transition-colors"
                   >
-                    {TRIAL_SECONDARY_CTA_LABEL}
+                    {trialSecondaryCtaLabel}
                   </button>
                 </div>
               </div>
@@ -170,13 +202,13 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
           <div>
             <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1 flex items-center gap-1">
               <User className="w-3.5 h-3.5 text-purple-600" />
-              <span>Assigned Traveler</span>
+              <span>{isFr ? 'Voyageur assigné' : 'Assigned Traveler'}</span>
             </label>
             <select
               value={assignedTo}
               onChange={(e) => {
                 setAssignedTo(e.target.value);
-                setLabel(`${e.target.value.split(' ')[0]}'s ${bagType === 'PERSONAL' ? 'Backpack' : bagType === 'CARRY_ON' ? 'Carry-on' : 'Suitcase'}`);
+                setLabel(getDefaultNameForBag(e.target.value, bagType));
               }}
               className="w-full h-10 px-3 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/40 dark:bg-slate-800 text-purple-900 dark:text-purple-200 focus:outline-hidden cursor-pointer"
             >
@@ -192,17 +224,19 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider">
-                Bag Type
+                {isFr ? 'Type de bagage' : 'Bag Type'}
               </label>
               {!isPro && (
-                <span className="text-[10px] text-slate-400">1 of each type</span>
+                <span className="text-[10px] text-slate-400">
+                  {isFr ? '1 de chaque type' : '1 of each type'}
+                </span>
               )}
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { type: 'PERSONAL' as BagType, label: 'Personal', icon: Backpack },
-                { type: 'CARRY_ON' as BagType, label: 'Carry-on', icon: Briefcase },
-                { type: 'CHECKED' as BagType, label: 'Checked', icon: Luggage }
+                { type: 'PERSONAL' as BagType, label: isFr ? 'Article personnel' : 'Personal', icon: Backpack },
+                { type: 'CARRY_ON' as BagType, label: isFr ? 'Cabine' : 'Carry-on', icon: Briefcase },
+                { type: 'CHECKED' as BagType, label: isFr ? 'Enregistré' : 'Checked', icon: Luggage }
               ].map(({ type, label: typeLabel, icon: Icon }) => {
                 const alreadyExistsOnTrip = !isPro && trip.bags.some((b) => b.type === type);
                 const isSelected = bagType === type;
@@ -226,7 +260,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                       </span>
                     )}
                     <Icon className="w-5 h-5" />
-                    <span className="text-[11px] font-bold">{typeLabel}</span>
+                    <span className="text-[11px] font-bold text-center leading-tight">{typeLabel}</span>
                   </button>
                 );
               })}
@@ -238,10 +272,10 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-purple-950 dark:text-purple-200 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-purple-600" />
-                <span>Luggage Shell Construction</span>
+                <span>{isFr ? 'Type de coque du bagage' : 'Luggage Shell Construction'}</span>
               </label>
               <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold">
-                Presets Incorporated
+                {isFr ? 'Préréglages inclus' : 'Presets Incorporated'}
               </span>
             </div>
 
@@ -258,7 +292,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black flex items-center gap-1">
                     <Shield className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Hard Shell</span>
+                    <span>{isFr ? 'Coque rigide' : 'Hard Shell'}</span>
                   </span>
                   {material === 'HARD_SHELL' && (
                     <div className="w-3.5 h-3.5 rounded-full bg-purple-600 text-white flex items-center justify-center">
@@ -267,9 +301,9 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                   )}
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[10px]">
-                  <span className="text-slate-400">Preset Tare:</span>
+                  <span className="text-slate-400">{isFr ? 'Tare prédéfinie :' : 'Preset Tare:'}</span>
                   <span className="font-extrabold text-purple-600 dark:text-purple-400">
-                    {hardPreset} lbs
+                    {hardPreset} {unitLb}
                   </span>
                 </div>
               </button>
@@ -286,7 +320,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>Fabric Bag</span>
+                    <span>{isFr ? 'Tissu souple' : 'Fabric Bag'}</span>
                   </span>
                   {material === 'FABRIC' && (
                     <div className="w-3.5 h-3.5 rounded-full bg-purple-600 text-white flex items-center justify-center">
@@ -295,9 +329,9 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                   )}
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[10px]">
-                  <span className="text-slate-400">Preset Tare:</span>
+                  <span className="text-slate-400">{isFr ? 'Tare prédéfinie :' : 'Preset Tare:'}</span>
                   <span className="font-extrabold text-indigo-600 dark:text-indigo-400">
-                    {fabricPreset} lbs
+                    {fabricPreset} {unitLb}
                   </span>
                 </div>
               </button>
@@ -307,7 +341,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
             <div className="pt-1 flex items-center justify-between gap-2 text-xs">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <Scale className="w-3 h-3 text-purple-600" />
-                <span>Empty Suitcase Tare Weight:</span>
+                <span>{isFr ? 'Poids à vide du bagage (tare) :' : 'Empty Suitcase Tare Weight:'}</span>
               </span>
               <div className="flex items-center gap-1">
                 <input
@@ -319,21 +353,21 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                   onChange={(e) => setEmptyBagWeight(e.target.value)}
                   className="w-16 h-7 px-2 text-center text-xs font-black rounded-lg border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                 />
-                <span className="text-[11px] font-bold text-slate-400">lbs</span>
+                <span className="text-[11px] font-bold text-slate-400">{unitLb}</span>
               </div>
             </div>
           </div>
 
           <div>
             <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
-              Bag Name / Label *
+              {isFr ? 'Nom / étiquette du bagage *' : 'Bag Name / Label *'}
             </label>
             <input
               type="text"
               required
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="e.g. Emma's Backpack, Main Suitcase"
+              placeholder={isFr ? 'ex. Sac à dos d’Emma, Valise principale' : "e.g. Emma's Backpack, Main Suitcase"}
               className="w-full h-11 px-3.5 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500 transition-colors"
             />
           </div>
@@ -344,13 +378,13 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
               onClick={onClose}
               className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              Cancel
+              {isFr ? 'Annuler' : 'Cancel'}
             </button>
             <button
               type="submit"
               className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-md shadow-purple-600/20 cursor-pointer"
             >
-              Add Bag
+              {isFr ? 'Ajouter le bagage' : 'Add Bag'}
             </button>
           </div>
         </form>

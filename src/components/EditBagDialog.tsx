@@ -14,6 +14,7 @@ import {
 import { getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { 
   Briefcase, 
   Luggage, 
@@ -47,9 +48,13 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
 }) => {
   const { updateBag, trips } = usePacking();
   const { isPro, canAddBag, openPaywall } = useSubscription();
+  const { lang, isFr } = useLanguage();
+
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
+  const unitHeading = weightUnit === 'KG' ? 'KG' : isFr ? 'LB' : 'LBS';
 
   const activeTrip = trips.find((t) => t.id === tripId);
-  const carrierPolicy = getCarrierCarryOnPolicy(activeTrip?.companyName, activeTrip?.travelType);
+  const carrierPolicy = getCarrierCarryOnPolicy(activeTrip?.companyName, activeTrip?.travelType, lang);
 
   const [label, setLabel] = useState('');
   const [type, setType] = useState<BagType>('CARRY_ON');
@@ -128,7 +133,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
     }
 
     setType(newType);
-    setLabel((prev) => getUpdatedBagLabelForType(prev, newType));
+    setLabel((prev) => getUpdatedBagLabelForType(prev, newType, lang));
     const newLbs = getUserPresetWeightLbs(newType, material);
     const displayVal = weightUnit === 'KG'
       ? (newLbs * 0.45359237).toFixed(1)
@@ -160,8 +165,8 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
     if (!trimmedLabel) return;
 
     if (!isPro && type !== bag.type) {
-      const activeTrip = trips.find((t) => t.id === tripId);
-      const otherBags = (activeTrip?.bags || []).filter((b) => b.id !== bag.id);
+      const currentTrip = trips.find((t) => t.id === tripId);
+      const otherBags = (currentTrip?.bags || []).filter((b) => b.id !== bag.id);
       const bagCheck = canAddBag(otherBags, type);
       if (!bagCheck.allowed) {
         openPaywall(bagCheck.reason);
@@ -209,7 +214,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
   const currentPreset = BAG_MATERIAL_PRESETS[type][material];
   const presetDisplay = weightUnit === 'KG' 
     ? `${(currentPreset.defaultLbs * 0.45359237).toFixed(1)} kg` 
-    : `${currentPreset.defaultLbs.toFixed(1)} lbs`;
+    : `${currentPreset.defaultLbs.toFixed(1)} ${unitLabel}`;
 
   return createPortal(
     <div 
@@ -230,16 +235,19 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Edit Baggage Specs & Shell
+                {isFr ? 'Modifier le bagage et sa coque' : 'Edit Baggage Specs & Shell'}
               </h2>
               <p className="text-xs text-slate-400">
-                Configure luggage material, empty tare weight & limits
+                {isFr
+                  ? 'Configurer le matériau, la tare à vide et les limites'
+                  : 'Configure luggage material, empty tare weight & limits'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
+            aria-label={isFr ? 'Fermer' : 'Close'}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -250,7 +258,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
           {/* Bag Name / Label */}
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-              Baggage Name / Label *
+              {isFr ? 'Nom / étiquette du bagage *' : 'Baggage Name / Label *'}
             </label>
             <input
               type="text"
@@ -258,7 +266,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
               autoFocus
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder="e.g. Dad's Main Suitcase, Maya's Backpack"
+              placeholder={isFr ? 'ex. Grande valise de papa, Sac à dos de Maya' : "e.g. Dad's Main Suitcase, Maya's Backpack"}
               className="w-full h-11 px-3.5 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500 shadow-2xs"
             />
           </div>
@@ -266,12 +274,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
           {/* Bag Type Selector */}
           <div>
             <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5">
-              Luggage Classification
+              {isFr ? 'Catégorie de bagage' : 'Luggage Classification'}
             </label>
             <div className="grid grid-cols-3 gap-2">
               {(['PERSONAL', 'CARRY_ON', 'CHECKED'] as const).map((t) => {
                 const isSelected = type === t;
-                const labelText = t === 'PERSONAL' ? 'Personal Item' : t === 'CARRY_ON' ? 'Carry-On' : 'Checked Bag';
+                const labelText = isFr
+                  ? (t === 'PERSONAL' ? 'Article personnel' : t === 'CARRY_ON' ? 'Bagage de cabine' : 'Bagage enregistré')
+                  : (t === 'PERSONAL' ? 'Personal Item' : t === 'CARRY_ON' ? 'Carry-On' : 'Checked Bag');
                 return (
                   <button
                     key={t}
@@ -296,10 +306,10 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-purple-950 dark:text-purple-200 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-purple-600" />
-                <span>Luggage Shell Construction</span>
+                <span>{isFr ? 'Type de coque du bagage' : 'Luggage Shell Construction'}</span>
               </label>
               <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">
-                Preset Tare Weight
+                {isFr ? 'Poids à vide prédéfini' : 'Preset Tare Weight'}
               </span>
             </div>
 
@@ -317,7 +327,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black flex items-center gap-1.5">
                     <Shield className="w-3.5 h-3.5 text-purple-600" />
-                    <span>Hard Shell</span>
+                    <span>{isFr ? 'Coque rigide' : 'Hard Shell'}</span>
                   </span>
                   {material === 'HARD_SHELL' && (
                     <div className="w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center">
@@ -326,14 +336,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                   )}
                 </div>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                  Polycarbonate / ABS / Aluminum
+                  {isFr ? 'Polycarbonate / ABS / Aluminium' : 'Polycarbonate / ABS / Aluminum'}
                 </p>
                 <div className="mt-2 pt-1 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-[10px]">
-                  <span className="text-slate-400">Preset Weight:</span>
+                  <span className="text-slate-400">{isFr ? 'Poids prédéfini :' : 'Preset Weight:'}</span>
                   <span className="font-bold text-purple-600 dark:text-purple-400">
                     {weightUnit === 'KG'
                       ? `${(BAG_MATERIAL_PRESETS[type].HARD_SHELL.defaultLbs * 0.45359237).toFixed(1)} kg`
-                      : `${BAG_MATERIAL_PRESETS[type].HARD_SHELL.defaultLbs.toFixed(1)} lbs`}
+                      : `${BAG_MATERIAL_PRESETS[type].HARD_SHELL.defaultLbs.toFixed(1)} ${unitLabel}`}
                   </span>
                 </div>
               </button>
@@ -351,7 +361,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black flex items-center gap-1.5">
                     <Layers className="w-3.5 h-3.5 text-indigo-600" />
-                    <span>Fabric Bag</span>
+                    <span>{isFr ? 'Tissu souple' : 'Fabric Bag'}</span>
                   </span>
                   {material === 'FABRIC' && (
                     <div className="w-4 h-4 rounded-full bg-purple-600 text-white flex items-center justify-center">
@@ -360,14 +370,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                   )}
                 </div>
                 <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 leading-snug">
-                  Ballistic Nylon / Softside / Canvas
+                  {isFr ? 'Nylon balistique / Souple / Toile' : 'Ballistic Nylon / Softside / Canvas'}
                 </p>
                 <div className="mt-2 pt-1 border-t border-slate-100 dark:border-slate-700 flex items-center justify-between text-[10px]">
-                  <span className="text-slate-400">Preset Weight:</span>
+                  <span className="text-slate-400">{isFr ? 'Poids prédéfini :' : 'Preset Weight:'}</span>
                   <span className="font-bold text-indigo-600 dark:text-indigo-400">
                     {weightUnit === 'KG'
                       ? `${(BAG_MATERIAL_PRESETS[type].FABRIC.defaultLbs * 0.45359237).toFixed(1)} kg`
-                      : `${BAG_MATERIAL_PRESETS[type].FABRIC.defaultLbs.toFixed(1)} lbs`}
+                      : `${BAG_MATERIAL_PRESETS[type].FABRIC.defaultLbs.toFixed(1)} ${unitLabel}`}
                   </span>
                 </div>
               </button>
@@ -378,14 +388,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
               <div className="flex items-center justify-between mb-1">
                 <label className="text-[11px] font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1">
                   <Scale className="w-3 h-3 text-purple-600" />
-                  <span>Empty Bag Weight Tare ({weightUnit})</span>
+                  <span>{isFr ? `Poids à vide (tare) (${unitHeading})` : `Empty Bag Weight Tare (${weightUnit})`}</span>
                 </label>
                 <button
                   type="button"
                   onClick={() => handleSelectMaterial(material)}
                   className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline font-semibold cursor-pointer"
                 >
-                  Reset to preset ({presetDisplay})
+                  {isFr ? `Réinitialiser (${presetDisplay})` : `Reset to preset (${presetDisplay})`}
                 </button>
               </div>
 
@@ -400,12 +410,16 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                   className="w-full h-9 pl-3 pr-12 text-xs font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
                 />
                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                  {weightUnit}
+                  {unitHeading}
                 </span>
               </div>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1 leading-tight">
                 <Info className="w-3 h-3 text-purple-500 shrink-0" />
-                <span>Incorporated into total luggage weight to protect against overweight fees.</span>
+                <span>
+                  {isFr
+                    ? 'Inclus dans le poids total pour éviter les frais de surpoids.'
+                    : 'Incorporated into total luggage weight to protect against overweight fees.'}
+                </span>
               </p>
 
               <label className="flex items-center gap-2 mt-2 text-[11px] text-purple-900 dark:text-purple-300 font-semibold cursor-pointer">
@@ -415,7 +429,11 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                   onChange={(e) => setSaveAsDefaultPreset(e.target.checked)}
                   className="w-3.5 h-3.5 rounded text-purple-600 focus:ring-purple-500"
                 />
-                <span>Save this weight as my default preset for {type === 'PERSONAL' ? 'Personal' : type === 'CARRY_ON' ? 'Carry-on' : 'Checked'} ({material === 'HARD_SHELL' ? 'Hard Shell' : 'Fabric'})</span>
+                <span>
+                  {isFr
+                    ? `Enregistrer comme poids par défaut pour ${type === 'PERSONAL' ? 'Article personnel' : type === 'CARRY_ON' ? 'Cabine' : 'Enregistré'} (${material === 'HARD_SHELL' ? 'Coque rigide' : 'Tissu'})`
+                    : `Save this weight as my default preset for ${type === 'PERSONAL' ? 'Personal' : type === 'CARRY_ON' ? 'Carry-on' : 'Checked'} (${material === 'HARD_SHELL' ? 'Hard Shell' : 'Fabric'})`}
+                </span>
               </label>
             </div>
           </div>
@@ -425,14 +443,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
             <div>
               <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-purple-600" />
-                <span>Assigned Traveler</span>
+                <span>{isFr ? 'Voyageur assigné' : 'Assigned Traveler'}</span>
               </label>
               <select
                 value={assignedTo}
                 onChange={(e) => setAssignedTo(e.target.value)}
                 className="w-full h-10 px-3 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
               >
-                <option value="">Shared / Family Bag</option>
+                <option value="">{isFr ? 'Bagage partagé / familial' : 'Shared / Family Bag'}</option>
                 {familyMembers.map((member) => (
                   <option key={member} value={member}>
                     {member}
@@ -447,11 +465,15 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
             <div className="flex items-center justify-between mb-1.5">
               <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                 <Scale className="w-3.5 h-3.5 text-purple-600" />
-                <span>Airline / Carrier Weight Limit {isNoLimit ? '' : `(${weightUnit})`}</span>
+                <span>
+                  {isFr
+                    ? `Limite de poids du transporteur ${isNoLimit ? '' : `(${unitHeading})`}`
+                    : `Airline / Carrier Weight Limit ${isNoLimit ? '' : `(${weightUnit})`}`}
+                </span>
               </label>
               {isNoLimit && (
                 <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-100 dark:bg-emerald-950 px-2 py-0.5 rounded-full">
-                  No Weight Limit
+                  {isFr ? 'Sans limite de poids' : 'No Weight Limit'}
                 </span>
               )}
             </div>
@@ -460,10 +482,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
               <div className="p-3.5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/60 text-xs text-purple-950 dark:text-purple-200">
                 <p className="font-bold flex items-center gap-1.5 text-purple-900 dark:text-purple-100">
                   <Info className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span>{carrierPolicy.label} — No official weight limit</span>
+                  <span>
+                    {carrierPolicy.label} — {isFr ? 'Aucune limite de poids officielle' : 'No official weight limit'}
+                  </span>
                 </p>
                 <p className="text-[11px] text-purple-800/85 dark:text-purple-300/85 mt-1 leading-relaxed">
-                  {carrierPolicy.note || `${activeTrip?.companyName || 'This carrier'} allows carry-ons without a strict weight cap. Items must simply fit in the overhead bin and be light enough to lift into the bin unassisted.`}
+                  {carrierPolicy.note || (isFr
+                    ? `${activeTrip?.companyName || 'Ce transporteur'} autorise les bagages de cabine sans plafond de poids strict. L'article doit simplement entrer dans le coffre supérieur et pouvoir être soulevé sans aide.`
+                    : `${activeTrip?.companyName || 'This carrier'} allows carry-ons without a strict weight cap. Items must simply fit in the overhead bin and be light enough to lift into the bin unassisted.`)}
                 </p>
               </div>
             ) : (
@@ -473,13 +499,15 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                   step="0.5"
                   min="1"
                   max="200"
-                  placeholder={`Standard limit (e.g. ${weightUnit === 'KG' ? '10' : '22'})`}
+                  placeholder={isFr
+                    ? `Limite standard (ex. ${weightUnit === 'KG' ? '10' : '22'})`
+                    : `Standard limit (e.g. ${weightUnit === 'KG' ? '10' : '22'})`}
                   value={maxWeight}
                   onChange={(e) => setMaxWeight(e.target.value)}
                   className="w-full h-10 pl-3.5 pr-12 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
                 />
                 <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                  {weightUnit}
+                  {unitHeading}
                 </span>
               </div>
             )}
@@ -492,14 +520,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
               onClick={onClose}
               className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 cursor-pointer"
             >
-              Cancel
+              {isFr ? 'Annuler' : 'Cancel'}
             </button>
             <button
               type="submit"
               className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/30 transition-all cursor-pointer"
             >
               <Check className="w-4 h-4 stroke-[2.5]" />
-              <span>Save Changes</span>
+              <span>{isFr ? 'Enregistrer' : 'Save Changes'}</span>
             </button>
           </div>
         </form>

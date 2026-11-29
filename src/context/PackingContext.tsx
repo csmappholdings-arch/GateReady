@@ -594,7 +594,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const loadDemoTrip = (): Trip => {
     const demoTripId = 'trip-demo-' + Date.now();
-    const demoTrip = createAirCanadaSampleTrip(demoTripId);
+    const demoTrip = createAirCanadaSampleTrip(demoTripId, lang);
 
     setTrips((prev) => [demoTrip, ...prev]);
     setCurrentTripId(demoTrip.id);
@@ -612,7 +612,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           !t.isDemo &&
           !t.id.startsWith('trip-demo-') &&
           !t.name.includes('Paris & London') &&
-          !t.name.includes('Sample trip:')
+          !t.name.includes('Sample trip:') &&
+          !t.name.includes('Exemple de voyage')
       );
       if (typeof window !== 'undefined') {
         try {
@@ -628,7 +629,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       (currentTrip.isDemo ||
         currentTrip.id.startsWith('trip-demo-') ||
         currentTrip.name.includes('Paris & London') ||
-        currentTrip.name.includes('Sample trip:'))
+        currentTrip.name.includes('Sample trip:') ||
+        currentTrip.name.includes('Exemple de voyage'))
     ) {
       const realTrips = trips.filter(
         (t) =>
@@ -1225,7 +1227,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         const existingTags = trip.luggageTags || {};
         const currentTag = existingTags[bagId] || {
           bagId,
-          travelerName: trip.familyMembers?.[0] || 'Traveler',
+          travelerName: trip.familyMembers?.[0] || (isFr ? 'Voyageur' : 'Traveler'),
           phoneNumber: '',
           email: '',
           flightNumber: trip.companyName || '',

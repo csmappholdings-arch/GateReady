@@ -562,7 +562,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
     const targetBagId = selectedBagId || trip.bags[0]?.id;
     if (!targetBagId) return;
 
-    addItemToBag(trip.id, targetBagId, itemName, 'Main Compartment', 1);
+    addItemToBag(trip.id, targetBagId, itemName, isFr ? 'Compartiment principal' : 'Main Compartment', 1);
     setAddedItems((prev) => new Set(prev).add(itemName));
   };
 
@@ -587,7 +587,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
         ];
 
     capsuleItems.forEach((item) => {
-      addItemToBag(trip.id, targetBagId, item.name, 'Main Compartment', item.qty);
+      addItemToBag(trip.id, targetBagId, item.name, isFr ? 'Compartiment principal' : 'Main Compartment', item.qty);
     });
 
     setCapsuleAdded(true);

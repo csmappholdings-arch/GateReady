@@ -24,6 +24,8 @@ import {
 import { trackAccountCreated } from '../lib/firebase';
 import { trackEvent } from '../utils/analytics';
 import { TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface AccountSyncModalProps {
   isOpen: boolean;
@@ -43,6 +45,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
   onRegistrationSuccess
 }) => {
   const { user, signIn, signInWithGithub, signUpWithEmail, signInWithEmail, resetPassword, error, clearError } = useAuth();
+  const { isFr } = useLanguage();
 
   const getEffectiveInitialMode = (): 'signin' | 'signup' => {
     if (initialMode) return initialMode;
@@ -125,11 +128,19 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
     } catch (err: any) {
       if (err.code !== 'auth/popup-closed-by-user') {
         if (err.code === 'auth/popup-blocked') {
-          setLocalError('Sign-in popup was blocked by your browser. Please allow popups for this site, or use Email Sign-In below.');
+          setLocalError(
+            isFr
+              ? 'La fenêtre de connexion a été bloquée par votre navigateur. Veuillez autoriser les fenêtres contextuelles pour ce site, ou utilisez la connexion par courriel ci-dessous.'
+              : 'Sign-in popup was blocked by your browser. Please allow popups for this site, or use Email Sign-In below.'
+          );
         } else if (err.code === 'auth/unauthorized-domain' || err?.message?.includes('unauthorized-domain')) {
-          setLocalError(`Domain "${currentHostname}" needs to be authorized in Firebase Console for Google OAuth. You can use Email Sign-In below immediately without any setup!`);
+          setLocalError(
+            isFr
+              ? `Le domaine « ${currentHostname} » doit être autorisé dans Firebase Console pour Google OAuth. Vous pouvez utiliser la connexion par courriel ci-dessous immédiatement sans configuration !`
+              : `Domain "${currentHostname}" needs to be authorized in Firebase Console for Google OAuth. You can use Email Sign-In below immediately without any setup!`
+          );
         } else {
-          setLocalError(err.message || 'Google sign-in failed');
+          setLocalError(err.message || (isFr ? 'Échec de la connexion avec Google' : 'Google sign-in failed'));
         }
       }
     } finally {
@@ -146,7 +157,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
       onClose();
     } catch (err: any) {
       if (err.code !== 'auth/popup-closed-by-user') {
-        setLocalError(err.message || 'GitHub sign-in failed');
+        setLocalError(err.message || (isFr ? 'Échec de la connexion avec GitHub' : 'GitHub sign-in failed'));
       }
     } finally {
       setIsLoading(false);
@@ -159,7 +170,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
     clearError();
 
     if (!email || !email.includes('@')) {
-      setLocalError('Please enter a valid email address.');
+      setLocalError(isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.');
       return;
     }
 
@@ -169,7 +180,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
         await resetPassword(email);
         setForgotSuccess(true);
       } catch (err: any) {
-        setLocalError(err.message || 'Failed to send reset link.');
+        setLocalError(err.message || (isFr ? 'Échec de l’envoi du lien de réinitialisation.' : 'Failed to send reset link.'));
       } finally {
         setIsLoading(false);
       }
@@ -177,12 +188,16 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
     }
 
     if (mode === 'signup' && !agreeTerms) {
-      setLocalError('Please check the box to agree to the Terms of Service and Privacy Policy.');
+      setLocalError(
+        isFr
+          ? 'Veuillez cocher la case pour accepter les Conditions d’utilisation et la Politique de confidentialité.'
+          : 'Please check the box to agree to the Terms of Service and Privacy Policy.'
+      );
       return;
     }
 
     if (!password || password.length < 6) {
-      setLocalError('Password must be at least 6 characters long.');
+      setLocalError(isFr ? 'Le mot de passe doit contenir au moins 6 caractères.' : 'Password must be at least 6 characters long.');
       return;
     }
 
@@ -202,7 +217,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
       }
       onClose();
     } catch (err: any) {
-      setLocalError(err.message || 'Authentication failed. Please check your credentials.');
+      setLocalError(err.message || (isFr ? 'Échec de l’authentification. Veuillez vérifier vos identifiants.' : 'Authentication failed. Please check your credentials.'));
     } finally {
       setIsLoading(false);
     }
@@ -231,8 +246,8 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               onClose();
             }}
             className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full bg-white/20 hover:bg-white/35 active:bg-white/40 text-white flex items-center justify-center transition-all cursor-pointer shadow-md z-20"
-            aria-label="Close Account Window"
-            title="Close (Esc)"
+            aria-label={isFr ? 'Fermer la fenêtre de compte' : 'Close Account Window'}
+            title={isFr ? 'Fermer (Échap)' : 'Close (Esc)'}
           >
             <X className="w-4 h-4 stroke-[2.5]" />
           </button>
@@ -240,26 +255,34 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
           <div className="flex items-center gap-1.5 mb-1 pr-8">
             <Cloud className="w-4 h-4 text-purple-200" />
             <span className="text-[10px] font-black uppercase tracking-wider text-purple-200">
-              Cross-Device Cloud Sync
+              {isFr ? 'Synchronisation infonuagique multi-appareils' : 'Cross-Device Cloud Sync'}
             </span>
           </div>
 
           {getEffectiveOrigin() === 'referral' && (
             <div className="mb-2 p-2 rounded-xl bg-amber-400 text-purple-950 font-black text-xs flex items-center gap-2 shadow-sm animate-pulse">
               <Gift className="w-4 h-4 text-purple-900 shrink-0" />
-              <span>🎁 Referral Active: 1 Free Month of Platinum ($4.99 value) will be applied upon account creation!</span>
+              <span>
+                {isFr
+                  ? '🎁 Parrainage actif : 1 mois gratuit de Platinum (valeur de 4,99 $) sera appliqué à la création de votre compte !'
+                  : '🎁 Referral Active: 1 Free Month of Platinum ($4.99 value) will be applied upon account creation!'}
+              </span>
             </div>
           )}
 
           <h2 className="text-lg sm:text-xl font-black pr-8 leading-tight">
-            {mode === 'signup' && 'Your Next Trip Starts Here.'}
-            {mode === 'signin' && 'Welcome Back, Traveler'}
-            {mode === 'forgot' && 'Reset Your Password'}
+            {mode === 'signup' && (isFr ? 'Votre prochain voyage commence ici.' : 'Your Next Trip Starts Here.')}
+            {mode === 'signin' && (isFr ? 'Bon retour, voyageur' : 'Welcome Back, Traveler')}
+            {mode === 'forgot' && (isFr ? 'Réinitialiser votre mot de passe' : 'Reset Your Password')}
           </h2>
           <p className="text-[11px] text-purple-100/90 mt-0.5 pr-6">
-            {mode === 'signup' 
-              ? 'Create your free GateReady account and start preparing for a smoother, more organized trip.'
-              : 'Access your packing checklists, luggage tare meters, and airline intelligence.'}
+            {mode === 'signup'
+              ? isFr
+                ? 'Créez votre compte GateReady gratuit et commencez à préparer un voyage plus fluide et mieux organisé.'
+                : 'Create your free GateReady account and start preparing for a smoother, more organized trip.'
+              : isFr
+                ? 'Accédez à vos listes d’emballage, indicateurs de poids à vide et guides des transporteurs.'
+                : 'Access your packing checklists, luggage tare meters, and airline intelligence.'}
           </p>
         </div>
 
@@ -290,9 +313,9 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>Continue with Google</span>
+              <span>{isFr ? 'Continuer avec Google' : 'Continue with Google'}</span>
               <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full ml-auto">
-                Fast Sync
+                {isFr ? 'Synchro rapide' : 'Fast Sync'}
               </span>
             </button>
 
@@ -301,7 +324,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                 <div className="w-full border-t border-purple-200/60 dark:border-purple-900/60" />
               </div>
               <span className="relative bg-purple-50/90 dark:bg-slate-900 px-3 text-[10px] font-bold text-slate-400 uppercase tracking-wider">
-                or use email & password
+                {isFr ? 'ou utiliser courriel et mot de passe' : 'or use email & password'}
               </span>
             </div>
           </div>
@@ -324,7 +347,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                Create Account
+                {isFr ? 'Créer un compte' : 'Create Account'}
               </button>
               <button
                 type="button"
@@ -338,7 +361,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
-                Sign In
+                {isFr ? 'Connexion' : 'Sign In'}
               </button>
             </div>
           )}
@@ -352,7 +375,8 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               </div>
 
               {/* If it's an unauthorized domain error, display specific fix steps */}
-              {((localError || error)?.toLowerCase().includes('authorized domain') || 
+              {((localError || error)?.toLowerCase().includes('authorized domain') ||
+                (localError || error)?.toLowerCase().includes('autorisé') ||
                 (localError || error)?.toLowerCase().includes('not authorized') ||
                 (localError || error)?.toLowerCase().includes('unauthorized-domain')) && (
                 <div className="pt-2 border-t border-rose-200/80 dark:border-rose-900/60 text-[11px] space-y-2.5">
@@ -365,12 +389,12 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                     className="w-full h-9 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                   >
                     <Mail className="w-3.5 h-3.5" />
-                    <span>Sign In with Email (Works Instantly)</span>
+                    <span>{isFr ? 'Connexion par courriel (fonctionne instantanément)' : 'Sign In with Email (Works Instantly)'}</span>
                   </button>
 
                   <div className="flex items-center justify-between p-2 rounded-xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-800">
                     <span className="font-mono text-purple-900 dark:text-purple-300 font-bold truncate text-[10px]">
-                      {currentHostname || 'current-domain'}
+                      {currentHostname || (isFr ? 'domaine-actuel' : 'current-domain')}
                     </span>
                     <button
                       type="button"
@@ -384,16 +408,28 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                       className="px-2 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 hover:bg-purple-200 text-purple-700 dark:text-purple-300 font-bold text-[10px] flex items-center gap-1 transition-colors cursor-pointer shrink-0"
                     >
                       {copiedDomain ? <Check className="w-3 h-3 text-emerald-600" /> : <Copy className="w-3 h-3" />}
-                      <span>{copiedDomain ? 'Copied!' : 'Copy Domain'}</span>
+                      <span>{copiedDomain ? (isFr ? 'Copié !' : 'Copied!') : (isFr ? 'Copier le domaine' : 'Copy Domain')}</span>
                     </button>
                   </div>
 
                   <p className="text-slate-600 dark:text-slate-300 leading-normal text-[10px]">
-                    <strong>To enable Google Sign-In on this domain:</strong>
-                    <br />
-                    1. Go to <strong>Firebase Console</strong> → <strong>Authentication</strong> → <strong>Settings</strong>
-                    <br />
-                    2. Under <strong>Authorized domains</strong>, click <strong>Add domain</strong> and paste <code>{currentHostname || 'this domain'}</code>
+                    {isFr ? (
+                      <>
+                        <strong>Pour activer Google Sign-In sur ce domaine :</strong>
+                        <br />
+                        1. Allez dans <strong>Firebase Console</strong> → <strong>Authentication</strong> → <strong>Settings</strong>
+                        <br />
+                        2. Sous <strong>Domaines autorisés</strong>, cliquez sur <strong>Ajouter un domaine</strong> et collez <code>{currentHostname || 'ce domaine'}</code>
+                      </>
+                    ) : (
+                      <>
+                        <strong>To enable Google Sign-In on this domain:</strong>
+                        <br />
+                        1. Go to <strong>Firebase Console</strong> → <strong>Authentication</strong> → <strong>Settings</strong>
+                        <br />
+                        2. Under <strong>Authorized domains</strong>, click <strong>Add domain</strong> and paste <code>{currentHostname || 'this domain'}</code>
+                      </>
+                    )}
                   </p>
                 </div>
               )}
@@ -405,8 +441,12 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
             <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div>
-                <p className="font-bold">Password Reset Link Sent!</p>
-                <p className="mt-0.5">Please check your inbox at {email} and follow the link to reset your password.</p>
+                <p className="font-bold">{isFr ? 'Lien de réinitialisation envoyé !' : 'Password Reset Link Sent!'}</p>
+                <p className="mt-0.5">
+                  {isFr
+                    ? `Veuillez consulter votre boîte de réception à ${email} et suivre le lien pour réinitialiser votre mot de passe.`
+                    : `Please check your inbox at ${email} and follow the link to reset your password.`}
+                </p>
               </div>
             </div>
           )}
@@ -416,7 +456,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
             {mode === 'signup' && (
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  Your Name (Optional)
+                  {isFr ? 'Votre nom (optionnel)' : 'Your Name (Optional)'}
                 </label>
                 <div className="relative">
                   <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -424,7 +464,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                     type="text"
                     value={displayName}
                     onChange={(e) => setDisplayName(e.target.value)}
-                    placeholder="e.g. Alex Miller"
+                    placeholder={isFr ? 'ex. Camille Bouchard' : 'e.g. Alex Miller'}
                     className="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                   />
                 </div>
@@ -433,7 +473,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
 
             <div>
               <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                Email Address
+                {isFr ? 'Adresse courriel' : 'Email Address'}
               </label>
               <div className="relative">
                 <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
@@ -442,13 +482,15 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                   required
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="traveler@example.com"
+                  placeholder={isFr ? 'voyageur@exemple.com' : 'traveler@example.com'}
                   className="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />
               </div>
               {mode === 'signup' && (
                 <p className="text-[11px] text-purple-600 dark:text-purple-400 mt-1 font-medium">
-                  We'll send a verification link to confirm your email.
+                  {isFr
+                    ? 'Nous vous enverrons un lien de vérification pour confirmer votre adresse.'
+                    : "We'll send a verification link to confirm your email."}
                 </p>
               )}
             </div>
@@ -457,7 +499,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               <div>
                 <div className="flex items-center justify-between mb-1">
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400">
-                    Password
+                    {isFr ? 'Mot de passe' : 'Password'}
                   </label>
                   {mode === 'signin' && (
                     <button
@@ -469,7 +511,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                       }}
                       className="text-[11px] text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
                     >
-                      Forgot?
+                      {isFr ? 'Oublié ?' : 'Forgot?'}
                     </button>
                   )}
                 </div>
@@ -480,7 +522,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    placeholder="At least 6 characters"
+                    placeholder={isFr ? 'Au moins 6 caractères' : 'At least 6 characters'}
                     className="w-full h-10 pl-9 pr-9 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                   />
                   <button
@@ -506,7 +548,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                     className="mt-0.5 w-4 h-4 rounded text-purple-600 focus:ring-purple-500 border-slate-300 dark:border-slate-700 cursor-pointer shrink-0"
                   />
                   <span>
-                    I agree to the{' '}
+                    {isFr ? 'J’accepte les ' : 'I agree to the '}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -515,9 +557,9 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                       }}
                       className="text-purple-600 dark:text-purple-400 font-bold hover:underline cursor-pointer"
                     >
-                      Terms of Service
-                    </button>{' '}
-                    and{' '}
+                      {isFr ? 'Conditions d’utilisation' : 'Terms of Service'}
+                    </button>
+                    {isFr ? ' et la ' : ' and '}
                     <button
                       type="button"
                       onClick={(e) => {
@@ -526,7 +568,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                       }}
                       className="text-purple-600 dark:text-purple-400 font-bold hover:underline cursor-pointer"
                     >
-                      Privacy Policy
+                      {isFr ? 'Politique de confidentialité' : 'Privacy Policy'}
                     </button>
                     .
                   </span>
@@ -539,32 +581,32 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                 {/* 6 Core Account Benefits */}
                 <div className="p-3 rounded-2xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900/50 space-y-2">
                   <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 block">
-                    Free Account Highlights:
+                    {isFr ? 'Avantages du compte gratuit :' : 'Free Account Highlights:'}
                   </span>
                   <div className="grid grid-cols-2 gap-1.5 text-[11px] text-slate-700 dark:text-slate-300">
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>Save your trips</span>
+                      <span>{isFr ? 'Sauvegarder vos voyages' : 'Save your trips'}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>Manage multiple suitcases</span>
+                      <span>{isFr ? 'Gérer plusieurs valises' : 'Manage multiple suitcases'}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>Track luggage weights</span>
+                      <span>{isFr ? 'Suivre le poids des bagages' : 'Track luggage weights'}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>Personalized packing lists</span>
+                      <span>{isFr ? 'Listes d’emballage personnalisées' : 'Personalized packing lists'}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>Airline baggage restrictions</span>
+                      <span>{isFr ? 'Règles de bagages des transporteurs' : 'Airline baggage restrictions'}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>Keep travel info organized</span>
+                      <span>{isFr ? 'Garder vos infos de voyage organisées' : 'Keep travel info organized'}</span>
                     </div>
                   </div>
                 </div>
@@ -573,13 +615,15 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                 <div className="p-3.5 rounded-2xl bg-gradient-to-br from-amber-50 to-purple-50 dark:from-amber-950/30 dark:to-purple-950/30 border border-amber-200 dark:border-amber-900/60 text-xs text-slate-700 dark:text-slate-300 space-y-1.5">
                   <div className="flex items-center gap-1.5 font-black text-amber-900 dark:text-amber-300 text-[11px] uppercase tracking-wider">
                     <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                    <span>Includes 7-Day Full Platinum Trial</span>
+                    <span>{isFr ? 'Comprend un essai complet Platinum de 7 jours' : 'Includes 7-Day Full Platinum Trial'}</span>
                   </div>
                   <p className="text-[11px] text-slate-700 dark:text-slate-200 font-semibold leading-snug">
-                    {TRIAL_TERMS_EXACT}
+                    {isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                    Unlocks all tiers for 7 days (unlimited trips &amp; bags, empty suitcase tare deduction, Rebalance Bags, PDF manifests, QR tags, terminal maps, and family sync). All your trips stay safely preserved.
+                    {isFr
+                      ? 'Débloque tous les niveaux pendant 7 jours (voyages et bagages illimités, déduction du poids à vide, rééquilibrage des bagages, manifestes PDF, étiquettes QR, plans des aérogares et synchro familiale). Tous vos voyages restent en sécurité.'
+                      : 'Unlocks all tiers for 7 days (unlimited trips & bags, empty suitcase tare deduction, Rebalance Bags, PDF manifests, QR tags, terminal maps, and family sync). All your trips stay safely preserved.'}
                   </p>
                 </div>
               </div>
@@ -595,9 +639,9 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               ) : (
                 <>
                   <span>
-                    {mode === 'signup' && 'Create Account & Sync'}
-                    {mode === 'signin' && 'Sign In to My Account'}
-                    {mode === 'forgot' && 'Send Password Reset Link'}
+                    {mode === 'signup' && (isFr ? 'Créer un compte et synchroniser' : 'Create Account & Sync')}
+                    {mode === 'signin' && (isFr ? 'Se connecter à mon compte' : 'Sign In to My Account')}
+                    {mode === 'forgot' && (isFr ? 'Envoyer le lien de réinitialisation' : 'Send Password Reset Link')}
                   </span>
                   <ArrowRight className="w-4 h-4" />
                 </>
@@ -615,7 +659,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               }}
               className="w-full text-center text-xs text-slate-500 hover:text-purple-600 dark:hover:text-purple-400 font-semibold cursor-pointer pt-2"
             >
-              ← Back to Sign In
+              {isFr ? '← Retour à la connexion' : '← Back to Sign In'}
             </button>
           )}
         </div>
@@ -625,7 +669,9 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
           <div className="absolute inset-0 bg-white dark:bg-slate-900 z-50 flex flex-col p-5 animate-in fade-in duration-150">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="font-bold text-sm text-slate-900 dark:text-white">
-                {showLegalModal === 'terms' ? 'Terms of Service' : 'Privacy Policy'}
+                {showLegalModal === 'terms'
+                  ? (isFr ? 'Conditions d’utilisation' : 'Terms of Service')
+                  : (isFr ? 'Politique de confidentialité' : 'Privacy Policy')}
               </h3>
               <button
                 type="button"
@@ -637,10 +683,25 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
             </div>
             <div className="py-4 overflow-y-auto flex-1 space-y-3 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
               {showLegalModal === 'terms' ? (
+                isFr ? (
+                  <>
+                    <p><strong>Aperçu du service :</strong> GateReady fournit des estimations du poids des bagages, des listes d’emballage et des guides de franchises aériennes. Les dimensions et politiques de bagages peuvent varier selon la classe tarifaire, le transporteur partenaire ou la discrétion de l’agent à l’aéroport.</p>
+                    <p><strong>Abonnements et garantie :</strong> Les forfaits payants (Silver 1,99 $/mois, Gold 3,99 $/mois, Platinum 4,99 $/mois) peuvent être annulés en tout temps depuis le portail de facturation client. Tous les forfaits payants comprennent une garantie de remboursement de 14 jours.</p>
+                    <p><strong>Limitation de responsabilité :</strong> Les voyageurs sont responsables de respecter toutes les limites de bagages des transporteurs ainsi que les directives de sûreté de la TSA et de l’ACSTA. Les estimations sont fournies à titre indicatif pour aider à éviter les frais d’excédent.</p>
+                  </>
+                ) : (
+                  <>
+                    <p><strong>Service Overview:</strong> GateReady provides baggage weight estimations, packing checklists, and airline allowance guidance. Airline dimensions and baggage policies may vary by ticket class, codeshare carrier, or airport agent discretion.</p>
+                    <p><strong>Subscriptions &amp; Guarantee:</strong> Paid plans (Silver $1.99/mo, Gold $3.99/mo, Platinum $4.99/mo) can be cancelled at any time through the customer billing portal. All paid plans include a 14-day money-back guarantee.</p>
+                    <p><strong>Limitation of Liability:</strong> Travelers are responsible for adhering to all carrier baggage limits and TSA security directives. Estimations are provided as guidance to help prevent excess fees.</p>
+                  </>
+                )
+              ) : isFr ? (
                 <>
-                  <p><strong>Service Overview:</strong> GateReady provides baggage weight estimations, packing checklists, and airline allowance guidance. Airline dimensions and baggage policies may vary by ticket class, codeshare carrier, or airport agent discretion.</p>
-                  <p><strong>Subscriptions &amp; Guarantee:</strong> Paid plans (Silver $1.99/mo, Gold $3.99/mo, Platinum $4.99/mo) can be cancelled at any time through the customer billing portal. All paid plans include a 14-day money-back guarantee.</p>
-                  <p><strong>Limitation of Liability:</strong> Travelers are responsible for adhering to all carrier baggage limits and TSA security directives. Estimations are provided as guidance to help prevent excess fees.</p>
+                  <p><strong>Votre confidentialité est priorité no 1 :</strong> GateReady.ca ne vend, ne loue et ne monétise jamais vos manifestes de voyage ou listes de bagages.</p>
+                  <p><strong>Étiquettes QR d’urgence :</strong> Lorsque vous générez une étiquette QR pour vos bagages, elle contient les coordonnées directes du voyageur (p. ex. téléphone/WhatsApp) et omet volontairement votre adresse civique afin de protéger votre domicile pendant votre absence.</p>
+                  <p><strong>Stockage local et infonuagique :</strong> Vos voyages et listes d’emballage sont enregistrés dans le stockage local de votre navigateur et synchronisés via Google Firebase Firestore lorsque vous êtes connecté.</p>
+                  <p><strong>Paiements :</strong> Tous les abonnements sont traités de façon sécurisée par Lemon Squeezy (notre marchand officiel) avec chiffrement SSL 256 bits. Nous ne voyons ni ne conservons jamais votre numéro de carte complet.</p>
                 </>
               ) : (
                 <>
@@ -657,7 +718,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                 onClick={() => setShowLegalModal(null)}
                 className="h-8 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer"
               >
-                Back to Sign Up
+                {isFr ? 'Retour à l’inscription' : 'Back to Sign Up'}
               </button>
             </div>
           </div>
@@ -666,7 +727,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
         {/* Footer info & explicit close button */}
         <div className="p-4 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-[11px] text-slate-500 dark:text-slate-400 text-center sm:text-left">
-            Protected by Firebase Cloud Security.
+            {isFr ? 'Protégé par la sécurité infonuagique Firebase.' : 'Protected by Firebase Cloud Security.'}
           </p>
           <button
             type="button"
@@ -674,7 +735,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
             className="w-full sm:w-auto h-9 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-200 text-xs font-bold transition-all shadow-2xs active:scale-98 cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
           >
             <X className="w-3.5 h-3.5" />
-            <span>Cancel & Close Window</span>
+            <span>{isFr ? 'Annuler et fermer' : 'Cancel & Close Window'}</span>
           </button>
         </div>
       </div>

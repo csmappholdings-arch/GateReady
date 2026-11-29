@@ -167,12 +167,12 @@ export const HowItWorksPage: React.FC = () => {
             </div>
             <div className="space-y-1">
               <h3 className="font-black text-lg text-slate-900 dark:text-white">
-                {isFr ? 'Balances à bagages et règle 3-1-1 de la TSA / ACSTA' : 'Packing Weight Meters & TSA 3-1-1 Liquids Audit'}
+                {isFr ? 'Balances à bagages et règle 3-1-1 de la TSA / ACSTA' : 'Packing Weight Meters & TSA / CATSA Liquids Audit'}
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isFr
-                  ? 'Ajoutez vos articles grâce à notre catalogue de poids précalibré ou à vos saisies personnalisées. Les jauges calculent le poids cumulatif face aux limites. En cabine, notre vérificateur règle 3-1-1 repère les flacons de plus de 100 mL (3,4 oz) pour éviter tout blocage au contrôle.'
-                  : 'Add items using our pre-calibrated weight catalog or custom entries. Packing Weight Meters calculate cumulative bag weight against airline limits as you edit your list. When adding toiletries to carry-ons, the TSA 3-1-1 liquids checker flags oversized bottles (>3.4 oz) so you can repack them safely.'}
+                  ? 'Ajoutez vos articles grâce à notre catalogue de poids précalibré ou à vos saisies personnalisées. Les jauges calculent le poids cumulatif face aux limites. En cabine, notre vérificateur compare vos contenants aux règles de votre pays de départ (TSA É.-U. ≤ 3,4 oz / 100 mL en sac 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g en sac 1 L) — outil de planification uniquement.'
+                  : 'Add items using our pre-calibrated weight catalog or custom entries. Packing Weight Meters calculate cumulative bag weight against airline limits as you edit your list. For carry-ons, the liquids checker flags containers against your departure country’s rules (US TSA 3-1-1 ≤ 3.4 fl oz / 100 mL in 1 quart bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag) — planning guidance only.'}
               </p>
             </div>
           </div>
@@ -264,7 +264,7 @@ export const HowItWorksPage: React.FC = () => {
             {isFr ? 'Calculateur de frais de bagages →' : 'Baggage Fee Calculator →'}
           </a>
           <a href={lPath('/tsa-liquids-checker')} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100">
-            {isFr ? 'Vérificateur liquides règle 3-1-1 →' : 'TSA 3-1-1 Liquids Checker →'}
+            {isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA & CATSA Liquids Checker →'}
           </a>
           <a href={lPath('/carry-on-checker')} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100">
             {isFr ? 'Vérificateur format et poids cabine →' : 'Carry-On Size & Weight Checker →'}

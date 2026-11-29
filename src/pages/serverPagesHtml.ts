@@ -207,7 +207,7 @@ export function getPageHtmlContent(
       <section class="space-y-4">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Who GateReady Is For</h2>
         <p class="text-base text-slate-700 leading-relaxed">
-          GateReady (<strong>gateready.ca</strong>) is a dedicated trip packing app built for travelers who want to eliminate overweight baggage fees, avoid TSA security confiscations, and prevent surprises at the boarding gate.
+          GateReady (<strong>gateready.ca</strong>) is a dedicated trip packing app built for travelers who want to eliminate overweight baggage fees, avoid US TSA and Canadian CATSA security confiscations, and prevent surprises at the boarding gate.
         </p>
         <p class="text-slate-700 leading-relaxed">
           Whether you are flying on a budget carrier with strict 15-lb carry-on restrictions, embarking on an international family vacation with multiple checked suitcases, or taking a weekend trip with only a personal backpack, GateReady gives you structured luggage confidence before you leave home.
@@ -222,8 +222,8 @@ export function getPageHtmlContent(
             <p class="text-xs text-slate-600 mt-1">Accounts for empty luggage shell weight (e.g. 7.0 lbs carry-on, 10.5 lbs checked hardcase) plus individual packed items to model actual airport scale readings.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">TSA 3-1-1 Liquids Compliance Rule</h3>
-            <p class="text-xs text-slate-600 mt-1">Evaluates toiletry bottle volumes in carry-on bags against the 3.4 oz (100ml) security limit, advising you to relocate larger bottles to checked luggage.</p>
+            <h3 class="font-bold text-slate-900">US TSA 3-1-1 &amp; Canadian CATSA Liquids Compliance</h3>
+            <p class="text-xs text-slate-600 mt-1">Evaluates toiletry bottles and non-solid food sizes against departure-country limits (US TSA ≤ 3.4 fl oz / 100 mL in 1 quart zip bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag). Final clearance rests with checkpoint officers.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">42-Airline Baggage Allowance Reference</h3>
@@ -300,34 +300,46 @@ export function getPageHtmlContent(
   } else if (normalizedPath === '/terms') {
     innerContentHtml = `
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
-        <span>Last updated: November 26, 2026</span>
+        <span>Last updated: November 29, 2026</span>
         <span class="font-semibold text-purple-700">CSM App Holdings</span>
       </div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Agreement to Terms</h2>
         <p class="text-slate-700 leading-relaxed">
-          These Terms of Service govern your use of <strong>GateReady</strong> (gateready.ca), operated by <strong>CSM App Holdings</strong>. By accessing or using the app, you agree to be bound by these Terms.
+          These Terms of Service (&ldquo;Terms&rdquo;) govern your access to and use of <strong>GateReady</strong> (accessible at <strong>gateready.ca</strong>), provided by <strong>CSM App Holdings</strong> (&ldquo;we&rdquo;, &ldquo;us&rdquo;, or &ldquo;our&rdquo;). By accessing or using GateReady, you agree to be bound by these Terms. If you disagree with any part of these Terms, you must discontinue use of the service.
         </p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Planning Estimates &amp; Official Carrier Authority</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady is a self-service personal packing and planning assistant. Baggage fees, carry-on dimensions, weight caps, tare deductions, passport notices, and TSA/CATSA liquid rule checks are planning estimates derived from published airline tables and official agency guidance. Airlines change allowances, route/fare rules, and codeshare operating-carrier terms without notice, and security screening officers exercise sole checkpoint authority. GateReady does not guarantee carrier fee totals, boarding acceptance, or screening clearance. You remain solely responsible for confirming current rules directly with your carrier prior to departure.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and US TSA / Canadian CATSA liquids rule checks displayed within GateReady are planning estimates derived from published airline fee tables and public airport security guidance. Airlines modify luggage allowances, fare-family fees, route/seasonal pricing, and codeshare operating-carrier rules without notice, and airport security screening officers exercise sole authority over screening clearance. GateReady does not guarantee carrier fee totals, airport check-in acceptance, or security screening clearance. You remain solely responsible for verifying current rules directly with your operating carrier and official screening authorities prior to departure.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; 14-Day Refunds</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr). ${TRIAL_TERMS_EXACT} Paid plans bill monthly or annually through Lemon Squeezy as Merchant of Record, renew automatically until canceled via account settings or your Lemon Squeezy receipt, and include a 14-day money-back guarantee (email csmappholdings@gmail.com for a full refund in 3–5 business days).</p>
+        <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed by <strong>Lemon Squeezy</strong> as Merchant of Record, renew automatically until canceled via account settings or your Lemon Squeezy receipt, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds" class="text-purple-600 underline">Refund Policy</a>).</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">4. Guest Browser Storage vs. Cloud Account Sync</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Guest trip lists are stored exclusively in your browser's localStorage and are not backed up to cloud servers; clearing browser storage or switching devices permanently erases guest data. Registered accounts sync trips via Google Firebase Cloud Firestore and support instant in-app deletion under Settings &rarr; Preferences &rarr; Delete Account &amp; Erase Cloud Data.</p>
+        <h3 class="text-xl font-bold text-slate-900">4. Guest Local Storage vs. Cloud Account Sync</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Guest trip lists are stored exclusively in your browser's localStorage and are not backed up to cloud servers; clearing browser storage or cookies, using private browsing windows, or switching devices permanently erases un-synced guest data, and CSM App Holdings is not responsible for loss of guest-only browser data. Creating a free GateReady account enables personal cloud synchronization via Google Firebase Cloud Firestore and instant permanent erasure at any time under Settings &rarr; Preferences &rarr; Delete Account &amp; Erase Cloud Data (see <a href="/privacy" class="text-purple-600 underline">Privacy Policy</a>).</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">5. Emergency QR Recovery Tags &amp; Limitation of Liability</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Privacy-safe Emergency QR luggage tags omit home street addresses; watermarked preview limitations apply on Free, while Silver, Gold, and Platinum unlock unwatermarked printable tags. You are responsible for contact details printed on luggage tags. GateReady is provided "as is" without warranties; CSM App Holdings is not liable for baggage fees, denied boarding, confiscated items, lost luggage, or locally stored browser data loss.</p>
+        <h3 class="text-xl font-bold text-slate-900">5. Emergency QR Recovery Tags &amp; Feature Limitations</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady allows eligible users to generate printable Emergency QR luggage tags encoding contact information (phone/WhatsApp or email) designed to omit your home street address. Free accounts face watermarked preview limitations, while Silver, Gold, and Platinum unlock unwatermarked high-resolution printable tags. You are solely responsible for verifying contact details printed on luggage tags. GateReady and CSM App Holdings do not provide GPS tracking, baggage insurance, or guaranteed recovery of lost luggage.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">6. Contact</h3>
-        <p class="text-xs text-slate-600">Contact CSM App Holdings at <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+        <h3 class="text-xl font-bold text-slate-900">6. Referral Program Terms</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">When you invite a friend using your unique referral link, your friend receives 1 free month of the Platinum Plan ($4.99 value) upon verified account creation, and you receive 1 free month of Platinum automatically upon their qualifying signup. Neither party needs to enter a payment card. We reserve the right to void or revoke referral credits earned through duplicate accounts, automated bots, or self-referrals.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">7. Acceptable Use &amp; Intellectual Property</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">All GateReady software, UI designs, branding, and curated reference compilations remain the property of CSM App Holdings. You agree not to misuse GateReady, including scraping or bulk-crawling luggage datasets beyond standard search indexing, circumventing tier limits or authentication safeguards, reverse engineering or redistributing proprietary code or visual assets, or using the service for unlawful or fraudulent purposes.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">8. Disclaimer &amp; Limitation of Liability</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement. To the maximum extent permitted by applicable law, CSM App Holdings shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages—including airline baggage fees, overweight/oversize surcharges, denied boarding, lost or damaged luggage, confiscated items at security screening, missed connections, or loss of locally stored browser data.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">9. Changes to Terms &amp; Contact</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">We may update these Terms periodically and will revise the &ldquo;Last updated&rdquo; date above when changes take effect; continued use after posting constitutes acceptance. Questions regarding these Terms? Contact CSM App Holdings at our sole official support address: <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
   } else if (normalizedPath === '/contact') {
@@ -467,8 +479,8 @@ export function getPageHtmlContent(
             <p class="text-xs text-slate-600 mt-1">Deduct empty bag shell weight (5.5–7.0 lbs for carry-ons, 8.5–10.5 lbs for checked suitcases, or 1.5–3.0 lbs for personal items) to ensure packed belongings remain strictly within airline allowances.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">4. Packing Weight Meters &amp; TSA 3-1-1 Liquids Audit</h3>
-            <p class="text-xs text-slate-600 mt-1">Monitor Packing Weight Meters as you pack and automatically audit carry-on bottles against the TSA 3.4 oz (100ml) security limit.</p>
+            <h3 class="font-bold text-slate-900">4. Packing Weight Meters &amp; TSA / CATSA Liquids Audit</h3>
+            <p class="text-xs text-slate-600 mt-1">Monitor Packing Weight Meters as you pack and audit carry-on liquids against departure-country rules (US TSA 3-1-1 ≤ 3.4 fl oz / 100 mL in a 1-quart zip bag; Canada CATSA ≤ 100 mL / 100 g in a 1-liter resealable bag) — planning guidance only.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">5. Review Departure Readiness, Rebalance &amp; Print Manifests</h3>
@@ -481,7 +493,7 @@ export function getPageHtmlContent(
     innerContentHtml = `
       <section class="space-y-4">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Interactive Product Walkthrough</h2>
-        <p class="text-slate-700 leading-relaxed">Explore the GateReady workflow without creating an account or subscribing: Travel Dashboard, Packing Weight Meters &amp; Empty Bag Tare Deduction (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked), rule-based TSA 3-1-1 Checklist, privacy-safe Emergency QR Luggage Tags, and Departure Readiness reviews.</p>
+        <p class="text-slate-700 leading-relaxed">Explore the GateReady workflow without creating an account or subscribing: Travel Dashboard, Packing Weight Meters &amp; Empty Bag Tare Deduction (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked), rule-based US TSA 3-1-1 &amp; Canadian CATSA Liquids Checklist, privacy-safe Emergency QR Luggage Tags, and Departure Readiness reviews.</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Your Entire Trip. One Clear Dashboard.</h3>
@@ -493,7 +505,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Pack With Confidence. Forget Less.</h3>
-            <p class="text-xs text-slate-600 mt-1">Categorized per-bag checklists with rule-based TSA 3-1-1 carry-on liquids compliance checks (≤ 3.4 oz / 100 ml).</p>
+            <p class="text-xs text-slate-600 mt-1">Categorized per-bag checklists with rule-based US TSA 3-1-1 &amp; Canadian CATSA carry-on liquids checks (≤ 3.4 fl oz / 100 mL).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Give Lost Luggage a Better Chance of Getting Home.</h3>
@@ -782,7 +794,7 @@ export function renderPageShell(
             <ul class="space-y-2 text-slate-400">
               <li><a href="${localizePath('/airlines/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guides de bagages aériens' : 'Airline Baggage Guides'}</a></li>
               <li><a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a></li>
-              <li><a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Liquids Checker'}</a></li>
+              <li><a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}</a></li>
               <li><a href="${localizePath('/carry-on-checker', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
               <li><a href="${localizePath('/packing-list-7-day', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
               <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
@@ -844,7 +856,7 @@ export function renderPageShell(
             <a href="${localizePath('/how-it-works', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Fonctionnement' : 'How It Works'}</a>
             <a href="${localizePath('/demo', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Démo interactive' : 'Interactive Demo'}</a>
             <a href="${localizePath('/pricing', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Tarifs' : 'Pricing'}</a>
-            <a href="${localizePath('/faq', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Aide / FAQ' : 'Help / FAQ'}</a>
+            <a href="${localizePath('/faq', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'FAQ / Aide' : 'FAQ / Help'}</a>
           </nav>
         </div>
         <div class="flex items-center gap-2 shrink-0">
@@ -853,7 +865,7 @@ export function renderPageShell(
             <a href="${frHref}" hreflang="fr-CA" lang="fr-CA" class="px-2 py-1 rounded-lg ${isFr ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">FR</a>
           </div>
           <a href="${localizePath('/?action=login', lang)}" class="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-purple-700 font-bold text-xs items-center whitespace-nowrap">${isFr ? 'Connexion' : 'Log In'}</a>
-          <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">${isFr ? 'Ouvrir l’app →' : 'Open App →'}</a>
+          <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">${isFr ? 'Ouvrir l’appli' : 'Open App'}</a>
         </div>
       </div>
     </header>

@@ -32,7 +32,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment fonctionne le vérificateur de liquides règle 3-1-1 de la TSA / ACSTA ?',
     answer:
-      'Le vérificateur de liquides GateReady est un outil de référence fondé sur votre liste d’articles et sur nos règles publiées — et non un lecteur par caméra ni un capteur physique. Lorsque vous ajoutez des articles de toilette ou des aliments non solides dans un bagage de cabine, GateReady compare le format indiqué sur le contenant au seuil standard de 3,4 oz liq. / 100 mL (règle 3-1-1 de la TSA américaine dans 1 sac refermable transparent de 1 pinte ; règle ACSTA au Canada de 100 mL / 100 g dans 1 sac de plastique transparent, fermé et refermable d’au plus 1 litre). Il fournit une aide à la planification uniquement et ne garantit pas le passage au contrôle de sûreté.'
+      'Le vérificateur de liquides GateReady est un outil de référence fondé sur votre liste d’articles et sur nos règles publiées — et non un lecteur par caméra ni un capteur physique. Lorsque vous ajoutez des articles de toilette ou des aliments non solides dans un bagage de cabine, GateReady compare le format indiqué sur le contenant aux règles du pays de départ : règle 3-1-1 de la TSA américaine (≤ 3,4 oz liq. / 100 mL dans 1 sac refermable transparent de 1 pinte) ou règle ACSTA au Canada (≤ 100 mL / 100 g, y compris les aliments non solides, dans 1 sac de plastique transparent, fermé et refermable d’au plus 1 litre). Les règles de la TSA américaine et de l’ACSTA canadienne dépendent du pays de départ et ne sont pas interchangeables. GateReady fournit une aide à la planification uniquement : la décision finale appartient toujours aux agents de contrôle à l’aéroport.'
   },
   {
     question: 'Comment fonctionne le programme de parrainage ?',
@@ -126,12 +126,12 @@ export const TSA_LIQUIDS_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Que signifie la règle 3-1-1 de la TSA américaine ?',
     answer:
-      'Pour les vols au départ des États-Unis, la règle 3-1-1 de la TSA autorise les contenants de 3,4 oz liq. (100 mL) ou moins par article, regroupés dans 1 sac de plastique transparent refermable d’une capacité d’une pinte (1 quart), à raison de 1 sac par passager. Règles officielles : tsa.gov/travel/security-screening/liquids-aerosols-gels-rule.'
+      'Pour les vols au départ des États-Unis, la règle 3-1-1 de la TSA autorise les contenants de 3,4 oz liq. (100 mL) ou moins par article, regroupés dans 1 sac de plastique transparent refermable d’une capacité d’une pinte (1 quart), à raison de 1 sac par passager. Les règles de la TSA et de l’ACSTA dépendent du pays de départ et ne sont pas interchangeables, et les agents de la TSA prennent la décision finale au contrôle. Règles officielles : tsa.gov/travel/security-screening/liquids-aerosols-gels-rule.'
   },
   {
     question: 'Quel est l’équivalent canadien de l’ACSTA pour la règle 3-1-1 ?',
     answer:
-      'Pour les vols au départ du Canada, l’ACSTA autorise les liquides, aérosols, gels et aliments non solides (yogourt, tartinades, sirop, etc.) dans des contenants de 100 mL ou 100 g ou moins, tenant aisément dans 1 sac de plastique transparent, fermé et refermable d’une capacité maximale de 1 litre (1 L) par passager. Règles officielles : catsa-acsta.gc.ca/fr/ce-que-vous-pouvez-apporter/liquides-aliments-non-solides-articles-personnels.'
+      'Pour les vols au départ du Canada, l’ACSTA autorise les liquides, aérosols, gels et aliments non solides (yogourt, tartinades, sirop, etc.) dans des contenants de 100 mL ou 100 g ou moins, tenant aisément dans 1 sac de plastique transparent, fermé et refermable d’une capacité maximale de 1 litre (1 L) par passager. Les règles de l’ACSTA et de la TSA américaine constituent des normes nationales distinctes selon l’aéroport de départ et ne sont pas interchangeables, et les agents de contrôle de l’ACSTA ont le dernier mot. Règles officielles : catsa-acsta.gc.ca/fr/ce-que-vous-pouvez-apporter/liquides-aliments-non-solides-articles-personnels.'
   },
   {
     question: 'Est-ce la capacité du contenant ou la quantité restante qui compte ?',

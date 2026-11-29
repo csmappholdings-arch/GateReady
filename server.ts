@@ -397,8 +397,37 @@ async function startServer() {
       template = await viteDevServer.transformIndexHtml(req.originalUrl, template);
     }
 
+    if (robotsDirective) {
+      res.setHeader('X-Robots-Tag', robotsDirective);
+    }
     res.status(statusCode).set({ 'Content-Type': 'text/html; charset=utf-8' }).send(template);
     return true;
+  }
+
+  function hasRealStaticFile(pathname: string): boolean {
+    if (!pathname || pathname === '/' || pathname.endsWith('.php')) {
+      return false;
+    }
+    const rel = pathname.replace(/^\/+/, '');
+    if (!rel || rel.includes('..') || rel.startsWith('cache/') || rel.startsWith('storage/')) {
+      return false;
+    }
+    const candidates = [
+      path.resolve(__dirname, 'public', rel),
+      path.resolve(__dirname, 'dist', rel)
+    ];
+    for (const candidate of candidates) {
+      const publicRoot = path.resolve(__dirname, 'public');
+      const distRoot = path.resolve(__dirname, 'dist');
+      if (
+        (candidate.startsWith(publicRoot + path.sep) || candidate.startsWith(distRoot + path.sep)) &&
+        fs.existsSync(candidate) &&
+        fs.statSync(candidate).isFile()
+      ) {
+        return true;
+      }
+    }
+    return false;
   }
 
   // Pre-rendered HTML routes for all EN + FR informational pages, 42 airline guides, intent hubs, and true HTTP 404
@@ -407,10 +436,11 @@ async function startServer() {
     if (
       pathname.startsWith('/api') ||
       pathname.startsWith('/@') ||
+      pathname.startsWith('/__vite') ||
       pathname.startsWith('/src/') ||
       pathname.startsWith('/node_modules/') ||
       pathname.startsWith('/assets/') ||
-      pathname.includes('.')
+      hasRealStaticFile(pathname)
     ) {
       return next();
     }
@@ -418,13 +448,22 @@ async function startServer() {
     const lang = detectLangFromPath(pathname);
     const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
 
-    // Known app workspace route (/dashboard or /fr/dashboard): serve SPA shell cleanly (200 OK)
+    // Known app workspace route (/dashboard or /fr/dashboard): serve SPA shell cleanly (200 OK, noindex)
     if (basePath === '/dashboard') {
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       return next();
     }
 
-    // 301 Permanent Redirect for non-canonical airline guide URLs / aliases (both EN and FR)
-    if (basePath.startsWith('/airlines/')) {
+    // Explicitly reject bogus/legacy dotted paths (e.g. .php), /cache/*, /storage/* as HTTP 404
+    const isSuspiciousOrMissingAsset =
+      pathname.includes('.') ||
+      pathname === '/cache' ||
+      pathname.startsWith('/cache/') ||
+      pathname === '/storage' ||
+      pathname.startsWith('/storage/');
+
+    if (!isSuspiciousOrMissingAsset && basePath.startsWith('/airlines/')) {
+      // 301 Permanent Redirect for non-canonical airline guide URLs / aliases (both EN and FR)
       const slug = basePath.replace(/^\/airlines\//, '');
       if (slug) {
         const match = getAirlineGuideByAnySlug(slug);
@@ -434,7 +473,7 @@ async function startServer() {
       }
     }
 
-    const pageData = getPageHtmlContent(basePath, lang);
+    const pageData = isSuspiciousOrMissingAsset ? null : getPageHtmlContent(basePath, lang);
     try {
       if (pageData) {
         const sent = await sendTemplatedPage(req, res, pageData.meta, pageData.bodyHtml, 200, undefined, lang);
@@ -442,7 +481,7 @@ async function startServer() {
         return next();
       }
 
-      // Unrecognized path (including unknown /fr/... or /airlines/<unknown> slugs): return true HTTP 404 + noindex, nofollow
+      // Unrecognized path (including .php probes, /cache/*, /storage/*, unknown /fr/... or /airlines/<unknown> slugs): return true HTTP 404 + noindex, nofollow
       const notFound = getNotFoundPageHtml(req.path, lang);
       const sent = await sendTemplatedPage(
         req,
@@ -454,6 +493,7 @@ async function startServer() {
         lang
       );
       if (sent) return;
+      res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       return res.status(404).type('text/html').send(lang === 'fr-CA' ? '<h1>Page introuvable</h1>' : '<h1>Page not found</h1>');
     } catch (e) {
       next(e);
@@ -468,7 +508,17 @@ async function startServer() {
       const pathname = req.path.replace(/\/+$/, '') || '/';
       const lang = detectLangFromPath(pathname);
       const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
-      if (basePath === '/' || basePath === '/dashboard') {
+      if (!pathname.includes('.') && (basePath === '/' || basePath === '/dashboard')) {
+        if (basePath === '/dashboard') {
+          res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+          const dashPath =
+            lang === 'fr-CA'
+              ? path.resolve(__dirname, 'dist', 'fr', 'dashboard', 'index.html')
+              : path.resolve(__dirname, 'dist', 'dashboard', 'index.html');
+          if (fs.existsSync(dashPath)) {
+            return res.sendFile(dashPath);
+          }
+        }
         const frIndex = path.resolve(__dirname, 'dist', 'fr', 'index.html');
         if (lang === 'fr-CA' && fs.existsSync(frIndex)) {
           return res.sendFile(frIndex);
@@ -486,7 +536,12 @@ async function startServer() {
         lang
       );
       if (!sent) {
-        res.status(404).sendFile(path.resolve(__dirname, 'dist', 'index.html'));
+        res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+        const static404 = path.resolve(__dirname, 'dist', '404.html');
+        if (fs.existsSync(static404)) {
+          return res.status(404).sendFile(static404);
+        }
+        res.status(404).type('text/html').send('<h1>Page not found</h1>');
       }
     });
   }

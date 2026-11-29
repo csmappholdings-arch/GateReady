@@ -27,7 +27,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'How does the TSA 3-1-1 & CATSA liquids checker work?',
-    answer: `The GateReady liquids checker is a catalog and item-level rule reference tool, not a camera scanner or physical sensor. When you add toiletries or non-solid foods to a carry-on bag, GateReady compares printed container sizes against the 3.4 fl oz / 100 mL standard (US TSA 3-1-1 inside 1 clear quart-sized zip-top bag; Canadian CATSA 100 mL / 100 g inside 1 clear, closed, resealable 1-liter plastic bag). It provides planning guidance only and does not guarantee security screening clearance.`
+    answer: `The GateReady liquids checker is a catalog and item-level rule reference tool, not a camera scanner or physical sensor. When you add toiletries or non-solid foods to a carry-on bag, GateReady compares printed container sizes against your departure country's security rule: US TSA 3-1-1 (≤ 3.4 fl oz / 100 mL inside 1 clear quart-sized zip-top bag) or Canadian CATSA (≤ 100 mL / 100 g including non-solid foods inside 1 clear, closed, resealable 1-liter plastic bag). US TSA and Canadian CATSA rules depend on departure country and are not interchangeable. GateReady provides planning guidance only—airport screening officers always make the final decision.`
   },
   {
     question: 'How does the referral program work?',
@@ -114,11 +114,11 @@ export const TSA_LIQUIDS_TABLE: TsaLiquidRuleRow[] = [
 export const TSA_LIQUIDS_FAQS: PlainFaqItem[] = [
   {
     question: 'What does the US TSA 3-1-1 rule mean?',
-    answer: 'For flights departing the United States, TSA 3-1-1 allows containers of 3.4 fl oz (100 mL) or less per item, packed inside 1 clear quart-sized zip-top plastic bag, with 1 bag permitted per passenger. Official rules: tsa.gov/travel/security-screening/liquids-aerosols-gels-rule.'
+    answer: 'For flights departing the United States, TSA 3-1-1 allows containers of 3.4 fl oz (100 mL) or less per item, packed inside 1 clear quart-sized zip-top plastic bag, with 1 bag permitted per passenger. TSA and CATSA rules depend on departure country and are not interchangeable, and TSA officers make the final checkpoint decision. Official rules: tsa.gov/travel/security-screening/liquids-aerosols-gels-rule.'
   },
   {
     question: 'What is the Canadian CATSA equivalent to TSA 3-1-1?',
-    answer: 'For flights departing Canada, CATSA allows liquids, aerosols, gels, and non-solid foods (such as yogurt, spreads, or syrup) in containers of 100 mL or 100 g or less, fitting comfortably inside 1 clear, closed, resealable plastic bag with a maximum capacity of 1 liter (1 L) per passenger. Official rules: catsa-acsta.gc.ca/en/what-can-bring/liquids-non-solid-food-personal-items.'
+    answer: 'For flights departing Canada, CATSA allows liquids, aerosols, gels, and non-solid foods (such as yogurt, spreads, or syrup) in containers of 100 mL or 100 g or less, fitting comfortably inside 1 clear, closed, resealable plastic bag with a maximum capacity of 1 liter (1 L) per passenger. CATSA and US TSA rules are separate national standards based on departure airport and are not interchangeable, and CATSA screening officers make the final decision. Official rules: catsa-acsta.gc.ca/en/what-can-bring/liquids-non-solid-food-personal-items.'
   },
   {
     question: 'Does container size or remaining liquid amount count?',

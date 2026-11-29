@@ -23,14 +23,14 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
         { label: 'Fonctionnement', href: '/how-it-works' },
         { label: 'Démo interactive', href: '/demo' },
         { label: 'Tarifs', href: '/pricing' },
-        { label: 'Aide / FAQ', href: '/faq' },
+        { label: 'FAQ / Aide', href: '/faq' },
       ]
     : [
         { label: 'Home', href: '/' },
         { label: 'How It Works', href: '/how-it-works' },
         { label: 'Interactive Demo', href: '/demo' },
         { label: 'Pricing', href: '/pricing' },
-        { label: 'Help / FAQ', href: '/faq' },
+        { label: 'FAQ / Help', href: '/faq' },
       ];
 
   const resolvedPath = getCanonicalBasePath(
@@ -206,7 +206,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
                   href={lPath('/?action=new_trip&mode=PLANE')}
                   className="flex-1 h-10 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5"
                 >
-                  <span>{isFr ? 'Commencer gratuitement' : 'Start Free'}</span>
+                  <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </>

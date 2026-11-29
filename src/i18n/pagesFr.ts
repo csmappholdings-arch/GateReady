@@ -295,7 +295,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Vérificateur règle 3-1-1 de la TSA / ACSTA</h3>
-            <p class="text-xs text-slate-600 mt-1">Évalue le volume des articles de toilette en bagage de cabine par rapport au seuil de 3,4 oz liq. (100 mL) et vous recommande de déplacer les grands contenants dans votre bagage enregistré.</p>
+            <p class="text-xs text-slate-600 mt-1">Évalue les liquides et aliments non solides selon les règles du pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL dans 1 sac refermable de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g dans 1 sac refermable de 1 L). La décision finale appartient aux agents au point de contrôle.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Base de référence de 42 compagnies aériennes</h3>
@@ -376,34 +376,46 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
   if (normalizedPath === '/terms') {
     return `
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
-        <span>Dernière mise à jour : 26 novembre 2026</span>
+        <span>Dernière mise à jour : 29 novembre 2026</span>
         <span class="font-semibold text-purple-700">CSM App Holdings</span>
       </div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Acceptation des conditions</h2>
         <p class="text-slate-700 leading-relaxed">
-          Les présentes conditions régissent votre utilisation de <strong>GateReady</strong> (gateready.ca), exploité par <strong>CSM App Holdings</strong>. En accédant à l’application, vous acceptez ces conditions.
+          Les présentes conditions d’utilisation (&laquo; Conditions &raquo;) régissent votre accès à <strong>GateReady</strong> (accessible sur <strong>gateready.ca</strong>), exploité par <strong>CSM App Holdings</strong>. En accédant à GateReady ou en l’utilisant, vous acceptez d’être lié par ces Conditions. Si vous êtes en désaccord avec une partie de ces Conditions, vous devez cesser d’utiliser le service.
         </p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Estimations de planification et autorité des transporteurs</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady est un assistant personnel de préparation des bagages. Les frais de bagages, dimensions en cabine, plafonds de poids, déductions de tare, avis de passeport et vérifications TSA / ACSTA sont des estimations tirées de tableaux publiés. Les compagnies modifient leurs tarifs et règles tarifaires sans préavis ; vous demeurez responsable de confirmer les règles en vigueur auprès de votre transporteur avant le départ.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications TSA (É.-U.) / ACSTA (Canada) sont des estimations tirées de tableaux tarifaires publiés et de guides publics de sûreté. Les compagnies modifient fréquemment leurs franchises, frais tarifaires et règles de partage de code sans préavis, et les agents de sûreté aéroportuaire (TSA, ACSTA et autorités internationales) détiennent l’autorité exclusive au contrôle. GateReady ne garantit ni le montant final des frais, ni l’acceptation à l’enregistrement, ni le passage au contrôle de sûreté ; vous demeurez seul responsable de vérifier les règles en vigueur avant le départ.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">3. Forfaits, essai gratuit de 7 jours et garantie de 14 jours</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $) ; Silver (1,99 $/mois ou 19,99 $/an) ; Gold (3,99 $/mois ou 29,99 $/an) ; Platinum (4,99 $/mois ou 39,99 $/an). ${TRIAL_TERMS_EXACT_FR} Les forfaits payants sont facturés par Lemon Squeezy et couverts par une garantie de remboursement de 14 jours (écrivez à csmappholdings@gmail.com).</p>
+        <h3 class="text-xl font-bold text-slate-900">3. Forfaits, abonnements, essai gratuit de 7 jours et remboursements</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $) ; Silver (1,99 $/mois ou 19,99 $/an) ; Gold (3,99 $/mois ou 29,99 $/an) ; Platinum (4,99 $/mois ou 39,99 $/an). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités par <strong>Lemon Squeezy</strong> à titre de marchand officiel, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (dans votre menu Compte ou via votre reçu Lemon Squeezy), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds" class="text-purple-600 underline">Politique de remboursement</a>).</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">4. Stockage local invité vs synchronisation infonuagique</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Les voyages invités demeurent exclusivement dans le stockage local de votre navigateur. Les comptes inscrits synchronisent leurs voyages dans Google Firebase Cloud Firestore avec suppression instantanée dans Paramètres.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Lorsque vous utilisez GateReady sans vous connecter, vos voyages, bagages, poids et listes demeurent exclusivement dans le stockage <code>localStorage</code> de votre navigateur et ne sont pas sauvegardés dans le nuage. Vider le stockage du navigateur, utiliser la navigation privée ou changer d’appareil effacera les données invitées ; CSM App Holdings n’est pas responsable de leur perte. Les comptes inscrits activent la synchronisation infonuagique personnelle via Google Firebase Cloud Firestore avec suppression instantanée dans Paramètres &rarr; Préférences &rarr; Supprimer le compte et effacer les données infonuagiques (voir <a href="/fr/privacy" class="text-purple-600 underline">Politique de confidentialité</a>).</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">5. Étiquettes de récupération QR et limitation de responsabilité</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Les étiquettes de récupération QR omettent votre adresse civique résidentielle (aperçu avec filigrane sur Free ; versions imprimables sans filigrane sur Silver, Gold et Platinum). GateReady est fourni « tel quel ».</p>
+        <h3 class="text-xl font-bold text-slate-900">5. Étiquettes de récupération QR et limites fonctionnelles</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Les étiquettes de récupération QR imprimables encodent vos coordonnées en omettant votre adresse civique résidentielle (aperçu avec filigrane sur Free ; versions haute résolution sans filigrane sur Silver, Gold et Platinum). Vous demeurez seul responsable des coordonnées imprimées. GateReady et CSM App Holdings ne fournissent aucune géolocalisation matérielle de valise, assurance bagages ni garantie de récupération des objets perdus.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">6. Contact</h3>
-        <p class="text-xs text-slate-600">Communiquez avec CSM App Holdings à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+        <h3 class="text-xl font-bold text-slate-900">6. Modalités du programme de parrainage</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Lorsque vous invitez un proche avec votre lien de parrainage unique, votre proche reçoit 1 mois gratuit du forfait Platinum (valeur de 4,99 $) dès la vérification de son compte, et vous recevez 1 mois gratuit de Platinum crédité automatiquement, sans aucun achat ni saisie de carte de paiement. Nous nous réservons le droit d’annuler ou de révoquer les crédits obtenus via comptes en double, robots automatisés ou auto-parrainages.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">7. Utilisation acceptable et propriété intellectuelle</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">L’ensemble des logiciels, interfaces, marques et répertoires GateReady demeurent la propriété de CSM App Holdings. Il est interdit d’extraire ou d’aspirer automatiquement nos jeux de données au-delà de l’indexation normale, de contourner les limites de forfait ou protections d’authentification, de copier ou redistribuer le code applicatif ou les visuels, ou d’utiliser le service à des fins illégales ou frauduleuses.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">8. Exonération de garantie et limitation de responsabilité</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady est fourni &laquo; tel quel &raquo; et &laquo; selon disponibilité &raquo;, sans garantie expresse ou implicite. Dans toute la mesure permise par la loi applicable, CSM App Holdings ne saurait être tenu responsable de dommages directs, indirects, accessoires, spéciaux, consécutifs ou punitifs — incluant les frais de bagages aériens, suppléments pour excédent de poids ou de format, refus d’embarquement, bagages perdus ou endommagés, articles confisqués au contrôle de sûreté, correspondances manquées ou perte de données locales du navigateur.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">9. Modifications des conditions et contact</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Nous pouvons mettre à jour ces Conditions périodiquement en révisant la date de &laquo; Dernière mise à jour &raquo; ci-dessus ; la poursuite de l’utilisation après publication vaut acceptation. Questions ? Écrivez à CSM App Holdings à notre unique adresse officielle : <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
   }
@@ -554,7 +566,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">4. Jauges de poids et vérification règle 3-1-1 TSA / ACSTA</h3>
-            <p class="text-xs text-slate-600 mt-1">Surveillez vos jauges de poids pendant l’emballage et repérez automatiquement les liquides dépassant 3,4 oz liq. (100 mL) en bagage de cabine.</p>
+            <p class="text-xs text-slate-600 mt-1">Surveillez vos jauges de poids et vérifiez les liquides en cabine selon votre pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL dans 1 sac refermable de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g dans 1 sac refermable de 1 L) — aide à la planification seulement.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">5. Vérifiez l’indice de préparation, rééquilibrez et imprimez</h3>

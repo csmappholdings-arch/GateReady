@@ -1,24 +1,18 @@
 import React, { useState } from 'react';
 import { Trip, Bag } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { 
   CloudSun, 
   CloudRain, 
   Sun, 
   Snowflake, 
-  Wind, 
-  Thermometer, 
-  Umbrella, 
   Check, 
   Plus, 
-  Sparkles, 
   MapPin, 
-  Calendar,
-  AlertTriangle,
   Shirt,
   ChevronDown,
   ChevronUp,
-  CheckCircle2,
   Info
 } from 'lucide-react';
 import { AirportCitySearchInput } from './AirportCitySearchInput';
@@ -47,6 +41,7 @@ interface PackingRecommendation {
 
 export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps> = ({ trip }) => {
   const { updateTripDetails, addItemToBag, selectedBagId, tempUnit, setTempUnit } = usePacking();
+  const { isFr } = useLanguage();
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [isEditingDestination, setIsEditingDestination] = useState(false);
   const [destinationInput, setDestinationInput] = useState(trip.destinationCity || '');
@@ -62,7 +57,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
 
   const rawCity = trip.destinationCity?.trim();
   const hasDestination = Boolean(rawCity && rawCity.length > 1);
-  const city = hasDestination ? rawCity! : 'Destination Not Set';
+  const city = hasDestination ? rawCity! : (isFr ? 'Destination non définie' : 'Destination Not Set');
 
   if (!hasDestination) {
     return (
@@ -74,13 +69,15 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 block">
-                Destination Climate &amp; Clothing Advisor
+                {isFr ? 'Climat de la destination et conseils vestimentaires' : 'Destination Climate & Clothing Advisor'}
               </span>
               <p className="text-xs font-bold text-slate-800 dark:text-slate-200 mt-0.5">
-                Add a destination to see seasonal climate advice
+                {isFr ? 'Ajoutez une destination pour voir les conseils climatiques saisonniers' : 'Add a destination to see seasonal climate advice'}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400">
-                Set a destination city to view monthly seasonal climate norms and clothing packing advice.
+                {isFr
+                  ? 'Indiquez une ville de destination pour consulter les normales climatiques mensuelles et les conseils vestimentaires.'
+                  : 'Set a destination city to view monthly seasonal climate norms and clothing packing advice.'}
               </p>
             </div>
           </div>
@@ -93,7 +90,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
                 className="h-9 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shadow-xs"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Add Destination</span>
+                <span>{isFr ? 'Ajouter une destination' : 'Add Destination'}</span>
               </button>
             ) : (
               <form onSubmit={handleSaveDestination} className="flex items-center gap-2">
@@ -101,7 +98,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
                   type="text"
                   required
                   autoFocus
-                  placeholder="e.g. London, Tokyo, Miami"
+                  placeholder={isFr ? 'ex. Londres, Tokyo, Miami' : 'e.g. London, Tokyo, Miami'}
                   value={destinationInput}
                   onChange={(e) => setDestinationInput(e.target.value)}
                   className="h-9 px-3 text-xs rounded-xl border border-purple-300 dark:border-purple-700 bg-purple-50/50 dark:bg-slate-800 text-slate-900 dark:text-white"
@@ -110,14 +107,14 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
                   type="submit"
                   className="h-9 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer"
                 >
-                  Save
+                  {isFr ? 'Enregistrer' : 'Save'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsEditingDestination(false)}
                   className="h-9 px-2 rounded-xl text-slate-400 hover:text-slate-600 text-xs cursor-pointer"
                 >
-                  Cancel
+                  {isFr ? 'Annuler' : 'Cancel'}
                 </button>
               </form>
             )}
@@ -151,8 +148,15 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
   const hasDepartureDate = Boolean(trip.departureDate && trip.departureDate.trim() && departureDateObj);
 
   const travelMonth = departureDateObj
-    ? departureDateObj.toLocaleString('en-US', { month: 'long' })
-    : 'December';
+    ? departureDateObj.toLocaleString(isFr ? 'fr-CA' : 'en-US', { month: 'long' })
+    : (isFr ? 'décembre' : 'December');
+
+  const formatTemp = (f: number) => {
+    if (tempUnit === 'C') {
+      return `${Math.round((f - 32) * 5 / 9)}°C`;
+    }
+    return `${f}°F`;
+  };
 
   // Always present labeled seasonal historical climate norms (never live or dated forecasts)
   const getSeasonalClimateNorms = (cityName: string): WeatherForecastDay[] => {
@@ -161,119 +165,134 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
     const isWinter = [11, 0, 1].includes(monthIdx);
     const isSummer = [5, 6, 7].includes(monthIdx);
 
-    const periodLabels = [
-      `Early ${travelMonth}`,
-      `Mid ${travelMonth}`,
-      `Late ${travelMonth}`,
-      `Monthly Mean`,
-      `Precipitation Norm`
-    ];
+    const periodLabels = isFr
+      ? [
+          `Début ${travelMonth}`,
+          `Mi-${travelMonth}`,
+          `Fin ${travelMonth}`,
+          'Moyenne mensuelle',
+          'Norme de précipitations'
+        ]
+      : [
+          `Early ${travelMonth}`,
+          `Mid ${travelMonth}`,
+          `Late ${travelMonth}`,
+          `Monthly Mean`,
+          `Precipitation Norm`
+        ];
+
+    const histDate = isFr ? 'Norme historique' : 'Historical Norm';
+    const meanDate = isFr ? 'Moyenne mensuelle' : 'Monthly Mean';
+    const avgSummary = (hi: number, lo: number) =>
+      isFr
+        ? `Moyenne (${travelMonth}) : ${formatTemp(hi)} / ${formatTemp(lo)}`
+        : `Average ${travelMonth}: ${hi}°F / ${lo}°F`;
 
     if (lower.includes('tokyo') || lower.includes('japan') || lower.includes('seoul')) {
       if (isWinter) {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'CHILLY', tempHighF: 54, tempLowF: 39, rainChance: 15, uvIndex: 4, summary: 'Crisp, sunny winter air' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'CHILLY', tempHighF: 52, tempLowF: 37, rainChance: 15, uvIndex: 4, summary: 'Clear skies & cold evenings' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'CHILLY', tempHighF: 50, tempLowF: 35, rainChance: 20, uvIndex: 4, summary: 'Dry winter chill with wind' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'CHILLY', tempHighF: 52, tempLowF: 37, rainChance: 15, uvIndex: 4, summary: `Average ${travelMonth}: 52°F / 37°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 53, tempLowF: 38, rainChance: 18, uvIndex: 4, summary: 'Dry season, ~4 rain days/mo' }
+          { dayName: periodLabels[0], date: histDate, condition: 'CHILLY', tempHighF: 54, tempLowF: 39, rainChance: 15, uvIndex: 4, summary: isFr ? 'Air hivernal frais et ensoleillé' : 'Crisp, sunny winter air' },
+          { dayName: periodLabels[1], date: histDate, condition: 'CHILLY', tempHighF: 52, tempLowF: 37, rainChance: 15, uvIndex: 4, summary: isFr ? 'Ciel dégagé et soirées fraîches' : 'Clear skies & cold evenings' },
+          { dayName: periodLabels[2], date: histDate, condition: 'CHILLY', tempHighF: 50, tempLowF: 35, rainChance: 20, uvIndex: 4, summary: isFr ? 'Froid sec et venteux' : 'Dry winter chill with wind' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'CHILLY', tempHighF: 52, tempLowF: 37, rainChance: 15, uvIndex: 4, summary: avgSummary(52, 37) },
+          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 53, tempLowF: 38, rainChance: 18, uvIndex: 4, summary: isFr ? 'Saison sèche, ~4 j de pluie/mois' : 'Dry season, ~4 rain days/mo' }
         ];
       } else if (isSummer) {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'RAIN', tempHighF: 84, tempLowF: 74, rainChance: 55, uvIndex: 9, summary: 'Summer humidity with rain' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 88, tempLowF: 77, rainChance: 35, uvIndex: 10, summary: 'Hot & humid city weather' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'THUNDERSTORM', tempHighF: 89, tempLowF: 78, rainChance: 60, uvIndex: 9, summary: 'Warm tropical downpours' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'SUNNY', tempHighF: 87, tempLowF: 76, rainChance: 45, uvIndex: 10, summary: `Average ${travelMonth}: 87°F / 76°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'RAIN', tempHighF: 86, tempLowF: 75, rainChance: 50, uvIndex: 8, summary: 'High humidity & showers' }
+          { dayName: periodLabels[0], date: histDate, condition: 'RAIN', tempHighF: 84, tempLowF: 74, rainChance: 55, uvIndex: 9, summary: isFr ? 'Humidité estivale et pluie' : 'Summer humidity with rain' },
+          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 88, tempLowF: 77, rainChance: 35, uvIndex: 10, summary: isFr ? 'Chaleur et humidité urbaine' : 'Hot & humid city weather' },
+          { dayName: periodLabels[2], date: histDate, condition: 'THUNDERSTORM', tempHighF: 89, tempLowF: 78, rainChance: 60, uvIndex: 9, summary: isFr ? 'Averses tropicales chaudes' : 'Warm tropical downpours' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 87, tempLowF: 76, rainChance: 45, uvIndex: 10, summary: avgSummary(87, 76) },
+          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 86, tempLowF: 75, rainChance: 50, uvIndex: 8, summary: isFr ? 'Forte humidité et averses' : 'High humidity & showers' }
         ];
       } else {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 68, tempLowF: 54, rainChance: 30, uvIndex: 6, summary: 'Mild transition temperatures' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 71, tempLowF: 56, rainChance: 25, uvIndex: 6, summary: 'Pleasant sightseeing climate' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 69, tempLowF: 55, rainChance: 35, uvIndex: 5, summary: 'Moderate breeze & clouds' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'SUNNY', tempHighF: 70, tempLowF: 55, rainChance: 30, uvIndex: 6, summary: `Average ${travelMonth}: 70°F / 55°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'RAIN', tempHighF: 67, tempLowF: 53, rainChance: 40, uvIndex: 5, summary: 'Moderate seasonal rain' }
+          { dayName: periodLabels[0], date: histDate, condition: 'CLOUDY', tempHighF: 68, tempLowF: 54, rainChance: 30, uvIndex: 6, summary: isFr ? 'Températures douces de mi-saison' : 'Mild transition temperatures' },
+          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 71, tempLowF: 56, rainChance: 25, uvIndex: 6, summary: isFr ? 'Climat agréable pour marcher' : 'Pleasant sightseeing climate' },
+          { dayName: periodLabels[2], date: histDate, condition: 'CLOUDY', tempHighF: 69, tempLowF: 55, rainChance: 35, uvIndex: 5, summary: isFr ? 'Brise modérée et nuages' : 'Moderate breeze & clouds' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 70, tempLowF: 55, rainChance: 30, uvIndex: 6, summary: avgSummary(70, 55) },
+          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 67, tempLowF: 53, rainChance: 40, uvIndex: 5, summary: isFr ? 'Pluie saisonnière modérée' : 'Moderate seasonal rain' }
         ];
       }
-    } else if (lower.includes('london') || lower.includes('uk') || lower.includes('seattle') || lower.includes('ireland')) {
+    } else if (lower.includes('london') || lower.includes('uk') || lower.includes('seattle') || lower.includes('ireland') || lower.includes('londres')) {
       if (isWinter) {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'RAIN', tempHighF: 48, tempLowF: 39, rainChance: 65, uvIndex: 2, summary: 'Cold drizzle & overcast skies' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 46, tempLowF: 37, rainChance: 55, uvIndex: 2, summary: 'Grey skies & damp breeze' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'RAIN', tempHighF: 45, tempLowF: 36, rainChance: 70, uvIndex: 2, summary: 'Brisk wind & cold rain' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'RAIN', tempHighF: 47, tempLowF: 38, rainChance: 65, uvIndex: 2, summary: `Average ${travelMonth}: 47°F / 38°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'RAIN', tempHighF: 46, tempLowF: 37, rainChance: 65, uvIndex: 2, summary: 'Frequent light rain & fog' }
+          { dayName: periodLabels[0], date: histDate, condition: 'RAIN', tempHighF: 48, tempLowF: 39, rainChance: 65, uvIndex: 2, summary: isFr ? 'Bruine froide et ciel couvert' : 'Cold drizzle & overcast skies' },
+          { dayName: periodLabels[1], date: histDate, condition: 'CLOUDY', tempHighF: 46, tempLowF: 37, rainChance: 55, uvIndex: 2, summary: isFr ? 'Ciel gris et air humide' : 'Grey skies & damp breeze' },
+          { dayName: periodLabels[2], date: histDate, condition: 'RAIN', tempHighF: 45, tempLowF: 36, rainChance: 70, uvIndex: 2, summary: isFr ? 'Vent vif et pluie froide' : 'Brisk wind & cold rain' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'RAIN', tempHighF: 47, tempLowF: 38, rainChance: 65, uvIndex: 2, summary: avgSummary(47, 38) },
+          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 46, tempLowF: 37, rainChance: 65, uvIndex: 2, summary: isFr ? 'Pluies fines et brouillard' : 'Frequent light rain & fog' }
         ];
       } else {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 69, tempLowF: 54, rainChance: 35, uvIndex: 5, summary: 'Partly sunny & temperate' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'RAIN', tempHighF: 66, tempLowF: 52, rainChance: 50, uvIndex: 4, summary: 'Passing showers & cool breeze' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 72, tempLowF: 55, rainChance: 25, uvIndex: 6, summary: 'Comfortable & bright' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'CLOUDY', tempHighF: 68, tempLowF: 53, rainChance: 35, uvIndex: 5, summary: `Average ${travelMonth}: 68°F / 53°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'RAIN', tempHighF: 67, tempLowF: 53, rainChance: 40, uvIndex: 5, summary: 'Scattered occasional rain' }
+          { dayName: periodLabels[0], date: histDate, condition: 'CLOUDY', tempHighF: 69, tempLowF: 54, rainChance: 35, uvIndex: 5, summary: isFr ? 'Partiellement ensoleillé et tempéré' : 'Partly sunny & temperate' },
+          { dayName: periodLabels[1], date: histDate, condition: 'RAIN', tempHighF: 66, tempLowF: 52, rainChance: 50, uvIndex: 4, summary: isFr ? 'Averses passagères et brise fraîche' : 'Passing showers & cool breeze' },
+          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 72, tempLowF: 55, rainChance: 25, uvIndex: 6, summary: isFr ? 'Confortable et lumineux' : 'Comfortable & bright' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'CLOUDY', tempHighF: 68, tempLowF: 53, rainChance: 35, uvIndex: 5, summary: avgSummary(68, 53) },
+          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 67, tempLowF: 53, rainChance: 40, uvIndex: 5, summary: isFr ? 'Pluies occasionnelles éparses' : 'Scattered occasional rain' }
         ];
       }
     } else if (lower.includes('denver') || lower.includes('alps') || lower.includes('calgary') || lower.includes('tromso') || lower.includes('ski')) {
       if (isWinter) {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'SNOW', tempHighF: 43, tempLowF: 19, rainChance: 45, uvIndex: 3, summary: 'Sub-freezing nights & snow' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'CHILLY', tempHighF: 41, tempLowF: 17, rainChance: 35, uvIndex: 3, summary: 'Sunny dry cold & frost' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'SNOW', tempHighF: 39, tempLowF: 16, rainChance: 55, uvIndex: 3, summary: 'Mountain snow showers' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'CHILLY', tempHighF: 42, tempLowF: 18, rainChance: 45, uvIndex: 3, summary: `Average ${travelMonth}: 42°F / 18°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'SNOW', tempHighF: 40, tempLowF: 17, rainChance: 50, uvIndex: 3, summary: 'Low humidity, periodic snow' }
+          { dayName: periodLabels[0], date: histDate, condition: 'SNOW', tempHighF: 43, tempLowF: 19, rainChance: 45, uvIndex: 3, summary: isFr ? 'Nuits sous zéro et neige' : 'Sub-freezing nights & snow' },
+          { dayName: periodLabels[1], date: histDate, condition: 'CHILLY', tempHighF: 41, tempLowF: 17, rainChance: 35, uvIndex: 3, summary: isFr ? 'Froid sec ensoleillé et gel' : 'Sunny dry cold & frost' },
+          { dayName: periodLabels[2], date: histDate, condition: 'SNOW', tempHighF: 39, tempLowF: 16, rainChance: 55, uvIndex: 3, summary: isFr ? 'Averses de neige en montagne' : 'Mountain snow showers' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'CHILLY', tempHighF: 42, tempLowF: 18, rainChance: 45, uvIndex: 3, summary: avgSummary(42, 18) },
+          { dayName: periodLabels[4], date: histDate, condition: 'SNOW', tempHighF: 40, tempLowF: 17, rainChance: 50, uvIndex: 3, summary: isFr ? 'Faible humidité et neige périodique' : 'Low humidity, periodic snow' }
         ];
       } else {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 84, tempLowF: 57, rainChance: 20, uvIndex: 8, summary: 'Warm sun & dry air' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'THUNDERSTORM', tempHighF: 82, tempLowF: 56, rainChance: 45, uvIndex: 7, summary: 'Afternoon mountain thunder' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 86, tempLowF: 58, rainChance: 15, uvIndex: 8, summary: 'Bright clear summer days' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'SUNNY', tempHighF: 84, tempLowF: 57, rainChance: 25, uvIndex: 8, summary: `Average ${travelMonth}: 84°F / 57°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 83, tempLowF: 56, rainChance: 20, uvIndex: 8, summary: 'Low humidity & cool nights' }
+          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 84, tempLowF: 57, rainChance: 20, uvIndex: 8, summary: isFr ? 'Soleil chaud et air sec' : 'Warm sun & dry air' },
+          { dayName: periodLabels[1], date: histDate, condition: 'THUNDERSTORM', tempHighF: 82, tempLowF: 56, rainChance: 45, uvIndex: 7, summary: isFr ? 'Orages d’après-midi en altitude' : 'Afternoon mountain thunder' },
+          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 86, tempLowF: 58, rainChance: 15, uvIndex: 8, summary: isFr ? 'Journées estivales claires' : 'Bright clear summer days' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 84, tempLowF: 57, rainChance: 25, uvIndex: 8, summary: avgSummary(84, 57) },
+          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 83, tempLowF: 56, rainChance: 20, uvIndex: 8, summary: isFr ? 'Air sec et nuits fraîches' : 'Low humidity & cool nights' }
         ];
       }
     } else if (lower.includes('miami') || lower.includes('cancun') || lower.includes('orlando') || lower.includes('hawaii') || lower.includes('bali')) {
       if (isWinter) {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 78, tempLowF: 65, rainChance: 20, uvIndex: 7, summary: 'Mild warm sunshine' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 79, tempLowF: 66, rainChance: 15, uvIndex: 7, summary: 'Pleasant coastal breeze' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 77, tempLowF: 64, rainChance: 25, uvIndex: 6, summary: 'Scattered clouds & comfort' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'SUNNY', tempHighF: 78, tempLowF: 65, rainChance: 20, uvIndex: 7, summary: `Average ${travelMonth}: 78°F / 65°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 79, tempLowF: 66, rainChance: 15, uvIndex: 7, summary: 'Dry winter season' }
+          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 78, tempLowF: 65, rainChance: 20, uvIndex: 7, summary: isFr ? 'Soleil doux et agréable' : 'Mild warm sunshine' },
+          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 79, tempLowF: 66, rainChance: 15, uvIndex: 7, summary: isFr ? 'Brise côtière agréable' : 'Pleasant coastal breeze' },
+          { dayName: periodLabels[2], date: histDate, condition: 'CLOUDY', tempHighF: 77, tempLowF: 64, rainChance: 25, uvIndex: 6, summary: isFr ? 'Nuages épars et temps doux' : 'Scattered clouds & comfort' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 78, tempLowF: 65, rainChance: 20, uvIndex: 7, summary: avgSummary(78, 65) },
+          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 79, tempLowF: 66, rainChance: 15, uvIndex: 7, summary: isFr ? 'Saison hivernale sèche' : 'Dry winter season' }
         ];
       } else {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 89, tempLowF: 79, rainChance: 40, uvIndex: 11, summary: 'Intense tropical sun' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'THUNDERSTORM', tempHighF: 88, tempLowF: 78, rainChance: 65, uvIndex: 10, summary: 'Afternoon coastal storm' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 90, tempLowF: 80, rainChance: 35, uvIndex: 11, summary: 'High heat & humidity' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'THUNDERSTORM', tempHighF: 89, tempLowF: 79, rainChance: 50, uvIndex: 11, summary: `Average ${travelMonth}: 89°F / 79°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'THUNDERSTORM', tempHighF: 88, tempLowF: 78, rainChance: 60, uvIndex: 10, summary: 'Wet season daily showers' }
+          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 89, tempLowF: 79, rainChance: 40, uvIndex: 11, summary: isFr ? 'Soleil tropical intense' : 'Intense tropical sun' },
+          { dayName: periodLabels[1], date: histDate, condition: 'THUNDERSTORM', tempHighF: 88, tempLowF: 78, rainChance: 65, uvIndex: 10, summary: isFr ? 'Orages côtiers en après-midi' : 'Afternoon coastal storm' },
+          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 90, tempLowF: 80, rainChance: 35, uvIndex: 11, summary: isFr ? 'Forte chaleur et humidité' : 'High heat & humidity' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'THUNDERSTORM', tempHighF: 89, tempLowF: 79, rainChance: 50, uvIndex: 11, summary: avgSummary(89, 79) },
+          { dayName: periodLabels[4], date: histDate, condition: 'THUNDERSTORM', tempHighF: 88, tempLowF: 78, rainChance: 60, uvIndex: 10, summary: isFr ? 'Averses quotidiennes (saison humide)' : 'Wet season daily showers' }
         ];
       }
     } else {
       // Default global norms
       if (isWinter) {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'CHILLY', tempHighF: 49, tempLowF: 35, rainChance: 30, uvIndex: 3, summary: 'Crisp seasonal chill' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 47, tempLowF: 34, rainChance: 35, uvIndex: 3, summary: 'Overcast & cool breeze' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'CHILLY', tempHighF: 48, tempLowF: 33, rainChance: 25, uvIndex: 3, summary: 'Cold mornings & frost' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'CHILLY', tempHighF: 48, tempLowF: 34, rainChance: 30, uvIndex: 3, summary: `Average ${travelMonth}: 48°F / 34°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 49, tempLowF: 35, rainChance: 30, uvIndex: 3, summary: 'Typical winter conditions' }
+          { dayName: periodLabels[0], date: histDate, condition: 'CHILLY', tempHighF: 49, tempLowF: 35, rainChance: 30, uvIndex: 3, summary: isFr ? 'Fraîcheur saisonnière vive' : 'Crisp seasonal chill' },
+          { dayName: periodLabels[1], date: histDate, condition: 'CLOUDY', tempHighF: 47, tempLowF: 34, rainChance: 35, uvIndex: 3, summary: isFr ? 'Ciel couvert et vent frais' : 'Overcast & cool breeze' },
+          { dayName: periodLabels[2], date: histDate, condition: 'CHILLY', tempHighF: 48, tempLowF: 33, rainChance: 25, uvIndex: 3, summary: isFr ? 'Matins froids et gel' : 'Cold mornings & frost' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'CHILLY', tempHighF: 48, tempLowF: 34, rainChance: 30, uvIndex: 3, summary: avgSummary(48, 34) },
+          { dayName: periodLabels[4], date: histDate, condition: 'CLOUDY', tempHighF: 49, tempLowF: 35, rainChance: 30, uvIndex: 3, summary: isFr ? 'Conditions hivernales typiques' : 'Typical winter conditions' }
         ];
       } else if (isSummer) {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 82, tempLowF: 65, rainChance: 25, uvIndex: 8, summary: 'Warm & sunny travel days' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 80, tempLowF: 64, rainChance: 35, uvIndex: 7, summary: 'Pleasant summer skies' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 84, tempLowF: 66, rainChance: 20, uvIndex: 8, summary: 'Warm afternoon warmth' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'SUNNY', tempHighF: 82, tempLowF: 65, rainChance: 25, uvIndex: 8, summary: `Average ${travelMonth}: 82°F / 65°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 81, tempLowF: 64, rainChance: 25, uvIndex: 8, summary: 'Typical summer norms' }
+          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 82, tempLowF: 65, rainChance: 25, uvIndex: 8, summary: isFr ? 'Journées chaudes et ensoleillées' : 'Warm & sunny travel days' },
+          { dayName: periodLabels[1], date: histDate, condition: 'CLOUDY', tempHighF: 80, tempLowF: 64, rainChance: 35, uvIndex: 7, summary: isFr ? 'Ciel d’été agréable' : 'Pleasant summer skies' },
+          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 84, tempLowF: 66, rainChance: 20, uvIndex: 8, summary: isFr ? 'Après-midi chauds' : 'Warm afternoon warmth' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 82, tempLowF: 65, rainChance: 25, uvIndex: 8, summary: avgSummary(82, 65) },
+          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 81, tempLowF: 64, rainChance: 25, uvIndex: 8, summary: isFr ? 'Normes estivales typiques' : 'Typical summer norms' }
         ];
       } else {
         return [
-          { dayName: periodLabels[0], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 66, tempLowF: 50, rainChance: 30, uvIndex: 5, summary: 'Mild seasonal temperatures' },
-          { dayName: periodLabels[1], date: 'Historical Norm', condition: 'SUNNY', tempHighF: 69, tempLowF: 52, rainChance: 25, uvIndex: 6, summary: 'Bright & temperate days' },
-          { dayName: periodLabels[2], date: 'Historical Norm', condition: 'RAIN', tempHighF: 64, tempLowF: 48, rainChance: 45, uvIndex: 4, summary: 'Occasional light showers' },
-          { dayName: periodLabels[3], date: 'Monthly Mean', condition: 'SUNNY', tempHighF: 66, tempLowF: 50, rainChance: 30, uvIndex: 5, summary: `Average ${travelMonth}: 66°F / 50°F` },
-          { dayName: periodLabels[4], date: 'Historical Norm', condition: 'CLOUDY', tempHighF: 67, tempLowF: 51, rainChance: 30, uvIndex: 5, summary: 'Typical moderate weather' }
+          { dayName: periodLabels[0], date: histDate, condition: 'CLOUDY', tempHighF: 66, tempLowF: 50, rainChance: 30, uvIndex: 5, summary: isFr ? 'Températures saisonnières douces' : 'Mild seasonal temperatures' },
+          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 69, tempLowF: 52, rainChance: 25, uvIndex: 6, summary: isFr ? 'Journées claires et tempérées' : 'Bright & temperate days' },
+          { dayName: periodLabels[2], date: histDate, condition: 'RAIN', tempHighF: 64, tempLowF: 48, rainChance: 45, uvIndex: 4, summary: isFr ? 'Averses légères occasionnelles' : 'Occasional light showers' },
+          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 66, tempLowF: 50, rainChance: 30, uvIndex: 5, summary: avgSummary(66, 50) },
+          { dayName: periodLabels[4], date: histDate, condition: 'CLOUDY', tempHighF: 67, tempLowF: 51, rainChance: 30, uvIndex: 5, summary: isFr ? 'Temps modéré typique' : 'Typical moderate weather' }
         ];
       }
     }
@@ -289,91 +308,126 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
 
   if (maxRain >= 50) {
     recommendations.push({
-      name: 'Compact Travel Umbrella',
+      name: isFr ? 'Parapluie de voyage compact' : 'Compact Travel Umbrella',
       category: 'Accessories',
-      why: `${maxRain}% typical rainy-day frequency in ${travelMonth}`,
+      why: isFr
+        ? `Fréquence typique de ${maxRain} % de jours pluvieux en ${travelMonth}`
+        : `${maxRain}% typical rainy-day frequency in ${travelMonth}`,
       priority: 'REQUIRED'
     });
     recommendations.push({
-      name: 'Packable Waterproof Rain Shell',
+      name: isFr ? 'Coupe-vent imperméable compressible' : 'Packable Waterproof Rain Shell',
       category: 'Outerwear',
-      why: 'Keep clothing dry without taking excess bag volume',
+      why: isFr
+        ? 'Protège vos vêtements de la pluie sans encombrer le sac'
+        : 'Keep clothing dry without taking excess bag volume',
       priority: 'RECOMMENDED'
     });
     recommendations.push({
-      name: 'Water-Resistant Walking Shoes',
+      name: isFr ? "Chaussures de marche résistantes à l'eau" : 'Water-Resistant Walking Shoes',
       category: 'Clothing',
-      why: 'Prevent soggy socks on wet sidewalks',
+      why: isFr
+        ? 'Évite les chaussettes trempées sur les trottoirs mouillés'
+        : 'Prevent soggy socks on wet sidewalks',
       priority: 'RECOMMENDED'
     });
   }
 
   if (minTemp <= 45) {
     recommendations.push({
-      name: 'Thermal Merino Base Layers',
+      name: isFr ? 'Couches de base thermiques en mérinos' : 'Thermal Merino Base Layers',
       category: 'Clothing',
-      why: `Night temperatures dip to ${minTemp}°F (${Math.round((minTemp - 32) * 5 / 9)}°C)`,
+      why: isFr
+        ? `Températures nocturnes descendant jusqu’à ${formatTemp(minTemp)}`
+        : `Night temperatures dip to ${minTemp}°F (${Math.round((minTemp - 32) * 5 / 9)}°C)`,
       priority: 'REQUIRED'
     });
     recommendations.push({
-      name: 'Insulated Puffer Jacket',
+      name: isFr ? 'Manteau d’hiver isolant' : 'Insulated Puffer Jacket',
       category: 'Outerwear',
-      why: 'Sub-freezing or chilly morning transit',
+      why: isFr
+        ? 'Déplacements matinaux froids ou sous le point de congélation'
+        : 'Sub-freezing or chilly morning transit',
       priority: 'REQUIRED'
     });
     recommendations.push({
-      name: 'Wool Beanie & Touchscreen Gloves',
+      name: isFr ? 'Tuque en laine et gants tactiles' : 'Wool Beanie & Touchscreen Gloves',
       category: 'Accessories',
-      why: 'Wind chill protection while using phone maps outdoors',
+      why: isFr
+        ? 'Protection contre le refroidissement éolien tout en utilisant votre téléphone'
+        : 'Wind chill protection while using phone maps outdoors',
       priority: 'RECOMMENDED'
     });
   } else if (maxTemp >= 80) {
     recommendations.push({
-      name: 'UV Protection Sunglasses',
+      name: isFr ? 'Lunettes de soleil protection UV' : 'UV Protection Sunglasses',
       category: 'Accessories',
-      why: 'High solar exposure and daytime sightseeing',
+      why: isFr
+        ? 'Forte exposition solaire pendant les visites de jour'
+        : 'High solar exposure and daytime sightseeing',
       priority: 'REQUIRED'
     });
     recommendations.push({
-      name: 'Travel-Size Sunscreen (3.4oz / TSA approved)',
+      name: isFr ? 'Crème solaire format voyage (100 ml / conforme TSA)' : 'Travel-Size Sunscreen (3.4oz / TSA approved)',
       category: 'Toiletries',
-      why: 'TSA 3-1-1 compliant sun protection',
+      why: isFr
+        ? 'Protection solaire conforme à la règle 3-1-1 TSA / ACSTA'
+        : 'TSA 3-1-1 compliant sun protection',
       priority: 'REQUIRED'
     });
     recommendations.push({
-      name: 'Breathable Linen / Quick-Dry Shirts (x3)',
+      name: isFr ? 'T-shirts respirants en lin / séchage rapide (x3)' : 'Breathable Linen / Quick-Dry Shirts (x3)',
       category: 'Clothing',
-      why: `Humid temperatures up to ${maxTemp}°F (${Math.round((maxTemp - 32) * 5 / 9)}°C)`,
+      why: isFr
+        ? `Chaleur humide jusqu’à ${formatTemp(maxTemp)}`
+        : `Humid temperatures up to ${maxTemp}°F (${Math.round((maxTemp - 32) * 5 / 9)}°C)`,
       priority: 'RECOMMENDED'
     });
     recommendations.push({
-      name: 'Electrolyte Hydration Packets',
+      name: isFr ? 'Sachets d’électrolytes d’hydratation' : 'Electrolyte Hydration Packets',
       category: 'Toiletries',
-      why: 'Prevent dehydration during hot travel days',
+      why: isFr
+        ? 'Prévient la déshydratation lors des journées chaudes'
+        : 'Prevent dehydration during hot travel days',
       priority: 'OPTIONAL'
     });
   } else {
     // Moderate weather
     recommendations.push({
-      name: 'Lightweight Versatile Cardigan / Layer',
+      name: isFr ? 'Cardigan léger ou couche polyvalente' : 'Lightweight Versatile Cardigan / Layer',
       category: 'Clothing',
-      why: 'Easy transition between warm daytime and cool evenings',
+      why: isFr
+        ? 'Transition facile entre journées douces et soirées fraîches'
+        : 'Easy transition between warm daytime and cool evenings',
       priority: 'RECOMMENDED'
     });
     recommendations.push({
-      name: 'Comfortable Walking Sneakers',
+      name: isFr ? 'Espadrilles de marche confortables' : 'Comfortable Walking Sneakers',
       category: 'Clothing',
-      why: 'Pavement walking & airport terminal transit',
+      why: isFr
+        ? 'Longues marches et déplacements dans les aérogares'
+        : 'Pavement walking & airport terminal transit',
       priority: 'RECOMMENDED'
     });
   }
 
   // Always recommend universal adapter if international
-  if (city.toLowerCase().includes('uk') || city.toLowerCase().includes('london') || city.toLowerCase().includes('japan') || city.toLowerCase().includes('europe') || city.toLowerCase().includes('paris') || city.toLowerCase().includes('rome')) {
+  if (
+    city.toLowerCase().includes('uk') ||
+    city.toLowerCase().includes('london') ||
+    city.toLowerCase().includes('londres') ||
+    city.toLowerCase().includes('japan') ||
+    city.toLowerCase().includes('japon') ||
+    city.toLowerCase().includes('europe') ||
+    city.toLowerCase().includes('paris') ||
+    city.toLowerCase().includes('rome')
+  ) {
     recommendations.push({
-      name: 'Universal Power Adapter Brick',
+      name: isFr ? 'Adaptateur de courant universel' : 'Universal Power Adapter Brick',
       category: 'Accessories',
-      why: 'International power outlets differ from home sockets',
+      why: isFr
+        ? 'Les prises électriques internationales diffèrent de celles du pays'
+        : 'International power outlets differ from home sockets',
       priority: 'REQUIRED'
     });
   }
@@ -382,13 +436,6 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
   const existingItemNames = new Set(
     trip.bags.flatMap(b => b.items.map(i => i.name.toLowerCase()))
   );
-
-  const formatTemp = (f: number) => {
-    if (tempUnit === 'C') {
-      return `${Math.round((f - 32) * 5 / 9)}°C`;
-    }
-    return `${f}°F`;
-  };
 
   const handle1ClickPack = (item: PackingRecommendation) => {
     // Target active selected bag or first carry-on / personal bag
@@ -403,7 +450,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
       trip.id,
       targetBag.id,
       item.name,
-      'Main Compartment',
+      isFr ? 'Compartiment principal' : 'Main Compartment',
       1,
       targetBag.assignedTo || undefined
     );
@@ -425,18 +472,22 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
-                Destination Climate &amp; Clothing Advisor
+                {isFr ? 'Climat de la destination et conseils vestimentaires' : 'Destination Climate & Clothing Advisor'}
               </span>
               <span className={`text-[9px] font-bold px-2 py-0.5 rounded-full ${
                 !hasDepartureDate
                   ? 'bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300'
                   : 'bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-300'
               }`}>
-                {!hasDepartureDate ? `Example (${travelMonth} Avg)` : `Typical ${travelMonth} · Historical Norm`}
+                {!hasDepartureDate
+                  ? (isFr ? `Exemple (moy. ${travelMonth})` : `Example (${travelMonth} Avg)`)
+                  : (isFr ? `Typique en ${travelMonth} · Norme historique` : `Typical ${travelMonth} · Historical Norm`)}
               </span>
               <span className="text-[9px] font-semibold text-slate-500 dark:text-slate-400">
                 {!hasDepartureDate 
-                  ? `${city}: Example seasonal climate preview (${formatTemp(forecast[0]?.tempHighF)} / ${formatTemp(forecast[0]?.tempLowF)})`
+                  ? (isFr
+                      ? `${city} : Aperçu climatique saisonnier (${formatTemp(forecast[0]?.tempHighF)} / ${formatTemp(forecast[0]?.tempLowF)})`
+                      : `${city}: Example seasonal climate preview (${formatTemp(forecast[0]?.tempHighF)} / ${formatTemp(forecast[0]?.tempLowF)})`)
                   : `${city}: ${forecast[0]?.summary} (${formatTemp(forecast[0]?.tempHighF)} / ${formatTemp(forecast[0]?.tempLowF)})`}
               </span>
             </div>
@@ -483,7 +534,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
             }}
             className="h-8 px-2.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 text-[11px] font-bold hover:bg-purple-100 cursor-pointer"
           >
-            City
+            {isFr ? 'Ville' : 'City'}
           </button>
 
           <button
@@ -491,7 +542,11 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1 transition-all cursor-pointer shadow-2xs"
           >
-            <span>{isCollapsed ? 'Show Weather' : 'Collapse'}</span>
+            <span>
+              {isCollapsed
+                ? (isFr ? 'Afficher la météo' : 'Show Weather')
+                : (isFr ? 'Réduire' : 'Collapse')}
+            </span>
             {isCollapsed ? <ChevronDown className="w-4 h-4" /> : <ChevronUp className="w-4 h-4" />}
           </button>
         </div>
@@ -503,7 +558,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
           {isEditingDestination && (
             <form onSubmit={handleSaveDestination} className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/60 space-y-3">
               <AirportCitySearchInput
-                label="Destination City or Airport"
+                label={isFr ? 'Ville ou aéroport de destination' : 'Destination City or Airport'}
                 value={destinationInput}
                 iconType="destination"
                 onChange={(newCity) => setDestinationInput(newCity)}
@@ -515,13 +570,13 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
                   onClick={() => setIsEditingDestination(false)}
                   className="h-8 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:text-slate-800 dark:text-slate-400 cursor-pointer"
                 >
-                  Cancel
+                  {isFr ? 'Annuler' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="h-8 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer"
                 >
-                  Save City
+                  {isFr ? 'Enregistrer la ville' : 'Save City'}
                 </button>
               </div>
             </form>
@@ -533,18 +588,22 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
           <div className="flex items-center gap-2">
             <Info className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span className="font-semibold">
-              Example: typical {travelMonth} in {city} — not a live forecast. Set your departure date to match your travel month.
+              {isFr
+                ? `Exemple : typique pour ${travelMonth} à ${city} — ce n'est pas une prévision en direct. Indiquez votre date de départ pour correspondre à votre mois de voyage.`
+                : `Example: typical ${travelMonth} in ${city} — not a live forecast. Set your departure date to match your travel month.`}
             </span>
           </div>
           <span className="text-[11px] text-amber-800/90 dark:text-amber-300/90 font-medium shrink-0">
-            Seasonal historical averages for packing reference
+            {isFr ? 'Moyennes historiques saisonnières à titre indicatif' : 'Seasonal historical averages for packing reference'}
           </span>
         </div>
       ) : (
         <div className="flex items-center gap-2 p-3 rounded-2xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/80 dark:border-purple-800/60 text-xs text-purple-900 dark:text-purple-200 mb-3">
           <Info className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
           <span className="font-semibold">
-            Typical for {travelMonth} in {city} — not a live forecast
+            {isFr
+              ? `Typique pour ${travelMonth} à ${city} — ce n'est pas une prévision en direct`
+              : `Typical for ${travelMonth} in ${city} — not a live forecast`}
           </span>
         </div>
       )}
@@ -619,11 +678,11 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
           <div className="flex items-center gap-2">
             <Shirt className="w-4 h-4 text-purple-600 dark:text-purple-400" />
             <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white">
-              Climate-Based Packing Recommendations
+              {isFr ? 'Recommandations vestimentaires selon le climat' : 'Climate-Based Packing Recommendations'}
             </h4>
           </div>
           <span className="text-[11px] text-slate-400 font-medium hidden sm:inline">
-            1-Click adds directly to your current bag
+            {isFr ? 'Ajout en 1 clic dans votre bagage actif' : '1-Click adds directly to your current bag'}
           </span>
         </div>
 
@@ -658,17 +717,21 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
                       ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 cursor-default'
                       : 'bg-purple-600 hover:bg-purple-700 text-white shadow-2xs active:scale-95'
                   }`}
-                  title={isAlreadyInBag ? 'Already in your baggage checklist' : 'Add this item to your active bag'}
+                  title={
+                    isAlreadyInBag
+                      ? (isFr ? 'Déjà dans votre liste de bagages' : 'Already in your baggage checklist')
+                      : (isFr ? 'Ajouter cet article dans votre bagage actif' : 'Add this item to your active bag')
+                  }
                 >
                   {isAlreadyInBag ? (
                     <>
                       <Check className="w-3.5 h-3.5" />
-                      <span>Packed</span>
+                      <span>{isFr ? 'Emballé' : 'Packed'}</span>
                     </>
                   ) : (
                     <>
                       <Plus className="w-3.5 h-3.5" />
-                      <span>Add</span>
+                      <span>{isFr ? 'Ajouter' : 'Add'}</span>
                     </>
                   )}
                 </button>

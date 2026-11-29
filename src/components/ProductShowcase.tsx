@@ -278,7 +278,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
                 <div className="h-full bg-purple-500 rounded-full w-[87%]" />
               </div>
               <div className="text-[11px] text-slate-400">
-                {isFr ? 'TSA 3-1-1 conforme · PNR Portefeuille enregistré' : 'TSA 3-1-1 passed · Travel Wallet PNR saved'}
+                {isFr ? 'TSA / ACSTA conforme · PNR Portefeuille enregistré' : 'TSA 3-1-1 / CATSA passed · Travel Wallet PNR saved'}
               </div>
             </div>
           </div>
@@ -368,7 +368,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
               </div>
             </div>
             <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">
-              {isFr ? 'TSA 3-1-1 Conforme' : 'TSA 3-1-1 Pass'}
+              {isFr ? 'TSA / ACSTA Conforme' : 'TSA / CATSA Pass'}
             </span>
           </div>
 
@@ -620,8 +620,8 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
               </h2>
               <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                 {isFr
-                  ? 'Explorez le véritable tableau de bord de voyage, les jauges de poids avec déduction de la tare, la vérification des liquides TSA 3-1-1, les étiquettes QR d’urgence et l’écran de préparation — sans compte ni abonnement requis.'
-                  : 'Explore the actual travel dashboard, tare-deducted bag weight meters, TSA 3-1-1 checklist audit, emergency QR bag tags, and departure readiness screen — no account or subscription required.'}
+                  ? 'Explorez le véritable tableau de bord de voyage, les jauges de poids avec déduction de la tare, la vérification des liquides TSA 3-1-1 / ACSTA, les étiquettes QR d’urgence et l’écran de préparation — sans compte ni abonnement requis.'
+                  : 'Explore the actual travel dashboard, tare-deducted bag weight meters, US TSA 3-1-1 & Canadian CATSA checklist audit, emergency QR bag tags, and departure readiness screen — no account or subscription required.'}
               </p>
             </div>
 

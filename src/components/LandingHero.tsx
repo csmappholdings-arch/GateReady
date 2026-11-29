@@ -132,7 +132,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     : [
         {
           q: 'Is GateReady really free to use?',
-          a: 'Yes! GateReady offers a 100% free starter plan forever. You can create 1 active trip, track up to 2 bags, look up baggage limits across 42 airlines, run TSA 3-1-1 liquids audits, and sync your data securely across all your personal devices with no credit card required.'
+          a: 'Yes! GateReady offers a 100% free starter plan forever. You can create 1 active trip, track up to 2 bags, look up baggage limits across 42 airlines, run US TSA 3-1-1 & Canadian CATSA liquids audits, and sync your data securely across all your personal devices with no credit card required.'
         },
         {
           q: 'What is included in the 7-day Platinum trial?',
@@ -205,7 +205,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-medium">
               {isFr
                 ? 'Prêt pour un vol sans stress ? Créez votre premier voyage gratuitement et vérifiez les limites aériennes, le poids à vide des valises et les règles TSA 3-1-1 / ACSTA avant le départ.'
-                : 'Ready for a stress-free flight? Start free with your first trip and check airline limits, suitcase tare weight, and TSA 3-1-1 rules before leaving home.'}
+                : 'Ready for a stress-free flight? Start free with your first trip and check airline limits, suitcase tare weight, and US TSA 3-1-1 / Canadian CATSA rules before leaving home.'}
             </p>
             <p className="text-xs sm:text-sm font-semibold tracking-wide text-purple-600 dark:text-purple-400 uppercase">
               {isFr
@@ -300,7 +300,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             </span>
             <span className="flex items-center gap-1.5">
               <Droplets className="w-4 h-4 text-sky-500" />
-              <span>{isFr ? 'Conformité liquides TSA 3-1-1 / ACSTA' : 'TSA 3-1-1 Liquids Compliance'}</span>
+              <span>{isFr ? 'Conformité liquides TSA 3-1-1 / ACSTA' : 'TSA 3-1-1 & CATSA Liquids Compliance'}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <Lock className="w-4 h-4 text-amber-500" />
@@ -314,7 +314,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">{isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
-            <a href={lPath('/tsa-liquids-checker')} className="hover:underline">{isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Liquids Checker'}</a>
+            <a href={lPath('/tsa-liquids-checker')} className="hover:underline">{isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA & CATSA Liquids Checker'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a href={lPath('/carry-on-checker')} className="hover:underline">{isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -522,7 +522,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                     {isFr
                       ? 'Ajoutez vos bagages et articles. GateReady déduit le poids à vide (5,5–7,0 lb en cabine, 8,5–10,5 lb en soute), vérifie les liquides TSA 3-1-1 / ACSTA et vous avertit avant tout dépassement.'
-                      : 'Add your bags and items. GateReady subtracts empty suitcase tare (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked), validates TSA 3-1-1 liquids, and warns you before you ever get close to airline weight limits.'}
+                      : 'Add your bags and items. GateReady subtracts empty suitcase tare (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked), validates TSA 3-1-1 / CATSA liquids, and warns you before you ever get close to airline weight limits.'}
                   </p>
                 </div>
 
@@ -582,7 +582,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             { id: 'dashboard', label: isFr ? 'Tableau de voyage' : 'Trip Dashboard', icon: Plane },
             { id: 'meters', label: isFr ? 'Jauges de poids calibrées' : 'Calibrated Packing Weight Meters', icon: Scale },
             { id: 'tare', label: isFr ? 'Déduction du poids à vide' : 'Tare Weight Deduction', icon: Luggage },
-            { id: 'checklist', label: isFr ? 'Bagages et liquides 3-1-1' : 'Packing & TSA 3-1-1', icon: CheckCircle2 },
+            { id: 'checklist', label: isFr ? 'Bagages et liquides TSA / ACSTA' : 'Packing & TSA / CATSA', icon: CheckCircle2 },
             { id: 'readiness', label: isFr ? 'Préparation au départ' : 'Departure Readiness', icon: ShieldCheck }
           ].map((tab) => {
             const Icon = tab.icon;
@@ -828,20 +828,20 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <div className="space-y-4">
                 <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200 text-xs font-bold">
                   <CheckCircle2 className="w-3.5 h-3.5 text-sky-600" />
-                  <span>{isFr ? 'Liste d’emballage et contrôle 3-1-1' : 'Packing Checklist & TSA 3-1-1 Audit'}</span>
+                  <span>{isFr ? 'Liste d’emballage et contrôle TSA / ACSTA' : 'Packing Checklist & TSA / CATSA Audit'}</span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                   {isFr ? 'Emballage structuré conforme aux règles de sûreté sur les liquides' : 'Organized Packing with Liquids Security Compliance'}
                 </h3>
                 <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {isFr
-                    ? 'Créez des listes par valise et par voyageur. GateReady vérifie chaque contenant face à la limite TSA / ACSTA de 100 mL (3,4 oz) et rappelle les consignes critiques (comme garder les batteries au lithium en cabine).'
-                    : 'Build custom packing lists organized by suitcase and traveler. GateReady automatically checks liquid bottles against TSA 3.4 oz (100ml) rules and enforces airline safety guidelines (such as keeping lithium power banks in carry-ons).'}
+                    ? 'Créez des listes par valise et par voyageur. GateReady vérifie chaque contenant selon votre pays de départ (TSA É.-U. 100 mL / 3,4 oz en sac 1 pinte ; ACSTA Canada 100 mL / 100 g en sac 1 L — règles non interchangeables) et rappelle les consignes critiques (comme garder les batteries au lithium en cabine).'
+                    : 'Build custom packing lists organized by suitcase and traveler. GateReady checks liquid bottles and non-solid foods against your departure country rules (US TSA 3.4 fl oz / 100 mL in a 1-quart zip bag; Canada CATSA 100 mL / 100 g in a 1 L resealable bag — not interchangeable) and reminds you of safety rules (such as keeping lithium power banks in carry-ons).'}
                 </p>
                 <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>{isFr ? 'Contrôle automatique des contenants selon la limite de 100 mL / 3,4 oz' : 'Automatic bottle volume audit against TSA 3.4 oz / 100ml security limits'}</span>
+                    <span>{isFr ? 'Contrôle des contenants selon les limites TSA / ACSTA (≤ 100 mL / 3,4 oz ; décision finale aux agents)' : 'Container volume audit against TSA 3-1-1 & CATSA limits (≤ 3.4 fl oz / 100 mL; officers hold final decision)'}</span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
@@ -889,11 +889,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         {isFr ? 'Shampooing de voyage (90 mL / 3,0 oz)' : 'Travel Shampoo (3.0 fl oz)'}
                       </span>
                       <span className="text-[10px] text-emerald-700 dark:text-emerald-400">
-                        {isFr ? 'Sous la limite de 100 mL / 3,4 oz' : 'Within TSA 3.4 oz limit'}
+                        {isFr ? 'Sous la limite de 100 mL / 3,4 oz' : 'Within 3.4 fl oz / 100 mL limit'}
                       </span>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
-                      {isFr ? '✓ Conforme 3-1-1' : '✓ TSA Compliant'}
+                      {isFr ? '✓ Conforme TSA / ACSTA' : '✓ TSA / CATSA Pass'}
                     </span>
                   </div>
 

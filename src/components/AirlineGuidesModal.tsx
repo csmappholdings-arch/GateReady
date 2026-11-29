@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { airlineLimits } from '../data/allowances';
+import { useLanguage } from '../i18n/LanguageContext';
+import { COUNTRY_NAME_FR, localizeAllowanceLimit } from '../i18n/appFr';
 import { 
   X, 
   Plane, 
@@ -25,22 +27,32 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
   onClose,
   onSelectAirline
 }) => {
+  const { lang, isFr } = useLanguage();
   const [search, setSearch] = useState('');
   const [regionFilter, setRegionFilter] = useState<'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia'>('ALL');
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
-  const filteredAirlines = airlineLimits.filter((airline) => {
-    const matchesSearch = 
-      airline.company.toLowerCase().includes(search.toLowerCase()) ||
-      airline.carryOnLimit.toLowerCase().includes(search.toLowerCase()) ||
-      airline.personalLimit.toLowerCase().includes(search.toLowerCase()) ||
-      (airline.notes && airline.notes.toLowerCase().includes(search.toLowerCase()));
+  const localizedAirlines = airlineLimits.map((a) => localizeAllowanceLimit(a, lang));
+
+  const filteredAirlines = localizedAirlines.filter((airline) => {
+    const q = search.toLowerCase();
+    const matchesSearch =
+      airline.company.toLowerCase().includes(q) ||
+      airline.carryOnLimit.toLowerCase().includes(q) ||
+      airline.personalLimit.toLowerCase().includes(q) ||
+      (airline.notes && airline.notes.toLowerCase().includes(q));
 
     const matchesRegion = regionFilter === 'ALL' || airline.region === regionFilter;
     return matchesSearch && matchesRegion;
   });
+
+  const getRegionLabel = (region: 'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia') => {
+    if (!isFr) return region === 'ALL' ? 'All Airlines (42)' : region;
+    if (region === 'ALL') return 'Toutes (42)';
+    return COUNTRY_NAME_FR[region] || region;
+  };
 
   return createPortal(
     <div 
@@ -59,7 +71,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
             type="button"
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close"
+            aria-label={isFr ? 'Fermer' : 'Close'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -69,15 +81,17 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
               <Plane className="w-4 h-4 text-purple-200" />
             </div>
             <span className="text-[10px] font-black uppercase tracking-wider bg-purple-500/40 text-purple-200 px-2.5 py-0.5 rounded-full">
-              2026 Baggage Intelligence
+              {isFr ? 'Données bagages 2026' : '2026 Baggage Intelligence'}
             </span>
           </div>
 
           <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            42 Airline Baggage Allowance Guides
+            {isFr ? 'Franchises de 42 compagnies aériennes' : '42 Airline Baggage Allowance Guides'}
           </h3>
           <p className="text-xs text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
-            Exact sizer bin measurements, personal item dimensions, and checked weight limits across North American, European, and Asian carriers.
+            {isFr
+              ? 'Dimensions exactes des gabarits, formats d’articles personnels et limites de poids enregistrées chez les transporteurs d’Amérique du Nord, d’Europe et d’Asie.'
+              : 'Exact sizer bin measurements, personal item dimensions, and checked weight limits across North American, European, and Asian carriers.'}
           </p>
         </div>
 
@@ -89,7 +103,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search Air Canada, Delta, United..."
+              placeholder={isFr ? 'Rechercher Air Canada, Delta, United...' : 'Search Air Canada, Delta, United...'}
               className="w-full h-9 pl-9 pr-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
@@ -106,7 +120,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                     : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700'
                 }`}
               >
-                {region === 'ALL' ? 'All Airlines (42)' : region}
+                {getRegionLabel(region)}
               </button>
             ))}
           </div>
@@ -128,7 +142,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                     </h4>
                     {airline.region && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                        {airline.region}
+                        {isFr ? (COUNTRY_NAME_FR[airline.region] || airline.region) : airline.region}
                       </span>
                     )}
                   </div>
@@ -141,23 +155,33 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
 
                   <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-[11px]">
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-750">
-                      <span className="text-[10px] font-bold text-slate-400 block uppercase">Carry-On Bin Limit:</span>
+                      <span className="text-[10px] font-bold text-slate-400 block uppercase">
+                        {isFr ? 'Limite en cabine :' : 'Carry-On Bin Limit:'}
+                      </span>
                       <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
                         {airline.carryOnLimit}
                       </span>
                     </div>
 
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-755">
-                      <span className="text-[10px] font-bold text-slate-400 block uppercase">Personal Item:</span>
+                      <span className="text-[10px] font-bold text-slate-400 block uppercase">
+                        {isFr ? 'Article personnel :' : 'Personal Item:'}
+                      </span>
                       <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
                         {airline.personalLimit}
                       </span>
                     </div>
                   </div>
 
-                  <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-2 px-1">
-                    <span>Carry-on weight: <strong>{airline.carryOnWeightLimit}</strong></span>
-                    <span>Checked bag: <strong>{airline.checkedWeightLimit}</strong></span>
+                  <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-2 px-1 gap-2">
+                    <span>
+                      {isFr ? 'Poids en cabine :' : 'Carry-on weight:'}{' '}
+                      <strong>{airline.carryOnWeightLimit}</strong>
+                    </span>
+                    <span>
+                      {isFr ? 'Bagage enregistré :' : 'Checked bag:'}{' '}
+                      <strong>{airline.checkedWeightLimit}</strong>
+                    </span>
                   </div>
                 </div>
 
@@ -171,7 +195,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                       }}
                       className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                     >
-                      <span>Pack for this Airline</span>
+                      <span>{isFr ? 'Préparer pour cette compagnie' : 'Pack for this Airline'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -183,7 +207,9 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
           {filteredAirlines.length === 0 && (
             <div className="py-12 text-center text-slate-400 space-y-2">
               <Plane className="w-8 h-8 mx-auto opacity-50" />
-              <p className="font-bold">No airlines found matching &ldquo;{search}&rdquo;</p>
+              <p className="font-bold">
+                {isFr ? `Aucune compagnie trouvée pour « ${search} »` : `No airlines found matching "${search}"`}
+              </p>
               <button
                 type="button"
                 onClick={() => {
@@ -192,7 +218,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                 }}
                 className="text-purple-600 font-bold hover:underline"
               >
-                Clear filters
+                {isFr ? 'Effacer les filtres' : 'Clear filters'}
               </button>
             </div>
           )}
@@ -200,13 +226,15 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
 
         {/* Footer */}
         <div className="p-4 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
-          <span>Updated for 2026 sizer regulations · GateReady.ca</span>
+          <span>
+            {isFr ? 'Mis à jour pour les gabarits 2026 · GateReady.ca' : 'Updated for 2026 sizer regulations · GateReady.ca'}
+          </span>
           <button
             type="button"
             onClick={onClose}
             className="h-9 px-5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
           >
-            Close
+            {isFr ? 'Fermer' : 'Close'}
           </button>
         </div>
       </div>

@@ -45,8 +45,8 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/how-it-works': {
     path: '/how-it-works',
     title: 'How It Works – GateReady Packing App Tour',
-    description: 'A step-by-step tour of GateReady: tare weight calculation, TSA 3-1-1 liquids compliance, 42-airline baggage allowance lookup, and departure countdown.',
-    keywords: 'how GateReady works, packing app tutorial, tare weight deduction, airline sizer dimensions, TSA liquids compliance, family packing list, departure countdown, luggage scale',
+    description: 'A step-by-step tour of GateReady: tare weight calculation, US TSA 3-1-1 & Canadian CATSA liquids compliance, 42-airline baggage allowance lookup, and departure countdown.',
+    keywords: 'how GateReady works, packing app tutorial, tare weight deduction, airline sizer dimensions, TSA CATSA liquids compliance, family packing list, departure countdown, luggage scale',
     heading: 'How GateReady Works',
     subheading: 'Your step-by-step packing companion from list creation to the boarding gate.',
     schemaType: 'HowTo'
@@ -54,8 +54,8 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/demo': {
     path: '/demo',
     title: 'Interactive Product Demo – GateReady',
-    description: 'Explore GateReady inside before signing up: interactive trip dashboard, bag weight meters, suitcase tare deduction, TSA 3-1-1 checklist audit, and privacy-safe QR bag tags.',
-    keywords: 'GateReady demo, product walkthrough, luggage weight meter demo, tare weight deduction, TSA 3-1-1 checklist, emergency QR luggage tag',
+    description: 'Explore GateReady inside before signing up: interactive trip dashboard, bag weight meters, suitcase tare deduction, TSA 3-1-1 & CATSA liquids checklist audit, and privacy-safe QR bag tags.',
+    keywords: 'GateReady demo, product walkthrough, luggage weight meter demo, tare weight deduction, TSA 3-1-1 CATSA checklist, emergency QR luggage tag',
     heading: 'See GateReady Inside Before You Sign Up',
     subheading: 'Explore the travel dashboard, bag weight meters, smart packing checklist, emergency QR tags, and departure readiness tools.',
     schemaType: 'WebPage'
@@ -63,8 +63,8 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/faq': {
     path: '/faq',
     title: 'Frequently Asked Questions – GateReady',
-    description: 'Answers to common questions about GateReady packing checklists, 7-day Platinum trial, baggage fee calculations, and TSA 3-1-1 rules.',
-    keywords: 'GateReady FAQ, packing questions, baggage allowance answers, Platinum trial questions, TSA 3-1-1 liquids rule, overweight baggage fees, luggage tare weight help',
+    description: 'Answers to common questions about GateReady packing checklists, 7-day Platinum trial, baggage fee calculations, and US TSA 3-1-1 & Canadian CATSA rules.',
+    keywords: 'GateReady FAQ, packing questions, baggage allowance answers, Platinum trial questions, TSA 3-1-1 CATSA liquids rule, overweight baggage fees, luggage tare weight help',
     heading: 'Frequently Asked Questions',
     subheading: 'Direct answers to the questions travelers ask most.',
     schemaType: 'FAQPage'

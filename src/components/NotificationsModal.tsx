@@ -24,6 +24,7 @@ import {
   dismissNotification 
 } from '../utils/notifications';
 import { trackEvent } from '../utils/analytics';
+import { useLanguage } from '../i18n/LanguageContext';
 
 interface NotificationsModalProps {
   isOpen: boolean;
@@ -40,10 +41,23 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   onSelectNotificationAction,
   onRefreshNotifications
 }) => {
+  const { isFr } = useLanguage();
   const [activeTab, setActiveTab] = useState<'alerts' | 'settings'>('alerts');
   const [prefs, setPrefs] = useState<NotificationPreferences>(getNotificationPreferences);
 
   if (!isOpen) return null;
+
+  const getTriggerLabel = (trigger: InAppNotification['trigger']) => {
+    if (!isFr) return trigger.replace('_', ' ');
+    switch (trigger) {
+      case '14_DAYS': return '14 JOURS';
+      case '7_DAYS': return '7 JOURS';
+      case '3_DAYS': return '3 JOURS';
+      case '24_HOURS': return '24 HEURES';
+      case 'DEPARTURE_DAY': return 'JOUR DU DÉPART';
+      default: return trigger.replace('_', ' ');
+    }
+  };
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -96,10 +110,14 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
             </div>
             <div>
               <h3 className="font-black text-sm sm:text-base text-white">
-                Travel Departure Reminders
+                {isFr ? 'Rappels de départ' : 'Travel Departure Reminders'}
               </h3>
               <p className="text-[11px] text-purple-200/90">
-                {unreadCount > 0 ? `${unreadCount} unread upcoming trip reminders` : 'All caught up on departure reminders'}
+                {unreadCount > 0
+                  ? (isFr
+                      ? `${unreadCount} ${unreadCount === 1 ? 'rappel de départ non lu' : 'rappels de départ non lus'}`
+                      : `${unreadCount} unread upcoming trip reminders`)
+                  : (isFr ? 'Tous vos rappels de départ sont à jour' : 'All caught up on departure reminders')}
               </p>
             </div>
           </div>
@@ -108,7 +126,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label="Close"
+            aria-label={isFr ? 'Fermer' : 'Close'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -126,7 +144,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   : 'text-slate-600 dark:text-slate-300 hover:bg-purple-100 dark:hover:bg-purple-900/40'
               }`}
             >
-              <span>Reminders</span>
+              <span>{isFr ? 'Rappels' : 'Reminders'}</span>
               {unreadCount > 0 && (
                 <span className="px-1.5 py-0.2 rounded-full bg-amber-400 text-purple-950 text-[10px] font-black">
                   {unreadCount}
@@ -143,7 +161,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               }`}
             >
               <Settings className="w-3.5 h-3.5" />
-              <span>Preferences</span>
+              <span>{isFr ? 'Préférences' : 'Preferences'}</span>
             </button>
           </div>
 
@@ -153,7 +171,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               onClick={handleMarkAllRead}
               className="text-[11px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
             >
-              Mark all read
+              {isFr ? 'Tout marquer comme lu' : 'Mark all read'}
             </button>
           )}
         </div>
@@ -168,10 +186,12 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 </div>
                 <div className="space-y-1">
                   <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">
-                    No active departure reminders
+                    {isFr ? 'Aucun rappel de départ actif' : 'No active departure reminders'}
                   </p>
                   <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                    When you create an upcoming trip with departure dates, automated 14-day, 7-day, 3-day, and 24-hour reminders will appear here.
+                    {isFr
+                      ? 'Lorsque vous créez un voyage à venir avec des dates de départ, des rappels automatiques à 14 jours, 7 jours, 3 jours et 24 heures s’affichent ici.'
+                      : 'When you create an upcoming trip with departure dates, automated 14-day, 7-day, 3-day, and 24-hour reminders will appear here.'}
                   </p>
                 </div>
               </div>
@@ -189,7 +209,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-1.5 min-w-0">
                       <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-200 dark:bg-purple-900 text-purple-900 dark:text-purple-200 shrink-0">
-                        {n.trigger.replace('_', ' ')}
+                        {getTriggerLabel(n.trigger)}
                       </span>
                       <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
                         {n.tripName}
@@ -200,7 +220,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                       type="button"
                       onClick={(e) => handleDismiss(n.id, e)}
                       className="text-slate-400 hover:text-rose-500 transition-colors p-1"
-                      title="Dismiss reminder"
+                      title={isFr ? 'Supprimer le rappel' : 'Dismiss reminder'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -217,7 +237,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
                   <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
                     <span className="text-[10px] text-slate-400">
-                      Tap to open trip workspace
+                      {isFr ? 'Toucher pour ouvrir l’espace voyage' : 'Tap to open trip workspace'}
                     </span>
                     <span className="font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1">
                       <span>{n.actionLabel}</span>
@@ -233,10 +253,12 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 flex items-center justify-between">
                 <div>
                   <p className="font-bold text-slate-900 dark:text-white">
-                    Enable Departure Notifications
+                    {isFr ? 'Activer les rappels de départ' : 'Enable Departure Notifications'}
                   </p>
                   <p className="text-[11px] text-slate-500">
-                    Receive timely preparation reminders leading up to your flight
+                    {isFr
+                      ? 'Recevez des rappels de préparation avant votre départ'
+                      : 'Receive timely preparation reminders leading up to your flight'}
                   </p>
                 </div>
                 <button
@@ -256,16 +278,18 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
               <div className="space-y-2">
                 <p className="font-bold uppercase tracking-wider text-[10px] text-slate-400">
-                  Notification Schedule
+                  {isFr ? 'Calendrier des rappels' : 'Notification Schedule'}
                 </p>
 
                 <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-slate-800 dark:text-slate-200">
-                      14 Days Before Departure
+                      {isFr ? '14 jours avant le départ' : '14 Days Before Departure'}
                     </p>
                     <p className="text-[10px] text-slate-500">
-                      Review airline baggage allowance &amp; start packing list
+                      {isFr
+                        ? 'Vérifier la franchise de bagages et commencer la liste d’emballage'
+                        : 'Review airline baggage allowance & start packing list'}
                     </p>
                   </div>
                   <input
@@ -280,10 +304,12 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-slate-800 dark:text-slate-200">
-                      7 Days Before Departure
+                      {isFr ? '7 jours avant le départ' : '7 Days Before Departure'}
                     </p>
                     <p className="text-[10px] text-slate-500">
-                      Check suitcase weights, dimensions &amp; baggage rules
+                      {isFr
+                        ? 'Vérifier le poids, les dimensions et les règles de bagages'
+                        : 'Check suitcase weights, dimensions & baggage rules'}
                     </p>
                   </div>
                   <input
@@ -298,10 +324,12 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-slate-800 dark:text-slate-200">
-                      3 Days Before Departure
+                      {isFr ? '3 jours avant le départ' : '3 Days Before Departure'}
                     </p>
                     <p className="text-[10px] text-slate-500">
-                      Finalize packing checklist &amp; check suitcase scales
+                      {isFr
+                        ? 'Finaliser la liste d’emballage et vérifier les pesées'
+                        : 'Finalize packing checklist & check suitcase scales'}
                     </p>
                   </div>
                   <input
@@ -316,10 +344,12 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 <div className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
                   <div>
                     <p className="font-semibold text-slate-800 dark:text-slate-200">
-                      24 Hours Before Departure
+                      {isFr ? '24 heures avant le départ' : '24 Hours Before Departure'}
                     </p>
                     <p className="text-[10px] text-slate-500">
-                      Final travel readiness check (liquids, passports, flight pass)
+                      {isFr
+                        ? 'Vérification finale de préparation (liquides, passeports, carte d’embarquement)'
+                        : 'Final travel readiness check (liquids, passports, flight pass)'}
                     </p>
                   </div>
                   <input
@@ -338,14 +368,16 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
         {/* Footer */}
         <div className="p-4 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
           <p className="text-[11px] text-slate-500">
-            Reminders auto-calculate based on departure times.
+            {isFr
+              ? 'Les rappels sont calculés automatiquement selon vos heures de départ.'
+              : 'Reminders auto-calculate based on departure times.'}
           </p>
           <button
             type="button"
             onClick={onClose}
             className="h-8 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer"
           >
-            Done
+            {isFr ? 'Terminé' : 'Done'}
           </button>
         </div>
       </div>

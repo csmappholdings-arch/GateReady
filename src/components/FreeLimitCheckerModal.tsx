@@ -2,6 +2,8 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { BagType, BagMaterial, getUserPresetWeightLbs } from '../types/travel';
 import { TRIAL_CTA_LABEL, TRIAL_SECONDARY_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_SECONDARY_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { useLanguage } from '../i18n/LanguageContext';
 import { Zap, X, ArrowRight, ShieldAlert, Sparkles } from 'lucide-react';
 
 interface FreeLimitCheckerModalProps {
@@ -33,6 +35,7 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
   onContinueFree,
   onSeePlans
 }) => {
+  const { isFr } = useLanguage();
   if (!isOpen || !config) return null;
   if (typeof document === 'undefined') return null;
 
@@ -53,13 +56,13 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
   if (config.checkedCount >= 1) {
     allowedBags.push({
       type: 'CHECKED',
-      label: 'Checked Bag 1',
+      label: isFr ? 'Bagage enregistré 1' : 'Checked Bag 1',
       material: 'HARD_SHELL',
       emptyBagWeightLbs: getUserPresetWeightLbs('CHECKED', 'HARD_SHELL')
     });
     allowedBags.push({
       type: 'CARRY_ON',
-      label: 'Carry-On Roller',
+      label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller',
       material: 'HARD_SHELL',
       emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
     });
@@ -68,7 +71,7 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
     if (config.carryOnCount >= 1) {
       allowedBags.push({
         type: 'CARRY_ON',
-        label: 'Carry-On Roller',
+        label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller',
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
       });
@@ -76,14 +79,14 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
     if (config.carryOnCount >= 2) {
       allowedBags.push({
         type: 'CARRY_ON',
-        label: 'Carry-On #2',
+        label: isFr ? 'Cabine #2' : 'Carry-On #2',
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
       });
     } else {
       allowedBags.push({
         type: 'PERSONAL',
-        label: 'Personal Backpack',
+        label: isFr ? 'Sac à dos personnel' : 'Personal Backpack',
         material: 'FABRIC',
         emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC')
       });
@@ -92,19 +95,21 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
 
   // Any extra checked bags beyond 1 are excluded
   for (let i = 2; i <= config.checkedCount; i++) {
-    excludedBags.push(`Checked Bag ${i}`);
+    excludedBags.push(isFr ? `Bagage enregistré ${i}` : `Checked Bag ${i}`);
   }
   for (let i = 2; i <= config.carryOnCount; i++) {
     if (config.checkedCount >= 1 || i > 2) {
-      excludedBags.push(`Carry-On ${i}`);
+      excludedBags.push(isFr ? `Bagage de cabine ${i}` : `Carry-On ${i}`);
     }
   }
 
   const excludedText = excludedBags.length > 0
-    ? excludedBags.join(' and ')
-    : 'extra bags';
+    ? excludedBags.join(isFr ? ' et ' : ' and ')
+    : (isFr ? 'les bagages supplémentaires' : 'extra bags');
 
-  const leftOutNote = `${excludedText} was left out to stay within Free plan limits (1 checked bag max, 2 bags total: 1 checked + 1 carry-on).`;
+  const leftOutNote = isFr
+    ? `${excludedText} ${excludedBags.length > 1 ? 'ont été exclus' : 'a été exclu'} pour respecter les limites du forfait Free (1 bagage enregistré max, 2 bagages au total : 1 enregistré + 1 cabine).`
+    : `${excludedText} was left out to stay within Free plan limits (1 checked bag max, 2 bags total: 1 checked + 1 carry-on).`;
 
   return createPortal(
     <div
@@ -125,10 +130,10 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                Plan Limit Enforcement
+                {isFr ? 'Application des limites du forfait' : 'Plan Limit Enforcement'}
               </span>
               <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                Feature Upgrade Required
+                {isFr ? 'Mise à niveau requise' : 'Feature Upgrade Required'}
               </h3>
             </div>
           </div>
@@ -137,7 +142,7 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label="Close dialog"
+            aria-label={isFr ? 'Fermer la fenêtre' : 'Close dialog'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -146,10 +151,12 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
         {/* Stated Limit Copy & Exact Trial Promise */}
         <div className="p-4 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800/60 mb-4 space-y-1.5">
           <p className="text-xs sm:text-sm font-semibold text-purple-950 dark:text-purple-200 leading-relaxed">
-            Free plan allows 1 Checked Bag per trip (up to 2 bags total). Unlock unlimited bags with your free 7-day trial or any paid plan.
+            {isFr
+              ? 'Le forfait Free permet 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Débloquez les bagages illimités grâce à votre essai gratuit de 7 jours ou à tout forfait payant.'
+              : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Unlock unlimited bags with your free 7-day trial or any paid plan.'}
           </p>
           <p className="text-[11px] font-bold text-purple-800 dark:text-purple-300 leading-relaxed">
-            {TRIAL_TERMS_EXACT}
+            {isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}
           </p>
         </div>
 
@@ -157,14 +164,31 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
         <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 space-y-2 mb-6 text-xs text-amber-950 dark:text-amber-200">
           <div className="flex items-center gap-2 font-bold text-amber-900 dark:text-amber-300">
             <ShieldAlert className="w-4 h-4 shrink-0 text-amber-600" />
-            <span>Configured: {totalRequested} {totalRequested === 1 ? 'bag' : 'bags'} ({config.checkedCount} checked, {config.carryOnCount} carry-on) on {config.carrier}</span>
+            <span>
+              {isFr
+                ? `Configuré : ${totalRequested} ${totalRequested === 1 ? 'bagage' : 'bagages'} (${config.checkedCount} enregistré(s), ${config.carryOnCount} cabine) avec ${config.carrier}`
+                : `Configured: ${totalRequested} ${totalRequested === 1 ? 'bag' : 'bags'} (${config.checkedCount} checked, ${config.carryOnCount} carry-on) on ${config.carrier}`}
+            </span>
           </div>
           <p className="text-[11px] leading-relaxed text-amber-900/90 dark:text-amber-300/90">
-            If you continue with the <strong>Free Plan</strong>, <strong className="text-rose-600 dark:text-rose-400">{excludedText}</strong> will not be included.
+            {isFr ? (
+              <>
+                Si vous continuez avec le <strong>forfait Free</strong>,{' '}
+                <strong className="text-rose-600 dark:text-rose-400">{excludedText}</strong>{' '}
+                {excludedBags.length > 1 ? 'ne seront pas inclus.' : 'ne sera pas inclus.'}
+              </>
+            ) : (
+              <>
+                If you continue with the <strong>Free Plan</strong>,{' '}
+                <strong className="text-rose-600 dark:text-rose-400">{excludedText}</strong> will not be included.
+              </>
+            )}
           </p>
           <div className="pt-1.5 border-t border-amber-200/80 dark:border-amber-800/50 flex items-center justify-between text-[11px] font-bold">
             <span className="text-emerald-700 dark:text-emerald-300">
-              ✓ Free Trip Includes: {allowedBags.map((b) => b.label).join(' + ')} (2 bags total)
+              {isFr
+                ? `✓ Le voyage Free inclut : ${allowedBags.map((b) => b.label).join(' + ')} (2 bagages au total)`
+                : `✓ Free Trip Includes: ${allowedBags.map((b) => b.label).join(' + ')} (2 bags total)`}
             </span>
           </div>
         </div>
@@ -187,7 +211,7 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
               className="flex-1 h-11 px-5 rounded-xl bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-98 text-white text-xs font-black flex items-center justify-center gap-2 shadow-md shadow-purple-600/30 transition-all cursor-pointer"
             >
               <Sparkles className="w-4 h-4 text-amber-300 shrink-0" />
-              <span>{TRIAL_CTA_LABEL}</span>
+              <span>{isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL}</span>
               <ArrowRight className="w-4 h-4 shrink-0" />
             </button>
 
@@ -196,7 +220,7 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
               onClick={onSeePlans}
               className="h-11 px-5 rounded-xl border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-purple-700 dark:text-purple-200 hover:bg-purple-50 dark:hover:bg-slate-700 text-xs font-bold transition-all cursor-pointer shadow-xs shrink-0"
             >
-              {TRIAL_SECONDARY_CTA_LABEL}
+              {isFr ? TRIAL_SECONDARY_CTA_LABEL_FR : TRIAL_SECONDARY_CTA_LABEL}
             </button>
           </div>
 
@@ -205,7 +229,7 @@ export const FreeLimitCheckerModal: React.FC<FreeLimitCheckerModalProps> = ({
             onClick={() => onContinueFree(allowedBags, leftOutNote)}
             className="h-9 px-4 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-all cursor-pointer"
           >
-            Continue with 2 bags free
+            {isFr ? 'Continuer gratuitement avec 2 bagages' : 'Continue with 2 bags free'}
           </button>
         </div>
       </div>

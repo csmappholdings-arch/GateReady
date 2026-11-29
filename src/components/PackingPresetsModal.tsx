@@ -1,17 +1,14 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Trip, Bag } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
-import { FREQUENT_TRAVELER_TEMPLATES, PackingTemplate } from '../data/packingTemplates';
+import { useLanguage } from '../i18n/LanguageContext';
+import { getFrequentTravelerTemplates, PackingTemplate } from '../data/packingTemplates';
 import { 
-  Sparkles, 
-  Briefcase, 
   Check, 
   Plus, 
   X, 
-  Luggage, 
   FolderCheck, 
-  ArrowRight,
   BookmarkPlus
 } from 'lucide-react';
 
@@ -29,8 +26,10 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
   targetBag
 }) => {
   const { addItemToBag } = usePacking();
+  const { lang, isFr } = useLanguage();
 
-  const [selectedTemplate, setSelectedTemplate] = useState<PackingTemplate>(FREQUENT_TRAVELER_TEMPLATES[0]);
+  const builtInTemplates = getFrequentTravelerTemplates(lang);
+  const [selectedTemplate, setSelectedTemplate] = useState<PackingTemplate>(builtInTemplates[0]);
   const [appliedSuccess, setAppliedSuccess] = useState(false);
 
   // Custom User Templates stored in localStorage
@@ -49,6 +48,13 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
 
   const [showSaveCustom, setShowSaveCustom] = useState(false);
   const [customName, setCustomName] = useState('');
+
+  useEffect(() => {
+    const match = builtInTemplates.find((t) => t.id === selectedTemplate.id);
+    if (match) {
+      setSelectedTemplate(match);
+    }
+  }, [lang, builtInTemplates, selectedTemplate.id]);
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
@@ -79,15 +85,17 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
     const newTemplate: PackingTemplate = {
       id: `custom-${Date.now()}`,
       name: customName.trim(),
-      description: `Saved from "${targetBag.label}" with ${targetBag.items.length} ${targetBag.items.length === 1 ? 'item' : 'items'}.`,
+      description: isFr
+        ? `Enregistré depuis « ${targetBag.label} » avec ${targetBag.items.length} ${targetBag.items.length === 1 ? 'article' : 'articles'}.`
+        : `Saved from "${targetBag.label}" with ${targetBag.items.length} ${targetBag.items.length === 1 ? 'item' : 'items'}.`,
       recommendedBagType: targetBag.type,
       idealTripLengthDays: 3,
-      badge: 'Custom',
+      badge: isFr ? 'Perso' : 'Custom',
       items: targetBag.items.map((i) => ({
         name: i.name,
-        category: i.category || 'General',
+        category: i.category || (isFr ? 'Général' : 'General'),
         quantity: i.quantity,
-        location: i.location || 'Main Compartment',
+        location: i.location || (isFr ? 'Compartiment principal' : 'Main Compartment'),
         estimatedWeightLbs: i.customWeightLbs || 0.5
       }))
     };
@@ -104,7 +112,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
     setCustomName('');
   };
 
-  const allTemplates = [...customTemplates, ...FREQUENT_TRAVELER_TEMPLATES];
+  const allTemplates = [...customTemplates, ...builtInTemplates];
 
   return createPortal(
     <div 
@@ -126,16 +134,21 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                Frequent Traveler Packing Presets
+                {isFr ? 'Modèles de bagages pour voyageurs fréquents' : 'Frequent Traveler Packing Presets'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Load a pre-configured template into <strong>{targetBag.label}</strong> so all you have to do is check items off as you pack.
+                {isFr ? (
+                  <>Chargez un modèle préconfiguré dans <strong>{targetBag.label}</strong> pour cocher rapidement vos articles.</>
+                ) : (
+                  <>Load a pre-configured template into <strong>{targetBag.label}</strong> so all you have to do is check items off as you pack.</>
+                )}
               </p>
             </div>
           </div>
 
           <button
             onClick={onClose}
+            aria-label={isFr ? 'Fermer' : 'Close'}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -191,12 +204,18 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
               {appliedSuccess ? (
                 <>
                   <Check className="w-4 h-4 stroke-[3]" />
-                  <span>Loaded to {targetBag.label}!</span>
+                  <span>
+                    {isFr ? `Ajouté dans ${targetBag.label} !` : `Loaded to ${targetBag.label}!`}
+                  </span>
                 </>
               ) : (
                 <>
                   <Plus className="w-4 h-4 stroke-[2.5]" />
-                  <span>Load {selectedTemplate.items.length} Items</span>
+                  <span>
+                    {isFr
+                      ? `Ajouter ${selectedTemplate.items.length} articles`
+                      : `Load ${selectedTemplate.items.length} Items`}
+                  </span>
                 </>
               )}
             </button>
@@ -206,7 +225,9 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
         {/* Items Preview List */}
         <div className="flex-1 overflow-y-auto py-1 space-y-1.5 pr-1">
           <p className="text-[11px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider px-1">
-            Items Included in this Template ({selectedTemplate.items.length})
+            {isFr
+              ? `Articles inclus dans ce modèle (${selectedTemplate.items.length})`
+              : `Items Included in this Template (${selectedTemplate.items.length})`}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {selectedTemplate.items.map((item, idx) => (
@@ -223,7 +244,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                   </p>
                 </div>
                 <span className="text-[11px] font-bold text-purple-600 dark:text-purple-400 shrink-0 bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-md">
-                  x{item.quantity}
+                  ×{item.quantity}
                 </span>
               </div>
             ))}
@@ -233,9 +254,11 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
         {/* Save Custom Template Option */}
         <div className="pt-3 border-t border-slate-100 dark:border-slate-800 shrink-0">
           {!showSaveCustom ? (
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
               <span className="text-xs text-slate-400">
-                Want to save {targetBag.label}'s {targetBag.items.length} current {targetBag.items.length === 1 ? 'item' : 'items'} as a template?
+                {isFr
+                  ? `Enregistrer les ${targetBag.items.length} ${targetBag.items.length === 1 ? 'article actuel' : 'articles actuels'} de ${targetBag.label} comme modèle ?`
+                  : `Want to save ${targetBag.label}'s ${targetBag.items.length} current ${targetBag.items.length === 1 ? 'item' : 'items'} as a template?`}
               </span>
               <button
                 type="button"
@@ -244,7 +267,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                 className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-40"
               >
                 <BookmarkPlus className="w-3.5 h-3.5" />
-                <span>Save Bag as My Preset</span>
+                <span>{isFr ? 'Enregistrer comme modèle perso' : 'Save Bag as My Preset'}</span>
               </button>
             </div>
           ) : (
@@ -253,7 +276,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                 type="text"
                 required
                 autoFocus
-                placeholder="Custom Preset Name (e.g. My Gym & Business Kit)"
+                placeholder={isFr ? 'Nom du modèle perso (ex. Trousse sport et affaires)' : 'Custom Preset Name (e.g. My Gym & Business Kit)'}
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 className="flex-1 h-9 px-3 text-xs font-medium rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
@@ -263,13 +286,13 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                 onClick={() => setShowSaveCustom(false)}
                 className="h-9 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                Cancel
+                {isFr ? 'Annuler' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs cursor-pointer"
               >
-                Save
+                {isFr ? 'Enregistrer' : 'Save'}
               </button>
             </form>
           )}

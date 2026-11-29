@@ -576,7 +576,12 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                       window.location.href = lPath('/pricing');
                       return;
                     }
-                    openPaywall('tour_prompt');
+                    openPaywall(
+                      isFr
+                        ? 'Débloquez tous les outils Silver, Gold et Platinum avec un essai gratuit de 7 jours.'
+                        : 'Unlock all Silver, Gold & Platinum tools with a free 7-day trial.',
+                      { userInitiated: true }
+                    );
                   }}
                   className="px-2.5 py-1 rounded-lg bg-amber-400 hover:bg-amber-300 text-purple-950 text-[10px] font-black uppercase tracking-wider cursor-pointer shrink-0 transition-colors"
                 >
@@ -887,7 +892,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     {/* 2. Silver Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                       <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider block">Silver</span>
-                      <p className="font-black text-white text-xs">$1.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="font-black text-white text-xs">{isFr ? '1,99 $' : '$1.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
                       <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '19,99 $/an (1,67 $/mois) · 2 mois offerts' : '$19.99/year ($1.67/mo) · 2 months free'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? '1 voyageur' : '1 traveler'}</li>
@@ -905,7 +910,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <span className="text-[9px] font-black text-amber-400 uppercase tracking-wider">Gold</span>
                         <span className="text-[7px] bg-amber-400 text-purple-950 font-black px-1 py-0.2 rounded uppercase">{isFr ? 'Populaire' : 'Popular'}</span>
                       </div>
-                      <p className="font-black text-white text-xs">$3.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="font-black text-white text-xs">{isFr ? '3,99 $' : '$3.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
                       <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '29,99 $/an (2,50 $/mois) · -37 %' : '$29.99/year ($2.50/mo) · save 37%'}</p>
                       <ul className="space-y-0.5 text-[9px] text-amber-200/90 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? '2 voyageurs' : '2 travelers'}</li>
@@ -919,7 +924,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     {/* 4. Platinum Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-indigo-500/50 space-y-1">
                       <span className="text-[9px] font-bold text-indigo-300 uppercase tracking-wider block">Platinum</span>
-                      <p className="font-black text-white text-xs">$4.99<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="font-black text-white text-xs">{isFr ? '4,99 $' : '$4.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
                       <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '39,99 $/an (3,33 $/mois) · -33 %' : '$39.99/year ($3.33/mo) · save 33%'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Voyageurs illimités' : 'Unlimited travelers'}</li>
@@ -950,7 +955,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                             window.location.href = lPath('/pricing');
                             return;
                           }
-                          openPaywall('tour_footer');
+                          openPaywall(undefined, { defaultShowPlans: true, userInitiated: true, context: 'plans' });
                         }}
                         className="flex-1 py-2 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-500 to-fuchsia-500 hover:from-amber-300 hover:to-fuchsia-400 text-purple-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
                       >

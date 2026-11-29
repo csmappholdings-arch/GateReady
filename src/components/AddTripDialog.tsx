@@ -47,6 +47,7 @@ import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { hasReachedValueMoment, VALUE_MOMENT_EVENT } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
+import { localizeFareFamily } from '../i18n/airlinesFr';
 
 interface AddTripDialogProps {
   isOpen: boolean;
@@ -557,7 +558,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       return { 
         ...b, 
         type: newType,
-        label: getUpdatedBagLabelForType(b.label, newType),
+        label: getUpdatedBagLabelForType(b.label, newType, lang),
         material: mat,
         emptyBagWeightLbs: getUserPresetWeightLbs(newType, mat)
       };
@@ -807,6 +808,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
   };
 
   const getTab1Label = () => {
+    if (isFr) {
+      switch (travelType) {
+        case 'TRAIN': return '1. Train et trajet';
+        case 'CRUISE': return '1. Croisière et ports';
+        case 'BUS': return '1. Autocar et trajet';
+        case 'CAR': return '1. Route et véhicule';
+        default: return '1. Vol et trajet';
+      }
+    }
     switch (travelType) {
       case 'TRAIN': return '1. Train & Journey';
       case 'CRUISE': return '1. Cruise & Ports';
@@ -1192,7 +1202,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     onChange={(formatted) => {
                       setDestinationCity(formatted);
                       if (step1Error) setStep1Error('');
-                      if (!name || name === 'My Trip') {
+                      if (!name || name === 'My Trip' || name === 'Mon voyage') {
                         setName(isFr ? `Voyage à ${formatted.split(' ')[0]}` : `${formatted.split(' ')[0]} Trip`);
                       }
                     }}
@@ -1326,18 +1336,21 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                       isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
                     }`}
                   >
-                    {airlineFareFamilies.map((fam) => (
-                      <option key={fam.id} value={fam.id}>
-                        {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
-                        {isFr
-                          ? fam.includedCheckedBags > 0
-                            ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
-                            : '0 enregistré inclus'
-                          : fam.includedCheckedBags > 0
-                            ? `${fam.includedCheckedBags} checked included`
-                            : '0 checked included'}
-                      </option>
-                    ))}
+                    {airlineFareFamilies.map((rawFam) => {
+                      const fam = localizeFareFamily(rawFam, companyName, lang);
+                      return (
+                        <option key={fam.id} value={fam.id}>
+                          {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
+                          {isFr
+                            ? fam.includedCheckedBags > 0
+                              ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
+                              : '0 enregistré inclus'
+                            : fam.includedCheckedBags > 0
+                              ? `${fam.includedCheckedBags} checked included`
+                              : '0 checked included'}
+                        </option>
+                      );
+                    })}
                   </select>
                 </div>
               )}

@@ -29,7 +29,7 @@ export const TermsPage: React.FC = () => {
       <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-purple-600" />
-          <span>{isFr ? 'Dernière mise à jour : 26 novembre 2026' : 'Last updated: November 26, 2026'}</span>
+          <span>{isFr ? 'Dernière mise à jour : 29 novembre 2026' : 'Last updated: November 29, 2026'}</span>
         </div>
         <span className="font-semibold text-purple-600 dark:text-purple-400">CSM App Holdings</span>
       </div>

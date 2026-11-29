@@ -112,7 +112,32 @@ export function isEssentialItem(item: PackingItem): boolean {
     /\bvapes?\b/,
     /\be-?cigs?\b/,
     /\bairpods?\b/,
-    /\bheadphones?\b/
+    /\bheadphones?\b/,
+    /\bpasseports?\b/,
+    /\bpi[eè]ce\s*d['’]identit[eé]\b/,
+    /\bpermis\s*de\s*conduire\b/,
+    /\bcarte\s*d['’]embarquement\b/,
+    /\bbillets?\b/,
+    /\bdocuments?\s*de\s*voyage\b/,
+    /\bm[eé]dicaments?\b/,
+    /\bordonnances?\b/,
+    /\binhalateurs?\b/,
+    /\binsuline\b/,
+    /\bordinateurs?\b/,
+    /\btablettes?\b/,
+    /\bt[eé]l[eé]phones?\b/,
+    /\bappareils?\s*photo\b/,
+    /\bportefeuilles?\b/,
+    /\bcartes?\s*de\s*cr[eé]dit\b/,
+    /\bargent\b/,
+    /\bdevises?\b/,
+    /\bbijoux\b/,
+    /\bbagues?\b/,
+    /\bmontres?\b/,
+    /\bcl[eé]s?\b/,
+    /\bbatteries?\s*(?:externes?|portatives?)\b/,
+    /\bchargeurs?\s*portatifs?\b/,
+    /\b[eé]couteurs?\b/
   ];
 
   return essentialPatterns.some((pattern) => pattern.test(name));
@@ -304,7 +329,7 @@ export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): Rebalan
 
         // RULE 1: Prohibited cabin liquids (> 100 ml / 3.4 oz, including Full-Size Toiletries) MUST NEVER move into CARRY_ON or PERSONAL bags!
         if (destBag.type === 'CARRY_ON' || destBag.type === 'PERSONAL') {
-          const liquidCheck = scanItemForLiquids(cand.item.name, destBag.type);
+          const liquidCheck = scanItemForLiquids(cand.item.name, destBag.type, 'INTL', effectiveLang);
           if (liquidCheck.status === 'NON_COMPLIANT') {
             continue; // Disqualified!
           }

@@ -2,16 +2,12 @@ import React from 'react';
 import { Trip, TravelDocumentChecklist, TravelType } from '../types/travel';
 import { 
   FileCheck, 
-  ShieldCheck, 
   CheckCircle2, 
   Circle, 
-  AlertCircle, 
   ArrowRight, 
-  Info,
-  Calendar,
-  Lock,
-  Compass
+  Lock
 } from 'lucide-react';
+import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../utils/analytics';
 
 interface TravelDocumentsChecklistProps {
@@ -32,9 +28,98 @@ interface DocItemConfig {
   linkText?: string;
 }
 
-function getDocumentItems(travelType: TravelType): DocItemConfig[] {
+function getDocumentItems(
+  travelType: TravelType,
+  isFr: boolean,
+  lPath: (p: string) => string
+): DocItemConfig[] {
   const isFlight = travelType === 'PLANE';
   const isCar = travelType === 'CAR';
+
+  if (isFr) {
+    return [
+      {
+        key: 'passportChecked',
+        title: isCar ? 'Permis de conduire et validité du passeport vérifiés' : 'Validité et état du passeport vérifiés',
+        subtitle: isCar
+          ? 'Confirmez que votre permis de conduire est valide et vérifiez la règle des 6 mois pour le passeport si vous traversez une frontière.'
+          : 'Vérifiez que votre passeport est valide au moins 6 mois après votre date de retour.',
+        tag: 'Critique',
+        recommendation: 'Plusieurs destinations refusent l’entrée si le passeport expire dans moins de 6 mois. Vérifiez les pages vierges et l’absence de dégâts d’eau.',
+        officialLink: lPath('/entry-requirements'),
+        linkText: 'Règles de passeport (6 mois)'
+      },
+      {
+        key: 'visaReviewed',
+        title: 'Visa et conditions d’entrée examinés',
+        subtitle: 'Confirmez si votre destination exige un visa électronique (e-Visa), une carte touristique ou un visa à l’arrivée.',
+        tag: 'Obligatoire',
+        recommendation: 'Vérifiez les règles de visa par pays pour les passeports canadiens et américains avant le départ.',
+        officialLink: lPath('/entry-requirements'),
+        linkText: 'Portails d’entrée officiels'
+      },
+      {
+        key: 'boardingPassAvailable',
+        title: isFlight
+          ? 'Carte d’embarquement et enregistrement disponibles'
+          : isCar
+            ? 'Immatriculation, assurance auto et itinéraire enregistrés'
+            : 'Billet et confirmation d’enregistrement disponibles',
+        subtitle: isFlight
+          ? 'L’enregistrement en ligne ouvre 24 heures avant le départ. Enregistrez votre carte mobile dans Apple Wallet ou Google Wallet.'
+          : isCar
+            ? 'Gardez le certificat d’immatriculation et l’assurance auto dans la boîte à gants et téléchargez des cartes GPS hors ligne.'
+            : 'Enregistrez votre billet électronique, code QR ou carte d’embarquement hors ligne avant d’arriver à la gare ou au terminal.',
+        tag: isFlight ? 'Jour du vol' : 'Jour du départ',
+        recommendation: isCar
+          ? 'Téléchargez les cartes hors ligne et enregistrez les numéros d’assistance routière avant de prendre la route.'
+          : 'Prenez une capture d’écran ou enregistrez la carte hors ligne si le Wi-Fi du terminal est instable.'
+      },
+      {
+        key: 'travelAuthorizationsReviewed',
+        title: 'Autorisations électroniques de voyage (ESTA / AVE / ETIAS)',
+        subtitle: 'Assurez-vous que les autorisations préalables requises sont approuvées et actives.',
+        tag: 'Autorisation élec.',
+        recommendation: 'Pour les États-Unis : ESTA. Pour le Canada : AVE. Pour l’Europe : ETIAS (lorsque requis). Soumettez au moins 72 heures à l’avance.'
+      },
+      {
+        key: 'travelInsuranceReviewed',
+        title: 'Assurance voyage maladie et annulation',
+        subtitle: 'Vérifiez les numéros de couverture, les lignes d’urgence médicale 24/7 et le certificat de police.',
+        tag: 'Santé et protection',
+        recommendation: 'Vérifiez les plafonds hospitaliers et gardez les numéros d’urgence enregistrés dans votre téléphone.'
+      },
+      {
+        key: 'hotelConfirmationAvailable',
+        title: 'Confirmations d’hôtel et d’hébergement',
+        subtitle: 'Conservez l’adresse de l’hôtel, les numéros de confirmation, l’heure d’arrivée et le téléphone local.',
+        tag: 'Hébergement',
+        recommendation: 'Les agents frontaliers demandent fréquemment l’adresse civique exacte et le nom de l’hôtel où vous séjournez.'
+      },
+      {
+        key: 'flightConfirmationAvailable',
+        title: isFlight
+          ? 'Confirmation du vol ou transport de retour'
+          : isCar
+            ? 'Réservations de traversier, péages et preuve de retour'
+            : 'Confirmation de voyage retour ou de continuation',
+        subtitle: isCar
+          ? 'Conservez vos réservations de traversier, transpondeurs de péage et dates d’hébergement de retour accessibles hors ligne.'
+          : 'Conservez vos codes de réservation et billets de retour accessibles hors ligne.',
+        tag: 'Preuve de retour',
+        recommendation: isCar
+          ? 'Les agents frontaliers peuvent demander une preuve d’hébergement et vos dates prévues de retour en voiture.'
+          : 'Les transporteurs et douanes exigent souvent une preuve documentée de billet retour ou de continuation avant l’entrée.'
+      },
+      {
+        key: 'emergencyContactNoted',
+        title: 'Contacts d’urgence et adresse de l’ambassade',
+        subtitle: 'Notez l’emplacement du consulat ou de l’ambassade la plus proche et les numéros d’urgence locaux (911/112/999).',
+        tag: 'Urgence',
+        recommendation: 'Connaissez le numéro d’urgence local à 3 chiffres de votre destination avant votre arrivée.'
+      }
+    ];
+  }
 
   return [
     {
@@ -45,7 +130,7 @@ function getDocumentItems(travelType: TravelType): DocItemConfig[] {
         : 'Verify your passport has at least 6 months validity remaining beyond your return date.',
       tag: 'Critical',
       recommendation: 'Many international destinations deny entry if your passport expires within 6 months. Check for clean pages and no water damage.',
-      officialLink: '/entry-requirements/',
+      officialLink: lPath('/entry-requirements'),
       linkText: 'Check 6-Month Passport Rules'
     },
     {
@@ -54,7 +139,7 @@ function getDocumentItems(travelType: TravelType): DocItemConfig[] {
       subtitle: 'Confirm whether your destination mandates an e-Visa, tourist card, or visa upon arrival.',
       tag: 'Required',
       recommendation: 'Review country-specific visa rules for Canadian and US passport holders prior to departure day.',
-      officialLink: '/entry-requirements/',
+      officialLink: lPath('/entry-requirements'),
       linkText: 'Quick-Check Entry Portals'
     },
     {
@@ -124,8 +209,12 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
   trip,
   onUpdateTripDetails
 }) => {
+  const { isFr, lPath } = useLanguage();
   const currentDocs: TravelDocumentChecklist = trip.travelDocuments || {};
-  const documentItems = React.useMemo(() => getDocumentItems(trip.travelType), [trip.travelType]);
+  const documentItems = React.useMemo(
+    () => getDocumentItems(trip.travelType, isFr, lPath),
+    [trip.travelType, isFr, lPath]
+  );
 
   const handleToggle = (key: keyof TravelDocumentChecklist) => {
     const updatedDocs: TravelDocumentChecklist = {
@@ -154,14 +243,16 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
                 <FileCheck className="w-4 h-4" />
               </span>
               <span className="text-xs font-black uppercase tracking-wider text-indigo-300">
-                Pre-Departure Travel Document Readiness
+                {isFr ? 'Préparation des documents avant départ' : 'Pre-Departure Travel Document Readiness'}
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              Travel Document Preparation Checklist
+              {isFr ? 'Liste de vérification des documents de voyage' : 'Travel Document Preparation Checklist'}
             </h2>
             <p className="text-xs text-indigo-100/90 leading-relaxed">
-              Verify critical passport validity, visa clearances, and booking confirmations before departing.
+              {isFr
+                ? 'Vérifiez la validité de votre passeport, les autorisations de visa et vos confirmations avant le départ.'
+                : 'Verify critical passport validity, visa clearances, and booking confirmations before departing.'}
             </p>
           </div>
 
@@ -169,14 +260,14 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
           <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center gap-4 shrink-0">
             <div className="text-right">
               <p className="text-[10px] font-black uppercase tracking-wider text-indigo-200">
-                Documents Ready
+                {isFr ? 'Documents prêts' : 'Documents Ready'}
               </p>
               <p className="text-2xl font-black text-white">
                 {completedCount} <span className="text-xs font-normal text-indigo-200">/ {documentItems.length}</span>
               </p>
             </div>
             <div className="w-12 h-12 rounded-full border-4 border-indigo-400/30 border-t-emerald-400 flex items-center justify-center font-black text-xs text-white">
-              {progressPercent}%
+              {isFr ? `${progressPercent} %` : `${progressPercent}%`}
             </div>
           </div>
         </div>
@@ -185,7 +276,15 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
         <div className="mt-4 pt-3.5 border-t border-white/15 flex items-start gap-2.5 text-xs text-indigo-200/90">
           <Lock className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <p className="leading-snug text-[11px]">
-            <strong>Security &amp; Privacy Guarantee:</strong> GateReady never asks for, collects, or stores your passport numbers, credit card details, or national IDs. This tool is strictly a readiness checklist. Travelers remain individually responsible for verifying official government entry rules.
+            {isFr ? (
+              <>
+                <strong>Garantie de sécurité et confidentialité :</strong> GateReady ne demande, ne recueille ni ne conserve jamais vos numéros de passeport, numéros de carte de crédit ou pièces d’identité nationales. Cet outil est strictement une liste de vérification. Il appartient à chaque voyageur de vérifier les exigences officielles d’entrée.
+              </>
+            ) : (
+              <>
+                <strong>Security &amp; Privacy Guarantee:</strong> GateReady never asks for, collects, or stores your passport numbers, credit card details, or national IDs. This tool is strictly a readiness checklist. Travelers remain individually responsible for verifying official government entry rules.
+              </>
+            )}
           </p>
         </div>
       </div>
@@ -212,7 +311,11 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
                       ? 'bg-emerald-600 text-white'
                       : 'border-2 border-slate-300 dark:border-slate-700 hover:border-purple-600'
                   }`}
-                  aria-label={isDone ? 'Mark document incomplete' : 'Mark document complete'}
+                  aria-label={
+                    isFr
+                      ? (isDone ? 'Marquer le document comme incomplet' : 'Marquer le document comme complet')
+                      : (isDone ? 'Mark document incomplete' : 'Mark document complete')
+                  }
                 >
                   {isDone ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4 text-transparent" />}
                 </button>

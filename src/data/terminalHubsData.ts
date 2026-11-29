@@ -1,5 +1,7 @@
 import { AIRPORTS_DATABASE, AirportCity } from './airportsData';
 import { TRANSIT_HUBS_DATABASE, TransitHub } from './transitStationsData';
+import { AppLang } from '../i18n/config';
+import { COUNTRY_NAME_FR } from '../i18n/appFr';
 
 export type HubMode = 'FLIGHT' | 'RAIL' | 'CRUISE';
 export type FacilityFilter = 'ALL' | 'WATER' | 'RESTROOM' | 'POWER' | 'FOOD';
@@ -371,14 +373,17 @@ export const CURATED_TERMINAL_DATA: Record<string, TerminalHubData> = {
 export function resolveTerminalHub(
   locationQuery: string,
   mode: HubMode = 'FLIGHT',
-  fallbackDefaultId?: string
+  fallbackDefaultId?: string,
+  lang: AppLang = 'en-CA'
 ): TerminalHubData {
   const clean = (locationQuery || '').trim();
   const lower = clean.toLowerCase();
 
+  const finalize = (hub: TerminalHubData) => localizeTerminalHub(hub, lang);
+
   // 1. Direct key match
   if (CURATED_TERMINAL_DATA[clean]) {
-    return CURATED_TERMINAL_DATA[clean];
+    return finalize(CURATED_TERMINAL_DATA[clean]);
   }
 
   // 2. Search curated database by code, city, or name in same mode
@@ -391,7 +396,7 @@ export function resolveTerminalHub(
       lower.includes(hub.code.toLowerCase()) ||
       hub.name.toLowerCase().includes(lower)
     ) {
-      return hub;
+      return finalize(hub);
     }
   }
 
@@ -406,7 +411,7 @@ export function resolveTerminalHub(
     );
 
     if (airportMatch) {
-      return generateDynamicAirportHub(airportMatch);
+      return finalize(generateDynamicAirportHub(airportMatch));
     }
   }
 
@@ -422,23 +427,25 @@ export function resolveTerminalHub(
   );
 
   if (transitMatch) {
-    return generateDynamicTransitHub(transitMatch, mode);
+    return finalize(generateDynamicTransitHub(transitMatch, mode));
   }
 
   // 5. If query contains a recognizable city name, procedurally build an authentic hub
   if (clean.length > 2) {
-    return generateProceduralHub(clean, mode);
+    return finalize(generateProceduralHub(clean, mode));
   }
 
   // 6. Final fallback
   if (fallbackDefaultId && CURATED_TERMINAL_DATA[fallbackDefaultId]) {
-    return CURATED_TERMINAL_DATA[fallbackDefaultId];
+    return finalize(CURATED_TERMINAL_DATA[fallbackDefaultId]);
   }
-  return mode === 'RAIL'
-    ? CURATED_TERMINAL_DATA['ST-PANCRAS']
-    : mode === 'CRUISE'
-    ? CURATED_TERMINAL_DATA['PORT-MIAMI']
-    : CURATED_TERMINAL_DATA['JFK-T4'];
+  return finalize(
+    mode === 'RAIL'
+      ? CURATED_TERMINAL_DATA['ST-PANCRAS']
+      : mode === 'CRUISE'
+      ? CURATED_TERMINAL_DATA['PORT-MIAMI']
+      : CURATED_TERMINAL_DATA['JFK-T4']
+  );
 }
 
 function generateDynamicAirportHub(airport: AirportCity): TerminalHubData {
@@ -655,5 +662,460 @@ function generateProceduralHub(cityOrQuery: string, mode: HubMode): TerminalHubD
       }
     ],
     isCustomGenerated: true
+  };
+}
+
+function translateGateLabelFr(gate: string): string {
+  return gate
+    .replace(/^Platform\s+/i, 'Quai ')
+    .replace(/^Track\s+/i, 'Voie ')
+    .replace(/^Gate\s+/i, 'Porte ')
+    .replace(/^Gangway Forward\s+/i, 'Passerelle avant ')
+    .replace(/^Gangway Midship\s+/i, 'Passerelle centrale ')
+    .replace(/^Gangway Aft\s+/i, 'Passerelle arrière ')
+    .replace(/^Gangway Bridge\s+/i, 'Passerelle ')
+    .replace(/^Gangway Pier\s+/i, 'Passerelle quai ')
+    .replace(/^Gangway Gate\s+/i, 'Passerelle porte ')
+    .replace(/^Boarding Bridge\s+([A-Z])\s+\(Decks ([^)]+)\)/i, 'Passerelle $1 (Ponts $2)')
+    .replace(/^Boarding Concourse\s+/i, 'Hall d’embarquement ')
+    .replace(/^North Berth \(Gangway 1\)$/i, 'Poste Nord (Passerelle 1)')
+    .replace(/^West Berth \(Gangway 2\)$/i, 'Poste Ouest (Passerelle 2)')
+    .replace(/^East Berth \(Gangway 3\)$/i, 'Poste Est (Passerelle 3)')
+    .replace(/^Suite Priority Boarding$/i, 'Embarquement prioritaire Suite')
+    .replace(/^Suite Priority Access$/i, 'Accès prioritaire Suite')
+    .replace(/^VIP Captains Lounge$/i, 'Salon VIP des capitaines')
+    .replace(/^Priority Deck Access$/i, 'Accès pont prioritaire')
+    .replace(/^Suite Concierge Lounge$/i, 'Salon Concierge Suite')
+    .replace(/^VIP Priority Suite$/i, 'Suite prioritaire VIP');
+}
+
+function translateCuratedCityFr(city: string): string {
+  return city
+    .replace(', USA', ', É.-U.')
+    .replace(', UK', ', R.-U.')
+    .replace('London, R.-U.', 'Londres, R.-U.')
+    .replace('London / Paris High-Speed Rail', 'Train grande vitesse Londres / Paris')
+    .replace('Singapore', 'Singapour')
+    .replace('Netherlands', 'Pays-Bas')
+    .replace('Australia', 'Australie')
+    .replace('Japan', 'Japon')
+    .replace('Spain', 'Espagne');
+}
+
+interface CuratedHubFrOverride {
+  name?: string;
+  terminalName: string;
+  city: string;
+  liquidsStrategyTip: string;
+  facilities: Record<string, { name: string; locationNear: string; details: string }>;
+}
+
+const CURATED_TERMINAL_FR: Record<string, CuratedHubFrOverride> = {
+  'JFK-T4': {
+    name: 'Aéroport international John F. Kennedy de New York',
+    terminalName: 'Aérogare 4 (Hall B, portes B20–B45)',
+    city: 'New York, É.-U.',
+    liquidsStrategyTip: 'La TSA applique strictement la règle 3-1-1 sur les liquides (≤ 3,4 oz liq. / 100 ml par contenant dans 1 sac de 1 pinte). Passez le contrôle avec une bouteille réutilisable VIDE. Dès la sortie de la sûreté, des bornes d’eau réfrigérée Elkay gratuites se trouvent aux portes B23, B31 et B38.',
+    facilities: {
+      'jfk-w1': { name: 'Borne rapide d’eau réfrigérée', locationNear: 'Face à la porte B23', details: 'Eau filtrée froide sans contact avec compteur numérique. Remplit une bouteille de 24 oz en 7 secondes.' },
+      'jfk-w2': { name: 'Station d’hydratation centrale du hall', locationNear: 'Près de l’aire alimentaire, porte B31', details: 'Fontaine double et bec haut débit en acier inoxydable pour bouteilles.' },
+      'jfk-w3': { name: 'Borne de remplissage aile Est', locationNear: 'Entre les portes B38 et B40', details: 'Distributeur d’eau filtrée très froide à côté des toilettes accessibles.' },
+      'jfk-r1': { name: 'Bloc sanitaire A du hall', locationNear: 'À côté de la porte B22', details: 'Grandes cabines universelles accessibles, robinets sans contact, salle d’allaitement.' },
+      'jfk-r2': { name: 'Toilettes B mi-hall', locationNear: 'Face à la porte B30', details: 'Installations entièrement accessibles ADA avec salle à langer calme.' },
+      'jfk-r3': { name: 'Toilettes familiales porte B42', locationNear: 'Près des sièges de la porte B42', details: 'Toilette familiale individuelle accessible avec préposé.' },
+      'jfk-p1': { name: 'Îlot de recharge haute puissance', locationNear: 'Sièges de la porte B26', details: 'USB-C Power Delivery 65 W et prises universelles 110 V CA à chaque siège.' },
+      'jfk-p2': { name: 'Comptoir de travail connecté', locationNear: 'Zone de travail porte B34', details: 'Comptoir haut avec tapis de recharge sans fil et doubles prises CA.' },
+      'jfk-f1': { name: 'Marché frais après-sûreté', locationNear: 'Face à la porte B28', details: 'Salades scellées pour emporter, boissons électrolytiques, café artisanal.' }
+    }
+  },
+  'LHR-T5': {
+    name: 'Aéroport de Londres-Heathrow',
+    terminalName: 'Aérogare 5 (Zone sous douane, portes A)',
+    city: 'Londres, R.-U.',
+    liquidsStrategyTip: 'La sûreté britannique confisque les contenants de liquides de plus de 100 ml. Une fois passé le contrôle vers World Duty Free, des fontaines d’eau froide gratuites se trouvent près des portes A8, A15 et A22.',
+    facilities: {
+      'lhr-w1': { name: 'Fontaine gratuite d’eau réfrigérée', locationNear: 'À côté de l’entrée porte A8', details: 'Distributeur d’eau froide conçu pour les gourdes et bouteilles isothermes.' },
+      'lhr-w2': { name: 'Point d’eau central du hall', locationNear: 'Face au carrefour porte A15', details: 'Borne à bouton-poussoir haut débit avec filtration.' },
+      'lhr-w3': { name: 'Station de remplissage porte A22', locationNear: 'Près des toilettes porte A22', details: 'Fontaine d’eau fraîche avec renfoncement pour gourde.' },
+      'lhr-r1': { name: 'Toilettes centrales de l’aérogare 5', locationNear: 'Derrière la porte A10', details: 'Entièrement accessibles en fauteuil roulant, table à langer, commodités familiales.' },
+      'lhr-r2': { name: 'Toilettes porte A18', locationNear: 'Face à la salle d’attente porte A18', details: 'Grandes cabines accessibles avec eau tiède et table à langer.' },
+      'lhr-p1': { name: 'Banc d’alimentation universel R.-U./UE/É.-U.', locationNear: 'Zone salon porte A12', details: 'Prises multiples universelles acceptant fiches R.-U. 3 broches, européennes et nord-américaines.' }
+    }
+  },
+  'CDG-T2E': {
+    name: 'Aéroport international Paris-Charles-de-Gaulle',
+    terminalName: 'Terminal 2E (Hall K International)',
+    city: 'Paris, France',
+    liquidsStrategyTip: 'La police aux frontières et la sûreté appliquent strictement la limite de 100 ml pour les liquides. Une fois dans le Hall K après le contrôle des passeports, des points d’eau potable gratuits se trouvent près des portes K32 et K44.',
+    facilities: {
+      'cdg-w1': { name: 'Fontaine d’eau potable réfrigérée', locationNear: 'Face à la porte K32', details: 'Eau potable fraîche de Paris avec haut col de remplissage pour bouteilles.' },
+      'cdg-w2': { name: 'Point d’eau Hall K Est', locationNear: 'Près de la porte K44', details: 'Fontaine d’hydratation froide activée par capteur.' },
+      'cdg-r1': { name: 'Bloc sanitaire Hall K', locationNear: 'Mi-hall face à la porte K36', details: 'Toilettes accessibles PMR avec espace dédié aux soins pour bébés.' },
+      'cdg-p1': { name: 'Espace travail et prises USB', locationNear: 'Espace de travail porte K40', details: 'Prises européennes 230 V et doubles bornes de recharge USB-C.' }
+    }
+  },
+  'HND-T3': {
+    name: 'Aéroport international de Tokyo-Haneda',
+    terminalName: 'Aérogare 3 (Hall international)',
+    city: 'Tokyo, Japon',
+    liquidsStrategyTip: 'La sûreté japonaise inspecte les contenants liquides par scanner électronique. Après le contrôle, des bornes d’eau purifiée froide et tempérée sont installées près de tous les blocs de toilettes japonais.',
+    facilities: {
+      'hnd-w1': { name: 'Bar à eau purifiée (froide et tempérée)', locationNear: 'À côté de la porte 108', details: 'Distributeur japonais à filtration multi-étapes et capteur optique sans contact.' },
+      'hnd-w2': { name: 'Point d’hydratation central', locationNear: 'Esplanade porte 114', details: 'Station d’eau fraîche ultra-propre avec gobelets en papier.' },
+      'hnd-r1': { name: 'Blocs sanitaires multifonctions Washlet', locationNear: 'À côté de la porte 111', details: 'Toilettes Toto Washlet à siège chauffant, évier adapté et table à langer.' },
+      'hnd-p1': { name: 'Comptoir de recharge haute vitesse', locationNear: 'Salle d’attente porte 114', details: 'Ports USB-A et USB-C 45 W haute vitesse à chaque poste.' }
+    }
+  },
+  'LAX-TBIT': {
+    name: 'Aéroport international de Los Angeles',
+    terminalName: 'Aérogare internationale Tom Bradley (TBIT)',
+    city: 'Los Angeles, É.-U.',
+    liquidsStrategyTip: 'Les files de la TSA peuvent être achalandées : videz tout liquide avant la file de sûreté. Dans le Great Hall, des bornes rapides se trouvent près des portes 130 et 148.',
+    facilities: {
+      'lax-w1': { name: 'Pôle d’hydratation TBIT Nord', locationNear: 'Près de la porte 130', details: 'Distributeur d’eau réfrigérée filtrée par osmose inverse.' },
+      'lax-w2': { name: 'Borne de remplissage Great Hall', locationNear: 'Près du pavillon alimentaire porte 142', details: 'Distributeur sans contact haute vitesse avec compteur DEL.' },
+      'lax-r1': { name: 'Toilettes du Great Hall', locationNear: 'Face à la porte 134', details: 'Conformes ADA, salles familiales, cabines d’allaitement.' }
+    }
+  },
+  'ORD-T5': {
+    name: "Aéroport international O'Hare de Chicago",
+    terminalName: 'Aérogare 5 (Hall international M)',
+    city: 'Chicago, É.-U.',
+    liquidsStrategyTip: 'Tous les liquides en cabine doivent être de 3,4 oz (100 ml) ou moins. Après le contrôle de sûreté, des bornes d’eau se trouvent aux portes M10, M20 et M32.',
+    facilities: {
+      'ord-w1': { name: 'Borne rapide aérogare 5', locationNear: 'Centre porte M12', details: 'Distributeur d’eau froide sans contact à haut débit.' },
+      'ord-w2': { name: 'Borne de remplissage Hall M Est', locationNear: 'Face à la porte M24', details: 'Fontaine d’eau froide avec indicateur d’état du filtre.' },
+      'ord-r1': { name: 'Bloc sanitaire central Hall M', locationNear: 'Mi-hall à la porte M16', details: 'Grande salle de bain familiale avec table à langer.' }
+    }
+  },
+  'SIN-T3': {
+    name: 'Aéroport de Singapour-Changi',
+    terminalName: 'Aérogare 3 (Hall de transit des départs B)',
+    city: 'Singapour',
+    liquidsStrategyTip: 'À Changi, le contrôle de sûreté des bagages a lieu à chaque porte d’embarquement ! Les liquides achetés dans le hall central ne passent pas en salle d’embarquement sauf sac STEB scellé. Des bornes d’eau dans la salle d’embarquement permettent de remplir une gourde vide juste avant de monter.',
+    facilities: {
+      'sin-w1': { name: 'Fontaine d’eau glacée et chaude', locationNear: 'Zone transit près de la porte B3', details: 'Offre eau glacée et eau chaude à 85 °C pour thé ou lait de bébé.' },
+      'sin-w2': { name: 'Point d’eau en salle d’embarquement', locationNear: 'Salle d’embarquement porte B7', details: 'À l’intérieur de la salle sécurisée après les rayons X de porte.' },
+      'sin-r1': { name: 'Toilettes de luxe Butterfly Garden', locationNear: 'Mezzanine centrale de transit', details: 'Salle de toilette complète, salles d’allaitement, bidets sans contact.' }
+    }
+  },
+  'AMS-LOUNGE1': {
+    name: 'Aéroport d’Amsterdam-Schiphol',
+    terminalName: 'Salon des départs 1 (Halls Schengen B/C)',
+    city: 'Amsterdam, Pays-Bas',
+    liquidsStrategyTip: 'Schiphol utilise des scanners CT permettant de laisser les liquides dans les sacs, mais les limites de format s’appliquent hors UE. En zone sous douane, des fontaines d’eau potable néerlandaise sont près de chaque entrée des portes B et C.',
+    facilities: {
+      'ams-w1': { name: 'Borne d’eau Dopper', locationNear: 'Entrée du hall B', details: 'Eau potable fraîche avec bec dédié aux bouteilles réutilisables.' },
+      'ams-w2': { name: 'Point d’eau central Salon 1', locationNear: 'Face à la porte C5', details: 'Distributeur d’eau filtrée sans contact.' },
+      'ams-r1': { name: 'Toilettes du Salon Schiphol', locationNear: 'Entre les halls B et C', details: 'Accessibles en fauteuil roulant, tables à langer, sèche-mains silencieux.' }
+    }
+  },
+  'SYD-T1': {
+    name: 'Aéroport Kingsford Smith de Sydney',
+    terminalName: 'Aérogare 1 (Hall international portes 10–34)',
+    city: 'Sydney, Australie',
+    liquidsStrategyTip: 'Les services frontaliers australiens appliquent la limite stricte de 100 ml sur les vols internationaux. Des bornes d’eau froide gratuites se trouvent juste après le contrôle des passeports et près de la porte 24.',
+    facilities: {
+      'syd-w1': { name: 'Station d’eau pure de Sydney', locationNear: 'Près de la porte 14', details: 'Distributeur d’eau filtrée froide pour départs internationaux.' },
+      'syd-w2': { name: 'Fontaine de remplissage Hall Sud', locationNear: 'Face à la porte 30', details: 'Fontaine à remplissage rapide pour bouteilles.' },
+      'syd-r1': { name: 'Toilettes départs Aérogare 1', locationNear: 'Mi-hall porte 20', details: 'Commodités familiales accessibles et salles pour parents.' }
+    }
+  },
+  'ST-PANCRAS': {
+    name: 'Gare internationale de Londres St Pancras',
+    terminalName: 'Salon d’embarquement Eurostar (après sûreté et passeport)',
+    city: 'Train grande vitesse Londres / Paris',
+    liquidsStrategyTip: 'Contrairement aux avions, Eurostar autorise les liquides et boissons chaudes au contrôle ! La sûreté reste obligatoire. Dans le salon inférieur, un point d’eau gratuit est situé près du café.',
+    facilities: {
+      'stp-w1': { name: 'Point d’eau départs Eurostar', locationNear: 'Salon central près de Pret', details: 'Station gratuite de remplissage d’eau fraîche en attendant l’appel d’embarquement.' },
+      'stp-w2': { name: 'Station d’eau accès aux quais', locationNear: 'Près de l’escalier roulant quais 7–8', details: 'Distributeur d’eau directe avec bec pour gourdes.' },
+      'stp-r1': { name: 'Toilettes zone départs sécurisée', locationNear: 'Hall inférieur Ouest', details: 'Installations accessibles, tables à langer, cabines larges pour valises.' },
+      'stp-p1': { name: 'Tables de travail ferroviaires', locationNear: 'Zone d’attente quai 5', details: 'Prises britanniques 3 broches et européennes 2 broches pour ordinateurs et téléphones.' }
+    }
+  },
+  'GARE-DE-LYON': {
+    name: 'Paris Gare de Lyon',
+    terminalName: 'Halls 1 et 2 — Départs TGV InOui / Lyria',
+    city: 'Paris, France',
+    liquidsStrategyTip: 'Les billets sont balayés aux portillons d’accès aux quais 20 minutes avant le départ. Fontaines d’eau gratuites et toilettes modernes 2theloo sont situées dans le Hall 1 près des voies.',
+    facilities: {
+      'gdl-w1': { name: 'Fontaine Eau de Paris', locationNear: 'Hall 1 près de la Voie C', details: 'Eau filtrée municipale de Paris avec distributeur réfrigéré.' },
+      'gdl-w2': { name: 'Borne d’eau Hall 2', locationNear: 'Portillons de billets Hall 2', details: 'Point de remplissage de bouteilles à bouton-poussoir.' },
+      'gdl-r1': { name: 'Espace toilettes 2theloo', locationNear: 'Mezzanine Hall 1', details: 'Toilettes entretenues avec préposé, accès PMR, espace bébé.' }
+    }
+  },
+  'TOKYO-STA': {
+    name: 'Gare centrale de Tokyo',
+    terminalName: 'Hall sécurisé Shinkansen Tokaido',
+    city: 'Tokyo, Japon',
+    liquidsStrategyTip: 'Les portillons Shinkansen exigent un billet IC ou QR valide. Dans la zone des trains à grande vitesse, des distributeurs d’eau purifiée et des toilettes japonaises Washlet impeccables bordent les escaliers des voies 14 à 19.',
+    facilities: {
+      'tyo-w1': { name: 'Distributeur d’eau purifiée Shinkansen', locationNear: 'Zone d’attente voies 15–16', details: 'Eau fraîche gratuite pour les voyageurs du train à grande vitesse.' },
+      'tyo-r1': { name: 'Toilettes du hall Shinkansen', locationNear: 'Près de l’escalier voie 17', details: 'Toilettes Toto Washlet, berceau bébé, large accès fauteuil roulant.' },
+      'tyo-f1': { name: 'Marché de boîtes bento Ekiben', locationNear: 'Hall d’attente central', details: 'Plus de 200 boîtes bento régionales japonaises et thé vert pour le trajet.' }
+    }
+  },
+  'MOYNIHAN-NY': {
+    name: 'Moynihan Train Hall de New York',
+    terminalName: 'Hall Amtrak Acela et Empire Service',
+    city: 'New York, É.-U.',
+    liquidsStrategyTip: 'Amtrak n’impose aucune restriction sur les liquides à bord ! Sous la grande verrière du Moynihan Train Hall, des fontaines filtrées Elkay haut débit se trouvent près des escaliers des voies 7 à 12.',
+    facilities: {
+      'nyp-w1': { name: 'Borne d’eau Verrière Moynihan', locationNear: 'Près des escaliers voie 9', details: 'Distributeur rapide sans contact d’eau filtrée glacée avec compteur.' },
+      'nyp-w2': { name: 'Station d’eau Hall Ouest', locationNear: 'Salon d’attente voie 13', details: 'Fontaine double et bec haut débit pour bouteilles de sport.' },
+      'nyp-r1': { name: 'Toilettes du hall principal', locationNear: 'Mi-hall face au service Amtrak', details: 'Cabines accessibles ADA universelles, sans contact, salle d’allaitement.' },
+      'nyp-p1': { name: 'Prises aux sièges détente Amtrak', locationNear: 'Salon réservé aux détenteurs de billets', details: 'Prises CA et ports USB dédiés à chaque siège.' }
+    }
+  },
+  'PORT-MIAMI': {
+    name: 'Terminal de croisières de PortMiami',
+    terminalName: 'Terminal A (Crown of Miami — Hall des passerelles)',
+    city: 'Miami, É.-U.',
+    liquidsStrategyTip: 'La sûreté portuaire passe tous les bagages aux rayons X pour repérer alcool non autorisé ou appareils chauffants. Des distributeurs gratuits d’eau froide et de limonade attendent après la sûreté avant la passerelle.',
+    facilities: {
+      'mia-cw1': { name: 'Station d’hydratation d’embarquement', locationNear: 'Pré-embarquement passerelle 2A', details: 'Distributeur d’eau glacée filtrée en continu pour les croisiéristes.' },
+      'mia-cw2': { name: 'Point d’eau salon arrière', locationNear: 'File passerelle 2C', details: 'Borne sans contact activée par capteur.' },
+      'mia-cr1': { name: 'Toilettes du hall d’embarquement', locationNear: 'Hall principal Est', details: 'Grandes toilettes accessibles pensées pour les familles avec valises.' },
+      'mia-cp1': { name: 'Pôle de recharge embarquement', locationNear: 'Zone sièges section 4', details: 'Bornes de recharge rapide USB-C multicâbles en attendant l’appel.' }
+    }
+  },
+  'PORT-EVERGLADES': {
+    name: 'Terminal de croisières Port Everglades',
+    terminalName: 'Terminal 2 (Hall d’embarquement Ocean Medallion)',
+    city: 'Fort Lauderdale, É.-U.',
+    liquidsStrategyTip: 'Après le contrôle des bagages, le hall climatisé offre des bornes d’eau froide gratuites avant d’emprunter la passerelle vers le navire.',
+    facilities: {
+      'fll-cw1': { name: 'Oasis d’eau Ocean Medallion', locationNear: 'Entrée passerelle A', details: 'Distributeur d’eau froide avec bec pour gourdes réutilisables.' },
+      'fll-cr1': { name: 'Toilettes du hall d’embarquement', locationNear: 'Centre du terminal', details: 'Cabines familiales entièrement accessibles ADA avec tables à langer.' }
+    }
+  },
+  'SOUTHAMPTON-OCEAN': {
+    name: 'Terminal Ocean du port de Southampton',
+    terminalName: 'Ocean Terminal Poste 46 (Hall des départs)',
+    city: 'Southampton, R.-U.',
+    liquidsStrategyTip: 'Les contrôles de sûreté sont rigoureux. Une fois l’inspection des bagages terminée, des fontaines d’eau gratuites se trouvent près de la file des passerelles d’embarquement.',
+    facilities: {
+      'sou-cw1': { name: 'Point d’eau Ocean Terminal', locationNear: 'File porte d’embarquement 1', details: 'Distributeur d’eau froide filtrée à haut débit.' },
+      'sou-cr1': { name: 'Bloc sanitaire Ocean Terminal', locationNear: 'Salle d’attente des passagers', details: 'Accès fauteuil roulant, table à langer, commodités assistées.' }
+    }
+  },
+  'BARCELONA-PORT': {
+    name: 'Terminal de croisières du port de Barcelone',
+    terminalName: 'Moll Adossat Terminal E (Helix Cruise Center)',
+    city: 'Barcelone, Espagne',
+    liquidsStrategyTip: 'Les bagages de cabine passent aux rayons X. Dans le hall moderne Helix, des fontaines filtrées et toilettes familiales sont accessibles juste avant la passerelle du navire.',
+    facilities: {
+      'bcn-cw1': { name: 'Fontaine d’eau froide Helix', locationNear: 'File porte 1', details: 'Fontaine d’eau froide filtrée pour les croisiéristes.' },
+      'bcn-cr1': { name: 'Bloc sanitaire Terminal E', locationNear: 'Centre du hall principal', details: 'Grandes toilettes accessibles avec table à langer.' }
+    }
+  },
+  'VANCOUVER-PORT': {
+    name: 'Terminal de croisières Canada Place de Vancouver',
+    terminalName: 'Quai Canada Place (Terminal croisières Alaska)',
+    city: 'Vancouver, Canada',
+    liquidsStrategyTip: 'Le prédédouanement américain (US CBP) opère à Canada Place pour les croisières vers l’Alaska. Videz vos bouteilles avant la sûreté américaine. Des bornes d’eau fraîche de Colombie-Britannique attendent dans le hall d’embarquement.',
+    facilities: {
+      'yvr-cw1': { name: 'Station d’eau fraîche de C.-B.', locationNear: 'Entrée du poste Ouest', details: 'Distributeur d’eau potable pure et réfrigérée.' },
+      'yvr-cr1': { name: 'Toilettes sécurisées Canada Place', locationNear: 'Centre du hall pré-embarquement', details: 'Pleine accessibilité en fauteuil roulant, espace bagages, salles familiales.' }
+    }
+  }
+};
+
+export function localizeTerminalHub(hub: TerminalHubData, lang: AppLang): TerminalHubData {
+  if (lang !== 'fr-CA') return hub;
+
+  const localizedCountry = COUNTRY_NAME_FR[hub.country] || (hub.country === 'International Destination' ? 'Destination internationale' : hub.country);
+  const localizedGates = hub.gates.map(translateGateLabelFr);
+
+  const curated = CURATED_TERMINAL_FR[hub.id];
+  if (curated) {
+    return {
+      ...hub,
+      name: curated.name || hub.name,
+      terminalName: curated.terminalName,
+      city: curated.city,
+      country: localizedCountry,
+      liquidsStrategyTip: curated.liquidsStrategyTip,
+      gates: localizedGates,
+      facilities: hub.facilities.map((f) => {
+        const fFr = curated.facilities[f.id];
+        return fFr
+          ? { ...f, name: fFr.name, locationNear: fFr.locationNear, details: fFr.details }
+          : f;
+      })
+    };
+  }
+
+  // Dynamic Airport Hub (`dyn-air-...`)
+  if (hub.id.startsWith('dyn-air-')) {
+    const code = hub.code;
+    return {
+      ...hub,
+      terminalName: 'Hall international principal (Portes A1–B8)',
+      city: hub.city.includes(', ')
+        ? `${hub.city.split(', ')[0]}, ${localizedCountry}`
+        : hub.city,
+      country: localizedCountry,
+      liquidsStrategyTip: `Le protocole TSA / OACI limite strictement les liquides en cabine à ≤ 100 ml (3,4 oz liq.). Passez le contrôle de sûreté avec votre gourde vide. Dès la sortie de la sûreté à ${code}, plusieurs bornes d’eau purifiée froide et toilettes familiales sont accessibles.`,
+      gates: localizedGates,
+      facilities: hub.facilities.map((f) => {
+        if (f.id === `${code}-w1`) {
+          return {
+            ...f,
+            name: `${code} · Borne rapide d’eau sous douane`,
+            locationNear: 'Face à la porte A3',
+            details: 'Distributeur sans contact d’eau filtrée froide avec compteur de bouteilles.'
+          };
+        }
+        if (f.id === `${code}-w2`) {
+          return {
+            ...f,
+            name: 'Fontaine d’hydratation du hall central',
+            locationNear: 'Près de l’aire alimentaire porte B4',
+            details: 'Distributeur d’eau fraîche ultra-pure pour bouteilles et gobelets.'
+          };
+        }
+        if (f.id === `${code}-r1`) {
+          return {
+            ...f,
+            name: 'Bloc sanitaire du hall central',
+            locationNear: 'Mi-hall face à la porte A5',
+            details: 'Toilettes familiales accessibles ADA, table à langer, robinets sans contact.'
+          };
+        }
+        if (f.id === `${code}-p1`) {
+          return {
+            ...f,
+            name: 'Prises électriques de recharge rapide',
+            locationNear: 'Îlot de sièges porte A7',
+            details: f.details
+              .replace(/^Standard\s+/i, 'Prises ')
+              .replace(/\s+and USB-C 45W charging ports\.$/i, ' et ports de recharge USB-C 45 W.')
+          };
+        }
+        if (f.id === `${code}-f1`) {
+          return {
+            ...f,
+            name: 'Marché et café après-sûreté',
+            locationNear: 'Près de la porte B2',
+            details: 'Boissons embouteillées, fruits frais, sandwichs artisanaux et collations.'
+          };
+        }
+        return f;
+      })
+    };
+  }
+
+  // Dynamic Transit Hub (`dyn-trn-...`)
+  if (hub.id.startsWith('dyn-trn-')) {
+    const isRail = hub.hubMode === 'RAIL';
+    const cityOnly = hub.city.split(',')[0].trim();
+    return {
+      ...hub,
+      terminalName: isRail
+        ? 'Hall des départs et quais d’embarquement'
+        : 'Terminal d’embarquement et passerelles',
+      city: hub.city.includes(', ') ? `${cityOnly}, ${localizedCountry}` : hub.city,
+      country: localizedCountry,
+      liquidsStrategyTip: isRail
+        ? 'Les liquides et boissons sont permis aux portillons d’accès aux quais ! Des bornes gratuites d’eau fraîche et des toilettes accessibles jalonnent le hall principal des quais.'
+        : 'La sûreté portuaire inspecte tous les bagages pour repérer alcool ou appareils électriques non autorisés. Des points d’eau froide et toilettes familiales se trouvent dans la salle d’attente avant la passerelle du navire.',
+      gates: localizedGates,
+      facilities: hub.facilities.map((f) => {
+        if (f.id.endsWith('-w1')) {
+          return {
+            ...f,
+            name: `${cityOnly} · Point d’eau du hall`,
+            locationNear: isRail ? 'Près de l’accès quai 2' : 'Pré-embarquement passerelle 1',
+            details: 'Distributeur gratuit d’eau filtrée pour bouteilles réutilisables.'
+          };
+        }
+        if (f.id.endsWith('-w2')) {
+          return {
+            ...f,
+            name: 'Fontaine de la salle d’attente départs',
+            locationNear: isRail ? 'Escaliers roulants quai 4' : 'File passerelle 2',
+            details: 'Fontaine d’eau froide avec bec haut débit pour gourdes.'
+          };
+        }
+        if (f.id.endsWith('-r1')) {
+          return {
+            ...f,
+            name: 'Toilettes du hall principal',
+            locationNear: 'Centre de la salle d’attente',
+            details: 'Accès fauteuil roulant, table à langer, cabines spacieuses pour bagages.'
+          };
+        }
+        if (f.id.endsWith('-p1')) {
+          return {
+            ...f,
+            name: 'Tables de travail et prises CA',
+            locationNear: isRail ? 'Zone d’attente quai 3' : 'Salon principal de sièges',
+            details: 'Prises électriques universelles et ports USB.'
+          };
+        }
+        return f;
+      })
+    };
+  }
+
+  // Procedural fallback hub (`dyn-proc-...`)
+  const isRail = hub.hubMode === 'RAIL';
+  const isCruise = hub.hubMode === 'CRUISE';
+  const titleCity = hub.city;
+  return {
+    ...hub,
+    name: isRail
+      ? `Gare centrale de ${titleCity}`
+      : isCruise
+      ? `Terminal de croisières de ${titleCity}`
+      : `Aéroport international de ${titleCity}`,
+    terminalName: isRail
+      ? 'Hall ferroviaire principal (Voies 1–6)'
+      : isCruise
+      ? 'Terminal des passagers (Quais A–C)'
+      : 'Aérogare 1 (Hall des portes 1–11)',
+    country: localizedCountry,
+    liquidsStrategyTip: isRail
+      ? `L’embarquement à la gare centrale de ${titleCity} autorise les liquides à bord. Points de remplissage et toilettes se trouvent le long du hall des quais.`
+      : isCruise
+      ? `La sûreté portuaire de ${titleCity} inspecte les bagages à l’entrée du terminal. Des distributeurs d’eau gratuits jalonnent le couloir d’embarquement.`
+      : 'Les normes TSA et internationales limitent les liquides en cabine à 100 ml / 3,4 oz liq. Gardez votre gourde vide au contrôle et remplissez-la gratuitement aux bornes d’eau en zone sous douane.',
+    gates: localizedGates,
+    facilities: hub.facilities.map((f) => {
+      if (f.id.endsWith('-w1')) {
+        return {
+          ...f,
+          name: `${titleCity} · Borne rapide d’eau potable`,
+          locationNear: isRail ? 'Près de la voie 2' : isCruise ? 'Passerelle quai A' : 'Face à la porte 3',
+          details: 'Distributeur d’eau filtrée froide sans contact avec compteur.'
+        };
+      }
+      if (f.id.endsWith('-w2')) {
+        return {
+          ...f,
+          name: 'Station d’hydratation du hall',
+          locationNear: isRail ? 'Près de la voie 5' : isCruise ? 'Embarquement quai B' : 'Près de la porte 7',
+          details: 'Fontaine d’eau gratuite avec bec pour gourdes de sport.'
+        };
+      }
+      if (f.id.endsWith('-r1')) {
+        return {
+          ...f,
+          name: `${titleCity} · Toilettes du terminal`,
+          locationNear: 'Hall d’attente central',
+          details: 'Toilettes universelles accessibles ADA, table à langer, robinets sans contact.'
+        };
+      }
+      if (f.id.endsWith('-p1')) {
+        return {
+          ...f,
+          name: 'Prises électriques pour poste de travail',
+          locationNear: isRail ? 'Banc d’attente voie 3' : 'Salon d’attente central',
+          details: 'Prises secteur CA haute vitesse et recharge USB-C.'
+        };
+      }
+      return f;
+    })
   };
 }

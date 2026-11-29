@@ -192,9 +192,9 @@ export function scanItemForLiquids(
       detectedKeyword: matchedKeyword,
       capacityOz,
       capacityMl,
-      badgeLabel: isFr ? 'Dépasse 100 mL — bagage enregistré requis' : 'Exceeds 100 mL — checked bags only',
+      badgeLabel: isFr ? 'Dépasse 100 ml — bagages enregistrés seulement' : 'Exceeds 100 mL — checked bags only',
       alertMessage: isFr
-        ? `${sizeStr} dépasse ${ruleName}. Conseil de préparation : déplacez en bagage enregistré, utilisez un contenant ≤ 100 mL ou déclarez s’il s’agit d’une exemption médicale/bébé.`
+        ? `${sizeStr} dépasse ${ruleName}. Conseil de préparation : déplacez en bagage enregistré, utilisez un contenant ≤ 100 ml ou déclarez s’il s’agit d’une exemption médicale/bébé.`
         : `${sizeStr} exceeds ${ruleName}. Planning guidance only — move to Checked Baggage, switch to ≤ 100 mL containers, or declare if medically/infant exempt.`
     };
   }

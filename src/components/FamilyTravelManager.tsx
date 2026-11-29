@@ -5,8 +5,6 @@ import {
   UserPlus, 
   Baby, 
   User, 
-  Sparkles, 
-  CheckCircle2, 
   Luggage, 
   Share2, 
   Copy, 
@@ -14,10 +12,10 @@ import {
   Crown, 
   X,
   Mail,
-  Shield,
   ArrowRight
 } from 'lucide-react';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../utils/analytics';
 
 interface FamilyTravelManagerProps {
@@ -34,10 +32,10 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   onAddFamilyMember,
   onRemoveFamilyMember,
   onUpdateTripDetails,
-  onOpenPricing,
   onFilterByTraveler
 }) => {
   const { tier, isPro, canAddTraveler, openPaywall } = useSubscription();
+  const { isFr, lPath } = useLanguage();
   const [newTravelerName, setNewTravelerName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TravelerCategory>('ADULT');
   const [showShareModal, setShowShareModal] = useState(false);
@@ -47,26 +45,33 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   const [invitedNotice, setInvitedNotice] = useState(false);
   const [travelerLimitError, setTravelerLimitError] = useState<string | null>(null);
 
+  const primaryTravelerFallback = isFr ? 'Voyageur principal (Vous)' : 'Primary Traveler (You)';
+
   const travelers = trip.familyMembers && trip.familyMembers.length > 0
     ? trip.familyMembers
-    : ['Primary Traveler (You)'];
+    : [primaryTravelerFallback];
 
   const allItems = trip.bags.flatMap((b) => b.items);
 
   // Compute individual packing stats for each traveler
   const travelerStats = travelers.map((name) => {
-    // Determine category from name or default
+    const lower = name.toLowerCase();
     let cat: TravelerCategory = 'ADULT';
-    if (name.toLowerCase().includes('child') || name.toLowerCase().includes('kid')) cat = 'CHILD';
-    if (name.toLowerCase().includes('infant') || name.toLowerCase().includes('baby') || name.toLowerCase().includes('toddler')) cat = 'INFANT';
+    if (lower.includes('child') || lower.includes('kid') || lower.includes('enfant')) cat = 'CHILD';
+    if (
+      lower.includes('infant') ||
+      lower.includes('baby') ||
+      lower.includes('toddler') ||
+      lower.includes('bébé') ||
+      lower.includes('nourrisson')
+    ) {
+      cat = 'INFANT';
+    }
 
-    // Find items packed for this traveler
     const items = allItems.filter((i) => i.packedFor === name);
     const packedCount = items.filter((i) => i.isPacked).length;
     const totalCount = items.length;
     const percent = totalCount > 0 ? Math.round((packedCount / totalCount) * 100) : 0;
-
-    // Find bags assigned to this traveler
     const assignedBags = trip.bags.filter((b) => b.assignedTo === name);
 
     return {
@@ -79,6 +84,13 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
     };
   });
 
+  const getCategoryLabel = (cat: TravelerCategory) => {
+    if (!isFr) return cat;
+    if (cat === 'CHILD') return 'Enfant';
+    if (cat === 'INFANT') return 'Bébé';
+    return 'Adulte';
+  };
+
   const handleAddTraveler = (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTravelerName.trim()) return;
@@ -87,17 +99,32 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
     const check = canAddTraveler(travelers.length);
     if (!check.allowed) {
       if (isPro) {
-        setTravelerLimitError(check.reason || 'Traveler limit reached for your current plan.');
+        setTravelerLimitError(
+          check.reason ||
+            (isFr
+              ? 'Limite de voyageurs atteinte pour votre forfait actuel.'
+              : 'Traveler limit reached for your current plan.')
+        );
         return;
       }
       if (openPaywall) {
-        openPaywall(check.reason || 'Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for family members.');
+        openPaywall(
+          check.reason ||
+            (isFr
+              ? 'Passez à Gold (2 voyageurs) ou Platinum (illimité) pour préparer les bagages des membres de votre famille.'
+              : 'Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for family members.')
+        );
       }
       return;
     }
 
     setTravelerLimitError(null);
-    const tag = selectedCategory === 'CHILD' ? ' (Child)' : selectedCategory === 'INFANT' ? ' (Infant)' : '';
+    const tag =
+      selectedCategory === 'CHILD'
+        ? isFr ? ' (Enfant)' : ' (Child)'
+        : selectedCategory === 'INFANT'
+          ? isFr ? ' (Bébé)' : ' (Infant)'
+          : '';
     const formattedName = `${newTravelerName.trim()}${tag}`;
     onAddFamilyMember(trip.id, formattedName);
     setNewTravelerName('');
@@ -110,7 +137,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
 
     if (tier === 'FREE') {
       if (openPaywall) {
-        openPaywall('Family & companion trip collaboration is unlocked with Gold ($3.99/mo) and Platinum.');
+        openPaywall(
+          isFr
+            ? 'La collaboration familiale et avec vos compagnons de voyage est débloquée avec Gold (3,99 $/mois) et Platinum.'
+            : 'Family & companion trip collaboration is unlocked with Gold ($3.99/mo) and Platinum.'
+        );
       }
       return;
     }
@@ -134,7 +165,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
 
   const handleCopyShareLink = () => {
     if (typeof window !== 'undefined') {
-      const shareUrl = `${window.location.origin}/?tripId=${trip.id}&share=family`;
+      const shareUrl = `${window.location.origin}${lPath('/')}?tripId=${trip.id}&share=family`;
       navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 3000);
@@ -151,14 +182,16 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               <Users className="w-4 h-4" />
             </span>
             <span className="text-xs font-black uppercase tracking-wider text-purple-300">
-              Family &amp; Group Travel Workspace
+              {isFr ? 'Espace voyage en famille et en groupe' : 'Family & Group Travel Workspace'}
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            Traveller Preparation &amp; Shared Packing
+            {isFr ? 'Préparation des voyageurs et bagages partagés' : 'Traveller Preparation & Shared Packing'}
           </h2>
           <p className="text-xs text-purple-100/90 leading-relaxed">
-            Manage individual wardrobes for adults, children, and infants. Track who is ready to depart.
+            {isFr
+              ? 'Gérez la garde-robe de chaque adulte, enfant et bébé. Suivez qui est prêt pour le départ.'
+              : 'Manage individual wardrobes for adults, children, and infants. Track who is ready to depart.'}
           </p>
         </div>
 
@@ -169,7 +202,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
             className="h-10 px-4 rounded-xl bg-white hover:bg-purple-50 text-purple-950 font-black text-xs flex items-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
           >
             <Share2 className="w-4 h-4 text-purple-600" />
-            <span>Invite Family Member</span>
+            <span>{isFr ? 'Inviter un membre de la famille' : 'Invite Family Member'}</span>
           </button>
         </div>
       </div>
@@ -177,13 +210,16 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
       {/* Add New Traveler Form */}
       <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
         <form onSubmit={handleAddTraveler} className="space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <span className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
-              Add Traveler to Trip
+              {isFr ? 'Ajouter un voyageur au voyage' : 'Add Traveler to Trip'}
             </span>
             {tier === 'FREE' && travelers.length >= 1 && (
               <span className="text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1">
-                <Crown className="w-3 h-3" /> Gold unlocks 2 travelers · Platinum unlocks unlimited
+                <Crown className="w-3 h-3" />{' '}
+                {isFr
+                  ? 'Gold débloque 2 voyageurs · Platinum débloque l’illimité'
+                  : 'Gold unlocks 2 travelers · Platinum unlocks unlimited'}
               </span>
             )}
           </div>
@@ -194,7 +230,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               required
               value={newTravelerName}
               onChange={(e) => setNewTravelerName(e.target.value)}
-              placeholder="e.g. Sarah, Liam, Grandma Rose"
+              placeholder={isFr ? 'ex. Sarah, Liam, Mamie Rose' : 'e.g. Sarah, Liam, Grandma Rose'}
               className="flex-1 h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500"
             />
 
@@ -210,7 +246,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
-                <span>Adult</span>
+                <span>{isFr ? 'Adulte' : 'Adult'}</span>
               </button>
               <button
                 type="button"
@@ -222,7 +258,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>Child</span>
+                <span>{isFr ? 'Enfant' : 'Child'}</span>
               </button>
               <button
                 type="button"
@@ -234,7 +270,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 }`}
               >
                 <Baby className="w-3.5 h-3.5" />
-                <span>Infant</span>
+                <span>{isFr ? 'Bébé' : 'Infant'}</span>
               </button>
             </div>
 
@@ -243,7 +279,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               className="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
-              <span>Add Traveler</span>
+              <span>{isFr ? 'Ajouter un voyageur' : 'Add Traveler'}</span>
             </button>
           </div>
           {travelerLimitError && (
@@ -278,17 +314,19 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                       {stat.name}
                     </h3>
                     <span className="text-[10px] font-black uppercase tracking-wider text-slate-400">
-                      {stat.category}
+                      {getCategoryLabel(stat.category)}
                     </span>
                   </div>
                 </div>
 
-                {travelers.length > 1 && stat.name !== 'Primary Traveler (You)' && (
+                {travelers.length > 1 &&
+                  stat.name !== 'Primary Traveler (You)' &&
+                  stat.name !== 'Voyageur principal (Vous)' && (
                   <button
                     type="button"
                     onClick={() => onRemoveFamilyMember(trip.id, stat.name)}
                     className="p-1 rounded-lg text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                    title={`Remove ${stat.name}`}
+                    title={isFr ? `Retirer ${stat.name}` : `Remove ${stat.name}`}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -299,10 +337,10 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-600 dark:text-slate-400">
-                    Packing Readiness
+                    {isFr ? 'Préparation des bagages' : 'Packing Readiness'}
                   </span>
                   <span className="font-black text-slate-900 dark:text-white">
-                    {stat.percent}%
+                    {isFr ? `${stat.percent} %` : `${stat.percent}%`}
                   </span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
@@ -315,18 +353,22 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 </div>
                 <p className="text-[11px] text-slate-500">
                   {stat.itemsCount === 0 
-                    ? 'No packing items assigned yet' 
-                    : `${stat.packedCount} of ${stat.itemsCount} ${stat.itemsCount === 1 ? 'item' : 'items'} packed`}
+                    ? (isFr ? 'Aucun article assigné pour l’instant' : 'No packing items assigned yet')
+                    : isFr
+                      ? `${stat.packedCount} sur ${stat.itemsCount} ${stat.itemsCount === 1 ? 'article emballé' : 'articles emballés'}`
+                      : `${stat.packedCount} of ${stat.itemsCount} ${stat.itemsCount === 1 ? 'item' : 'items'} packed`}
                 </p>
               </div>
 
               {/* Assigned Luggage */}
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
-                  Assigned Bags:
+                  {isFr ? 'Bagages assignés :' : 'Assigned Bags:'}
                 </span>
                 {stat.assignedBags.length === 0 ? (
-                  <p className="text-slate-400 italic text-[11px]">No bags specifically assigned</p>
+                  <p className="text-slate-400 italic text-[11px]">
+                    {isFr ? 'Aucun bagage assigné en particulier' : 'No bags specifically assigned'}
+                  </p>
                 ) : (
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {stat.assignedBags.map((b) => (
@@ -350,7 +392,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 onClick={() => onFilterByTraveler(stat.name)}
                 className="w-full py-2 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
               >
-                <span>View {stat.name}'s Checklist</span>
+                <span>
+                  {isFr
+                    ? `Voir la liste de ${stat.name}`
+                    : `View ${stat.name}'s Checklist`}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}
@@ -366,48 +412,55 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               <div className="flex items-center gap-2">
                 <Share2 className="w-4 h-4 text-purple-600" />
                 <h3 className="font-black text-sm text-slate-900 dark:text-white">
-                  Collaborate on Trip
+                  {isFr ? 'Collaborer sur ce voyage' : 'Collaborate on Trip'}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowShareModal(false)}
-                className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center"
+                aria-label={isFr ? 'Fermer' : 'Close'}
+                className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              Invite a travel companion or family member to check off items and coordinate suitcases.
+              {isFr
+                ? 'Invitez un compagnon de voyage ou un membre de votre famille à cocher des articles et coordonner les valises.'
+                : 'Invite a travel companion or family member to check off items and coordinate suitcases.'}
             </p>
 
             <form onSubmit={handleCreateShareInvite} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                  Companion Email Address
+                  {isFr ? 'Adresse courriel du compagnon' : 'Companion Email Address'}
                 </label>
                 <input
                   type="email"
                   required
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder="companion@example.com"
+                  placeholder={isFr ? 'compagnon@exemple.com' : 'companion@example.com'}
                   className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                  Access Level
+                  {isFr ? 'Niveau d’accès' : 'Access Level'}
                 </label>
                 <select
                   value={inviteRole}
                   onChange={(e) => setInviteRole(e.target.value as 'VIEWER' | 'EDITOR')}
                   className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 >
-                  <option value="EDITOR">Editor (Can check off items &amp; add luggage)</option>
-                  <option value="VIEWER">Viewer (Read-only itinerary &amp; checklist)</option>
+                  <option value="EDITOR">
+                    {isFr ? 'Éditeur (Peut cocher les articles et ajouter des bagages)' : 'Editor (Can check off items & add luggage)'}
+                  </option>
+                  <option value="VIEWER">
+                    {isFr ? 'Lecteur (Itinéraire et liste en lecture seule)' : 'Viewer (Read-only itinerary & checklist)'}
+                  </option>
                 </select>
               </div>
 
@@ -416,26 +469,34 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 className="w-full h-10 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <Mail className="w-3.5 h-3.5" />
-                <span>Send Collaboration Invite</span>
+                <span>{isFr ? 'Envoyer l’invitation de collaboration' : 'Send Collaboration Invite'}</span>
               </button>
             </form>
 
             {invitedNotice && (
               <div className="p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs flex items-center gap-2">
                 <Check className="w-4 h-4 text-emerald-600" />
-                <span>Collaboration invite recorded successfully!</span>
+                <span>
+                  {isFr ? 'Invitation de collaboration enregistrée avec succès !' : 'Collaboration invite recorded successfully!'}
+                </span>
               </div>
             )}
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
-              <span className="text-[11px] text-slate-400">Or share instant read link:</span>
+              <span className="text-[11px] text-slate-400">
+                {isFr ? 'Ou partager un lien de lecture :' : 'Or share instant read link:'}
+              </span>
               <button
                 type="button"
                 onClick={handleCopyShareLink}
                 className="text-xs font-bold text-purple-600 hover:underline flex items-center gap-1 cursor-pointer"
               >
                 {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedLink ? 'Link Copied!' : 'Copy Share Link'}</span>
+                <span>
+                  {copiedLink
+                    ? (isFr ? 'Lien copié !' : 'Link Copied!')
+                    : (isFr ? 'Copier le lien de partage' : 'Copy Share Link')}
+                </span>
               </button>
             </div>
           </div>

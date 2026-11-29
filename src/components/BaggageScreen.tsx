@@ -99,7 +99,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'unpacked' | 'packed'>('all');
   const [quickItemInput, setQuickItemInput] = useState('');
-  const [quickItemCategory, setQuickItemCategory] = useState('Main Compartment');
+  const [quickItemCategory, setQuickItemCategory] = useState(() =>
+    isFr ? 'Compartiment principal' : 'Main Compartment'
+  );
 
   // Currently active bag
   const activeBag = useMemo(() => {
@@ -382,11 +384,11 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   // Quick suggestions for active bag type
   const quickSuggestions = useMemo(() => {
     if (!activeBag) return [];
-    const suggestions = DefaultSuggestions.getSuggestionsFor(activeBag.type);
+    const suggestions = DefaultSuggestions.getSuggestionsFor(activeBag.type, lang);
     return suggestions.filter(
       (sug) => !activeBag.items.some((item) => item.name.toLowerCase() === sug.toLowerCase())
     ).slice(0, 6);
-  }, [activeBag]);
+  }, [activeBag, lang]);
 
   const handleQuickAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -397,7 +399,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       quickItemInput.trim(),
       quickItemCategory,
       1,
-      activeBag.assignedTo || trip.familyMembers?.[0] || 'Traveler 1'
+      activeBag.assignedTo || trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1')
     );
     setQuickItemInput('');
   };
@@ -1097,11 +1099,21 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               aria-label={isFr ? 'Compartiment de l’article' : 'Item Compartment'}
               className="h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 focus:outline-hidden cursor-pointer"
             >
-              <option value="Main Compartment">{isFr ? 'Compartiment principal' : 'Main Compartment'}</option>
-              <option value="Front Zipper Pocket">{isFr ? 'Poche avant' : 'Front Pocket'}</option>
-              <option value="Toiletry Pouch">{isFr ? 'Trousse de toilette' : 'Toiletry Pouch'}</option>
-              <option value="Laptop Sleeve">{isFr ? 'Pochette portable' : 'Laptop Sleeve'}</option>
-              <option value="Shoe Compartment">{isFr ? 'Compartiment chaussures' : 'Shoe Compartment'}</option>
+              <option value={isFr ? 'Compartiment principal' : 'Main Compartment'}>
+                {isFr ? 'Compartiment principal' : 'Main Compartment'}
+              </option>
+              <option value={isFr ? 'Poche avant à glissière' : 'Front Zipper Pocket'}>
+                {isFr ? 'Poche avant' : 'Front Pocket'}
+              </option>
+              <option value={isFr ? 'Trousse de toilette' : 'Toiletry Pouch'}>
+                {isFr ? 'Trousse de toilette' : 'Toiletry Pouch'}
+              </option>
+              <option value={isFr ? 'Pochette portable' : 'Laptop Sleeve'}>
+                {isFr ? 'Pochette portable' : 'Laptop Sleeve'}
+              </option>
+              <option value={isFr ? 'Compartiment chaussures' : 'Shoe Compartment'}>
+                {isFr ? 'Compartiment chaussures' : 'Shoe Compartment'}
+              </option>
             </select>
 
             <button
@@ -1123,7 +1135,16 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 <button
                   key={i}
                   type="button"
-                  onClick={() => addItemToBag(trip.id, activeBag.id, sug, 'Main Compartment', 1, activeBag.assignedTo)}
+                  onClick={() =>
+                    addItemToBag(
+                      trip.id,
+                      activeBag.id,
+                      sug,
+                      isFr ? 'Compartiment principal' : 'Main Compartment',
+                      1,
+                      activeBag.assignedTo
+                    )
+                  }
                   className="h-6 px-2 text-[11px] font-semibold rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800/60 hover:bg-purple-100 cursor-pointer flex items-center gap-1"
                 >
                   <Plus className="w-2.5 h-2.5" />
@@ -1245,7 +1266,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                             return (
                               <span className="px-1.5 py-0.5 rounded-md text-[9px] font-black bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 flex items-center gap-1 shrink-0" title={lq.alertMessage}>
                                 <AlertTriangle className="w-2.5 h-2.5" />
-                                <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 mL — soute seulement' : 'Exceeds 100 mL — checked bags only')}</span>
+                                <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 ml — bagages enregistrés seulement' : 'Exceeds 100 mL — checked bags only')}</span>
                               </span>
                             );
                           }
@@ -1253,7 +1274,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                             return (
                               <span className="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                <span>{lq.badgeLabel || (isFr ? '≤100 mL conforme' : '≤100 mL Pass')}</span>
+                                <span>{lq.badgeLabel || (isFr ? '≤100 ml conforme' : '≤100 mL Pass')}</span>
                               </span>
                             );
                           }
@@ -1268,7 +1289,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                           return (
                             <span className="px-1.5 py-0.5 rounded-md text-[9px] font-semibold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-0.5 shrink-0">
                               <Droplets className="w-2.5 h-2.5" />
-                              <span>{lq.badgeLabel || (isFr ? '≤100 mL / 3,4 oz' : '≤100 mL / 3.4 fl oz')}</span>
+                              <span>{lq.badgeLabel || (isFr ? '≤100 ml / 3,4 oz' : '≤100 mL / 3.4 fl oz')}</span>
                             </span>
                           );
                         })()}

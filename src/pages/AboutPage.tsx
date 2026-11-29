@@ -31,7 +31,7 @@ export const AboutPage: React.FC = () => {
             </>
           ) : (
             <>
-              GateReady (<strong>gateready.ca</strong>) is a dedicated trip packing app built for travelers who want to eliminate overweight baggage fees, avoid TSA security confiscations, and prevent surprises at the boarding gate.
+              GateReady (<strong>gateready.ca</strong>) is a dedicated trip packing app built for travelers who want to eliminate overweight baggage fees, avoid US TSA and Canadian CATSA security confiscations, and prevent surprises at the boarding gate.
             </>
           )}
         </p>
@@ -62,12 +62,12 @@ export const AboutPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <Droplets className="w-4 h-4 text-sky-500" />
-              <span>{isFr ? 'Règle 3-1-1 de la TSA / ACSTA sur les liquides' : 'TSA 3-1-1 Liquids Compliance Rule'}</span>
+              <span>{isFr ? 'Règle 3-1-1 de la TSA / ACSTA sur les liquides' : 'US TSA 3-1-1 & Canadian CATSA Liquids Compliance'}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr
-                ? 'Évalue le volume de vos flacons dans votre bagage de cabine par rapport à la limite de 3,4 oz liq. (100 mL) et vous signale les contenants à déplacer en bagage enregistré.'
-                : 'Evaluates toiletry bottle volumes in carry-on bags against the 3.4 oz (100ml) security limit, advising you to relocate larger bottles to checked luggage.'}
+                ? 'Évalue vos contenants et aliments non solides selon les règles du pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL en sac de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g en sac de 1 L). La décision finale appartient aux agents de contrôle.'
+                : 'Evaluates toiletry bottles and non-solid food sizes against departure-country rules (US TSA ≤ 3.4 fl oz / 100 mL in 1 quart zip bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag). Final clearance rests with airport screening officers.'}
             </p>
           </div>
 

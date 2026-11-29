@@ -164,11 +164,11 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
         <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
           {isFr ? (
             <>
-              Les limites de liquides en bagage de cabine dépendent de l’autorité de sûreté de votre pays de départ. GateReady effectue une vérification fondée sur les règles et votre liste d’articles selon la norme <strong>3,4 oz liq. (100 mL)</strong> avant le départ — ce n’est ni un lecteur de code-barres ni une caméra, et il sert uniquement à la planification (la décision finale appartient aux agents de contrôle à l’aéroport).
+              Les limites de liquides en bagage de cabine dépendent de l’autorité de sûreté de votre pays de départ — les règles de la <strong>TSA américaine</strong> et de l’<strong>ACSTA canadienne</strong> ne sont <strong>pas interchangeables</strong> (format du sac et plafond de 100 g sur les aliments non solides au Canada). GateReady effectue une vérification fondée sur les règles et votre liste d’articles selon la norme <strong>3,4 oz liq. (100 mL)</strong> avant le départ — ce n’est ni un lecteur de code-barres ni une caméra, et il sert uniquement à la planification (la décision finale appartient toujours aux agents de contrôle à l’aéroport).
             </>
           ) : (
             <>
-              Carry-on liquid limits depend on your departure country&apos;s security authority. GateReady performs a rule- and list-based catalog audit against the <strong>3.4 fl oz (100 mL)</strong> standard before departure — it is not a camera or barcode scanner and provides planning guidance only (final clearance rests with airport screening officers).
+              Carry-on liquid limits depend on your departure country&apos;s security authority — <strong>US TSA</strong> and <strong>Canadian CATSA</strong> rules are <strong>not interchangeable</strong> (for example, quart zip-top bags vs. 1-liter resealable bags and CATSA&apos;s explicit 100 g non-solid food cap). GateReady performs a rule- and list-based catalog audit against the <strong>3.4 fl oz (100 mL)</strong> standard before departure — it is not a camera or barcode scanner and provides planning guidance only (airport screening officers always make the final decision).
             </>
           )}
         </p>

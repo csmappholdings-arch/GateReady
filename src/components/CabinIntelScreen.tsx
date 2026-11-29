@@ -3,7 +3,13 @@ import { Trip } from '../types/travel';
 import { useSubscription } from '../context/SubscriptionContext';
 import { usePacking } from '../context/PackingContext';
 import { useLanguage } from '../i18n/LanguageContext';
-import { AIRCRAFT_DATABASE, findAircraftInfo, AircraftInfo } from '../data/aircraftData';
+import {
+  AIRCRAFT_DATABASE,
+  findAircraftInfo,
+  AircraftInfo,
+  localizeAircraftInfo,
+  getAircraftCategoryFr
+} from '../data/aircraftData';
 import { 
   Plane, 
   Train,
@@ -37,7 +43,7 @@ interface CabinIntelScreenProps {
 export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
   const { isPro, openPaywall } = useSubscription();
   const { updateTripDetails } = usePacking();
-  const { isFr } = useLanguage();
+  const { lang, isFr } = useLanguage();
 
   const isFlight = (trip.travelType === 'PLANE' || !trip.travelType) && !['CAR', 'TRAIN', 'CRUISE', 'BUS'].includes(trip.travelType || '');
   const isTrain = trip.travelType === 'TRAIN';
@@ -51,6 +57,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
     : AIRCRAFT_DATABASE[0];
 
   const [selectedAircraft, setSelectedAircraft] = useState<AircraftInfo>(initialAircraft);
+  const displayAircraft = localizeAircraftInfo(selectedAircraft, lang);
   const [searchQuery, setSearchQuery] = useState('');
   const [savedConfirmation, setSavedConfirmation] = useState(false);
 
@@ -718,20 +725,20 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
           <div>
             <div className="flex items-center gap-2">
               <span className="text-xs font-extrabold text-purple-600 dark:text-purple-400 uppercase tracking-wider">
-                {selectedAircraft.manufacturer} · {selectedAircraft.category}
+                {displayAircraft.manufacturer} · {getAircraftCategoryFr(displayAircraft.category, lang)}
               </span>
             </div>
             <h2 className="text-xl font-black text-slate-900 dark:text-white mt-0.5">
-              {selectedAircraft.name}
+              {displayAircraft.name}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {isFr ? 'Codes de modèles courants :' : 'Common model codes:'}{' '}
-              <strong className="text-slate-700 dark:text-slate-300">{selectedAircraft.aliases.slice(0, 5).join(', ')}</strong>
+              <strong className="text-slate-700 dark:text-slate-300">{displayAircraft.aliases.slice(0, 5).join(', ')}</strong>
             </p>
           </div>
 
           <div className="flex items-center gap-2 self-start md:self-center">
-            {getRiskBadge(selectedAircraft.overheadBins.gateCheckRisk)}
+            {getRiskBadge(displayAircraft.overheadBins.gateCheckRisk)}
           </div>
         </div>
 
@@ -749,7 +756,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Prises en classe économique' : 'Economy Class Power'}
               </span>
               <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
-                {selectedAircraft.inSeatPower.economy}
+                {displayAircraft.inSeatPower.economy}
               </p>
             </div>
 
@@ -759,7 +766,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Ports de recharge USB' : 'USB Charging Ports'}
               </span>
               <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
-                {selectedAircraft.inSeatPower.usbPorts}
+                {displayAircraft.inSeatPower.usbPorts}
               </p>
             </div>
 
@@ -769,7 +776,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Compatibilité des prises et puissance' : 'Socket Compatibility & Wattage'}
               </span>
               <p className="text-xs text-slate-500 dark:text-slate-400 pt-1">
-                {selectedAircraft.inSeatPower.socketCompatibility} ({selectedAircraft.inSeatPower.maxWattage})
+                {displayAircraft.inSeatPower.socketCompatibility} ({displayAircraft.inSeatPower.maxWattage})
               </p>
             </div>
           </div>
@@ -783,26 +790,26 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
               <span>{isFr ? 'Configuration des coffres supérieurs' : 'Overhead Bin Fit Architecture'}</span>
             </h3>
             <span className="text-xs font-semibold text-purple-600 dark:text-purple-400">
-              {selectedAircraft.overheadBins.fitRollaboard === 'YES_WHEELS_FIRST'
+              {displayAircraft.overheadBins.fitRollaboard === 'YES_WHEELS_FIRST'
                 ? (isFr ? 'Valise 22 po : roulettes en premier' : 'Fits 22" Roller Wheels-First')
-                : selectedAircraft.overheadBins.fitRollaboard === 'YES_SIDEWAYS'
+                : displayAircraft.overheadBins.fitRollaboard === 'YES_SIDEWAYS'
                 ? (isFr ? 'Valise 22 po : de côté' : 'Fits 22" Roller Sideways')
                 : (isFr ? 'Mise en soute obligatoire à la porte' : 'Valet Gate Check Mandatory')}
             </span>
           </div>
 
           <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            {selectedAircraft.overheadBins.fitDescription}
+            {displayAircraft.overheadBins.fitDescription}
           </p>
 
           <div className="bg-slate-50 dark:bg-slate-800/80 rounded-xl p-3 text-xs text-slate-600 dark:text-slate-400 flex items-start gap-2">
             <Info className="w-4 h-4 text-purple-500 shrink-0 mt-0.5" />
             <div>
               <p className="font-semibold text-slate-800 dark:text-slate-200">
-                {selectedAircraft.overheadBins.riskSummary}
+                {displayAircraft.overheadBins.riskSummary}
               </p>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                {selectedAircraft.overheadBins.valetTagGuidance}
+                {displayAircraft.overheadBins.valetTagGuidance}
               </p>
             </div>
           </div>
@@ -817,7 +824,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
 
           <p className="text-xs text-slate-500 dark:text-slate-400">
             {isFr ? 'Dimensions utiles sous le siège :' : 'Usable under-seat dimensions:'}{' '}
-            <strong className="text-slate-800 dark:text-slate-200">{selectedAircraft.underSeatClearance.dimensions}</strong>
+            <strong className="text-slate-800 dark:text-slate-200">{displayAircraft.underSeatClearance.dimensions}</strong>
           </p>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1 text-xs">
@@ -826,7 +833,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Siège fenêtre' : 'Window Seat'}
               </span>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                {selectedAircraft.underSeatClearance.windowSeatNote}
+                {displayAircraft.underSeatClearance.windowSeatNote}
               </p>
             </div>
 
@@ -835,7 +842,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Siège central' : 'Middle Seat'}
               </span>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                {selectedAircraft.underSeatClearance.middleSeatNote}
+                {displayAircraft.underSeatClearance.middleSeatNote}
               </p>
             </div>
 
@@ -844,21 +851,21 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                 {isFr ? 'Siège couloir' : 'Aisle Seat'}
               </span>
               <p className="text-[11px] text-slate-500 mt-0.5">
-                {selectedAircraft.underSeatClearance.aisleSeatNote}
+                {displayAircraft.underSeatClearance.aisleSeatNote}
               </p>
             </div>
           </div>
         </div>
 
         {/* Section 4: Frequent Flyer Tips */}
-        {selectedAircraft.frequentFlyerTips.length > 0 && (
+        {displayAircraft.frequentFlyerTips.length > 0 && (
           <div className="p-4 rounded-2xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-2">
             <h4 className="text-xs font-bold text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
               <Sparkles className="w-4 h-4 text-amber-500" />
               <span>{isFr ? 'Astuces de voyageurs fréquents pour cet appareil' : 'Frequent Flyer Insider Tips for this Aircraft'}</span>
             </h4>
             <ul className="space-y-1.5 text-xs text-amber-950 dark:text-amber-200 list-disc list-inside">
-              {selectedAircraft.frequentFlyerTips.map((tip, idx) => (
+              {displayAircraft.frequentFlyerTips.map((tip, idx) => (
                 <li key={idx} className="leading-relaxed">
                   {tip}
                 </li>

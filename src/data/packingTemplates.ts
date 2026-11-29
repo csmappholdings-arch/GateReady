@@ -1,4 +1,5 @@
 import { BagType } from '../types/travel';
+import { AppLang, detectLangFromPath } from '../i18n/config';
 
 export interface TemplateItem {
   name: string;
@@ -96,3 +97,88 @@ export const FREQUENT_TRAVELER_TEMPLATES: PackingTemplate[] = [
     ]
   }
 ];
+
+export const FREQUENT_TRAVELER_TEMPLATES_FR: PackingTemplate[] = [
+  {
+    id: '3-day-business',
+    name: 'Voyage d’affaires de 3 jours',
+    description: 'Tenues professionnelles soignées, matériel informatique, trousse de toilette et tenues de soirée.',
+    recommendedBagType: 'CARRY_ON',
+    idealTripLengthDays: 3,
+    badge: 'Affaires',
+    items: [
+      { name: 'Chemises habillées / Chemisiers', category: 'Vêtements', quantity: 3, location: 'Compartiment principal', estimatedWeightLbs: 1.5 },
+      { name: 'Pantalons de ville ajustés', category: 'Vêtements', quantity: 2, location: 'Compartiment principal', estimatedWeightLbs: 2.0 },
+      { name: 'Veston / Blazer', category: 'Vêtements', quantity: 1, location: 'Housse à vêtement', estimatedWeightLbs: 2.2 },
+      { name: 'Chaussures habillées et ceinture', category: 'Chaussures', quantity: 1, location: 'Pochette à chaussures', estimatedWeightLbs: 2.5 },
+      { name: 'Sous-vêtements et chaussettes habillées (3 jours)', category: 'Vêtements', quantity: 3, location: 'Cube de rangement', estimatedWeightLbs: 0.8 },
+      { name: 'T-shirt décontracté et chino pour le soir', category: 'Vêtements', quantity: 1, location: 'Compartiment principal', estimatedWeightLbs: 1.2 },
+      { name: 'Trousse de toilette 3-1-1 TSA/ACSTA et rasoir', category: 'Articles de toilette', quantity: 1, location: 'Pochette supérieure accès rapide', estimatedWeightLbs: 1.2 },
+      { name: 'Ordinateur portable et chargeur 65W GaN', category: 'Électronique', quantity: 1, location: 'Housse matelassée pour ordinateur', estimatedWeightLbs: 3.5 },
+      { name: 'Batterie externe haute capacité (cabine seulement)', category: 'Électronique', quantity: 1, location: 'Pochette avant à glissière', estimatedWeightLbs: 0.9 },
+      { name: 'Insigne d’accès, cartes d’affaires et carnet', category: 'Travail', quantity: 1, location: 'Pochette organiseur', estimatedWeightLbs: 0.5 }
+    ]
+  },
+  {
+    id: 'weekend-getaway',
+    name: 'Escapade de fin de semaine (48 h)',
+    description: 'Essentiels légers pour 48 heures pensés pour tenir facilement en cabine ou dans un article personnel.',
+    recommendedBagType: 'CARRY_ON',
+    idealTripLengthDays: 2,
+    badge: 'Court séjour',
+    items: [
+      { name: 'T-shirts / Hauts décontractés', category: 'Vêtements', quantity: 3, location: 'Compartiment principal', estimatedWeightLbs: 1.2 },
+      { name: 'Jean ou pantalon chino polyvalent', category: 'Vêtements', quantity: 1, location: 'Compartiment principal', estimatedWeightLbs: 1.3 },
+      { name: 'Espadrilles de marche confortables', category: 'Chaussures', quantity: 1, location: 'Compartiment inférieur', estimatedWeightLbs: 1.8 },
+      { name: 'Couche légère / Kangourou à glissière', category: 'Vêtements', quantity: 1, location: 'Dessus du bagage', estimatedWeightLbs: 1.1 },
+      { name: 'Sous-vêtements et socquettes (3 paires)', category: 'Vêtements', quantity: 3, location: 'Petit cube de rangement', estimatedWeightLbs: 0.7 },
+      { name: 'Brosse à dents, dentifrice format voyage et déodorant', category: 'Articles de toilette', quantity: 1, location: 'Pochette à glissière', estimatedWeightLbs: 0.6 },
+      { name: 'Chargeur rapide et câble long de téléphone', category: 'Électronique', quantity: 1, location: 'Pochette latérale en filet', estimatedWeightLbs: 0.4 },
+      { name: 'Lunettes de soleil et parapluie compact', category: 'Accessoires', quantity: 1, location: 'Pochette avant', estimatedWeightLbs: 0.8 }
+    ]
+  },
+  {
+    id: 'tech-nomad',
+    name: 'Nomade numérique et équipement techno',
+    description: 'Configuration complète avec adaptateurs internationaux, câbles de secours et accessoires.',
+    recommendedBagType: 'PERSONAL',
+    idealTripLengthDays: 7,
+    badge: 'Techno',
+    items: [
+      { name: 'Adaptateur électrique universel international', category: 'Électronique', quantity: 1, location: 'Trousse techno', estimatedWeightLbs: 0.6 },
+      { name: 'Casque d’écoute à réduction de bruit', category: 'Électronique', quantity: 1, location: 'Compartiment techno principal', estimatedWeightLbs: 0.8 },
+      { name: 'Concentrateur USB-C multiport (100W)', category: 'Électronique', quantity: 1, location: 'Trousse techno', estimatedWeightLbs: 0.7 },
+      { name: 'Câbles USB-C et Lightning tressés de rechange', category: 'Électronique', quantity: 3, location: 'Organiseur de câbles', estimatedWeightLbs: 0.4 },
+      { name: 'Souris sans fil ultra-mince et tapis', category: 'Électronique', quantity: 1, location: 'Pochette latérale', estimatedWeightLbs: 0.3 },
+      { name: 'Liseuse / Tablette avec support', category: 'Électronique', quantity: 1, location: 'Pochette tablette', estimatedWeightLbs: 1.2 },
+      { name: 'Batterie portative 20 000 mAh (conforme TSA/ACSTA)', category: 'Électronique', quantity: 1, location: 'Accès rapide', estimatedWeightLbs: 1.1 },
+      { name: 'Chiffon pour écran et attaches à câbles', category: 'Accessoires', quantity: 1, location: 'Filet à glissière', estimatedWeightLbs: 0.1 }
+    ]
+  },
+  {
+    id: '1-week-vacation',
+    name: 'Vacances de 7 jours / Famille',
+    description: 'Garde-robe complète d’une semaine, trousse d’hygiène, médicaments et sac pour le linge sale.',
+    recommendedBagType: 'CHECKED',
+    idealTripLengthDays: 7,
+    badge: 'Vacances',
+    items: [
+      { name: 'T-shirts / Hauts de tous les jours (7)', category: 'Vêtements', quantity: 7, location: 'Grand cube', estimatedWeightLbs: 3.2 },
+      { name: 'Pantalons, jeans et bas décontractés (3)', category: 'Vêtements', quantity: 3, location: 'Fond de la valise', estimatedWeightLbs: 3.8 },
+      { name: 'Tenues de soirée / restaurant (2)', category: 'Vêtements', quantity: 2, location: 'Section centrale', estimatedWeightLbs: 2.2 },
+      { name: 'Sous-vêtements et chaussettes (8 paires)', category: 'Vêtements', quantity: 8, location: 'Cube sous-vêtements', estimatedWeightLbs: 1.8 },
+      { name: 'Pyjamas / Vêtements de nuit (2)', category: 'Vêtements', quantity: 2, location: 'Pochette latérale', estimatedWeightLbs: 1.0 },
+      { name: 'Chaussures décontractées et chaussures habillées', category: 'Chaussures', quantity: 2, location: 'Sacs à chaussures', estimatedWeightLbs: 3.6 },
+      { name: 'Trousse de toilette complète et soins de la peau', category: 'Articles de toilette', quantity: 1, location: 'Pochette étanche (bagage enregistré)', estimatedWeightLbs: 2.5 },
+      { name: 'Trousse de premiers soins, antidouleurs et pansements', category: 'Médicaments', quantity: 1, location: 'Filet intérieur', estimatedWeightLbs: 0.8 },
+      { name: 'Défroisseur compact de voyage', category: 'Appareils', quantity: 1, location: 'Coin de la valise', estimatedWeightLbs: 1.4 },
+      { name: 'Sac à cordon pour linge sale', category: 'Organisation', quantity: 1, location: 'Séparateur à glissière', estimatedWeightLbs: 0.2 }
+    ]
+  }
+];
+
+export function getFrequentTravelerTemplates(lang?: AppLang): PackingTemplate[] {
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  return activeLang === 'fr-CA' ? FREQUENT_TRAVELER_TEMPLATES_FR : FREQUENT_TRAVELER_TEMPLATES;
+}

@@ -1,6 +1,6 @@
 import { AppLang } from './config';
 import { AirlineGuideItem } from '../data/airlineGuidesData';
-import { AirlineFeeData, BagFeeCalculationResult, getSplitBagUsdNotes } from '../data/baggageFeeData';
+import { AirlineFeeData, BagFeeCalculationResult, getSplitBagUsdNotes, AIRLINE_BAGGAGE_FEES } from '../data/baggageFeeData';
 import { AirlineFareFamily } from '../data/airlineFareFamilies';
 import { BaggageLimitInfo } from '../types/travel';
 import {
@@ -25,13 +25,25 @@ export function formatVerifiedDateFr(dateStr: string): string {
 
 export function formatAirlineFeeFr(amount: number, currencySymbol: string, currency: string): string {
   if (amount === 0) return 'Gratuit (0 $)';
-  if (currencySymbol === 'CAD $') return `${amount} $ CAD`;
-  if (currencySymbol === 'AUD $') return `${amount} $ AUD`;
-  if (currencySymbol === '€') return `${amount} € EUR`;
-  if (currencySymbol === '£') return `${amount} £ GBP`;
-  if (currencySymbol === '$') return `${amount} $ ${currency}`;
-  if (currencySymbol.includes(currency)) return `${currencySymbol}${amount}`;
-  return `${currencySymbol}${amount} ${currency}`;
+  const numStr = String(amount).replace('.', ',');
+  if (currencySymbol === 'CAD $') return `${numStr} $ CAD`;
+  if (currencySymbol === 'AUD $') return `${numStr} $ AUD`;
+  if (currencySymbol === '€') return `${numStr} € EUR`;
+  if (currencySymbol === '£') return `${numStr} £ GBP`;
+  if (currencySymbol === '$') return `${numStr} $ ${currency}`;
+  if (currencySymbol.includes(currency)) return `${numStr} ${currencySymbol.trim()}`;
+  return `${numStr} ${currencySymbol.trim()} ${currency}`;
+}
+
+export function formatFeeAmountFr(amount: number, currencySymbol: string, currency: string): string {
+  const numStr = String(amount).replace('.', ',');
+  if (currencySymbol === 'CAD $') return `${numStr} $ CAD`;
+  if (currencySymbol === 'AUD $') return `${numStr} $ AUD`;
+  if (currencySymbol === '€') return `${numStr} €`;
+  if (currencySymbol === '£') return `${numStr} £`;
+  if (currencySymbol === '$') return `${numStr} $ ${currency}`;
+  if (currencySymbol.includes(currency)) return `${numStr} ${currencySymbol.trim()}`;
+  return `${numStr} ${currencySymbol.trim()}`;
 }
 
 export const CALCULATOR_INTRO_COPY_FR =
@@ -1201,93 +1213,106 @@ export function getLocalizedSplitBagUsdNotes(
   };
 }
 
-export function localizeFareFamily(fam: AirlineFareFamily, airlineId: string, lang: AppLang): AirlineFareFamily {
-  if (lang === 'en-CA') return fam;
+export function translateCarryOnRestrictionNotice(s?: string): string | undefined {
+  if (!s) return s;
+  return s
+    .replace(/No overhead carry-on on North America\/Sun flights \(personal item only\)\. \$65 CAD gate-check fee\./i, 'Aucun bagage de cabine sur les vols Amérique du Nord/Soleil (article personnel seulement). Frais de 65 $ CAD à la porte.')
+    .replace(/No overhead carry-on allowed on Canada\/US flights \(under-seat personal item only\)\./i, 'Aucun bagage de cabine autorisé sur les vols Canada/É.-U. (article personnel sous le siège seulement).')
+    .replace(/Overhead carry-on bag is not included \(personal under-seat item only\)\. \$35 CAD fee to check at gate\./i, 'Bagage de cabine en coffre non inclus (article personnel sous le siège seulement). Frais de 35 $ CAD à la porte.')
+    .replace(/ULCC unbundled: Carry-on roller costs ~\$39 CAD\. Only a small personal item \(17 x 13 x 6 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 39 $ CAD. Seul un petit article personnel (17 x 13 x 6 po) est gratuit.')
+    .replace(/Overhead carry-on roller NOT permitted on domestic US flights \(personal under-seat item only; \$75 gate-handling fee if brought\)\./i, 'Bagage de cabine NON permis sur les vols intérieurs É.-U. (article personnel sous le siège seulement ; frais de 75 $ à la porte).')
+    .replace(/ULCC unbundled: Carry-on roller requires a fee \(~\$45 USD\)\. Only a personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : frais requis pour le bagage de cabine (env. 45 $ USD). Seul un article personnel (18 x 14 x 8 po) est gratuit.')
+    .replace(/ULCC unbundled: Carry-on roller costs ~\$49 USD\. Only personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 49 $ USD. Seul l’article personnel (18 x 14 x 8 po) est gratuit.')
+    .replace(/ULCC unbundled: Carry-on roller costs ~\$35 USD\. Only 1 personal item is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 35 $ USD. Seul 1 article personnel est gratuit.')
+    .replace(/ULCC unbundled: Carry-on roller costs ~\$30 USD online\. Only 1 personal under-seat item is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 30 $ USD en ligne. Seul 1 article personnel sous le siège est gratuit.')
+    .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead wheelie bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). Le bagage en coffre exige l’option Priorité (15–25 €).')
+    .replace(/Small under-seat bag only \(45 x 36 x 20 cm\)\. Large overhead cabin bag requires a fee \(£15–£30\)\./i, 'Petit sac sous le siège uniquement (45 x 36 x 20 cm). Le grand bagage de cabine est payant (15–30 £).')
+    .replace(/Under-seat personal item only \(40 x 30 x 15 cm\)\. Overhead cabin bag requires paid add-on \(~€12–€35\+\) or SAS Go Standard\+\./i, 'Article personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage de cabine exige une option payante (~12–35 €+) ou SAS Go Standard+.')
+    .replace(/Under-seat personal bag only \(40 x 30 x 15 cm\)\. Overhead roller requires Classic fare or extra fee\./i, 'Sac personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage en coffre requiert le tarif Classic ou un supplément.')
+    .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead trolley bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). La valise en coffre exige l’option Priority (15–25 €).');
+}
 
-  const translateNotice = (s?: string) => {
-    if (!s) return s;
-    return s
-      .replace(/No overhead carry-on on North America\/Sun flights \(personal item only\)\. \$65 CAD gate-check fee\./i, 'Aucun bagage de cabine sur les vols Amérique du Nord/Soleil (article personnel seulement). Frais de 65 $ CAD à la porte.')
-      .replace(/No overhead carry-on allowed on Canada\/US flights \(under-seat personal item only\)\./i, 'Aucun bagage de cabine autorisé sur les vols Canada/É.-U. (article personnel sous le siège seulement).')
-      .replace(/Overhead carry-on bag is not included \(personal under-seat item only\)\. \$35 CAD fee to check at gate\./i, 'Bagage de cabine en coffre non inclus (article personnel sous le siège seulement). Frais de 35 $ CAD à la porte.')
-      .replace(/ULCC unbundled: Carry-on roller costs ~\$39 CAD\. Only a small personal item \(17 x 13 x 6 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 39 $ CAD. Seul un petit article personnel (17 x 13 x 6 po) est gratuit.')
-      .replace(/Overhead carry-on roller NOT permitted on domestic US flights \(personal under-seat item only; \$75 gate-handling fee if brought\)\./i, 'Bagage de cabine NON permis sur les vols intérieurs É.-U. (article personnel sous le siège seulement ; frais de 75 $ à la porte).')
-      .replace(/ULCC unbundled: Carry-on roller requires a fee \(~\$45 USD\)\. Only a personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : frais requis pour le bagage de cabine (env. 45 $ USD). Seul un article personnel (18 x 14 x 8 po) est gratuit.')
-      .replace(/ULCC unbundled: Carry-on roller costs ~\$49 USD\. Only personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 49 $ USD. Seul l’article personnel (18 x 14 x 8 po) est gratuit.')
-      .replace(/ULCC unbundled: Carry-on roller costs ~\$35 USD\. Only 1 personal item is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 35 $ USD. Seul 1 article personnel est gratuit.')
-      .replace(/ULCC unbundled: Carry-on roller costs ~\$30 USD online\. Only 1 personal under-seat item is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 30 $ USD en ligne. Seul 1 article personnel sous le siège est gratuit.')
-      .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead wheelie bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). Le bagage en coffre exige l’option Priorité (15–25 €).')
-      .replace(/Small under-seat bag only \(45 x 36 x 20 cm\)\. Large overhead cabin bag requires a fee \(£15–£30\)\./i, 'Petit sac sous le siège uniquement (45 x 36 x 20 cm). Le grand bagage de cabine est payant (15–30 £).')
-      .replace(/Under-seat personal item only \(40 x 30 x 15 cm\)\. Overhead cabin bag requires paid add-on \(~€12–€35\+\) or SAS Go Standard\+\./i, 'Article personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage de cabine exige une option payante (~12–35 €+) ou SAS Go Standard+.')
-      .replace(/Under-seat personal bag only \(40 x 30 x 15 cm\)\. Overhead roller requires Classic fare or extra fee\./i, 'Sac personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage en coffre requiert le tarif Classic ou un supplément.')
-      .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead trolley bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). La valise en coffre exige l’option Priority (15–25 €).');
-  };
+export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
+  'Standard Economy': 'Économie Standard',
+  'Basic Economy': 'Économie Base',
+  'Economy Flex': 'Économie Flex',
+  'Comfort / Latitude': 'Confort / Latitude',
+  'Business Class / Signature': 'Classe Affaires / Signature',
+  'Premium / Business': 'Privilège / Affaires',
+  'Standard / Eco Budget': 'Standard / Éco Budget',
+  'Club Class': 'Classe Club',
+  'Bare Fare (Unbundled)': 'Tarif Bare (sans options)',
+  'Bundle / Big Forward Seat': 'Forfait Bundle / Siège avant',
+  'Main Cabin': 'Cabine Principale',
+  'First Class / Delta One': 'Première Classe / Delta One',
+  'Business / First Class': 'Classe Affaires / Première',
+  'Economy / Main Cabin': 'Économie / Cabine Principale',
+  'Choice / Basic / Choice Preferred': 'Choice / Basic / Choice Preferred',
+  'Blue / Standard': 'Blue / Standard',
+  'Blue Plus / Mint': 'Blue Plus / Mint',
+  'Saver (Basic)': 'Saver (Base)',
+  'First Class': 'Première Classe',
+  'First / Business': 'Première / Affaires',
+  'Standard (Unbundled)': 'Standard (sans options)',
+  'Basic (Unbundled)': 'Base (sans options)',
+  'Economy / Business Bundle': 'Forfait Économie / Affaires',
+  'Bonus / Total Bundle': 'Forfait Bonus / Total',
+  'Bundle / Best Fare': 'Forfait Bundle / Best Fare',
+  'Economy Standard': 'Économie Standard',
+  'Economy Basic': 'Économie Base',
+  'Standard / Classic': 'Standard / Classic',
+  'Light (Hand Baggage Only)': 'Light (bagage à main seulement)',
+  'Economy Light': 'Économie Light',
+  'Basic Fare': 'Tarif Base',
+  'Regular / Priority & 2 Cabin Bags': 'Regular / Priorité et 2 bagages cabine',
+  'Plus Fare': 'Tarif Plus',
+  'Standard Fare': 'Tarif Standard',
+  'Standard / Americas Economy': 'Standard / Économie Amériques',
+  'EcoFly (Regional / Domestic)': 'EcoFly (Régional / Intérieur)',
+  'Business Class': 'Classe Affaires',
+  'Standard / Optimal': 'Standard / Optimal',
+  'Economy Classic / Delight': 'Économie Classic / Delight',
+  'Premium / Upper Class': 'Privilège / Upper Class',
+  'Classic Economy': 'Économie Classic',
+  'Light Fare': 'Tarif Light',
+  'Superior / Business': 'Superior / Affaires',
+  'Classic / Plus': 'Classic / Plus',
+  'Discount (Hand Baggage Only)': 'Discount (bagage à main seulement)',
+  'Executive / Business': 'Executive / Affaires',
+  'Economy Standard / Flexi': 'Économie Standard / Flexi',
+  'Business / First Suites': 'Affaires / Suites Première',
+  'Business / First': 'Affaires / Première',
+  'Economy Essential / Flex': 'Économie Essential / Flex',
+  'Economy Flex / Standard': 'Économie Flex / Standard',
+  'Economy Special': 'Économie Special',
+  'Economy Standard (Americas / Transpacific)': 'Économie Standard (Amériques / Transpacifique)',
+  'Domestic Australia / Trans-Tasman': 'Intérieur Australie / Trans-Tasman',
+  'Premium Economy / Business': 'Économie Privilège / Affaires',
+  'Economy Classic / Convenience': 'Économie Classic / Convenience',
+  'Economy Value / Choice': 'Économie Value / Choice',
+  'Economy Basic (Hand Baggage Only)': 'Économie Basic (bagage à main seulement)',
+  'Economy Lite (Domestic / Short-Haul)': 'Économie Lite (Intérieur / Court-courrier)',
+  'Standard / Published Policy': 'Politique standard publiée'
+};
 
-  const nameMap: Record<string, string> = {
-    'Standard Economy': 'Économie Standard',
-    'Basic Economy': 'Économie Base',
-    'Economy Flex': 'Économie Flex',
-    'Comfort / Latitude': 'Confort / Latitude',
-    'Business Class / Signature': 'Classe Affaires / Signature',
-    'Premium / Business': 'Privilège / Affaires',
-    'Standard / Eco Budget': 'Standard / Éco Budget',
-    'Club Class': 'Classe Club',
-    'Bare Fare (Unbundled)': 'Tarif Bare (sans options)',
-    'Bundle / Big Forward Seat': 'Forfait Bundle / Siège avant',
-    'Main Cabin': 'Cabine Principale',
-    'First Class / Delta One': 'Première Classe / Delta One',
-    'Business / First Class': 'Classe Affaires / Première',
-    'Economy / Main Cabin': 'Économie / Cabine Principale',
-    'Choice / Basic / Choice Preferred': 'Choice / Basic / Choice Preferred',
-    'Blue / Standard': 'Blue / Standard',
-    'Blue Plus / Mint': 'Blue Plus / Mint',
-    'Saver (Basic)': 'Saver (Base)',
-    'First Class': 'Première Classe',
-    'First / Business': 'Première / Affaires',
-    'Standard (Unbundled)': 'Standard (sans options)',
-    'Basic (Unbundled)': 'Base (sans options)',
-    'Economy / Business Bundle': 'Forfait Économie / Affaires',
-    'Bonus / Total Bundle': 'Forfait Bonus / Total',
-    'Bundle / Best Fare': 'Forfait Bundle / Best Fare',
-    'Economy Standard': 'Économie Standard',
-    'Economy Basic': 'Économie Base',
-    'Standard / Classic': 'Standard / Classic',
-    'Light (Hand Baggage Only)': 'Light (bagage à main seulement)',
-    'Economy Light': 'Économie Light',
-    'Basic Fare': 'Tarif Base',
-    'Regular / Priority & 2 Cabin Bags': 'Regular / Priorité et 2 bagages cabine',
-    'Plus Fare': 'Tarif Plus',
-    'Standard Fare': 'Tarif Standard',
-    'Standard / Americas Economy': 'Standard / Économie Amériques',
-    'EcoFly (Regional / Domestic)': 'EcoFly (Régional / Intérieur)',
-    'Business Class': 'Classe Affaires',
-    'Standard / Optimal': 'Standard / Optimal',
-    'Economy Classic / Delight': 'Économie Classic / Delight',
-    'Premium / Upper Class': 'Privilège / Upper Class',
-    'Classic Economy': 'Économie Classic',
-    'Light Fare': 'Tarif Light',
-    'Superior / Business': 'Superior / Affaires',
-    'Classic / Plus': 'Classic / Plus',
-    'Discount (Hand Baggage Only)': 'Discount (bagage à main seulement)',
-    'Executive / Business': 'Executive / Affaires',
-    'Economy Standard / Flexi': 'Économie Standard / Flexi',
-    'Business / First Suites': 'Affaires / Suites Première',
-    'Business / First': 'Affaires / Première',
-    'Economy Essential / Flex': 'Économie Essential / Flex',
-    'Economy Flex / Standard': 'Économie Flex / Standard',
-    'Economy Special': 'Économie Special',
-    'Economy Standard (Americas / Transpacific)': 'Économie Standard (Amériques / Transpacifique)',
-    'Domestic Australia / Trans-Tasman': 'Intérieur Australie / Trans-Tasman',
-    'Premium Economy / Business': 'Économie Privilège / Affaires',
-    'Economy Classic / Convenience': 'Économie Classic / Convenience',
-    'Economy Value / Choice': 'Économie Value / Choice',
-    'Economy Basic (Hand Baggage Only)': 'Économie Basic (bagage à main seulement)',
-    'Economy Lite (Domestic / Short-Haul)': 'Économie Lite (Intérieur / Court-courrier)',
-    'Standard / Published Policy': 'Politique standard publiée'
-  };
+function translateFareNoteFr(fareNote: string, airlineId: string, fareFamilyId?: string): string {
+  if (airlineId === 'aircanada' && fareFamilyId === 'basic') {
+    return 'Tarif Économie Base Amérique du Nord et Soleil : article personnel uniquement (aucun bagage de cabine). 1er bagage enregistré 45 $ CAD, 2e 60 $ CAD.';
+  }
+  if (airlineId === 'westjet' && fareFamilyId === 'ultrabasic') {
+    return 'Les tarifs UltraBasic n’incluent PAS le bagage de cabine sur les vols Canada/É.-U. Article personnel sous le siège seulement. Bagages enregistrés 45–55 $+ prépayés 1er, 70–83 $ 2e.';
+  }
+  if (airlineId === 'porter' && fareFamilyId === 'basic') {
+    return 'PorterClassic Basic exclut le bagage de cabine en coffre (article personnel seulement). 1er bagage enregistré 35 $ CAD en ligne.';
+  }
+  if (airlineId === 'flair' && fareFamilyId === 'basic') {
+    return 'Tarif Bare Flair sans options : bagage de cabine dès 39 $ CAD en ligne ; 1er bagage enregistré env. 49 $ CAD, 2e env. 69 $ CAD.';
+  }
 
-  let localizedNote = fam.fareNote
+  return fareNote
     .replace(/\bNorth America & Sun flights:/gi, 'Vols Amérique du Nord et Soleil :')
+    .replace(/\bNorth America\/Sun flights:/gi, 'Vols Amérique du Nord/Soleil :')
+    .replace(/\bCanada\/US routes:/gi, 'Liaisons Canada/É.-U. :')
     .replace(/\bIncludes 1 free overhead carry-on roller \+ personal item\./gi, 'Inclut 1 bagage de cabine gratuit + article personnel.')
     .replace(/\bIncludes free overhead carry-on \+ personal item\./gi, 'Inclut bagage de cabine gratuit + article personnel.')
     .replace(/\bfree overhead carry-on\b/gi, 'bagage de cabine gratuit')
@@ -1299,6 +1324,7 @@ export function localizeFareFamily(fam: AirlineFareFamily, airlineId: string, la
     .replace(/\b2nd checked bag is\b/gi, '2e bagage enregistré :')
     .replace(/\b2nd checked bag\b/gi, '2e bagage enregistré')
     .replace(/\b2nd bag is\b/gi, '2e bagage :')
+    .replace(/\b1st bag is\b/gi, '1er bagage :')
     .replace(/\b1 free checked bag\b/gi, '1 bagage enregistré gratuit')
     .replace(/\b2 free checked bags\b/gi, '2 bagages enregistrés gratuits')
     .replace(/\b3 free checked bags\b/gi, '3 bagages enregistrés gratuits')
@@ -1316,25 +1342,25 @@ export function localizeFareFamily(fam: AirlineFareFamily, airlineId: string, la
     .replace(/\beach\b/gi, 'chacun')
     .replace(/\bup to\b/gi, 'jusqu’à')
     .replace(/\blbs\b/g, 'lb')
+    .replace(/\bapprox\s+/gi, 'env. ')
     .replace(/\bAmericas routes include\b/gi, 'Les liaisons Amériques incluent')
-    .replace(/\bEstimate from published airline fee tables\. Airlines change fees — confirm at booking\./gi, 'Estimation selon les barèmes publiés. Les transporteurs modifient leurs tarifs — confirmez à la réservation.');
+    .replace(/\bEstimate from published airline fee tables\. Airlines change fees — confirm at booking\./gi, 'Estimation selon les barèmes publiés. Les transporteurs modifient leurs tarifs — confirmez à la réservation.')
+    .replace(/CAD\s*\$(\d+(?:[.,]\d+)?)/g, '$1 $ CAD')
+    .replace(/AUD\s*\$(\d+(?:[.,]\d+)?)/g, '$1 $ AUD')
+    .replace(/~?\$(\d+(?:[.,]\d+)?)\s*(CAD|USD|AUD)\b/g, '$1 $ $2')
+    .replace(/~?\$(\d+(?:[.,]\d+)?)/g, '$1 $')
+    .replace(/€(\d+(?:[.,]\d+)?)/g, '$1 €')
+    .replace(/£(\d+(?:[.,]\d+)?)/g, '$1 £');
+}
 
-  // Prefix minor custom phrasing tweaks for flagship Canadian airlines
-  if (airlineId === 'aircanada' && fam.id === 'basic') {
-    localizedNote = 'Tarif Économie Base Amérique du Nord et Soleil : article personnel uniquement (aucun bagage de cabine). 1er bagage enregistré 45 $ CAD, 2e 60 $ CAD.';
-  } else if (airlineId === 'westjet' && fam.id === 'ultrabasic') {
-    localizedNote = 'Les tarifs UltraBasic n’incluent PAS le bagage de cabine sur les vols Canada/É.-U. Article personnel sous le siège seulement. Bagages enregistrés 45–55 $+ prépayés 1er, 70–83 $ 2e.';
-  } else if (airlineId === 'porter' && fam.id === 'basic') {
-    localizedNote = 'PorterClassic Basic exclut le bagage de cabine en coffre (article personnel seulement). 1er bagage enregistré 35 $ CAD en ligne.';
-  } else if (airlineId === 'flair' && fam.id === 'basic') {
-    localizedNote = 'Tarif Bare Flair sans options : bagage de cabine dès 39 $ CAD en ligne ; 1er bagage enregistré env. 49 $ CAD, 2e env. 69 $ CAD.';
-  }
+export function localizeFareFamily(fam: AirlineFareFamily, airlineId: string, lang: AppLang): AirlineFareFamily {
+  if (lang === 'en-CA') return fam;
 
   return {
     ...fam,
-    name: nameMap[fam.name] || fam.name,
-    carryOnRestrictionNotice: translateNotice(fam.carryOnRestrictionNotice),
-    fareNote: localizedNote
+    name: FARE_FAMILY_NAME_MAP_FR[fam.name] || fam.name,
+    carryOnRestrictionNotice: translateCarryOnRestrictionNotice(fam.carryOnRestrictionNotice),
+    fareNote: translateFareNoteFr(fam.fareNote, airlineId, fam.id)
   };
 }
 
@@ -1347,14 +1373,42 @@ export function translateBagFeeResult(res: BagFeeCalculationResult | null, lang:
       disclaimer: 'Estimation non disponible — vérifiez la politique de la compagnie aérienne. Confirmez toujours les frais de bagages directement auprès du transporteur avant le départ.'
     };
   }
+
+  const feeRecord = AIRLINE_BAGGAGE_FEES.find(
+    (f) => f.airlineName.toLowerCase() === res.airlineName.toLowerCase()
+  );
+  const airlineId = feeRecord?.airlineId || '';
+  const localizedFeeNotes =
+    feeRecord && res.feeNotes === feeRecord.feeNotes && AIRLINE_FEES_FR[airlineId]?.feeNotes
+      ? AIRLINE_FEES_FR[airlineId].feeNotes
+      : res.feeNotes
+      ? translateFareNoteFr(res.feeNotes, airlineId, res.fareFamilyId)
+      : res.feeNotes;
+
+  const localizedUsdNote = res.usdEquivalentNote
+    ? res.usdEquivalentNote
+        .replace(/^approx\s*~?/i, 'env. ')
+        .replace(/\$(\d+(?:[.,]\d+)?)\s*USD/i, '$1 $ USD')
+    : undefined;
+
   return {
     ...res,
     lastVerified: res.lastVerified ? formatVerifiedDateFr(res.lastVerified) : res.lastVerified,
-    usdEquivalentNote: res.usdEquivalentNote ? res.usdEquivalentNote.replace(/^approx /i, 'env. ') : undefined,
+    usdEquivalentNote: localizedUsdNote,
+    totalEstimatedFeeFormatted: formatFeeAmountFr(res.totalEstimatedFee, res.currencySymbol, res.currency),
+    fareFamilyName: res.fareFamilyName ? (FARE_FAMILY_NAME_MAP_FR[res.fareFamilyName] || res.fareFamilyName) : undefined,
+    carryOnRestrictionNotice: translateCarryOnRestrictionNotice(res.carryOnRestrictionNotice),
+    feeNotes: localizedFeeNotes,
     breakdown: res.breakdown.map((b) => ({
       ...b,
-      baseFeeFormatted: b.baseFee === 0 ? 'Inclus dans le tarif (0 $)' : b.baseFeeFormatted,
-      subtotalFormatted: b.subtotal === 0 ? 'Inclus (0 $)' : b.subtotalFormatted,
+      baseFeeFormatted:
+        b.baseFee === 0
+          ? 'Inclus dans le tarif (0 $)'
+          : formatFeeAmountFr(b.baseFee, res.currencySymbol, res.currency),
+      subtotalFormatted:
+        b.subtotal === 0
+          ? 'Inclus (0 $)'
+          : formatFeeAmountFr(b.subtotal, res.currencySymbol, res.currency),
       overweightReason: b.overweightReason
         ? b.overweightReason
             .replace(/exceeds carry-on limit/i, 'dépasse la limite de cabine')

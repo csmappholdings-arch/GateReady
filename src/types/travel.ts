@@ -109,7 +109,72 @@ export function getBagEmptyWeightLbs(bag: { type: BagType; material?: BagMateria
   return getUserPresetWeightLbs(bag.type, mat);
 }
 
-export function getDefaultBagLabel(type: BagType): string {
+import { AppLang, detectLangFromPath } from '../i18n/config';
+
+export function getBagMaterialPresetForLang(type: BagType, material: BagMaterial, lang?: AppLang): BagMaterialPreset {
+  const base = BAG_MATERIAL_PRESETS[type][material];
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  if (activeLang !== 'fr-CA') return base;
+
+  const frMap: Record<BagType, Record<BagMaterial, { label: string; shortLabel: string; description: string }>> = {
+    PERSONAL: {
+      FABRIC: {
+        label: 'Tissu souple',
+        shortLabel: 'Tissu',
+        description: 'Sac à dos de jour ou fourre-tout en toile, nylon balistique ou polyester'
+      },
+      HARD_SHELL: {
+        label: 'Coque rigide',
+        shortLabel: 'Coque rigide',
+        description: 'Mallette structurée ou mini-valise moulée en polycarbonate'
+      }
+    },
+    CARRY_ON: {
+      FABRIC: {
+        label: 'Valise à roulettes en tissu',
+        shortLabel: 'Tissu',
+        description: 'Nylon balistique ou polyester souple avec pochettes extérieures à glissière'
+      },
+      HARD_SHELL: {
+        label: 'Valise à roulettes à coque rigide',
+        shortLabel: 'Coque rigide',
+        description: 'Valise pivotante rigide en polycarbonate ou ABS résistant aux chocs'
+      }
+    },
+    CHECKED: {
+      FABRIC: {
+        label: 'Grande valise en tissu souple',
+        shortLabel: 'Tissu',
+        description: 'Grande valise enregistrée extensible en nylon haute densité'
+      },
+      HARD_SHELL: {
+        label: 'Valise à coque rigide',
+        shortLabel: 'Coque rigide',
+        description: 'Grande valise enregistrée renforcée en polycarbonate ou aluminium'
+      }
+    }
+  };
+
+  return {
+    ...base,
+    ...frMap[type][material]
+  };
+}
+
+export function getDefaultBagLabel(type: BagType, lang?: AppLang): string {
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  if (activeLang === 'fr-CA') {
+    switch (type) {
+      case 'PERSONAL':
+        return 'Sac à dos personnel';
+      case 'CARRY_ON':
+        return 'Valise de cabine';
+      case 'CHECKED':
+        return 'Valise enregistrée';
+    }
+  }
   switch (type) {
     case 'PERSONAL':
       return 'Personal Backpack';
@@ -142,30 +207,54 @@ export function isDefaultBagLabel(label: string | undefined): boolean {
     'suitcase',
     'backpack',
     'personal bag',
-    'main suitcase'
+    'main suitcase',
+    'article personnel',
+    'sac à dos personnel',
+    'sac personnel',
+    'bagage de cabine',
+    'bagage à main',
+    'valise de cabine',
+    'valise de cabine à roulettes',
+    'bagage enregistré',
+    'valise enregistrée'
   ];
   if (knownDefaults.includes(norm)) return true;
   if (/^(personal( item| backpack)?|carry[- ]?on( roller| suitcase| bag)?|checked( bag| suitcase| luggage)?)\s*\d*$/i.test(norm)) return true;
+  if (/^(article personnel|sac à dos personnel|valise de cabine|bagage de cabine|bagage à main|valise enregistrée|bagage enregistré)\s*\d*$/i.test(norm)) return true;
   if (/^.+?'s\s+(backpack|carry[- ]?on|suitcase|checked bag|personal item)(\s*\d+)?$/i.test(norm)) return true;
   return false;
 }
 
-export function getUpdatedBagLabelForType(currentLabel: string | undefined, nextType: BagType): string {
-  if (!currentLabel || !currentLabel.trim()) return getDefaultBagLabel(nextType);
+export function getUpdatedBagLabelForType(currentLabel: string | undefined, nextType: BagType, lang?: AppLang): string {
+  const activeLang =
+    lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  if (!currentLabel || !currentLabel.trim()) return getDefaultBagLabel(nextType, activeLang);
   const trimmed = currentLabel.trim();
+  const frOwnerMatch = trimmed.match(/^(Sac à dos|Bagage de cabine|Valise(?: de cabine| enregistrée)?|Article personnel)\s+d(?:e\s+|’|')(.+?)(?:\s+(\d+))?$/i);
+  if (frOwnerMatch) {
+    const owner = frOwnerMatch[2];
+    const suffix = frOwnerMatch[3] ? ` ${frOwnerMatch[3]}` : '';
+    const nextNoun = nextType === 'PERSONAL' ? 'Sac à dos de' : nextType === 'CARRY_ON' ? 'Valise de cabine de' : 'Valise de';
+    return `${nextNoun} ${owner}${suffix}`;
+  }
   const ownerMatch = trimmed.match(/^(.+?'s)\s+(backpack|carry[- ]?on|suitcase|checked bag|personal item)(\s*\d+)?$/i);
   if (ownerMatch) {
     const ownerPrefix = ownerMatch[1];
     const suffix = ownerMatch[3] || '';
+    if (activeLang === 'fr-CA') {
+      const ownerName = ownerPrefix.replace(/'s$/i, '');
+      const nextNoun = nextType === 'PERSONAL' ? 'Sac à dos de' : nextType === 'CARRY_ON' ? 'Valise de cabine de' : 'Valise de';
+      return `${nextNoun} ${ownerName}${suffix}`;
+    }
     const nextNoun = nextType === 'PERSONAL' ? 'Backpack' : nextType === 'CARRY_ON' ? 'Carry-On' : 'Suitcase';
     return `${ownerPrefix} ${nextNoun}${suffix}`;
   }
-  const numMatch = trimmed.match(/^(?:personal(?: item| backpack)?|carry[- ]?on(?: roller| suitcase| bag)?|checked(?: bag| suitcase| luggage)?)\s*(\d+)$/i);
+  const numMatch = trimmed.match(/^(?:personal(?: item| backpack)?|carry[- ]?on(?: roller| suitcase| bag)?|checked(?: bag| suitcase| luggage)?|article personnel|sac à dos personnel|valise de cabine|bagage de cabine|valise enregistrée|bagage enregistré)\s*(\d+)$/i);
   if (numMatch) {
-    return `${getDefaultBagLabel(nextType)} ${numMatch[1]}`;
+    return `${getDefaultBagLabel(nextType, activeLang)} ${numMatch[1]}`;
   }
   if (isDefaultBagLabel(trimmed)) {
-    return getDefaultBagLabel(nextType);
+    return getDefaultBagLabel(nextType, activeLang);
   }
   return currentLabel;
 }

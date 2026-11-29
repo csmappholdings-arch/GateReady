@@ -22,6 +22,7 @@ import { trackEvent } from '../utils/analytics';
 import { useAuth } from '../context/AuthContext';
 import { usePacking } from '../context/PackingContext';
 import { TravelType } from '../types/travel';
+import { useLanguage } from '../i18n/LanguageContext';
 
 export interface UserPreferences {
   preferredAirline?: string;
@@ -76,6 +77,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
 }) => {
   const { user } = useAuth();
   const { weightUnit, toggleWeightUnit } = usePacking();
+  const { isFr } = useLanguage();
 
   const [currentStep, setCurrentStep] = useState<number>(1);
   const totalSteps = 5;
@@ -163,7 +165,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
         className="w-full max-w-xl bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-purple-200 dark:border-purple-900/60 overflow-hidden flex flex-col max-h-[92vh]"
         role="dialog"
         aria-modal="true"
-        aria-label="Welcome Onboarding"
+        aria-label={isFr ? 'Présentation de bienvenue' : 'Welcome Onboarding'}
       >
         {/* Top Header & Progress */}
         <div className="px-6 py-4 bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-600 text-white flex items-center justify-between">
@@ -173,10 +175,10 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             </div>
             <div>
               <h2 className="text-sm font-black tracking-tight leading-none">
-                Welcome to GateReady
+                {isFr ? 'Bienvenue sur GateReady' : 'Welcome to GateReady'}
               </h2>
               <span className="text-[10px] text-purple-200 font-medium">
-                Step {currentStep} of {totalSteps}
+                {isFr ? `Étape ${currentStep} sur ${totalSteps}` : `Step ${currentStep} of ${totalSteps}`}
               </span>
             </div>
           </div>
@@ -187,14 +189,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               onClick={handleSkip}
               className="text-xs text-purple-200 hover:text-white font-semibold px-2 py-1 rounded-lg hover:bg-white/10 transition-colors cursor-pointer"
             >
-              Skip
+              {isFr ? 'Passer' : 'Skip'}
             </button>
             <button
               type="button"
               onClick={handleSkip}
               className="w-7 h-7 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
-              title="Close (Esc)"
-              aria-label="Close onboarding"
+              title={isFr ? 'Fermer (Échap)' : 'Close (Esc)'}
+              aria-label={isFr ? 'Fermer l’accueil' : 'Close onboarding'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -220,25 +222,39 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
               <div className="space-y-2 max-w-md mx-auto">
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  Pack Smart. Fly Prepared.
+                  {isFr ? 'Préparez vos bagages intelligemment.' : 'Pack Smart. Fly Prepared.'}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across 42 airlines before you leave home.
+                  {isFr
+                    ? 'GateReady vous aide à organiser vos bagages, déduire le poids à vide de vos valises, vérifier les liquides selon la règle 3-1-1 de la TSA et consulter les franchises publiées de 42 compagnies aériennes avant de quitter la maison.'
+                    : 'GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across 42 airlines before you leave home.'}
                 </p>
               </div>
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 text-left space-y-2.5 max-w-md mx-auto">
                 <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-200">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Deduct empty suitcase tare weight (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked)</span>
+                  <span>
+                    {isFr
+                      ? 'Déduisez le poids à vide des valises (5,5 à 7,0 lb en cabine, 8,5 à 10,5 lb en soute)'
+                      : 'Deduct empty suitcase tare weight (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked)'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-200">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Compare 42 carrier fare families &amp; overhead sizers</span>
+                  <span>
+                    {isFr
+                      ? 'Comparez les classes tarifaires et gabarits de cabine de 42 transporteurs'
+                      : 'Compare 42 carrier fare families & overhead sizers'}
+                  </span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-200">
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
-                  <span>Personal cloud sync included on every tier</span>
+                  <span>
+                    {isFr
+                      ? 'Synchronisation infonuagique personnelle incluse sur tous les niveaux'
+                      : 'Personal cloud sync included on every tier'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -249,27 +265,31 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="space-y-1">
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Your Travel Preferences (Optional)
+                  {isFr ? 'Vos préférences de voyage (optionnel)' : 'Your Travel Preferences (Optional)'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Help us personalize your baggage limits, units, and airline guides. All fields are optional.
+                  {isFr
+                    ? 'Aidez-nous à personnaliser vos limites de bagages, unités et guides des transporteurs. Tous les champs sont optionnels.'
+                    : 'Help us personalize your baggage limits, units, and airline guides. All fields are optional.'}
                 </p>
               </div>
 
               {/* Preferred Airline */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Preferred Airline
+                  {isFr ? 'Compagnie aérienne préférée' : 'Preferred Airline'}
                 </label>
                 <input
                   type="text"
                   value={preferredAirline}
                   onChange={(e) => setPreferredAirline(e.target.value)}
-                  placeholder="e.g. Air Canada, WestJet, Delta..."
+                  placeholder={isFr ? 'ex. Air Canada, WestJet, Air Transat...' : 'e.g. Air Canada, WestJet, Delta...'}
                   className="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs focus:outline-purple-600"
                 />
                 <div className="flex items-center gap-1.5 flex-wrap pt-1">
-                  <span className="text-[10px] text-slate-400">Quick select:</span>
+                  <span className="text-[10px] text-slate-400">
+                    {isFr ? 'Sélection rapide :' : 'Quick select:'}
+                  </span>
                   {popularAirlines.map((al) => (
                     <button
                       key={al}
@@ -290,14 +310,14 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               {/* Typical Travel Type */}
               <div className="space-y-1.5">
                 <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                  Primary Travel Type
+                  {isFr ? 'Mode de voyage principal' : 'Primary Travel Type'}
                 </label>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   {[
-                    { id: 'PLANE', label: 'Flight', icon: Plane },
-                    { id: 'CAR', label: 'Road Trip', icon: Compass },
-                    { id: 'CRUISE', label: 'Cruise', icon: Heart },
-                    { id: 'TRAIN', label: 'Rail', icon: MapPin }
+                    { id: 'PLANE', label: isFr ? 'Vol' : 'Flight', icon: Plane },
+                    { id: 'CAR', label: isFr ? 'Route' : 'Road Trip', icon: Compass },
+                    { id: 'CRUISE', label: isFr ? 'Croisière' : 'Cruise', icon: Heart },
+                    { id: 'TRAIN', label: isFr ? 'Train' : 'Rail', icon: MapPin }
                   ].map((mode) => {
                     const Icon = mode.icon;
                     const isSelected = selectedTravelType === mode.id;
@@ -324,7 +344,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Measurement Units
+                    {isFr ? 'Unités de mesure' : 'Measurement Units'}
                   </label>
                   <div className="flex items-center gap-1 p-1 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
                     <button
@@ -336,7 +356,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
-                      Pounds (lbs / oz)
+                      {isFr ? 'Livres (lb / oz)' : 'Pounds (lbs / oz)'}
                     </button>
                     <button
                       type="button"
@@ -347,20 +367,20 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                           : 'text-slate-600 dark:text-slate-400'
                       }`}
                     >
-                      Kilograms (kg / g)
+                      {isFr ? 'Kilogrammes (kg / g)' : 'Kilograms (kg / g)'}
                     </button>
                   </div>
                 </div>
 
                 <div className="space-y-1">
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
-                    Home Airport / City
+                    {isFr ? 'Aéroport ou ville de départ' : 'Home Airport / City'}
                   </label>
                   <input
                     type="text"
                     value={homeAirport}
                     onChange={(e) => setHomeAirport(e.target.value)}
-                    placeholder="e.g. Toronto (YYZ)"
+                    placeholder={isFr ? 'ex. Montréal (YUL) ou Toronto (YYZ)' : 'e.g. Toronto (YYZ)'}
                     className="w-full h-10 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white text-xs focus:outline-purple-600"
                   />
                 </div>
@@ -373,10 +393,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div className="space-y-5 text-center py-2 animate-in fade-in duration-200">
               <div className="space-y-1.5 max-w-md mx-auto">
                 <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-                  How Would You Like to Start?
+                  {isFr ? 'Comment souhaitez-vous commencer ?' : 'How Would You Like to Start?'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  You can jump right into setting up an upcoming trip, or test out our free airline baggage calculators first.
+                  {isFr
+                    ? 'Vous pouvez créer immédiatement votre premier voyage à venir ou explorer nos calculateurs de bagages gratuits.'
+                    : 'You can jump right into setting up an upcoming trip, or test out our free airline baggage calculators first.'}
                 </p>
               </div>
 
@@ -390,14 +412,16 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   </div>
                   <div>
                     <h4 className="font-black text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                      Create My First Trip
+                      {isFr ? 'Créer mon premier voyage' : 'Create My First Trip'}
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
-                      Enter dates, destination, and airline to configure your suitcases and packing list.
+                      {isFr
+                        ? 'Entrez vos dates, destination et compagnie pour configurer vos valises et votre liste d’emballage.'
+                        : 'Enter dates, destination, and airline to configure your suitcases and packing list.'}
                     </p>
                   </div>
                   <span className="text-xs font-bold text-purple-700 dark:text-purple-300 inline-flex items-center gap-1 pt-1">
-                    <span>Start trip creator</span>
+                    <span>{isFr ? 'Démarrer la création' : 'Start trip creator'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -414,14 +438,16 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   </div>
                   <div>
                     <h4 className="font-black text-xs sm:text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                      Explore Free Tools
+                      {isFr ? 'Explorer les outils gratuits' : 'Explore Free Tools'}
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
-                      Calculate checked baggage fees or browse 42 airline sizer dimensions first.
+                      {isFr
+                        ? 'Calculez les frais de bagages enregistrés ou parcourez les gabarits de 42 compagnies aériennes.'
+                        : 'Calculate checked baggage fees or browse 42 airline sizer dimensions first.'}
                     </p>
                   </div>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400 inline-flex items-center gap-1 pt-1">
-                    <span>Explore tools</span>
+                    <span>{isFr ? 'Explorer les outils' : 'Explore tools'}</span>
                     <ArrowRight className="w-3.5 h-3.5" />
                   </span>
                 </div>
@@ -434,10 +460,12 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="space-y-1">
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  Core Tools Included in GateReady
+                  {isFr ? 'Outils principaux inclus dans GateReady' : 'Core Tools Included in GateReady'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Everything you need to fly with zero airport surprises:
+                  {isFr
+                    ? 'Tout ce qu’il vous faut pour voyager sans mauvaises surprises à l’aéroport :'
+                    : 'Everything you need to fly with zero airport surprises:'}
                 </p>
               </div>
 
@@ -445,40 +473,48 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Calculator className="w-4 h-4 text-purple-600" />
-                    <span>Baggage Fee Calculator</span>
+                    <span>{isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
-                    Real airline tables calculating checked fees across ticket fare families.
+                    {isFr
+                      ? 'Barèmes officiels calculant les frais en soute selon les classes tarifaires.'
+                      : 'Real airline tables calculating checked fees across ticket fare families.'}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Plane className="w-4 h-4 text-purple-600" />
-                    <span>42 Airline Guides</span>
+                    <span>{isFr ? 'Guides de 42 compagnies aériennes' : '42 Airline Guides'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
-                    Overhead bin sizers, weight caps, and baggage tariffs verified continuously.
+                    {isFr
+                      ? 'Gabarits de cabine, plafonds de poids et tarifs de bagages vérifiés.'
+                      : 'Overhead bin sizers, weight caps, and baggage tariffs verified continuously.'}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Scale className="w-4 h-4 text-purple-600" />
-                    <span>Suitcase Tare Scales</span>
+                    <span>{isFr ? 'Balances avec poids à vide (tare)' : 'Suitcase Tare Scales'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
-                    Automatically subtracts empty bag weight (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) from your allowance.
+                    {isFr
+                      ? 'Déduit automatiquement le poids du bagage vide (1,5–3,0 lb personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré) de votre franchise.'
+                      : 'Automatically subtracts empty bag weight (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) from your allowance.'}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Wallet className="w-4 h-4 text-purple-600" />
-                    <span>Travel Wallet & PNRs</span>
+                    <span>{isFr ? 'Portefeuille de voyage et PNR' : 'Travel Wallet & PNRs'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
-                    Save reservation codes, frequent flyer accounts, and passport expiry warnings.
+                    {isFr
+                      ? 'Enregistrez vos codes de réservation, numéros de fidélité et dates d’expiration de passeport.'
+                      : 'Save reservation codes, frequent flyer accounts, and passport expiry warnings.'}
                   </p>
                 </div>
               </div>
@@ -493,15 +529,25 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               </div>
               <div className="space-y-2 max-w-md mx-auto">
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                  You&apos;re All Set to Fly Prepared!
+                  {isFr ? 'Vous êtes prêt à voyager l’esprit tranquille !' : "You're All Set to Fly Prepared!"}
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  Your travel preferences have been saved. You can always restart this tour or update your preferences from your profile settings anytime.
+                  {isFr
+                    ? 'Vos préférences de voyage ont été enregistrées. Vous pouvez relancer cette visite guidée ou modifier vos préférences en tout temps depuis les paramètres.'
+                    : 'Your travel preferences have been saved. You can always restart this tour or update your preferences from your profile settings anytime.'}
                 </p>
               </div>
 
               <div className="p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-xs text-purple-900 dark:text-purple-200 max-w-sm mx-auto">
-                <span>Free account includes <strong>7-Day Platinum Trial</strong> with unlimited bags!</span>
+                {isFr ? (
+                  <span>
+                    Le compte gratuit inclut un <strong>essai Platinum de 7 jours</strong> avec bagages illimités !
+                  </span>
+                ) : (
+                  <span>
+                    Free account includes <strong>7-Day Platinum Trial</strong> with unlimited bags!
+                  </span>
+                )}
               </div>
             </div>
           )}
@@ -517,7 +563,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
               className="h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
-              <span>Back</span>
+              <span>{isFr ? 'Précédent' : 'Back'}</span>
             </button>
           ) : (
             <div />
@@ -530,7 +576,11 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 onClick={handleNext}
                 className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 shadow-md transition-all cursor-pointer"
               >
-                <span>{currentStep === 1 ? 'Get Started' : 'Next'}</span>
+                <span>
+                  {currentStep === 1
+                    ? (isFr ? 'Commencer' : 'Get Started')
+                    : (isFr ? 'Suivant' : 'Next')}
+                </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             ) : (
@@ -539,7 +589,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 onClick={handleComplete}
                 className="h-10 px-6 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-black text-xs flex items-center gap-2 shadow-md transition-all cursor-pointer"
               >
-                <span>Go to Dashboard</span>
+                <span>{isFr ? 'Aller au tableau de bord' : 'Go to Dashboard'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
             )}

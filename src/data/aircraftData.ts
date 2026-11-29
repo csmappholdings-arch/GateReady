@@ -1,3 +1,5 @@
+import { AppLang } from '../i18n/config';
+
 export interface AircraftInfo {
   id: string;
   name: string;
@@ -306,4 +308,240 @@ export function findAircraftInfo(query: string): AircraftInfo | null {
   if (q.includes('220') || q.includes('a220') || q.includes('cseries')) return AIRCRAFT_DATABASE.find(a => a.id === 'a220') || null;
 
   return null;
+}
+
+export function getAircraftCategoryFr(category: AircraftInfo['category'], lang: AppLang): string {
+  if (lang !== 'fr-CA') return category;
+  const map: Record<AircraftInfo['category'], string> = {
+    'Narrowbody (Single Aisle)': 'Monocouloir (allée centrale unique)',
+    'Widebody (Twin Aisle)': 'Gros-porteur (double allée)',
+    'Regional Jet': 'Jet régional',
+    'Turboprop': 'Turbopropulseur'
+  };
+  return map[category] || category;
+}
+
+const AIRCRAFT_FR: Record<string, Omit<AircraftInfo, 'id' | 'name' | 'manufacturer' | 'category' | 'aliases'>> = {
+  b737: {
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      fitDescription: 'Sur les cabines MAX et Sky Interior rénovées, les coffres accueillent jusqu’à 6 valises à roulettes sur le côté (roulettes en premier). Les anciennes cabines 737 exigent de placer les bagages à plat en travers et se remplissent vite.',
+      gateCheckRisk: 'MODERATE',
+      riskSummary: 'Risque modéré sur les vols complets. Les passagers des groupes d’embarquement 4 à 6 doivent souvent enregistrer leur bagage à la porte sur les appareils plus anciens.',
+      valetTagGuidance: 'Les bagages enregistrés à la porte sur les vols 737 principaux sont généralement acheminés jusqu’au carrousel de destination finale (étiquette blanche), et NON rendus sur la passerelle.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V dédiée (75 W) + ports USB-A/C haute vitesse à chaque siège.',
+      premiumEconomy: 'Prise CA universelle 110 V dédiée + USB-A/C à chaque siège.',
+      economy: 'Prises CA universelles 110 V partagées (généralement 2 prises par rangée de 3 sièges, sous le coussin) + USB-A sur l’écran ou le dossier.',
+      usbPorts: 'USB-A chez la plupart des transporteurs ; recharge rapide USB-C de série sur les 737 MAX 8/9 rénovés.',
+      socketCompatibility: 'Prise universelle de bord : accepte les fiches nord-américaines (2 et 3 broches), européennes (type C) et britanniques (type G) sans adaptateur externe.',
+      maxWattage: '75 W max par port. Recharge ordinateurs portables, tablettes et téléphones ; le disjoncteur déclenche avec les appareils énergivores (fer à friser, séchoir).'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 18 po L x 14 po P x 9 po H (convient aux sacs à dos et fourre-tout standards).',
+      windowSeatNote: 'La paroi courbée et le boîtier de divertissement sous le siège réduisent parfois l’espace pour les jambes d’environ 25 % sur les appareils plus anciens.',
+      middleSeatNote: 'Espace sous le siège le plus large, sans obstruction entre les montants.',
+      aisleSeatNote: 'Le montant du siège côté allée rétrécit légèrement la largeur ; gardez les sacs encombrants bien centrés.'
+    },
+    frequentFlyerTips: [
+      'Embarquez dans les groupes 1 à 3 si vous voyagez avec une valise rigide de 22 po sur un appareil non-MAX afin de garantir de l’espace en coffre.',
+      'Le témoin lumineux vert près de la prise 110 V passe au rouge si l’ordinateur tire plus de 75 W ; rechargez-le en mode veille si cela coupe.',
+      'Les batteries externes au lithium doivent rester en bagage de cabine ou sous le siège — ne les placez jamais en soute.'
+    ]
+  },
+  a320: {
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      fitDescription: 'Les nouveaux coffres Airspace XL accueillent 8 valises à roulettes sur le côté par compartiment. Les anciens coffres A320 reçoivent les valises à plat ou roulettes vers l’extérieur.',
+      gateCheckRisk: 'LOW',
+      riskSummary: 'Risque faible sur les A321neo équipés de coffres Airspace XL ; modéré sur les anciens A320 classiques lorsque le vol est complet.',
+      valetTagGuidance: 'Acheminé au carrousel des bagages à destination s’il est étiqueté à la porte d’embarquement.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V dédiée (75 W–100 W) + port USB-C 60 W dédié + USB-A.',
+      premiumEconomy: 'Prise CA universelle 110 V dédiée + USB-A/C.',
+      economy: 'Prises CA universelles 110 V partagées (2 prises pour 3 sièges) entre les coussins + USB-A / USB-C au dossier.',
+      usbPorts: 'Doubles ports USB-A et USB-C offerts sur les A320neo / A321neo plus récents.',
+      socketCompatibility: 'Prise multiple universelle acceptant directement les fiches nord-américaines, britanniques et européennes.',
+      maxWattage: '75 W–100 W. Alimente MacBook et portables PC en usage normal.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 18,5 po L x 14,5 po P x 9,5 po H (la cabine Airbus est plus large de 7 pouces que celle du Boeing 737).',
+      windowSeatNote: 'Plancher plat et dégagé, excellent espace pour les pieds.',
+      middleSeatNote: 'Le plus grand dégagement sous le siège de la catégorie monocouloir.',
+      aisleSeatNote: 'Petit rail de siège sur le bord extérieur, mais les sacs personnels standards s’y glissent facilement.'
+    },
+    frequentFlyerTips: [
+      'Le fuselage de la famille A320 étant plus large que celui du 737, le rangement sous les sièges hublot et allée est plus confortable.',
+      'Vérifiez que le voyant de la prise CA sous le siège est allumé en vert avant d’y brancher votre bloc d’alimentation.'
+    ]
+  },
+  e175: {
+    overheadBins: {
+      fitRollaboard: 'NO_GATE_CHECK_VALET',
+      fitDescription: 'Les coffres côté tribord (droite / sièges CD) acceptent les petits sacs polochons et valises minces. Les coffres bâbord (gauche / sièges AB) sont peu profonds et ne conviennent qu’aux sacs à dos ou manteaux. Les valises à roulettes de 22 po N’ENTRENT PAS roulettes en premier.',
+      gateCheckRisk: 'CRITICAL_GATE_CHECK',
+      riskSummary: 'RISQUE TRÈS ÉLEVÉ / ENREGISTREMENT À LA PORTE QUASI SYSTÉMATIQUE pour les valises à roulettes standards de 22 po. La plupart des compagnies appliquent l’étiquetage valet.',
+      valetTagGuidance: 'ENREGISTREMENT VALET (étiquette rose / verte / jaune) : vous déposez votre valise sur la passerelle juste avant de monter à bord et vous la récupérez immédiatement sur la passerelle à la sortie de l’avion.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V dédiée + port USB-A à chaque siège.',
+      economy: 'Prise CA 110 V partagée (1 prise par rangée de 2 sièges) ou ports USB-A sur les cabines rénovées ; les plus anciens appareils régionaux n’ont parfois aucune prise.',
+      usbPorts: 'USB-A sur les aménagements régionaux modernes.',
+      socketCompatibility: 'Accepte directement les fiches nord-américaines et européennes.',
+      maxWattage: '60 W max.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 17 po L x 13 po P x 9 po H. Configuration 2x2 sans siège du milieu !',
+      windowSeatNote: 'La courbure du fuselage réduit légèrement l’espace extérieur ; placez les sacs à dos épais en angle.',
+      middleSeatNote: 'Il n’y a aucun siège du milieu sur cet appareil.',
+      aisleSeatNote: 'Espace sous le siège très dégagé et accès facile au sac pendant le vol.'
+    },
+    frequentFlyerTips: [
+      'IMPORTANT : si vous confiez votre valise en mode valet à la passerelle, RETIREZ votre ordinateur portable, vos médicaments, vos batteries externes et votre passeport dans votre article personnel avant de la remettre au bagagiste.',
+      'Les bagages valet sont chargés en soute puis remis à la porte de l’avion à l’atterrissage — vous n’aurez donc PAS à attendre au carrousel.'
+    ]
+  },
+  crj: {
+    overheadBins: {
+      fitRollaboard: 'NO_GATE_CHECK_VALET',
+      fitDescription: 'Coffres très compacts au plafond courbé. Seuls les sacs à dos souples, sacs de sport et sacoches d’ordinateur entrent dans les coffres supérieurs.',
+      gateCheckRisk: 'CRITICAL_GATE_CHECK',
+      riskSummary: 'ENREGISTREMENT VALET À LA PORTE OBLIGATOIRE à 100 % pour toutes les valises de cabine à roulettes standards.',
+      valetTagGuidance: 'Récupération valet à la porte : l’agent fixe un coupon rose ou jaune. Déposez la valise à la porte de l’avion et récupérez-la sur la passerelle à l’arrivée.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V aux sièges de Première Classe.',
+      economy: 'Limité : beaucoup de CRJ régionaux n’offrent AUCUNE prise électrique ni port USB en classe Économie.',
+      usbPorts: 'Offert sur certaines configurations rénovées seulement.',
+      socketCompatibility: 'Standard nord-américain à 2 et 3 broches.',
+      maxWattage: '60 W max lorsque équipé.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 16 po L x 12 po P x 8,5 po H. Espace au plancher compact.',
+      windowSeatNote: 'La courbure du plancher et le rail du siège réduisent nettement l’espace latéral pour les pieds.',
+      middleSeatNote: 'Aucun siège du milieu (configuration 2x2).',
+      aisleSeatNote: 'Meilleur emplacement pour glisser un article personnel.'
+    },
+    frequentFlyerTips: [
+      'Glissez une batterie externe bien chargée dans votre article personnel : les vols régionaux CRJ en Économie disposent rarement de prises électriques.',
+      'Ne laissez aucun objet fragile dans un bagage de cabine remis en valet : ils sont empilés rapidement dans la soute régionale.'
+    ]
+  },
+  b787: {
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      fitDescription: 'Immenses coffres pivotants voûtés pouvant contenir plusieurs valises à roulettes de 22 à 24 po sur le côté avec de la marge.',
+      gateCheckRisk: 'LOW',
+      riskSummary: 'Risque extrêmement faible. La capacité des coffres est dimensionnée pour une valise à roulettes par passager sur la plupart des cabines.',
+      valetTagGuidance: 'Enregistrement standard au carrousel uniquement en cas exceptionnel de débordement.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Double prise CA universelle 110 V (100 W) + USB-C 60 W + USB-A + recharge sans fil Qi en option dans la console.',
+      premiumEconomy: 'Prise CA universelle 110 V dédiée (75 W) + ports USB-A/C dédiés à chaque siège.',
+      economy: 'Prise CA universelle 110 V dédiée ou 2 pour 3 sièges (75 W) + port USB alimenté sur l’écran du dossier.',
+      usbPorts: 'Port USB haute puissance à chaque siège.',
+      socketCompatibility: 'Accepte directement les fiches nord-américaines, britanniques, européennes, australiennes et japonaises.',
+      maxWattage: '75 W à 100 W. Parfait pour recharger pleinement un ordinateur portable sur les longs courriers internationaux.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 19 po L x 15 po P x 10 po H.',
+      windowSeatNote: 'Parois lisses sans courbure gênante.',
+      middleSeatNote: 'Plancher plat et spacieux.',
+      aisleSeatNote: 'Large espace pour les pieds.'
+    },
+    frequentFlyerTips: [
+      'Les prises universelles acceptent les fiches à 2 et 3 broches américaines, britanniques et européennes : vous n’avez PAS besoin d’adaptateur en vol.',
+      'L’humidité cabine plus élevée (15–20 %) et l’altitude cabine plus basse (6 000 pi) réduisent la déshydratation ; gardez des gouttes ophtalmiques et une gourde vide à remplir après la sûreté.'
+    ]
+  },
+  a350: {
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      fitDescription: 'Coffres pivotants extra-profonds accueillant aisément jusqu’à cinq valises de 22 po sur le côté par module.',
+      gateCheckRisk: 'LOW',
+      riskSummary: 'Très faible risque de mise en soute à la porte.',
+      valetTagGuidance: 'Acheminé au carrousel final s’il doit être étiqueté.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Double prise CA universelle 110 V + recharge rapide USB-C 60 W + USB-A.',
+      premiumEconomy: 'Prise CA universelle 110 V dédiée + USB-C/A.',
+      economy: 'Prise CA universelle 110 V individuelle (ou 2 pour 3 sièges) + port USB alimenté au dossier.',
+      usbPorts: 'USB-C et USB-A standards sur la quasi-totalité des flottes.',
+      socketCompatibility: 'Prise internationale universelle (compatible Amérique du Nord / R.-U. / UE / Australie).',
+      maxWattage: '75 W–100 W.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 19,5 po L x 15 po P x 10 po H. Plancher plat et dégagé sans câblage apparent.',
+      windowSeatNote: 'Parois verticales offrant un excellent dégagement latéral pour les pieds.',
+      middleSeatNote: 'Espace au sol entièrement libre.',
+      aisleSeatNote: 'Totalement dégagé.'
+    },
+    frequentFlyerTips: [
+      'Idéal pour travailler en vol : les ports USB-C Power Delivery rechargent directement tablettes et ultraportables sans sortir votre gros bloc secteur.',
+      'Les prises universelles de bord fonctionnent avec n’importe quelle fiche de chargeur d’ordinateur.'
+    ]
+  },
+  b777: {
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      fitDescription: 'Coffres pivotants profonds et courbés acceptant les valises à roulettes standards roulettes en premier.',
+      gateCheckRisk: 'LOW',
+      riskSummary: 'Faible risque d’enregistrement à la porte.',
+      valetTagGuidance: 'Récupération standard au carrousel.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V (100 W) + USB-A/C.',
+      premiumEconomy: 'Prise CA universelle 110 V + USB-A.',
+      economy: 'Prise CA universelle 110 V (partagée ou dédiée) + USB-A.',
+      usbPorts: 'USB-A standard ; USB-C sur les cabines récemment réaménagées.',
+      socketCompatibility: 'Prises internationales universelles acceptant fiches nord-américaines, britanniques et européennes sans adaptateur.',
+      maxWattage: '75 W.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 18 po L x 14 po P x 9,5 po H.',
+      windowSeatNote: 'Espace jambes standard ; les anciennes cabines peuvent comporter un petit boîtier électronique sous le siège.',
+      middleSeatNote: 'Espace ouvert pour les pieds.',
+      aisleSeatNote: 'Dégagement standard.'
+    },
+    frequentFlyerTips: [
+      'En Économie, la prise CA se trouve souvent entre les genoux ou sous l’assise du siège ; repérez le petit voyant lumineux.'
+    ]
+  },
+  a220: {
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      fitDescription: 'Les plus grands coffres supérieurs de tous les avions monocouloirs ; accueillent les valises à roulettes standards sur le côté même sur les liaisons régionales.',
+      gateCheckRisk: 'LOW',
+      riskSummary: 'Très faible risque. Capacité de bagages remarquable pour une cabine 2x3.',
+      valetTagGuidance: 'Acheminé à destination finale s’il devait être étiqueté à la porte.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V + USB-A/C à chaque siège.',
+      economy: 'Prise CA universelle 110 V à chaque siège + ports USB-A/C.',
+      usbPorts: 'Ports USB-A et USB-C disponibles.',
+      socketCompatibility: 'Prise multiple universelle.',
+      maxWattage: '75 W.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 19 po L x 14 po P x 9,5 po H. Disposition 2x3 avec siège du milieu élargi.',
+      windowSeatNote: 'Bel espace latéral avec de très grands hublots panoramiques.',
+      middleSeatNote: 'Siège extra-large de 19 pouces offrant le meilleur espace pour les pieds.',
+      aisleSeatNote: 'Totalement dégagé.'
+    },
+    frequentFlyerTips: [
+      'Chouchou des grands voyageurs : immenses coffres supérieurs et alimentation complète à chaque siège des deux côtés (2 et 3 places).'
+    ]
+  }
+};
+
+export function localizeAircraftInfo(ac: AircraftInfo, lang: AppLang): AircraftInfo {
+  if (lang !== 'fr-CA') return ac;
+  const fr = AIRCRAFT_FR[ac.id];
+  if (!fr) return ac;
+  return {
+    ...ac,
+    ...fr
+  };
 }

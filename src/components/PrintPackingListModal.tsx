@@ -39,6 +39,8 @@ import { AccountSyncModal } from './AccountSyncModal';
 import { recordCapturedEmail } from '../lib/firebase';
 import { airlineLimits } from '../data/allowances';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { useLanguage } from '../i18n/LanguageContext';
 import { scanItemForLiquids } from '../utils/liquidScanner';
 import { computeBagWeightStatus } from '../utils/bagWeightAnalysis';
 
@@ -56,6 +58,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
   const { weightUnit } = usePacking();
   const { isPro, openPaywall } = useSubscription();
   const { user } = useAuth();
+  const { lang, isFr } = useLanguage();
 
   const [filterStatus, setFilterStatus] = useState<'all' | 'packed' | 'unpacked'>('all');
   const [selectedTraveler, setSelectedTraveler] = useState<string>('all');
@@ -80,7 +83,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
   const isFlight = !trip.travelType || trip.travelType === 'PLANE';
   const familyMembers = trip.familyMembers && trip.familyMembers.length > 0 
     ? trip.familyMembers 
-    : ['Traveler 1'];
+    : [isFr ? 'Voyageur 1' : 'Traveler 1'];
 
   // Calculate totals
   const totalItemsCount = trip.bags.reduce((acc, b) => acc + b.items.length, 0);
@@ -99,7 +102,17 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
   const displayTotalWeight = weightUnit === 'KG'
     ? `${DefaultSuggestions.convertLbsToKg(totalWeightLbs).toFixed(1)} kg`
-    : `${totalWeightLbs.toFixed(1)} lbs`;
+    : `${totalWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
+
+  const getBagTypeLabel = (type: string) => {
+    if (!isFr) return type.replace('_', ' ');
+    switch (type) {
+      case 'CHECKED': return 'ENREGISTRÉ';
+      case 'CARRY_ON': return 'CABINE';
+      case 'PERSONAL': return 'ARTICLE PERSONNEL';
+      default: return type.replace('_', ' ');
+    }
+  };
 
   // Filtered bags & items
   const filteredBags = useMemo(() => {
@@ -136,63 +149,69 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
   const generateManifestText = (): string => {
     let summary = `═══════════════════════════════════════════\n`;
-    summary += `📋 GATEREADY.CA PACKING MANIFEST & BAGGAGE RECORD\n`;
+    summary += isFr
+      ? `📋 GATEREADY.CA — MANIFESTE ET LISTE D’EMBALLAGE\n`
+      : `📋 GATEREADY.CA PACKING MANIFEST & BAGGAGE RECORD\n`;
     summary += `═══════════════════════════════════════════\n`;
-    summary += `Trip: ${trip.name}\n`;
+    summary += `${isFr ? 'Voyage' : 'Trip'}: ${trip.name}\n`;
     const validOrig = trip.originCity && trip.originCity.trim().length > 1 ? trip.originCity.trim() : null;
     const validDest = trip.destinationCity && trip.destinationCity.trim().length > 1 ? trip.destinationCity.trim() : null;
     if (validOrig && validDest) {
-      summary += `Route: ${validOrig} ➔ ${validDest}\n`;
+      summary += `${isFr ? 'Itinéraire' : 'Route'}: ${validOrig} ➔ ${validDest}\n`;
     } else if (validDest) {
       summary += `Destination: ${validDest}\n`;
     }
     if (trip.companyName) {
-      summary += `Carrier: ${trip.companyName} (${trip.seatClassOrCarSize || 'Standard'})\n`;
+      summary += `${isFr ? 'Transporteur' : 'Carrier'}: ${trip.companyName} (${trip.seatClassOrCarSize || 'Standard'})\n`;
     }
     if (trip.departureDate) {
-      summary += `Departure: ${trip.departureDate} ${trip.departureTime || ''}\n`;
+      summary += `${isFr ? 'Départ' : 'Departure'}: ${trip.departureDate} ${trip.departureTime || ''}\n`;
     }
-    summary += `Travelers: ${familyMembers.join(', ')}\n`;
-    summary += `Total Luggage: ${trip.bags.length} ${trip.bags.length === 1 ? 'bag' : 'bags'} • ${displayTotalWeight} • ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'item' : 'items'} packed (${packingPct}%)\n\n`;
+    summary += `${isFr ? 'Voyageurs' : 'Travelers'}: ${familyMembers.join(', ')}\n`;
+    summary += isFr
+      ? `Total des bagages : ${trip.bags.length} ${trip.bags.length === 1 ? 'bagage' : 'bagages'} • ${displayTotalWeight} • ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'article emballé' : 'articles emballés'} (${packingPct} %)\n\n`
+      : `Total Luggage: ${trip.bags.length} ${trip.bags.length === 1 ? 'bag' : 'bags'} • ${displayTotalWeight} • ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'item' : 'items'} packed (${packingPct}%)\n\n`;
 
     filteredBags.forEach((bag) => {
-      summary += `🎒 BAG: ${bag.label} (${bag.type})\n`;
-      if (bag.assignedTo) summary += `   Assigned to: ${bag.assignedTo}\n`;
-      summary += `   Items (${bag.filteredItems.length}):\n`;
+      summary += `🎒 ${isFr ? 'BAGAGE' : 'BAG'}: ${bag.label} (${getBagTypeLabel(bag.type)})\n`;
+      if (bag.assignedTo) summary += `   ${isFr ? 'Assigné à' : 'Assigned to'}: ${bag.assignedTo}\n`;
+      summary += `   ${isFr ? 'Articles' : 'Items'} (${bag.filteredItems.length}):\n`;
       
       if (bag.filteredItems.length === 0) {
-        summary += `   (No matching items)\n`;
+        summary += `   ${isFr ? '(Aucun article correspondant)' : '(No matching items)'}\n`;
       } else {
         bag.filteredItems.forEach((item) => {
           const mark = item.isPacked ? '[✓]' : '[ ]';
           const qty = item.quantity > 1 ? ` (x${item.quantity})` : '';
-          const loc = item.location ? ` - In: ${item.location}` : '';
-          const forWhom = item.packedFor && item.packedFor !== bag.assignedTo ? ` [For: ${item.packedFor}]` : '';
+          const loc = item.location ? ` - ${isFr ? 'Dans' : 'In'}: ${item.location}` : '';
+          const forWhom = item.packedFor && item.packedFor !== bag.assignedTo ? ` [${isFr ? 'Pour' : 'For'}: ${item.packedFor}]` : '';
           summary += `   ${mark} ${item.name}${qty}${forWhom}${loc}\n`;
         });
       }
       summary += `\n`;
     });
 
-    summary += `\nGateReady.ca • Calibrated luggage tare weights, ${isFlight ? 'TSA limits & ' : ''}transit manifests\n`;
+    summary += isFr
+      ? `\nGateReady.ca • Poids à vide calibrés, ${isFlight ? 'règles TSA/ACSTA et ' : ''}manifestes de voyage\n`
+      : `\nGateReady.ca • Calibrated luggage tare weights, ${isFlight ? 'TSA limits & ' : ''}transit manifests\n`;
     return summary;
   };
 
   const generateManifestHtml = (): string => {
     const validOrig = trip.originCity && trip.originCity.trim().length > 1 ? trip.originCity.trim() : null;
     const validDest = trip.destinationCity && trip.destinationCity.trim().length > 1 ? trip.destinationCity.trim() : null;
-    const routeText = validOrig && validDest ? `${validOrig} &rarr; ${validDest}` : validDest || 'Trip';
+    const routeText = validOrig && validDest ? `${validOrig} &rarr; ${validDest}` : validDest || (isFr ? 'Voyage' : 'Trip');
 
     let bagsHtml = '';
     filteredBags.forEach((b) => {
       let itemsListHtml = '';
       if (b.filteredItems.length === 0) {
-        itemsListHtml = '<li style="color:#64748b;font-style:italic;">No matching items</li>';
+        itemsListHtml = `<li style="color:#64748b;font-style:italic;">${isFr ? 'Aucun article correspondant' : 'No matching items'}</li>`;
       } else {
         b.filteredItems.forEach((it) => {
           const checkIcon = it.isPacked ? '<span style="color:#10b981;font-weight:bold;">&#10003;</span>' : '<span style="color:#94a3b8;">&#9633;</span>';
           const qtyText = it.quantity > 1 ? ` <strong>(&times;${it.quantity})</strong>` : '';
-          const forText = it.packedFor && it.packedFor !== b.assignedTo ? ` <span style="color:#6366f1;font-size:11px;">[For: ${it.packedFor}]</span>` : '';
+          const forText = it.packedFor && it.packedFor !== b.assignedTo ? ` <span style="color:#6366f1;font-size:11px;">[${isFr ? 'Pour' : 'For'}: ${it.packedFor}]</span>` : '';
           const locText = it.location ? ` <span style="color:#64748b;font-size:11px;">(${it.location})</span>` : '';
           itemsListHtml += `<li style="padding:4px 0;border-bottom:1px solid #f1f5f9;list-style:none;">${checkIcon} ${it.name}${qtyText}${forText}${locText}</li>`;
         });
@@ -200,8 +219,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
       bagsHtml += `
         <div style="margin-bottom:16px;background:#f8fafc;padding:12px 16px;border-radius:12px;border:1px solid #e2e8f0;">
-          <h3 style="margin:0 0 6px 0;color:#1e1b4b;font-size:15px;font-weight:bold;">🎒 ${b.label} <span style="font-size:12px;color:#64748b;font-weight:normal;">(${b.type})</span></h3>
-          ${b.assignedTo ? `<p style="margin:0 0 8px 0;font-size:12px;color:#475569;"><strong>Assigned:</strong> ${b.assignedTo}</p>` : ''}
+          <h3 style="margin:0 0 6px 0;color:#1e1b4b;font-size:15px;font-weight:bold;">🎒 ${b.label} <span style="font-size:12px;color:#64748b;font-weight:normal;">(${getBagTypeLabel(b.type)})</span></h3>
+          ${b.assignedTo ? `<p style="margin:0 0 8px 0;font-size:12px;color:#475569;"><strong>${isFr ? 'Assigné à :' : 'Assigned:'}</strong> ${b.assignedTo}</p>` : ''}
           <ul style="margin:0;padding:0;">${itemsListHtml}</ul>
         </div>
       `;
@@ -210,25 +229,25 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
     return `
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:640px;margin:0 auto;color:#0f172a;line-height:1.5;">
         <div style="background:linear-gradient(135deg,#581c87,#312e81);color:#ffffff;padding:24px;border-radius:16px 16px 0 0;text-align:center;">
-          <span style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;">GateReady.ca Packing List</span>
+          <span style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;">${isFr ? 'Liste d’emballage GateReady.ca' : 'GateReady.ca Packing List'}</span>
           <h1 style="margin:12px 0 4px 0;font-size:24px;color:#ffffff;font-weight:900;">${trip.name}</h1>
           <p style="margin:0;font-size:14px;color:#e9d5ff;">${routeText} ${trip.departureDate ? `&bull; ${trip.departureDate}` : ''}</p>
         </div>
 
         <div style="padding:20px;background:#ffffff;border:1px solid #e2e8f0;border-top:none;">
           <div style="display:flex;gap:12px;background:#f1f5f9;padding:12px;border-radius:10px;margin-bottom:20px;font-size:12px;">
-            <div><strong>Luggage:</strong> ${trip.bags.length} ${trip.bags.length === 1 ? 'bag' : 'bags'}</div>
-            <div><strong>Total Weight:</strong> ${displayTotalWeight}</div>
-            <div><strong>Progress:</strong> ${packedItemsCount}/${totalItemsCount} packed (${packingPct}%)</div>
+            <div><strong>${isFr ? 'Bagages :' : 'Luggage:'}</strong> ${trip.bags.length} ${isFr ? (trip.bags.length === 1 ? 'bagage' : 'bagages') : (trip.bags.length === 1 ? 'bag' : 'bags')}</div>
+            <div><strong>${isFr ? 'Poids total :' : 'Total Weight:'}</strong> ${displayTotalWeight}</div>
+            <div><strong>${isFr ? 'Progression :' : 'Progress:'}</strong> ${packedItemsCount}/${totalItemsCount} ${isFr ? 'emballés' : 'packed'} (${packingPct}%)</div>
           </div>
 
-          <h2 style="font-size:16px;color:#1e1b4b;margin:0 0 12px 0;font-weight:800;">Luggage & Item Manifest</h2>
+          <h2 style="font-size:16px;color:#1e1b4b;margin:0 0 12px 0;font-weight:800;">${isFr ? 'Manifeste des bagages et articles' : 'Luggage & Item Manifest'}</h2>
           ${bagsHtml}
         </div>
 
         <div style="padding:16px;background:#f8fafc;border-radius:0 0 16px 16px;border:1px solid #e2e8f0;border-top:none;text-align:center;font-size:11px;color:#64748b;">
-          <p style="margin:0 0 6px 0;">Generated with <strong>GateReady.ca</strong> &bull; Calibrated luggage tare weights, ${isFlight ? 'TSA limits & ' : ''}transit manifests.</p>
-          <p style="margin:0;">Access your full packing list on any device at <a href="https://gateready.ca" style="color:#7c3aed;text-decoration:none;font-weight:bold;">gateready.ca</a></p>
+          <p style="margin:0 0 6px 0;">${isFr ? `Généré avec <strong>GateReady.ca</strong> &bull; Poids à vide calibrés, ${isFlight ? 'limites TSA/ACSTA et ' : ''}manifestes de voyage.` : `Generated with <strong>GateReady.ca</strong> &bull; Calibrated luggage tare weights, ${isFlight ? 'TSA limits & ' : ''}transit manifests.`}</p>
+          <p style="margin:0;">${isFr ? 'Accédez à votre liste complète sur tout appareil sur <a href="https://gateready.ca/fr" style="color:#7c3aed;text-decoration:none;font-weight:bold;">gateready.ca/fr</a>' : 'Access your full packing list on any device at <a href="https://gateready.ca" style="color:#7c3aed;text-decoration:none;font-weight:bold;">gateready.ca</a>'}</p>
         </div>
       </div>
     `;
@@ -247,7 +266,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
     const cleanEmail = emailInput.trim();
     if (!cleanEmail || !cleanEmail.includes('@') || !cleanEmail.includes('.')) {
-      setSendError('Please enter a valid email address.');
+      setSendError(isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.');
       return;
     }
 
@@ -271,7 +290,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || 'Failed to dispatch email.');
+        throw new Error(errData.error || (isFr ? 'Échec de l’envoi du courriel.' : 'Failed to dispatch email.'));
       }
 
       // Record captured email in Firestore for future product updates
@@ -285,7 +304,12 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
       setSendSuccess(true);
     } catch (err: any) {
       console.error('Email send failed:', err);
-      setSendError(err.message || 'Could not send packing list email. Please check your address.');
+      setSendError(
+        err.message ||
+          (isFr
+            ? 'Impossible d’envoyer la liste par courriel. Veuillez vérifier votre adresse.'
+            : 'Could not send packing list email. Please check your address.')
+      );
     } finally {
       setIsSending(false);
     }
@@ -306,14 +330,16 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <h3 className="font-black text-base sm:text-lg leading-tight text-white">
-                  Print Packing List & Manifest
+                  {isFr ? 'Imprimer la liste d’emballage et le manifeste' : 'Print Packing List & Manifest'}
                 </h3>
                 <span className="text-[10px] font-black uppercase tracking-wider bg-purple-500/40 text-purple-200 px-2 py-0.5 rounded-full">
                   GateReady.ca
                 </span>
               </div>
               <p className="text-xs text-purple-200/80 mt-0.5">
-                Full itemized breakdown showing what bag every item is packed in
+                {isFr
+                  ? 'Détail complet article par article indiquant dans quel bagage chaque objet se trouve'
+                  : 'Full itemized breakdown showing what bag every item is packed in'}
               </p>
             </div>
           </div>
@@ -323,17 +349,17 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               type="button"
               onClick={handleCopy}
               className="h-9 px-3.5 rounded-xl border border-white/20 hover:bg-white/10 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer"
-              title="Copy text summary to clipboard"
+              title={isFr ? 'Copier le résumé texte dans le presse-papiers' : 'Copy text summary to clipboard'}
             >
               {copied ? (
                 <>
                   <Check className="w-3.5 h-3.5 text-emerald-400" />
-                  <span className="text-emerald-300">Copied!</span>
+                  <span className="text-emerald-300">{isFr ? 'Copié !' : 'Copied!'}</span>
                 </>
               ) : (
                 <>
                   <Copy className="w-3.5 h-3.5" />
-                  <span>Copy Text</span>
+                  <span>{isFr ? 'Copier le texte' : 'Copy Text'}</span>
                 </>
               )}
             </button>
@@ -348,21 +374,27 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               className={`h-9 px-3.5 rounded-xl border border-white/20 active:scale-95 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer ${
                 isEmailOpen ? 'bg-white/25 text-white shadow-xs' : 'hover:bg-white/10'
               }`}
-              title="Email me my list"
+              title={isFr ? 'M’envoyer ma liste par courriel' : 'Email me my list'}
             >
               <Mail className="w-3.5 h-3.5 text-purple-200" />
-              <span>Email me my list</span>
+              <span>{isFr ? 'M’envoyer ma liste' : 'Email me my list'}</span>
             </button>
 
             {!isPro ? (
               <button
                 type="button"
-                onClick={() => openPaywall(`Clean unwatermarked PDF packing manifests are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`)}
+                onClick={() =>
+                  openPaywall(
+                    isFr
+                      ? `Les manifestes PDF d’emballage sans filigrane sont débloqués avec les forfaits Silver+. ${TRIAL_CTA_LABEL_FR} — ${TRIAL_TERMS_EXACT_FR}`
+                      : `Clean unwatermarked PDF packing manifests are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+                  )
+                }
                 className="h-9 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-white font-black text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/25 transition-all cursor-pointer border border-amber-300/40"
-                title={TRIAL_TERMS_EXACT}
+                title={isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}
               >
                 <Crown className="w-4 h-4 fill-white" />
-                <span>{TRIAL_CTA_LABEL}</span>
+                <span>{isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL}</span>
               </button>
             ) : (
               <button
@@ -371,7 +403,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                 className="h-9 px-4 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 active:scale-95 text-white font-black text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/30 transition-all cursor-pointer"
               >
                 <Printer className="w-4 h-4 stroke-[2.5]" />
-                <span>Print / Save PDF</span>
+                <span>{isFr ? 'Imprimer / Enregistrer en PDF' : 'Print / Save PDF'}</span>
               </button>
             )}
 
@@ -379,7 +411,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               type="button"
               onClick={onClose}
               className="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer ml-1"
-              aria-label="Close"
+              aria-label={isFr ? 'Fermer' : 'Close'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -398,7 +430,11 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                       type="email"
                       value={emailInput}
                       onChange={(e) => setEmailInput(e.target.value)}
-                      placeholder="Enter your email to receive your packing list"
+                      placeholder={
+                        isFr
+                          ? 'Entrez votre courriel pour recevoir votre liste d’emballage'
+                          : 'Enter your email to receive your packing list'
+                      }
                       disabled={isSending}
                       required
                       className="w-full h-10 pl-9 pr-3 rounded-xl bg-white/10 border border-white/20 text-white placeholder-purple-200/60 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-purple-400 focus:bg-white/15"
@@ -413,12 +449,12 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                     {isSending ? (
                       <>
                         <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>Sending...</span>
+                        <span>{isFr ? 'Envoi...' : 'Sending...'}</span>
                       </>
                     ) : (
                       <>
                         <Send className="w-3.5 h-3.5" />
-                        <span>Send My List</span>
+                        <span>{isFr ? 'Envoyer ma liste' : 'Send My List'}</span>
                       </>
                     )}
                   </button>
@@ -431,21 +467,25 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                 )}
 
                 <p className="text-[11px] text-purple-200/80 leading-relaxed">
-                  🔒 You'll only receive your packing list and occasional product updates. Unsubscribe anytime with 1 click.
+                  {isFr
+                    ? '🔒 Vous recevrez uniquement votre liste d’emballage et des mises à jour occasionnelles. Désabonnement en 1 clic.'
+                    : "🔒 You'll only receive your packing list and occasional product updates. Unsubscribe anytime with 1 click."}
                 </p>
 
                 {/* Fix 2: Bridge to account creation beneath form */}
                 {!user && (
                   <div className="pt-2 mt-2 border-t border-purple-800/60 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 bg-white/10 p-3 rounded-xl">
                     <span className="text-xs text-purple-100 font-medium">
-                      Want your lists on all your devices too? Create a free account — we'll use this email.
+                      {isFr
+                        ? 'Vous voulez vos listes sur tous vos appareils ? Créez un compte gratuit — nous utiliserons ce courriel.'
+                        : "Want your lists on all your devices too? Create a free account — we'll use this email."}
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowAccountModal(true)}
                       className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-purple-100 active:scale-95 text-purple-950 font-black text-xs transition-all cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
                     >
-                      Create Free Account
+                      {isFr ? 'Créer un compte gratuit' : 'Create Free Account'}
                     </button>
                   </div>
                 )}
@@ -454,21 +494,27 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               <div className="max-w-xl space-y-2 py-1">
                 <div className="flex items-center gap-2 text-emerald-300 font-bold text-xs sm:text-sm">
                   <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
-                  <span>Your list is on its way to {emailInput}!</span>
+                  <span>
+                    {isFr
+                      ? `Votre liste est en route vers ${emailInput} !`
+                      : `Your list is on its way to ${emailInput}!`}
+                  </span>
                 </div>
 
                 {/* Fix 2: Bridge to account creation on submit */}
                 {!user && (
                   <div className="p-3 rounded-xl bg-white/10 border border-white/15 text-xs text-purple-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                     <span className="font-medium">
-                      Want your lists on all your devices too? Create a free account — we'll use this email.
+                      {isFr
+                        ? 'Vous voulez vos listes sur tous vos appareils ? Créez un compte gratuit — nous utiliserons ce courriel.'
+                        : "Want your lists on all your devices too? Create a free account — we'll use this email."}
                     </span>
                     <button
                       type="button"
                       onClick={() => setShowAccountModal(true)}
                       className="px-3.5 py-1.5 rounded-lg bg-white hover:bg-purple-100 text-purple-900 font-black text-xs transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
                     >
-                      Create Free Account
+                      {isFr ? 'Créer un compte gratuit' : 'Create Free Account'}
                     </button>
                   </div>
                 )}
@@ -482,7 +528,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                     }}
                     className="text-[11px] text-purple-300 hover:text-white underline cursor-pointer"
                   >
-                    Send to another email
+                    {isFr ? 'Envoyer à une autre adresse' : 'Send to another email'}
                   </button>
                 </div>
               </div>
@@ -495,7 +541,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-slate-500 dark:text-slate-400 font-bold flex items-center gap-1 mr-1">
               <Filter className="w-3.5 h-3.5" />
-              <span>Filter:</span>
+              <span>{isFr ? 'Filtrer :' : 'Filter:'}</span>
             </span>
 
             {/* Status Filter */}
@@ -509,7 +555,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                All Items ({totalItemsCount})
+                {isFr ? `Tous (${totalItemsCount})` : `All Items (${totalItemsCount})`}
               </button>
               <button
                 type="button"
@@ -520,7 +566,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                Packed Only ({packedItemsCount})
+                {isFr ? `Emballés seulement (${packedItemsCount})` : `Packed Only (${packedItemsCount})`}
               </button>
               <button
                 type="button"
@@ -531,7 +577,9 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                     : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                Unpacked ({totalItemsCount - packedItemsCount})
+                {isFr
+                  ? `Non emballés (${totalItemsCount - packedItemsCount})`
+                  : `Unpacked (${totalItemsCount - packedItemsCount})`}
               </button>
             </div>
           </div>
@@ -543,10 +591,16 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               onChange={(e) => setSelectedBagId(e.target.value)}
               className="h-8 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
             >
-              <option value="all">All Bags ({trip.bags.length})</option>
+              <option value="all">
+                {isFr ? `Tous les bagages (${trip.bags.length})` : `All Bags (${trip.bags.length})`}
+              </option>
               {trip.bags.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.label} ({b.items.length} {b.items.length === 1 ? 'item' : 'items'})
+                  {b.label} ({b.items.length}{' '}
+                  {isFr
+                    ? (b.items.length === 1 ? 'article' : 'articles')
+                    : (b.items.length === 1 ? 'item' : 'items')}
+                  )
                 </option>
               ))}
             </select>
@@ -558,10 +612,12 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                 onChange={(e) => setSelectedTraveler(e.target.value)}
                 className="h-8 px-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
               >
-                <option value="all">All Travelers ({familyMembers.length})</option>
+                <option value="all">
+                  {isFr ? `Tous les voyageurs (${familyMembers.length})` : `All Travelers (${familyMembers.length})`}
+                </option>
                 {familyMembers.map((m) => (
                   <option key={m} value={m}>
-                    For: {m}
+                    {isFr ? `Pour : ${m}` : `For: ${m}`}
                   </option>
                 ))}
               </select>
@@ -578,21 +634,36 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               </div>
               <div className="text-left">
                 <p className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                  <span>Printable PDF Packing Manifest (Free Watermarked Preview)</span>
-                  <span className="text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-extrabold px-1.5 py-0.2 rounded">SILVER FEATURE</span>
+                  <span>
+                    {isFr
+                      ? 'Manifeste PDF imprimable (Aperçu gratuit avec filigrane)'
+                      : 'Printable PDF Packing Manifest (Free Watermarked Preview)'}
+                  </span>
+                  <span className="text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-extrabold px-1.5 py-0.2 rounded">
+                    {isFr ? 'FONCTION SILVER' : 'SILVER FEATURE'}
+                  </span>
                 </p>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">
-                  {TRIAL_TERMS_EXACT} Unlock clean, unwatermarked PDF manifests (Silver+).
+                  {isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}{' '}
+                  {isFr
+                    ? 'Débloquez des manifestes PDF propres sans filigrane (Silver+).'
+                    : 'Unlock clean, unwatermarked PDF manifests (Silver+).'}
                 </p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() => openPaywall(`Clean unwatermarked PDF packing manifests are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`)}
+              onClick={() =>
+                openPaywall(
+                  isFr
+                    ? `Les manifestes PDF d’emballage sans filigrane sont débloqués avec les forfaits Silver+. ${TRIAL_CTA_LABEL_FR} — ${TRIAL_TERMS_EXACT_FR}`
+                    : `Clean unwatermarked PDF packing manifests are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+                )
+              }
               className="w-full sm:w-auto h-9 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/30 active:scale-95 transition-all cursor-pointer shrink-0"
             >
               <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-              <span>{TRIAL_CTA_LABEL}</span>
+              <span>{isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -605,10 +676,10 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
             <div className="absolute inset-0 pointer-events-none flex items-center justify-center overflow-hidden z-0 select-none">
               <div className="transform -rotate-25 text-center p-6 sm:p-10 rounded-3xl border-4 border-dashed border-purple-500/15 bg-transparent">
                 <p className="text-2xl sm:text-4xl md:text-5xl font-black text-purple-600/12 dark:text-purple-400/12 tracking-widest uppercase">
-                  GATEREADY.CA PREVIEW
+                  {isFr ? 'APERÇU GATEREADY.CA' : 'GATEREADY.CA PREVIEW'}
                 </p>
                 <p className="text-sm sm:text-xl font-black text-purple-700/15 dark:text-purple-300/15 uppercase tracking-wider mt-2">
-                  UNLOCK WITH SILVER · $1.99/MO
+                  {isFr ? 'DÉBLOQUER AVEC SILVER · 1,99 $/MOIS' : 'UNLOCK WITH SILVER · $1.99/MO'}
                 </p>
               </div>
             </div>
@@ -622,10 +693,12 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                   <span className="font-black text-lg sm:text-xl text-purple-700 dark:text-purple-400 tracking-tight">
                     GateReady.ca
                   </span>
-                  <span className="text-xs text-slate-400 font-medium">| Official Travel Manifest & Packing List</span>
+                  <span className="text-xs text-slate-400 font-medium">
+                    {isFr ? '| Manifeste de voyage officiel et liste d’emballage' : '| Official Travel Manifest & Packing List'}
+                  </span>
                 </div>
                 <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-slate-900 dark:text-white">
-                  {trip.name || 'Trip Packing List'}
+                  {trip.name || (isFr ? 'Liste d’emballage du voyage' : 'Trip Packing List')}
                 </h1>
                 
                 {/* Route & Details */}
@@ -645,7 +718,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                       return (
                         <span className="flex items-center gap-1">
                           <MapPin className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                          <span>To {cleanDest}</span>
+                          <span>{isFr ? `Vers ${cleanDest}` : `To ${cleanDest}`}</span>
                         </span>
                       );
                     }
@@ -670,7 +743,10 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                   {trip.departureDate && (
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>Departure: {trip.departureDate} {trip.departureTime ? `at ${trip.departureTime}` : ''}</span>
+                      <span>
+                        {isFr ? 'Départ :' : 'Departure:'} {trip.departureDate}{' '}
+                        {trip.departureTime ? `${isFr ? 'à' : 'at'} ${trip.departureTime}` : ''}
+                      </span>
                     </span>
                   )}
                 </div>
@@ -678,7 +754,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                 {familyMembers.length > 0 && (
                   <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-600 dark:text-slate-300">
                     <Users className="w-3.5 h-3.5 text-purple-600" />
-                    <span className="font-bold">Travelers:</span>
+                    <span className="font-bold">{isFr ? 'Voyageurs :' : 'Travelers:'}</span>
                     <span>{familyMembers.join(' • ')}</span>
                   </div>
                 )}
@@ -688,13 +764,15 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               <div className="text-right shrink-0">
                 <div className="inline-block p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-right">
                   <div className="text-xs font-bold text-purple-900 dark:text-purple-200">
-                    Packing Readiness
+                    {isFr ? 'Préparation des bagages' : 'Packing Readiness'}
                   </div>
                   <div className="text-2xl font-black text-purple-700 dark:text-purple-300 tabular-nums">
                     {packedItemsCount} / {totalItemsCount}
                   </div>
                   <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
-                    {packingPct}% Packed • {displayTotalWeight} Total
+                    {isFr
+                      ? `${packingPct} % emballés • ${displayTotalWeight} au total`
+                      : `${packingPct}% Packed • ${displayTotalWeight} Total`}
                   </div>
                 </div>
               </div>
@@ -706,15 +784,18 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
             <div className="flex items-center justify-between pb-1">
               <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
                 <Luggage className="w-5 h-5 text-purple-600" />
-                <span>Luggage & Itemized Bag Manifest</span>
+                <span>{isFr ? 'Manifeste des bagages et articles' : 'Luggage & Itemized Bag Manifest'}</span>
               </h2>
               <span className="text-xs font-bold text-slate-500">
-                {filteredBags.length} {filteredBags.length === 1 ? 'Bag' : 'Bags'} Listed
+                {filteredBags.length}{' '}
+                {isFr
+                  ? (filteredBags.length === 1 ? 'bagage listé' : 'bagages listés')
+                  : (filteredBags.length === 1 ? 'Bag Listed' : 'Bags Listed')}
               </span>
             </div>
 
             {filteredBags.map((bag, bagIdx) => {
-              const weightStatus = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType);
+              const weightStatus = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang);
               const bagPackedCount = bag.items.filter(i => i.isPacked).length;
               const displayBagWeight = weightStatus.displayTotalWeight;
               const displayLimit = weightStatus.displayLimit;
@@ -735,11 +816,11 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                         {bag.label}
                       </h3>
                       <span className="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-                        {bag.type.replace('_', ' ')}
+                        {getBagTypeLabel(bag.type)}
                       </span>
                       {bag.assignedTo && (
                         <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300">
-                          Assigned to: <strong>{bag.assignedTo}</strong>
+                          {isFr ? 'Assigné à :' : 'Assigned to:'} <strong>{bag.assignedTo}</strong>
                         </span>
                       )}
                     </div>
@@ -748,14 +829,18 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                       <span className="flex items-center gap-1">
                         <Scale className="w-3.5 h-3.5 text-purple-600" />
                         {bagHasNoWeightLimit ? (
-                          <span>{displayBagWeight} ({displayLimit} · {trip.companyName || 'Carrier'})</span>
+                          <span>{displayBagWeight} ({displayLimit} · {trip.companyName || (isFr ? 'Transporteur' : 'Carrier')})</span>
                         ) : (
-                          <span>{displayBagWeight} / {displayLimit} cap</span>
+                          <span>
+                            {isFr
+                              ? `${displayBagWeight} / max ${displayLimit}`
+                              : `${displayBagWeight} / ${displayLimit} cap`}
+                          </span>
                         )}
                       </span>
                       <span className="text-slate-400">•</span>
                       <span className="text-purple-700 dark:text-purple-300 font-extrabold">
-                        {bagPackedCount}/{bag.items.length} Packed
+                        {bagPackedCount}/{bag.items.length} {isFr ? 'emballés' : 'Packed'}
                       </span>
                     </div>
                   </div>
@@ -765,20 +850,20 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                     {bag.filteredItems.length === 0 ? (
                       <div className="py-4 text-center text-xs text-slate-400 italic">
                         {bag.items.length === 0 
-                          ? 'No items in this bag yet.' 
-                          : 'No items match the current filter in this bag.'}
+                          ? (isFr ? 'Aucun article dans ce bagage pour le moment.' : 'No items in this bag yet.')
+                          : (isFr ? 'Aucun article ne correspond au filtre actuel dans ce bagage.' : 'No items match the current filter in this bag.')}
                       </div>
                     ) : (
                       <div className="overflow-x-auto">
                         <table className="w-full text-left text-xs border-collapse">
                           <thead>
                             <tr className="border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500 font-black">
-                              <th className="py-2 px-2 w-10 text-center">Status</th>
-                              <th className="py-2 px-2 font-bold">Item Description</th>
-                              <th className="py-2 px-2 w-14 text-center font-bold">Qty</th>
-                              <th className="py-2 px-2 font-bold">Pocket / Location in Bag</th>
-                              <th className="py-2 px-2 font-bold">For Traveler</th>
-                              <th className="py-2 px-2 w-20 text-right font-bold">Est. Weight</th>
+                              <th className="py-2 px-2 w-10 text-center">{isFr ? 'Statut' : 'Status'}</th>
+                              <th className="py-2 px-2 font-bold">{isFr ? 'Description de l’article' : 'Item Description'}</th>
+                              <th className="py-2 px-2 w-14 text-center font-bold">{isFr ? 'Qté' : 'Qty'}</th>
+                              <th className="py-2 px-2 font-bold">{isFr ? 'Pochette / Emplacement' : 'Pocket / Location in Bag'}</th>
+                              <th className="py-2 px-2 font-bold">{isFr ? 'Pour le voyageur' : 'For Traveler'}</th>
+                              <th className="py-2 px-2 w-20 text-right font-bold">{isFr ? 'Poids est.' : 'Est. Weight'}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -786,7 +871,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                               const itemWeightLbs = (item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name)) * item.quantity;
                               const displayItemWeight = weightUnit === 'KG'
                                 ? `${DefaultSuggestions.convertLbsToKg(itemWeightLbs).toFixed(2)} kg`
-                                : `${itemWeightLbs.toFixed(1)} lbs`;
+                                : `${itemWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
 
                               return (
                                 <tr 
@@ -813,13 +898,17 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                         {item.name}
                                       </span>
                                       {isFlight && (() => {
-                                        const lq = scanItemForLiquids(item.name, bag.type);
+                                        const lq = scanItemForLiquids(item.name, bag.type, undefined, lang);
                                         if (!lq.isLiquid) return null;
                                         if (lq.status === 'NON_COMPLIANT') {
                                           return (
                                             <span className="inline-flex items-center gap-0.5 text-[9px] font-black px-1.5 py-0.5 rounded bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900">
                                               <AlertTriangle className="w-2.5 h-2.5" />
-                                              <span>Exceeds 100 ml — checked bags only</span>
+                                              <span>
+                                                {isFr
+                                                  ? 'Dépasse 100 ml — bagages enregistrés seulement'
+                                                  : 'Exceeds 100 ml — checked bags only'}
+                                              </span>
                                             </span>
                                           );
                                         }
@@ -827,7 +916,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                           return (
                                             <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
                                               <Check className="w-2.5 h-2.5" />
-                                              <span>TSA Pass</span>
+                                              <span>{isFr ? 'Conforme 3-1-1' : 'TSA Pass'}</span>
                                             </span>
                                           );
                                         }
@@ -835,7 +924,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                           return (
                                             <span className="inline-flex items-center gap-0.5 text-[9px] font-semibold px-1.5 py-0.5 rounded bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300">
                                               <Droplets className="w-2.5 h-2.5" />
-                                              <span>Checked Liquid</span>
+                                              <span>{isFr ? 'Liquide en soute' : 'Checked Liquid'}</span>
                                             </span>
                                           );
                                         }
@@ -861,13 +950,15 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                         {item.location}
                                       </span>
                                     ) : (
-                                      <span className="text-slate-400 italic text-[11px]">Main Compartment</span>
+                                      <span className="text-slate-400 italic text-[11px]">
+                                        {isFr ? 'Compartiment principal' : 'Main Compartment'}
+                                      </span>
                                     )}
                                   </td>
 
                                   {/* Traveler Assignment */}
                                   <td className="py-2.5 px-2 align-middle text-slate-700 dark:text-slate-300 font-medium">
-                                    {item.packedFor || bag.assignedTo || 'Me'}
+                                    {item.packedFor || bag.assignedTo || (isFr ? 'Moi' : 'Me')}
                                   </td>
 
                                   {/* Item Weight */}
@@ -891,41 +982,45 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 print-card-break-avoid">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white mb-2 flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>{isFlight ? 'Gate-Ready Departure Security Checklist' : 'Departure Readiness & Packing Checklist'}</span>
+              <span>
+                {isFr
+                  ? (isFlight ? 'Liste de vérification sûreté avant le départ' : 'Liste de préparation et vérification avant le départ')
+                  : (isFlight ? 'Gate-Ready Departure Security Checklist' : 'Departure Readiness & Packing Checklist')}
+              </span>
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 dark:text-slate-300">
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="w-3.5 h-3.5 rounded border border-slate-400 inline-block shrink-0" />
                 <span>
                   {trip.travelType === 'CAR'
-                    ? 'Driver’s license, registration & IDs verified'
-                    : 'Passports, IDs & Visas verified (>6 mos validity)'}
+                    ? (isFr ? 'Permis de conduire, immatriculation et pièces d’identité vérifiés' : 'Driver’s license, registration & IDs verified')
+                    : (isFr ? 'Passeports, pièces d’identité et visas vérifiés (validité > 6 mois)' : 'Passports, IDs & Visas verified (>6 mos validity)')}
                 </span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="w-3.5 h-3.5 rounded border border-slate-400 inline-block shrink-0" />
                 <span>
                   {isFlight
-                    ? 'Carry-on liquids compliant with TSA 3-1-1 rule (≤3.4 oz)'
-                    : 'Toiletries & liquids sealed in leak-proof travel pouch'}
+                    ? (isFr ? 'Liquides en cabine conformes à la règle TSA 3-1-1 / ACSTA (≤ 100 ml)' : 'Carry-on liquids compliant with TSA 3-1-1 rule (≤3.4 oz)')
+                    : (isFr ? 'Articles de toilette et liquides scellés dans une pochette étanche' : 'Toiletries & liquids sealed in leak-proof travel pouch')}
                 </span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="w-3.5 h-3.5 rounded border border-slate-400 inline-block shrink-0" />
                 <span>
                   {isFlight
-                    ? 'Lithium battery power banks in carry-on / personal item'
-                    : 'Chargers, power banks & cables accessible in daypack'}
+                    ? (isFr ? 'Batteries externes au lithium dans le bagage de cabine ou article personnel' : 'Lithium battery power banks in carry-on / personal item')
+                    : (isFr ? 'Chargeurs, batteries externes et câbles accessibles dans le sac de jour' : 'Chargers, power banks & cables accessible in daypack')}
                 </span>
               </div>
               <div className="flex items-center gap-2 p-2 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800">
                 <span className="w-3.5 h-3.5 rounded border border-slate-400 inline-block shrink-0" />
                 <span>
                   {isFlight
-                    ? 'Boarding passes saved offline to Apple/Google Wallet'
+                    ? (isFr ? 'Cartes d’embarquement enregistrées hors ligne dans Apple/Google Wallet' : 'Boarding passes saved offline to Apple/Google Wallet')
                     : trip.travelType === 'CAR'
-                      ? 'Offline maps, toll pass & roadside documents saved'
-                      : 'Tickets & reservations saved offline to phone'}
+                      ? (isFr ? 'Cartes hors ligne, télépéage et documents routiers enregistrés' : 'Offline maps, toll pass & roadside documents saved')
+                      : (isFr ? 'Billets et réservations enregistrés hors ligne sur le téléphone' : 'Tickets & reservations saved offline to phone')}
                 </span>
               </div>
             </div>
@@ -933,8 +1028,16 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
           {/* Document Footer */}
           <div className="pt-4 border-t border-slate-200 dark:border-slate-800 text-[10px] text-slate-400 flex flex-col sm:flex-row items-center justify-between gap-2">
-            <span>GateReady.ca • Calibrated luggage tare weights, {isFlight ? 'TSA limits & ' : ''}transit manifests</span>
-            <span>Generated on {new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}</span>
+            <span>
+              {isFr
+                ? `GateReady.ca • Poids à vide calibrés, ${isFlight ? 'limites TSA/ACSTA et ' : ''}manifestes de voyage`
+                : `GateReady.ca • Calibrated luggage tare weights, ${isFlight ? 'TSA limits & ' : ''}transit manifests`}
+            </span>
+            <span>
+              {isFr
+                ? `Généré le ${new Date().toLocaleDateString('fr-CA', { year: 'numeric', month: 'long', day: 'numeric' })}`
+                : `Generated on ${new Date().toLocaleDateString(undefined, { year: 'numeric', month: 'long', day: 'numeric' })}`}
+            </span>
           </div>
           </div>
         </div>

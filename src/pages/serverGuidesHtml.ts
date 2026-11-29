@@ -904,8 +904,8 @@ export function getEntryRequirementsHtml(lang: AppLang = 'en-CA'): string {
         }</h2>
         <p class="text-xs text-slate-600 leading-relaxed">
           ${isFr
-            ? 'Les départs des États-Unis suivent la <strong>règle 3-1-1 de la TSA</strong> (contenants ≤ 3,4 oz liq. / 100 mL dans 1 sac refermable transparent de 1 pinte par passager). Les départs du Canada suivent les <strong>règles de l’ACSTA</strong> (liquides, aérosols, gels et aliments non solides ≤ 100 mL / 100 g dans 1 sac refermable transparent d’au plus 1 litre par passager).'
-            : 'Departures from the United States follow the <strong>TSA 3-1-1 rule</strong> (containers ≤ 3.4 fl oz / 100 mL inside 1 clear quart-sized zip-top bag per passenger). Departures from Canada follow <strong>CATSA rules</strong> (liquids, aerosols, gels, and non-solid foods ≤ 100 mL / 100 g inside 1 clear, closed, resealable plastic bag up to 1 liter per passenger). Larger non-exempt bottles must be packed in checked luggage.'}
+            ? 'Les départs des États-Unis suivent la <strong>règle 3-1-1 de la TSA</strong> (contenants ≤ 3,4 oz liq. / 100 mL dans 1 sac refermable transparent de 1 pinte par passager). Les départs du Canada suivent les <strong>règles de l’ACSTA</strong> (liquides, aérosols, gels et aliments non solides ≤ 100 mL / 100 g dans 1 sac refermable transparent d’au plus 1 litre par passager). Ces règles dépendent du pays de départ, ne sont pas interchangeables, et les agents de contrôle ont toujours le dernier mot.'
+            : 'Departures from the United States follow the <strong>TSA 3-1-1 rule</strong> (containers ≤ 3.4 fl oz / 100 mL inside 1 clear quart-sized zip-top bag per passenger). Departures from Canada follow <strong>CATSA rules</strong> (liquids, aerosols, gels, and non-solid foods ≤ 100 mL / 100 g inside 1 clear, closed, resealable plastic bag up to 1 liter per passenger). Rules depend on departure country and are not interchangeable; larger non-exempt bottles belong in checked luggage, and checkpoint officers make final decisions.'}
         </p>
       </section>
 
@@ -943,7 +943,7 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         <p class="text-base text-slate-700 leading-relaxed">
           ${isFr
             ? 'Comprenez vos franchises de bagages, estimez le poids réel de vos valises et vérifiez les frais aériens avant le départ. GateReady calcule le poids à vide (tare), vérifie chaque liquide selon la règle 3-1-1 de la TSA / ACSTA et valide le format en cabine pour 42 compagnies aériennes.'
-            : 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home. GateReady calculates real empty-luggage tare weight, audits every liquid against TSA 3-1-1 rules, and validates carry-on sizer compliance across 42 worldwide airlines.'}
+            : 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home. GateReady calculates real empty-luggage tare weight, checks carry-on liquids against US TSA 3-1-1 &amp; Canadian CATSA rules, and validates carry-on sizer compliance across 42 worldwide airlines.'}
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs transition-colors">
@@ -953,7 +953,7 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
             ${isFr ? 'Consulter les 42 guides aériens' : 'Browse 42 Airline Guides'}
           </a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
-            ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Liquids Checker'}
+            ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}
           </a>
           <a href="${localizePath('/carry-on-checker', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}
@@ -1016,12 +1016,12 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <h3 class="font-bold text-slate-900 text-sm">${
-              isFr ? 'Vérification règle 3-1-1 de la TSA / ACSTA' : 'TSA 3-1-1 Liquids Compliance Rule'
+              isFr ? 'Vérification règle 3-1-1 de la TSA / ACSTA' : 'US TSA 3-1-1 &amp; Canadian CATSA Liquids Compliance'
             }</h3>
             <p class="text-xs text-slate-600 mt-1">${
               isFr
-                ? 'Repère les contenants de plus de 3,4 oz liq. (100 mL) placés en bagage de cabine et propose de les déplacer en bagage enregistré.'
-                : 'Detects containers over 3.4 oz (100ml) packed in carry-on bags and prompts you to move them to checked luggage.'
+                ? 'Vérifie vos articles de toilette et aliments non solides selon votre pays de départ (TSA É.-U. 3,4 oz liq. / 100 mL en sac 1 pinte ; ACSTA Canada 100 mL / 100 g en sac 1 L).'
+                : 'Checks carry-on toiletries and non-solid foods against departure-country rules (US TSA 3.4 fl oz / 100 mL in a 1-quart zip bag; Canada CATSA 100 mL / 100 g in a 1-liter resealable bag).'
             }</p>
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -1126,12 +1126,12 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <h3 class="font-bold text-slate-900 text-sm">${
-              isFr ? 'Comment fonctionne le vérificateur règle 3-1-1 de la TSA / ACSTA ?' : 'How does the TSA 3-1-1 checker work?'
+              isFr ? 'Comment fonctionne le vérificateur règle 3-1-1 de la TSA / ACSTA ?' : 'How does the TSA 3-1-1 &amp; CATSA checker work?'
             }</h3>
             <p class="text-xs text-slate-600 mt-1">${
               isFr
-                ? 'Le vérificateur est un contrôle fondé sur votre liste d’articles qui compare vos articles de toilette en bagage de cabine au seuil de 3,4 oz liq. (100 mL). Il ne s’agit ni d’un balayage par caméra ni d’un appareil matériel.'
-                : 'The TSA checker is a list-based rule audit comparing packed toiletries in carry-on bags against the 3.4 oz (100ml) limitation. It is not an optical or hardware scanner.'
+                ? 'Le vérificateur est un contrôle fondé sur votre liste d’articles qui compare vos articles de toilette et aliments non solides aux règles du pays de départ (TSA É.-U. vs ACSTA Canada, qui ne sont pas interchangeables). Il ne s’agit ni d’un balayage par caméra ni d’une garantie — les agents de contrôle décident toujours.'
+                : 'The checker is a list-based rule reference comparing carry-on toiletries and non-solid foods against departure-country rules (US TSA 3-1-1 vs. Canadian CATSA, which are not interchangeable). It is not an optical or hardware scanner, and airport screening officers make the final decision.'
             }</p>
           </div>
         </div>
@@ -1144,8 +1144,8 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         }</strong>
         <p>${
           isFr
-            ? 'GateReady est un outil de planification de voyage. Les montants de frais sont des estimations tirées de tableaux publiés, sans garantie. Le vérificateur TSA / ACSTA est basé sur des règles textuelles, non un lecteur optique. GateReady ne fournit ni télémétrie de vol en direct, ni alertes de porte, ni suivi GPS, ni balance matérielle.'
-            : 'GateReady is a trip planning assistant. Baggage fee figures are estimates based on published tables, not carrier guarantees. The TSA checker is rule-based, not an x-ray or hardware scanner. GateReady does not provide real-time flight telemetry, gate change alerts, GPS bag beacons, or hardware scales.'
+            ? 'GateReady est un outil de planification de voyage. Les montants de frais sont des estimations tirées de tableaux publiés, sans garantie. Le vérificateur TSA / ACSTA est basé sur des règles textuelles, non un lecteur optique (la décision finale revient aux agents de contrôle). GateReady ne fournit ni télémétrie de vol en direct, ni alertes de porte, ni suivi GPS, ni balance matérielle.'
+            : 'GateReady is a trip planning assistant. Baggage fee figures are estimates based on published tables, not carrier guarantees. The TSA &amp; CATSA liquids checker is rule-based, not an x-ray or hardware scanner, and screening officers hold final authority. GateReady does not provide real-time flight telemetry, gate change alerts, GPS bag beacons, or hardware scales.'
         }</p>
         <p>${isFr ? 'Exploité par' : 'Operated by'} <strong>CSM App Holdings</strong> · ${
           isFr ? 'Seul courriel officiel :' : 'Sole official support contact:'
@@ -1274,8 +1274,8 @@ export function getTsaLiquidsCheckerHtml(lang: AppLang = 'en-CA'): string {
         }</div>
         <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
           ${isFr
-            ? 'Les règles sur les liquides en bagage de cabine dépendent de l’autorité de votre aéroport de départ. GateReady effectue une vérification basée sur votre liste d’articles par rapport au seuil de <strong>3,4 oz liq. (100 mL)</strong> avant le départ — il ne s’agit pas d’une caméra et le résultat demeure indicatif sans garantir le passage à la sûreté.'
-            : 'Carry-on liquid security rules depend on your departure airport authority. GateReady performs a rule- and list-based catalog audit against the <strong>3.4 fl oz (100 mL)</strong> threshold before departure — it is not a camera scanner and provides planning guidance only without guaranteeing airport security clearance.'}
+            ? 'Les règles sur les liquides en bagage de cabine dépendent de l’autorité de votre aéroport de départ — les règles de la <strong>TSA américaine</strong> et de l’<strong>ACSTA canadienne</strong> ne sont <strong>pas interchangeables</strong> (format du sac et limite de 100 g pour aliments non solides au Canada). GateReady effectue une vérification basée sur votre liste d’articles par rapport au seuil de <strong>3,4 oz liq. (100 mL)</strong> avant le départ — il ne s’agit pas d’une caméra et le résultat demeure indicatif (la décision finale appartient aux agents de contrôle à l’aéroport).'
+            : 'Carry-on liquid security rules depend on your departure airport authority — <strong>US TSA</strong> and <strong>Canadian CATSA</strong> rules are <strong>not interchangeable</strong> (e.g., 1-quart zip bag vs. 1-liter resealable bag and CATSA’s 100 g non-solid food limit). GateReady performs a rule- and list-based catalog audit against the <strong>3.4 fl oz (100 mL)</strong> threshold before departure — it is not a camera scanner and provides planning guidance only (checkpoint screening officers always make the final decision).'}
         </p>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs pt-1">
           <div class="p-4 rounded-2xl bg-white border border-purple-200 space-y-1.5">

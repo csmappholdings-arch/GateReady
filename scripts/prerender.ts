@@ -1,9 +1,9 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { STATIC_PAGES } from '../src/pages/pageMetadata';
+import { STATIC_PAGES, StaticPageMeta } from '../src/pages/pageMetadata';
 import { AIRLINE_GUIDES } from '../src/data/airlineGuidesData';
-import { getPageHtmlContent } from '../src/pages/serverPagesHtml';
+import { getPageHtmlContent, getNotFoundPageHtml } from '../src/pages/serverPagesHtml';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import { AppLang, buildHreflangHtml, localizePath } from '../src/i18n/config';
 
@@ -31,6 +31,117 @@ function writeRedirectHtml(targetDir: string, targetUrl: string, title: string, 
 </body>
 </html>`;
   fs.writeFileSync(path.join(targetDir, 'index.html'), redirectHtml, 'utf-8');
+}
+
+function renderTemplatedHtml(
+  baseHtml: string,
+  meta: StaticPageMeta,
+  bodyHtml: string | null,
+  lang: AppLang,
+  robotsDirective?: string
+): string {
+  const isFr = lang === 'fr-CA';
+  let html = baseHtml;
+
+  html = html.replace(/<html\s+lang="[^"]*">/, `<html lang="${lang}">`);
+  html = html.replace(
+    /<meta\s+property="og:locale"\s+content=".*?"\s*\/?>/,
+    `<meta property="og:locale" content="${isFr ? 'fr_CA' : 'en_CA'}" />`
+  );
+
+  html = html.replace(/<title>.*?<\/title>/, `<title>${meta.title}</title>`);
+  html = html.replace(
+    /<meta\s+name="description"\s+content=".*?"\s*\/?>/,
+    `<meta name="description" content="${escapeAttr(meta.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="keywords"\s+content=".*?"\s*\/?>/,
+    `<meta name="keywords" content="${escapeAttr(meta.keywords)}" />`
+  );
+
+  if (robotsDirective) {
+    if (/<meta\s+name="robots"\s+content=".*?"\s*\/?>/i.test(html)) {
+      html = html.replace(
+        /<meta\s+name="robots"\s+content=".*?"\s*\/?>/i,
+        `<meta name="robots" content="${robotsDirective}" />`
+      );
+    } else {
+      html = html.replace('</head>', `    <meta name="robots" content="${robotsDirective}" />\n  </head>`);
+    }
+  }
+
+  html = html.replace(
+    /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/,
+    `<meta property="og:title" content="${escapeAttr(meta.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/,
+    `<meta property="og:description" content="${escapeAttr(meta.description)}" />`
+  );
+  const canonicalUrl = getCanonicalUrl(meta.path, lang);
+  html = html.replace(
+    /<meta\s+property="og:url"\s+content=".*?"\s*\/?>/,
+    `<meta property="og:url" content="${canonicalUrl}" />`
+  );
+  html = html.replace(
+    /<meta\s+property="og:image"\s+content=".*?"\s*\/?>/,
+    `<meta property="og:image" content="https://gateready.ca/thumbnail.jpg" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/,
+    `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/,
+    `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`
+  );
+  html = html.replace(
+    /<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/,
+    `<meta name="twitter:image" content="https://gateready.ca/thumbnail.jpg" />`
+  );
+  html = html.replace(
+    /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/,
+    `<link rel="canonical" href="${canonicalUrl}" />`
+  );
+
+  const localizedRoute = localizePath(meta.path, lang);
+  const hreflangTags = buildHreflangHtml(localizedRoute);
+  if (/<!-- HREFLANG_START -->[\s\S]*?<!-- HREFLANG_END -->/.test(html)) {
+    html = html.replace(
+      /<!-- HREFLANG_START -->[\s\S]*?<!-- HREFLANG_END -->/,
+      `<!-- HREFLANG_START -->\n    ${hreflangTags}\n    <!-- HREFLANG_END -->`
+    );
+  } else {
+    html = html.replace('</head>', `    ${hreflangTags}\n  </head>`);
+  }
+
+  const jsonLdScript = `<script id="gateready-jsonld" type="application/ld+json">${JSON.stringify(
+    buildStructuredDataGraph(meta, lang)
+  )}</script>`;
+  if (/<!-- JSONLD_START -->[\s\S]*?<!-- JSONLD_END -->/.test(html)) {
+    html = html.replace(
+      /<!-- JSONLD_START -->[\s\S]*?<!-- JSONLD_END -->/,
+      `<!-- JSONLD_START -->\n    ${jsonLdScript}\n    <!-- JSONLD_END -->`
+    );
+  } else {
+    html = html.replace('</head>', `${jsonLdScript}\n  </head>`);
+  }
+
+  if (bodyHtml !== null) {
+    if (/<!-- ROOT_CONTENT_START -->[\s\S]*?<!-- ROOT_CONTENT_END -->/.test(html)) {
+      html = html.replace(
+        /<!-- ROOT_CONTENT_START -->[\s\S]*?<!-- ROOT_CONTENT_END -->/,
+        `<!-- ROOT_CONTENT_START -->${bodyHtml}<!-- ROOT_CONTENT_END -->`
+      );
+    } else {
+      html = html.replace(
+        /<div id="root">[\s\S]*?<\/div>/,
+        `<div id="root"><!-- ROOT_CONTENT_START -->${bodyHtml}<!-- ROOT_CONTENT_END --></div>`
+      );
+    }
+  }
+
+  return html;
 }
 
 async function prerender() {
@@ -62,7 +173,6 @@ async function prerender() {
   let successCount = 0;
 
   for (const lang of langs) {
-    const isFr = lang === 'fr-CA';
     for (const baseRoute of baseRoutes) {
       const localizedRoute = localizePath(baseRoute, lang);
       const pageData = getPageHtmlContent(localizedRoute, lang);
@@ -71,95 +181,7 @@ async function prerender() {
         continue;
       }
 
-      const { meta, bodyHtml } = pageData;
-      let html = baseHtml;
-
-      // Set document language and og:locale
-      html = html.replace(/<html\s+lang="[^"]*">/, `<html lang="${lang}">`);
-      html = html.replace(
-        /<meta\s+property="og:locale"\s+content=".*?"\s*\/?>/,
-        `<meta property="og:locale" content="${isFr ? 'fr_CA' : 'en_CA'}" />`
-      );
-
-      // Inject title & meta
-      html = html.replace(/<title>.*?<\/title>/, `<title>${meta.title}</title>`);
-      html = html.replace(
-        /<meta\s+name="description"\s+content=".*?"\s*\/?>/,
-        `<meta name="description" content="${escapeAttr(meta.description)}" />`
-      );
-      html = html.replace(
-        /<meta\s+name="keywords"\s+content=".*?"\s*\/?>/,
-        `<meta name="keywords" content="${escapeAttr(meta.keywords)}" />`
-      );
-      html = html.replace(
-        /<meta\s+property="og:title"\s+content=".*?"\s*\/?>/,
-        `<meta property="og:title" content="${escapeAttr(meta.title)}" />`
-      );
-      html = html.replace(
-        /<meta\s+property="og:description"\s+content=".*?"\s*\/?>/,
-        `<meta property="og:description" content="${escapeAttr(meta.description)}" />`
-      );
-      const canonicalUrl = getCanonicalUrl(meta.path, lang);
-      html = html.replace(
-        /<meta\s+property="og:url"\s+content=".*?"\s*\/?>/,
-        `<meta property="og:url" content="${canonicalUrl}" />`
-      );
-      html = html.replace(
-        /<meta\s+property="og:image"\s+content=".*?"\s*\/?>/,
-        `<meta property="og:image" content="https://gateready.ca/thumbnail.jpg" />`
-      );
-      html = html.replace(
-        /<meta\s+name="twitter:title"\s+content=".*?"\s*\/?>/,
-        `<meta name="twitter:title" content="${escapeAttr(meta.title)}" />`
-      );
-      html = html.replace(
-        /<meta\s+name="twitter:description"\s+content=".*?"\s*\/?>/,
-        `<meta name="twitter:description" content="${escapeAttr(meta.description)}" />`
-      );
-      html = html.replace(
-        /<meta\s+name="twitter:image"\s+content=".*?"\s*\/?>/,
-        `<meta name="twitter:image" content="https://gateready.ca/thumbnail.jpg" />`
-      );
-      html = html.replace(
-        /<link\s+rel="canonical"\s+href=".*?"\s*\/?>/,
-        `<link rel="canonical" href="${canonicalUrl}" />`
-      );
-
-      // Inject reciprocal hreflang links
-      const hreflangTags = buildHreflangHtml(localizedRoute);
-      if (/<!-- HREFLANG_START -->[\s\S]*?<!-- HREFLANG_END -->/.test(html)) {
-        html = html.replace(
-          /<!-- HREFLANG_START -->[\s\S]*?<!-- HREFLANG_END -->/,
-          `<!-- HREFLANG_START -->\n    ${hreflangTags}\n    <!-- HREFLANG_END -->`
-        );
-      } else {
-        html = html.replace('</head>', `    ${hreflangTags}\n  </head>`);
-      }
-
-      const jsonLdScript = `<script id="gateready-jsonld" type="application/ld+json">${JSON.stringify(
-        buildStructuredDataGraph(meta, lang)
-      )}</script>`;
-      if (/<!-- JSONLD_START -->[\s\S]*?<!-- JSONLD_END -->/.test(html)) {
-        html = html.replace(
-          /<!-- JSONLD_START -->[\s\S]*?<!-- JSONLD_END -->/,
-          `<!-- JSONLD_START -->\n    ${jsonLdScript}\n    <!-- JSONLD_END -->`
-        );
-      } else {
-        html = html.replace('</head>', `${jsonLdScript}\n  </head>`);
-      }
-
-      // Inject semantic body content into #root while keeping markers intact
-      if (/<!-- ROOT_CONTENT_START -->[\s\S]*?<!-- ROOT_CONTENT_END -->/.test(html)) {
-        html = html.replace(
-          /<!-- ROOT_CONTENT_START -->[\s\S]*?<!-- ROOT_CONTENT_END -->/,
-          `<!-- ROOT_CONTENT_START -->${bodyHtml}<!-- ROOT_CONTENT_END -->`
-        );
-      } else {
-        html = html.replace(
-          /<div id="root">[\s\S]*?<\/div>/,
-          `<div id="root"><!-- ROOT_CONTENT_START -->${bodyHtml}<!-- ROOT_CONTENT_END --></div>`
-        );
-      }
+      const html = renderTemplatedHtml(baseHtml, pageData.meta, pageData.bodyHtml, lang);
 
       // Determine target directory and write index.html
       const cleanRouteDir = localizedRoute.replace(/^\/|\/$/g, '');
@@ -168,7 +190,44 @@ async function prerender() {
       fs.writeFileSync(path.join(targetDir, 'index.html'), html, 'utf-8');
       successCount++;
     }
+
+    // Generate clean noindex SPA shell for /dashboard and /fr/dashboard so dist/404.html does not break dashboard navigation
+    const dashboardMeta: StaticPageMeta = {
+      path: '/dashboard',
+      title: lang === 'fr-CA' ? 'Tableau de bord de voyage – GateReady' : 'Trip Dashboard – GateReady',
+      description:
+        lang === 'fr-CA'
+          ? 'Gérez vos voyages, bagages et listes de vérification dans GateReady.'
+          : 'Manage your trips, bags, and packing checklists inside GateReady.',
+      keywords: 'GateReady dashboard',
+      heading: lang === 'fr-CA' ? 'Tableau de bord de voyage' : 'Trip Dashboard',
+      subheading: '',
+      schemaType: 'WebPage'
+    };
+    const dashboardLoadingHtml =
+      lang === 'fr-CA'
+        ? '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Chargement du tableau de bord GateReady…</p></main>'
+        : '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Loading GateReady Dashboard…</p></main>';
+    const dashboardHtml = renderTemplatedHtml(baseHtml, dashboardMeta, dashboardLoadingHtml, lang, 'noindex, nofollow');
+    const dashboardDir = lang === 'fr-CA' ? path.join(distDir, 'fr', 'dashboard') : path.join(distDir, 'dashboard');
+    fs.mkdirSync(dashboardDir, { recursive: true });
+    fs.writeFileSync(path.join(dashboardDir, 'index.html'), dashboardHtml, 'utf-8');
   }
+
+  // Generate dist/404.html (Cloudflare Pages native 404 handler) and dist/fr/404.html
+  const notFoundEn = getNotFoundPageHtml('/404', 'en-CA');
+  fs.writeFileSync(
+    path.join(distDir, '404.html'),
+    renderTemplatedHtml(baseHtml, notFoundEn.meta, notFoundEn.bodyHtml, 'en-CA', 'noindex, nofollow'),
+    'utf-8'
+  );
+  const notFoundFr = getNotFoundPageHtml('/fr/404', 'fr-CA');
+  fs.mkdirSync(path.join(distDir, 'fr'), { recursive: true });
+  fs.writeFileSync(
+    path.join(distDir, 'fr', '404.html'),
+    renderTemplatedHtml(baseHtml, notFoundFr.meta, notFoundFr.bodyHtml, 'fr-CA', 'noindex, nofollow'),
+    'utf-8'
+  );
 
   // Generate static redirect files for alias URLs in both EN and FR
   for (const guide of AIRLINE_GUIDES) {

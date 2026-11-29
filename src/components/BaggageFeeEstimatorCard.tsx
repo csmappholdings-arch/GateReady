@@ -2,6 +2,8 @@ import React, { useState, useMemo } from 'react';
 import { Trip, Bag, getBagEmptyWeightLbs } from '../types/travel';
 import { calculateTripBaggageFees, BagFeeCalculationResult } from '../data/baggageFeeData';
 import { DefaultSuggestions } from '../data/suggestions';
+import { useLanguage } from '../i18n/LanguageContext';
+import { translateBagFeeResult, formatFeeAmountFr } from '../i18n/airlinesFr';
 import { 
   Receipt, 
   ChevronDown, 
@@ -25,6 +27,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
   onOpenTripSettings,
   className = ''
 }) => {
+  const { lang, isFr } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isFlight = (trip.travelType === 'PLANE' || !trip.travelType) && !['CAR', 'TRAIN', 'CRUISE', 'BUS'].includes(trip.travelType || '');
@@ -51,10 +54,14 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
   }, [trip.bags]);
 
   // Fee calculation from static published fee table
-  const feeResult: BagFeeCalculationResult | null = useMemo(() => {
+  const rawFeeResult: BagFeeCalculationResult | null = useMemo(() => {
     if (!isFlight || !hasAirline) return null;
     return calculateTripBaggageFees(airlineName, bagsWithWeights, trip.seatClassOrCarSize, trip.fareFamily);
   }, [isFlight, hasAirline, airlineName, bagsWithWeights, trip.seatClassOrCarSize, trip.fareFamily]);
+
+  const feeResult: BagFeeCalculationResult | null = useMemo(() => {
+    return translateBagFeeResult(rawFeeResult, lang);
+  }, [rawFeeResult, lang]);
 
   // Dynamic USD approximation calculated directly from the active total fee
   const approxUsd = useMemo(() => {
@@ -70,13 +77,17 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
 
   const feeSummaryBagCountText = useMemo(() => {
     const count = feeBearingBags.length;
-    if (count === 0) return 'no fee-bearing bags';
+    if (count === 0) return isFr ? 'aucun bagage payant' : 'no fee-bearing bags';
     const allChecked = feeBearingBags.every((b) => b.bagType === 'CHECKED');
     if (count === 1) {
-      return allChecked ? '1 checked bag' : '1 bag';
+      return isFr
+        ? (allChecked ? '1 bagage enregistré' : '1 bagage')
+        : (allChecked ? '1 checked bag' : '1 bag');
     }
-    return allChecked ? `${count} checked bags` : `${count} fee-bearing bags`;
-  }, [feeBearingBags]);
+    return isFr
+      ? (allChecked ? `${count} bagages enregistrés` : `${count} bagages payants`)
+      : (allChecked ? `${count} checked bags` : `${count} fee-bearing bags`);
+  }, [feeBearingBags, isFr]);
 
   // Non-flight trips (Train, Bus, Cruise, Car) do not have airline baggage fees
   if (!isFlight) {
@@ -94,13 +105,15 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 block">
-                Bag Fee Estimate
+                {isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'}
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                Select your airline to estimate baggage fees
+                {isFr ? 'Sélectionnez votre compagnie aérienne pour estimer les frais de bagages' : 'Select your airline to estimate baggage fees'}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                Calculate estimated 1st & 2nd checked bag costs, overweight fees, and avoid unexpected airport counter charges.
+                {isFr
+                  ? 'Calculez les frais estimés des 1er et 2e bagages enregistrés et les suppléments pour surpoids afin d’éviter les surprises au comptoir.'
+                  : 'Calculate estimated 1st & 2nd checked bag costs, overweight fees, and avoid unexpected airport counter charges.'}
               </p>
             </div>
           </div>
@@ -111,7 +124,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
               onClick={onOpenTripSettings}
               className="h-8.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
             >
-              <span>Set Airline</span>
+              <span>{isFr ? 'Choisir la compagnie' : 'Set Airline'}</span>
             </button>
           )}
         </div>
@@ -131,14 +144,16 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  Bag Fee Estimate · {airlineName}
+                  {isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'} · {airlineName}
                 </span>
               </div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                Estimate unavailable — check the airline's policy
+                {isFr ? 'Estimation non disponible — vérifiez la politique de la compagnie aérienne' : "Estimate unavailable — check the airline's policy"}
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                We never invent fee numbers. Official published baggage fees for {airlineName} could not be estimated for this route.
+                {isFr
+                  ? `Nous n’inventons jamais de tarifs. Les frais publiés officiellement pour ${airlineName} n’ont pas pu être estimés pour cette liaison.`
+                  : `We never invent fee numbers. Official published baggage fees for ${airlineName} could not be estimated for this route.`}
               </p>
               <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2">
                 {feeResult.disclaimer}
@@ -153,7 +168,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
               rel="noopener noreferrer"
               className="h-8.5 px-3 rounded-xl border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
             >
-              <span>Official Policy</span>
+              <span>{isFr ? 'Politique officielle' : 'Official Policy'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
@@ -179,7 +194,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                  Bag Fee Estimate
+                  {isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'}
                 </span>
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -206,7 +221,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                   {feeResult.totalEstimatedFeeFormatted}
                 </span>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  estimated total · {feeSummaryBagCountText}
+                  {isFr ? 'total estimé' : 'estimated total'} · {feeSummaryBagCountText}
                 </span>
               </div>
 
@@ -223,7 +238,9 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                 <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/60">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   <span>
-                    {feeResult.overweightBagCount} {feeResult.overweightBagCount === 1 ? 'bag' : 'bags'} overweight → +{feeResult.currencySymbol}{feeResult.totalOverweightFee}
+                    {isFr
+                      ? `${feeResult.overweightBagCount} ${feeResult.overweightBagCount === 1 ? 'bagage en surpoids' : 'bagages en surpoids'} → +${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
+                      : `${feeResult.overweightBagCount} ${feeResult.overweightBagCount === 1 ? 'bag' : 'bags'} overweight → +${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
                   </span>
                 </div>
               )}
@@ -237,9 +254,9 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-8.5 px-3 rounded-xl border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                title="View official published airline fee page"
+                title={isFr ? 'Voir la page officielle des frais de la compagnie' : 'View official published airline fee page'}
               >
-                <span>Official Policy</span>
+                <span>{isFr ? 'Politique officielle' : 'Official Policy'}</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             )}
@@ -249,7 +266,11 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
               onClick={() => setIsExpanded(!isExpanded)}
               className="h-8.5 px-3 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 hover:bg-purple-200 dark:hover:bg-purple-900/80 text-xs font-bold flex items-center gap-1 transition-colors cursor-pointer"
             >
-              <span>{isExpanded ? 'Hide Breakdown' : 'Per-Bag Breakdown'}</span>
+              <span>
+                {isExpanded
+                  ? (isFr ? 'Masquer le détail' : 'Hide Breakdown')
+                  : (isFr ? 'Détail par bagage' : 'Per-Bag Breakdown')}
+              </span>
               {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
           </div>
@@ -266,7 +287,9 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
       {isExpanded && (
         <div className="p-4 sm:p-5 bg-white dark:bg-slate-900 border-b border-purple-100 dark:border-purple-900/40 space-y-3 animate-in fade-in duration-150">
           <div className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            Per-Bag Cost Breakdown ({trip.bags.length} configured):
+            {isFr
+              ? `Détail des coûts par bagage (${trip.bags.length} configurés) :`
+              : `Per-Bag Cost Breakdown (${trip.bags.length} configured):`}
           </div>
 
           <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
@@ -288,7 +311,11 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                       {item.bagLabel}
                     </p>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                      {item.bagType === 'CHECKED' ? 'Checked Luggage' : item.bagType === 'CARRY_ON' ? 'Carry-On Overhead' : 'Personal Item'}
+                      {item.bagType === 'CHECKED'
+                        ? (isFr ? 'Bagage enregistré' : 'Checked Luggage')
+                        : item.bagType === 'CARRY_ON'
+                        ? (isFr ? 'Bagage de cabine' : 'Carry-On Overhead')
+                        : (isFr ? 'Article personnel' : 'Personal Item')}
                     </span>
                   </div>
                 </div>
@@ -300,7 +327,9 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                     </span>
                     {item.isOverweight && (
                       <p className="text-[10px] text-rose-600 dark:text-rose-400 font-bold">
-                        +{feeResult.currencySymbol}{item.overweightFee} overweight fee ({item.overweightReason})
+                        {isFr
+                          ? `+${formatFeeAmountFr(item.overweightFee, feeResult.currencySymbol, feeResult.currency)} frais d’excédent de poids (${item.overweightReason})`
+                          : `+${feeResult.currencySymbol}${item.overweightFee} overweight fee (${item.overweightReason})`}
                       </p>
                     )}
                   </div>
@@ -312,10 +341,12 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
           {/* Quick summary inline */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
             <span>
-              Checked bags: {checkedBags.length} · Carry-ons: {carryOnBags.length} · Overweight penalty: {feeResult.currencySymbol}{feeResult.totalOverweightFee}
+              {isFr
+                ? `Bagages enregistrés : ${checkedBags.length} · Cabine : ${carryOnBags.length} · Supplément surpoids : ${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
+                : `Checked bags: ${checkedBags.length} · Carry-ons: ${carryOnBags.length} · Overweight penalty: ${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
             </span>
             <span className="font-bold text-purple-700 dark:text-purple-300">
-              Total estimated fee: {feeResult.totalEstimatedFeeFormatted}
+              {isFr ? 'Total estimé :' : 'Total estimated fee:'} {feeResult.totalEstimatedFeeFormatted}
             </span>
           </div>
         </div>

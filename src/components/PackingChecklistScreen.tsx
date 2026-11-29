@@ -269,11 +269,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
   // Quick suggestions for this bag type that aren't already added
   const quickSuggestions = useMemo(() => {
     if (!currentBag) return [];
-    const suggestions = DefaultSuggestions.getSuggestionsFor(currentBag.type);
+    const suggestions = DefaultSuggestions.getSuggestionsFor(currentBag.type, lang);
     return suggestions.filter(
       (sug) => !currentBag.items.some((item) => item.name.toLowerCase() === sug.toLowerCase())
     ).slice(0, 8);
-  }, [currentBag]);
+  }, [currentBag, lang]);
 
   const getBagIcon = (type: BagType) => {
     switch (type) {
@@ -1421,7 +1421,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                             return (
                               <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 flex items-center gap-1 shrink-0" title={lq.alertMessage}>
                                 <AlertTriangle className="w-2.5 h-2.5" />
-                                <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 mL — soute seulement' : 'Exceeds 100 mL — checked bags only')}</span>
+                                <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 ml — bagages enregistrés seulement' : 'Exceeds 100 mL — checked bags only')}</span>
                               </span>
                             );
                           }
@@ -1429,7 +1429,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                             return (
                               <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                <span>{lq.badgeLabel || (isFr ? '≤100 mL conforme' : '≤100 mL Pass')}</span>
+                                <span>{lq.badgeLabel || (isFr ? '≤100 ml conforme' : '≤100 mL Pass')}</span>
                               </span>
                             );
                           }
@@ -1444,7 +1444,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                           return (
                             <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-0.5 shrink-0">
                               <Droplets className="w-2.5 h-2.5" />
-                              <span>{lq.badgeLabel || (isFr ? '≤100 mL / 3,4 oz' : '≤100 mL / 3.4 fl oz')}</span>
+                              <span>{lq.badgeLabel || (isFr ? '≤100 ml / 3,4 oz' : '≤100 mL / 3.4 fl oz')}</span>
                             </span>
                           );
                         })()}
@@ -1552,7 +1552,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                       trip.id,
                       currentBag.id,
                       suggestion,
-                      'Main Compartment',
+                      isFr ? 'Compartiment principal' : 'Main Compartment',
                       1,
                       activePackerFilter !== 'ALL' ? activePackerFilter : currentBag.assignedTo
                     )
