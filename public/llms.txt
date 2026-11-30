@@ -1,13 +1,13 @@
 # GateReady (gateready.ca)
 
-> Operated by CSM App Holdings — GateReady (gateready.ca) is a self-service travel-readiness web application providing smart luggage scales with empty-bag tare weight deduction, published airline baggage allowance guides for 42 airlines, an interactive baggage fee calculator, a rule-based US TSA 3-1-1 & Canadian CATSA liquids checker, and departure readiness tracking across five travel modes (flight, rail, bus, cruise, and road trip). Start free with 1 active trip, 2 bags, and personal cloud sync across devices; paid plans are Silver ($1.99/mo or $19.99/yr), Gold ($3.99/mo or $29.99/yr), and Platinum ($4.99/mo or $39.99/yr), with a 7-day full Platinum trial auto-activated on free signup (no card required) and a 14-day money-back guarantee.
+> Operated by CSM App Holdings — GateReady (gateready.ca) is a self-service travel-readiness web application providing smart luggage scales with empty-bag tare weight deduction, published airline baggage allowance guides for 56 airlines, an interactive baggage fee calculator, a rule-based US TSA 3-1-1 & Canadian CATSA liquids checker, and departure readiness tracking across five travel modes (flight, rail, bus, cruise, and road trip). Start free with 1 active trip, 2 bags, and personal cloud sync across devices; paid plans are Silver ($1.99/mo or $19.99/yr), Gold ($3.99/mo or $29.99/yr), and Platinum ($4.99/mo or $39.99/yr), with a 7-day full Platinum trial auto-activated on free signup (no card required) and a 14-day money-back guarantee.
 
 ## Key Pages
 
-- [Home](https://gateready.ca/): Create a trip, preview baggage allowances, try the interactive demo, and browse all 42 airline guides.
+- [Home](https://gateready.ca/): Create a trip, preview baggage allowances, try the interactive demo, and browse all 56 airline guides.
 - [Interactive Product Demo](https://gateready.ca/demo): Walkthrough of GateReady's travel dashboard, tare-deducted bag meters, packing checklists, QR recovery tags, and departure readiness screen.
-- [Airline Baggage Allowance Guides](https://gateready.ca/airlines/): Carry-on dimensions, cabin weight caps, personal-item limits, and checked bag fees across 42 global airline policies.
-- [Baggage Fee Calculator](https://gateready.ca/baggage-fee-calculator/): Interactive checked bag, carry-on, and fare-family fee estimator across all 42 carriers.
+- [Airline Baggage Allowance Guides](https://gateready.ca/airlines/): Carry-on dimensions, cabin weight caps, personal-item limits, and checked bag fees across 56 global airline policies.
+- [Baggage Fee Calculator](https://gateready.ca/baggage-fee-calculator/): Interactive checked bag, carry-on, and fare-family fee estimator across all 56 carriers.
 - [TSA 3-1-1 & CATSA Liquids Checker](https://gateready.ca/tsa-liquids-checker): Rule-based guide distinguishing US TSA (≤ 3.4 fl oz / 100 mL, 1 quart-sized zip bag) and Canadian CATSA (≤ 100 mL / 100 g, 1 clear resealable bag ≤ 1 L) carry-on rules with official tsa.gov and catsa-acsta.gc.ca references.
 - [Carry-On Size & Weight Checker](https://gateready.ca/carry-on-checker): How airline sizers, carry-on weight caps, Basic/UltraBasic restrictions, and tare weight determine gate pass/fail.
 - [7-Day Carry-On Packing List](https://gateready.ca/packing-list-7-day): Capsule 5-4-3-2-1 packing list for 7-day carry-on travel with item weights and tare deduction math.
@@ -20,8 +20,8 @@
 
 ## Coverage Facts & Honesty Policy
 
-- Airline Coverage: 42 global airline baggage policy entries across Canada, the United States, Europe, and Asia-Pacific (retaining Spirit Airlines as an archived historical policy after operations ceased May 2, 2026).
-- Fee & Limit Data: Verified November 26, 2026 from published carrier baggage tables (estimates only; route, fare family, loyalty status, and operating carrier rules apply — confirm at booking).
+- Airline Coverage: 56 global airline baggage policy entries across Canada (5), the United States (11), Europe (16), Asia-Pacific (19), Latin America (4), and Africa (1) — retaining Spirit Airlines as an archived historical policy after operations ceased May 2, 2026.
+- Fee & Limit Data: Verified through November 30, 2026 from published carrier baggage tables (estimates only; route, fare family, loyalty status, and operating carrier rules apply — confirm at booking).
 - Travel Modes: Five travel modes — flight, rail, bus, cruise, and road trip.
 - TSA & CATSA Liquids Checker: Rule/list-based catalog check against US TSA 3-1-1 (3.4 fl oz / 100 mL, 1-quart zip bag) and Canadian CATSA (100 mL / 100 g including non-solid foods, 1-liter resealable bag) rules — rules depend on departure country and are not interchangeable; planning guidance only, airport screening officers always make the final decision.
 - Weights & Alerts: Modeled using published tare presets and packed item benchmarks; no live flight/gate telemetry, GPS bag tracking, or hardware scales.

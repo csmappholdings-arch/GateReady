@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect, useMemo } from 'react';
 import { Plane, Train, Ship, Bus, MapPin, Search, Check, Globe } from 'lucide-react';
 import { AirportCity, searchAirportsAndCities, findAirportByCode } from '../data/airportsData';
-import { TransitHub, searchTransitHubs, formatTransitLocationLabel } from '../data/transitStationsData';
+import { TransitHub, searchTransitHubs, formatTransitLocationLabel, formatLocalizedLocation } from '../data/transitStationsData';
 import { TravelType } from '../types/travel';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR } from '../i18n/appFr';
@@ -48,16 +48,16 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
   hideLabel = false,
   onSelectionChange
 }) => {
-  const { isFr } = useLanguage();
+  const { lang, isFr } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState(value);
+  const [query, setQuery] = useState(() => (isFr ? formatLocalizedLocation(value, lang) : value));
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Sync internal query if value prop changes externally
   useEffect(() => {
-    setQuery(value);
-  }, [value]);
+    setQuery(isFr ? formatLocalizedLocation(value, lang) : value);
+  }, [value, isFr, lang]);
 
   // Compute live search suggestions based on travelType
   const suggestions: LocationSearchResult[] = useMemo(() => {
@@ -70,48 +70,48 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
         : searchAirportsAndCities(safeQuery, 8);
 
       return results.map((a) => ({
-        title: a.city,
-        subtitle: a.airportName,
+        title: formatLocalizedLocation(a.city, lang),
+        subtitle: formatLocalizedLocation(a.airportName, lang),
         country: a.country,
         flag: a.flag,
         code: a.code,
-        formattedValue: `${a.city} (${a.code})`
+        formattedValue: formatLocalizedLocation(`${a.city} (${a.code})`, lang)
       }));
     }
 
     if (travelType === 'TRAIN') {
       const results = searchTransitHubs('TRAIN', query, 8);
       return results.map((t) => ({
-        title: t.name,
-        subtitle: `${t.city}, ${t.region ? t.region + ', ' : ''}${t.country}`,
+        title: formatLocalizedLocation(t.name, lang),
+        subtitle: formatLocalizedLocation(`${t.city}, ${t.region ? t.region + ', ' : ''}${t.country}`, lang),
         country: t.country,
         flag: t.flag,
         code: t.code,
-        formattedValue: formatTransitLocationLabel(t.name, t.city)
+        formattedValue: formatLocalizedLocation(formatTransitLocationLabel(t.name, t.city), lang)
       }));
     }
 
     if (travelType === 'CRUISE') {
       const results = searchTransitHubs('PORT', query, 8);
       return results.map((p) => ({
-        title: p.name,
-        subtitle: `${p.city}, ${p.country}`,
+        title: formatLocalizedLocation(p.name, lang),
+        subtitle: formatLocalizedLocation(`${p.city}, ${p.country}`, lang),
         country: p.country,
         flag: p.flag,
         code: p.code,
-        formattedValue: formatTransitLocationLabel(p.name, p.city)
+        formattedValue: formatLocalizedLocation(formatTransitLocationLabel(p.name, p.city), lang)
       }));
     }
 
     if (travelType === 'BUS') {
       const results = searchTransitHubs('BUS', query, 8);
       return results.map((b) => ({
-        title: b.name,
-        subtitle: `${b.city}, ${b.country}`,
+        title: formatLocalizedLocation(b.name, lang),
+        subtitle: formatLocalizedLocation(`${b.city}, ${b.country}`, lang),
         country: b.country,
         flag: b.flag,
         code: b.code,
-        formattedValue: formatTransitLocationLabel(b.name, b.city)
+        formattedValue: formatLocalizedLocation(formatTransitLocationLabel(b.name, b.city), lang)
       }));
     }
 
@@ -121,13 +121,13 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
       : searchAirportsAndCities(safeQuery, 8);
 
     return results.map((a) => ({
-      title: a.city,
-      subtitle: `${a.city}, ${a.country}`,
+      title: formatLocalizedLocation(a.city, lang),
+      subtitle: formatLocalizedLocation(`${a.city}, ${a.country}`, lang),
       country: a.country,
       flag: a.flag,
-      formattedValue: `${a.city}, ${a.country}`
+      formattedValue: formatLocalizedLocation(`${a.city}, ${a.country}`, lang)
     }));
-  }, [query, isOpen, travelType]);
+  }, [query, isOpen, travelType, lang]);
 
   // Dynamic placeholder based on travel mode
   const dynamicPlaceholder = useMemo(() => {
@@ -224,7 +224,7 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
       if (directCode.length === 3) {
         const matched = findAirportByCode(directCode);
         if (matched) {
-          onChange(`${matched.city} (${matched.code})`, matched.country);
+          onChange(formatLocalizedLocation(`${matched.city} (${matched.code})`, lang), matched.country);
           return;
         }
       }
@@ -341,9 +341,11 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
 
           <div className="max-h-60 overflow-y-auto divide-y divide-slate-50 dark:divide-slate-800/60">
             {suggestions.map((item, idx) => {
+              const normQuery = query.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+              const normTitle = item.title.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
               const isSelected = selectedIndex === idx || 
-                (item.code && query.toLowerCase().includes(item.code.toLowerCase())) || 
-                query.toLowerCase().includes(item.title.toLowerCase());
+                (item.code && normQuery.includes(item.code.toLowerCase())) || 
+                normQuery.includes(normTitle);
 
               return (
                 <button

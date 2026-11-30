@@ -48,20 +48,19 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
   const { lang, isFr } = useLanguage();
   const [appliedMoves, setAppliedMoves] = useState<AppliedMoveRecord[]>([]);
 
-  // Compute live rebalance analysis based on the current trip state
+  // Compute live rebalance analysis based on the current trip state & weight unit
   const analysis = useMemo(() => {
-    return computeRebalanceSuggestions(trip, lang);
-  }, [trip, lang]);
+    return computeRebalanceSuggestions(trip, lang, weightUnit);
+  }, [trip, lang, weightUnit]);
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
-  const formatWeight = (lbs: number | null | undefined): string => {
-    if (lbs === null || lbs === undefined) return isFr ? 'Sans limite' : 'No limit';
-    if (weightUnit === 'KG') {
-      return `${(lbs * 0.45359237).toFixed(1)} kg`;
-    }
-    return `${lbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
+  const formatDisplayWeight = (val: number | null | undefined, isLimit = false): string => {
+    if (val === null || val === undefined) return isFr ? 'Sans limite' : 'No limit';
+    const unitStr = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
+    const numStr = isLimit && Number.isInteger(val) ? val.toFixed(0) : val.toFixed(1);
+    return `${numStr} ${unitStr}`;
   };
 
   const getBagIcon = (type: BagType) => {
@@ -270,10 +269,10 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
 
                     <div className="flex items-baseline justify-between text-[11px]">
                       <span className="font-black text-slate-800 dark:text-slate-200">
-                        {formatWeight(snap.totalLbs)}
-                        {!snap.hasNoLimit && snap.limitLbs && (
+                        {formatDisplayWeight(snap.displayTotal)}
+                        {!snap.hasNoLimit && snap.displayLimit !== null && (
                           <span className="font-normal text-slate-500 dark:text-slate-400 ml-1">
-                            / {formatWeight(snap.limitLbs)} max
+                            / {formatDisplayWeight(snap.displayLimit, true)} max
                           </span>
                         )}
                         {snap.hasNoLimit && (
@@ -283,7 +282,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                         )}
                       </span>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">
-                        {isFr ? 'Tare :' : 'Tare:'} {formatWeight(snap.emptyLbs)}
+                        {isFr ? 'Tare :' : 'Tare:'} {formatDisplayWeight(snap.displayTare)}
                       </span>
                     </div>
                   </div>
@@ -386,10 +385,10 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                       {move.itemName}
                     </span>
                     <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-                      {formatWeight(move.itemWeightLbs)}
+                      {formatDisplayWeight(move.itemWeightDisplay)}
                       {move.quantity > 1 && (
                         <span className="ml-1 text-[10px] font-normal text-purple-600/80 dark:text-purple-300/80">
-                          ({formatWeight(move.unitWeightLbs)} {isFr ? 'chacun' : 'each'})
+                          ({formatDisplayWeight(move.unitWeightDisplay)} {isFr ? 'chacun' : 'each'})
                         </span>
                       )}
                     </span>
@@ -403,11 +402,11 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                   {/* Transition display */}
                   <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
                     <span className="font-semibold text-rose-700 dark:text-rose-300">
-                      {move.sourceBagLabel}: {formatWeight(move.sourceBeforeLbs)} → {formatWeight(move.sourceAfterLbs)}
+                      {move.sourceBagLabel}: {formatDisplayWeight(move.sourceBeforeDisplay)} → {formatDisplayWeight(move.sourceAfterDisplay)}
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                      {move.destBagLabel}: {formatWeight(move.destBeforeLbs)} → {formatWeight(move.destAfterLbs)}
+                      {move.destBagLabel}: {formatDisplayWeight(move.destBeforeDisplay)} → {formatDisplayWeight(move.destAfterDisplay)}
                     </span>
                   </div>
                 </div>

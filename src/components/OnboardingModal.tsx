@@ -157,7 +157,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
   };
 
   const popularAirlines = ['Air Canada', 'WestJet', 'United Airlines', 'Delta Air Lines', 'Porter Airlines', 'British Airways'];
-  const popularAirports = ['Toronto (YYZ)', 'Vancouver (YVR)', 'Calgary (YYC)', 'Montreal (YUL)', 'New York (JFK)', 'Chicago (ORD)'];
+  const popularAirports = ['Toronto (YYZ)', 'Vancouver (YVR)', 'Calgary (YYC)', isFr ? 'Montréal (YUL)' : 'Montreal (YUL)', 'New York (JFK)', 'Chicago (ORD)'];
 
   return createPortal(
     <div className="fixed inset-0 z-[100000] flex items-center justify-center p-3 sm:p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-150">
@@ -226,8 +226,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {isFr
-                    ? 'GateReady vous aide à organiser vos bagages, déduire le poids à vide de vos valises, vérifier les liquides selon la règle 3-1-1 de la TSA et consulter les franchises publiées de 42 compagnies aériennes avant de quitter la maison.'
-                    : 'GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across 42 airlines before you leave home.'}
+                    ? 'GateReady vous aide à organiser vos bagages, déduire le poids à vide de vos valises, vérifier les liquides selon la règle 3-1-1 de la TSA et consulter les franchises publiées de 56 compagnies aériennes avant de quitter la maison.'
+                    : 'GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across 56 airlines before you leave home.'}
                 </p>
               </div>
 
@@ -244,8 +244,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>
                     {isFr
-                      ? 'Comparez les classes tarifaires et gabarits de cabine de 42 transporteurs'
-                      : 'Compare 42 carrier fare families & overhead sizers'}
+                      ? 'Comparez les classes tarifaires et gabarits de cabine de 56 transporteurs'
+                      : 'Compare 56 carrier fare families & overhead sizers'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-200">
@@ -442,8 +442,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
                       {isFr
-                        ? 'Calculez les frais de bagages enregistrés ou parcourez les gabarits de 42 compagnies aériennes.'
-                        : 'Calculate checked baggage fees or browse 42 airline sizer dimensions first.'}
+                        ? 'Calculez les frais de bagages enregistrés ou parcourez les gabarits de 56 compagnies aériennes.'
+                        : 'Calculate checked baggage fees or browse 56 airline sizer dimensions first.'}
                     </p>
                   </div>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400 inline-flex items-center gap-1 pt-1">
@@ -485,7 +485,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Plane className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? 'Guides de 42 compagnies aériennes' : '42 Airline Guides'}</span>
+                    <span>{isFr ? 'Guides de 56 compagnies aériennes' : '56 Airline Guides'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     {isFr

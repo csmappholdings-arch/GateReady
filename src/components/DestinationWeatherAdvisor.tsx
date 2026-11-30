@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trip, Bag } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
 import { useLanguage } from '../i18n/LanguageContext';
+import { formatLocalizedLocation } from '../data/transitStationsData';
 import { 
   CloudSun, 
   CloudRain, 
@@ -41,7 +42,7 @@ interface PackingRecommendation {
 
 export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps> = ({ trip }) => {
   const { updateTripDetails, addItemToBag, selectedBagId, tempUnit, setTempUnit } = usePacking();
-  const { isFr } = useLanguage();
+  const { lang, isFr } = useLanguage();
   const [isCollapsed, setIsCollapsed] = useState(true);
   const [isEditingDestination, setIsEditingDestination] = useState(false);
   const [destinationInput, setDestinationInput] = useState(trip.destinationCity || '');
@@ -57,7 +58,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
 
   const rawCity = trip.destinationCity?.trim();
   const hasDestination = Boolean(rawCity && rawCity.length > 1);
-  const city = hasDestination ? rawCity! : (isFr ? 'Destination non définie' : 'Destination Not Set');
+  const city = hasDestination ? formatLocalizedLocation(rawCity!, lang) : (isFr ? 'Destination non définie' : 'Destination Not Set');
 
   if (!hasDestination) {
     return (
@@ -160,7 +161,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
 
   // Always present labeled seasonal historical climate norms (never live or dated forecasts)
   const getSeasonalClimateNorms = (cityName: string): WeatherForecastDay[] => {
-    const lower = cityName.toLowerCase();
+    const lower = cityName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const monthIdx = departureDateObj ? departureDateObj.getMonth() : 11; // default Dec
     const isWinter = [11, 0, 1].includes(monthIdx);
     const isSummer = [5, 6, 7].includes(monthIdx);

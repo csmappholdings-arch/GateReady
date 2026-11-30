@@ -44,8 +44,8 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {isFr
-                ? 'Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et guides de franchise de bagages pour 42 compagnies aériennes.'
-                : 'Calibrated luggage tare weight meters, US TSA 3-1-1 & Canadian CATSA compliance, and 42 airline baggage allowance guides.'}
+                ? 'Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et guides de franchise de bagages pour 56 compagnies aériennes.'
+                : 'Calibrated luggage tare weight meters, US TSA 3-1-1 & Canadian CATSA compliance, and 56 airline baggage allowance guides.'}
             </p>
           </div>
 

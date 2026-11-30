@@ -1,8 +1,16 @@
-import { Bag, Trip, getBagEmptyWeightLbs } from '../types/travel';
+import { Bag, PackingItem, Trip, getBagEmptyWeightLbs } from '../types/travel';
 import { DefaultSuggestions } from '../data/suggestions';
 import { airlineLimits } from '../data/allowances';
 import { AppLang, detectLangFromPath } from '../i18n/config';
 import { localizeAllowanceLimit } from '../i18n/appFr';
+
+export const LBS_TO_KG = 0.45359237;
+
+export function round1(value: number): number {
+  if (!Number.isFinite(value)) return 0;
+  const rounded = Math.round((value + (value >= 0 ? 1e-9 : -1e-9)) * 10) / 10;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
 
 function resolveLang(lang?: AppLang): AppLang {
   if (lang) return lang;
@@ -10,18 +18,78 @@ function resolveLang(lang?: AppLang): AppLang {
   return 'en-CA';
 }
 
+export function getItemLineWeightLbs(item: PackingItem): number {
+  const unitLbs =
+    typeof item.customWeightLbs === 'number' && Number.isFinite(item.customWeightLbs)
+      ? item.customWeightLbs
+      : DefaultSuggestions.getEstimatedWeightLbs(item.name);
+  const qty = typeof item.quantity === 'number' && item.quantity > 0 ? item.quantity : 1;
+  return unitLbs * qty;
+}
+
+export function getItemDisplayedWeight(
+  item: PackingItem,
+  weightUnit: 'LBS' | 'KG' = 'LBS'
+): number {
+  const lineLbs = getItemLineWeightLbs(item);
+  return round1(weightUnit === 'KG' ? lineLbs * LBS_TO_KG : lineLbs);
+}
+
+export interface BagWeightBreakdown {
+  tare: number;
+  contents: number;
+  total: number;
+  unitLabel: string;
+}
+
+export function getBagWeightBreakdown(
+  bag: Bag,
+  weightUnit: 'LBS' | 'KG' = 'LBS',
+  lang?: AppLang
+): BagWeightBreakdown {
+  const activeLang = resolveLang(lang);
+  const isFr = activeLang === 'fr-CA';
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
+
+  const rawTareLbs = getBagEmptyWeightLbs(bag);
+  const tare = round1(weightUnit === 'KG' ? rawTareLbs * LBS_TO_KG : rawTareLbs);
+
+  const contents = round1(
+    (bag.items || []).reduce((sum, item) => sum + getItemDisplayedWeight(item, weightUnit), 0)
+  );
+
+  const total = round1(tare + contents);
+
+  return { tare, contents, total, unitLabel };
+}
+
+export function getDisplayLimitNumber(
+  limitLbs: number | null,
+  weightUnit: 'LBS' | 'KG' = 'LBS'
+): number | null {
+  if (limitLbs === null) return null;
+  return weightUnit === 'KG' ? Math.round(limitLbs * LBS_TO_KG) : round1(limitLbs);
+}
+
 export interface BagWeightStatus {
   bag: Bag;
+  weightUnit: 'LBS' | 'KG';
+  unitLabel: string;
   emptyLbs: number;
   itemsLbs: number;
   totalWeightLbs: number;
   displayedWeightLbs: number;
   limitLbs: number | null;
+  displayTareNumber: number;
+  displayItemsNumber: number;
+  displayWeightNumber: number;
+  displayLimitNumber: number | null;
   hasNoWeightLimit: boolean;
   pct: number;
   isOverweight: boolean;
   isNearLimit: boolean;
   overweightAmountLbs: number;
+  overweightAmountDisplay: number;
   displayTotalWeight: string;
   displayLimit: string;
   formattedPct: string;
@@ -29,11 +97,13 @@ export interface BagWeightStatus {
 
 export interface TripWeightSummary {
   bagStatuses: BagWeightStatus[];
+  weightUnit: 'LBS' | 'KG';
   hasOverweightBag: boolean;
   hasNearLimitBag: boolean;
   overweightBags: BagWeightStatus[];
   nearLimitBags: BagWeightStatus[];
   totalTripWeightLbs: number;
+  totalTripWeightDisplay: number;
   displayTotalTripWeight: string;
 }
 
@@ -152,6 +222,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
 
 /**
  * Single Source of Truth for computing a bag's weight vs carrier limit.
+ * Every weight component (item, contents, tare, total) is rounded to 1 decimal place
+ * in the active display unit first, and limits are judged against that exact displayed total.
  */
 export function computeBagWeightStatus(
   bag: Bag,
@@ -162,16 +234,20 @@ export function computeBagWeightStatus(
 ): BagWeightStatus {
   const activeLang = resolveLang(lang);
   const isFr = activeLang === 'fr-CA';
-  const unitLabel = isFr ? 'lb' : 'lbs';
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
 
-  const emptyLbs = getBagEmptyWeightLbs(bag);
-  const itemsLbs = (bag.items || []).reduce((sum, item) => {
-    const w = item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name);
-    return sum + w * (item.quantity || 1);
-  }, 0);
+  const lbsBreakdown = getBagWeightBreakdown(bag, 'LBS', activeLang);
+  const activeBreakdown =
+    weightUnit === 'LBS' ? lbsBreakdown : getBagWeightBreakdown(bag, 'KG', activeLang);
 
-  const totalWeightLbs = emptyLbs + itemsLbs;
-  const displayedWeightLbs = Number(totalWeightLbs.toFixed(1));
+  const emptyLbs = lbsBreakdown.tare;
+  const itemsLbs = lbsBreakdown.contents;
+  const displayedWeightLbs = lbsBreakdown.total;
+  const totalWeightLbs = displayedWeightLbs;
+
+  const displayTareNumber = activeBreakdown.tare;
+  const displayItemsNumber = activeBreakdown.contents;
+  const displayWeightNumber = activeBreakdown.total;
 
   const isCar = travelType === 'CAR';
   const isTrain = travelType === 'TRAIN';
@@ -181,13 +257,18 @@ export function computeBagWeightStatus(
 
   const isCarryOn = bag.type === 'CARRY_ON';
   const carryOnPolicy = isCarryOn ? getCarrierCarryOnPolicy(companyName, travelType, activeLang) : null;
-  const hasNoWeightLimit = isCar || (isCarryOn && Boolean(carryOnPolicy?.hasNoWeightLimit)) || (!isFlight && bag.type !== 'CHECKED');
+  const hasNoWeightLimit =
+    isCar ||
+    (isCarryOn && Boolean(carryOnPolicy?.hasNoWeightLimit)) ||
+    (!isFlight && bag.type !== 'CHECKED');
 
   let limitLbs: number | null = null;
   if (hasNoWeightLimit || isCar) {
     limitLbs = null;
   } else if (isCarryOn) {
-    limitLbs = carryOnPolicy?.limitLbs ?? (isFlight ? (bag.maxWeightLimitLbs || 22) : (bag.maxWeightLimitLbs || 50));
+    limitLbs =
+      carryOnPolicy?.limitLbs ??
+      (isFlight ? (bag.maxWeightLimitLbs || 22) : (bag.maxWeightLimitLbs || 50));
   } else if (bag.type === 'CHECKED') {
     limitLbs = bag.maxWeightLimitLbs || 50;
   } else {
@@ -195,14 +276,17 @@ export function computeBagWeightStatus(
     limitLbs = isFlight ? safePersonalMax : (bag.maxWeightLimitLbs || 50);
   }
 
+  const displayLimitNumber = getDisplayLimitNumber(limitLbs, weightUnit);
+
   let pct = 0;
   let formattedPct = '0%';
   let isOverweight = false;
   let isNearLimit = false;
   let overweightAmountLbs = 0;
+  let overweightAmountDisplay = 0;
   let displayLimit = '';
 
-  if (hasNoWeightLimit || limitLbs === null) {
+  if (hasNoWeightLimit || limitLbs === null || displayLimitNumber === null) {
     pct = 0;
     formattedPct = isCar
       ? (isFr ? 'Aucune limite véhicule' : 'No vehicle limit')
@@ -210,6 +294,7 @@ export function computeBagWeightStatus(
     isOverweight = false;
     isNearLimit = false;
     overweightAmountLbs = 0;
+    overweightAmountDisplay = 0;
     displayLimit = isFr
       ? isCar
         ? 'Aucune limite véhicule'
@@ -230,34 +315,44 @@ export function computeBagWeightStatus(
               ? 'No bus limit'
               : 'No airline limit';
   } else {
-    const rawPct = limitLbs > 0 ? (displayedWeightLbs / limitLbs) * 100 : 0;
-    pct = Number(rawPct.toFixed(1));
-    formattedPct = `${rawPct.toFixed(1)}%`;
-    isOverweight = displayedWeightLbs > limitLbs;
-    isNearLimit = !isOverweight && displayedWeightLbs >= limitLbs * 0.85;
-    overweightAmountLbs = isOverweight ? Math.max(0, displayedWeightLbs - limitLbs) : 0;
-
-    displayLimit = weightUnit === 'KG'
-      ? `${Math.round(DefaultSuggestions.convertLbsToKg(limitLbs))} kg`
-      : `${limitLbs} ${unitLabel}`;
+    const rawPct = displayLimitNumber > 0 ? (displayWeightNumber / displayLimitNumber) * 100 : 0;
+    pct = round1(rawPct);
+    formattedPct = `${pct.toFixed(1)}%`;
+    isOverweight = displayWeightNumber > displayLimitNumber;
+    isNearLimit = !isOverweight && displayWeightNumber >= round1(displayLimitNumber * 0.85);
+    overweightAmountDisplay = isOverweight
+      ? round1(Math.max(0, displayWeightNumber - displayLimitNumber))
+      : 0;
+    overweightAmountLbs =
+      weightUnit === 'KG'
+        ? displayedWeightLbs > limitLbs
+          ? round1(displayedWeightLbs - limitLbs)
+          : round1(overweightAmountDisplay / LBS_TO_KG)
+        : overweightAmountDisplay;
+    displayLimit = `${displayLimitNumber} ${unitLabel}`;
   }
 
-  const displayTotalWeight = weightUnit === 'KG'
-    ? `${DefaultSuggestions.convertLbsToKg(displayedWeightLbs).toFixed(1)} kg`
-    : `${displayedWeightLbs.toFixed(1)} ${unitLabel}`;
+  const displayTotalWeight = `${displayWeightNumber.toFixed(1)} ${unitLabel}`;
 
   return {
     bag,
+    weightUnit,
+    unitLabel,
     emptyLbs,
     itemsLbs,
     totalWeightLbs,
     displayedWeightLbs,
     limitLbs,
+    displayTareNumber,
+    displayItemsNumber,
+    displayWeightNumber,
+    displayLimitNumber,
     hasNoWeightLimit,
     pct,
     isOverweight,
     isNearLimit,
     overweightAmountLbs,
+    overweightAmountDisplay,
     displayTotalWeight,
     displayLimit,
     formattedPct
@@ -266,6 +361,7 @@ export function computeBagWeightStatus(
 
 /**
  * Single Source of Truth for computing the entire trip's bag weights and overweight status.
+ * Trip totals strictly equal the sum of displayed rounded bag totals in the active unit.
  */
 export function computeTripWeightStatus(
   trip: Trip,
@@ -274,26 +370,35 @@ export function computeTripWeightStatus(
 ): TripWeightSummary {
   const activeLang = resolveLang(lang);
   const isFr = activeLang === 'fr-CA';
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
   const bags = trip.bags || [];
-  const bagStatuses = bags.map((b) => computeBagWeightStatus(b, weightUnit, trip.companyName, trip.travelType, activeLang));
+  const bagStatuses = bags.map((b) =>
+    computeBagWeightStatus(b, weightUnit, trip.companyName, trip.travelType, activeLang)
+  );
 
   const overweightBags = bagStatuses.filter((b) => b.isOverweight);
   const nearLimitBags = bagStatuses.filter((b) => b.isNearLimit);
   const hasOverweightBag = overweightBags.length > 0;
   const hasNearLimitBag = nearLimitBags.length > 0;
 
-  const totalTripWeightLbs = bagStatuses.reduce((acc, b) => acc + b.displayedWeightLbs, 0);
-  const displayTotalTripWeight = weightUnit === 'KG'
-    ? `${DefaultSuggestions.convertLbsToKg(totalTripWeightLbs).toFixed(1)} kg`
-    : `${totalTripWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
+  const totalTripWeightLbs = round1(
+    bagStatuses.reduce((acc, b) => acc + b.displayedWeightLbs, 0)
+  );
+  const totalTripWeightDisplay = round1(
+    bagStatuses.reduce((acc, b) => acc + b.displayWeightNumber, 0)
+  );
+  const displayTotalTripWeight = `${totalTripWeightDisplay.toFixed(1)} ${unitLabel}`;
 
   return {
     bagStatuses,
+    weightUnit,
     hasOverweightBag,
     hasNearLimitBag,
     overweightBags,
     nearLimitBags,
     totalTripWeightLbs,
+    totalTripWeightDisplay,
     displayTotalTripWeight
   };
 }
+

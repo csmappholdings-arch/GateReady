@@ -129,20 +129,23 @@ export const TRANSIT_HUBS_DATABASE: TransitHub[] = [
   { id: 'bs-barcelona-nord', name: 'Estació del Nord (Barcelona North Bus Station)', city: 'Barcelona', code: 'BCN-NORD', country: 'Spain', flag: '🇪🇸', type: 'BUS', region: 'Catalonia' }
 ];
 
+const normalizeForSearch = (s: string): string =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export function searchTransitHubs(type: 'TRAIN' | 'BUS' | 'PORT', query: string, maxResults = 8): TransitHub[] {
   const hubs = TRANSIT_HUBS_DATABASE.filter((h) => h.type === type);
   if (!query || query.trim().length === 0) {
     return hubs.slice(0, maxResults);
   }
 
-  const clean = query.trim().toLowerCase();
+  const clean = normalizeForSearch(query.trim());
   return hubs
     .filter((h) => {
-      const nameMatch = h.name.toLowerCase().includes(clean);
-      const cityMatch = h.city.toLowerCase().includes(clean);
-      const countryMatch = h.country.toLowerCase().includes(clean);
-      const codeMatch = h.code ? h.code.toLowerCase().includes(clean) : false;
-      const regionMatch = h.region ? h.region.toLowerCase().includes(clean) : false;
+      const nameMatch = normalizeForSearch(h.name).includes(clean);
+      const cityMatch = normalizeForSearch(h.city).includes(clean);
+      const countryMatch = normalizeForSearch(h.country).includes(clean);
+      const codeMatch = h.code ? normalizeForSearch(h.code).includes(clean) : false;
+      const regionMatch = h.region ? normalizeForSearch(h.region).includes(clean) : false;
       return nameMatch || cityMatch || countryMatch || codeMatch || regionMatch;
     })
     .slice(0, maxResults);
@@ -157,17 +160,14 @@ export function formatTransitLocationLabel(name: string, city: string): string {
   const trimmedCity = (city || '').trim();
   if (!trimmedCity) return trimmedName;
 
-  const normalize = (s: string) =>
-    s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-
-  const normName = normalize(trimmedName);
+  const normName = normalizeForSearch(trimmedName);
   const cityTokens = trimmedCity
     .split('/')
-    .map((t) => normalize(t.trim()))
+    .map((t) => normalizeForSearch(t.trim()))
     .filter(Boolean);
 
   const alreadyIncludesCity =
-    normName.includes(normalize(trimmedCity)) ||
+    normName.includes(normalizeForSearch(trimmedCity)) ||
     cityTokens.some((tok) => tok.length >= 3 && normName.includes(tok));
 
   return alreadyIncludesCity ? trimmedName : `${trimmedName} (${trimmedCity})`;
@@ -188,12 +188,10 @@ export function cleanDuplicateCitySuffix(location?: string): string {
     const base = match[1].trim();
     const suffix = match[2].trim();
     if (!/^[A-Z]{3}$/.test(suffix)) {
-      const normalize = (s: string) =>
-        s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
-      const normBase = normalize(base);
+      const normBase = normalizeForSearch(base);
       const tokens = suffix
         .split('/')
-        .map((t) => normalize(t.trim()))
+        .map((t) => normalizeForSearch(t.trim()))
         .filter(Boolean);
       if (tokens.some((tok) => tok.length >= 3 && normBase.includes(tok))) {
         cleaned = base;
@@ -203,3 +201,45 @@ export function cleanDuplicateCitySuffix(location?: string): string {
 
   return cleaned;
 }
+
+/**
+ * Normalizes city/hub labels for display in the active language so fr-CA renders
+ * proper French diacritics (e.g. "Montreal (YUL)" -> "Montréal (YUL)",
+ * "Quebec City (YQB)" -> "Québec (YQB)") even for legacy saved trips, while leaving
+ * en-CA unchanged.
+ */
+export function formatLocalizedLocation(location: string | undefined, lang: string): string {
+  if (!location) return '';
+  if (lang !== 'fr-CA') return location;
+
+  let out = location;
+
+  // Specific bilingual hub label mappings (most specific first)
+  const hubReplacements: Array<[string, string]> = [
+    ['Gare Centrale (Montreal Central Station)', 'Gare Centrale de Montréal'],
+    ['Montreal Central Station', 'Gare Centrale de Montréal'],
+    ['Grand Quay of the Port of Montreal', 'Grand Quai du Port de Montréal'],
+    ['Port of Québec (Ross Gaudreault Terminal)', 'Port de Québec (Terminal Ross-Gaudreault)'],
+    ['Port of Quebec (Ross Gaudreault Terminal)', 'Port de Québec (Terminal Ross-Gaudreault)'],
+    ['Gare du Palais (Quebec City)', 'Gare du Palais (Québec)'],
+    ['Gare d’autocars de Montréal (Montreal Coach Terminal)', 'Gare d’autocars de Montréal'],
+    ["Gare d'autocars de Montréal (Montreal Coach Terminal)", 'Gare d’autocars de Montréal'],
+  ];
+
+  for (const [enLabel, frLabel] of hubReplacements) {
+    if (out.includes(enLabel)) {
+      out = out.split(enLabel).join(frLabel);
+    }
+  }
+
+  out = out
+    .replace(/(^|[^A-Za-zÀ-ÿ])Quebec City(?=$|[^A-Za-zÀ-ÿ])/gi, '$1Québec')
+    .replace(/(^|[^A-Za-zÀ-ÿ])Quebec(?=$|[^A-Za-zÀ-ÿ])/g, '$1Québec')
+    .replace(/(^|[^A-Za-zÀ-ÿ])quebec(?=$|[^A-Za-zÀ-ÿ])/g, '$1québec')
+    .replace(/(^|[^A-Za-zÀ-ÿ])Montreal(?=$|[^A-Za-zÀ-ÿ])/g, '$1Montréal')
+    .replace(/(^|[^A-Za-zÀ-ÿ])montreal(?=$|[^A-Za-zÀ-ÿ])/g, '$1montréal')
+    .replace(/(^|[^A-Za-zÀ-ÿ])Cancun(?=$|[^A-Za-zÀ-ÿ])/g, '$1Cancún');
+
+  return out;
+}
+

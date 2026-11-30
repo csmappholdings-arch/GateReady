@@ -264,7 +264,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             <div>
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
                 <Plane className="w-3.5 h-3.5 text-purple-400" />
-                <span>{isFr ? 'Compagnie aérienne (42 vérifiées)' : 'Airline (42 Audited)'}</span>
+                <span>{isFr ? 'Compagnie aérienne (56 vérifiées)' : 'Airline (56 Audited)'}</span>
               </label>
               <select
                 value={selectedAirline}

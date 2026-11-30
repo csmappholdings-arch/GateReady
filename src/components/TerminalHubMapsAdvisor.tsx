@@ -45,6 +45,7 @@ import {
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
+import { formatLocalizedLocation } from '../data/transitStationsData';
 
 interface TerminalHubMapsAdvisorProps {
   trip: Trip;
@@ -411,7 +412,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               >
                 <span>{isFr ? '🛫 Aérogare de départ :' : '🛫 Departure Hub:'}</span>
                 <span className="underline decoration-purple-300 underline-offset-2">
-                  {departureLocation}
+                  {formatLocalizedLocation(departureLocation, isFr ? 'fr-CA' : 'en-CA')}
                 </span>
               </button>
 
@@ -441,7 +442,7 @@ export const TerminalHubMapsAdvisor: React.FC<TerminalHubMapsAdvisorProps> = ({ 
               >
                 <span>{isFr ? '🛬 Aérogare d’arrivée :' : '🛬 Arrival Hub:'}</span>
                 <span className="underline decoration-indigo-300 underline-offset-2">
-                  {arrivalLocation}
+                  {formatLocalizedLocation(arrivalLocation, isFr ? 'fr-CA' : 'en-CA')}
                 </span>
               </button>
             </div>

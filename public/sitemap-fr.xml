@@ -85,7 +85,7 @@
   </url>
   <url>
     <loc>https://gateready.ca/fr/changelog</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.7</priority>
   </url>
@@ -93,7 +93,7 @@
   <!-- Intent & Public Tool Pages (fr-CA) -->
   <url>
     <loc>https://gateready.ca/fr/baggage-fee-calculator/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
@@ -134,15 +134,15 @@
     <priority>0.85</priority>
   </url>
 
-  <!-- 42 Airline Baggage Intel Hub & Directory (fr-CA) -->
+  <!-- 56 Airline Baggage Intel Hub & Directory (fr-CA) -->
   <url>
     <loc>https://gateready.ca/fr/airlines/</loc>
-    <lastmod>2026-11-27</lastmod>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.9</priority>
   </url>
 
-  <!-- 42 Individual Airline Baggage Policy Pages (fr-CA) -->
+  <!-- 56 Individual Airline Baggage Policy Pages (fr-CA) -->
   <url>
     <loc>https://gateready.ca/fr/airlines/air-canada-baggage</loc>
     <lastmod>2026-11-27</lastmod>
@@ -392,6 +392,90 @@
   <url>
     <loc>https://gateready.ca/fr/airlines/vietnam-airlines-baggage</loc>
     <lastmod>2026-11-27</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/ethiopian-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/aer-lingus-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/lot-polish-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/icelandair-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/philippine-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/aeromexico-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/copa-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/latam-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/avianca-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/air-china-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/china-southern-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/china-eastern-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/china-airlines-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://gateready.ca/fr/airlines/indigo-baggage</loc>
+    <lastmod>2026-11-30</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
   </url>

@@ -45,7 +45,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/how-it-works': {
     path: '/how-it-works',
     title: 'How It Works – GateReady Packing App Tour',
-    description: 'A step-by-step tour of GateReady: tare weight calculation, US TSA 3-1-1 & Canadian CATSA liquids compliance, 42-airline baggage allowance lookup, and departure countdown.',
+    description: 'A step-by-step tour of GateReady: tare weight calculation, US TSA 3-1-1 & Canadian CATSA liquids compliance, 56-airline baggage allowance lookup, and departure countdown.',
     keywords: 'how GateReady works, packing app tutorial, tare weight deduction, airline sizer dimensions, TSA CATSA liquids compliance, family packing list, departure countdown, luggage scale',
     heading: 'How GateReady Works',
     subheading: 'Your step-by-step packing companion from list creation to the boarding gate.',
@@ -152,7 +152,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker',
-    title: 'Carry-On Size & Weight Checker (42 Airlines) – GateReady',
+    title: 'Carry-On Size & Weight Checker (56 Airlines) – GateReady',
     description: 'Check airline carry-on sizer dimensions, cabin weight caps, Basic/UltraBasic restrictions, and tare weight across US, Canadian, and international airlines.',
     keywords: 'carry on size checker, carry on weight limit by airline, airline carry on sizer dimensions, personal item vs carry on, Air Canada WestJet Delta carry on limit',
     heading: 'Carry-On Size & Weight Checker',

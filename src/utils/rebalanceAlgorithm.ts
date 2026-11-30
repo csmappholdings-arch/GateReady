@@ -1,6 +1,12 @@
-import { Trip, Bag, PackingItem, BagType, getBagEmptyWeightLbs } from '../types/travel';
+import { Trip, Bag, PackingItem, BagType } from '../types/travel';
 import { DefaultSuggestions } from '../data/suggestions';
-import { computeBagWeightStatus } from './bagWeightAnalysis';
+import {
+  LBS_TO_KG,
+  round1,
+  getBagWeightBreakdown,
+  getDisplayLimitNumber,
+  computeBagWeightStatus
+} from './bagWeightAnalysis';
 import { scanItemForLiquids } from './liquidScanner';
 import { AppLang, detectLangFromPath } from '../i18n/config';
 
@@ -8,10 +14,15 @@ export interface BagWeightSnapshot {
   bagId: string;
   label: string;
   type: BagType;
+  weightUnit: 'LBS' | 'KG';
   emptyLbs: number;
   itemsLbs: number;
   totalLbs: number;
   limitLbs: number | null;
+  displayTare: number;
+  displayContents: number;
+  displayTotal: number;
+  displayLimit: number | null;
   hasNoLimit: boolean;
   isOverweight: boolean;
   isNearLimit: boolean;
@@ -23,24 +34,34 @@ export interface SuggestedMove {
   itemId: string;
   itemName: string;
   quantity: number;
+  weightUnit: 'LBS' | 'KG';
   unitWeightLbs: number;
   itemWeightLbs: number;
+  unitWeightDisplay: number;
+  itemWeightDisplay: number;
   sourceBagId: string;
   sourceBagLabel: string;
   sourceBagType: BagType;
   sourceBeforeLbs: number;
   sourceAfterLbs: number;
   sourceLimitLbs: number | null;
+  sourceBeforeDisplay: number;
+  sourceAfterDisplay: number;
+  sourceLimitDisplay: number | null;
   destBagId: string;
   destBagLabel: string;
   destBagType: BagType;
   destBeforeLbs: number;
   destAfterLbs: number;
   destLimitLbs: number | null;
+  destBeforeDisplay: number;
+  destAfterDisplay: number;
+  destLimitDisplay: number | null;
   isEssential: boolean;
 }
 
 export interface RebalanceComputationResult {
+  weightUnit: 'LBS' | 'KG';
   snapshots: BagWeightSnapshot[];
   suggestedMoves: SuggestedMove[];
   allBagsBalanced: boolean;
@@ -57,9 +78,9 @@ export interface RebalanceComputationResult {
  */
 export function isEssentialItem(item: PackingItem): boolean {
   if (
-    item.category === 'DOCUMENTS' || 
-    item.category === 'VALUABLES' || 
-    item.category === 'MEDICINE' || 
+    item.category === 'DOCUMENTS' ||
+    item.category === 'VALUABLES' ||
+    item.category === 'MEDICINE' ||
     item.category === 'ESSENTIALS'
   ) {
     return true;
@@ -144,9 +165,6 @@ export function isEssentialItem(item: PackingItem): boolean {
 }
 
 /**
- * Get item weight in lbs. Returns null if item has no valid weight.
- */
-/**
  * Single unit weight in lbs without quantity multiplier.
  */
 export function getItemUnitWeightLbs(item: PackingItem): number | null {
@@ -161,53 +179,65 @@ export function getItemUnitWeightLbs(item: PackingItem): number | null {
 }
 
 /**
- * Total item entry weight in lbs (unit weight * quantity). Returns null if item has no valid weight.
+ * Total item entry weight in lbs rounded to 1 decimal. Returns null if item has no valid weight.
  */
 export function getItemWeightLbs(item: PackingItem): number | null {
   const unit = getItemUnitWeightLbs(item);
   if (unit === null) return null;
   const qty = typeof item.quantity === 'number' && item.quantity > 0 ? item.quantity : 1;
-  return Number((unit * qty).toFixed(1));
+  return round1(unit * qty);
 }
 
 /**
  * Get effective weight cap for a bag on a trip using the single source of truth (computeBagWeightStatus).
- * Ensures carriers with no carry-on weight limit (e.g. Delta Air Lines, Air Canada) never get assigned an artificial limit.
  */
-export function getBagWeightCapLbs(bag: Bag, companyName: string | undefined, travelType: Trip['travelType']): { limitLbs: number | null; hasNoLimit: boolean } {
-  const status = computeBagWeightStatus(bag, 'LBS', companyName, travelType || 'PLANE');
+export function getBagWeightCapLbs(
+  bag: Bag,
+  companyName: string | undefined,
+  travelType: Trip['travelType'],
+  weightUnit: 'LBS' | 'KG' = 'LBS'
+): { limitLbs: number | null; displayLimit: number | null; hasNoLimit: boolean } {
+  const status = computeBagWeightStatus(bag, weightUnit, companyName, travelType || 'PLANE');
   return {
     limitLbs: status.limitLbs,
+    displayLimit: status.displayLimitNumber,
     hasNoLimit: status.hasNoWeightLimit
   };
 }
 
 export function calculateBagTotalWeightLbs(bag: Bag): number {
-  const emptyLbs = getBagEmptyWeightLbs(bag);
-  const itemsLbs = (bag.items || []).reduce((sum, item) => {
-    const unit = typeof item.customWeightLbs === 'number' && Number.isFinite(item.customWeightLbs) && item.customWeightLbs > 0
-      ? item.customWeightLbs
-      : DefaultSuggestions.getEstimatedWeightLbs(item.name);
-    const qty = typeof item.quantity === 'number' && item.quantity > 0 ? item.quantity : 1;
-    return sum + (unit * qty);
-  }, 0);
-  return Number((emptyLbs + itemsLbs).toFixed(1));
+  return getBagWeightBreakdown(bag, 'LBS').total;
+}
+
+export function calculateBagTotalWeightInUnit(bag: Bag, weightUnit: 'LBS' | 'KG' = 'LBS'): number {
+  return getBagWeightBreakdown(bag, weightUnit).total;
 }
 
 /**
  * Compute snapshot for a bag using the shared computeBagWeightStatus analysis.
  */
-export function computeBagSnapshot(bag: Bag, companyName: string | undefined, travelType: Trip['travelType']): BagWeightSnapshot {
-  const status = computeBagWeightStatus(bag, 'LBS', companyName, travelType || 'PLANE');
+export function computeBagSnapshot(
+  bag: Bag,
+  companyName: string | undefined,
+  travelType: Trip['travelType'],
+  weightUnit: 'LBS' | 'KG' = 'LBS',
+  lang?: AppLang
+): BagWeightSnapshot {
+  const status = computeBagWeightStatus(bag, weightUnit, companyName, travelType || 'PLANE', lang);
 
   return {
     bagId: bag.id,
     label: bag.label,
     type: bag.type,
+    weightUnit,
     emptyLbs: status.emptyLbs,
     itemsLbs: status.itemsLbs,
     totalLbs: status.displayedWeightLbs,
     limitLbs: status.limitLbs,
+    displayTare: status.displayTareNumber,
+    displayContents: status.displayItemsNumber,
+    displayTotal: status.displayWeightNumber,
+    displayLimit: status.displayLimitNumber,
     hasNoLimit: status.hasNoWeightLimit,
     isOverweight: status.isOverweight,
     isNearLimit: status.isNearLimit,
@@ -217,23 +247,24 @@ export function computeBagSnapshot(bag: Bag, companyName: string | undefined, tr
 
 /**
  * Core Algorithm: Rebalance Bags
- * Computes suggested item moves to bring overweight (or near-limit) bags under their limits.
- *
- * Rules:
- * 1. Prefer solutions with fewest moves that bring every bag to or under its carrier limit.
- * 2. Never suggest a move that pushes destination bag over its limit.
- * 3. NEVER suggest an essential item into a checked bag (documents, medication, valuables, etc.).
- * 4. Exclude items without weight and notify the user.
- * 5. If no safe move exists, return clear explanation without fabricating moves.
+ * Computes suggested item moves using the exact same 1-decimal-first rounded weights shown on screen.
  */
-export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): RebalanceComputationResult {
-  const effectiveLang: AppLang = lang ?? (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+export function computeRebalanceSuggestions(
+  trip: Trip,
+  lang?: AppLang,
+  weightUnit: 'LBS' | 'KG' = 'LBS'
+): RebalanceComputationResult {
+  const effectiveLang: AppLang =
+    lang ?? (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
   const isFr = effectiveLang === 'fr-CA';
   const bags = trip.bags || [];
 
   if (bags.length <= 1) {
-    const singleSnapshot = bags.map((b) => computeBagSnapshot(b, trip.companyName, trip.travelType));
+    const singleSnapshot = bags.map((b) =>
+      computeBagSnapshot(b, trip.companyName, trip.travelType, weightUnit, effectiveLang)
+    );
     return {
+      weightUnit,
       snapshots: singleSnapshot,
       suggestedMoves: [],
       allBagsBalanced: !singleSnapshot.some((s) => s.isOverweight),
@@ -245,14 +276,17 @@ export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): Rebalan
     };
   }
 
-  // Calculate current snapshots for all bags
-  const snapshots = bags.map((b) => computeBagSnapshot(b, trip.companyName, trip.travelType));
+  // Calculate current snapshots for all bags in active display unit
+  const snapshots = bags.map((b) =>
+    computeBagSnapshot(b, trip.companyName, trip.travelType, weightUnit, effectiveLang)
+  );
   const overweightBags = snapshots.filter((s) => s.isOverweight);
   const nearLimitBags = snapshots.filter((s) => s.isNearLimit && !s.isOverweight);
 
   // If no bag is overweight or near limit, bags are already balanced!
   if (overweightBags.length === 0 && nearLimitBags.length === 0) {
     return {
+      weightUnit,
       snapshots,
       suggestedMoves: [],
       allBagsBalanced: true,
@@ -264,8 +298,8 @@ export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): Rebalan
 
   let unweightedItemsCount = 0;
   const bagsToLighten = overweightBags.length > 0 ? overweightBags : nearLimitBags;
-  
-  // Track simulated items in each bag so predictions and post-apply weights are 1:1 identical
+
+  // Track simulated items in each bag so predictions and post-apply displayed weights match 1:1
   const simulatedBagItems = new Map<string, PackingItem[]>(
     bags.map((b) => [b.id, [...(b.items || [])]])
   );
@@ -275,157 +309,219 @@ export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): Rebalan
     const sourceBag = bags.find((b) => b.id === sourceSnapshot.bagId);
     if (!sourceBag) continue;
 
-    const sourceLimit = sourceSnapshot.limitLbs;
-    if (sourceLimit === null) continue; // No limit, no need to lighten
+    const sourceLimitDisplay = sourceSnapshot.displayLimit;
+    const sourceLimitLbs = sourceSnapshot.limitLbs;
+    if (sourceLimitDisplay === null || sourceLimitLbs === null) continue;
 
-    // Check current simulated weight of source bag
     let currentSourceItems = simulatedBagItems.get(sourceBag.id) || [...sourceBag.items];
-    let currentSourceWeight = calculateBagTotalWeightLbs({ ...sourceBag, items: currentSourceItems });
+    let currentSourceDisplay = calculateBagTotalWeightInUnit(
+      { ...sourceBag, items: currentSourceItems },
+      weightUnit
+    );
+    let currentSourceLbs = calculateBagTotalWeightLbs({ ...sourceBag, items: currentSourceItems });
 
-    // If source bag is already under limit in simulation, continue
-    if (currentSourceWeight <= sourceLimit) continue;
+    if (currentSourceDisplay <= sourceLimitDisplay) continue;
 
-    // Available candidate destination bags (other bags that have capacity)
     const candidateDestBags = snapshots.filter((d) => d.bagId !== sourceSnapshot.bagId);
 
-    // Collect candidate items from source bag with valid weights
-    const candidateItems: Array<{ item: PackingItem; weightLbs: number; unitWeightLbs: number; quantity: number; originalQuantity: number; isEssential: boolean }> = [];
+    const candidateItems: Array<{
+      item: PackingItem;
+      weightDisplay: number;
+      unitWeightDisplay: number;
+      weightLbs: number;
+      unitWeightLbs: number;
+      quantity: number;
+      originalQuantity: number;
+      isEssential: boolean;
+    }> = [];
 
     for (const item of currentSourceItems) {
-      const w = getItemWeightLbs(item);
-      const unit = getItemUnitWeightLbs(item);
-      if (w === null || w <= 0 || unit === null) {
+      const wLbs = getItemWeightLbs(item);
+      const unitLbs = getItemUnitWeightLbs(item);
+      if (wLbs === null || wLbs <= 0 || unitLbs === null) {
         unweightedItemsCount++;
         continue;
       }
       const quantity = typeof item.quantity === 'number' && item.quantity > 0 ? item.quantity : 1;
+      const unitDisp = weightUnit === 'KG' ? unitLbs * LBS_TO_KG : unitLbs;
+      const wDisplay = round1(unitDisp * quantity);
       candidateItems.push({
         item,
-        weightLbs: w,
-        unitWeightLbs: unit,
+        weightDisplay: wDisplay,
+        unitWeightDisplay: round1(unitDisp),
+        weightLbs: wLbs,
+        unitWeightLbs: unitLbs,
         quantity,
         originalQuantity: quantity,
         isEssential: isEssentialItem(item)
       });
     }
 
-    // Sort candidate items: largest total weight first to find fewest moves
-    candidateItems.sort((a, b) => b.weightLbs - a.weightLbs);
+    candidateItems.sort((a, b) => b.weightDisplay - a.weightDisplay);
 
-    // Find moves
     for (const cand of candidateItems) {
-      if (currentSourceWeight <= sourceLimit) break; // Source bag is already balanced!
+      if (currentSourceDisplay <= sourceLimitDisplay) break;
 
-      // Try each candidate destination bag
       for (const destSnapshot of candidateDestBags) {
-        if (currentSourceWeight <= sourceLimit || cand.quantity <= 0) break;
+        if (currentSourceDisplay <= sourceLimitDisplay || cand.quantity <= 0) break;
 
         const destBag = bags.find((b) => b.id === destSnapshot.bagId);
         if (!destBag) continue;
 
         const currentDestItems = simulatedBagItems.get(destBag.id) || [...destBag.items];
-        const currentDestWeight = calculateBagTotalWeightLbs({ ...destBag, items: currentDestItems });
-        const destLimit = destSnapshot.limitLbs;
+        const currentDestDisplay = calculateBagTotalWeightInUnit(
+          { ...destBag, items: currentDestItems },
+          weightUnit
+        );
+        const currentDestLbs = calculateBagTotalWeightLbs({ ...destBag, items: currentDestItems });
+        const destLimitDisplay = destSnapshot.displayLimit;
+        const destLimitLbs = destSnapshot.limitLbs;
 
-        // RULE 1: Prohibited cabin liquids (> 100 ml / 3.4 oz, including Full-Size Toiletries) MUST NEVER move into CARRY_ON or PERSONAL bags!
+        // RULE 1: Prohibited cabin liquids (> 100 ml / 3.4 oz) MUST NEVER move into CARRY_ON or PERSONAL bags!
         if (destBag.type === 'CARRY_ON' || destBag.type === 'PERSONAL') {
           const liquidCheck = scanItemForLiquids(cand.item.name, destBag.type, 'INTL', effectiveLang);
           if (liquidCheck.status === 'NON_COMPLIANT') {
-            continue; // Disqualified!
+            continue;
           }
         }
 
         // RULE 3: NEVER suggest an essential item into a CHECKED bag!
         if (destBag.type === 'CHECKED' && cand.isEssential) {
-          continue; // Disqualified!
+          continue;
         }
 
-        // Compute how many units of this item stack should move
-        const excessLbs = Math.max(0, Number((currentSourceWeight - sourceLimit).toFixed(2)));
-        const unitsNeeded = cand.quantity > 1
-          ? Math.max(1, Math.ceil(excessLbs / cand.unitWeightLbs))
-          : 1;
-        const maxDestUnits = destLimit === null
-          ? cand.quantity
-          : Math.floor((destLimit - currentDestWeight + 1e-6) / cand.unitWeightLbs);
+        const excessDisplay = Math.max(0, round1(currentSourceDisplay - sourceLimitDisplay));
+        const stepUnitDisplay = Math.max(
+          0.1,
+          round1(weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs)
+        );
+        const unitsNeeded =
+          cand.quantity > 1 ? Math.max(1, Math.ceil(excessDisplay / stepUnitDisplay)) : 1;
+        const maxDestUnits =
+          destLimitDisplay === null
+            ? cand.quantity
+            : Math.floor((destLimitDisplay - currentDestDisplay + 1e-6) / stepUnitDisplay);
 
         if (maxDestUnits < 1) {
-          continue; // Would overload destination bag!
+          continue;
         }
 
         let moveQty = Math.min(cand.quantity, unitsNeeded, maxDestUnits);
-        let movedItem: PackingItem = moveQty === cand.originalQuantity && cand.quantity === cand.originalQuantity
-          ? cand.item
-          : { ...cand.item, quantity: moveQty };
+        let movedItem: PackingItem =
+          moveQty === cand.originalQuantity && cand.quantity === cand.originalQuantity
+            ? cand.item
+            : { ...cand.item, quantity: moveQty };
 
         let prospectiveDestItems = [...currentDestItems, movedItem];
-        let prospectiveDestWeight = calculateBagTotalWeightLbs({ ...destBag, items: prospectiveDestItems });
+        let prospectiveDestDisplay = calculateBagTotalWeightInUnit(
+          { ...destBag, items: prospectiveDestItems },
+          weightUnit
+        );
 
-        while (destLimit !== null && prospectiveDestWeight > destLimit && moveQty > 1) {
+        while (
+          destLimitDisplay !== null &&
+          prospectiveDestDisplay > destLimitDisplay &&
+          moveQty > 1
+        ) {
           moveQty -= 1;
           movedItem = { ...cand.item, quantity: moveQty };
           prospectiveDestItems = [...currentDestItems, movedItem];
-          prospectiveDestWeight = calculateBagTotalWeightLbs({ ...destBag, items: prospectiveDestItems });
+          prospectiveDestDisplay = calculateBagTotalWeightInUnit(
+            { ...destBag, items: prospectiveDestItems },
+            weightUnit
+          );
         }
 
-        // RULE 2: Destination bag must NEVER exceed its carrier limit after move
-        if (destLimit !== null && prospectiveDestWeight > destLimit) {
-          continue; // Would overload destination bag!
+        if (destLimitDisplay !== null && prospectiveDestDisplay > destLimitDisplay) {
+          continue;
         }
 
         const remainingQty = cand.quantity - moveQty;
-        const prospectiveSourceItems = remainingQty <= 0
-          ? currentSourceItems.filter((i) => i.id !== cand.item.id)
-          : currentSourceItems.map((i) => (i.id === cand.item.id ? { ...i, quantity: remainingQty } : i));
-        const prospectiveSourceWeight = calculateBagTotalWeightLbs({ ...sourceBag, items: prospectiveSourceItems });
+        const prospectiveSourceItems =
+          remainingQty <= 0
+            ? currentSourceItems.filter((i) => i.id !== cand.item.id)
+            : currentSourceItems.map((i) =>
+                i.id === cand.item.id ? { ...i, quantity: remainingQty } : i
+              );
+        const prospectiveSourceDisplay = calculateBagTotalWeightInUnit(
+          { ...sourceBag, items: prospectiveSourceItems },
+          weightUnit
+        );
+        const prospectiveSourceLbs = calculateBagTotalWeightLbs({
+          ...sourceBag,
+          items: prospectiveSourceItems
+        });
+        const prospectiveDestLbs = calculateBagTotalWeightLbs({
+          ...destBag,
+          items: prospectiveDestItems
+        });
 
-        const movedWeightLbs = Number((moveQty * cand.unitWeightLbs).toFixed(1));
-        const sourceAfter = prospectiveSourceWeight;
-        const destAfter = prospectiveDestWeight;
-        const displayName = moveQty < cand.originalQuantity
-          ? (isFr ? `${moveQty} sur ${cand.originalQuantity} ${cand.item.name}` : `${moveQty} of ${cand.originalQuantity} ${cand.item.name}`)
-          : cand.originalQuantity > 1
-            ? `${moveQty}x ${cand.item.name}`
-            : cand.item.name;
+        const movedWeightLbs = round1(moveQty * cand.unitWeightLbs);
+        const movedWeightDisplay = round1(
+          moveQty * (weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs)
+        );
+        const unitWeightDisplay = round1(
+          weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs
+        );
+
+        const displayName =
+          moveQty < cand.originalQuantity
+            ? isFr
+              ? `${moveQty} sur ${cand.originalQuantity} ${cand.item.name}`
+              : `${moveQty} of ${cand.originalQuantity} ${cand.item.name}`
+            : cand.originalQuantity > 1
+              ? `${moveQty}x ${cand.item.name}`
+              : cand.item.name;
 
         suggestedMoves.push({
           id: `move-${sourceBag.id}-${destBag.id}-${cand.item.id}-${moveQty}`,
           itemId: cand.item.id,
           itemName: displayName,
           quantity: moveQty,
+          weightUnit,
           unitWeightLbs: cand.unitWeightLbs,
           itemWeightLbs: movedWeightLbs,
+          unitWeightDisplay,
+          itemWeightDisplay: movedWeightDisplay,
           sourceBagId: sourceBag.id,
           sourceBagLabel: sourceBag.label,
           sourceBagType: sourceBag.type,
-          sourceBeforeLbs: currentSourceWeight,
-          sourceAfterLbs: sourceAfter,
-          sourceLimitLbs: sourceLimit,
+          sourceBeforeLbs: currentSourceLbs,
+          sourceAfterLbs: prospectiveSourceLbs,
+          sourceLimitLbs,
+          sourceBeforeDisplay: currentSourceDisplay,
+          sourceAfterDisplay: prospectiveSourceDisplay,
+          sourceLimitDisplay,
           destBagId: destBag.id,
           destBagLabel: destBag.label,
           destBagType: destBag.type,
-          destBeforeLbs: currentDestWeight,
-          destAfterLbs: destAfter,
-          destLimitLbs: destLimit,
+          destBeforeLbs: currentDestLbs,
+          destAfterLbs: prospectiveDestLbs,
+          destLimitLbs,
+          destBeforeDisplay: currentDestDisplay,
+          destAfterDisplay: prospectiveDestDisplay,
+          destLimitDisplay,
           isEssential: cand.isEssential
         });
 
-        // Update simulation states
         cand.quantity = remainingQty;
-        cand.weightLbs = Number((remainingQty * cand.unitWeightLbs).toFixed(1));
+        cand.weightLbs = round1(remainingQty * cand.unitWeightLbs);
+        cand.weightDisplay = round1(
+          remainingQty * (weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs)
+        );
         currentSourceItems = prospectiveSourceItems;
-        currentSourceWeight = prospectiveSourceWeight;
+        currentSourceDisplay = prospectiveSourceDisplay;
+        currentSourceLbs = prospectiveSourceLbs;
         simulatedBagItems.set(sourceBag.id, prospectiveSourceItems);
         simulatedBagItems.set(destBag.id, prospectiveDestItems);
 
-        if (currentSourceWeight <= sourceLimit || cand.quantity <= 0) {
+        if (currentSourceDisplay <= sourceLimitDisplay || cand.quantity <= 0) {
           break;
         }
       }
     }
   }
 
-  // Check if safe moves were found
   let noSafeMoveReason: string | null = null;
   if (suggestedMoves.length === 0) {
     const hasOnlyEssentialsLeft = bagsToLighten.some((s) => {
@@ -445,6 +541,7 @@ export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): Rebalan
   }
 
   return {
+    weightUnit,
     snapshots,
     suggestedMoves,
     allBagsBalanced: false,
@@ -453,3 +550,4 @@ export function computeRebalanceSuggestions(trip: Trip, lang?: AppLang): Rebalan
     noSafeMoveReason
   };
 }
+

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Trip } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
 import { useLanguage } from '../i18n/LanguageContext';
+import { formatLocalizedLocation } from '../data/transitStationsData';
 import { 
   Zap, 
   Coins, 
@@ -243,7 +244,7 @@ const REGION_INTEL_FR: Record<string, CountryElectricalIntel> = {
 
 export const RouteIntelBanner: React.FC<RouteIntelBannerProps> = ({ trip }) => {
   const { updateTripDetails } = usePacking();
-  const { isFr } = useLanguage();
+  const { lang, isFr } = useLanguage();
 
   const isFlight = !trip.travelType || trip.travelType === 'PLANE';
   const [isCollapsed, setIsCollapsed] = useState(true);
@@ -251,9 +252,9 @@ export const RouteIntelBanner: React.FC<RouteIntelBannerProps> = ({ trip }) => {
   const [originInput, setOriginInput] = useState(trip.originCity || (isFlight ? 'New York (JFK)' : 'New York, NY'));
   const [destInput, setDestInput] = useState(trip.destinationCity || (isFlight ? 'London (LHR)' : 'London, UK'));
 
-  // Infer origin and destination country keys
+  // Infer origin and destination country keys (accent-insensitive)
   const getCountryKey = (text: string): string => {
-    const t = text.toLowerCase();
+    const t = text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     if (t.includes('london') || t.includes('uk') || t.includes('heathrow') || t.includes('gatwick') || t.includes('edinburgh')) return 'uk';
     if (t.includes('tokyo') || t.includes('japan') || t.includes('osaka') || t.includes('kyoto') || t.includes('haneda') || t.includes('narita')) return 'japan';
     if (t.includes('paris') || t.includes('rome') || t.includes('france') || t.includes('italy') || t.includes('spain') || t.includes('europe') || t.includes('germany') || t.includes('amsterdam')) return 'europe';
@@ -310,9 +311,9 @@ export const RouteIntelBanner: React.FC<RouteIntelBannerProps> = ({ trip }) => {
             </div>
 
             <div className="flex items-center gap-2 text-sm sm:text-base font-extrabold mt-0.5 truncate">
-              <span>{originInput}</span>
+              <span>{formatLocalizedLocation(originInput, lang)}</span>
               <ArrowRight className="w-4 h-4 text-purple-300 shrink-0" />
-              <span className="text-amber-300">{destInput}</span>
+              <span className="text-amber-300">{formatLocalizedLocation(destInput, lang)}</span>
               <span className="text-xs font-normal text-purple-300 hidden md:inline">• {destIntel.country}</span>
             </div>
           </div>
@@ -387,7 +388,8 @@ export const RouteIntelBanner: React.FC<RouteIntelBannerProps> = ({ trip }) => {
             </span>
             <div className="flex flex-wrap gap-1.5">
               {POPULAR_AIRPORTS.map((apt, idx) => {
-                const displayCity = isFlight ? apt.city : apt.city.replace(/\s*\([A-Z]{3}\)/, '');
+                const rawDisplayCity = isFlight ? apt.city : apt.city.replace(/\s*\([A-Z]{3}\)/, '');
+                const displayCity = formatLocalizedLocation(rawDisplayCity, lang);
                 return (
                   <button
                     key={idx}

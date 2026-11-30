@@ -11,7 +11,6 @@ import {
 import {
   CALCULATOR_INTRO_COPY,
   CARRY_ON_WEIGHT_LIMIT_SECTIONS,
-  FLAIR_BAGGAGE_FAQS,
   JAL_CABIN_BREAKDOWN,
   PORTER_BASIC_VS_STANDARD_ROWS,
   SEARCH_STRENGTHENED_GUIDE_LINKS,
@@ -29,6 +28,7 @@ import {
   SPORTS_EQUIPMENT_SECTIONS_FR,
   buildAirlineDirectSummaryFr,
   formatAirlineFeeFr,
+  getAirlineGuideFaqs,
   getLocalizedAirlineGuide,
   getLocalizedSplitBagUsdNotes,
   localizeFareFamily
@@ -36,7 +36,6 @@ import {
 import {
   CARRY_ON_FAQS_FR,
   FEE_MATH_STATEMENT_FR,
-  FLAIR_BAGGAGE_FAQS_FR,
   PACKING_7_DAY_CAPSULE_FR,
   PACKING_LIST_7_DAY_FAQS_FR,
   TRIAL_TERMS_EXACT_FR,
@@ -71,7 +70,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
       : null;
   const isFlair = guide.id === 'flair';
   const isTurkish = guide.id === 'turkish';
-  const flairFaqs = isFr ? FLAIR_BAGGAGE_FAQS_FR : FLAIR_BAGGAGE_FAQS;
+  const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
   const directSummary = isFr ? buildAirlineDirectSummaryFr(guide) : buildAirlineDirectSummary(rawGuide);
 
   return `
@@ -434,21 +433,19 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
         </section>
       ` : ''}
 
-      ${isFlair ? `
-        <section class="space-y-3 pt-4 border-t border-slate-100">
-          <h2 class="text-xl font-black text-slate-900 tracking-tight">${
-            isFr ? `Foire aux questions : Bagages ${guide.name}` : `Frequently Asked Questions: ${guide.name} Baggage`
-          }</h2>
-          <div class="space-y-3 text-xs">
-            ${flairFaqs.map(item => `
-              <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <h3 class="font-bold text-slate-900">${item.question}</h3>
-                <p class="text-slate-600 leading-relaxed">${item.answer}</p>
-              </div>
-            `).join('')}
-          </div>
-        </section>
-      ` : ''}
+      <section class="space-y-3 pt-4 border-t border-slate-100">
+        <h2 class="text-xl font-black text-slate-900 tracking-tight">${
+          isFr ? `Foire aux questions : Bagages ${guide.name}` : `Frequently Asked Questions: ${guide.name} Baggage`
+        }</h2>
+        <div class="space-y-3 text-xs">
+          ${airlineFaqs.map(item => `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <h3 class="font-bold text-slate-900">${item.question}</h3>
+              <p class="text-slate-600 leading-relaxed">${item.answer}</p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
 
       <!-- Section 4: Data Integrity Disclaimer & Trust Standards -->
       <section class="p-5 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-700 space-y-2">
@@ -499,7 +496,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
             ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Checker'}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/60 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? 'Voir les 42 compagnies aériennes' : 'Browse All 42 Airlines'}
+            ${isFr ? 'Voir les 56 compagnies aériennes' : 'Browse All 56 Airlines'}
           </a>
         </div>
       </section>
@@ -509,19 +506,30 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
 
 export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
   const isFr = lang === 'fr-CA';
-  const regionOrder: Array<'Canada' | 'USA' | 'Europe' | 'Asia'> = ['Canada', 'USA', 'Europe', 'Asia'];
+  const regionOrder: Array<'Canada' | 'USA' | 'Europe' | 'Asia' | 'Latin America' | 'Africa'> = [
+    'Canada',
+    'USA',
+    'Europe',
+    'Asia',
+    'Latin America',
+    'Africa'
+  ];
   const regionTitles: Record<string, string> = isFr
     ? {
         Canada: 'Compagnies aériennes canadiennes (5 transporteurs)',
         USA: 'Compagnies aériennes américaines (11 transporteurs)',
-        Europe: 'Compagnies aériennes européennes (13 transporteurs)',
-        Asia: 'Compagnies d’Asie, Moyen-Orient et Pacifique (13 transporteurs)'
+        Europe: 'Compagnies aériennes européennes (16 transporteurs)',
+        Asia: 'Compagnies d’Asie, Moyen-Orient et Pacifique (19 transporteurs)',
+        'Latin America': 'Compagnies d’Amérique latine (4 transporteurs)',
+        Africa: 'Compagnies d’Afrique (1 transporteur)'
       }
     : {
         Canada: 'Canadian Airlines (5 Carriers)',
         USA: 'United States Airlines (11 Carriers)',
-        Europe: 'European Airlines (13 Carriers)',
-        Asia: 'Asia, Middle East & Pacific Airlines (13 Carriers)'
+        Europe: 'European Airlines (16 Carriers)',
+        Asia: 'Asia, Middle East & Pacific Airlines (19 Carriers)',
+        'Latin America': 'Latin American Airlines (4 Carriers)',
+        Africa: 'African Airlines (1 Carrier)'
       };
 
   const localizedGuides = AIRLINE_GUIDES.map((g) => getLocalizedAirlineGuide(g, lang));
@@ -582,12 +590,12 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
     <div class="space-y-6">
       <div class="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs sm:text-sm text-purple-950 leading-relaxed space-y-1">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isFr ? 'Vue d’ensemble de 42 compagnies aériennes · Vérifié le 26 novembre 2026' : '42-Airline Allowance Overview · Verified November 26, 2026'
+          isFr ? 'Vue d’ensemble de 56 compagnies aériennes · Vérifié le 30 novembre 2026' : '56-Airline Allowance Overview · Verified November 30, 2026'
         }</div>
         <p>${
           isFr
-            ? 'GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>42 compagnies mondiales</strong> : Canada (5), États-Unis (11 dont Spirit archivé au 2 mai 2026), Europe (13) et Asie-Pacifique / Moyen-Orient (13). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe et l’Asie appliquent souvent 15,4 à 22 lb (7–10 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège. Vérifié le 26 novembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.'
-            : 'GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for <strong>42 global entries</strong> across Canada (5 carriers), the United States (11 entries including Spirit archived May 2, 2026), Europe (13 carriers), and Asia-Pacific &amp; the Middle East (13 carriers). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European and Asia-Pacific carriers enforce 15.4 to 22 lb (7–10 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only. Verified November 26, 2026 — always confirm route, fare family, and operating carrier rules at booking.'
+            ? 'GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>56 compagnies mondiales</strong> : Canada (5), États-Unis (11 dont Spirit archivé au 2 mai 2026), Europe (16), Asie-Pacifique / Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe, l’Asie, l’Amérique latine et l’Afrique appliquent souvent 11 à 26,4 lb (5–12 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège. Vérifié le 30 novembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.'
+            : 'GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for <strong>56 global entries</strong> across Canada (5 carriers), the United States (11 entries including Spirit archived May 2, 2026), Europe (16 carriers), Asia-Pacific &amp; the Middle East (19 carriers), Latin America (4 carriers), and Africa (1 carrier). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only. Verified November 30, 2026 — always confirm route, fare family, and operating carrier rules at booking.'
         }</p>
       </div>
 
@@ -609,7 +617,7 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
   const isFr = lang === 'fr-CA';
   const localizedGuides = AIRLINE_GUIDES.map((g) => getLocalizedAirlineGuide(g, lang));
 
-  const all42Rows = localizedGuides.map((g) => `
+  const all56Rows = localizedGuides.map((g) => `
     <tr>
       <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap"><a href="${localizePath(g.canonicalPath, lang)}" class="underline hover:text-purple-700">${g.name}</a></td>
       <td class="py-3 px-4 ${g.fees.carryOnFee === 0 ? 'text-emerald-700' : 'text-amber-800'} font-bold whitespace-nowrap">${fmtFee(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency, lang)}</td>
@@ -632,19 +640,19 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
     <div class="space-y-6">
       <section class="p-5 rounded-2xl bg-white border border-purple-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isFr ? 'Estimateur gratuit de frais de bagages · 42 compagnies aériennes' : 'Free Airline Baggage Fee Estimator · 42 Carriers'
+          isFr ? 'Estimateur gratuit de frais de bagages · 56 compagnies aériennes' : 'Free Airline Baggage Fee Estimator · 56 Carriers'
         }</div>
         <p>${isFr ? CALCULATOR_INTRO_COPY_FR : CALCULATOR_INTRO_COPY}</p>
       </section>
 
       <div class="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs sm:text-sm text-purple-950 leading-relaxed space-y-1">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isFr ? 'Résumé des frais publiés · Vérifié le 26 novembre 2026' : 'Published Airline Fee Summary · Verified November 26, 2026'
+          isFr ? 'Résumé des frais publiés · Vérifié le 30 novembre 2026' : 'Published Airline Fee Summary · Verified November 30, 2026'
         }</div>
         <p>${
           isFr
-            ? '<strong>Calculateur autonome de frais de bagages :</strong> Plusieurs grands transporteurs nord-américains facturent de 35 $ à 45 $ prépayés (40 $ à 55 $ au comptoir) pour un 1er bagage enregistré, plafonnent les bagages Économie à 50 lb (23 kg) avec un supplément pour excédent de poids de 100 $ à 150 $ pour 51–70 lb, et facturent le bagage de cabine en coffre sur les transporteurs à très bas prix ou tarifs Base/Light. Tous les montants proviennent de barèmes publiés vérifiés le 26 novembre 2026 — confirmez toujours au moment de réserver.'
-            : '<strong>Standalone Baggage Fee Calculator:</strong> Many legacy North American airlines charge $35–$45 prepaid ($40–$55 airport counter) for a 1st checked bag, cap standard Economy bags at 50 lbs (23 kg) with $100–$150 overweight surcharges for 51–70 lbs, and apply extra overhead carry-on fees on ultra-low-cost carriers or restricted Light/Basic fares. All figures below reflect static published carrier fee tables verified November 26, 2026 — fees vary dynamically by route, fare family, booking channel, loyalty status, and operating carrier; confirm at booking.'
+            ? '<strong>Calculateur autonome de frais de bagages :</strong> Plusieurs grands transporteurs nord-américains facturent de 35 $ à 45 $ prépayés (40 $ à 55 $ au comptoir) pour un 1er bagage enregistré, plafonnent les bagages Économie à 50 lb (23 kg) avec un supplément pour excédent de poids de 100 $ à 150 $ pour 51–70 lb, et facturent le bagage de cabine en coffre sur les transporteurs à très bas prix ou tarifs Base/Light. Tous les montants proviennent de barèmes publiés vérifiés jusqu’au 30 novembre 2026 — confirmez toujours au moment de réserver.'
+            : '<strong>Standalone Baggage Fee Calculator:</strong> Many legacy North American airlines charge $35–$45 prepaid ($40–$55 airport counter) for a 1st checked bag, cap standard Economy bags at 50 lbs (23 kg) with $100–$150 overweight surcharges for 51–70 lbs, and apply extra overhead carry-on fees on ultra-low-cost carriers or restricted Light/Basic fares. All figures below reflect static published carrier fee tables verified through November 30, 2026 — fees vary dynamically by route, fare family, booking channel, loyalty status, and operating carrier; confirm at booking.'
         }</p>
       </div>
 
@@ -676,10 +684,10 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
 
       <section class="space-y-3 pt-4 border-t border-slate-100">
         <h2 class="text-xl font-black text-slate-900 tracking-tight">${
-          isFr ? 'Tableau de référence des frais de bagages — 42 compagnies' : 'All 42 Airlines Published Baggage Fee Reference Table'
+          isFr ? 'Tableau de référence des frais de bagages — 56 compagnies' : 'All 56 Airlines Published Baggage Fee Reference Table'
         }</h2>
         <p class="text-xs text-slate-600">${
-          isFr ? 'Tableau complet des frais standards Économie sur les 42 transporteurs suivis par GateReady (vérifié le 26 novembre 2026) :' : 'Complete static published standard economy fee table across all 42 entries tracked by GateReady (verified November 26, 2026):'
+          isFr ? 'Tableau complet des frais standards Économie sur les 56 transporteurs suivis par GateReady (vérifié jusqu’au 30 novembre 2026) :' : 'Complete static published standard economy fee table across all 56 entries tracked by GateReady (verified through November 30, 2026):'
         }</p>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -695,7 +703,7 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
-              ${all42Rows}
+              ${all56Rows}
             </tbody>
           </table>
         </div>
@@ -729,7 +737,7 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
             ${isFr ? 'Créer un voyage gratuit' : 'Create Free Trip'}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-9 px-4 rounded-xl bg-purple-800 text-white font-bold text-xs inline-flex items-center justify-center hover:bg-purple-900">
-            ${isFr ? 'Explorer les 42 guides' : 'Explore All 42 Airline Guides'}
+            ${isFr ? 'Explorer les 56 guides' : 'Explore All 56 Airline Guides'}
           </a>
           <a href="${localizePath('/carry-on-checker', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
             ${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}
@@ -942,15 +950,15 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         }</h2>
         <p class="text-base text-slate-700 leading-relaxed">
           ${isFr
-            ? 'Comprenez vos franchises de bagages, estimez le poids réel de vos valises et vérifiez les frais aériens avant le départ. GateReady calcule le poids à vide (tare), vérifie chaque liquide selon la règle 3-1-1 de la TSA / ACSTA et valide le format en cabine pour 42 compagnies aériennes.'
-            : 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home. GateReady calculates real empty-luggage tare weight, checks carry-on liquids against US TSA 3-1-1 &amp; Canadian CATSA rules, and validates carry-on sizer compliance across 42 worldwide airlines.'}
+            ? 'Comprenez vos franchises de bagages, estimez le poids réel de vos valises et vérifiez les frais aériens avant le départ. GateReady calcule le poids à vide (tare), vérifie chaque liquide selon la règle 3-1-1 de la TSA / ACSTA et valide le format en cabine pour 56 compagnies aériennes.'
+            : 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home. GateReady calculates real empty-luggage tare weight, checks carry-on liquids against US TSA 3-1-1 &amp; Canadian CATSA rules, and validates carry-on sizer compliance across 56 worldwide airlines.'}
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs transition-colors">
             ${isFr ? 'Calculer les frais de bagages →' : 'Calculate Baggage Fees →'}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-10 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-bold text-xs inline-flex items-center gap-2 transition-colors">
-            ${isFr ? 'Consulter les 42 guides aériens' : 'Browse 42 Airline Guides'}
+            ${isFr ? 'Consulter les 56 guides aériens' : 'Browse 56 Airline Guides'}
           </a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}
@@ -978,11 +986,11 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         </div>
       </section>
 
-      <!-- 42 Airline Directory Links -->
+      <!-- 56 Airline Directory Links -->
       <section class="space-y-4 pt-6 border-t border-slate-200">
         <div class="flex items-center justify-between">
           <h2 class="text-xl font-black text-slate-900 tracking-tight">${
-            isFr ? 'Répertoire des franchises de bagages — 42 compagnies aériennes' : '42 Major Airlines Baggage Policy Directory'
+            isFr ? 'Répertoire des franchises de bagages — 56 compagnies aériennes' : '56 Major Airlines Baggage Policy Directory'
           }</h2>
           <a href="${localizePath('/airlines/', lang)}" class="text-xs font-bold text-purple-600 hover:text-purple-800">${
             isFr ? 'Voir tout le répertoire →' : 'View Full Directory →'
@@ -1179,13 +1187,13 @@ export function getRequirementsHubHtml(lang: AppLang = 'en-CA'): string {
               <span class="text-xs font-bold text-purple-700 uppercase tracking-wider bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">${
                 isFr ? 'Info bagages' : 'Baggage Intel'
               }</span>
-              <span class="text-[11px] font-bold text-slate-400">${isFr ? '42 compagnies vérifiées' : '42 Airlines Audited'}</span>
+              <span class="text-[11px] font-bold text-slate-400">${isFr ? '56 compagnies vérifiées' : '56 Airlines Audited'}</span>
             </div>
             <h3 class="text-xl font-black text-slate-900">${isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</h3>
             <p class="text-xs text-slate-600 leading-relaxed">
               ${isFr
-                ? 'Estimez les frais de bagages enregistrés et de cabine sur 42 compagnies aériennes, comparez les familles tarifaires et anticipez votre budget.'
-                : 'Calculate checked and carry-on luggage fees across 42 airlines, compare fare-family inclusions, and estimate total costs.'}
+                ? 'Estimez les frais de bagages enregistrés et de cabine sur 56 compagnies aériennes, comparez les familles tarifaires et anticipez votre budget.'
+                : 'Calculate checked and carry-on luggage fees across 56 airlines, compare fare-family inclusions, and estimate total costs.'}
             </p>
             <p class="text-[11px] text-slate-400">${
               isFr ? 'Barèmes publiés par les transporteurs · Confirmer à la réservation' : 'Published Carrier Fare Tables · Confirm at booking'
@@ -1354,7 +1362,7 @@ export function getTsaLiquidsCheckerHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/carry-on-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur format cabine →' : 'Carry-On Size Checker →'}</a>
           <a href="${localizePath('/packing-list-7-day', lang)}" class="hover:underline">${isFr ? 'Liste cabine 7 jours →' : '7-Day Carry-On List →'}</a>
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:underline">${isFr ? 'Calculateur de frais →' : 'Baggage Fee Calculator →'}</a>
-          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? 'Guides de 42 compagnies →' : '42 Airline Guides →'}</a>
+          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? 'Guides de 56 compagnies →' : '56 Airline Guides →'}</a>
         </div>
         <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isFr ? 'Vérifier ma liste gratuitement →' : 'Audit My Packing List Free →'}
@@ -1464,7 +1472,7 @@ export function getCarryOnCheckerHtml(lang: AppLang = 'en-CA'): string {
 
       <section class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap gap-3 text-xs font-bold text-purple-600">
-          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? 'Tous les 42 guides →' : 'All 42 Airline Guides →'}</a>
+          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? 'Tous les 56 guides →' : 'All 56 Airline Guides →'}</a>
           <a href="${localizePath('/tare-weight', lang)}" class="hover:underline">${isFr ? 'Guide poids à vide (tare) →' : 'Tare Weight Guide →'}</a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids Checker →'}</a>
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:underline">${isFr ? 'Calculateur de frais →' : 'Baggage Fee Calculator →'}</a>
@@ -1561,7 +1569,7 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/carry-on-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur format cabine →' : 'Carry-On Checker →'}</a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids Checker →'}</a>
           <a href="${localizePath('/tare-weight', lang)}" class="hover:underline">${isFr ? 'Guide poids à vide (tare) →' : 'Tare Weight Guide →'}</a>
-          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? '42 guides aériens →' : '42 Airline Guides →'}</a>
+          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? '56 guides aériens →' : '56 Airline Guides →'}</a>
         </div>
         <a href="${localizePath('/?action=new_trip', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isFr ? 'Créer ma liste capsule 7 jours →' : 'Build My 7-Day Capsule Trip →'}

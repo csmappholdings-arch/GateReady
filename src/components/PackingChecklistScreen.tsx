@@ -7,7 +7,7 @@ import { DefaultSuggestions } from '../data/suggestions';
 import { DepartureCountdownCard } from './DepartureCountdownCard';
 import { exportTripToPDF } from '../utils/pdfExport';
 import { EditBagDialog } from './EditBagDialog';
-import { computeBagWeightStatus } from '../utils/bagWeightAnalysis';
+import { computeBagWeightStatus, getItemDisplayedWeight } from '../utils/bagWeightAnalysis';
 import { scanItemForLiquids, inferDepartureLiquidRegion } from '../utils/liquidScanner';
 import { 
   Plus, 
@@ -201,30 +201,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
 
   const currentBag = trip.bags.find((b) => b.id === selectedBagId) || displayedBags[0] || trip.bags[0] || null;
 
-  // Calculate estimated weight for current bag (including empty bag tare weight)
-  const emptyTareLbs = useMemo(() => {
-    if (!currentBag) return 0;
-    return getBagEmptyWeightLbs(currentBag);
-  }, [currentBag]);
-
-  const itemsWeightLbs = useMemo(() => {
-    if (!currentBag) return 0;
-    return currentBag.items.reduce((sum, item) => {
-      const itemWeight = item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name);
-      return sum + itemWeight * item.quantity;
-    }, 0);
-  }, [currentBag]);
-
-  const totalWeightLbs = useMemo(() => {
-    return emptyTareLbs + itemsWeightLbs;
-  }, [emptyTareLbs, itemsWeightLbs]);
-
-  const displayWeight = weightUnit === 'KG'
-    ? DefaultSuggestions.convertLbsToKg(totalWeightLbs)
-    : totalWeightLbs;
-  const displayTare = weightUnit === 'KG'
-    ? DefaultSuggestions.convertLbsToKg(emptyTareLbs)
-    : emptyTareLbs;
+  // Calculate estimated displayed weight for current bag (1-decimal rounded tare + items)
   const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
 
   const bagWeightStatus = useMemo(() => {
@@ -232,12 +209,10 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
     return computeBagWeightStatus(currentBag, weightUnit, trip.companyName, trip.travelType, lang);
   }, [currentBag, weightUnit, trip.companyName, trip.travelType, lang]);
 
+  const displayWeight = bagWeightStatus?.displayWeightNumber ?? 0;
+  const displayTare = bagWeightStatus?.displayTareNumber ?? 0;
   const hasNoWeightLimit = bagWeightStatus?.hasNoWeightLimit ?? false;
-  const typicalLimitLbs = bagWeightStatus?.limitLbs ?? 22;
-
-  const typicalLimitDisplay = weightUnit === 'KG'
-    ? Math.round(DefaultSuggestions.convertLbsToKg(typicalLimitLbs))
-    : typicalLimitLbs;
+  const typicalLimitDisplay = bagWeightStatus?.displayLimitNumber ?? (weightUnit === 'KG' ? 10 : 22);
 
   const weightPercentage = hasNoWeightLimit
     ? Math.min(Math.round((displayWeight / (weightUnit === 'KG' ? 18 : 40)) * 100), 100)
@@ -1366,13 +1341,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               </div>
             ) : (
               filteredItems.map((item) => {
-                const itemEstimatedWeight = (
-                  (item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name)) *
-                  item.quantity
-                );
-                const displayItemWeight = weightUnit === 'KG'
-                  ? DefaultSuggestions.convertLbsToKg(itemEstimatedWeight)
-                  : itemEstimatedWeight;
+                const displayItemWeight = getItemDisplayedWeight(item, weightUnit);
 
                 return (
                   <div

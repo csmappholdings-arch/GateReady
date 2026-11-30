@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { Bag, PackingItem, Trip } from '../types/travel';
 import { createAirCanadaSampleTrip } from '../data/sampleTrip';
-import { computeBagWeightStatus } from '../utils/bagWeightAnalysis';
+import { computeBagWeightStatus, getItemDisplayedWeight } from '../utils/bagWeightAnalysis';
 import { computeRebalanceSuggestions, SuggestedMove } from '../utils/rebalanceAlgorithm';
 import { inferDepartureLiquidRegion, scanItemForLiquids } from '../utils/liquidScanner';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
@@ -62,8 +62,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
     [effectiveTrip, lang]
   );
 
-  const rebalanceAnalysis = useMemo(() => computeRebalanceSuggestions(effectiveTrip, lang), [effectiveTrip, lang]);
-  const readiness = useMemo(() => calculateTravelReadinessScore(effectiveTrip, lang), [effectiveTrip, lang]);
+  const rebalanceAnalysis = useMemo(() => computeRebalanceSuggestions(effectiveTrip, lang, 'LBS'), [effectiveTrip, lang]);
+  const readiness = useMemo(() => calculateTravelReadinessScore(effectiveTrip, lang, 'LBS'), [effectiveTrip, lang]);
 
   const handleTogglePacked = (bagId: string, itemId: string) => {
     let becamePacked = false;
@@ -161,8 +161,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         movedItemId,
         movedQuantity: actualMoveQty,
         description: isFr
-          ? `Déplacé : ${move.itemName} (${move.itemWeightLbs.toFixed(1)} lb) → ${move.destBagLabel}`
-          : `Moved ${move.itemName} (${move.itemWeightLbs.toFixed(1)} lbs) → ${move.destBagLabel}`
+          ? `Déplacé : ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lb) → ${move.destBagLabel}`
+          : `Moved ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lbs) → ${move.destBagLabel}`
       }
     ]);
     markValueMomentReached('REBALANCE_APPLIED');
@@ -310,14 +310,14 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                         <>
                           Proposition de rééquilibrage : déplacer{' '}
                           <span className="text-purple-700 dark:text-purple-300">{primarySuggestion.itemName}</span> (
-                          {primarySuggestion.itemWeightLbs.toFixed(1)} lb) de {primarySuggestion.sourceBagLabel} vers{' '}
+                          {primarySuggestion.itemWeightDisplay.toFixed(1)} lb) de {primarySuggestion.sourceBagLabel} vers{' '}
                           {primarySuggestion.destBagLabel}
                         </>
                       ) : (
                         <>
                           Suggest-first Rebalance proposal: Move{' '}
                           <span className="text-purple-700 dark:text-purple-300">{primarySuggestion.itemName}</span> (
-                          {primarySuggestion.itemWeightLbs.toFixed(1)} lbs) from {primarySuggestion.sourceBagLabel} to{' '}
+                          {primarySuggestion.itemWeightDisplay.toFixed(1)} lbs) from {primarySuggestion.sourceBagLabel} to{' '}
                           {primarySuggestion.destBagLabel}
                         </>
                       )}
@@ -325,13 +325,13 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
                       {isFr ? (
                         <>
-                          Le bagage enregistré passe de {primarySuggestion.sourceBeforeLbs.toFixed(1)} lb à{' '}
-                          <strong>{primarySuggestion.sourceAfterLbs.toFixed(1)} lb</strong> (sous le plafond de 50,0 lb) · Aucun article n’est déplacé avant de cliquer sur Appliquer.
+                          Le bagage enregistré passe de {primarySuggestion.sourceBeforeDisplay.toFixed(1)} lb à{' '}
+                          <strong>{primarySuggestion.sourceAfterDisplay.toFixed(1)} lb</strong> (sous le plafond de 50,0 lb) · Aucun article n’est déplacé avant de cliquer sur Appliquer.
                         </>
                       ) : (
                         <>
-                          Checked drops from {primarySuggestion.sourceBeforeLbs.toFixed(1)} lbs to{' '}
-                          <strong>{primarySuggestion.sourceAfterLbs.toFixed(1)} lbs</strong> (under 50.0 lb limit) · Items never move until you click Apply.
+                          Checked drops from {primarySuggestion.sourceBeforeDisplay.toFixed(1)} lbs to{' '}
+                          <strong>{primarySuggestion.sourceAfterDisplay.toFixed(1)} lbs</strong> (under 50.0 lb limit) · Items never move until you click Apply.
                         </>
                       )}
                     </p>
@@ -414,8 +414,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                         <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">{bag.label}</h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                           {isFr
-                            ? `${packedCount} sur ${totalCount} article${totalCount > 1 ? 's' : ''} préparé${packedCount > 1 ? 's' : ''} dans ce bagage · Tare ${status.emptyLbs.toFixed(1)} lb`
-                            : `${packedCount} of ${totalCount} ${totalCount === 1 ? 'item' : 'items'} packed in this bag · Tare ${status.emptyLbs.toFixed(1)} lbs`}
+                            ? `${packedCount} sur ${totalCount} article${totalCount > 1 ? 's' : ''} préparé${packedCount > 1 ? 's' : ''} dans ce bagage · Tare ${status.displayTareNumber.toFixed(1)} lb`
+                            : `${packedCount} of ${totalCount} ${totalCount === 1 ? 'item' : 'items'} packed in this bag · Tare ${status.displayTareNumber.toFixed(1)} lbs`}
                         </p>
                       </div>
                     </div>
@@ -445,13 +445,13 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                   <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
                     <div className="flex items-baseline justify-between gap-2 text-xs">
                       <span className="font-black text-slate-900 dark:text-white text-base tabular-nums">
-                        {status.displayedWeightLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'}
+                        {status.displayWeightNumber.toFixed(1)} {isFr ? 'lb' : 'lbs'}
                       </span>
                       <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                         {status.hasNoWeightLimit
                           ? (isFr
-                              ? `Bagage cabine Air Canada (${status.emptyLbs.toFixed(1)} lb tare + ${status.itemsLbs.toFixed(1)} lb articles)`
-                              : `Air Canada cabin bag (${status.emptyLbs.toFixed(1)} lb tare + ${status.itemsLbs.toFixed(1)} lb items)`)
+                              ? `Bagage cabine Air Canada (${status.displayTareNumber.toFixed(1)} lb tare + ${status.displayItemsNumber.toFixed(1)} lb articles)`
+                              : `Air Canada cabin bag (${status.displayTareNumber.toFixed(1)} lb tare + ${status.displayItemsNumber.toFixed(1)} lb items)`)
                           : `/ ${status.limitLbs?.toFixed(0)} ${isFr ? 'lb max' : 'lb max'} (${status.pct.toFixed(1)}%)`}
                       </span>
                     </div>
@@ -473,8 +473,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                   <div className="space-y-1.5">
                     {rawBag.items.map((item) => {
                       const qty = typeof item.quantity === 'number' ? item.quantity : 1;
-                      const unitWt = item.customWeightLbs ?? 0.5;
-                      const lineWt = (qty * unitWt).toFixed(1);
+                      const lineWt = getItemDisplayedWeight(item, 'LBS').toFixed(1);
                       const liquidScan = scanItemForLiquids(
                         item.name,
                         bag.type,
@@ -582,8 +581,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         <div className="px-5 sm:px-7 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">
             {isFr
-              ? 'Propulsé par les barèmes publiés de 42 compagnies aériennes, la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
-              : "Powered by GateReady's published 42-airline tables, suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
+              ? 'Propulsé par les barèmes publiés de 56 compagnies aériennes, la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
+              : "Powered by GateReady's published 56-airline tables, suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
           </p>
           <button
             type="button"

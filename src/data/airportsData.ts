@@ -266,12 +266,15 @@ export const AIRPORTS_DATABASE: AirportCity[] = [
   { code: 'NBO', city: 'Nairobi', airportName: 'Jomo Kenyatta Intl', country: 'Kenya', countryCode: 'KE', flag: '🇰🇪', plugType: 'Type G', voltage: '240V', currency: 'KES (KSh)' }
 ];
 
+const normalizeAirportQuery = (s: string): string =>
+  s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export function searchAirportsAndCities(query: string, maxResults = 8): AirportCity[] {
   if (!query || query.trim().length === 0) {
     return AIRPORTS_DATABASE.slice(0, maxResults);
   }
 
-  const rawClean = query.trim().toLowerCase();
+  const rawClean = normalizeAirportQuery(query.trim());
   
   // Normalize common synonyms
   let clean = rawClean;
@@ -288,11 +291,11 @@ export function searchAirportsAndCities(query: string, maxResults = 8): AirportC
   const otherMatches: AirportCity[] = [];
 
   for (const item of AIRPORTS_DATABASE) {
-    const codeLower = item.code.toLowerCase();
-    const cityLower = item.city.toLowerCase();
+    const codeLower = normalizeAirportQuery(item.code);
+    const cityLower = normalizeAirportQuery(item.city);
     const baseCityLower = cityLower.split('(')[0].trim();
-    const countryLower = item.country.toLowerCase();
-    const nameLower = item.airportName.toLowerCase();
+    const countryLower = normalizeAirportQuery(item.country);
+    const nameLower = normalizeAirportQuery(item.airportName);
 
     if (codeLower === rawClean) {
       exactCodeMatches.push(item);

@@ -18,7 +18,7 @@ import { formatAirlineFeeFr, getLocalizedAirlineGuide } from '../i18n/airlinesFr
 export const AirlineIndexPage: React.FC = () => {
   const { lang, isFr, lPath } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'Canada' | 'USA' | 'Europe' | 'Asia'>('ALL');
+  const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'Canada' | 'USA' | 'Europe' | 'Asia' | 'Latin America' | 'Africa'>('ALL');
 
   useEffect(() => {
     const meta = getPageMetaForLang('/airlines', lang);
@@ -47,13 +47,13 @@ export const AirlineIndexPage: React.FC = () => {
     });
   }, [searchQuery, selectedRegion, lang]);
 
-  const getRegionLabel = (r: 'ALL' | 'Canada' | 'USA' | 'Europe' | 'Asia') => {
+  const getRegionLabel = (r: 'ALL' | 'Canada' | 'USA' | 'Europe' | 'Asia' | 'Latin America' | 'Africa') => {
     if (!isFr) {
-      return r === 'ALL' ? 'All 42 Airlines' : r === 'Asia' ? 'Asia & Middle East' : r;
+      return r === 'ALL' ? 'All 56 Airlines' : r === 'Asia' ? 'Asia & Middle East' : r;
     }
     switch (r) {
       case 'ALL':
-        return 'Les 42 compagnies';
+        return 'Les 56 compagnies';
       case 'Canada':
         return 'Canada';
       case 'USA':
@@ -62,6 +62,10 @@ export const AirlineIndexPage: React.FC = () => {
         return 'Europe';
       case 'Asia':
         return 'Asie et Moyen-Orient';
+      case 'Latin America':
+        return 'Amérique latine';
+      case 'Africa':
+        return 'Afrique';
     }
   };
 
@@ -85,7 +89,7 @@ export const AirlineIndexPage: React.FC = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black uppercase tracking-wider">
             <Plane className="w-3.5 h-3.5 text-purple-600" />
             <span>
-              {isFr ? 'Base de données officielle · 42 transporteurs mondiaux' : 'Official Allowance Database · 42 Global Carriers'}
+              {isFr ? 'Base de données officielle · 56 transporteurs mondiaux' : 'Official Allowance Database · 56 Global Carriers'}
             </span>
           </div>
 
@@ -95,8 +99,8 @@ export const AirlineIndexPage: React.FC = () => {
 
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
             {isFr
-              ? 'Dimensions publiées en cabine, plafonds de poids et tableaux de frais de bagages enregistrés en Amérique du Nord, en Europe, en Asie et au Moyen-Orient.'
-              : 'Published carry-on dimensions, weight limits, and checked baggage fee tables across North America, Europe, Asia, and the Middle East.'}
+              ? 'Dimensions publiées en cabine, plafonds de poids et tableaux de frais de bagages enregistrés en Amérique du Nord, en Europe, en Asie, en Amérique latine et en Afrique.'
+              : 'Published carry-on dimensions, weight limits, and checked baggage fee tables across North America, Europe, Asia, Latin America, and Africa.'}
           </p>
 
           {/* Search and Filter Controls */}
@@ -118,7 +122,7 @@ export const AirlineIndexPage: React.FC = () => {
 
             {/* Region Filter Buttons */}
             <div className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
-              {(['ALL', 'Canada', 'USA', 'Europe', 'Asia'] as const).map((r) => (
+              {(['ALL', 'Canada', 'USA', 'Europe', 'Asia', 'Latin America', 'Africa'] as const).map((r) => (
                 <button
                   key={r}
                   onClick={() => setSelectedRegion(r)}
@@ -142,21 +146,21 @@ export const AirlineIndexPage: React.FC = () => {
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs mb-8 space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
             {isFr
-              ? 'Aperçu des franchises de 42 compagnies · Vérifié le 26 novembre 2026'
-              : '42-Airline Allowance Overview · Verified November 26, 2026'}
+              ? 'Aperçu des franchises de 56 compagnies · Vérifié le 30 novembre 2026'
+              : '56-Airline Allowance Overview · Verified November 30, 2026'}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isFr
-              ? 'GateReady indexe les gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour 42 politiques aériennes au Canada (5 transporteurs), aux États-Unis (11 transporteurs, incluant la politique archivée de Spirit à la suite de son arrêt des vols le 2 mai 2026), en Europe (13 transporteurs) et en Asie-Pacifique et Moyen-Orient (13 transporteurs). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs européens et d’Asie-Pacifique appliquent des plafonds de 15,4 à 22 lb (7–10 kg) et les tarifs Base / UltraBasic se limitent à un article personnel gratuit. Vérifié le 26 novembre 2026 — les tarifs et règles varient selon la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant ; confirmez toujours auprès de votre compagnie avant le départ.'
-              : "GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for 42 airline policies across Canada (5 carriers), the United States (11 carriers, including Spirit's archived policy following its May 2, 2026 shutdown), Europe (13 carriers), and Asia-Pacific & the Middle East (13 carriers). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European and Asia-Pacific carriers enforce 15.4 to 22 lb (7–10 kg) cabin caps and Basic or UltraBasic fares restrict travelers to a free personal item only. Verified November 26, 2026—fees and rules vary by route, fare family, loyalty status, and operating carrier; always confirm with your airline before departure."}
+              ? 'GateReady indexe les gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour 56 politiques aériennes au Canada (5 transporteurs), aux États-Unis (11 transporteurs, incluant la politique archivée de Spirit à la suite de son arrêt des vols le 2 mai 2026), en Europe (16 transporteurs), en Asie-Pacifique et Moyen-Orient (19 transporteurs), en Amérique latine (4 transporteurs) et en Afrique (1 transporteur). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs d’Europe, d’Asie-Pacifique, d’Amérique latine et d’Afrique appliquent des plafonds de 11 à 26,4 lb (5–12 kg) et les tarifs Base / UltraBasic / Light se limitent souvent à un article personnel gratuit. Vérifié jusqu’au 30 novembre 2026 — les tarifs et règles varient selon la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant ; confirmez toujours auprès de votre compagnie avant le départ.'
+              : "GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for 56 airline policies across Canada (5 carriers), the United States (11 carriers, including Spirit's archived policy following its May 2, 2026 shutdown), Europe (16 carriers), Asia-Pacific & the Middle East (19 carriers), Latin America (4 carriers), and Africa (1 carrier). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) cabin caps and Basic, UltraBasic, or Light fares often restrict travelers to a free personal item only. Verified through November 30, 2026—fees and rules vary by route, fare family, loyalty status, and operating carrier; always confirm with your airline before departure."}
           </p>
         </section>
 
         <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
           <h2 className="text-sm font-black uppercase tracking-wider text-slate-700">
             {isFr
-              ? `Affichage de ${filteredAirlines.length} sur 42 compagnies aériennes`
-              : `Showing ${filteredAirlines.length} of 42 Airlines`}
+              ? `Affichage de ${filteredAirlines.length} sur 56 compagnies aériennes`
+              : `Showing ${filteredAirlines.length} of 56 Airlines`}
           </h2>
           <div className="flex items-center gap-3 text-xs text-slate-500">
             <span className="flex items-center gap-1">
@@ -263,13 +267,13 @@ export const AirlineIndexPage: React.FC = () => {
         <section className="mt-12 p-6 sm:p-8 rounded-3xl bg-white border border-purple-100 text-xs text-slate-600 space-y-4">
           <h2 className="text-base font-black text-slate-900">
             {isFr
-              ? 'À propos du moteur de franchises aériennes GateReady (42 compagnies)'
-              : 'About the GateReady 42-Airline Allowance Engine'}
+              ? 'À propos du moteur de franchises aériennes GateReady (56 compagnies)'
+              : 'About the GateReady 56-Airline Allowance Engine'}
           </h2>
           <p className="leading-relaxed">
             {isFr
-              ? 'Chaque compagnie aérienne impose ses propres gabarits de dimensionnement et limites de poids à la porte d’embarquement. GateReady répertorie les limites publiées en Amérique du Nord, en Europe, en Asie et en Océanie, vérifiées directement d’après les barèmes officiels des transporteurs.'
-              : 'Airlines enforce different sizer dimensions and weight allowances at every departure gate. GateReady actively tracks published limits across North America, Europe, Asia, and Oceania. All figures are verified directly from published airline fee schedules.'}
+              ? 'Chaque compagnie aérienne impose ses propres gabarits de dimensionnement et limites de poids à la porte d’embarquement. GateReady répertorie les limites publiées en Amérique du Nord, en Europe, en Asie-Pacifique, en Amérique latine et en Afrique, vérifiées directement d’après les barèmes officiels des transporteurs.'
+              : 'Airlines enforce different sizer dimensions and weight allowances at every departure gate. GateReady actively tracks published limits across North America, Europe, Asia-Pacific, Latin America, and Africa. All figures are verified directly from published airline fee schedules.'}
           </p>
           <div className="flex flex-wrap gap-4 pt-2 text-xs font-bold">
             <a href={lPath('/baggage-fee-calculator/')} className="text-purple-600 hover:underline">

@@ -267,15 +267,21 @@ export function calculateBagTotalWeightLbs(
   contentsWeightLbs: number;
   totalWeightLbs: number;
 } {
-  const emptyWeightLbs = getBagEmptyWeightLbs(bag);
-  const contentsWeightLbs = bag.items.reduce(
-    (sum, item) => sum + (item.customWeightLbs ?? getEstimatedItemWeight(item.name)) * (item.quantity || 1),
-    0
+  const round1 = (v: number) => {
+    const r = Math.round((v + (v >= 0 ? 1e-9 : -1e-9)) * 10) / 10;
+    return Object.is(r, -0) ? 0 : r;
+  };
+  const emptyWeightLbs = round1(getBagEmptyWeightLbs(bag));
+  const contentsWeightLbs = round1(
+    bag.items.reduce(
+      (sum, item) => sum + round1((item.customWeightLbs ?? getEstimatedItemWeight(item.name)) * (item.quantity || 1)),
+      0
+    )
   );
   return {
-    emptyWeightLbs: Number(emptyWeightLbs.toFixed(2)),
-    contentsWeightLbs: Number(contentsWeightLbs.toFixed(2)),
-    totalWeightLbs: Number((emptyWeightLbs + contentsWeightLbs).toFixed(2))
+    emptyWeightLbs,
+    contentsWeightLbs,
+    totalWeightLbs: round1(emptyWeightLbs + contentsWeightLbs)
   };
 }
 
@@ -483,7 +489,7 @@ export interface BaggageLimitInfo {
   id: string;
   company: string;
   type: TravelType;
-  region?: 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Global';
+  region?: 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa' | 'Global';
   personalLimit: string;
   carryOnLimit: string;
   checkedLimit: string;

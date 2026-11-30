@@ -540,7 +540,7 @@ export const PricingPage: React.FC = () => {
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isFr ? 'Règles et frais de 42 compagnies aériennes' : '42 Airline Baggage Rules & Fees'}</td>
+                <td className="p-4 font-semibold">{isFr ? 'Règles et frais de 56 compagnies aériennes' : '56 Airline Baggage Rules & Fees'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>

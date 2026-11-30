@@ -13,7 +13,7 @@ export const FEE_MATH_YEARLY_FRAME_FR =
 export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment fonctionnent le compte gratuit et l’essai Platinum de 7 jours ?',
-    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages, plans des aérogares et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 42 compagnies aériennes et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
+    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages, plans des aérogares et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 56 compagnies aériennes et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
   },
   {
     question: 'Que se passe-t-il au 7e jour à la fin de l’essai ?',
@@ -22,7 +22,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Les frais de bagages affichés sont-ils exacts ou estimatifs ?',
     answer:
-      'Les frais de bagages présentés dans GateReady sont des estimations calculées à partir des barèmes publiés par 42 compagnies aériennes. Les transporteurs ajustent fréquemment leurs tarifs selon la classe tarifaire (Basic Economy vs Main Cabin vs Premium), le type d’itinéraire (intérieur vs transocéanique), le statut de fidélité et le mode de paiement (prépayé en ligne ou au comptoir de l’aéroport). Vérifiez toujours votre franchise exacte et vos frais sur votre confirmation de réservation ou le site officiel de votre transporteur avant le départ.'
+      'Les frais de bagages présentés dans GateReady sont des estimations calculées à partir des barèmes publiés par 56 compagnies aériennes. Les transporteurs ajustent fréquemment leurs tarifs selon la classe tarifaire (Basic Economy vs Main Cabin vs Premium), le type d’itinéraire (intérieur vs transocéanique), le statut de fidélité et le mode de paiement (prépayé en ligne ou au comptoir de l’aéroport). Vérifiez toujours votre franchise exacte et vos frais sur votre confirmation de réservation ou le site officiel de votre transporteur avant le départ.'
   },
   {
     question: 'Qu’arrive-t-il à ma liste de vérification si j’utilise GateReady sans créer de compte ?',
@@ -52,7 +52,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Quelles compagnies aériennes figurent dans la base de données des franchises ?',
     answer:
-      'GateReady répertorie 42 grands transporteurs dont Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, KLM, Emirates, Ryanair, easyJet, Japan Airlines, ANA, Singapore Airlines et bien d’autres.'
+      'GateReady répertorie 56 grands transporteurs au Canada, aux États-Unis, en Europe, en Asie-Pacifique, en Amérique latine et en Afrique dont Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo et bien d’autres.'
   }
 ];
 
@@ -174,7 +174,7 @@ export const CARRY_ON_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'GateReady utilise-t-il la caméra du téléphone pour mesurer ma valise ?',
     answer:
-      'Non. GateReady compare le profil de votre bagage et la compagnie sélectionnée aux dimensions de gabarit et plafonds de poids publiés dans notre base de référence vérifiée de 42 compagnies aériennes.'
+      'Non. GateReady compare le profil de votre bagage et la compagnie sélectionnée aux dimensions de gabarit et plafonds de poids publiés dans notre base de référence vérifiée de 56 compagnies aériennes.'
   }
 ];
 

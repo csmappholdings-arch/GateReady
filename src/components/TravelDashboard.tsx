@@ -52,7 +52,7 @@ import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { computeBagWeightStatus } from '../utils/bagWeightAnalysis';
 import { computeDepartureCountdown } from '../utils/countdown';
 import { trackEvent } from '../utils/analytics';
-import { cleanDuplicateCitySuffix } from '../data/transitStationsData';
+import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 
 interface TravelDashboardProps {
   trips: Trip[];
@@ -149,12 +149,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
   const primaryTripItem = upcomingTrips[0];
   const primaryTrip = primaryTripItem?.trip;
-  const primaryScore = primaryTrip ? calculateTravelReadinessScore(primaryTrip, lang) : null;
+  const primaryScore = primaryTrip ? calculateTravelReadinessScore(primaryTrip, lang, weightUnit) : null;
 
   // Single truth for weight compliance across the primary trip
   const primaryTripWeightStatus = useMemo(() => {
     if (!primaryTrip) return null;
-    let maxOverweightLbs = 0;
+    let maxOverweightDisplay = 0;
     let overweightBagCount = 0;
     let nearLimitCount = 0;
 
@@ -162,8 +162,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
       const status = computeBagWeightStatus(bag, weightUnit, primaryTrip.companyName, primaryTrip.travelType, lang);
       if (status.isOverweight) {
         overweightBagCount++;
-        const over = status.overweightAmountLbs;
-        if (over > maxOverweightLbs) maxOverweightLbs = over;
+        const over = status.overweightAmountDisplay;
+        if (over > maxOverweightDisplay) maxOverweightDisplay = over;
       } else if (status.isNearLimit) {
         nearLimitCount++;
       }
@@ -172,7 +172,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     return {
       isOverweight: overweightBagCount > 0,
       overweightCount: overweightBagCount,
-      maxOverweightAmount: Math.round(maxOverweightLbs * 10) / 10,
+      maxOverweightAmount: Math.round(maxOverweightDisplay * 10) / 10,
       isNearLimit: nearLimitCount > 0,
       allCompliant: overweightBagCount === 0 && nearLimitCount === 0
     };
@@ -349,7 +349,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
 
             <div className="text-[11px] text-purple-100 flex items-center justify-between">
-              <span className="truncate">{cleanDuplicateCitySuffix(primaryTrip.originCity) || (isFr ? 'Départ' : 'Origin')} → {cleanDuplicateCitySuffix(primaryTrip.destinationCity) || primaryTrip.name}</span>
+              <span className="truncate">{formatLocalizedLocation(cleanDuplicateCitySuffix(primaryTrip.originCity), lang) || (isFr ? 'Départ' : 'Origin')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(primaryTrip.destinationCity), lang) || primaryTrip.name}</span>
               <button
                 type="button"
                 onClick={() => onOpenTripWorkspace(primaryTrip, 'Overview')}
@@ -498,8 +498,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr
-                  ? 'Calculez les frais de bagages de cabine et enregistrés pour 42 compagnies aériennes selon votre classe tarifaire.'
-                  : 'Calculate carry-on and checked luggage fees across 42 airlines by fare family (Basic Economy, Standard, Flex).'}
+                  ? 'Calculez les frais de bagages de cabine et enregistrés pour 56 compagnies aériennes selon votre classe tarifaire.'
+                  : 'Calculate carry-on and checked luggage fees across 56 airlines by fare family (Basic Economy, Standard, Flex).'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
@@ -508,7 +508,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
 
-          {/* Card 2: 42 Airline Baggage Guides */}
+          {/* Card 2: 56 Airline Baggage Guides */}
           <div 
             onClick={() => handleQuickCardClick('airline_guides', lPath('/airlines'))}
             className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
@@ -518,7 +518,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Plane className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Guides de 42 compagnies aériennes' : '42 Airline Baggage Guides'}
+                {isFr ? 'Guides de 56 compagnies aériennes' : '56 Airline Baggage Guides'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr
@@ -709,7 +709,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {upcomingTrips.map(({ trip, daysRemaining, isToday, isTomorrow, formattedCountdown }) => {
-              const score = calculateTravelReadinessScore(trip, lang);
+              const score = calculateTravelReadinessScore(trip, lang, weightUnit);
               const allItems = trip.bags.flatMap((b) => b.items);
               const totalItems = allItems.length;
               const packedItems = allItems.filter((i) => i.isPacked).length;
@@ -740,8 +740,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         </div>
                         <div className="min-w-0">
                           {(() => {
-                            const originLabel = cleanDuplicateCitySuffix(trip.originCity);
-                            const destLabel = cleanDuplicateCitySuffix(trip.destinationCity);
+                            const originLabel = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity), lang);
+                            const destLabel = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity), lang);
                             const routeText =
                               originLabel && destLabel
                                 ? `${originLabel} → ${destLabel}`

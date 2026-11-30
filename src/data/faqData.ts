@@ -11,7 +11,7 @@ export interface PlainFaqItem {
 export const MAIN_FAQS: PlainFaqItem[] = [
   {
     question: 'How do the free account and 7-day Platinum trial work?',
-    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, terminal maps, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, 42 airline allowance lookup, and personal cloud sync) remains yours forever.`
+    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, terminal maps, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, 56 airline allowance lookup, and personal cloud sync) remains yours forever.`
   },
   {
     question: 'What happens at day 7 when the trial ends?',
@@ -19,7 +19,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Are baggage fees exact or estimates?',
-    answer: `Baggage fees shown in GateReady are estimates calculated from published airline fee tables for 42 carriers. Airlines frequently adjust luggage fees based on ticket class (Basic Economy vs Main Cabin vs Premium), route type (domestic vs transoceanic), frequent flyer status, and whether fees are prepaid online or paid at the airport ticket counter. Always confirm your specific allowance and fees on your airline's official booking confirmation or website before heading to the airport.`
+    answer: `Baggage fees shown in GateReady are estimates calculated from published airline fee tables for 56 carriers. Airlines frequently adjust luggage fees based on ticket class (Basic Economy vs Main Cabin vs Premium), route type (domestic vs transoceanic), frequent flyer status, and whether fees are prepaid online or paid at the airport ticket counter. Always confirm your specific allowance and fees on your airline's official booking confirmation or website before heading to the airport.`
   },
   {
     question: 'What happens to my packing list if I use GateReady without signing up?',
@@ -43,7 +43,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Which airlines are included in the allowance database?',
-    answer: `GateReady includes 42 major carriers including Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, KLM, Emirates, Ryanair, easyJet, Japan Airlines, ANA, Singapore Airlines, and many others.`
+    answer: `GateReady includes 56 major carriers across Canada, the US, Europe, Asia-Pacific, Latin America, and Africa including Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo, and many others.`
   }
 ];
 
@@ -153,7 +153,7 @@ export const CARRY_ON_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Does GateReady use a phone camera to measure my suitcase?',
-    answer: 'No. GateReady compares your selected bag profile and airline against published carrier sizer dimensions and weight caps from our verified 42-airline reference database.'
+    answer: 'No. GateReady compares your selected bag profile and airline against published carrier sizer dimensions and weight caps from our verified 56-airline reference database.'
   }
 ];
 

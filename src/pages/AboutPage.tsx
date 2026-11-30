@@ -74,12 +74,12 @@ export const AboutPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>{isFr ? 'Franchises de bagages de 42 compagnies aériennes' : '42-Airline Baggage Allowance Reference'}</span>
+              <span>{isFr ? 'Franchises de bagages de 56 compagnies aériennes' : '56-Airline Baggage Allowance Reference'}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr
-                ? 'Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour 42 grands transporteurs mondiaux, dont Air Canada, WestJet, Delta, United et British Airways.'
-                : 'Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps for 42 major global carriers, including Air Canada, WestJet, Delta, United, and British Airways.'}
+                ? 'Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour 56 grands transporteurs mondiaux, dont Air Canada, WestJet, Delta, United et British Airways.'
+                : 'Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps for 56 major global carriers, including Air Canada, WestJet, Delta, United, and British Airways.'}
             </p>
           </div>
 

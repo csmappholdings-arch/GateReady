@@ -18,6 +18,40 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 30 novembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              30 novembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Précision d’addition des poids, accents français (Montréal / Québec) et expansion à 56 compagnies aériennes
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>Ajout de 14 compagnies aériennes mondiales (42 → 56) dont l’Afrique et l’Amérique latine</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Publication de 14 nouveaux guides bilingues EN/FR (Ethiopian Airlines, Aer Lingus, LOT Polish Airlines, Icelandair, Philippine Airlines, Aeroméxico, Copa Airlines, LATAM Airlines, Avianca, Air China, China Southern Airlines, China Eastern Airlines, China Airlines et IndiGo) avec barèmes de frais publiés, familles tarifaires, calculateur, FAQ structurées JSON-LD et cartes de site mises à jour.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <Scale className="w-4 h-4 text-purple-600" />
+                <span>Addition exacte des poids affichés et orthographe française Montréal / Québec</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Normalisation des calculs de poids (arrondi à 0,1 près par article avant addition des contenants, bagages et voyages en lb et kg, incluant badges de limite exacte 50,0 lb / 23,0 kg, rééquilibrage et frais d’excédent) ainsi que normalisation des accents français sur /fr/ (Montréal, Québec, Gare Centrale de Montréal) avec recherche insensible aux accents.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 27 novembre 2026 */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -145,6 +179,40 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Nov 30, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            November 30, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Exact Displayed Weight Sums, French Diacritics &amp; 56-Airline Global Expansion
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>14 Global Airlines Added (42 → 56), Expanding to Latin America &amp; Africa</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Added 14 complete bilingual EN/FR airline baggage guides and fee calculator profiles (Ethiopian Airlines, Aer Lingus, LOT Polish Airlines, Icelandair, Philippine Airlines, Aeroméxico, Copa Airlines, LATAM Airlines, Avianca, Air China, China Southern Airlines, China Eastern Airlines, China Airlines, and IndiGo) with published fare families, on-page FAQs, FAQPage JSON-LD, and bilingual sitemap coverage.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <Scale className="w-4 h-4 text-purple-600" />
+              <span>Displayed Weight Consistency &amp; French Location Diacritics</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Unified displayed weight arithmetic across items, bags, trip summaries, limit badges (50.0 lbs / 23.0 kg exact-limit handling), rebalance suggestions, and fee checks in both lbs and kg, and added proper Quebec French diacritics (Montréal, Québec) across /fr/ while keeping accent-insensitive search.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Nov 27, 2026 */}

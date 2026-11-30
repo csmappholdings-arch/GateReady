@@ -1,7 +1,7 @@
 import React, { useState, useMemo } from 'react';
-import { Trip, Bag, getBagEmptyWeightLbs } from '../types/travel';
+import { Trip } from '../types/travel';
 import { calculateTripBaggageFees, BagFeeCalculationResult } from '../data/baggageFeeData';
-import { DefaultSuggestions } from '../data/suggestions';
+import { getBagWeightBreakdown } from '../utils/bagWeightAnalysis';
 import { useLanguage } from '../i18n/LanguageContext';
 import { translateBagFeeResult, formatFeeAmountFr } from '../i18n/airlinesFr';
 import { 
@@ -34,15 +34,10 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
   const airlineName = trip.companyName?.trim() || '';
   const hasAirline = Boolean(airlineName && airlineName.length > 1);
 
-  // Calculate weights for each bag
+  // Calculate weights for each bag using single rounded display rule
   const bagsWithWeights = useMemo(() => {
     return (trip.bags || []).map((bag) => {
-      const emptyLbs = getBagEmptyWeightLbs(bag);
-      const itemsLbs = bag.items.reduce(
-        (sum, item) => sum + (item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name)) * (item.quantity || 1),
-        0
-      );
-      const currentWeightLbs = emptyLbs + itemsLbs;
+      const currentWeightLbs = getBagWeightBreakdown(bag, 'LBS', lang).total;
       return {
         id: bag.id,
         label: bag.label,
@@ -51,7 +46,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
         maxWeightLimitLbs: bag.maxWeightLimitLbs
       };
     });
-  }, [trip.bags]);
+  }, [trip.bags, lang]);
 
   // Fee calculation from static published fee table
   const rawFeeResult: BagFeeCalculationResult | null = useMemo(() => {

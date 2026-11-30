@@ -5,7 +5,7 @@ export const LANG_STORAGE_KEY = 'gateready_lang';
 
 /**
  * Canonical Quebec / North American French (fr-CA) terminology glossary.
- * Used consistently across public pages, SSR HTML, 42 airline guides, and the web app.
+ * Used consistently across public pages, SSR HTML, 56 airline guides, and the web app.
  */
 export const FR_CA_GLOSSARY = {
   checkedBag: 'bagage enregistré',

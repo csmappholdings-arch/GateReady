@@ -82,8 +82,8 @@ export const HowItWorksPage: React.FC = () => {
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isFr
-                  ? 'Sélectionnez votre mode (Avion, Voiture, Train, Croisière ou Autobus). En avion, choisissez parmi 42 compagnies mondiales et votre famille tarifaire (ex. Base vs Standard). GateReady charge automatiquement les gabarits de cabine et les franchises de poids.'
-                  : 'Choose your travel mode (Flight, Road Trip, Train, Cruise). For flights, select from 42 global airlines and your booked fare family (e.g. Basic Economy vs Standard). GateReady automatically loads published carry-on dimensions and checked baggage weight limits.'}
+                  ? 'Sélectionnez votre mode (Avion, Voiture, Train, Croisière ou Autobus). En avion, choisissez parmi 56 compagnies mondiales et votre famille tarifaire (ex. Base vs Standard). GateReady charge automatiquement les gabarits de cabine et les franchises de poids.'
+                  : 'Choose your travel mode (Flight, Road Trip, Train, Cruise). For flights, select from 56 global airlines and your booked fare family (e.g. Basic Economy vs Standard). GateReady automatically loads published carry-on dimensions and checked baggage weight limits.'}
               </p>
             </div>
           </div>
@@ -258,7 +258,7 @@ export const HowItWorksPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap gap-2.5 text-xs font-bold">
           <a href={lPath('/airlines/')} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100">
-            {isFr ? '42 guides de compagnies aériennes →' : '42 Airline Baggage Guides →'}
+            {isFr ? '56 guides de compagnies aériennes →' : '56 Airline Baggage Guides →'}
           </a>
           <a href={lPath('/baggage-fee-calculator/')} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100">
             {isFr ? 'Calculateur de frais de bagages →' : 'Baggage Fee Calculator →'}

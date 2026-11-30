@@ -17,7 +17,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
       'Max 2 bagages (1 enregistré + 1 bagage de cabine)',
       'Balances à bagages intelligentes',
       'Vérificateur de liquides règle 3-1-1',
-      'Franchises de 42 compagnies aériennes',
+      'Franchises de 56 compagnies aériennes',
       'Synchronisation infonuagique personnelle (tous vos appareils)'
     ]
   },
@@ -365,6 +365,11 @@ export const COUNTRY_NAME_FR: Record<string, string> = {
   Austria: 'Autriche',
   Belgium: 'Belgique',
   Malaysia: 'Malaisie',
+  Poland: 'Pologne',
+  Panama: 'Panama',
+  Ethiopia: 'Éthiopie',
+  'Latin America': 'Amérique latine',
+  Africa: 'Afrique',
   'Unknown Destination': 'Destination inconnue'
 };
 
@@ -459,7 +464,12 @@ const COUNTRY_PREPOSITION_FR: Record<string, string> = {
   Belgique: 'en Belgique',
   Belgium: 'en Belgique',
   Malaisie: 'en Malaisie',
-  Malaysia: 'en Malaisie'
+  Malaysia: 'en Malaisie',
+  Pologne: 'en Pologne',
+  Poland: 'en Pologne',
+  Panama: 'au Panama',
+  Éthiopie: 'en Éthiopie',
+  Ethiopia: 'en Éthiopie'
 };
 
 export function formatDestinationTravelHeadingFr(destinationName: string): string {

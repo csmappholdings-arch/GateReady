@@ -29,7 +29,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
 }) => {
   const { lang, isFr } = useLanguage();
   const [search, setSearch] = useState('');
-  const [regionFilter, setRegionFilter] = useState<'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia'>('ALL');
+  const [regionFilter, setRegionFilter] = useState<'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa'>('ALL');
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
@@ -48,9 +48,9 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
     return matchesSearch && matchesRegion;
   });
 
-  const getRegionLabel = (region: 'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia') => {
-    if (!isFr) return region === 'ALL' ? 'All Airlines (42)' : region;
-    if (region === 'ALL') return 'Toutes (42)';
+  const getRegionLabel = (region: 'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa') => {
+    if (!isFr) return region === 'ALL' ? 'All Airlines (56)' : region;
+    if (region === 'ALL') return 'Toutes (56)';
     return COUNTRY_NAME_FR[region] || region;
   };
 
@@ -86,12 +86,12 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
           </div>
 
           <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            {isFr ? 'Franchises de 42 compagnies aériennes' : '42 Airline Baggage Allowance Guides'}
+            {isFr ? 'Franchises de 56 compagnies aériennes' : '56 Airline Baggage Allowance Guides'}
           </h3>
           <p className="text-xs text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
             {isFr
-              ? 'Dimensions exactes des gabarits, formats d’articles personnels et limites de poids enregistrées chez les transporteurs d’Amérique du Nord, d’Europe et d’Asie.'
-              : 'Exact sizer bin measurements, personal item dimensions, and checked weight limits across North American, European, and Asian carriers.'}
+              ? 'Dimensions exactes des gabarits, formats d’articles personnels et limites de poids enregistrées chez les transporteurs d’Amérique du Nord, d’Europe, d’Asie, d’Amérique latine et d’Afrique.'
+              : 'Exact sizer bin measurements, personal item dimensions, and checked weight limits across North America, Europe, Asia, Latin America, and Africa.'}
           </p>
         </div>
 
@@ -109,7 +109,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
           </div>
 
           <div className="flex items-center gap-1.5 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
-            {(['ALL', 'USA', 'Canada', 'Europe', 'Asia'] as const).map((region) => (
+            {(['ALL', 'USA', 'Canada', 'Europe', 'Asia', 'Latin America', 'Africa'] as const).map((region) => (
               <button
                 key={region}
                 type="button"

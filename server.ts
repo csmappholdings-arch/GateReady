@@ -430,7 +430,7 @@ async function startServer() {
     return false;
   }
 
-  // Pre-rendered HTML routes for all EN + FR informational pages, 42 airline guides, intent hubs, and true HTTP 404
+  // Pre-rendered HTML routes for all EN + FR informational pages, 56 airline guides, intent hubs, and true HTTP 404
   app.get('*', async (req: Request, res: Response, next) => {
     const pathname = req.path.replace(/\/+$/, '') || '/';
     if (

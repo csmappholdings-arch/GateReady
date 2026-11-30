@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { usePacking } from '../context/PackingContext';
-import { Trip, getBagEmptyWeightLbs } from '../types/travel';
+import { Trip } from '../types/travel';
 import { DefaultSuggestions } from '../data/suggestions';
 import { computeBagWeightStatus, computeTripWeightStatus, getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
 import { scanItemForLiquids, inferDepartureLiquidRegion } from '../utils/liquidScanner';
@@ -75,20 +75,8 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
   // Single Source of Truth Trip Weight Status & Carrier Limits
   const tripWeightSummary = computeTripWeightStatus(trip, weightUnit, lang);
 
-  // Total weight across all bags (including empty luggage tare weights)
-  const totalTripWeightLbs = trip.bags.reduce((total, bag) => {
-    const emptyLbs = getBagEmptyWeightLbs(bag);
-    const bagLbs = bag.items.reduce((bSum, item) => {
-      const w = item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name);
-      return bSum + w * item.quantity;
-    }, 0);
-    return total + emptyLbs + bagLbs;
-  }, 0);
-
   const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
-  const displayTotalWeight = weightUnit === 'KG'
-    ? DefaultSuggestions.convertLbsToKg(totalTripWeightLbs).toFixed(1) + ' kg'
-    : `${totalTripWeightLbs.toFixed(1)} ${unitLabel}`;
+  const displayTotalWeight = tripWeightSummary.displayTotalTripWeight;
 
   const familyMembers = trip.familyMembers && trip.familyMembers.length > 0
     ? trip.familyMembers
@@ -150,15 +138,7 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
       : `Packed: ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'item' : 'items'} (${packingPct}%)\n\n`;
 
     trip.bags.forEach((bag) => {
-      const emptyLbs = getBagEmptyWeightLbs(bag);
-      const itemsLbs = bag.items.reduce((sum, item) => {
-        const w = item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name);
-        return sum + w * item.quantity;
-      }, 0);
-      const bagWeightLbs = emptyLbs + itemsLbs;
-      const bagWeightStr = weightUnit === 'KG'
-        ? `${DefaultSuggestions.convertLbsToKg(bagWeightLbs).toFixed(1)} kg`
-        : `${bagWeightLbs.toFixed(1)} ${unitLabel}`;
+      const bagWeightStr = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang).displayTotalWeight;
       const shellStr = isFr ? (bag.material === 'FABRIC' ? 'Tissu souple' : 'Coque rigide') : (bag.material === 'FABRIC' ? 'Fabric' : 'Hard Shell');
       const typeLabel = isFr ? getBagTypeLabelFr(bag.type, trip.travelType) : bag.type;
 

@@ -30,14 +30,13 @@ import {
   SPORTS_EQUIPMENT_SECTIONS_FR,
   buildAirlineDirectSummaryFr,
   formatAirlineFeeFr,
+  getAirlineGuideFaqs,
   getLocalizedAirlineGuide,
   getLocalizedSplitBagUsdNotes,
   localizeFareFamily
 } from '../i18n/airlinesFr';
-import { FLAIR_BAGGAGE_FAQS_FR } from '../i18n/faqFr';
 import {
   CARRY_ON_WEIGHT_LIMIT_SECTIONS,
-  FLAIR_BAGGAGE_FAQS,
   JAL_CABIN_BREAKDOWN,
   PORTER_BASIC_VS_STANDARD_ROWS,
   SINGAPORE_CABIN_BREAKDOWN,
@@ -131,7 +130,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
     guide.id === 'porter' ? (isFr ? PORTER_BASIC_VS_STANDARD_ROWS_FR : PORTER_BASIC_VS_STANDARD_ROWS) : null;
   const isFlair = guide.id === 'flair';
   const isTurkish = guide.id === 'turkish';
-  const flairFaqs = isFr ? FLAIR_BAGGAGE_FAQS_FR : FLAIR_BAGGAGE_FAQS;
+  const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
 
   const formatFeeText = (amt: number) =>
     isFr
@@ -152,7 +151,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
               href={lPath('/airlines/')}
               className="text-xs font-bold text-slate-600 hover:text-purple-700 px-2.5 py-1.5 rounded-xl hover:bg-purple-50 transition-colors"
             >
-              {isFr ? '← Les 42 compagnies' : '← All 42 Airlines'}
+              {isFr ? '← Les 56 compagnies' : '← All 56 Airlines'}
             </a>
             <button
               type="button"
@@ -785,68 +784,12 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
           </div>
 
           <div className="space-y-3 text-xs">
-            {isFlair ? (
-              flairFaqs.map((item) => (
-                <div key={item.question} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <h3 className="font-bold text-slate-900 mb-1">{item.question}</h3>
-                  <p className="text-slate-600 leading-relaxed">{item.answer}</p>
-                </div>
-              ))
-            ) : (
-              <>
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <h3 className="font-bold text-slate-900 mb-1">
-                    {isFr
-                      ? `Quelles sont les dimensions maximales du bagage de cabine chez ${guide.name} ?`
-                      : `What are the maximum carry-on dimensions for ${guide.name}?`}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {isFr
-                      ? `Les dimensions maximales du bagage de cabine chez ${guide.name} sont de ${guide.limits.carryOnLimit}. Les roulettes, poignées et pochettes extérieures sont comprises dans ces mesures et doivent entrer dans les gabarits à l’aéroport.`
-                      : `${guide.name}'s maximum carry-on dimensions are ${guide.limits.carryOnLimit}. Luggage wheels, handles, and external pockets are included in these measurements and must fit inside airport sizers.`}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <h3 className="font-bold text-slate-900 mb-1">
-                    {isFr
-                      ? `Y a-t-il une limite de poids pour le bagage de cabine chez ${guide.name} ?`
-                      : `Is there a weight limit on ${guide.name} carry-on luggage?`}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {isFr
-                      ? `${guide.limits.carryOnWeightLimit}. Dans tous les cas, vous devez pouvoir soulever votre bagage de cabine et le placer vous-même dans le coffre supérieur en toute sécurité.`
-                      : `${guide.limits.carryOnWeightLimit}. In all cases, you must be able to lift your carry-on bag into the aircraft overhead locker safely without crew assistance.`}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <h3 className="font-bold text-slate-900 mb-1">
-                    {isFr
-                      ? `Combien coûte un bagage enregistré chez ${guide.name} ?`
-                      : `How much does a checked bag cost on ${guide.name}?`}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {isFr
-                      ? `Pour les passagers en classe Économie standard, le premier bagage enregistré est de ${formatFeeText(guide.fees.firstCheckedFee)}, et le deuxième bagage enregistré est de ${formatFeeText(guide.fees.secondCheckedFee)}. Les passagers des cabines supérieures bénéficient souvent de bagages gratuits supplémentaires.`
-                      : `For standard Economy passengers, the first checked bag is ${guide.fees.firstCheckedFee === 0 ? 'free ($0)' : guide.fees.currencySymbol.includes(guide.fees.currency) ? `${guide.fees.currencySymbol}${guide.fees.firstCheckedFee}` : `${guide.fees.currencySymbol}${guide.fees.firstCheckedFee} ${guide.fees.currency}`}, and the second checked bag is ${guide.fees.secondCheckedFee === 0 ? 'free ($0)' : guide.fees.currencySymbol.includes(guide.fees.currency) ? `${guide.fees.currencySymbol}${guide.fees.secondCheckedFee}` : `${guide.fees.currencySymbol}${guide.fees.secondCheckedFee} ${guide.fees.currency}`}. Premium cabin passengers often receive additional complimentary luggage.`}
-                  </p>
-                </div>
-
-                <div className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
-                  <h3 className="font-bold text-slate-900 mb-1">
-                    {isFr
-                      ? `Comment GateReady aide-t-il à préparer ses bagages pour ${guide.name} ?`
-                      : `How does GateReady help with ${guide.name} packing?`}
-                  </h3>
-                  <p className="text-slate-600 leading-relaxed">
-                    {isFr
-                      ? `GateReady précalibre les dimensions de gabarit de cabine de ${guide.name}, vérifie les règles de liquides 3-1-1 de la TSA et de l’ACSTA canadienne, soustrait le poids à vide (tare) de vos valises et estime vos frais de bagages avant votre départ. Vérifiez toujours la liaison, la famille tarifaire et le transporteur exploitant directement auprès de ${guide.name}.`
-                      : `GateReady pre-calibrates ${guide.name}'s carry-on sizer dimensions, checks TSA 3-1-1 / Canadian CATSA liquids rules, accounts for empty luggage tare weight, and estimates baggage fees before you leave home. Always verify route, fare family, and codeshare operating-carrier terms directly with ${guide.name}.`}
-                  </p>
-                </div>
-              </>
-            )}
+            {airlineFaqs.map((item) => (
+              <div key={item.question} className="p-4 rounded-2xl bg-slate-50 border border-slate-200/80">
+                <h3 className="font-bold text-slate-900 mb-1">{item.question}</h3>
+                <p className="text-slate-600 leading-relaxed">{item.answer}</p>
+              </div>
+            ))}
           </div>
         </section>
 
@@ -857,7 +800,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
             className="text-purple-700 hover:text-purple-900 underline flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isFr ? 'Parcourir les 42 guides de compagnies aériennes' : 'Browse All 42 Airline Baggage Guides'}</span>
+            <span>{isFr ? 'Parcourir les 56 guides de compagnies aériennes' : 'Browse All 56 Airline Baggage Guides'}</span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">
             <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-700">

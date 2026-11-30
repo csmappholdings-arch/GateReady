@@ -1,4 +1,4 @@
-// Static Airline Fare Family Definitions for the 42 Allowance Engine Airlines
+// Static Airline Fare Family Definitions for the 56 Allowance Engine Airlines
 // Brand rule: Static reference from published airline tables. Never claim live pricing or live availability.
 // Default family is each carrier's standard / main cabin fare (not unbundled basic).
 
@@ -1331,6 +1331,464 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       carryOnFee: 0,
       fareNote: 'Business Class includes 2 free checked bags (32 kg each) ($0) + 2 carry-on items (18 kg total).'
     }
+  ],
+
+  ethiopian: [
+    {
+      id: 'standard',
+      name: 'Economy Standard',
+      isDefault: true,
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'North America Piece Concept routes include 2 free checked bags (23 kg each) ($0) + 7 kg carry-on.'
+    },
+    {
+      id: 'business',
+      name: 'Cloud Nine Business',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Cloud Nine Business includes 2–3 free checked bags (32 kg each) ($0) + 2 x 7 kg carry-on bags.'
+    }
+  ],
+
+  aerlingus: [
+    {
+      id: 'smart',
+      name: 'Smart / Flex (Transatlantic)',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 75,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Transatlantic Smart & Flex include 1 free checked bag (23 kg) + free 10 kg carry-on. 2nd bag €75.'
+    },
+    {
+      id: 'saver',
+      name: 'Saver Fare',
+      includedCheckedBags: 0,
+      firstCheckedFee: 75,
+      secondCheckedFee: 75,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Transatlantic Saver excludes free checked baggage (€75 1st bag). Europe Saver charges €9.99 online / €35 gate for overhead carry-on.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 3,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Business Class includes up to 3 checked bags (32 kg each) ($0).'
+    }
+  ],
+
+  lot: [
+    {
+      id: 'standard',
+      name: 'Economy Standard / Flex',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 70,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Long-haul Economy Standard & Flex include 1 free checked bag (23 kg) + 8 kg carry-on. 2nd bag €70.'
+    },
+    {
+      id: 'saver',
+      name: 'Economy Saver',
+      includedCheckedBags: 0,
+      firstCheckedFee: 70,
+      secondCheckedFee: 70,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Saver includes 8 kg carry-on + 2 kg personal item only; 1st checked bag €70 online.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'LOT Business Class includes 2 free checked bags (32 kg each) + 2 x 9 kg carry-on.'
+    }
+  ],
+
+  icelandair: [
+    {
+      id: 'standard',
+      name: 'Economy Standard / Flex',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 70,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Standard & Flex include 1 free checked bag (23 kg) + free 10 kg carry-on. 2nd bag $70.'
+    },
+    {
+      id: 'light',
+      name: 'Economy Light',
+      includedCheckedBags: 0,
+      firstCheckedFee: 60,
+      secondCheckedFee: 70,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Light includes a free 10 kg carry-on + personal item; checked bag costs $60 prepaid online ($70 standard).'
+    },
+    {
+      id: 'business',
+      name: 'Saga Premium',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Saga Premium includes 2 free checked bags (32 kg each) ($0) + 2 carry-on bags.'
+    }
+  ],
+
+  philippineairlines: [
+    {
+      id: 'standard',
+      name: 'Economy Saver / Value / Flex',
+      isDefault: true,
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'USA & Canada flights include 2 free checked bags (23 kg Supersaver/Saver; 25 kg Value/Flex) + 7 kg carry-on.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class (Mabuhay)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg each) ($0) + 7 kg carry-on.'
+    }
+  ],
+
+  aeromexico: [
+    {
+      id: 'classic',
+      name: 'Classic / Basic (US/CA–Mexico)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 45,
+      secondCheckedFee: 75,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'US/Canada–Mexico Basic & Classic exclude free checked bags ($45 1st, $75 2nd). Combined cabin cap 10 kg Basic, 15 kg Classic.'
+    },
+    {
+      id: 'amplus',
+      name: 'AM Plus / Long-Haul Economy',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 75,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'AM Plus & long-haul Europe/Asia/South America Economy include 1 free checked bag (23 kg) + 15 kg combined cabin.'
+    },
+    {
+      id: 'business',
+      name: 'Premier Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Premier Class includes 2 free checked bags (32 kg each) ($0).'
+    }
+  ],
+
+  copa: [
+    {
+      id: 'classic',
+      name: 'Economy Classic',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 60,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Classic includes 1 free checked bag (23 kg) + free 10 kg carry-on. 2nd bag $60.'
+    },
+    {
+      id: 'basic',
+      name: 'Economy Basic',
+      includedCheckedBags: 0,
+      firstCheckedFee: 40,
+      secondCheckedFee: 60,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Basic includes free 10 kg carry-on + personal item; 1st checked bag $40, 2nd bag $60.'
+    },
+    {
+      id: 'full',
+      name: 'Economy Full / Business',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Full (2 x 23 kg) and Business Class (2 x 32 kg) include 2 free checked bags ($0).'
+    }
+  ],
+
+  latam: [
+    {
+      id: 'standard',
+      name: 'Economy Standard / Full',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 90,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'US/Canada–South America Standard & Full include 1 free checked bag (23 kg) + 12 kg carry-on. 2nd bag ~$90.'
+    },
+    {
+      id: 'light',
+      name: 'Economy Light',
+      includedCheckedBags: 0,
+      firstCheckedFee: 70,
+      secondCheckedFee: 90,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Light includes a 12 kg carry-on + 10 kg personal item; 1st checked bag ~$70 online.'
+    },
+    {
+      id: 'basic',
+      name: 'Basic Fare (Personal Item Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 70,
+      secondCheckedFee: 90,
+      carryOnAllowed: false,
+      carryOnFee: 35,
+      carryOnRestrictionNotice: 'LATAM Basic fares permit a free under-seat personal item only (no overhead carry-on).',
+      fareNote: 'Basic includes personal item only (45 x 35 x 20 cm, 10 kg); checked or overhead bag costs extra.'
+    },
+    {
+      id: 'business',
+      name: 'Premium Business',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Premium Business includes 2 free checked bags (23–32 kg) ($0) + 16 kg carry-on.'
+    }
+  ],
+
+  avianca: [
+    {
+      id: 'classic',
+      name: 'Classic / Flex Fare',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 110,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'North–South America Classic & Flex include 1 free checked bag (23 kg) + 10 kg carry-on. 2nd bag ~$110.'
+    },
+    {
+      id: 'light',
+      name: 'Basic / Light (Personal Item Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 55,
+      secondCheckedFee: 110,
+      carryOnAllowed: false,
+      carryOnFee: 35,
+      carryOnRestrictionNotice: 'Avianca Basic & Light fares include an under-seat personal item only (overhead carry-on requires fee or Classic+).',
+      fareNote: 'Basic/Light allow 1 personal item under seat; checked bag ~$55 online, overhead carry-on ~$35.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg each) ($0) + 10 kg carry-on.'
+    }
+  ],
+
+  airchina: [
+    {
+      id: 'standard',
+      name: 'Economy Standard',
+      isDefault: true,
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'North America Piece Concept Economy includes 1–2 free checked bags (23 kg each) ($0) + strict 5 kg carry-on.'
+    },
+    {
+      id: 'business',
+      name: 'Business / First',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Business & First Class include 2 free checked bags (32 kg each) ($0) + 2 x 8 kg carry-on.'
+    }
+  ],
+
+  chinasouthern: [
+    {
+      id: 'standard',
+      name: 'Economy Standard / Flex',
+      isDefault: true,
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Standard & Flex North America Economy include 2 free checked bags (23 kg each) ($0) + 8 kg carry-on.'
+    },
+    {
+      id: 'saver',
+      name: 'Economy Saver / Light',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 145,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Saver includes 1 free checked bag (Light includes 0 free checked bags); 8 kg carry-on included.'
+    },
+    {
+      id: 'business',
+      name: 'Business / First',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Business & First Class include 2–3 free checked bags (32 kg each) ($0) + 2 x 8 kg carry-on.'
+    }
+  ],
+
+  chinaeastern: [
+    {
+      id: 'standard',
+      name: 'Economy Standard / Flex',
+      isDefault: true,
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Standard & Flex North America Economy include 1–2 free checked bags (23 kg each) ($0) + 8 kg carry-on.'
+    },
+    {
+      id: 'basic',
+      name: 'Basic Economy',
+      includedCheckedBags: 0,
+      firstCheckedFee: 145,
+      secondCheckedFee: 200,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Basic Economy excludes free checked bags (8 kg carry-on + personal item remain free).'
+    },
+    {
+      id: 'business',
+      name: 'Business / First',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Business & First Class include 2 free checked bags (32 kg each) ($0) + 2 x 8 kg carry-on.'
+    }
+  ],
+
+  chinaairlines: [
+    {
+      id: 'standard',
+      name: 'Basic / Standard / Flex',
+      isDefault: true,
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'US/Canada/Europe Basic, Standard & Flex Economy include 2 free checked bags (23 kg each) ($0) + 7 kg carry-on.'
+    },
+    {
+      id: 'discount',
+      name: 'Discount Fare',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 120,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Discount fares include 1 free checked bag (23 kg) + 7 kg carry-on; 2nd bag ~$120 USD.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg each) ($0).'
+    }
+  ],
+
+  indigo: [
+    {
+      id: 'saver',
+      name: 'Saver / Flexi Plus (15 kg Domestic / 20–30 kg Intl)',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 1800,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Weight Concept: India domestic Saver/Flexi includes 15 kg checked; international includes 20–30 kg. Extra piece/weight ₹1,800+ prepaid.'
+    },
+    {
+      id: 'lite',
+      name: 'Lite Fare (Cabin Bag Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 1800,
+      secondCheckedFee: 3600,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'IndiGo Lite domestic fares include 7 kg carry-on + 3 kg personal bag only; checked bags require prepaid add-on.'
+    },
+    {
+      id: 'super6e',
+      name: 'Super 6E / Stretch Business',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Super 6E includes 25 kg domestic checked weight; Stretch includes 30 kg domestic / 40 kg international.'
+    }
   ]
 };
 
@@ -1351,7 +1809,11 @@ export function getAirlineFareFamilies(airlineKeyOrName: string): AirlineFareFam
     ];
   }
 
-  const clean = airlineKeyOrName.toLowerCase().trim();
+  const clean = airlineKeyOrName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 
   // 1. Direct ID match
   if (AIRLINE_FARE_FAMILIES_DATA[clean]) {
@@ -1491,7 +1953,50 @@ export function getAirlineFareFamilies(airlineKeyOrName: string): AirlineFareFam
     'vietnam': 'vietnam',
     'vietnamairlines': 'vietnam',
     'vietnam airlines': 'vietnam',
-    'vn': 'vietnam'
+    'vn': 'vietnam',
+    'ethiopian': 'ethiopian',
+    'ethiopian airlines': 'ethiopian',
+    'et': 'ethiopian',
+    'aerlingus': 'aerlingus',
+    'aer lingus': 'aerlingus',
+    'ei': 'aerlingus',
+    'lot': 'lot',
+    'lot polish': 'lot',
+    'lot polish airlines': 'lot',
+    'lo': 'lot',
+    'icelandair': 'icelandair',
+    'iceland air': 'icelandair',
+    'fi': 'icelandair',
+    'philippineairlines': 'philippineairlines',
+    'philippine airlines': 'philippineairlines',
+    'pal': 'philippineairlines',
+    'pr': 'philippineairlines',
+    'aeromexico': 'aeromexico',
+    'am': 'aeromexico',
+    'copa': 'copa',
+    'copa airlines': 'copa',
+    'cm': 'copa',
+    'latam': 'latam',
+    'latam airlines': 'latam',
+    'la': 'latam',
+    'avianca': 'avianca',
+    'av': 'avianca',
+    'airchina': 'airchina',
+    'air china': 'airchina',
+    'ca': 'airchina',
+    'chinasouthern': 'chinasouthern',
+    'china southern': 'chinasouthern',
+    'china southern airlines': 'chinasouthern',
+    'cz': 'chinasouthern',
+    'chinaeastern': 'chinaeastern',
+    'china eastern': 'chinaeastern',
+    'china eastern airlines': 'chinaeastern',
+    'mu': 'chinaeastern',
+    'chinaairlines': 'chinaairlines',
+    'china airlines': 'chinaairlines',
+    'ci': 'chinaairlines',
+    'indigo': 'indigo',
+    '6e': 'indigo'
   };
 
   const matchedId = keyMap[clean];

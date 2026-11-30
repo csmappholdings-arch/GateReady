@@ -148,8 +148,8 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>
                   {isFr
-                    ? 'Gabarits et règles de bagages enregistrés de 42 compagnies aériennes'
-                    : '42 airline sizer limits & checked luggage rules'}
+                    ? 'Gabarits et règles de bagages enregistrés de 56 compagnies aériennes'
+                    : '56 airline sizer limits & checked luggage rules'}
                 </span>
               </div>
             </div>
@@ -189,7 +189,7 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                           {isFr ? 'Aviation commerciale' : 'Commercial Aviation'}
                         </span>
                         <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-200/70 dark:bg-purple-950 text-purple-800 dark:text-purple-300">
-                          {isFr ? '42 compagnies' : '42 Airlines'}
+                          {isFr ? '56 compagnies' : '56 Airlines'}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">

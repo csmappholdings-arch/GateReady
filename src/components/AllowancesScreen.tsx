@@ -40,7 +40,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
   const isBus = trip.travelType === 'BUS';
 
   const [carrierSearch, setCarrierSearch] = useState('');
-  const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia'>('ALL');
+  const [selectedRegion, setSelectedRegion] = useState<'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa'>('ALL');
   const [selectedCategory, setSelectedCategory] = useState<'plane' | 'train' | 'bus' | 'cruise' | 'car'>(() => {
     if (trip.travelType === 'TRAIN') return 'train';
     if (trip.travelType === 'BUS') return 'bus';
@@ -804,7 +804,9 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
                 { id: 'USA', label: isFr ? 'États-Unis' : 'USA', count: airlineLimits.filter((a) => a.region === 'USA').length },
                 { id: 'Canada', label: 'Canada', count: airlineLimits.filter((a) => a.region === 'Canada').length },
                 { id: 'Europe', label: 'Europe', count: airlineLimits.filter((a) => a.region === 'Europe').length },
-                { id: 'Asia', label: isFr ? 'Asie et Pacifique' : 'Asia & Pacific', count: airlineLimits.filter((a) => a.region === 'Asia').length }
+                { id: 'Asia', label: isFr ? 'Asie et Pacifique' : 'Asia & Pacific', count: airlineLimits.filter((a) => a.region === 'Asia').length },
+                { id: 'Latin America', label: isFr ? 'Amérique latine' : 'Latin America', count: airlineLimits.filter((a) => a.region === 'Latin America').length },
+                { id: 'Africa', label: isFr ? 'Afrique' : 'Africa', count: airlineLimits.filter((a) => a.region === 'Africa').length }
               ].map((reg) => (
                 <button
                   key={reg.id}
@@ -958,7 +960,11 @@ const AllowanceCard: React.FC<AllowanceCardProps> = ({ info, isHighlighted = fal
                 ? 'Asie'
                 : isFr && localized.region === 'USA'
                   ? 'É.-U.'
-                  : localized.region}
+                  : isFr && localized.region === 'Latin America'
+                    ? 'Amérique latine'
+                    : isFr && localized.region === 'Africa'
+                      ? 'Afrique'
+                      : localized.region}
             </span>
           )}
           <span className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-1.5 py-0.5 rounded-md">

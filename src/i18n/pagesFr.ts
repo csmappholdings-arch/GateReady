@@ -46,7 +46,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/how-it-works',
     title: 'Comment ça fonctionne – Visite de l’application GateReady',
     description:
-      'Visite étape par étape de GateReady : calcul du poids à vide (tare), règle 3-1-1 de la TSA / ACSTA, franchises de 42 compagnies aériennes et compte à rebours avant le départ.',
+      'Visite étape par étape de GateReady : calcul du poids à vide (tare), règle 3-1-1 de la TSA / ACSTA, franchises de 56 compagnies aériennes et compte à rebours avant le départ.',
     keywords:
       'comment fonctionne GateReady, guide préparation bagages, déduction poids à vide tare, gabarit bagage de cabine, règle TSA ACSTA, compte à rebours départ',
     heading: 'Comment fonctionne GateReady',
@@ -138,7 +138,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/changelog',
     title: 'Journal des modifications et mises à jour – GateReady',
     description:
-      'Nouveautés de GateReady. Suivez les récentes versions, correctifs, mises à jour de la base de 42 compagnies aériennes et améliorations de conformité.',
+      'Nouveautés de GateReady. Suivez les récentes versions, correctifs, mises à jour de la base de 56 compagnies aériennes et améliorations de conformité.',
     keywords: 'journal modifications GateReady, nouveautés, mises à jour base bagages, notes de version',
     heading: 'Nouveautés dans GateReady',
     subheading: 'Journal continu des mises à jour produit, améliorations et révisions des données aériennes.',
@@ -167,9 +167,9 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker',
-    title: 'Vérificateur de format et poids du bagage de cabine (42 compagnies) – GateReady',
+    title: 'Vérificateur de format et poids du bagage de cabine (56 compagnies) – GateReady',
     description:
-      'Vérifiez les dimensions des gabarits en cabine, les plafonds de poids, les restrictions Base/UltraBasic et le poids à vide (tare) sur 42 transporteurs.',
+      'Vérifiez les dimensions des gabarits en cabine, les plafonds de poids, les restrictions Base/UltraBasic et le poids à vide (tare) sur 56 transporteurs.',
     keywords:
       'vérificateur format bagage de cabine, poids limite cabine par compagnie, gabarit bagage de cabine, article personnel vs bagage de cabine',
     heading: 'Vérificateur de format et poids du bagage de cabine',
@@ -194,7 +194,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/',
     title: 'GateReady.ca – Préparez vos bagages intelligemment. Évitez les frais surprises.',
     description:
-      'Comprenez vos franchises de bagages, estimez le poids réel avec tare et vérifiez les frais potentiels de 42 compagnies aériennes avant le départ.',
+      'Comprenez vos franchises de bagages, estimez le poids réel avec tare et vérifiez les frais potentiels de 56 compagnies aériennes avant le départ.',
     keywords:
       'franchise de bagages, bagage de cabine dimensions, frais de bagages compagnie aérienne, calculateur poids valise, liste de vérification des bagages, éviter supplément excédent de poids',
     heading: 'Préparez vos bagages intelligemment. Voyagez prêt. Évitez les frais surprises.',
@@ -203,24 +203,24 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/airlines': {
     path: '/airlines/',
-    title: 'Guides des franchises de bagages (42 compagnies aériennes) – GateReady',
+    title: 'Guides des franchises de bagages (56 compagnies aériennes) – GateReady',
     description:
-      'Dimensions officielles des gabarits de bagage de cabine, plafonds de poids et tableaux des frais de bagages enregistrés pour 42 grandes compagnies aériennes.',
+      'Dimensions officielles des gabarits de bagage de cabine, plafonds de poids et tableaux des frais de bagages enregistrés pour 56 grandes compagnies aériennes.',
     keywords:
       'franchise bagages compagnies aériennes, format bagage cabine par compagnie, frais bagage enregistré, limites bagages 2026',
-    heading: 'Répertoire des franchises et frais de bagages (42 compagnies)',
-    subheading: 'Gabarits de cabine publiés, limites de poids et frais de bagages pour 42 transporteurs mondiaux.',
+    heading: 'Répertoire des franchises et frais de bagages (56 compagnies)',
+    subheading: 'Gabarits de cabine publiés, limites de poids et frais de bagages pour 56 transporteurs mondiaux.',
     schemaType: 'CollectionPage'
   },
   '/baggage-fee-calculator': {
     path: '/baggage-fee-calculator/',
-    title: 'Calculateur de frais de bagages — Tarifs de 42 compagnies | GateReady',
+    title: 'Calculateur de frais de bagages — Tarifs de 56 compagnies | GateReady',
     description:
-      'Calculateur gratuit de frais de bagages — sans compte requis. Estimez les frais pour bagage enregistré sur 42 compagnies dont Turkish Airlines, Air Canada, WestJet et Flair.',
+      'Calculateur gratuit de frais de bagages — sans compte requis. Estimez les frais pour bagage enregistré sur 56 compagnies dont Turkish Airlines, Air Canada, WestJet et Flair.',
     keywords:
       'calculateur frais de bagages, frais bagage compagnie aérienne, estimer frais bagage enregistré, supplément excédent de poids, familles tarifaires',
     heading: 'Calculateur de frais de bagages aériens',
-    subheading: 'Calculateur gratuit — estimez les frais de bagage enregistré et de cabine sur 42 compagnies avant d’arriver à l’aéroport.',
+    subheading: 'Calculateur gratuit — estimez les frais de bagage enregistré et de cabine sur 56 compagnies avant d’arriver à l’aéroport.',
     schemaType: 'WebApplication'
   },
   '/tare-weight': {
@@ -248,7 +248,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     title: 'Carrefour des exigences de voyage — GateReady',
     description:
       'Consultez immédiatement les frais de bagages publiés par compagnie et les règles de validité du passeport avant de créer votre voyage.',
-    keywords: 'carrefour exigences voyage, calculateur frais bagages, validité passeport, 42 compagnies aériennes',
+    keywords: 'carrefour exigences voyage, calculateur frais bagages, validité passeport, 56 compagnies aériennes',
     heading: 'Frais de bagages par compagnie, franchises et exigences d’entrée',
     subheading: 'Consultez les barèmes de bagages publiés et les règles de passeport avant de créer votre voyage.',
     schemaType: 'CollectionPage'
@@ -298,8 +298,8 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <p class="text-xs text-slate-600 mt-1">Évalue les liquides et aliments non solides selon les règles du pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL dans 1 sac refermable de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g dans 1 sac refermable de 1 L). La décision finale appartient aux agents au point de contrôle.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">Base de référence de 42 compagnies aériennes</h3>
-            <p class="text-xs text-slate-600 mt-1">Dimensions des gabarits de cabine (po et cm) et plafonds enregistrés précalibrés pour 42 grands transporteurs dont Air Canada, WestJet, Porter, Delta, United et British Airways.</p>
+            <h3 class="font-bold text-slate-900">Base de référence de 56 compagnies aériennes</h3>
+            <p class="text-xs text-slate-600 mt-1">Dimensions des gabarits de cabine (po et cm) et plafonds enregistrés précalibrés pour 56 grands transporteurs dont Air Canada, WestJet, Porter, Delta, United et British Airways.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Suivi de l’indice de préparation avant le départ</h3>
@@ -479,7 +479,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <div class="space-y-1.5">
               <h3 class="font-bold text-slate-900">Free (0 $)</h3>
               <p class="text-[11px] font-semibold text-slate-500">Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois. ${TRIAL_DROP_NOTE_FR}</p>
-              <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 42 compagnies et synchronisation infonuagique personnelle.</p>
+              <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 56 compagnies et synchronisation infonuagique personnelle.</p>
             </div>
             <a href="/fr/" class="block text-center py-2 rounded-xl border border-slate-300 text-slate-900 font-bold text-xs">${TRIAL_CTA_LABEL_FR}</a>
           </div>
@@ -558,7 +558,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">2. Choisissez votre mode de transport et votre compagnie</h3>
-            <p class="text-xs text-slate-600 mt-1">Sélectionnez parmi 42 compagnies aériennes et familles tarifaires vérifiées pour charger les gabarits de cabine et plafonds de poids publiés.</p>
+            <p class="text-xs text-slate-600 mt-1">Sélectionnez parmi 56 compagnies aériennes et familles tarifaires vérifiées pour charger les gabarits de cabine et plafonds de poids publiés.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">3. Ajoutez vos bagages et réglez le poids à vide (tare)</h3>
@@ -589,7 +589,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Connaissez le poids de vos valises avant de partir.</h3>
-            <p class="text-xs text-slate-600 mt-1">Jauges Sécuritaire, Attention et Surpoids calibrées sur 42 barèmes aériens avec déduction du poids à vide (tare).</p>
+            <p class="text-xs text-slate-600 mt-1">Jauges Sécuritaire, Attention et Surpoids calibrées sur 56 barèmes aériens avec déduction du poids à vide (tare).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Préparez vos valises avec confiance.</h3>
@@ -636,7 +636,14 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
-            <div class="font-bold text-purple-900 text-sm">27 novembre 2026 — Lancement complet en français québécois / canadien (fr-CA) et expansion des politiques aériennes</div>
+            <div class="font-bold text-purple-900 text-sm">30 novembre 2026 — Précision d’addition des poids, accents français (Montréal / Québec) et expansion à 56 compagnies aériennes</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Ajout de 14 compagnies aériennes mondiales (42 → 56) :</strong> Guides bilingues EN/FR, tableaux de frais, FAQ structurées JSON-LD et calculateur pour Ethiopian Airlines, Aer Lingus, LOT Polish Airlines, Icelandair, Philippine Airlines, Aeroméxico, Copa Airlines, LATAM Airlines, Avianca, Air China, China Southern Airlines, China Eastern Airlines, China Airlines et IndiGo.</li>
+              <li><strong>Addition exacte des poids affichés et accents Montréal / Québec :</strong> Arrondi par article à 0,1 près avant addition en lb et kg (incluant seuils exacts 50,0 lb / 23,0 kg, rééquilibrage et frais), et affichage complet de Montréal / Québec / Gare Centrale de Montréal sur /fr/.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">27 novembre 2026 — Lancement complet en français québécois / canadien (fr-CA) et expansion des politiques aériennes</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>64 pages indexables en français (/fr/…) :</strong> Miroir intégral de l’ensemble des pages publiques, guides d’intention, calculateur de frais, répertoire et 42 guides de compagnies aériennes avec balises hreflang réciproques (en-CA, fr-CA, x-default), plans de site bilingues et prérendu HTML complet.</li>
               <li><strong>Application web et 5 modes de transport en français :</strong> Interface complète traduite en français québécois naturel (Avion, Train, Voiture, Autobus, Croisière), incluant jauges de poids, déduction du poids à vide (tare), vérificateur règle 3-1-1 de la TSA / ACSTA, étiquettes QR et manifestes PDF.</li>

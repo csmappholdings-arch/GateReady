@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { Trip, Bag, PackingItem, getUserPresetWeightLbs } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
 import { DefaultSuggestions } from '../data/suggestions';
-import { cleanDuplicateCitySuffix } from '../data/transitStationsData';
+import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { 
   Printer, 
   X, 
@@ -42,7 +42,7 @@ import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scanItemForLiquids } from '../utils/liquidScanner';
-import { computeBagWeightStatus } from '../utils/bagWeightAnalysis';
+import { computeBagWeightStatus, computeTripWeightStatus, getItemDisplayedWeight } from '../utils/bagWeightAnalysis';
 
 interface PrintPackingListModalProps {
   isOpen: boolean;
@@ -90,19 +90,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
   const packedItemsCount = trip.bags.reduce((acc, b) => acc + b.items.filter(i => i.isPacked).length, 0);
   const packingPct = totalItemsCount > 0 ? Math.round((packedItemsCount / totalItemsCount) * 100) : 0;
 
-  // Total weight
-  const totalWeightLbs = trip.bags.reduce((sum, bag) => {
-    const empty = bag.emptyBagWeightLbs ?? getUserPresetWeightLbs(bag.type, bag.material || 'HARD_SHELL');
-    const items = bag.items.reduce((s, item) => {
-      const w = item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name);
-      return s + w * item.quantity;
-    }, 0);
-    return sum + empty + items;
-  }, 0);
-
-  const displayTotalWeight = weightUnit === 'KG'
-    ? `${DefaultSuggestions.convertLbsToKg(totalWeightLbs).toFixed(1)} kg`
-    : `${totalWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
+  // Total weight (sum of displayed bag weights)
+  const displayTotalWeight = computeTripWeightStatus(trip, weightUnit, lang).displayTotalTripWeight;
 
   const getBagTypeLabel = (type: string) => {
     if (!isFr) return type.replace('_', ' ');
@@ -154,8 +143,12 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
       : `📋 GATEREADY.CA PACKING MANIFEST & BAGGAGE RECORD\n`;
     summary += `═══════════════════════════════════════════\n`;
     summary += `${isFr ? 'Voyage' : 'Trip'}: ${trip.name}\n`;
-    const validOrig = trip.originCity && trip.originCity.trim().length > 1 ? trip.originCity.trim() : null;
-    const validDest = trip.destinationCity && trip.destinationCity.trim().length > 1 ? trip.destinationCity.trim() : null;
+    const validOrig = trip.originCity && trip.originCity.trim().length > 1
+      ? formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity.trim()), lang)
+      : null;
+    const validDest = trip.destinationCity && trip.destinationCity.trim().length > 1
+      ? formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity.trim()), lang)
+      : null;
     if (validOrig && validDest) {
       summary += `${isFr ? 'Itinéraire' : 'Route'}: ${validOrig} ➔ ${validDest}\n`;
     } else if (validDest) {
@@ -198,8 +191,12 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
   };
 
   const generateManifestHtml = (): string => {
-    const validOrig = trip.originCity && trip.originCity.trim().length > 1 ? trip.originCity.trim() : null;
-    const validDest = trip.destinationCity && trip.destinationCity.trim().length > 1 ? trip.destinationCity.trim() : null;
+    const validOrig = trip.originCity && trip.originCity.trim().length > 1
+      ? formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity.trim()), lang)
+      : null;
+    const validDest = trip.destinationCity && trip.destinationCity.trim().length > 1
+      ? formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity.trim()), lang)
+      : null;
     const routeText = validOrig && validDest ? `${validOrig} &rarr; ${validDest}` : validDest || (isFr ? 'Voyage' : 'Trip');
 
     let bagsHtml = '';
@@ -704,8 +701,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                 {/* Route & Details */}
                 <div className="flex items-center gap-3 flex-wrap mt-2 text-xs text-slate-600 dark:text-slate-300 font-medium">
                   {(() => {
-                    const cleanOrigin = cleanDuplicateCitySuffix(trip.originCity);
-                    const cleanDest = cleanDuplicateCitySuffix(trip.destinationCity);
+                    const cleanOrigin = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity), lang);
+                    const cleanDest = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity), lang);
                     if (cleanOrigin.length > 1 && cleanDest.length > 1) {
                       return (
                         <span className="flex items-center gap-1">
@@ -868,10 +865,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {bag.filteredItems.map((item, itemIdx) => {
-                              const itemWeightLbs = (item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name)) * item.quantity;
-                              const displayItemWeight = weightUnit === 'KG'
-                                ? `${DefaultSuggestions.convertLbsToKg(itemWeightLbs).toFixed(2)} kg`
-                                : `${itemWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
+                              const dispNum = getItemDisplayedWeight(item, weightUnit);
+                              const displayItemWeight = `${dispNum.toFixed(1)} ${weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs'}`;
 
                               return (
                                 <tr 

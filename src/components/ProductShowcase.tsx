@@ -83,8 +83,8 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
       badge: isFr ? '2. Balances de poids et tare à vide' : '2. Weight Meters & Empty Bag Tare',
       headline: isFr ? 'Connaissez le poids de vos valises avant de partir.' : 'Know Your Bag Weight Before You Fly.',
       summary: isFr
-        ? 'Modélisez avec précision le poids brut en déduisant le poids à vide de la valise (1,5–3,0 lb personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré) selon les règles de 42 compagnies aériennes.'
-        : 'Model gross packed weight accurately by deducting empty suitcase tare (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) against published rules for 42 airlines.',
+        ? 'Modélisez avec précision le poids brut en déduisant le poids à vide de la valise (1,5–3,0 lb personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré) selon les règles de 56 compagnies aériennes.'
+        : 'Model gross packed weight accurately by deducting empty suitcase tare (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) against published rules for 56 airlines.',
       highlights: isFr
         ? [
             'Jauges par couleur Conforme, Attention (≥75 %) et Surpoids calibrées selon les limites aériennes',
@@ -167,8 +167,8 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
       badge: isFr ? '5. État de préparation et plans d’aérogares' : '5. Departure Readiness & Airport Maps',
       headline: isFr ? 'Quittez la maison avec la certitude d’être prêt.' : "Leave Home Knowing You're Prepared.",
       summary: isFr
-        ? 'Vérifiez la validité du passeport, les barèmes publiés de 42 compagnies aériennes, vos codes PNR dans le Portefeuille de voyage et les plans des aérogares avant le départ.'
-        : 'Verify passport validity guidelines, 42-airline published fee tables, Travel Wallet PNR records, and terminal concourse layouts in a single pre-departure review.',
+        ? 'Vérifiez la validité du passeport, les barèmes publiés de 56 compagnies aériennes, vos codes PNR dans le Portefeuille de voyage et les plans des aérogares avant le départ.'
+        : 'Verify passport validity guidelines, 56-airline published fee tables, Travel Wallet PNR records, and terminal concourse layouts in a single pre-departure review.',
       highlights: isFr
         ? [
             'Score de préparation 0–100 suivant bagages, documents, liquides et articles essentiels',
@@ -441,7 +441,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
             <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
               <div className="text-[10px] uppercase font-bold text-slate-400">{isFr ? 'Conformité bagages' : 'Bag Compliance'}</div>
               <div className="font-black text-emerald-400">{isFr ? 'Tous les bagages sous les limites' : 'All Bags Under Carrier Caps'}</div>
-              <div className="text-[11px] text-slate-400">{isFr ? 'Estimations selon 42 barèmes publiés' : 'Estimates from 42 published airline tables'}</div>
+              <div className="text-[11px] text-slate-400">{isFr ? 'Estimations selon 56 barèmes publiés' : 'Estimates from 56 published airline tables'}</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
               <div className="text-[10px] uppercase font-bold text-slate-400">{isFr ? 'Documents et portefeuille' : 'Travel Documents & Wallet'}</div>

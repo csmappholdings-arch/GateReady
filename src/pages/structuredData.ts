@@ -8,6 +8,8 @@ import {
   PlainFaqItem
 } from '../data/faqData';
 import { FLAIR_BAGGAGE_FAQS } from '../data/airlineGuideSections';
+import { getAirlineGuideBySlug } from '../data/airlineGuidesData';
+import { getAirlineGuideFaqs } from '../i18n/airlinesFr';
 import {
   MAIN_FAQS_FR,
   TSA_LIQUIDS_FAQS_FR,
@@ -157,7 +159,14 @@ export function buildStructuredDataGraph(
     });
   }
 
-  const faqs = lang === 'fr-CA' ? FAQ_BY_PATH_FR[normalized] : FAQ_BY_PATH[normalized];
+  const isAirlineGuide = normalized.startsWith('/airlines/');
+  const airlineSlug = isAirlineGuide ? normalized.replace(/^\/airlines\//, '') : '';
+  const airlineGuide = isAirlineGuide && airlineSlug ? getAirlineGuideBySlug(airlineSlug) : undefined;
+  const faqs = airlineGuide
+    ? getAirlineGuideFaqs(airlineGuide, lang)
+    : lang === 'fr-CA'
+      ? FAQ_BY_PATH_FR[normalized]
+      : FAQ_BY_PATH[normalized];
   if (faqs && faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
@@ -175,7 +184,6 @@ export function buildStructuredDataGraph(
     });
   }
 
-  const isAirlineGuide = normalized.startsWith('/airlines/');
   const intentBreadcrumbPaths = new Set([
     '/airlines',
     '/baggage-fee-calculator',

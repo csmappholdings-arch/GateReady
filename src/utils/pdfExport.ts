@@ -1,5 +1,5 @@
 import { jsPDF } from 'jspdf';
-import { Trip, WeightUnit, getBagEmptyWeightLbs } from '../types/travel';
+import { Trip, WeightUnit } from '../types/travel';
 import { computeBagWeightStatus } from './bagWeightAnalysis';
 import { AppLang, detectLangFromPath } from '../i18n/config';
 import { getBagMaterialLabelFr, getBagTypeLabelFr, getModeLabelFr } from '../i18n/appFr';
@@ -174,8 +174,8 @@ export function exportTripToPDF(trip: Trip, weightUnit: WeightUnit = 'LBS', lang
     doc.setFontSize(8);
     doc.setTextColor(109, 40, 217);
     const assignedStr = bag.assignedTo ? (isFr ? `Assigné : ${bag.assignedTo}` : `Assigned: ${bag.assignedTo}`) : '';
-    const tareLbs = getBagEmptyWeightLbs(bag);
-    const tareDisp = weightUnit === 'KG' ? (tareLbs * 0.45359237).toFixed(1) : tareLbs.toFixed(1);
+    const weightStatus = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, activeLang);
+    const tareDisp = weightStatus.displayTareNumber.toFixed(1);
     const unitDisplay = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'LBS';
     const matLabel = isFr
       ? getBagMaterialLabelFr(bag.material || 'HARD_SHELL')
@@ -183,7 +183,6 @@ export function exportTripToPDF(trip: Trip, weightUnit: WeightUnit = 'LBS', lang
         ? 'Fabric'
         : 'Hard Shell';
     const shellStr = isFr ? `${matLabel} (tare ${tareDisp} ${unitDisplay})` : `${matLabel} (${tareDisp} ${unitDisplay} tare)`;
-    const weightStatus = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, activeLang);
     const weightStr = weightStatus.hasNoWeightLimit
       ? `${weightStatus.displayTotalWeight} (${weightStatus.displayLimit})`
       : isFr

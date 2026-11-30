@@ -3,6 +3,7 @@ import { Plane, MapPin, Search, Check, Globe } from 'lucide-react';
 import { AirportCity, searchAirportsAndCities, findAirportByCode } from '../data/airportsData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR } from '../i18n/appFr';
+import { formatLocalizedLocation } from '../data/transitStationsData';
 
 interface AirportCitySearchInputProps {
   id?: string;
@@ -33,21 +34,21 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
   inputClassName = '',
   hideLabel = false
 }) => {
-  const { isFr } = useLanguage();
+  const { lang, isFr } = useLanguage();
   const effectivePlaceholder =
     placeholder ??
     (isFr
       ? 'Rechercher par ville, pays ou code (ex. YUL, Tokyo, Paris)...'
       : 'Search by city, country or code (e.g. JFK, Tokyo, Paris)...');
   const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState(value);
+  const [query, setQuery] = useState(() => (isFr ? formatLocalizedLocation(value, lang) : value));
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Sync internal query if value prop changes externally
   useEffect(() => {
-    setQuery(value);
-  }, [value]);
+    setQuery(isFr ? formatLocalizedLocation(value, lang) : value);
+  }, [value, isFr, lang]);
 
   // Compute live search suggestions
   const suggestions = React.useMemo(() => {
@@ -86,7 +87,7 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
     if (directCode.length === 3) {
       const matched = findAirportByCode(directCode);
       if (matched) {
-        onChange(`${matched.city} (${matched.code})`, matched.country, matched);
+        onChange(formatLocalizedLocation(`${matched.city} (${matched.code})`, lang), matched.country, matched);
         return;
       }
     }
@@ -95,7 +96,7 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
   };
 
   const handleSelect = (airport: AirportCity) => {
-    const formattedCity = `${airport.city} (${airport.code})`;
+    const formattedCity = formatLocalizedLocation(`${airport.city} (${airport.code})`, lang);
     setQuery(formattedCity);
     setIsOpen(false);
     onChange(formattedCity, airport.country, airport);
@@ -210,9 +211,11 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
 
           <div className="max-h-60 overflow-y-auto divide-y divide-slate-50 dark:divide-slate-800/60">
             {suggestions.map((item, idx) => {
+              const normQuery = query.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+              const normCity = item.city.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
               const isSelected = selectedIndex === idx || 
-                query.toLowerCase().includes(item.code.toLowerCase()) || 
-                query.toLowerCase().includes(item.city.toLowerCase());
+                normQuery.includes(item.code.toLowerCase()) || 
+                normQuery.includes(normCity);
 
               return (
                 <button
@@ -235,7 +238,7 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
                     </span>
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-900 dark:text-white truncate group-hover:text-purple-700 dark:group-hover:text-purple-300">
-                        {item.city}
+                        {formatLocalizedLocation(item.city, lang)}
                       </p>
                       <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                         {item.airportName}

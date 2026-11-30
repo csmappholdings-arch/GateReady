@@ -48,7 +48,7 @@ import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR, FEE_MATH_STATEMENT_FR } from 
 import { getBagTypeLabelFr } from '../i18n/appFr';
 import { useLanguage } from '../i18n/LanguageContext';
 import { SharePackingListModal } from './SharePackingListModal';
-import { getCarrierCarryOnPolicy, computeBagWeightStatus } from '../utils/bagWeightAnalysis';
+import { getCarrierCarryOnPolicy, computeBagWeightStatus, getItemDisplayedWeight, round1, LBS_TO_KG } from '../utils/bagWeightAnalysis';
 import { RebalanceBagsModal } from './RebalanceBagsModal';
 import { RebalanceUpgradeModal } from './RebalanceUpgradeModal';
 
@@ -128,10 +128,14 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
         itemsLbs: status.itemsLbs,
         totalWeightLbs: status.totalWeightLbs,
         displayedWeightNum: status.displayedWeightLbs,
+        displayTareNum: status.displayTareNumber,
+        displayItemsNum: status.displayItemsNumber,
+        displayWeightNum: status.displayWeightNumber,
         capLbs: status.limitLbs ?? 0,
+        capNum: status.displayLimitNumber ?? 0,
         pct: status.pct,
         formattedPct: status.formattedPct,
-        formattedWeight: status.displayedWeightLbs.toFixed(1),
+        formattedWeight: status.displayWeightNumber.toFixed(1),
         isOverweight: status.isOverweight,
         isNearLimit: status.isNearLimit,
         hasNoLimit: status.hasNoWeightLimit
@@ -205,12 +209,10 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
 
   const getBagWeightCap = (bag: Bag): number => {
     const status = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang);
-    if (status.hasNoWeightLimit || status.limitLbs === null) {
+    if (status.hasNoWeightLimit || status.displayLimitNumber === null) {
       return 0;
     }
-    return weightUnit === 'KG'
-      ? Math.round(status.limitLbs * 0.45359237)
-      : status.limitLbs;
+    return status.displayLimitNumber;
   };
 
   const getNoLimitNote = () => {
@@ -309,41 +311,18 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
     }
   };
 
-  // Active bag calculations (incorporating luggage tare weight + packed items)
-  const activeBagTareLbs = useMemo(() => {
-    if (!activeBag) return 0;
-    return getBagEmptyWeightLbs(activeBag);
-  }, [activeBag]);
-
-  const activeBagItemsWeightLbs = useMemo(() => {
-    if (!activeBag) return 0;
-    return activeBag.items.reduce((sum, item) => {
-      const w = item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name);
-      return sum + w * (item.quantity || 1);
-    }, 0);
-  }, [activeBag]);
-
-  const activeBagWeightLbs = useMemo(() => {
-    return activeBagTareLbs + activeBagItemsWeightLbs;
-  }, [activeBagTareLbs, activeBagItemsWeightLbs]);
-
-  const activeDisplayWeight = weightUnit === 'KG'
-    ? DefaultSuggestions.convertLbsToKg(activeBagWeightLbs)
-    : activeBagWeightLbs;
-  const activeDisplayTare = weightUnit === 'KG'
-    ? DefaultSuggestions.convertLbsToKg(activeBagTareLbs)
-    : activeBagTareLbs;
-  const activeDisplayItems = weightUnit === 'KG'
-    ? DefaultSuggestions.convertLbsToKg(activeBagItemsWeightLbs)
-    : activeBagItemsWeightLbs;
-
+  // Active bag calculations (incorporating displayed 1-decimal luggage tare weight + packed items)
   const activeBagStatus = useMemo(() => {
     if (!activeBag) return null;
     return computeBagWeightStatus(activeBag, weightUnit, trip.companyName, trip.travelType, lang);
   }, [activeBag, weightUnit, trip.companyName, trip.travelType, lang]);
 
+  const activeDisplayTare = activeBagStatus?.displayTareNumber ?? 0;
+  const activeDisplayItems = activeBagStatus?.displayItemsNumber ?? 0;
+  const activeDisplayWeight = activeBagStatus?.displayWeightNumber ?? 0;
+
   const activeBagHasNoWeightLimit = activeBagStatus ? activeBagStatus.hasNoWeightLimit : false;
-  const activeWeightCap = activeBag ? getBagWeightCap(activeBag) : (weightUnit === 'KG' ? 10 : 22);
+  const activeWeightCap = activeBagStatus?.displayLimitNumber ?? (weightUnit === 'KG' ? 10 : 22);
   const isOverweight = activeBagStatus ? activeBagStatus.isOverweight : false;
   const isNearLimit = activeBagStatus ? activeBagStatus.isNearLimit : false;
   const weightPct = activeBagHasNoWeightLimit
@@ -361,9 +340,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   const getTareDisplay = (type: BagType, mat: BagMaterial) => {
     const lbs = getUserPresetWeightLbs(type, mat);
     if (weightUnit === 'KG') {
-      return `${(lbs * 0.45359237).toFixed(1)} kg`;
+      return `${round1(lbs * LBS_TO_KG).toFixed(1)} kg`;
     }
-    return `${lbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
+    return `${round1(lbs).toFixed(1)} ${isFr ? 'lb' : 'lbs'}`;
   };
 
   // Filtered items in active bag
@@ -586,19 +565,13 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                   {isFr ? (
                     <>
                       {overweightRiskBag.bag.label} : {overweightRiskBag.formattedWeight} /{' '}
-                      {weightUnit === 'KG'
-                        ? Math.round(overweightRiskBag.capLbs * 0.45359237)
-                        : overweightRiskBag.capLbs}{' '}
-                      {unitLabel} ({overweightRiskBag.formattedPct}) · incl.{' '}
-                      {(weightUnit === 'KG'
-                        ? DefaultSuggestions.convertLbsToKg(overweightRiskBag.emptyLbs)
-                        : overweightRiskBag.emptyLbs
-                      ).toFixed(1)}{' '}
-                      {unitLabel} tare ({overweightRiskBag.bag.material === 'FABRIC' ? 'tissu' : 'coque rigide'})
+                      {overweightRiskBag.capNum} {unitLabel} ({overweightRiskBag.formattedPct}) · incl.{' '}
+                      {overweightRiskBag.displayTareNum.toFixed(1)} {unitLabel} tare (
+                      {overweightRiskBag.bag.material === 'FABRIC' ? 'tissu' : 'coque rigide'})
                     </>
                   ) : (
                     <>
-                      {overweightRiskBag.bag.label}: {overweightRiskBag.formattedWeight} / {overweightRiskBag.capLbs} lbs ({overweightRiskBag.formattedPct}) · incl. {overweightRiskBag.emptyLbs.toFixed(1)} lbs {overweightRiskBag.bag.material === 'FABRIC' ? 'fabric' : 'hard shell'} bag tare
+                      {overweightRiskBag.bag.label}: {overweightRiskBag.formattedWeight} / {overweightRiskBag.capNum} {unitLabel} ({overweightRiskBag.formattedPct}) · incl. {overweightRiskBag.displayTareNum.toFixed(1)} {unitLabel} {overweightRiskBag.bag.material === 'FABRIC' ? 'fabric' : 'hard shell'} bag tare
                     </>
                   )}
                 </span>
@@ -667,16 +640,10 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
             const isSelected = activeBag?.id === bag.id;
             const bagTotal = bag.items.length;
             const bagPacked = bag.items.filter((i) => i.isPacked).length;
-            const emptyLbs = getBagEmptyWeightLbs(bag);
-            const itemsWeight = bag.items.reduce(
-              (sum, item) => sum + (item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name)) * (item.quantity || 1),
-              0
-            );
-            const totalWeight = emptyLbs + itemsWeight;
-            const dispWeight = weightUnit === 'KG' ? DefaultSuggestions.convertLbsToKg(totalWeight) : totalWeight;
-            const dispEmpty = weightUnit === 'KG' ? DefaultSuggestions.convertLbsToKg(emptyLbs) : emptyLbs;
-            const limit = getBagWeightCap(bag);
             const bagStatus = bagWeightAnalysis.find((s) => s.bag.id === bag.id);
+            const dispWeight = bagStatus?.displayWeightNum ?? 0;
+            const dispEmpty = bagStatus?.displayTareNum ?? 0;
+            const limit = bagStatus?.capNum ?? getBagWeightCap(bag);
             const bagHasNoWeightLimit = bagStatus ? bagStatus.hasNoLimit : false;
             const bagMat = bag.material || (bag.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL');
 
@@ -1050,7 +1017,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 <span>
                   {isFr
                     ? `Attention : dépasse la franchise standard de ${activeWeightCap} ${unitLabel} ! Des frais supplémentaires peuvent s’appliquer.`
-                    : `Warning: Exceeds standard ${activeWeightCap} ${weightUnit} allowance! Surcharges may apply.`}
+                    : `Warning: Exceeds standard ${activeWeightCap} ${unitLabel} allowance! Surcharges may apply.`}
                 </span>
               </p>
             )}
@@ -1298,11 +1265,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                         <span>{item.location}</span>
                         {item.packedFor && <span>· {isFr ? 'Pour :' : 'For:'} {item.packedFor}</span>}
                         {(() => {
-                          const w = (item.customWeightLbs ?? DefaultSuggestions.getEstimatedWeightLbs(item.name)) * (item.quantity || 1);
-                          if (w <= 0) return null;
-                          const dispW = weightUnit === 'KG'
-                            ? `${(w * 0.45359237).toFixed(1)} kg`
-                            : `${w.toFixed(1)} ${unitLabel}`;
+                          const dispNum = getItemDisplayedWeight(item, weightUnit);
+                          if (dispNum <= 0) return null;
+                          const dispW = `${dispNum.toFixed(1)} ${unitLabel}`;
                           return (
                             <span className="font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.2 rounded">
                               {dispW}

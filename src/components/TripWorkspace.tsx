@@ -4,7 +4,7 @@ import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
-import { cleanDuplicateCitySuffix } from '../data/transitStationsData';
+import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { 
   ArrowLeft, 
   Luggage, 
@@ -78,6 +78,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
   const [saveToast, setSaveToast] = useState<string | null>(null);
 
   const { 
+    weightUnit,
     updateTripDetails, 
     addBagToTrip, 
     addFamilyMember, 
@@ -101,7 +102,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
     });
   }, [activeTab, trip.id]);
 
-  const score = calculateTravelReadinessScore(trip, lang);
+  const score = calculateTravelReadinessScore(trip, lang, weightUnit);
   const smartSuggestions = generateSmartPackingSuggestions(trip, lang);
 
   const allItems = trip.bags.flatMap((b) => b.items);
@@ -273,7 +274,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
           </div>
 
           <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
-            {cleanDuplicateCitySuffix(trip.originCity) || (isFr ? 'Départ' : 'Departure')} → {cleanDuplicateCitySuffix(trip.destinationCity) || trip.name}
+            {formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity), lang) || (isFr ? 'Départ' : 'Departure')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity), lang) || trip.name}
           </h1>
 
           <div className="flex items-center gap-3 text-xs text-purple-200 flex-wrap pt-0.5">
@@ -599,7 +600,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                   </h3>
                   <p className="text-xs text-slate-500">
                     {isFr
-                      ? `Articles recommandés pour ${trip.destinationCity || 'votre destination'}. Appuyez sur « + Ajouter » pour les approuver dans vos bagages.`
+                      ? `Articles recommandés pour ${formatLocalizedLocation(trip.destinationCity, lang) || 'votre destination'}. Appuyez sur « + Ajouter » pour les approuver dans vos bagages.`
                       : `Recommended items tailored to ${trip.destinationCity || 'your destination'}. Tap “+ Add” to approve into your luggage.`}
                   </p>
                 </div>

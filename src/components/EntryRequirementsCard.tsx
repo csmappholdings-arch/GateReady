@@ -18,6 +18,7 @@ import {
 import { checkPassportValidity } from '../utils/passportValidity';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeEntryRequirement, formatDestinationTravelHeadingFr } from '../i18n/appFr';
+import { formatLocalizedLocation } from '../data/transitStationsData';
 
 interface EntryRequirementsCardProps {
   trip: Trip;
@@ -181,7 +182,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
               </div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight mt-0.5">
                 {isFr
-                  ? formatDestinationTravelHeadingFr(entryData.matchedDestinationName)
+                  ? formatDestinationTravelHeadingFr(formatLocalizedLocation(entryData.matchedDestinationName, lang))
                   : `Traveling to ${entryData.matchedDestinationName}`}
               </h3>
             </div>

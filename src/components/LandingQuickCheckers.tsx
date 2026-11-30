@@ -58,7 +58,7 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 <Receipt className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800">
-                {isFr ? '42 compagnies vérifiées' : '42 Airlines Audited'}
+                {isFr ? '56 compagnies vérifiées' : '56 Airlines Audited'}
               </span>
             </div>
 
@@ -73,8 +73,8 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {isFr
-                ? 'Calculez les frais de bagages enregistrés et de cabine sur 42 transporteurs, comparez les classes tarifaires et estimez vos coûts totaux.'
-                : 'Calculate checked and carry-on luggage fees across 42 airlines, compare fare-family inclusions, and estimate total costs.'}
+                ? 'Calculez les frais de bagages enregistrés et de cabine sur 56 transporteurs, comparez les classes tarifaires et estimez vos coûts totaux.'
+                : 'Calculate checked and carry-on luggage fees across 56 airlines, compare fare-family inclusions, and estimate total costs.'}
             </p>
           </div>
 

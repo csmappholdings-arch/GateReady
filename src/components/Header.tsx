@@ -462,7 +462,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {isFr ? 'Guides des bagages' : 'Airline Baggage Guides'}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Tarifs vérifiés de 42 compagnies' : '42 carriers audited tariffs'}
+                        {isFr ? 'Tarifs vérifiés de 56 compagnies' : '56 carriers audited tariffs'}
                       </div>
                     </div>
                   </a>
@@ -1606,7 +1606,7 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <Plane className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      {isFr ? 'Guides des 42 compagnies' : '42 Airline Guides'}
+                      {isFr ? 'Guides des 56 compagnies' : '56 Airline Guides'}
                     </span>
                     <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
                       {isFr ? 'Parcourir' : 'Browse'}
@@ -2350,7 +2350,7 @@ export const Header: React.FC<HeaderProps> = ({
                           {isFr ? 'Guides bagages par compagnie' : 'Airline Baggage Guides'}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? '42 compagnies aériennes vérifiées' : '42 carriers audited tariffs'}
+                          {isFr ? '56 compagnies aériennes vérifiées' : '56 carriers audited tariffs'}
                         </div>
                       </div>
                     </a>

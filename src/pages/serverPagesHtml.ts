@@ -90,11 +90,11 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/airlines', 'fr-CA')!
       : {
           path: '/airlines/',
-          title: 'Airline Baggage Allowance Guides (42 Airlines) – GateReady',
-          description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for all 42 major airlines across Canada, the US, Europe, and Asia.',
+          title: 'Airline Baggage Allowance Guides (56 Airlines) – GateReady',
+          description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for all 56 major airlines across Canada, the US, Europe, Asia, Latin America, and Africa.',
           keywords: 'airline baggage allowance, carry on dimensions by airline, checked baggage fees by airline, airline baggage limits 2026, luggage scale',
           heading: 'Airline Baggage Allowance & Fee Directory',
-          subheading: 'Published carry-on sizers, weight caps, and baggage fees for 42 global airlines.',
+          subheading: 'Published carry-on sizers, weight caps, and baggage fees for 56 global airlines.',
           schemaType: 'CollectionPage'
         };
 
@@ -109,11 +109,11 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/baggage-fee-calculator', 'fr-CA')!
       : {
           path: '/baggage-fee-calculator/',
-          title: 'Baggage Fee Calculator — Checked Bag Fees for 42 Airlines | GateReady',
-          description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 42 airlines including Turkish Airlines, Air Canada, WestJet, and Flair.',
+          title: 'Baggage Fee Calculator — Checked Bag Fees for 56 Airlines | GateReady',
+          description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 56 airlines including Turkish Airlines, Air Canada, WestJet, and Flair.',
           keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
           heading: 'Airline Baggage Fee Calculator',
-          subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 42 airlines before heading to the airport.',
+          subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 56 airlines before heading to the airport.',
           schemaType: 'WebApplication'
         };
 
@@ -168,7 +168,7 @@ export function getPageHtmlContent(
           path: '/requirements',
           title: 'Travel Requirements Hub — GateReady',
           description: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
-          keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 42 airlines baggage',
+          keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 56 airlines baggage',
           heading: 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements',
           subheading: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
           schemaType: 'CollectionPage'
@@ -226,8 +226,8 @@ export function getPageHtmlContent(
             <p class="text-xs text-slate-600 mt-1">Evaluates toiletry bottles and non-solid food sizes against departure-country limits (US TSA ≤ 3.4 fl oz / 100 mL in 1 quart zip bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag). Final clearance rests with checkpoint officers.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">42-Airline Baggage Allowance Reference</h3>
-            <p class="text-xs text-slate-600 mt-1">Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps for 42 major global carriers, including Air Canada, WestJet, Delta, United, and British Airways.</p>
+            <h3 class="font-bold text-slate-900">56-Airline Baggage Allowance Reference</h3>
+            <p class="text-xs text-slate-600 mt-1">Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps for 56 major global carriers, including Air Canada, WestJet, Delta, United, and British Airways.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Departure Readiness Tracking</h3>
@@ -472,7 +472,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">2. Select Travel Mode &amp; Operating Airline</h3>
-            <p class="text-xs text-slate-600 mt-1">Choose from 42 verified airlines and fare families to load published carry-on sizer dimensions and checked luggage weight limits.</p>
+            <p class="text-xs text-slate-600 mt-1">Choose from 56 verified airlines and fare families to load published carry-on sizer dimensions and checked luggage weight limits.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">3. Add Luggage &amp; Calibrate Suitcase Tare Weight</h3>
@@ -501,7 +501,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Know Your Bag Weight Before You Fly.</h3>
-            <p class="text-xs text-slate-600 mt-1">Safe, Caution, and Overweight headroom bars calibrated across 42 airline tables with empty suitcase tare deduction.</p>
+            <p class="text-xs text-slate-600 mt-1">Safe, Caution, and Overweight headroom bars calibrated across 56 airline tables with empty suitcase tare deduction.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Pack With Confidence. Forget Less.</h3>
@@ -542,7 +542,14 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
-            <div class="font-bold text-purple-900 text-sm">November 27, 2026 — Quebec French (fr-CA) Localization, Search-Strengthening &amp; Official Airline Policy Expansion</div>
+            <div class="font-bold text-purple-900 text-sm">November 30, 2026 — Exact Displayed Weight Sums, French Diacritics &amp; 56-Airline Global Expansion</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>14 Global Airlines Added (42 → 56):</strong> Bilingual EN/FR baggage guides, fee tables, FAQPage JSON-LD, and fee calculator support for Ethiopian Airlines, Aer Lingus, LOT Polish Airlines, Icelandair, Philippine Airlines, Aeroméxico, Copa Airlines, LATAM Airlines, Avianca, Air China, China Southern Airlines, China Eastern Airlines, China Airlines, and IndiGo.</li>
+              <li><strong>Displayed Weight Consistency &amp; Montréal / Québec Diacritics:</strong> Rounded-first item arithmetic across all views in lbs and kg (including exact-limit badges at 50.0 lbs / 23.0 kg, bag rebalancing, and surcharge detection), plus proper French diacritics on /fr/ with accent-insensitive search.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">November 27, 2026 — Quebec French (fr-CA) Localization, Search-Strengthening &amp; Official Airline Policy Expansion</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Complete Quebec / North American French (fr-CA) Launch:</strong> Mirrored all 64 indexable pages under /fr/… with reciprocal hreflang (en-CA, fr-CA, x-default), bilingual sitemap index, full HTML prerendering, EN/FR language switcher, all 42 airline guides, and complete French app UI across all 5 travel modes.</li>
               <li><strong>Flair Airlines FAQ &amp; Query Matching:</strong> Updated title, meta description, quick answer, and personal-bag terminology on Flair Airlines, and emitted exact 3-item FAQPage JSON-LD matching the rendered on-page Q&amp;A word-for-word.</li>
@@ -927,7 +934,7 @@ export function getNotFoundPageHtml(
           ${isFr ? 'Retour à l’accueil GateReady' : 'Back to GateReady Home'}
         </a>
         <a href="${localizePath('/airlines/', lang)}" class="w-full sm:w-auto h-10 px-5 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-xs inline-flex items-center justify-center">
-          ${isFr ? 'Consulter les 42 guides aériens' : 'Browse 42 Airline Guides'}
+          ${isFr ? 'Consulter les 56 guides aériens' : 'Browse 56 Airline Guides'}
         </a>
       </div>
     </section>

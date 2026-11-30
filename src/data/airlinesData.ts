@@ -45,7 +45,7 @@ export const AIRLINES_DATABASE: Airline[] = [
   { name: 'Cape Air', code: '9K', country: 'United States', flag: '🇺🇸', isRegional: true },
 
   // Mexico, Central & South America
-  { name: 'Aeromexico', code: 'AM', country: 'Mexico', flag: '🇲🇽' },
+  { name: 'Aeroméxico', code: 'AM', country: 'Mexico', flag: '🇲🇽' },
   { name: 'Volaris', code: 'Y4', country: 'Mexico', flag: '🇲🇽' },
   { name: 'VivaAerobus', code: 'VB', country: 'Mexico', flag: '🇲🇽' },
   { name: 'Copa Airlines', code: 'CM', country: 'Panama', flag: '🇵🇦' },
@@ -111,6 +111,9 @@ export const AIRLINES_DATABASE: Airline[] = [
   { name: 'Korean Air', code: 'KE', country: 'South Korea', flag: '🇰🇷' },
   { name: 'Asiana Airlines', code: 'OZ', country: 'South Korea', flag: '🇰🇷' },
   { name: 'EVA Air', code: 'BR', country: 'Taiwan', flag: '🇹🇼' },
+  { name: 'Air China', code: 'CA', country: 'China', flag: '🇨🇳' },
+  { name: 'China Southern Airlines', code: 'CZ', country: 'China', flag: '🇨🇳' },
+  { name: 'China Eastern Airlines', code: 'MU', country: 'China', flag: '🇨🇳' },
   { name: 'China Airlines', code: 'CI', country: 'Taiwan', flag: '🇹🇼' },
   { name: 'Qantas', code: 'QF', country: 'Australia', flag: '🇦🇺' },
   { name: 'Virgin Australia', code: 'VA', country: 'Australia', flag: '🇦🇺' },

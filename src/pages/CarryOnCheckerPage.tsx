@@ -93,15 +93,15 @@ export const CarryOnCheckerPage: React.FC = () => {
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             {isFr
-              ? 'Choisissez n’importe quelle compagnie dans notre base publiée de 42 transporteurs et modélisez le poids brut grâce aux préréglages de tare GateReady (5,5 lb tissu ou 7,0 lb coque rigide).'
-              : 'Select any carrier from our 42-airline published database and model gross bag weight using GateReady’s 5.5 lb fabric or 7.0 lb hard-shell tare presets.'}
+              ? 'Choisissez n’importe quelle compagnie dans notre base publiée de 56 transporteurs et modélisez le poids brut grâce aux préréglages de tare GateReady (5,5 lb tissu ou 7,0 lb coque rigide).'
+              : 'Select any carrier from our 56-airline published database and model gross bag weight using GateReady’s 5.5 lb fabric or 7.0 lb hard-shell tare presets.'}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
             <label htmlFor="carry-on-airline-select" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
-              {isFr ? 'Compagnie aérienne (42 vérifiées)' : 'Airline (42 Verified)'}
+              {isFr ? 'Compagnie aérienne (56 vérifiées)' : 'Airline (56 Verified)'}
             </label>
             <select
               id="carry-on-airline-select"
@@ -320,7 +320,7 @@ export const CarryOnCheckerPage: React.FC = () => {
       <section className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap gap-3 text-xs font-bold text-purple-600 dark:text-purple-400">
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isFr ? 'Les 42 guides de compagnies aériennes →' : 'All 42 Airline Guides →'}
+            {isFr ? 'Les 56 guides de compagnies aériennes →' : 'All 56 Airline Guides →'}
           </a>
           <a href={lPath('/tare-weight')} className="hover:underline">
             {isFr ? 'Guide du poids à vide (tare) →' : 'Tare Weight Guide →'}

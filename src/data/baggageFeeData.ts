@@ -1,4 +1,4 @@
-// Static Airline Baggage Fee Reference Table for the 42 Allowance Engine Airlines
+// Static Airline Baggage Fee Reference Table for the 56 Allowance Engine Airlines
 // Brand rule: NEVER present static reference data as live.
 // Every estimate carries a last_verified date and official sources disclaimer.
 
@@ -691,6 +691,227 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     feeNotes: 'Economy Standard on long-haul/Americas routes includes 2 free checked bags (23 kg each). Economy Lite domestic and short-haul fares charge $25–$50.',
     lastVerified: 'November 26, 2026',
     officialBaggagePageUrl: 'https://www.vietnamairlines.com/us/en/travel-information/baggage'
+  },
+
+  // ================= EXPANDED GLOBAL AIRLINES (14) =================
+  {
+    airlineId: 'ethiopian',
+    airlineName: 'Ethiopian Airlines',
+    aliases: ['ethiopian', 'ethiopian airlines', 'et'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 0,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 100,
+    oversizeFee: 225,
+    feeNotes: 'North America Piece Concept routes include 2 FREE checked bags (23 kg / 50 lbs each) in Economy. Cloud Nine Business includes 2–3 bags up to 32 kg (70 lbs). Extra piece ~$200–$250.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.ethiopianairlines.com/information/baggage-information/checked-baggage'
+  },
+  {
+    airlineId: 'aerlingus',
+    airlineName: 'Aer Lingus',
+    aliases: ['aerlingus', 'aer lingus', 'ei'],
+    currency: 'EUR',
+    currencySymbol: '€',
+    firstCheckedFee: 0,
+    secondCheckedFee: 75,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 75,
+    oversizeFee: 75,
+    usdEquivalentNote: 'Transatlantic Smart/Flex 1st bag FREE / ~€75 (~$82 USD) 2nd bag or Saver',
+    firstCheckedUsdNote: '1st bag FREE on Transatlantic Smart/Flex (€75 on Saver)',
+    secondCheckedUsdNote: 'approx ~$82 USD (2nd checked bag €75)',
+    feeNotes: 'Transatlantic Smart & Flex include 1 free 23 kg bag and free 10 kg cabin bag. Transatlantic Saver charges €75 (~$82 USD) for 1st checked bag; Intra-Europe Saver charges €9.99 online (€35 gate) for 10 kg carry-on.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.aerlingus.com/prepare-for-your-flight/baggage-information/checked-baggage/'
+  },
+  {
+    airlineId: 'lot',
+    airlineName: 'LOT Polish Airlines',
+    aliases: ['lot', 'lot polish airlines', 'lot polish', 'lo'],
+    currency: 'EUR',
+    currencySymbol: '€',
+    firstCheckedFee: 0,
+    secondCheckedFee: 70,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 75,
+    oversizeFee: 75,
+    usdEquivalentNote: 'Long-haul Standard/Flex 1st bag FREE / ~€70 (~$76 USD) 2nd or Saver',
+    firstCheckedUsdNote: '1st bag FREE on Long-haul Standard/Flex (€70 on Saver)',
+    secondCheckedUsdNote: 'approx ~$76 USD (2nd checked bag €70)',
+    feeNotes: 'Long-haul Economy Standard & Flex include 1 free checked bag (23 kg) and 8 kg carry-on. Economy Saver excludes checked baggage (€70 / ~$76 USD online). Business includes 2 x 32 kg.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.lot.com/ca/en/journey/baggage/checked-baggage'
+  },
+  {
+    airlineId: 'icelandair',
+    airlineName: 'Icelandair',
+    aliases: ['icelandair', 'iceland air', 'fi'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 70,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 85,
+    oversizeFee: 100,
+    feeNotes: 'Economy Standard & Flex include 1 free checked bag (23 kg). Economy Light excludes checked bags ($60 online / $70 standard), but ALL fares include a free 10 kg (22 lb) overhead carry-on.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.icelandair.com/support/baggage/'
+  },
+  {
+    airlineId: 'philippineairlines',
+    airlineName: 'Philippine Airlines',
+    aliases: ['philippineairlines', 'philippine airlines', 'pal', 'pr'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 0,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 200,
+    oversizeFee: 200,
+    feeNotes: 'USA & Canada flights include 2 FREE checked bags (23 kg Supersaver/Saver; 25 kg Value/Flex) + strict 7 kg carry-on. Overweight 24–32 kg penalty ~$200 USD.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.philippineairlines.com/en/before-you-fly/baggage-information/baggage-allowance'
+  },
+  {
+    airlineId: 'aeromexico',
+    airlineName: 'Aeroméxico',
+    aliases: ['aeromexico', 'aeroméxico', 'am'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 45,
+    secondCheckedFee: 75,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 100,
+    oversizeFee: 150,
+    feeNotes: 'US/Canada–Mexico Economy Basic & Classic charge $45 1st bag and $75 2nd bag (AM Plus & long-haul Europe/Asia/South America include 1 free bag). Combined carry-on + personal cap: 10 kg Basic, 15 kg Classic/AM Plus.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.aeromexico.com/en-us/travel-information/baggage'
+  },
+  {
+    airlineId: 'copa',
+    airlineName: 'Copa Airlines',
+    aliases: ['copa', 'copa airlines', 'cm'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 60,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 50,
+    oversizeFee: 100,
+    feeNotes: 'Economy Classic includes 1 free checked bag (23 kg); Economy Full includes 2 free bags. Economy Basic charges $40 1st bag / $60 2nd bag. All fares include a free 10 kg carry-on.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.copaair.com/en-us/travel-information/baggage-information/checked-baggage/'
+  },
+  {
+    airlineId: 'latam',
+    airlineName: 'LATAM Airlines',
+    aliases: ['latam', 'latam airlines', 'la', 'jj'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 90,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 100,
+    oversizeFee: 150,
+    feeNotes: 'US/Canada–South America Standard & Full fares include 1 free checked bag (23 kg). Basic fares exclude overhead carry-on (personal item only); Light charges ~$70 for 1st checked bag.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.latamairlines.com/us/en/experience/prepare-your-trip/baggage'
+  },
+  {
+    airlineId: 'avianca',
+    airlineName: 'Avianca',
+    aliases: ['avianca', 'av'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 110,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 160,
+    oversizeFee: 150,
+    feeNotes: 'North–South America Classic & Flex fares include 1 free 23 kg checked bag and 10 kg carry-on. Basic and Light fares permit a free under-seat personal bag only; checked bags ~$45–$65 online.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.avianca.com/en/your-booking/baggage/checked-baggage/'
+  },
+  {
+    airlineId: 'airchina',
+    airlineName: 'Air China',
+    aliases: ['airchina', 'air china', 'ca'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 0,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 75,
+    oversizeFee: 170,
+    feeNotes: 'North America Piece Concept Economy fares typically include 1–2 FREE checked bags (23 kg each). Very strict 5 kg (11 lb) Economy carry-on limit; Business/First allow 2 x 8 kg cabin + 2 x 32 kg checked.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.airchina.ca/CA/GB/info/checked-baggage/'
+  },
+  {
+    airlineId: 'chinasouthern',
+    airlineName: 'China Southern Airlines',
+    aliases: ['chinasouthern', 'china southern', 'china southern airlines', 'cz'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 0,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 170,
+    oversizeFee: 185,
+    feeNotes: 'Standard & Flex North America Economy fares include 2 FREE checked bags (23 kg each; Saver 1 pc; Light 0) + 8 kg (17.6 lb) carry-on. Overweight 24–32 kg fee ~$170 USD.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.csair.com/en/tourguide/luggage_service/checked_luggage/'
+  },
+  {
+    airlineId: 'chinaeastern',
+    airlineName: 'China Eastern Airlines',
+    aliases: ['chinaeastern', 'china eastern', 'china eastern airlines', 'mu'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 0,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 145,
+    oversizeFee: 200,
+    feeNotes: 'Standard & Flex North America Economy include 1–2 FREE checked bags (23 kg each) + 8 kg carry-on; Basic Economy excludes free checked bags (~$145–$160 at airport).',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://us.ceair.com/en/baggage.html'
+  },
+  {
+    airlineId: 'chinaairlines',
+    airlineName: 'China Airlines',
+    aliases: ['chinaairlines', 'china airlines', 'ci'],
+    currency: 'USD',
+    currencySymbol: '$',
+    firstCheckedFee: 0,
+    secondCheckedFee: 0,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 120,
+    oversizeFee: 240,
+    feeNotes: 'US, Canada & Europe Basic/Standard/Flex Economy include 2 FREE checked bags (23 kg each; Discount 1 pc) + strict 7 kg (15.4 lb) carry-on. Business includes 2 x 32 kg.',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.china-airlines.com/ca/en/fly/prepare-for-the-fly/baggage/checked-baggage'
+  },
+  {
+    airlineId: 'indigo',
+    airlineName: 'IndiGo',
+    aliases: ['indigo', '6e'],
+    currency: 'INR',
+    currencySymbol: '₹',
+    firstCheckedFee: 0,
+    secondCheckedFee: 1800,
+    carryOnFee: 0,
+    overweightFee51to70lbs: 3000,
+    oversizeFee: 1500,
+    usdEquivalentNote: '0 INR 1st bag (15–30 kg Weight Concept) / ~₹1,800 (~$22 USD) extra prepaid weight',
+    firstCheckedUsdNote: '1st bag FREE (15 kg domestic Saver / 20–30 kg international)',
+    secondCheckedUsdNote: 'approx ~$22 USD (₹1,800 prepaid extra weight / piece)',
+    feeNotes: 'Weight Concept carrier: India domestic Saver/Flexi includes 15 kg free checked (Super 6E 25 kg; Lite 0 kg); International routes include 20–30 kg. Excess weight ₹500–₹600/kg (~₹3,000 per 5 kg block).',
+    lastVerified: 'November 30, 2026',
+    officialBaggagePageUrl: 'https://www.goindigo.in/baggage/baggage-allowance.html'
   }
 ];
 
@@ -746,7 +967,11 @@ const APPROX_USD_RATES: Record<string, number> = {
  */
 export function findAirlineFeeRecord(companyName: string | undefined): AirlineFeeData | undefined {
   if (!companyName || !companyName.trim()) return undefined;
-  const query = companyName.toLowerCase().trim();
+  const query = companyName
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .trim();
 
   // 1. Direct ID match
   const byId = AIRLINE_BAGGAGE_FEES.find((item) => item.airlineId.toLowerCase() === query);

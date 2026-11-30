@@ -181,11 +181,11 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     applySeoHead(
       meta || {
         path: '/baggage-fee-calculator/',
-        title: 'Baggage Fee Calculator — Checked Bag Fees for 42 Airlines | GateReady',
-        description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 42 airlines including Turkish Airlines, Air Canada, WestJet, and Flair.',
+        title: 'Baggage Fee Calculator — Checked Bag Fees for 56 Airlines | GateReady',
+        description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 56 airlines including Turkish Airlines, Air Canada, WestJet, and Flair.',
         keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
         heading: 'Airline Baggage Fee Calculator',
-        subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 42 airlines before heading to the airport.',
+        subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 56 airlines before heading to the airport.',
         schemaType: 'WebApplication'
       },
       lang
@@ -243,7 +243,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         <div className="max-w-4xl mx-auto space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black uppercase tracking-wider">
             <Receipt className="w-3.5 h-3.5 text-purple-600" />
-            <span>{isFr ? 'CALCULATEUR DE FRAIS · 42 compagnies vérifiées' : 'BAGGAGE FEE CHECKER · 42 Airlines Audited'}</span>
+            <span>{isFr ? 'CALCULATEUR DE FRAIS · 56 compagnies vérifiées' : 'BAGGAGE FEE CHECKER · 56 Airlines Audited'}</span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl md:text-5xl font-black text-slate-900 tracking-tight">
@@ -252,8 +252,8 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
 
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
             {isFr
-              ? 'Estimez les frais de bagage enregistré, les frais de bagage de cabine et les franchises par famille tarifaire sur 42 compagnies aériennes avec le calculateur gratuit GateReady.'
-              : "Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across 42 airlines with GateReady's standalone fee calculator."}
+              ? 'Estimez les frais de bagage enregistré, les frais de bagage de cabine et les franchises par famille tarifaire sur 56 compagnies aériennes avec le calculateur gratuit GateReady.'
+              : "Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across 56 airlines with GateReady's standalone fee calculator."}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs text-slate-500">
@@ -273,7 +273,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
       <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1">
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
-            {isFr ? 'Estimateur gratuit des frais de bagages · 42 transporteurs' : 'Free Airline Baggage Fee Estimator · 42 Carriers'}
+            {isFr ? 'Estimateur gratuit des frais de bagages · 56 transporteurs' : 'Free Airline Baggage Fee Estimator · 56 Carriers'}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isFr ? CALCULATOR_INTRO_COPY_FR : CALCULATOR_INTRO_COPY}
@@ -283,12 +283,12 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         {/* Direct-Answer Summary */}
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
-            {isFr ? 'Résumé des barèmes publiés · Vérifié le 26 novembre 2026' : 'Published Airline Fee Summary · Verified November 26, 2026'}
+            {isFr ? 'Résumé des barèmes publiés · Vérifié le 30 novembre 2026' : 'Published Airline Fee Summary · Verified November 30, 2026'}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isFr
-              ? 'La plupart des transporteurs nord-américains classiques facturent 35–55 $ pour un 1er bagage enregistré (Delta, American, United et Southwest Main/Basic à 45 $ prépayé en ligne ; rabais de 5–15 $ en ligne par rapport au comptoir), appliquent un plafond de 50 lb (23 kg) en Économie avec suppléments fixes de 100–150 $ pour excédent de poids (51–70 lb), et les transporteurs à très bas prix (Frontier, Allegiant, Flair et Ryanair, avec limite de 40 lb sur Frontier) facturent un supplément pour le bagage de cabine en coffre supérieur. Les montants ci-dessous proviennent de barèmes publiés statiques vérifiés le 26 novembre 2026 — la tarification dynamique, la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant s’appliquent.'
-              : 'Most legacy North American airlines charge $35–$55 for a 1st checked bag (with Delta, American, United, and Southwest Main/Basic at $45 prepaid/online; prepaid savings of $5–$15 online vs. airport counter), enforce a 50 lb (23 kg) weight threshold on Economy tickets with $100–$150 flat overweight surcharges for 51–70 lbs, and require ultra-low-cost carriers (such as Frontier, Allegiant, Flair, and Ryanair, with 40 lb limits on Frontier) to pay extra for overhead carry-on bags. Figures below come from static published airline fee tables verified November 26, 2026—dynamic pricing, routes, fare families, loyalty status, and operating carrier rules apply, so always confirm exact itinerary fees with your airline at booking.'}
+              ? 'La plupart des transporteurs nord-américains classiques facturent 35–55 $ pour un 1er bagage enregistré (Delta, American, United et Southwest Main/Basic à 45 $ prépayé en ligne ; rabais de 5–15 $ en ligne par rapport au comptoir), appliquent un plafond de 50 lb (23 kg) en Économie avec suppléments fixes de 100–150 $ pour excédent de poids (51–70 lb), et les transporteurs à très bas prix (Frontier, Allegiant, Flair et Ryanair, avec limite de 40 lb sur Frontier) facturent un supplément pour le bagage de cabine en coffre supérieur. Les montants ci-dessous proviennent de barèmes publiés statiques vérifiés jusqu’au 30 novembre 2026 — la tarification dynamique, la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant s’appliquent.'
+              : 'Most legacy North American airlines charge $35–$55 for a 1st checked bag (with Delta, American, United, and Southwest Main/Basic at $45 prepaid/online; prepaid savings of $5–$15 online vs. airport counter), enforce a 50 lb (23 kg) weight threshold on Economy tickets with $100–$150 flat overweight surcharges for 51–70 lbs, and require ultra-low-cost carriers (such as Frontier, Allegiant, Flair, and Ryanair, with 40 lb limits on Frontier) to pay extra for overhead carry-on bags. Figures below come from static published airline fee tables verified through November 30, 2026—dynamic pricing, routes, fare families, loyalty status, and operating carrier rules apply, so always confirm exact itinerary fees with your airline at booking.'}
           </p>
         </section>
 
@@ -309,7 +309,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                       </span>
                       <span className="text-slate-300">·</span>
                       <span className="text-[10px] font-bold text-slate-500">
-                        {isFr ? '42 compagnies vérifiées' : '42 Airlines Audited'}
+                        {isFr ? '56 compagnies vérifiées' : '56 Airlines Audited'}
                       </span>
                     </div>
                     <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">
@@ -342,7 +342,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                     htmlFor="fee-calculator-airline-select"
                     className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
                   >
-                    {isFr ? 'Choisir la compagnie aérienne (42 offertes)' : 'Select Airline (42 Available)'}
+                    {isFr ? 'Choisir la compagnie aérienne (56 offertes)' : 'Select Airline (56 Available)'}
                   </label>
                   <select
                     id="fee-calculator-airline-select"
@@ -630,18 +630,18 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
           </div>
         </section>
 
-        {/* Full 42-Airline Published Fee Table */}
+        {/* Full 56-Airline Published Fee Table */}
         <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
           <div className="space-y-1 pb-2 border-b border-slate-100">
             <h2 className="text-lg font-black text-slate-900">
               {isFr
-                ? 'Tableau de référence des frais publiés pour les 42 compagnies aériennes'
-                : 'All 42 Airlines Published Baggage Fee Reference Table'}
+                ? 'Tableau de référence des frais publiés pour les 56 compagnies aériennes'
+                : 'All 56 Airlines Published Baggage Fee Reference Table'}
             </h2>
             <p className="text-xs text-slate-600">
               {isFr
-                ? 'Estimations d’après les barèmes publiés des compagnies vérifiés le 26 novembre 2026. La tarification dynamique, les tarifs Basic/UltraBasic, les vols en partage de code et les règles par liaison peuvent modifier les frais — confirmez à la réservation.'
-                : 'Estimates from published airline tables verified November 26, 2026. Dynamic pricing, Basic/UltraBasic fares, codeshare operating carriers, and route rules may change fees—confirm at booking.'}
+                ? 'Estimations d’après les barèmes publiés des compagnies vérifiés jusqu’au 30 novembre 2026. La tarification dynamique, les tarifs Basic/UltraBasic, les vols en partage de code et les règles par liaison peuvent modifier les frais — confirmez à la réservation.'
+                : 'Estimates from published airline tables verified through November 30, 2026. Dynamic pricing, Basic/UltraBasic fares, codeshare operating carriers, and route rules may change fees—confirm at booking.'}
             </p>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">
@@ -718,7 +718,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         {/* Cross-Link Directory Footer */}
         <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
           <a href={lPath('/airlines/')} className="text-purple-700 hover:text-purple-900 underline flex items-center gap-1.5">
-            <span>{isFr ? '← Répertoire des 42 guides de franchises aériennes' : '← Directory of all 42 Airline Allowance Guides'}</span>
+            <span>{isFr ? '← Répertoire des 56 guides de franchises aériennes' : '← Directory of all 56 Airline Allowance Guides'}</span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">
             <a href={lPath('/carry-on-checker')} className="hover:text-purple-700">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>

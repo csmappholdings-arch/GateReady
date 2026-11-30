@@ -2,9 +2,18 @@ import { Trip, TravelReadinessScore } from '../types/travel';
 import { computeBagWeightStatus } from './bagWeightAnalysis';
 import { AppLang, detectLangFromPath } from '../i18n/config';
 
-export function calculateTravelReadinessScore(trip: Trip, lang?: AppLang): TravelReadinessScore {
+export function calculateTravelReadinessScore(
+  trip: Trip,
+  lang?: AppLang,
+  weightUnit?: 'LBS' | 'KG'
+): TravelReadinessScore {
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+  const resolvedUnit: 'LBS' | 'KG' =
+    weightUnit ||
+    (typeof window !== 'undefined' && window.localStorage?.getItem('gateready_weight_unit') === 'KG'
+      ? 'KG'
+      : 'LBS');
   const isFr = activeLang === 'fr-CA';
   const recommendations: TravelReadinessScore['recommendedNextActions'] = [];
 
@@ -82,7 +91,7 @@ export function calculateTravelReadinessScore(trip: Trip, lang?: AppLang): Trave
     let missingDimensionsCount = 0;
 
     trip.bags.forEach((bag) => {
-      const status = computeBagWeightStatus(bag, 'LBS', trip.companyName, trip.travelType, activeLang);
+      const status = computeBagWeightStatus(bag, resolvedUnit, trip.companyName, trip.travelType, activeLang);
 
       if (status.isOverweight) {
         overweightCount++;

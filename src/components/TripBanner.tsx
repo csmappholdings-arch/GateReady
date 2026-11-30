@@ -33,7 +33,7 @@ import {
 import { UniversalLocationSearchInput } from './UniversalLocationSearchInput';
 import { CarrierSearchInput } from './CarrierSearchInput';
 import { TripCountdownBanner } from './TripCountdownBanner';
-import { cleanDuplicateCitySuffix } from '../data/transitStationsData';
+import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { DatePickerInput } from './DatePickerInput';
 import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { checkPassportValidity } from '../utils/passportValidity';
@@ -1045,8 +1045,8 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               </p>
               <p className="text-[11px] text-purple-600 dark:text-purple-300 font-semibold leading-tight mt-0.5">
                 {(() => {
-                  const cleanOrigin = cleanDuplicateCitySuffix(currentTrip.originCity);
-                  const cleanDest = cleanDuplicateCitySuffix(currentTrip.destinationCity);
+                  const cleanOrigin = formatLocalizedLocation(cleanDuplicateCitySuffix(currentTrip.originCity), lang);
+                  const cleanDest = formatLocalizedLocation(cleanDuplicateCitySuffix(currentTrip.destinationCity), lang);
                   if (cleanOrigin.length > 1 && cleanDest.length > 1) {
                     return `${cleanOrigin} ➔ ${cleanDest}`;
                   }
