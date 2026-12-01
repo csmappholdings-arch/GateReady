@@ -319,6 +319,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <a href={lPath('/carry-on-checker')} className="hover:underline">{isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a href={lPath('/packing-list-7-day')} className="hover:underline">{isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <a href={lPath('/terminal-maps')} className="hover:underline">{isFr ? 'Plans d’aérogares' : 'Terminal Maps'}</a>
           </nav>
 
           {/* Popular Airline Guide Links (Item 7) */}

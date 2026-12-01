@@ -104,18 +104,18 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'terminal_maps',
-        title: '4. [Silver+] Plans d’aérogares et orientation',
-        tagline: 'Fontaines d’eau froide, toilettes et repérage vers la porte',
+        title: '4. [Silver+] Plans des aérogares (33 grands hubs)',
+        tagline: 'Stations d’eau filtrée, toilettes et prises par zone de porte',
         description:
-          'GateReady Silver+ débloque les schémas d’aérogares, grandes gares ferroviaires et terminaux de croisière pour estimer la distance à pied vers les fontaines d’eau filtrée et toilettes sur le trajet de votre porte.',
+          'GateReady Silver+ débloque les schémas statiques de 33 grands aéroports en Amérique du Nord, Europe et Asie (avec Londres Heathrow T5 gratuit) pour estimer la distance à pied vers l’eau filtrée, les toilettes accessibles et les prises depuis votre zone de porte.',
         duration: 7.5,
         icon: Compass,
         color: 'from-cyan-600 to-blue-600',
         isPro: true,
         features: [
-          'Plans des aérogares de départ et d’arrivée (aéroports, trains et ports)',
-          'Distance et temps de marche estimés vers les commodités du hall',
-          'Repérage des stations de remplissage d’eau froide et toilettes accessibles'
+          '33 grands aéroports mondiaux (Amérique du Nord, Europe et Asie ; LHR T5 gratuit)',
+          'Distances et temps de marche estimés depuis votre zone de porte sélectionnée',
+          'Stations d’eau filtrée, toilettes accessibles / familiales et prises électriques'
         ],
         mockupType: 'TERMINAL_MAPS'
       },
@@ -221,17 +221,17 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
   },
   {
     id: 'terminal_maps',
-    title: '4. [Silver+] Worldwide Terminal Maps & Concourse Wayfinding',
-    tagline: 'Post-security cold water stations, restrooms & gate wayfinding',
-    description: 'Gate Ready Silver+ unlocks dynamic terminal schematics for major global airports, high-speed rail stations, and cruise terminals. Use the interactive concourse schematic to estimate walking distance and time to the nearest cold water refill station (saving $6+ per bottle) and restrooms along your gate path.',
+    title: '4. [Silver+] Airport Terminal Maps (33 Major Hubs)',
+    tagline: 'Water refill stations, accessible restrooms & power by gate zone',
+    description: 'Gate Ready Silver+ unlocks static reference concourse schematics for 33 major airports across North America, Europe, and Asia (with London Heathrow T5 open free). Pick your gate zone manually to view estimated walking distance and time to water refill stations, restrooms, and power outlets.',
     duration: 7.5,
     icon: Compass,
     color: 'from-cyan-600 to-blue-600',
     isPro: true,
     features: [
-      'Dynamic departure & arrival terminal hub maps (Airports, Rail & Cruise Ports)',
-      'Concourse Amenity Locator: Estimated walking distance & ETA to nearest amenities',
-      'Spotlight post-security cold water refill stations and ADA-accessible restrooms'
+      '33 major global airport hubs across North America, Europe & Asia (LHR T5 free preview)',
+      'Estimated walking distance & minutes from your manually selected gate zone',
+      'Filtered water refill stations, accessible/family restrooms & power outlets'
     ],
     mockupType: 'TERMINAL_MAPS'
   },
@@ -736,7 +736,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 </div>
               )}
 
-              {/* 4. Dynamic Mockup: TERMINAL_MAPS (PRO) */}
+              {/* 4. Reference Mockup: TERMINAL_MAPS (PRO) */}
               {step.mockupType === 'TERMINAL_MAPS' && (
                 <div className="space-y-3 animate-in fade-in duration-300">
                   <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/40 flex items-center justify-between">
@@ -745,8 +745,8 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <Compass className="w-4 h-4 text-cyan-400" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-black text-white">{isFr ? 'Orientation CDG Terminal 2E' : 'CDG Terminal 2E Wayfinding'}</h4>
-                        <p className="text-[10px] text-cyan-200">{isFr ? 'Zone après sûreté · Hall K' : 'Post-Security Airside Concourse K'}</p>
+                        <h4 className="text-xs font-black text-white">{isFr ? 'Schéma CDG Aérogare 2E' : 'CDG Terminal 2E Reference Map'}</h4>
+                        <p className="text-[10px] text-cyan-200">{isFr ? 'Zone après sûreté · Hall K' : 'Post-Security Airside Hall K'}</p>
                       </div>
                     </div>
                     <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold border border-cyan-400/30 flex items-center gap-1">
@@ -754,7 +754,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     </span>
                   </div>
 
-                  {/* Simulated Terminal Schematic Canvas */}
+                  {/* Terminal Reference Schematic Canvas */}
                   <div className="relative h-28 rounded-xl bg-slate-900 border border-slate-800 p-2 overflow-hidden flex flex-col justify-between">
                     <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] opacity-20 pointer-events-none" />
                     
@@ -765,17 +765,17 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     </svg>
 
                     <div className="flex items-center justify-between text-[10px] text-slate-400 relative z-10">
-                      <span>{isFr ? 'Porte K32 · Centre du hall' : 'Gate K32 · Concourse Center'}</span>
-                      <span className="text-emerald-400 font-bold">{isFr ? 'Zone sûreté vérifiée' : 'Airside Verified'}</span>
+                      <span>{isFr ? 'Zone Hall K (K21–K55)' : 'Hall K Zone (K21–K55)'}</span>
+                      <span className="text-emerald-400 font-bold">{isFr ? 'Données déc. 2026' : 'Dec 2026 Reference'}</span>
                     </div>
 
                     <div className="relative z-10 flex items-center justify-around">
                       {/* Gate Marker */}
                       <div className="flex flex-col items-center">
-                        <div className="w-7 h-7 rounded-full bg-blue-500 text-white flex items-center justify-center ring-4 ring-blue-500/30 shadow-md">
-                          <Smartphone className="w-3.5 h-3.5" />
+                        <div className="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center ring-4 ring-purple-500/30 shadow-md">
+                          <MapPin className="w-3.5 h-3.5" />
                         </div>
-                        <span className="text-[9px] font-black text-blue-300 mt-1">{isFr ? 'Porte d’embarq.' : 'Concourse Gate'}</span>
+                        <span className="text-[9px] font-black text-purple-300 mt-1">{isFr ? 'Zone choisie' : 'Selected Gate'}</span>
                       </div>
 
                       {/* Water Bottle Station */}
@@ -783,7 +783,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <div className="w-7 h-7 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center shadow-md">
                           <Droplets className="w-3.5 h-3.5 fill-slate-950" />
                         </div>
-                        <span className="text-[9px] font-bold text-cyan-300 mt-1">{isFr ? 'Eau (45 m · 35 s)' : 'Water (45m · 35s)'}</span>
+                        <span className="text-[9px] font-bold text-cyan-300 mt-1 tabular-nums">{isFr ? 'Eau (~50 m · 1 min)' : 'Water (~50 m · 1 min)'}</span>
                       </div>
 
                       {/* Restroom */}
@@ -791,13 +791,13 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <div className="w-7 h-7 rounded-full bg-pink-500 text-white flex items-center justify-center shadow-md">
                           <span className="text-[10px] font-black">WC</span>
                         </div>
-                        <span className="text-[9px] font-bold text-pink-300 mt-1">{isFr ? 'Toilettes (65 m)' : 'Restroom (65m)'}</span>
+                        <span className="text-[9px] font-bold text-pink-300 mt-1 tabular-nums">{isFr ? 'Toilettes (~40 m)' : 'Restroom (~40 m)'}</span>
                       </div>
                     </div>
 
                     <div className="flex items-center justify-between text-[10px] text-slate-400 relative z-10">
-                      <span className="text-cyan-300 font-bold">{isFr ? 'Eau froide filtrée' : 'Filtered Cold Water'}</span>
-                      <span className="text-pink-300 font-bold">{isFr ? 'Toilettes accessibles' : 'ADA Restroom'}</span>
+                      <span className="text-cyan-300 font-bold">{isFr ? 'Eau froide filtrée' : 'Filtered Water'}</span>
+                      <span className="text-slate-400">{isFr ? 'Estimé selon le schéma' : 'Estimated from layout'}</span>
                     </div>
                   </div>
                 </div>

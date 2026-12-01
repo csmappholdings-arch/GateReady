@@ -18,6 +18,7 @@ import {
   SPORTS_EQUIPMENT_SECTIONS
 } from '../data/airlineGuideSections';
 import { AppLang, localizePath } from '../i18n/config';
+import { ALL_TERMINAL_HUBS, HUB_REGIONS } from '../data/terminalHubsData';
 import {
   CALCULATOR_INTRO_COPY_FR,
   CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR,
@@ -975,6 +976,9 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/entry-requirements', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}
           </a>
+          <a href="${localizePath('/terminal-maps', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
+            ${isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
+          </a>
         </div>
         <div class="pt-3 border-t border-slate-200/80 space-y-2">
           <div class="text-[11px] font-black uppercase tracking-wider text-slate-500">${
@@ -1574,6 +1578,73 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
         <a href="${localizePath('/?action=new_trip', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isFr ? 'Créer ma liste capsule 7 jours →' : 'Build My 7-Day Capsule Trip →'}
         </a>
+      </section>
+    </div>
+  `;
+}
+
+export function getTerminalMapsHtml(lang: AppLang = 'en-CA'): string {
+  const isFr = lang === 'fr-CA';
+
+  const regionCards = HUB_REGIONS.map((region) => {
+    const hubs = ALL_TERMINAL_HUBS.filter((h) => h.region === region.id);
+    const items = hubs
+      .map(
+        (hub) => `
+          <li class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+            <div>
+              <strong class="text-slate-900 font-mono">${hub.code}</strong>
+              <span class="font-semibold text-slate-800"> — ${isFr ? hub.cityFr : hub.city}</span>
+              <div class="text-[11px] text-slate-500">${isFr ? hub.terminals[0].terminalNameFr : hub.terminals[0].terminalName}</div>
+            </div>
+            ${
+              hub.isFreePreview
+                ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">${
+                    isFr ? 'Aperçu gratuit' : 'Free Preview'
+                  }</span>`
+                : ''
+            }
+          </li>
+        `
+      )
+      .join('');
+
+    return `
+      <div class="space-y-3">
+        <h3 class="text-sm font-black uppercase tracking-wider text-purple-700">${
+          isFr ? region.labelFr : region.label
+        } (${hubs.length})</h3>
+        <ul class="space-y-2 text-xs">${items}</ul>
+      </div>
+    `;
+  }).join('');
+
+  return `
+    <div class="space-y-8">
+      <section class="space-y-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">${
+          isFr
+            ? 'Plans statiques des aérogares — 33 grands aéroports mondiaux'
+            : 'Static Airport Terminal Reference Maps — 33 Major Global Hubs'
+        }</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          ${
+            isFr
+              ? 'Sélectionnez manuellement votre porte ou zone d’embarquement pour repérer les stations de remplissage d’eau filtrée, toilettes accessibles et familiales, et prises électriques à partir des schémas publiés par les aéroports. Londres Heathrow (LHR) Aérogare 5 est ouvert gratuitement; Silver, Gold et Platinum débloquent les 33 aéroports.'
+              : 'Select your departure gate zone manually to locate water refill stations, accessible and family restrooms, and power outlets from published airport directories. London Heathrow (LHR) Terminal 5 is open as a free preview; Silver, Gold, and Platinum unlock all 33 hubs.'
+          }
+        </p>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+          ${
+            isFr
+              ? 'Données de référence statiques vérifiées en décembre 2026 — les distances et temps de marche sont estimés à partir du schéma de l’aérogare (vérifiez toujours la signalisation sur place). Aucune donnée de vol ni géolocalisation GPS.'
+              : 'Static reference data verified December 2026 — walking distances and times are estimated from the terminal layout (always check airport signage). No flight feeds or GPS positioning.'
+          }
+        </div>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        ${regionCards}
       </section>
     </div>
   `;

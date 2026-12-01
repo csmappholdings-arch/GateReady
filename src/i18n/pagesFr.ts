@@ -186,6 +186,17 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     heading: 'Liste de bagages cabine 7 jours et matrice capsule',
     subheading: 'Préparez 40 tenues dans un seul bagage de cabine grâce à la matrice capsule 5-4-3-2-1 et au calcul du poids à vide (tare).',
     schemaType: 'FAQPage'
+  },
+  '/terminal-maps': {
+    path: '/terminal-maps',
+    title: 'Plans des aérogares (33 grands aéroports) – GateReady',
+    description:
+      'Schémas de référence statiques des aérogares pour 33 grands hubs en Amérique du Nord, Europe et Asie. Repérez stations d’eau filtrée, toilettes accessibles et prises électriques par zone de porte. Aperçu gratuit LHR Aérogare 5.',
+    keywords:
+      'plans aérogares, carte terminal aéroport, station eau filtrée aéroport, toilettes accessibles aéroport, prises électriques porte embarquement, plan LHR T5',
+    heading: 'Plans de référence des aérogares',
+    subheading: 'Schémas statiques de 33 grands aéroports en Amérique du Nord, Europe et Asie — stations d’eau, toilettes accessibles et prises électriques par zone de porte.',
+    schemaType: 'WebApplication'
   }
 };
 

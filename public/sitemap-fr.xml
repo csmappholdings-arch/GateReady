@@ -133,6 +133,12 @@
     <changefreq>weekly</changefreq>
     <priority>0.85</priority>
   </url>
+  <url>
+    <loc>https://gateready.ca/fr/terminal-maps</loc>
+    <lastmod>2026-12-01</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.9</priority>
+  </url>
 
   <!-- 56 Airline Baggage Intel Hub & Directory (fr-CA) -->
   <url>

@@ -10,7 +10,8 @@ import {
   getRequirementsHubHtml,
   getTsaLiquidsCheckerHtml,
   getCarryOnCheckerHtml,
-  getPackingList7DayHtml
+  getPackingList7DayHtml,
+  getTerminalMapsHtml
 } from './serverGuidesHtml';
 import {
   PLAN_DEFINITIONS,
@@ -191,6 +192,9 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/packing-list-7-day') {
     return { meta, bodyHtml: renderPageShell(meta, getPackingList7DayHtml(lang), lang) };
+  }
+  if (normalizedPath === '/terminal-maps') {
+    return { meta, bodyHtml: renderPageShell(meta, getTerminalMapsHtml(lang), lang) };
   }
 
   if (isFr) {
@@ -806,6 +810,7 @@ export function renderPageShell(
               <li><a href="${localizePath('/packing-list-7-day', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
               <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
               <li><a href="${localizePath('/entry-requirements', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
+              <li><a href="${localizePath('/terminal-maps', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}</a></li>
             </ul>
           </div>
           <!-- Column 2: Product -->

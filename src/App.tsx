@@ -72,6 +72,7 @@ import { DemoPage } from './pages/DemoPage';
 import { TsaLiquidsCheckerPage } from './pages/TsaLiquidsCheckerPage';
 import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
+import { TerminalMapsPage } from './pages/TerminalMapsPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { getCanonicalBasePath, localizePath } from './i18n/config';
@@ -1333,6 +1334,16 @@ function AppRouter() {
   if (normalized === '/tsa-liquids-checker') return <TsaLiquidsCheckerPage />;
   if (normalized === '/carry-on-checker') return <CarryOnCheckerPage />;
   if (normalized === '/packing-list-7-day') return <PackingList7DayPage />;
+  if (normalized === '/terminal-maps') {
+    return (
+      <AuthProvider>
+        <SubscriptionProvider>
+          <TerminalMapsPage />
+          <SubscriptionModal />
+        </SubscriptionProvider>
+      </AuthProvider>
+    );
+  }
   if (normalized === '/feedback') {
     if (typeof window !== 'undefined') {
       window.location.replace(localizePath('/contact', lang));

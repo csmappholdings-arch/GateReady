@@ -130,6 +130,11 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                   {isFr ? 'Centre des exigences de voyage' : 'Requirements Hub'}
                 </a>
               </li>
+              <li>
+                <a href={lPath('/terminal-maps')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
+                </a>
+              </li>
               {onOpenAirlineGuides && (
                 <li>
                   <button

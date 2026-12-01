@@ -32,7 +32,8 @@ import {
   ShieldCheck,
   Check,
   Flame,
-  Plus
+  Plus,
+  Compass
 } from 'lucide-react';
 import { FamilyTravelManager } from './FamilyTravelManager';
 import { BaggageScreen } from './BaggageScreen';
@@ -41,6 +42,7 @@ import { AllowancesScreen } from './AllowancesScreen';
 import { TravelDocumentsChecklistScreen } from './TravelDocumentsChecklist';
 import { GateReadyChecklistScreen } from './GateReadyChecklistScreen';
 import { LuggageLibraryModal } from './LuggageLibraryModal';
+import { TerminalMapsTool } from './TerminalMapsTool';
 import { generateSmartPackingSuggestions } from '../utils/smartRecommendations';
 import { trackEvent } from '../utils/analytics';
 
@@ -50,6 +52,7 @@ export type WorkspaceTab =
   | 'Luggage' 
   | 'Checklist' 
   | 'AirlineRules' 
+  | 'TerminalMaps'
   | 'Documents' 
   | 'Summary';
 
@@ -187,6 +190,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
     if (!isFr) {
       if (tab === 'Checklist') return 'Packing Checklist';
       if (tab === 'AirlineRules') return rulesTabLabel;
+      if (tab === 'TerminalMaps') return 'Terminal Maps';
       if (tab === 'Documents') return 'Travel Documents';
       if (tab === 'Summary') return 'Trip Summary';
       return tab;
@@ -197,6 +201,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       case 'Luggage': return 'Bagages';
       case 'Checklist': return 'Liste de bagages';
       case 'AirlineRules': return rulesTabLabel;
+      case 'TerminalMaps': return 'Plans d’aérogares';
       case 'Documents': return 'Documents de voyage';
       case 'Summary': return 'Résumé du voyage';
     }
@@ -401,6 +406,21 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
             <BookOpen className="w-3.5 h-3.5" />
             <span>{rulesTabLabel}</span>
           </button>
+
+          {trip.travelType !== 'CAR' && trip.travelType !== 'BUS' && (
+            <button
+              type="button"
+              onClick={() => setActiveTab('TerminalMaps')}
+              className={`h-9 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shrink-0 cursor-pointer ${
+                activeTab === 'TerminalMaps'
+                  ? 'bg-purple-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60'
+              }`}
+            >
+              <Compass className="w-3.5 h-3.5" />
+              <span>{isFr ? 'Plans d’aérogares' : 'Terminal Maps'}</span>
+            </button>
+          )}
 
           <button
             type="button"
@@ -681,6 +701,15 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       {/* Tab 5: Airline Rules */}
       {activeTab === 'AirlineRules' && (
         <AllowancesScreen trip={trip} />
+      )}
+
+      {/* Tab 5b: Terminal Maps */}
+      {activeTab === 'TerminalMaps' && (
+        <TerminalMapsTool
+          tripOrigin={trip.originCity}
+          tripDestination={trip.destinationCity}
+          travelType={trip.travelType}
+        />
       )}
 
       {/* Tab 6: Travel Documents */}

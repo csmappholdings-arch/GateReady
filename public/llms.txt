@@ -17,6 +17,7 @@
 - [How It Works](https://gateready.ca/how-it-works): Step-by-step tour from trip setup and tare weight calibration to departure readiness.
 - [Entry Requirements Quick-Check](https://gateready.ca/entry-requirements): Passport validity standards, 6-month rules, eTA/ESTA summaries, and official government links.
 - [What is Tare Weight?](https://gateready.ca/tare-weight): Empty suitcase weight benchmarks (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) and scale math.
+- [Terminal Maps (33 Major Hubs)](https://gateready.ca/terminal-maps): Static reference concourse schematics for 33 major airport hubs across North America (10), Europe (11), and Asia (12) showing water refill stations, accessible/family restrooms, and power outlets by gate zone (London Heathrow Terminal 5 free preview; all 33 unlocked on Silver+).
 
 ## Coverage Facts & Honesty Policy
 
@@ -25,4 +26,5 @@
 - Travel Modes: Five travel modes — flight, rail, bus, cruise, and road trip.
 - TSA & CATSA Liquids Checker: Rule/list-based catalog check against US TSA 3-1-1 (3.4 fl oz / 100 mL, 1-quart zip bag) and Canadian CATSA (100 mL / 100 g including non-solid foods, 1-liter resealable bag) rules — rules depend on departure country and are not interchangeable; planning guidance only, airport screening officers always make the final decision.
 - Weights & Alerts: Modeled using published tare presets and packed item benchmarks; no live flight/gate telemetry, GPS bag tracking, or hardware scales.
+- Terminal Maps: Static reference schematics verified December 2026 across 33 major airport hubs (North America, Europe, and Asia; London Heathrow Terminal 5 free preview, all 33 on Silver+); walking distances and times are layout estimates only, with manual gate-zone selection and zero GPS or live flight data.
 - Support Contact: csmappholdings@gmail.com

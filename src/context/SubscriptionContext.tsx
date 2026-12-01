@@ -77,6 +77,7 @@ interface SubscriptionContextType {
       userInitiated?: boolean;
       context?: PaywallContext;
       preValueNotice?: string;
+      bypassValueMoment?: boolean;
     }
   ) => void;
   closePaywall: () => void;
@@ -704,9 +705,10 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       userInitiated?: boolean;
       context?: PaywallContext;
       preValueNotice?: string;
+      bypassValueMoment?: boolean;
     }
   ) => {
-    if (!hasReachedValueMoment()) {
+    if (!hasReachedValueMoment() && !options?.bypassValueMoment) {
       if (typeof window !== 'undefined') {
         const neutralNotice =
           options?.preValueNotice ||

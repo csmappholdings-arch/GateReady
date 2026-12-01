@@ -167,5 +167,14 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     heading: '7-Day Carry-On Packing List & Capsule Matrix',
     subheading: 'Pack 40 outfits into one carry-on bag using GateReady’s 5-4-3-2-1 capsule matrix and tare weight math.',
     schemaType: 'FAQPage'
+  },
+  '/terminal-maps': {
+    path: '/terminal-maps',
+    title: 'Airport Terminal Maps (33 Major Hubs) – GateReady',
+    description: 'Static reference airport terminal concourse schematics for 33 major hubs across North America, Europe, and Asia. Locate water refill stations, accessible restrooms, and power outlets by gate zone. LHR Terminal 5 free preview.',
+    keywords: 'airport terminal maps, concourse amenity finder, airport water refill station, accessible airport restrooms, airport power outlets by gate, LHR Terminal 5 map',
+    heading: 'Terminal Concourse Reference Maps',
+    subheading: 'Static airport terminal schematics for 33 major hubs across North America, Europe, and Asia — water refill stations, accessible restrooms, and power outlets by gate zone.',
+    schemaType: 'WebApplication'
   }
 };

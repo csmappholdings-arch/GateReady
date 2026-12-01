@@ -642,6 +642,34 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
 
+          {/* Card 7: Terminal Maps */}
+          <div 
+            onClick={() => handleQuickCardClick('terminal_maps', lPath('/terminal-maps'))}
+            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group sm:col-span-2 lg:col-span-3"
+          >
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3.5">
+                <div className="w-10 h-10 rounded-2xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                  <Compass className="w-5 h-5" />
+                </div>
+                <div className="space-y-1">
+                  <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
+                    {isFr ? 'Plans de référence des aérogares (33 grands hubs)' : 'Terminal Maps & Concourse Reference (33 Major Hubs)'}
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                    {isFr
+                      ? 'Repérez les stations d’eau filtrée, toilettes accessibles et prises électriques par zone de porte. Londres Heathrow T5 en aperçu gratuit; 33 aéroports sur Silver+.'
+                      : 'Locate filtered water stations, accessible restrooms, and power outlets by gate zone. London Heathrow T5 free preview; all 33 hubs unlocked on Silver+.'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-bold text-purple-600 dark:text-purple-400 shrink-0">
+                <span>{isFr ? 'Ouvrir les plans' : 'Open Terminal Maps'}</span>
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
 

@@ -772,7 +772,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 }`}
               >
                 <Compass className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                <span>{isFr ? 'Plans aérogares et gares' : 'Terminal & Station Maps'}</span>
+                <span>{isFr ? 'Plans des aérogares' : 'Terminal Maps'}</span>
                 <span className="text-[8px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1 py-0.2 rounded-sm ml-0.5 shrink-0">
                   SILVER+
                 </span>
