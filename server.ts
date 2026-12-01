@@ -58,6 +58,620 @@ async function getTestTransporter() {
   });
 }
 
+function escapeHtml(val: string): string {
+  return String(val || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+interface EmailDispatchResult {
+  success: boolean;
+  provider: 'resend' | 'sendgrid' | 'smtp' | 'test-delivery';
+  id?: string;
+  messageId?: string;
+  previewUrl?: string;
+}
+
+async function dispatchTransactionalEmail(params: {
+  to: string;
+  subject: string;
+  html: string;
+  text: string;
+}): Promise<EmailDispatchResult> {
+  const cleanEmail = params.to.trim();
+  const sender = process.env.SENDER_EMAIL || 'GateReady <alerts@gateready.ca>';
+  const sendgridFrom = process.env.SENDGRID_FROM_EMAIL || 'alerts@gateready.ca';
+
+  // 1. Check for Resend API Key
+  if (process.env.RESEND_API_KEY) {
+    try {
+      const resendResp = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          from: sender,
+          to: [cleanEmail],
+          subject: params.subject,
+          html: params.html,
+          text: params.text
+        })
+      });
+
+      if (resendResp.ok) {
+        const resendData = await resendResp.json();
+        return {
+          success: true,
+          provider: 'resend',
+          id: resendData.id
+        };
+      } else {
+        const errText = await resendResp.text();
+        console.warn('[Resend API Error]', errText);
+      }
+    } catch (err) {
+      console.warn('[Resend Exception]', err);
+    }
+  }
+
+  // 2. Check for SendGrid API Key
+  if (process.env.SENDGRID_API_KEY) {
+    try {
+      const sgResp = await fetch('https://api.sendgrid.com/v3/mail/send', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.SENDGRID_API_KEY}`,
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          personalizations: [{ to: [{ email: cleanEmail }] }],
+          from: { email: sendgridFrom, name: 'GateReady' },
+          subject: params.subject,
+          content: [
+            { type: 'text/plain', value: params.text },
+            { type: 'text/html', value: params.html }
+          ]
+        })
+      });
+
+      if (sgResp.status === 202 || sgResp.ok) {
+        return {
+          success: true,
+          provider: 'sendgrid'
+        };
+      }
+    } catch (err) {
+      console.warn('[SendGrid Exception]', err);
+    }
+  }
+
+  // 3. Check for Custom SMTP Host
+  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587,
+      secure: process.env.SMTP_SECURE === 'true',
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS
+      }
+    });
+
+    const info = await transporter.sendMail({
+      from: sender,
+      to: cleanEmail,
+      subject: params.subject,
+      text: params.text,
+      html: params.html
+    });
+
+    return {
+      success: true,
+      provider: 'smtp',
+      messageId: info.messageId
+    };
+  }
+
+  // 4. Reliable Real Test Mailer (Ethereal Email)
+  const testTransporter = await getTestTransporter();
+  const info = await testTransporter.sendMail({
+    from: sender,
+    to: cleanEmail,
+    subject: params.subject,
+    text: params.text,
+    html: params.html
+  });
+
+  const previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
+  console.log(`[Email Sent] Message ID: ${info.messageId}`);
+  if (previewUrl) {
+    console.log(`[Email Delivered Viewable URL]: ${previewUrl}`);
+  }
+
+  return {
+    success: true,
+    provider: 'test-delivery',
+    messageId: info.messageId,
+    previewUrl
+  };
+}
+
+// --- Departure Alerts Store & 60s Background Scheduler ---
+type DepartureTrigger = '14_DAYS' | '7_DAYS' | '3_DAYS' | '24_HOURS';
+
+interface ServerNotificationPrefs {
+  enabled: boolean;
+  fourteenDaysNotice: boolean;
+  sevenDaysNotice: boolean;
+  threeDaysNotice: boolean;
+  twentyFourHoursNotice: boolean;
+}
+
+interface ServerAlertTripInput {
+  id: string;
+  name: string;
+  destinationCity?: string;
+  companyName?: string;
+  travelType?: string;
+  departureDate: string;
+  departureTime?: string;
+  isArchived?: boolean;
+}
+
+interface SentMarkRecord {
+  sentAt: string;
+  provider: string;
+  previewUrl?: string;
+}
+
+interface DepartureMarkState {
+  markKey: string;
+  tripId: string;
+  tripName: string;
+  destination: string;
+  trigger: DepartureTrigger;
+  departureAt: string;
+  scheduledAt: string;
+  status: 'SENT' | 'SCHEDULED' | 'DISABLED' | 'NO_EMAIL' | 'PAST';
+  sentAt?: string;
+}
+
+interface SubscriberAlertRecord {
+  subscriberKey: string;
+  email: string;
+  lang: AppLang;
+  prefs: ServerNotificationPrefs;
+  trips: ServerAlertTripInput[];
+  marks: DepartureMarkState[];
+  sentMarks: Record<string, SentMarkRecord>;
+  updatedAt: string;
+}
+
+interface DepartureAlertsStore {
+  subscribers: Record<string, SubscriberAlertRecord>;
+}
+
+const DEPARTURE_ALERTS_STORE_PATH = path.resolve(__dirname, '.gateready-departure-alerts.json');
+const MILESTONE_OFFSETS_MS: Array<{
+  trigger: DepartureTrigger;
+  offsetMs: number;
+  prefKey: keyof ServerNotificationPrefs;
+}> = [
+  { trigger: '14_DAYS', offsetMs: 14 * 24 * 60 * 60 * 1000, prefKey: 'fourteenDaysNotice' },
+  { trigger: '7_DAYS', offsetMs: 7 * 24 * 60 * 60 * 1000, prefKey: 'sevenDaysNotice' },
+  { trigger: '3_DAYS', offsetMs: 3 * 24 * 60 * 60 * 1000, prefKey: 'threeDaysNotice' },
+  { trigger: '24_HOURS', offsetMs: 24 * 60 * 60 * 1000, prefKey: 'twentyFourHoursNotice' }
+];
+
+let lastDepartureCheckAt = new Date().toISOString();
+let nextDepartureCheckAt = new Date(Date.now() + 60 * 1000).toISOString();
+let isProcessingAlerts = false;
+
+function readDepartureAlertsStore(): DepartureAlertsStore {
+  try {
+    if (fs.existsSync(DEPARTURE_ALERTS_STORE_PATH)) {
+      const raw = fs.readFileSync(DEPARTURE_ALERTS_STORE_PATH, 'utf-8');
+      const parsed = JSON.parse(raw);
+      if (parsed && typeof parsed === 'object' && parsed.subscribers && typeof parsed.subscribers === 'object') {
+        return { subscribers: parsed.subscribers };
+      }
+    }
+  } catch (err) {
+    console.warn('[DepartureAlerts] Failed reading store, resetting empty:', err);
+  }
+  return { subscribers: {} };
+}
+
+function writeDepartureAlertsStore(store: DepartureAlertsStore): void {
+  try {
+    fs.writeFileSync(DEPARTURE_ALERTS_STORE_PATH, JSON.stringify(store, null, 2), 'utf-8');
+  } catch (err) {
+    console.warn('[DepartureAlerts] Failed writing store:', err);
+  }
+}
+
+function parseDepartureTimestampMs(departureDate?: string, departureTime?: string): number | null {
+  if (!departureDate || typeof departureDate !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(departureDate.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  let hours = 9;
+  let minutes = 0;
+  if (departureTime && /^\d{1,2}:\d{2}$/.test(departureTime.trim())) {
+    const [hStr, mStr] = departureTime.trim().split(':');
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+      hours = h;
+      minutes = m;
+    }
+  }
+  const dt = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  return Number.isNaN(dt.getTime()) ? null : dt.getTime();
+}
+
+function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.now()): DepartureMarkState[] {
+  const hasEmail = Boolean(record.email && record.email.includes('@'));
+  const marks: DepartureMarkState[] = [];
+
+  for (const trip of record.trips) {
+    if (!trip || trip.isArchived || !trip.departureDate) continue;
+    const departureMs = parseDepartureTimestampMs(trip.departureDate, trip.departureTime);
+    if (departureMs === null) continue;
+
+    for (const milestone of MILESTONE_OFFSETS_MS) {
+      const scheduledMs = departureMs - milestone.offsetMs;
+      const markKey = `${trip.id}::${trip.departureDate}::${milestone.trigger}`;
+      const sentInfo = record.sentMarks[markKey];
+      const toggleOn = Boolean(record.prefs.enabled && record.prefs[milestone.prefKey]);
+
+      let status: DepartureMarkState['status'];
+      if (sentInfo) {
+        status = 'SENT';
+      } else if (!hasEmail) {
+        status = 'NO_EMAIL';
+      } else if (!toggleOn) {
+        status = 'DISABLED';
+      } else if (departureMs <= nowMs) {
+        status = 'PAST';
+      } else {
+        status = 'SCHEDULED';
+      }
+
+      marks.push({
+        markKey,
+        tripId: trip.id,
+        tripName: trip.name,
+        destination: trip.destinationCity || trip.name,
+        trigger: milestone.trigger,
+        departureAt: new Date(departureMs).toISOString(),
+        scheduledAt: new Date(scheduledMs).toISOString(),
+        status,
+        sentAt: sentInfo?.sentAt
+      });
+    }
+  }
+
+  return marks.sort((a, b) => new Date(a.scheduledAt).getTime() - new Date(b.scheduledAt).getTime());
+}
+
+function buildDepartureAlertEmailContent(params: {
+  lang: AppLang;
+  trip: ServerAlertTripInput;
+  trigger: DepartureTrigger;
+}): { subject: string; html: string; text: string } {
+  const isFr = params.lang === 'fr-CA';
+  const tripName = params.trip.name || (isFr ? 'Votre voyage' : 'Your Trip');
+  const destination = params.trip.destinationCity || tripName;
+  const carrier = params.trip.companyName || (isFr ? 'votre transporteur' : 'your carrier');
+  const depDate = params.trip.departureDate;
+  const depTime = params.trip.departureTime || '09:00';
+  const appLink = `https://gateready.ca${isFr ? '/fr/dashboard' : '/dashboard'}`;
+
+  const copyMap: Record<
+    DepartureTrigger,
+    {
+      en: { tag: string; title: string; lead: string; bullets: string[] };
+      fr: { tag: string; title: string; lead: string; bullets: string[] };
+    }
+  > = {
+    '14_DAYS': {
+      en: {
+        tag: '14 Days Before Departure',
+        title: `2 weeks until ${destination}`,
+        lead: `Your trip "${tripName}" departs on ${depDate} at ${depTime}. Now is the best time to confirm baggage limits with ${carrier} and start your checklist.`,
+        bullets: [
+          `Verify carry-on and checked bag allowances for ${carrier}.`,
+          'Check passport validity and destination entry requirements.',
+          'Begin building your bag manifests inside GateReady.'
+        ]
+      },
+      fr: {
+        tag: '14 jours avant le départ',
+        title: `2 semaines avant ${destination}`,
+        lead: `Votre voyage « ${tripName} » part le ${depDate} à ${depTime}. C’est le moment idéal pour confirmer les limites de bagages avec ${carrier} et amorcer votre liste.`,
+        bullets: [
+          `Vérifiez les franchises cabine et soute auprès de ${carrier}.`,
+          'Validez la durée de votre passeport et les exigences d’entrée.',
+          'Commencez à répartir vos articles par bagage dans GateReady.'
+        ]
+      }
+    },
+    '7_DAYS': {
+      en: {
+        tag: '7 Days Before Departure',
+        title: `1 week until ${destination}`,
+        lead: `One week left before "${tripName}" departs (${depDate} at ${depTime}). Tighten up weights and dimensions now.`,
+        bullets: [
+          'Confirm empty bag tare weights and per-bag weight margins.',
+          'Review weather at your destination and adjust clothing counts.',
+          'Double-check cabin power and electronics rules.'
+        ]
+      },
+      fr: {
+        tag: '7 jours avant le départ',
+        title: `1 semaine avant ${destination}`,
+        lead: `Il reste une semaine avant le départ de « ${tripName} » (${depDate} à ${depTime}). Vérifiez vos poids et dimensions dès maintenant.`,
+        bullets: [
+          'Confirmez le poids à vide de vos valises et votre marge restante.',
+          'Vérifiez la météo prévue à destination et ajustez vos vêtements.',
+          'Passez en revue les règles d’électronique et de cabine.'
+        ]
+      }
+    },
+    '3_DAYS': {
+      en: {
+        tag: '3 Days Before Departure',
+        title: `3 days left — finalize ${destination}`,
+        lead: `Departure for "${tripName}" is just 3 days away (${depDate} at ${depTime}). Complete your packing checklist now.`,
+        bullets: [
+          'Verify all 3-1-1 liquids fit in a single 1 L / 1 qt clear bag.',
+          'Keep lithium batteries and power banks in carry-on luggage only.',
+          'Print or save your QR bag tags in case a bag needs identification.'
+        ]
+      },
+      fr: {
+        tag: '3 jours avant le départ',
+        title: `Plus que 3 jours — finalisez ${destination}`,
+        lead: `Le départ pour « ${tripName} » est dans 3 jours (${depDate} à ${depTime}). Complétez votre liste de vérification dès maintenant.`,
+        bullets: [
+          'Vérifiez que tous vos liquides 3-1-1 tiennent dans un sac transparent de 1 L.',
+          'Gardez les piles au lithium et batteries externes en cabine uniquement.',
+          'Imprimez ou enregistrez vos étiquettes de bagages QR.'
+        ]
+      }
+    },
+    '24_HOURS': {
+      en: {
+        tag: '24 Hours Before Departure',
+        title: `Final departure check: ${destination}`,
+        lead: `You depart tomorrow (${depDate} at ${depTime}) for "${tripName}". Run through your final gate readiness check.`,
+        bullets: [
+          'Weigh packed bags and confirm carry-on sizing.',
+          'Pack boarding passes, photo ID, passport, and cash/card essentials.',
+          'Review your Gate Clearance Checklist inside GateReady.'
+        ]
+      },
+      fr: {
+        tag: '24 heures avant le départ',
+        title: `Vérification finale avant le départ : ${destination}`,
+        lead: `Vous partez demain (${depDate} à ${depTime}) pour « ${tripName} ». Effectuez votre dernière vérification avant l’embarquement.`,
+        bullets: [
+          'Pesez vos bagages remplis et confirmez le gabarit cabine.',
+          'Préparez cartes d’embarquement, pièce d’identité, passeport et moyens de paiement.',
+          'Passez en revue la liste de contrôle à la porte dans GateReady.'
+        ]
+      }
+    }
+  };
+
+  const localized = isFr ? copyMap[params.trigger].fr : copyMap[params.trigger].en;
+  const subject = `GateReady · ${localized.tag}: ${destination}`;
+  const ctaLabel = isFr ? 'Ouvrir mon voyage dans GateReady' : 'Open My Trip in GateReady';
+  const footerNote = isFr
+    ? 'Vous recevez ce courriel car les alertes de départ GateReady sont activées pour votre compte.'
+    : 'You are receiving this email because GateReady departure reminders are enabled for your account.';
+
+  const bulletHtml = localized.bullets
+    .map((b) => `<li style="margin:6px 0;color:#334155;">${escapeHtml(b)}</li>`)
+    .join('');
+
+  const html = `<!doctype html>
+<html lang="${isFr ? 'fr-CA' : 'en-CA'}">
+<body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
+  <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
+    <div style="background:linear-gradient(135deg,#4c1d95,#312e81);padding:20px 24px;color:#ffffff;">
+      <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">${escapeHtml(localized.tag)}</p>
+      <h1 style="margin:0;font-size:20px;line-height:1.3;">${escapeHtml(localized.title)}</h1>
+    </div>
+    <div style="padding:24px;">
+      <p style="margin:0 0 14px;font-size:14px;line-height:1.6;color:#334155;">${escapeHtml(localized.lead)}</p>
+      <ul style="margin:0 0 20px;padding-left:20px;font-size:14px;line-height:1.5;">${bulletHtml}</ul>
+      <a href="${appLink}" style="display:inline-block;padding:11px 18px;background:#7c3aed;color:#ffffff;text-decoration:none;border-radius:10px;font-weight:700;font-size:13px;">${escapeHtml(ctaLabel)}</a>
+    </div>
+    <div style="padding:14px 24px;background:#f8fafc;border-top:1px solid #e2e8f0;font-size:11px;color:#64748b;">
+      ${escapeHtml(footerNote)}
+    </div>
+  </div>
+</body>
+</html>`;
+
+  const text = `${localized.tag}\n${localized.title}\n\n${localized.lead}\n\n${localized.bullets
+    .map((b) => `- ${b}`)
+    .join('\n')}\n\n${ctaLabel}: ${appLink}`;
+
+  return { subject, html, text };
+}
+
+async function processDueDepartureAlerts(): Promise<number> {
+  if (isProcessingAlerts) return 0;
+  isProcessingAlerts = true;
+  let sentCount = 0;
+
+  try {
+    const nowMs = Date.now();
+    lastDepartureCheckAt = new Date(nowMs).toISOString();
+    nextDepartureCheckAt = new Date(nowMs + 60 * 1000).toISOString();
+
+    const store = readDepartureAlertsStore();
+    let dirty = false;
+
+    for (const subKey of Object.keys(store.subscribers)) {
+      const record = store.subscribers[subKey];
+      if (!record || !record.email || !record.email.includes('@')) continue;
+
+      const marks = computeMarksForSubscriber(record, nowMs);
+      for (const mark of marks) {
+        if (mark.status !== 'SCHEDULED') continue;
+        const scheduledMs = new Date(mark.scheduledAt).getTime();
+        const departureMs = new Date(mark.departureAt).getTime();
+        if (scheduledMs <= nowMs && nowMs < departureMs && !record.sentMarks[mark.markKey]) {
+          const trip = record.trips.find((t) => t.id === mark.tripId);
+          if (!trip) continue;
+          try {
+            const emailPayload = buildDepartureAlertEmailContent({
+              lang: record.lang,
+              trip,
+              trigger: mark.trigger
+            });
+            const dispatched = await dispatchTransactionalEmail({
+              to: record.email,
+              subject: emailPayload.subject,
+              html: emailPayload.html,
+              text: emailPayload.text
+            });
+            record.sentMarks[mark.markKey] = {
+              sentAt: new Date().toISOString(),
+              provider: dispatched.provider,
+              previewUrl: dispatched.previewUrl
+            };
+            sentCount += 1;
+            dirty = true;
+          } catch (err) {
+            console.warn(`[DepartureAlerts] Failed sending ${mark.markKey} to ${record.email}:`, err);
+          }
+        }
+      }
+
+      record.marks = computeMarksForSubscriber(record, Date.now());
+      if (dirty) {
+        record.updatedAt = new Date().toISOString();
+      }
+    }
+
+    if (dirty) {
+      writeDepartureAlertsStore(store);
+    }
+  } finally {
+    isProcessingAlerts = false;
+  }
+
+  return sentCount;
+}
+
+// API Route: Sync Departure Alerts Schedule & Preferences
+app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
+  try {
+    const body = req.body || {};
+    const rawKey = typeof body.subscriberKey === 'string' ? body.subscriberKey.trim() : 'default';
+    const subscriberKey = (rawKey || 'default').slice(0, 128);
+    const email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : '';
+    const lang: AppLang = body.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
+
+    const rawPrefs = body.prefs && typeof body.prefs === 'object' ? body.prefs : {};
+    const prefs: ServerNotificationPrefs = {
+      enabled: rawPrefs.enabled !== false,
+      fourteenDaysNotice: rawPrefs.fourteenDaysNotice !== false,
+      sevenDaysNotice: rawPrefs.sevenDaysNotice !== false,
+      threeDaysNotice: rawPrefs.threeDaysNotice !== false,
+      twentyFourHoursNotice: rawPrefs.twentyFourHoursNotice !== false
+    };
+
+    const rawTrips = Array.isArray(body.trips) ? body.trips.slice(0, 50) : [];
+    const trips: ServerAlertTripInput[] = rawTrips
+      .filter((t: any) => t && typeof t === 'object' && typeof t.id === 'string' && typeof t.departureDate === 'string')
+      .map((t: any) => ({
+        id: String(t.id).slice(0, 128),
+        name: String(t.name || 'Trip').slice(0, 140),
+        destinationCity: typeof t.destinationCity === 'string' ? t.destinationCity.slice(0, 120) : undefined,
+        companyName: typeof t.companyName === 'string' ? t.companyName.slice(0, 120) : undefined,
+        travelType: typeof t.travelType === 'string' ? t.travelType.slice(0, 32) : undefined,
+        departureDate: String(t.departureDate).slice(0, 20),
+        departureTime: typeof t.departureTime === 'string' ? t.departureTime.slice(0, 16) : undefined,
+        isArchived: Boolean(t.isArchived)
+      }));
+
+    const store = readDepartureAlertsStore();
+    const existing = store.subscribers[subscriberKey];
+    const record: SubscriberAlertRecord = {
+      subscriberKey,
+      email,
+      lang,
+      prefs,
+      trips,
+      marks: [],
+      sentMarks: existing?.sentMarks ? { ...existing.sentMarks } : {},
+      updatedAt: new Date().toISOString()
+    };
+    record.marks = computeMarksForSubscriber(record);
+    store.subscribers[subscriberKey] = record;
+    writeDepartureAlertsStore(store);
+
+    // Check immediately if a milestone became due upon sync
+    await processDueDepartureAlerts();
+
+    const freshStore = readDepartureAlertsStore();
+    const freshRecord = freshStore.subscribers[subscriberKey] || record;
+
+    return res.json({
+      ok: true,
+      subscriberKey,
+      email: freshRecord.email,
+      marks: freshRecord.marks,
+      sentMarks: freshRecord.sentMarks,
+      updatedAt: freshRecord.updatedAt,
+      lastCheckAt: lastDepartureCheckAt,
+      nextCheckAt: nextDepartureCheckAt,
+      serverTime: new Date().toISOString()
+    });
+  } catch (error: any) {
+    console.error('[DepartureAlerts] Sync error:', error);
+    return res.status(500).json({ error: error.message || 'Failed to sync departure alerts' });
+  }
+});
+
+// API Route: Get Departure Alerts Status
+app.get('/api/departure-alerts/status', (req: Request, res: Response) => {
+  try {
+    const rawKey = typeof req.query.subscriberKey === 'string' ? req.query.subscriberKey.trim() : 'default';
+    const subscriberKey = (rawKey || 'default').slice(0, 128);
+    const store = readDepartureAlertsStore();
+    const record = store.subscribers[subscriberKey];
+
+    return res.json({
+      ok: true,
+      subscriberKey,
+      email: record?.email || '',
+      marks: record ? computeMarksForSubscriber(record) : [],
+      sentMarks: record?.sentMarks || {},
+      updatedAt: record?.updatedAt || null,
+      lastCheckAt: lastDepartureCheckAt,
+      nextCheckAt: nextDepartureCheckAt,
+      serverTime: new Date().toISOString()
+    });
+  } catch (error: any) {
+    console.error('[DepartureAlerts] Status error:', error);
+    return res.status(500).json({ error: error.message || 'Failed to read departure alert status' });
+  }
+});
+
 // API Route: Send Packing List
 app.post('/api/send-packing-list', async (req: Request, res: Response) => {
   try {
@@ -70,124 +684,22 @@ app.post('/api/send-packing-list', async (req: Request, res: Response) => {
     const cleanEmail = email.trim();
     const cleanTripName = (tripName || 'Your Travel Trip').trim();
     const subject = `Your GateReady Packing List — ${cleanTripName}`;
-    const sender = process.env.SENDER_EMAIL || 'GateReady <onboarding@resend.dev>';
+    const text = formattedText || 'Your GateReady Packing List';
+    const html = formattedHtml || `<pre>${escapeHtml(text)}</pre>`;
 
-    // 1. Check for Resend API Key
-    if (process.env.RESEND_API_KEY) {
-      try {
-        const resendResp = await fetch('https://api.resend.com/emails', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            from: sender,
-            to: [cleanEmail],
-            subject,
-            html: formattedHtml || `<pre>${formattedText}</pre>`,
-            text: formattedText || 'Your GateReady Packing List'
-          })
-        });
-
-        if (resendResp.ok) {
-          const resendData = await resendResp.json();
-          return res.json({
-            success: true,
-            provider: 'resend',
-            id: resendData.id,
-            message: `Packing list sent to ${cleanEmail}`
-          });
-        } else {
-          const errText = await resendResp.text();
-          console.warn('[Resend API Error]', errText);
-        }
-      } catch (err) {
-        console.warn('[Resend Exception]', err);
-      }
-    }
-
-    // 2. Check for SendGrid API Key
-    if (process.env.SENDGRID_API_KEY) {
-      try {
-        const sgResp = await fetch('https://api.sendgrid.com/v3/mail/send', {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${process.env.SENDGRID_API_KEY}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            personalizations: [{ to: [{ email: cleanEmail }] }],
-            from: { email: process.env.SENDGRID_FROM_EMAIL || 'manifest@gateready.ca', name: 'GateReady' },
-            subject,
-            content: [
-              { type: 'text/plain', value: formattedText || 'Your GateReady Packing List' },
-              { type: 'text/html', value: formattedHtml || `<pre>${formattedText}</pre>` }
-            ]
-          })
-        });
-
-        if (sgResp.status === 202 || sgResp.ok) {
-          return res.json({
-            success: true,
-            provider: 'sendgrid',
-            message: `Packing list sent to ${cleanEmail}`
-          });
-        }
-      } catch (err) {
-        console.warn('[SendGrid Exception]', err);
-      }
-    }
-
-    // 3. Check for Custom SMTP Host
-    if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-      const transporter = nodemailer.createTransport({
-        host: process.env.SMTP_HOST,
-        port: process.env.SMTP_PORT ? parseInt(process.env.SMTP_PORT, 10) : 587,
-        secure: process.env.SMTP_SECURE === 'true',
-        auth: {
-          user: process.env.SMTP_USER,
-          pass: process.env.SMTP_PASS
-        }
-      });
-
-      const info = await transporter.sendMail({
-        from: sender,
-        to: cleanEmail,
-        subject,
-        text: formattedText,
-        html: formattedHtml || `<pre>${formattedText}</pre>`
-      });
-
-      return res.json({
-        success: true,
-        provider: 'smtp',
-        messageId: info.messageId,
-        message: `Packing list sent to ${cleanEmail}`
-      });
-    }
-
-    // 4. Reliable Real Test Mailer (Ethereal Email)
-    const testTransporter = await getTestTransporter();
-    const info = await testTransporter.sendMail({
-      from: sender,
+    const result = await dispatchTransactionalEmail({
       to: cleanEmail,
       subject,
-      text: formattedText,
-      html: formattedHtml || `<pre>${formattedText}</pre>`
+      html,
+      text
     });
-
-    const previewUrl = nodemailer.getTestMessageUrl(info);
-    console.log(`[Email Sent] Message ID: ${info.messageId}`);
-    if (previewUrl) {
-      console.log(`[Email Delivered Viewable URL]: ${previewUrl}`);
-    }
 
     return res.json({
       success: true,
-      provider: 'test-delivery',
-      messageId: info.messageId,
-      previewUrl: previewUrl || undefined,
+      provider: result.provider,
+      id: result.id,
+      messageId: result.messageId,
+      previewUrl: result.previewUrl,
       message: `Packing list sent to ${cleanEmail}`
     });
   } catch (error: any) {
@@ -548,6 +1060,16 @@ async function startServer() {
 
   app.listen(PORT, '0.0.0.0', () => {
     console.log(`GateReady server running on http://0.0.0.0:${PORT}`);
+    setTimeout(() => {
+      processDueDepartureAlerts().catch((err) => {
+        console.warn('[DepartureAlerts] Initial check failed:', err);
+      });
+    }, 5000);
+    setInterval(() => {
+      processDueDepartureAlerts().catch((err) => {
+        console.warn('[DepartureAlerts] Periodic check failed:', err);
+      });
+    }, 60 * 1000);
   });
 }
 

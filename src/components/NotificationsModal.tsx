@@ -12,16 +12,20 @@ import {
   Settings, 
   AlertCircle,
   Luggage,
-  Sparkles
+  Sparkles,
+  Mail
 } from 'lucide-react';
-import { InAppNotification } from '../types/travel';
+import { InAppNotification, Trip } from '../types/travel';
 import { 
   getNotificationPreferences, 
   saveNotificationPreferences, 
   NotificationPreferences, 
   markNotificationAsRead, 
   markAllNotificationsAsRead, 
-  dismissNotification 
+  dismissNotification,
+  SentDepartureMarkInfo,
+  ScheduledDepartureAlert,
+  computeDepartureAlertSchedule
 } from '../utils/notifications';
 import { trackEvent } from '../utils/analytics';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -32,6 +36,10 @@ interface NotificationsModalProps {
   notifications: InAppNotification[];
   onSelectNotificationAction: (notification: InAppNotification) => void;
   onRefreshNotifications: () => void;
+  trips?: Trip[];
+  userEmail?: string;
+  sentMarks?: Record<string, SentDepartureMarkInfo>;
+  onRefreshSchedule?: () => void;
 }
 
 export const NotificationsModal: React.FC<NotificationsModalProps> = ({
@@ -39,7 +47,11 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   onClose,
   notifications,
   onSelectNotificationAction,
-  onRefreshNotifications
+  onRefreshNotifications,
+  trips = [],
+  userEmail = '',
+  sentMarks = {},
+  onRefreshSchedule
 }) => {
   const { isFr } = useLanguage();
   const [activeTab, setActiveTab] = useState<'alerts' | 'settings'>('alerts');
@@ -68,7 +80,62 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     };
     setPrefs(updated);
     saveNotificationPreferences(updated);
+    try {
+      window.dispatchEvent(new CustomEvent('gateready:notif-prefs-changed', { detail: updated }));
+    } catch {}
     onRefreshNotifications();
+    onRefreshSchedule?.();
+  };
+
+  const hasEmail = Boolean(userEmail && userEmail.includes('@'));
+  const scheduledAlerts: ScheduledDepartureAlert[] = computeDepartureAlertSchedule(
+    trips,
+    prefs,
+    sentMarks,
+    hasEmail
+  ).filter((row) => row.status !== 'PAST');
+
+  const formatAlertDateTime = (iso: string) => {
+    try {
+      return new Intl.DateTimeFormat(isFr ? 'fr-CA' : 'en-CA', {
+        month: 'short',
+        day: 'numeric',
+        hour: 'numeric',
+        minute: '2-digit'
+      }).format(new Date(iso));
+    } catch {
+      return iso.slice(0, 16);
+    }
+  };
+
+  const getScheduleStatusBadge = (status: ScheduledDepartureAlert['status']) => {
+    switch (status) {
+      case 'SENT':
+        return {
+          label: isFr ? 'Envoyé' : 'Sent',
+          cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
+        };
+      case 'SCHEDULED':
+        return {
+          label: isFr ? 'Planifié' : 'Scheduled',
+          cls: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
+        };
+      case 'DISABLED':
+        return {
+          label: isFr ? 'En pause' : 'Paused',
+          cls: 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400'
+        };
+      case 'NO_EMAIL':
+        return {
+          label: isFr ? 'Courriel requis' : 'Email needed',
+          cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
+        };
+      default:
+        return {
+          label: isFr ? 'Passé' : 'Past',
+          cls: 'bg-slate-100 text-slate-500 dark:bg-slate-800 dark:text-slate-400'
+        };
+    }
   };
 
   const handleMarkAllRead = () => {
@@ -179,74 +246,139 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
         {/* Modal Body */}
         <div className="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
           {activeTab === 'alerts' ? (
-            notifications.length === 0 ? (
-              <div className="py-12 text-center space-y-3">
-                <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center">
-                  <CheckCircle2 className="w-6 h-6" />
-                </div>
-                <div className="space-y-1">
-                  <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">
-                    {isFr ? 'Aucun rappel de départ actif' : 'No active departure reminders'}
-                  </p>
-                  <p className="text-xs text-slate-500 max-w-xs mx-auto">
-                    {isFr
-                      ? 'Lorsque vous créez un voyage à venir avec des dates de départ, des rappels automatiques à 14 jours, 7 jours, 3 jours et 24 heures s’affichent ici.'
-                      : 'When you create an upcoming trip with departure dates, automated 14-day, 7-day, 3-day, and 24-hour reminders will appear here.'}
-                  </p>
-                </div>
-              </div>
-            ) : (
-              notifications.map((n) => (
-                <div
-                  key={n.id}
-                  onClick={() => handleAction(n)}
-                  className={`p-3.5 rounded-2xl border transition-all cursor-pointer relative space-y-2 ${
-                    !n.isRead
-                      ? 'bg-purple-50/80 dark:bg-purple-950/40 border-purple-300 dark:border-purple-800 shadow-xs ring-1 ring-purple-400/20'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-purple-200'
-                  }`}
-                >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-200 dark:bg-purple-900 text-purple-900 dark:text-purple-200 shrink-0">
-                        {getTriggerLabel(n.trigger)}
-                      </span>
-                      <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
-                        {n.tripName}
-                      </span>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={(e) => handleDismiss(n.id, e)}
-                      className="text-slate-400 hover:text-rose-500 transition-colors p-1"
-                      title={isFr ? 'Supprimer le rappel' : 'Dismiss reminder'}
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+            <>
+              {notifications.length === 0 ? (
+                <div className="py-8 text-center space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center">
+                    <CheckCircle2 className="w-6 h-6" />
                   </div>
-
-                  <div>
-                    <h4 className="font-bold text-xs text-slate-900 dark:text-white">
-                      {n.title}
-                    </h4>
-                    <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
-                      {n.message}
+                  <div className="space-y-1">
+                    <p className="font-bold text-slate-800 dark:text-slate-200 text-sm">
+                      {isFr ? 'Aucun rappel de départ actif' : 'No active departure reminders'}
+                    </p>
+                    <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                      {isFr
+                        ? 'Lorsque vous créez un voyage à venir avec des dates de départ, des rappels automatiques à 14 jours, 7 jours, 3 jours et 24 heures s’affichent ici.'
+                        : 'When you create an upcoming trip with departure dates, automated 14-day, 7-day, 3-day, and 24-hour reminders will appear here.'}
                     </p>
                   </div>
+                </div>
+              ) : (
+                notifications.map((n) => (
+                  <div
+                    key={n.id}
+                    onClick={() => handleAction(n)}
+                    className={`p-3.5 rounded-2xl border transition-all cursor-pointer relative space-y-2 ${
+                      !n.isRead
+                        ? 'bg-purple-50/80 dark:bg-purple-950/40 border-purple-300 dark:border-purple-800 shadow-xs ring-1 ring-purple-400/20'
+                        : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-purple-200'
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-200 dark:bg-purple-900 text-purple-900 dark:text-purple-200 shrink-0">
+                          {getTriggerLabel(n.trigger)}
+                        </span>
+                        <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
+                          {n.tripName}
+                        </span>
+                      </div>
 
-                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-                    <span className="text-[10px] text-slate-400">
-                      {isFr ? 'Toucher pour ouvrir l’espace voyage' : 'Tap to open trip workspace'}
-                    </span>
-                    <span className="font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1">
-                      <span>{n.actionLabel}</span>
-                      <ExternalLink className="w-3 h-3" />
+                      <button
+                        type="button"
+                        onClick={(e) => handleDismiss(n.id, e)}
+                        className="text-slate-400 hover:text-rose-500 transition-colors p-1"
+                        title={isFr ? 'Supprimer le rappel' : 'Dismiss reminder'}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+
+                    <div>
+                      <h4 className="font-bold text-xs text-slate-900 dark:text-white">
+                        {n.title}
+                      </h4>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                        {n.message}
+                      </p>
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+                      <span className="text-[10px] text-slate-400">
+                        {isFr ? 'Toucher pour ouvrir l’espace voyage' : 'Tap to open trip workspace'}
+                      </span>
+                      <span className="font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1">
+                        <span>{n.actionLabel}</span>
+                        <ExternalLink className="w-3 h-3" />
+                      </span>
+                    </div>
+                  </div>
+                ))
+              )}
+
+              {/* Scheduled Server Email Departure Alerts */}
+              {scheduledAlerts.length > 0 && (
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+                      <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
+                        {isFr ? 'Alertes courriel planifiées' : 'Scheduled Email Alerts'}
+                      </h4>
+                    </div>
+                    <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[200px]">
+                      {hasEmail
+                        ? userEmail
+                        : (isFr ? 'Connectez-vous pour les courriels' : 'Sign in for email delivery')}
                     </span>
                   </div>
+
+                  {!hasEmail && (
+                    <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-xl px-3 py-2">
+                      {isFr
+                        ? 'Connectez-vous avec votre adresse courriel pour recevoir ces rappels automatiquement dans votre boîte de réception.'
+                        : 'Sign in with your email address to receive these scheduled alerts automatically in your inbox.'}
+                    </p>
+                  )}
+
+                  <div className="space-y-1.5">
+                    {scheduledAlerts.map((item) => {
+                      const badge = getScheduleStatusBadge(item.status);
+                      return (
+                        <div
+                          key={item.markKey}
+                          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <div className="flex items-center gap-1.5 flex-wrap">
+                              <span className="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[170px]">
+                                {item.tripName}
+                              </span>
+                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                                {getTriggerLabel(item.trigger)}
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+                              <Clock className="w-3 h-3 shrink-0" />
+                              <span>
+                                {item.status === 'SENT' && item.sentAt
+                                  ? (isFr ? `Envoyé le ${formatAlertDateTime(item.sentAt)}` : `Sent ${formatAlertDateTime(item.sentAt)}`)
+                                  : formatAlertDateTime(item.scheduledAtIso)}
+                              </span>
+                              <span>·</span>
+                              <span>{isFr ? 'Courriel' : 'Email'}</span>
+                            </p>
+                          </div>
+                          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${badge.cls}`}>
+                            {badge.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
                 </div>
-              ))
-            )
+              )}
+            </>
           ) : (
             /* Settings tab */
             <div className="space-y-4 text-xs">

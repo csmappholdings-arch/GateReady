@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { Trip, Bag, BagType, BagMaterial, WeightUnit, DepartureReminder, getBagEmptyWeightLbs, getUpdatedBagLabelForType, TravelType } from '../types/travel';
+import { Trip, Bag, BagType, BagMaterial, WeightUnit, DepartureReminder, JoinedOwner, getBagEmptyWeightLbs, getUpdatedBagLabelForType, TravelType } from '../types/travel';
 import { initialTrips } from '../data/seedTrips';
 import { getDefaultDepartureReminders } from '../data/defaultReminders';
 import { useAuth } from './AuthContext';
@@ -9,6 +9,12 @@ import {
   deleteTripFromCloud, 
   syncLocalTripsToCloud 
 } from '../lib/firebase';
+import {
+  subscribeToJoinedOwners,
+  subscribeToOwnerSharedTrips,
+  syncOwnerSharedIndex,
+  leaveSharedOwner
+} from '../lib/companions';
 import { clearDemoLuggageProfiles } from '../utils/luggageLibrary';
 import { createAirCanadaSampleTrip } from '../data/sampleTrip';
 import { markValueMomentReached } from '../utils/valueMoment';
@@ -19,6 +25,9 @@ export type CloudSyncStatus = 'synced' | 'syncing' | 'offline' | 'guest';
 
 interface PackingContextType {
   trips: Trip[];
+  sharedTrips: Trip[];
+  joinedOwners: JoinedOwner[];
+  leaveSharedTripGroup: (owner: JoinedOwner) => Promise<void>;
   currentTrip: Trip | null;
   selectedBagId: string | null;
   weightUnit: WeightUnit;
@@ -195,6 +204,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [currentTripId, setCurrentTripId] = useState<string>(() => {
     return trips[0]?.id || '';
   });
+  const [sharedTrips, setSharedTrips] = useState<Trip[]>([]);
+  const [joinedOwners, setJoinedOwners] = useState<JoinedOwner[]>([]);
 
   const [selectedBagId, setSelectedBagId] = useState<string | null>(null);
   const [activePackerFilter, setActivePackerFilter] = useState<string>('ALL');
@@ -280,6 +291,11 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   useEffect(() => {
     tripsRef.current = trips;
   }, [trips]);
+
+  const sharedTripsRef = useRef(sharedTrips);
+  useEffect(() => {
+    sharedTripsRef.current = sharedTrips;
+  }, [sharedTrips]);
 
   // Track recent local updates to protect against stale remote onSnapshot races
   const recentLocalUpdatesRef = useRef<Map<string, { updatedAt: number; trip: Trip }>>(new Map());
@@ -378,11 +394,73 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     return () => unsubscribe();
   }, [user]);
 
-  // Cloud helper to persist a trip mutation
+  // Keep owner's /users/{uid}/shared_index/trips synced with non-demo trip IDs
+  const lastSharedIndexKeyRef = useRef<string>('');
+  useEffect(() => {
+    if (!user) {
+      lastSharedIndexKeyRef.current = '';
+      return;
+    }
+    const ownedNonDemoTripIds = trips
+      .filter((t) => !t.isDemo && !t.id.startsWith('trip-demo-') && !t.ownerUid?.startsWith('__none__'))
+      .map((t) => t.id);
+    const key = `${user.uid}:${ownedNonDemoTripIds.join(',')}`;
+    if (lastSharedIndexKeyRef.current === key) return;
+    lastSharedIndexKeyRef.current = key;
+    syncOwnerSharedIndex(user.uid, user.email || '', user.displayName || 'Traveler', ownedNonDemoTripIds);
+  }, [user, trips]);
+
+  // Subscribe to joined companion owners and their shared trips
+  useEffect(() => {
+    if (!user) {
+      setJoinedOwners([]);
+      setSharedTrips([]);
+      return;
+    }
+
+    const unsubJoined = subscribeToJoinedOwners(user.uid, (owners) => {
+      setJoinedOwners(owners);
+    });
+    return () => unsubJoined();
+  }, [user]);
+
+  useEffect(() => {
+    if (!user || joinedOwners.length === 0) {
+      setSharedTrips([]);
+      return;
+    }
+
+    const tripsByOwner = new Map<string, Trip[]>();
+    const emitAllShared = () => {
+      const merged = Array.from(tripsByOwner.values()).flat();
+      setSharedTrips(merged);
+    };
+
+    const unsubs = joinedOwners.map((owner) =>
+      subscribeToOwnerSharedTrips(
+        owner,
+        (ownerTrips) => {
+          tripsByOwner.set(owner.ownerUid, ownerTrips);
+          emitAllShared();
+        },
+        (revokedOwnerUid) => {
+          tripsByOwner.delete(revokedOwnerUid);
+          emitAllShared();
+        }
+      )
+    );
+
+    return () => {
+      unsubs.forEach((u) => u());
+    };
+  }, [user, joinedOwners]);
+
+  // Cloud helper to persist a trip mutation (supports both owned trips and companion-shared trips)
   const persistTripToCloud = useCallback((updatedTrip: Trip) => {
     if (!user) return;
+    const targetOwnerUid = updatedTrip.ownerUid || user.uid;
     setCloudSyncStatus('syncing');
-    saveTripToCloud(user.uid, updatedTrip)
+    saveTripToCloud(targetOwnerUid, updatedTrip)
       .then(() => {
         setCloudSyncStatus('synced');
         setLastSyncedAt(new Date());
@@ -391,6 +469,46 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         console.warn('Error saving trip to cloud:', err);
         setCloudSyncStatus('offline');
       });
+  }, [user]);
+
+  // Helper to apply a trip mutation cleanly to either owned trips or shared trips
+  const applyTripMutation = useCallback((tripId: string, updater: (trip: Trip) => Trip | null): Trip | null => {
+    let savedTrip: Trip | null = null;
+    if (tripsRef.current.some((t) => t.id === tripId)) {
+      setTrips((prev) =>
+        prev.map((t) => {
+          if (t.id !== tripId) return t;
+          const next = updater(t);
+          if (!next) return t;
+          savedTrip = next;
+          return next;
+        })
+      );
+    } else if (sharedTripsRef.current.some((t) => t.id === tripId)) {
+      setSharedTrips((prev) =>
+        prev.map((t) => {
+          if (t.id !== tripId) return t;
+          const next = updater(t);
+          if (!next) return t;
+          savedTrip = next;
+          return next;
+        })
+      );
+    }
+    if (savedTrip) {
+      persistTripToCloud(savedTrip);
+    }
+    return savedTrip;
+  }, [persistTripToCloud]);
+
+  const leaveSharedTripGroup = useCallback(async (owner: JoinedOwner) => {
+    if (!user) return;
+    await leaveSharedOwner({ memberUid: user.uid, owner });
+    setSharedTrips((prev) => prev.filter((t) => t.ownerUid !== owner.ownerUid));
+    setCurrentTripId((prev) => {
+      const stillOwned = tripsRef.current.some((t) => t.id === prev);
+      return stillOwned ? prev : (tripsRef.current[0]?.id || '');
+    });
   }, [user]);
 
   // Cloud helper to delete a trip
@@ -422,7 +540,12 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }
   };
 
-  const currentTrip = trips.find((t) => t.id === currentTripId) || trips[0] || null;
+  const currentTrip =
+    trips.find((t) => t.id === currentTripId) ||
+    sharedTrips.find((t) => t.id === currentTripId) ||
+    trips[0] ||
+    sharedTrips[0] ||
+    null;
 
   // Sync selected bag when current trip changes
   useEffect(() => {
@@ -436,8 +559,10 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [currentTrip, selectedBagId]);
 
   const selectTrip = (trip: Trip) => {
-    // Single source of truth: re-read freshest trip from tripsRef or localStorage
-    let freshTrip = tripsRef.current.find((t) => t.id === trip.id);
+    // Single source of truth: re-read freshest trip from tripsRef, sharedTripsRef, or localStorage
+    let freshTrip =
+      tripsRef.current.find((t) => t.id === trip.id) ||
+      sharedTripsRef.current.find((t) => t.id === trip.id);
     if (!freshTrip) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -653,6 +778,10 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const deleteTrip = async (tripId: string): Promise<void> => {
+    // Companions cannot delete an owner's trip
+    if (sharedTripsRef.current.some((t) => t.id === tripId)) {
+      return;
+    }
     recordDeletedTripId(tripId);
 
     // Clean local storage immediately so reload cannot restore it
@@ -717,36 +846,25 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   ) => {
     if (!name.trim()) return;
 
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((bag) => {
-            if (bag.id !== bagId) return bag;
-            const targetPacker = packedFor || bag.assignedTo || trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
-            const newItem = {
-              id: 'item-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
-              name: name.trim(),
-              location: location.trim(),
-              quantity: Math.max(1, quantity),
-              isPacked: false,
-              packedFor: targetPacker
-            };
-            return {
-              ...bag,
-              items: [...bag.items, newItem]
-            };
-          })
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((bag) => {
+        if (bag.id !== bagId) return bag;
+        const targetPacker = packedFor || bag.assignedTo || trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
+        const newItem = {
+          id: 'item-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+          name: name.trim(),
+          location: location.trim(),
+          quantity: Math.max(1, quantity),
+          isPacked: false,
+          packedFor: targetPacker
         };
-        updatedTripToSave = updated;
-        return updated;
+        return {
+          ...bag,
+          items: [...bag.items, newItem]
+        };
       })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    }));
 
     // Fix 1: Fire save gate event on item added via organic builder
     if (typeof window !== 'undefined' && !tripId.startsWith('trip-demo-')) {
@@ -757,60 +875,39 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   };
 
   const toggleItemPacked = (tripId: string, bagId: string, itemId: string) => {
-    let updatedTripToSave: Trip | null = null;
     let markedPacked = false;
 
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((bag) => {
-            if (bag.id !== bagId) return bag;
-            return {
-              ...bag,
-              items: bag.items.map((item) => {
-                if (item.id !== itemId) return item;
-                if (!item.isPacked) markedPacked = true;
-                return { ...item, isPacked: !item.isPacked };
-              })
-            };
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((bag) => {
+        if (bag.id !== bagId) return bag;
+        return {
+          ...bag,
+          items: bag.items.map((item) => {
+            if (item.id !== itemId) return item;
+            if (!item.isPacked) markedPacked = true;
+            return { ...item, isPacked: !item.isPacked };
           })
         };
-        updatedTripToSave = updated;
-        return updated;
       })
-    );
+    }));
 
     if (markedPacked) {
       markValueMomentReached('ITEM_PACKED');
     }
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
   };
 
   const removeItem = (tripId: string, bagId: string, itemId: string) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((bag) => {
-            if (bag.id !== bagId) return bag;
-            return {
-              ...bag,
-              items: bag.items.filter((item) => item.id !== itemId)
-            };
-          })
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((bag) => {
+        if (bag.id !== bagId) return bag;
+        return {
+          ...bag,
+          items: bag.items.filter((item) => item.id !== itemId)
         };
-        updatedTripToSave = updated;
-        return updated;
       })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    }));
   };
 
   const moveItemBetweenBags = (
@@ -822,81 +919,72 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     targetMovedItemId?: string,
     mergeIntoItemId?: string
   ) => {
-    let updatedTripToSave: Trip | null = null;
+    applyTripMutation(tripId, (trip) => {
+      const sourceBag = trip.bags.find((b) => b.id === sourceBagId);
+      if (!sourceBag) return null;
+      const itemToMove = sourceBag.items.find((item) => item.id === itemId);
+      if (!itemToMove) return null;
 
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const sourceBag = trip.bags.find((b) => b.id === sourceBagId);
-        if (!sourceBag) return trip;
-        const itemToMove = sourceBag.items.find((item) => item.id === itemId);
-        if (!itemToMove) return trip;
+      const currentQty = typeof itemToMove.quantity === 'number' && itemToMove.quantity > 0 ? itemToMove.quantity : 1;
+      const moveQty = typeof quantityToMove === 'number' && quantityToMove > 0
+        ? Math.min(quantityToMove, currentQty)
+        : currentQty;
+      const remainingInSource = currentQty - moveQty;
 
-        const currentQty = typeof itemToMove.quantity === 'number' && itemToMove.quantity > 0 ? itemToMove.quantity : 1;
-        const moveQty = typeof quantityToMove === 'number' && quantityToMove > 0
-          ? Math.min(quantityToMove, currentQty)
-          : currentQty;
-        const remainingInSource = currentQty - moveQty;
-
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((bag) => {
-            if (bag.id === sourceBagId) {
-              return {
-                ...bag,
-                items: remainingInSource <= 0
-                  ? bag.items.filter((item) => item.id !== itemId)
-                  : bag.items.map((item) =>
-                      item.id === itemId ? { ...item, quantity: remainingInSource } : item
-                    )
-              };
-            }
-            if (bag.id === destBagId) {
-              if (mergeIntoItemId) {
-                const existingTarget = bag.items.find((item) => item.id === mergeIntoItemId);
-                if (existingTarget) {
-                  const existingQty = typeof existingTarget.quantity === 'number' && existingTarget.quantity > 0 ? existingTarget.quantity : 1;
-                  return {
-                    ...bag,
-                    items: bag.items.map((item) =>
-                      item.id === mergeIntoItemId
-                        ? { ...item, quantity: existingQty + moveQty }
-                        : item
-                    )
-                  };
-                }
+      return {
+        ...trip,
+        bags: trip.bags.map((bag) => {
+          if (bag.id === sourceBagId) {
+            return {
+              ...bag,
+              items: remainingInSource <= 0
+                ? bag.items.filter((item) => item.id !== itemId)
+                : bag.items.map((item) =>
+                    item.id === itemId ? { ...item, quantity: remainingInSource } : item
+                  )
+            };
+          }
+          if (bag.id === destBagId) {
+            if (mergeIntoItemId) {
+              const existingTarget = bag.items.find((item) => item.id === mergeIntoItemId);
+              if (existingTarget) {
+                const existingQty = typeof existingTarget.quantity === 'number' && existingTarget.quantity > 0 ? existingTarget.quantity : 1;
                 return {
                   ...bag,
-                  items: [...bag.items, { ...itemToMove, id: mergeIntoItemId, quantity: moveQty }]
-                };
-              }
-              if (targetMovedItemId) {
-                return {
-                  ...bag,
-                  items: [...bag.items, { ...itemToMove, id: targetMovedItemId, quantity: moveQty }]
-                };
-              }
-              if (remainingInSource > 0) {
-                const splitId = `item-split-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-                return {
-                  ...bag,
-                  items: [...bag.items, { ...itemToMove, id: splitId, quantity: moveQty }]
+                  items: bag.items.map((item) =>
+                    item.id === mergeIntoItemId
+                      ? { ...item, quantity: existingQty + moveQty }
+                      : item
+                  )
                 };
               }
               return {
                 ...bag,
-                items: [...bag.items, itemToMove]
+                items: [...bag.items, { ...itemToMove, id: mergeIntoItemId, quantity: moveQty }]
               };
             }
-            return bag;
-          })
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+            if (targetMovedItemId) {
+              return {
+                ...bag,
+                items: [...bag.items, { ...itemToMove, id: targetMovedItemId, quantity: moveQty }]
+              };
+            }
+            if (remainingInSource > 0) {
+              const splitId = `item-split-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+              return {
+                ...bag,
+                items: [...bag.items, { ...itemToMove, id: splitId, quantity: moveQty }]
+              };
+            }
+            return {
+              ...bag,
+              items: [...bag.items, itemToMove]
+            };
+          }
+          return bag;
+        })
+      };
+    });
   };
 
   const updateItemCustomWeight = (
@@ -905,29 +993,18 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     itemId: string,
     customWeightLbs: number | undefined
   ) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((bag) => {
-            if (bag.id !== bagId) return bag;
-            return {
-              ...bag,
-              items: bag.items.map((item) =>
-                item.id === itemId ? { ...item, customWeightLbs } : item
-              )
-            };
-          })
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((bag) => {
+        if (bag.id !== bagId) return bag;
+        return {
+          ...bag,
+          items: bag.items.map((item) =>
+            item.id === itemId ? { ...item, customWeightLbs } : item
+          )
         };
-        updatedTripToSave = updated;
-        return updated;
       })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    }));
   };
 
   const updateItemQuantity = (
@@ -941,29 +1018,18 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return;
     }
 
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((bag) => {
-            if (bag.id !== bagId) return bag;
-            return {
-              ...bag,
-              items: bag.items.map((item) =>
-                item.id === itemId ? { ...item, quantity } : item
-              )
-            };
-          })
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((bag) => {
+        if (bag.id !== bagId) return bag;
+        return {
+          ...bag,
+          items: bag.items.map((item) =>
+            item.id === itemId ? { ...item, quantity } : item
+          )
         };
-        updatedTripToSave = updated;
-        return updated;
       })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    }));
   };
 
   const updateItemPacker = (
@@ -972,29 +1038,18 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     itemId: string,
     packedFor: string
   ) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((bag) => {
-            if (bag.id !== bagId) return bag;
-            return {
-              ...bag,
-              items: bag.items.map((item) =>
-                item.id === itemId ? { ...item, packedFor } : item
-              )
-            };
-          })
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((bag) => {
+        if (bag.id !== bagId) return bag;
+        return {
+          ...bag,
+          items: bag.items.map((item) =>
+            item.id === itemId ? { ...item, packedFor } : item
+          )
         };
-        updatedTripToSave = updated;
-        return updated;
       })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    }));
   };
 
   const addBagToTrip = (
@@ -1005,7 +1060,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     material?: BagMaterial, 
     emptyBagWeightLbs?: number
   ) => {
-    const trip = trips.find((t) => t.id === tripId);
+    const trip = tripsRef.current.find((t) => t.id === tripId) || sharedTripsRef.current.find((t) => t.id === tripId);
     const defaultOwner = assignedTo || trip?.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
     const mat: BagMaterial = material || (type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL');
     const emptyLbs: number = emptyBagWeightLbs ?? getBagEmptyWeightLbs({ type, material: mat });
@@ -1020,109 +1075,72 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       maxWeightLimitLbs: type === 'CHECKED' ? 50 : type === 'CARRY_ON' ? 22 : 15
     };
 
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const updated = {
-          ...t,
-          bags: [...t.bags, newBag]
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
+    applyTripMutation(tripId, (t) => ({
+      ...t,
+      bags: [...t.bags, newBag]
+    }));
     setSelectedBagId(newBag.id);
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
   };
 
   const addFamilyMember = (tripId: string, memberName: string) => {
     const trimmed = memberName.trim();
     if (!trimmed) return;
 
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const currentMembers = t.familyMembers || [];
-        if (currentMembers.includes(trimmed)) return t;
-        const updated = {
-          ...t,
-          familyMembers: [...currentMembers, trimmed]
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (t) => {
+      const currentMembers = t.familyMembers || [];
+      if (currentMembers.includes(trimmed)) return null;
+      return {
+        ...t,
+        familyMembers: [...currentMembers, trimmed]
+      };
+    });
   };
 
   const removeFamilyMember = (tripId: string, memberName: string) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const updated = {
-          ...t,
-          familyMembers: (t.familyMembers || []).filter((m) => m !== memberName)
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
+    applyTripMutation(tripId, (t) => ({
+      ...t,
+      familyMembers: (t.familyMembers || []).filter((m) => m !== memberName)
+    }));
 
     if (activePackerFilter === memberName) {
       setActivePackerFilter('ALL');
     }
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
   };
 
   const renameFamilyMember = (tripId: string, oldName: string, newName: string) => {
     const trimmed = newName.trim();
     if (!trimmed || trimmed === oldName) return;
 
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const updatedMembers = (t.familyMembers || []).map((m) => (m === oldName ? trimmed : m));
-        const updatedBags = t.bags.map((bag) => ({
-          ...bag,
-          assignedTo: bag.assignedTo === oldName ? trimmed : bag.assignedTo,
-          items: bag.items.map((item) => ({
-            ...item,
-            packedFor: item.packedFor === oldName ? trimmed : item.packedFor
-          }))
-        }));
-        const updated = {
-          ...t,
-          familyMembers: updatedMembers,
-          bags: updatedBags
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
+    applyTripMutation(tripId, (t) => {
+      const updatedMembers = (t.familyMembers || []).map((m) => (m === oldName ? trimmed : m));
+      const updatedBags = t.bags.map((bag) => ({
+        ...bag,
+        assignedTo: bag.assignedTo === oldName ? trimmed : bag.assignedTo,
+        items: bag.items.map((item) => ({
+          ...item,
+          packedFor: item.packedFor === oldName ? trimmed : item.packedFor
+        }))
+      }));
+      return {
+        ...t,
+        familyMembers: updatedMembers,
+        bags: updatedBags
+      };
+    });
 
     if (activePackerFilter === oldName) {
       setActivePackerFilter(trimmed);
     }
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
   };
 
   const updateTripDetails = async (
     tripId: string,
-    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'isArchived' | 'sharedWith'>>
+    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'isArchived' | 'sharedWith'>>
   ): Promise<Trip> => {
-    let targetTrip = tripsRef.current.find((t) => t.id === tripId);
+    const isSharedTrip = sharedTripsRef.current.some((t) => t.id === tripId);
+    let targetTrip =
+      tripsRef.current.find((t) => t.id === tripId) ||
+      sharedTripsRef.current.find((t) => t.id === tripId);
     if (!targetTrip) {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -1133,7 +1151,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       } catch {}
     }
     if (!targetTrip) {
-      targetTrip = trips.find((t) => t.id === tripId);
+      targetTrip = trips.find((t) => t.id === tripId) || sharedTrips.find((t) => t.id === tripId);
     }
     if (!targetTrip) {
       throw new Error(`Trip ${tripId} not found`);
@@ -1145,6 +1163,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...(details.companyName !== undefined ? { companyName: details.companyName.trim() } : {}),
       ...(details.seatClassOrCarSize !== undefined ? { seatClassOrCarSize: details.seatClassOrCarSize.trim() } : {}),
       ...(details.fareFamily !== undefined ? { fareFamily: details.fareFamily.trim() } : {}),
+      ...(details.flightNumber !== undefined ? { flightNumber: details.flightNumber.trim() } : {}),
       ...(details.travelType !== undefined ? { travelType: details.travelType } : {}),
       ...(details.originCity !== undefined ? { originCity: details.originCity.trim() } : {}),
       ...(details.destinationCity !== undefined ? { destinationCity: details.destinationCity.trim() } : {}),
@@ -1169,8 +1188,6 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...(details.sharedWith !== undefined ? { sharedWith: details.sharedWith } : {})
     };
 
-    // Ensure modeProfiles for the current active travelType keeps company, seatClass, aircraftType, fareFamily strictly in sync
-    // CRITICAL: Only sync to the active mode! Do NOT overwrite PLANE profile when active mode is CRUISE, TRAIN, CAR, or BUS!
     if (updated.travelType) {
       updated.modeProfiles = {
         ...(updated.modeProfiles || {}),
@@ -1188,20 +1205,25 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       };
     }
 
-    // 1. Write immediately to local single source of truth
     recentLocalUpdatesRef.current.set(tripId, { updatedAt: Date.now(), trip: updated });
-    const nextTrips = tripsRef.current.map((t) => (t.id === tripId ? updated : t));
-    tripsRef.current = nextTrips;
-    setTrips(nextTrips);
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTrips));
-    } catch {}
+    if (isSharedTrip) {
+      const nextShared = sharedTripsRef.current.map((t) => (t.id === tripId ? updated : t));
+      sharedTripsRef.current = nextShared;
+      setSharedTrips(nextShared);
+    } else {
+      const nextTrips = tripsRef.current.map((t) => (t.id === tripId ? updated : t));
+      tripsRef.current = nextTrips;
+      setTrips(nextTrips);
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextTrips));
+      } catch {}
+    }
 
-    // 2. Write-through to server with confirmation if authenticated
     if (user) {
+      const targetOwnerUid = updated.ownerUid || user.uid;
       setCloudSyncStatus('syncing');
       try {
-        await saveTripToCloud(user.uid, updated);
+        await saveTripToCloud(targetOwnerUid, updated);
         setCloudSyncStatus('synced');
         setLastSyncedAt(new Date());
       } catch (err) {
@@ -1219,64 +1241,43 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     bagId: string,
     tagInfo: Partial<import('../types/travel').LuggageTagInfo>
   ) => {
-    let updatedTripToSave: Trip | null = null;
+    applyTripMutation(tripId, (trip) => {
+      const existingTags = trip.luggageTags || {};
+      const currentTag = existingTags[bagId] || {
+        bagId,
+        travelerName: '',
+        phoneNumber: '',
+        email: '',
+        flightNumber: trip.flightNumber || trip.companyName || ''
+      };
 
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const existingTags = trip.luggageTags || {};
-        const currentTag = existingTags[bagId] || {
-          bagId,
-          travelerName: trip.familyMembers?.[0] || (isFr ? 'Voyageur' : 'Traveler'),
-          phoneNumber: '',
-          email: '',
-          flightNumber: trip.companyName || '',
-          rewardOffered: true
-        };
+      const updatedTag: import('../types/travel').LuggageTagInfo = {
+        ...currentTag,
+        ...tagInfo,
+        bagId,
+        updatedAt: new Date().toISOString()
+      };
 
-        const updatedTag: import('../types/travel').LuggageTagInfo = {
-          ...currentTag,
-          ...tagInfo,
-          bagId,
-          updatedAt: new Date().toISOString()
-        };
-
-        const updatedTrip = {
-          ...trip,
-          luggageTags: {
-            ...existingTags,
-            [bagId]: updatedTag
-          }
-        };
-
-        updatedTripToSave = updatedTrip;
-        return updatedTrip;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+      return {
+        ...trip,
+        luggageTags: {
+          ...existingTags,
+          [bagId]: updatedTag
+        }
+      };
+    });
   };
 
   const renameBag = (tripId: string, bagId: string, newLabel: string) => {
     const trimmed = newLabel.trim();
     if (!trimmed) return;
-    let updatedTripToSave: Trip | null = null;
 
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((b) =>
-            b.id === bagId ? { ...b, label: trimmed } : b
-          )
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((b) =>
+        b.id === bagId ? { ...b, label: trimmed } : b
+      )
+    }));
   };
 
   const updateBag = (
@@ -1284,123 +1285,67 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     bagId: string,
     updates: Partial<Pick<Bag, 'label' | 'type' | 'assignedTo' | 'maxWeightLimitLbs' | 'material' | 'emptyBagWeightLbs'>>
   ) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((b) => {
-            if (b.id !== bagId) return b;
-            const newType = updates.type !== undefined ? updates.type : b.type;
-            let resolvedMaxWeight = updates.maxWeightLimitLbs !== undefined ? updates.maxWeightLimitLbs : b.maxWeightLimitLbs;
-            let resolvedLabel = updates.label !== undefined ? updates.label.trim() : b.label;
-            if (updates.type !== undefined && updates.type !== b.type) {
-              if (updates.maxWeightLimitLbs === undefined || (updates.type !== 'CHECKED' && (resolvedMaxWeight ?? 0) >= 40)) {
-                resolvedMaxWeight = updates.type === 'CHECKED' ? 50 : updates.type === 'CARRY_ON' ? 22 : 15;
-              }
-              if (updates.label === undefined) {
-                resolvedLabel = getUpdatedBagLabelForType(b.label, updates.type);
-              }
-            }
-            return {
-              ...b,
-              label: resolvedLabel,
-              ...(updates.type !== undefined ? { type: updates.type } : {}),
-              ...(updates.assignedTo !== undefined ? { assignedTo: updates.assignedTo } : {}),
-              ...(resolvedMaxWeight !== undefined ? { maxWeightLimitLbs: resolvedMaxWeight } : {}),
-              ...(updates.material !== undefined ? { material: updates.material } : {}),
-              ...(updates.emptyBagWeightLbs !== undefined ? { emptyBagWeightLbs: updates.emptyBagWeightLbs } : {})
-            };
-          })
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((b) => {
+        if (b.id !== bagId) return b;
+        let resolvedMaxWeight = updates.maxWeightLimitLbs !== undefined ? updates.maxWeightLimitLbs : b.maxWeightLimitLbs;
+        let resolvedLabel = updates.label !== undefined ? updates.label.trim() : b.label;
+        if (updates.type !== undefined && updates.type !== b.type) {
+          if (updates.maxWeightLimitLbs === undefined || (updates.type !== 'CHECKED' && (resolvedMaxWeight ?? 0) >= 40)) {
+            resolvedMaxWeight = updates.type === 'CHECKED' ? 50 : updates.type === 'CARRY_ON' ? 22 : 15;
+          }
+          if (updates.label === undefined) {
+            resolvedLabel = getUpdatedBagLabelForType(b.label, updates.type);
+          }
+        }
+        return {
+          ...b,
+          label: resolvedLabel,
+          ...(updates.type !== undefined ? { type: updates.type } : {}),
+          ...(updates.assignedTo !== undefined ? { assignedTo: updates.assignedTo } : {}),
+          ...(resolvedMaxWeight !== undefined ? { maxWeightLimitLbs: resolvedMaxWeight } : {}),
+          ...(updates.material !== undefined ? { material: updates.material } : {}),
+          ...(updates.emptyBagWeightLbs !== undefined ? { emptyBagWeightLbs: updates.emptyBagWeightLbs } : {})
         };
-        updatedTripToSave = updated;
-        return updated;
       })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    }));
   };
 
   const removeBagFromTrip = (tripId: string, bagId: string) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.filter((b) => b.id !== bagId)
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.filter((b) => b.id !== bagId)
+    }));
   };
 
   const toggleGateCheckItem = (tripId: string, itemId: string) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          gateChecklist: (trip.gateChecklist || []).map((gc) =>
-            gc.id === itemId ? { ...gc, completed: !gc.completed } : gc
-          )
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      gateChecklist: (trip.gateChecklist || []).map((gc) =>
+        gc.id === itemId ? { ...gc, completed: !gc.completed } : gc
+      )
+    }));
   };
 
   const resetAllPacked = (tripId: string) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((b) => ({
-            ...b,
-            items: b.items.map((i) => ({ ...i, isPacked: false }))
-          }))
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((b) => ({
+        ...b,
+        items: b.items.map((i) => ({ ...i, isPacked: false }))
+      }))
+    }));
   };
 
   const markAllPacked = (tripId: string) => {
-    let updatedTripToSave: Trip | null = null;
-
-    setTrips((prev) =>
-      prev.map((trip) => {
-        if (trip.id !== tripId) return trip;
-        const updated = {
-          ...trip,
-          bags: trip.bags.map((b) => ({
-            ...b,
-            items: b.items.map((i) => ({ ...i, isPacked: true }))
-          }))
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((b) => ({
+        ...b,
+        items: b.items.map((i) => ({ ...i, isPacked: true }))
+      }))
+    }));
   };
 
   const updateDepartureSchedule = (
@@ -1409,45 +1354,29 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     departureTime: string,
     countdownEnabled: boolean
   ) => {
-    let updatedTripToSave: Trip | null = null;
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const updated = {
-          ...t,
-          departureDate,
-          departureTime,
-          departureCountdownEnabled: countdownEnabled,
-          departureReminders: t.departureReminders && t.departureReminders.length > 0
-            ? t.departureReminders
-            : getDefaultDepartureReminders(lang)
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (t) => ({
+      ...t,
+      departureDate,
+      departureTime,
+      departureCountdownEnabled: countdownEnabled,
+      departureReminders: t.departureReminders && t.departureReminders.length > 0
+        ? t.departureReminders
+        : getDefaultDepartureReminders(lang)
+    }));
   };
 
   const toggleDepartureReminder = (tripId: string, reminderId: string) => {
-    let updatedTripToSave: Trip | null = null;
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const currentReminders = t.departureReminders && t.departureReminders.length > 0
-          ? t.departureReminders
-          : getDefaultDepartureReminders(lang);
-        const updated = {
-          ...t,
-          departureReminders: currentReminders.map((r) =>
-            r.id === reminderId ? { ...r, completed: !r.completed } : r
-          )
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (t) => {
+      const currentReminders = t.departureReminders && t.departureReminders.length > 0
+        ? t.departureReminders
+        : getDefaultDepartureReminders(lang);
+      return {
+        ...t,
+        departureReminders: currentReminders.map((r) =>
+          r.id === reminderId ? { ...r, completed: !r.completed } : r
+        )
+      };
+    });
   };
 
   const addCustomReminder = (
@@ -1457,53 +1386,39 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     dueOffsetHours?: number
   ) => {
     if (!title.trim()) return;
-    let updatedTripToSave: Trip | null = null;
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const currentReminders = t.departureReminders && t.departureReminders.length > 0
-          ? t.departureReminders
-          : getDefaultDepartureReminders(lang);
-        const newRem: DepartureReminder = {
-          id: 'rem-custom-' + Date.now(),
-          title: title.trim(),
-          category,
-          dueOffsetHours: dueOffsetHours || (category === 'DAY_OF' ? 4 : 24),
-          completed: false,
-          isCustom: true
-        };
-        const updated = {
-          ...t,
-          departureReminders: [newRem, ...currentReminders]
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (t) => {
+      const currentReminders = t.departureReminders && t.departureReminders.length > 0
+        ? t.departureReminders
+        : getDefaultDepartureReminders(lang);
+      const newRem: DepartureReminder = {
+        id: 'rem-custom-' + Date.now(),
+        title: title.trim(),
+        category,
+        dueOffsetHours: dueOffsetHours || (category === 'DAY_OF' ? 4 : 24),
+        completed: false,
+        isCustom: true
+      };
+      return {
+        ...t,
+        departureReminders: [newRem, ...currentReminders]
+      };
+    });
   };
 
   const removeDepartureReminder = (tripId: string, reminderId: string) => {
-    let updatedTripToSave: Trip | null = null;
-    setTrips((prev) =>
-      prev.map((t) => {
-        if (t.id !== tripId) return t;
-        const currentReminders = t.departureReminders || [];
-        const updated = {
-          ...t,
-          departureReminders: currentReminders.filter((r) => r.id !== reminderId)
-        };
-        updatedTripToSave = updated;
-        return updated;
-      })
-    );
-    if (updatedTripToSave) persistTripToCloud(updatedTripToSave);
+    applyTripMutation(tripId, (t) => ({
+      ...t,
+      departureReminders: (t.departureReminders || []).filter((r) => r.id !== reminderId)
+    }));
   };
 
   return (
     <PackingContext.Provider
       value={{
         trips,
+        sharedTrips,
+        joinedOwners,
+        leaveSharedTripGroup,
         currentTrip,
         selectedBagId,
         weightUnit,

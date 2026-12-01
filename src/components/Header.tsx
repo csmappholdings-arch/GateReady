@@ -53,7 +53,9 @@ import {
 } from 'lucide-react';
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { AccountSyncModal } from './AccountSyncModal';
+import { CompanionsModal } from './CompanionsModal';
 import { deleteUserAccountAndData } from '../lib/firebase';
+import { subscribeToIncomingInvites } from '../lib/companions';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
@@ -136,6 +138,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [tripMenuOpen, setTripMenuOpen] = useState(false);
   const [accountSyncModalOpen, setAccountSyncModalOpen] = useState(false);
   const [accountSyncModalMode, setAccountSyncModalMode] = useState<'signin' | 'signup'>('signin');
+  const [companionsModalOpen, setCompanionsModalOpen] = useState(false);
+  const [incomingInvitesCount, setIncomingInvitesCount] = useState(0);
   const [isManualSyncing, setIsManualSyncing] = useState(false);
   const [tripToDeleteFromSettings, setTripToDeleteFromSettings] = useState<Trip | null>(null);
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
@@ -236,6 +240,17 @@ export const Header: React.FC<HeaderProps> = ({
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, []);
+
+  useEffect(() => {
+    if (!user?.email) {
+      setIncomingInvitesCount(0);
+      return;
+    }
+    const unsub = subscribeToIncomingInvites(user.email, (invites) => {
+      setIncomingInvitesCount(invites.length);
+    });
+    return () => unsub();
+  }, [user?.email]);
 
   const getTravelIcon = (type?: TravelType) => {
     switch (type) {
@@ -528,6 +543,38 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <div className="text-[10px] text-slate-500">
                         {isFr ? 'Eau, toilettes et prises par porte' : 'Water, restrooms & power by gate zone'}
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={lPath('/cabin-intel')}
+                    onClick={() => setToolsMenuOpen(false)}
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
+                  >
+                    <Plane className="w-4 h-4 text-indigo-600" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Coffres, sièges et prises (8 familles)' : 'Overhead bins, seats & power (8 families)'}
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={lPath('/cash-or-card')}
+                    onClick={() => setToolsMenuOpen(false)}
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
+                  >
+                    <Wallet className="w-4 h-4 text-emerald-600" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {isFr ? 'Argent comptant ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+                      </div>
+                      <div className="text-[10px] text-slate-500">
+                        {isFr ? 'Cartes, comptant, pourboires et DCC' : 'Cards, daily cash, tipping & DCC tips'}
                       </div>
                     </div>
                   </a>
@@ -1265,18 +1312,18 @@ export const Header: React.FC<HeaderProps> = ({
                       <p className="text-[10px] text-slate-400 mt-0.5">
                         {isFr
                           ? (tier === 'PLATINUM' || isMasterKey
-                              ? 'Voyageurs, bagages et voyages illimités · Priorité VIP'
+                              ? 'Voyageurs, bagages et voyages illimités · Partage familial'
                               : tier === 'GOLD'
                               ? 'Jusqu’à 2 voyageurs · Bagages et voyages illimités · Synchro infonuagique'
                               : tier === 'SILVER'
                               ? '1 voyageur · Bagages illimités · 2 voyages actifs'
                               : '1 voyageur · Max 2 bagages · 1 voyage actif')
                           : (tier === 'PLATINUM' || isMasterKey
-                              ? 'Unlimited travelers, bags & trips · VIP Priority'
+                              ? 'Unlimited travelers, bags & trips · Family sharing'
                               : tier === 'GOLD'
-                              ? 'Up to 6 travelers · Unlimited bags & trips · Cloud sync'
+                              ? 'Up to 2 travelers · Unlimited bags & trips · Cloud sync'
                               : tier === 'SILVER'
-                              ? 'Up to 2 travelers · Unlimited bags · 2 active trips'
+                              ? '1 traveler · Unlimited bags · 2 active trips'
                               : '1 traveler · Up to 2 bags · 1 active trip')}
                       </p>
                     </div>
@@ -1357,8 +1404,8 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-200 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-100 px-1.5 py-0.5 rounded-md shrink-0">
                         {isFr
-                          ? (isMasterKey ? 'VIP Maître' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Gold VIP' : 'Silver 1 mois')
-                          : (isMasterKey ? 'Master VIP' : tier === 'PLATINUM' ? 'Platinum VIP' : tier === 'GOLD' ? 'Gold VIP' : 'Silver 1-Month')}
+                          ? (isMasterKey ? 'VIP Maître' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver 1 mois')
+                          : (isMasterKey ? 'Master VIP' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver 1-Month')}
                       </span>
                     </div>
                   )}
@@ -1520,6 +1567,36 @@ export const Header: React.FC<HeaderProps> = ({
                     </button>
                   </div>
                 )}
+
+                {/* Family & Companion Sync in Settings */}
+                <div className="px-3.5 py-2.5 flex items-center justify-between border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center gap-2">
+                    <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                    <div>
+                      <p className="text-xs font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                        <span>{isFr ? 'Compagnons et famille' : 'Companions & Family'}</span>
+                        {incomingInvitesCount > 0 && (
+                          <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-emerald-500 text-white">
+                            {incomingInvitesCount}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-[10px] text-slate-400">
+                        {isFr ? 'Invitations et voyages partagés' : 'Manage invites & shared trips'}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSettingsOpen(false);
+                      setCompanionsModalOpen(true);
+                    }}
+                    className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer border border-purple-200 dark:border-purple-800/40"
+                  >
+                    {isFr ? 'Gérer' : 'Manage'}
+                  </button>
+                </div>
 
                 {/* Onboarding Guide in Settings */}
                 {onOpenOnboarding && (
@@ -1703,8 +1780,8 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
                 )}
 
-                {/* Delete Current Trip: disabled or hidden if no current trip, uses custom modal */}
-                {currentTrip && (
+                {/* Delete Current Trip: owner-only, disabled or hidden if no current trip, uses custom modal */}
+                {currentTrip && (!currentTrip.ownerUid || !user || currentTrip.ownerUid === user.uid) && (
                   <div className="p-1.5">
                     <button
                       type="button"
@@ -1812,6 +1889,17 @@ export const Header: React.FC<HeaderProps> = ({
         onClose={() => setAccountSyncModalOpen(false)}
         initialMode={accountSyncModalMode}
         origin="header"
+      />
+
+      {/* Family & Companion Sync Modal */}
+      <CompanionsModal
+        isOpen={companionsModalOpen}
+        onClose={() => setCompanionsModalOpen(false)}
+        onOpenSharedTrip={() => {
+          if (onOpenDashboard) {
+            onOpenDashboard();
+          }
+        }}
       />
 
       {/* Settings Delete Trip Confirmation Modal */}
@@ -2451,6 +2539,38 @@ export const Header: React.FC<HeaderProps> = ({
                         </div>
                       </div>
                     </a>
+
+                    <a
+                      href={lPath('/cabin-intel')}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
+                    >
+                      <Plane className="w-4 h-4 text-indigo-600 shrink-0" />
+                      <div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Coffres, sièges et prises (8 familles)' : 'Overhead bins, seats & power (8 families)'}
+                        </div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={lPath('/cash-or-card')}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
+                    >
+                      <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {isFr ? 'Argent comptant ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+                        </div>
+                        <div className="text-[10px] text-slate-500">
+                          {isFr ? 'Cartes, comptant, pourboires et DCC' : 'Cards, daily cash, tipping & DCC tips'}
+                        </div>
+                      </div>
+                    </a>
                   </div>
                 )}
               </div>
@@ -2776,6 +2896,36 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                     )}
 
+                    {/* Companions & Family Sync in Mobile Settings */}
+                    <div className="flex items-center justify-between pb-2.5 border-b border-slate-100 dark:border-slate-800">
+                      <div className="flex items-center gap-2">
+                        <Users className="w-4 h-4 text-purple-600 shrink-0" />
+                        <div>
+                          <p className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
+                            <span>{isFr ? 'Compagnons et famille' : 'Companions & Family'}</span>
+                            {incomingInvitesCount > 0 && (
+                              <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-emerald-500 text-white">
+                                {incomingInvitesCount}
+                              </span>
+                            )}
+                          </p>
+                          <p className="text-[10px] text-slate-400">
+                            {isFr ? 'Invitations et voyages partagés' : 'Invites & shared trips'}
+                          </p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMobileMenuOpen(false);
+                          setCompanionsModalOpen(true);
+                        }}
+                        className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 cursor-pointer"
+                      >
+                        {isFr ? 'Gérer' : 'Manage'}
+                      </button>
+                    </div>
+
                     {/* Batch Actions for active trip if any */}
                     {currentTrip && (
                       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-1">
@@ -2801,17 +2951,19 @@ export const Header: React.FC<HeaderProps> = ({
                           <RotateCcw className="w-4 h-4 text-slate-400 shrink-0" />
                           <span className="font-semibold">{isFr ? 'Tout décocher' : 'Uncheck All Items'}</span>
                         </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setTripToDeleteFromSettings(currentTrip);
-                            setMobileMenuOpen(false);
-                          }}
-                          className="w-full text-left p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2 cursor-pointer"
-                        >
-                          <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
-                          <span className="font-semibold">{isFr ? 'Supprimer ce voyage' : 'Delete Current Trip'}</span>
-                        </button>
+                        {(!currentTrip.ownerUid || !user || currentTrip.ownerUid === user.uid) && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setTripToDeleteFromSettings(currentTrip);
+                              setMobileMenuOpen(false);
+                            }}
+                            className="w-full text-left p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2 cursor-pointer"
+                          >
+                            <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
+                            <span className="font-semibold">{isFr ? 'Supprimer ce voyage' : 'Delete Current Trip'}</span>
+                          </button>
+                        )}
                       </div>
                     )}
 

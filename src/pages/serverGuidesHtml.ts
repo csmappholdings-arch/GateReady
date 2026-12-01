@@ -19,6 +19,8 @@ import {
 } from '../data/airlineGuideSections';
 import { AppLang, localizePath } from '../i18n/config';
 import { ALL_TERMINAL_HUBS, HUB_REGIONS } from '../data/terminalHubsData';
+import { AIRCRAFT_DATABASE, localizeAircraftInfo } from '../data/aircraftData';
+import { ALL_CASH_OR_CARD_COUNTRIES, CASH_OR_CARD_VERIFIED_STAMP, localizeCashOrCardCountry } from '../data/cashOrCardData';
 import {
   CALCULATOR_INTRO_COPY_FR,
   CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR,
@@ -1645,6 +1647,135 @@ export function getTerminalMapsHtml(lang: AppLang = 'en-CA'): string {
 
       <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
         ${regionCards}
+      </section>
+    </div>
+  `;
+}
+
+export function getCabinIntelHtml(lang: AppLang = 'en-CA'): string {
+  const isFr = lang === 'fr-CA';
+  const rows = AIRCRAFT_DATABASE
+    .map((ac) => {
+      const loc = localizeAircraftInfo(ac, lang);
+      const isFree = ac.id === 'b737';
+      return `
+        <tr class="border-t border-slate-100">
+          <td class="py-3 px-4 font-bold text-slate-900">
+            ${loc.name}
+            ${isFree ? `<span class="ml-2 text-[10px] font-bold uppercase px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">${isFr ? 'Aperçu gratuit' : 'Free Preview'}</span>` : ''}
+          </td>
+          <td class="py-3 px-4 text-slate-700">${loc.seatSpecs.economyPitch} / ${loc.seatSpecs.economyWidth}</td>
+          <td class="py-3 px-4 text-slate-700">${loc.seatSpecs.seatLayout}</td>
+          <td class="py-3 px-4 text-slate-700">${loc.overheadBins.standardCarryOnVerdict}</td>
+          <td class="py-3 px-4 text-slate-600">${loc.inSeatPower.economy}</td>
+        </tr>
+      `;
+    })
+    .join('');
+
+  return `
+    <div class="space-y-8">
+      <section class="space-y-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">${
+          isFr
+            ? 'Infos cabine et dimensions typiques des sièges — 8 familles d’appareils'
+            : 'Aircraft Cabin Intel & Typical Seat Dimensions — 8 Commercial Families'
+        }</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          ${
+            isFr
+              ? 'Comparez l’espace dans les coffres à bagages, le format cabine standard (21,5 × 15,5 × 9 po), l’espacement et la largeur typiques des sièges, et la disponibilité des prises USB/CA sur 8 grandes familles d’avions commerciaux. La famille Boeing 737 est ouverte gratuitement ; Silver, Gold et Platinum débloquent les 8 familles.'
+              : 'Compare overhead bin capacity, standard carry-on fit (21.5 × 15.5 × 9 in), typical seat pitch and width, and USB/AC outlet availability across 8 major commercial aircraft families. Boeing 737 is open as a free preview; Silver, Gold, and Platinum unlock all 8 families.'
+          }
+        </p>
+        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
+          ${
+            isFr
+              ? 'Données de référence vérifiées en décembre 2026 — les dimensions des sièges et prises sont typiques et varient selon la compagnie aérienne et la configuration de cabine.'
+              : 'Reference data verified December 2026 — seat dimensions and power specs are typical ranges and vary by airline and cabin configuration.'
+          }
+        </div>
+      </section>
+
+      <section class="overflow-x-auto rounded-2xl border border-slate-200">
+        <table class="w-full text-left text-xs">
+          <thead class="bg-slate-50 text-slate-700 uppercase font-black tracking-wider text-[10px]">
+            <tr>
+              <th class="py-3 px-4">${isFr ? 'Appareil' : 'Aircraft Family'}</th>
+              <th class="py-3 px-4">${isFr ? 'Économie (pas / largeur)' : 'Economy Pitch / Width'}</th>
+              <th class="py-3 px-4">${isFr ? 'Configuration' : 'Layout'}</th>
+              <th class="py-3 px-4">${isFr ? 'Bagage cabine 21,5×15,5×9 po' : 'Standard Carry-On Fit'}</th>
+              <th class="py-3 px-4">${isFr ? 'Prises électriques' : 'Power Outlets'}</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows}
+          </tbody>
+        </table>
+      </section>
+    </div>
+  `;
+}
+
+export function getCashOrCardHtml(lang: AppLang = 'en-CA'): string {
+  const isFr = lang === 'fr-CA';
+  const regionMap = new Map<string, typeof ALL_CASH_OR_CARD_COUNTRIES>();
+  for (const country of ALL_CASH_OR_CARD_COUNTRIES) {
+    const loc = localizeCashOrCardCountry(country, lang);
+    const list = regionMap.get(loc.region) ?? [];
+    list.push(country);
+    regionMap.set(loc.region, list);
+  }
+
+  const sections = Array.from(regionMap.entries())
+    .map(([region, countries]) => {
+      const items = countries
+        .map((c) => {
+          const loc = localizeCashOrCardCountry(c, lang);
+          return `
+            <li class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <strong class="text-slate-900">${loc.displayName} (${c.currencyCode})</strong>
+                <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-purple-100 text-purple-800">${loc.acceptanceLabel}</span>
+              </div>
+              <div class="text-[11px] text-slate-600">${loc.displayCashNeeded}</div>
+            </li>
+          `;
+        })
+        .join('');
+      return `
+        <div class="space-y-3">
+          <h3 class="text-sm font-black uppercase tracking-wider text-purple-700">${region} (${countries.length})</h3>
+          <ul class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">${items}</ul>
+        </div>
+      `;
+    })
+    .join('');
+
+  const stamp = isFr ? CASH_OR_CARD_VERIFIED_STAMP.fr : CASH_OR_CARD_VERIFIED_STAMP.en;
+
+  return `
+    <div class="space-y-8">
+      <section class="space-y-3">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">${
+          isFr
+            ? 'Guides Argent comptant ou carte — 54 destinations mondiales (gratuit)'
+            : 'Global Cash-or-Card Guides — 54 Destinations (Free for Everyone)'
+        }</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">
+          ${
+            isFr
+              ? 'Vérifiez l’acceptation des cartes sans contact, le montant d’argent comptant quotidien conseillé, les normes de pourboire, les frais de guichet automatique et conversion dynamique (DCC) et les achats exigeant des espèces dans 54 pays.'
+              : 'Review contactless card acceptance, suggested daily cash pocket budgets, local tipping norms, ATM & dynamic currency conversion (DCC) traps, and cash-only expenses across 54 destinations worldwide.'
+          }
+        </p>
+        <div class="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+          ${stamp}
+        </div>
+      </section>
+
+      <section class="space-y-6">
+        ${sections}
       </section>
     </div>
   `;

@@ -4,6 +4,7 @@ import QRCode from 'qrcode';
 import { Trip, Bag, LuggageTagInfo } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { useAuthOptional } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
@@ -15,7 +16,7 @@ import {
   Copy, 
   Check, 
   ShieldCheck, 
-  Sparkles,
+  AlertTriangle,
   Crown,
   Lock,
   ArrowRight
@@ -61,6 +62,8 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
 }) => {
   const { updateLuggageTag } = usePacking();
   const { isPro, openPaywall } = useSubscription();
+  const auth = useAuthOptional();
+  const user = auth?.user ?? null;
   const { isFr } = useLanguage();
 
   const trialCtaLabel = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
@@ -69,46 +72,52 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
   const activeBagId = bag?.id || trip.bags[0]?.id || 'bag-primary';
   const existingTag: LuggageTagInfo | undefined = trip.luggageTags?.[activeBagId];
 
-  const [travelerName, setTravelerName] = useState(
-    existingTag?.travelerName || trip.familyMembers?.[0] || (isFr ? 'Voyageur' : 'Traveler')
-  );
-  const [phoneNumber, setPhoneNumber] = useState(existingTag?.phoneNumber || '+1 ');
-  const [email, setEmail] = useState(existingTag?.email || '');
-  const [flightNumber, setFlightNumber] = useState(existingTag?.flightNumber || trip.companyName || '');
-  const [bagColor, setBagColor] = useState(existingTag?.bagColor || 'Matte Black');
-  const [bagBrand, setBagBrand] = useState(existingTag?.bagBrand || 'Away');
-  const [bagStyle] = useState(
-    existingTag?.bagStyle || (isFr ? 'Valise rigide à 4 roues' : 'Hardshell 4-Wheel Spinner')
-  );
-  const [distinctiveNotes, setDistinctiveNotes] = useState(
-    existingTag?.distinctiveNotes ||
-      (isFr
-        ? 'Ruban fluo sur la poignée supérieure + cadenas TSA'
-        : 'Fluorescent ribbon on top handle + TSA Lock')
-  );
-  const [rewardOffered, setRewardOffered] = useState(
-    existingTag?.rewardOffered !== undefined ? existingTag.rewardOffered : true
-  );
+  const firstNamedMember = trip.familyMembers?.[0]?.trim();
+  const isGenericMemberName = !firstNamedMember || /^(traveler\s*\d*|voyageur\s*\d*)$/i.test(firstNamedMember);
+  const initialTravelerName =
+    existingTag?.travelerName ||
+    user?.displayName?.trim() ||
+    (!isGenericMemberName ? firstNamedMember : '') ||
+    '';
+  const initialEmail = existingTag?.email || user?.email?.trim() || '';
+  const initialFlightNumber = existingTag?.flightNumber || trip.flightNumber?.trim() || trip.companyName?.trim() || '';
+  const initialBagStyle =
+    existingTag?.bagStyle ||
+    (bag ? [bag.material, bag.type].filter(Boolean).join(' · ') : '');
 
+  const [travelerName, setTravelerName] = useState(initialTravelerName);
+  const [phoneNumber, setPhoneNumber] = useState(existingTag?.phoneNumber || '');
+  const [email, setEmail] = useState(initialEmail);
+  const [flightNumber, setFlightNumber] = useState(initialFlightNumber);
+  const [bagColor, setBagColor] = useState(existingTag?.bagColor || bag?.color || '');
+  const [bagBrand, setBagBrand] = useState(existingTag?.bagBrand || bag?.brand || '');
+  const [bagStyle] = useState(initialBagStyle);
+  const [distinctiveNotes, setDistinctiveNotes] = useState(existingTag?.distinctiveNotes || '');
+
+  const [validationError, setValidationError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  // Generate safe contact payload for QR Code (Never puts home street address to protect traveler's empty home)
-  const qrPayload = isFr
-    ? `BEGIN:VCARD
-VERSION:3.0
-FN:${travelerName}
-TEL:${phoneNumber}
-EMAIL:${email}
-NOTE:CONTACT PROPRIÉTAIRE BAGAGE : En voyage avec ${trip.companyName || 'compagnie aérienne'}. Si le bagage est retrouvé, veuillez appeler ou envoyer un WhatsApp immédiatement. ${rewardOffered ? 'Récompense généreuse offerte pour le retour sécuritaire.' : ''}
-END:VCARD`
-    : `BEGIN:VCARD
-VERSION:3.0
-FN:${travelerName}
-TEL:${phoneNumber}
-EMAIL:${email}
-NOTE:LUGGAGE OWNER CONTACT: Traveling on ${trip.companyName || 'Flight'}. If bag is found, please call/WhatsApp immediately. ${rewardOffered ? 'Generous reward offered for safe return.' : ''}
-END:VCARD`;
+  // Generate privacy-safe contact payload for QR Code (never embeds home street address)
+  const cleanName = travelerName.trim();
+  const cleanPhone = phoneNumber.trim();
+  const cleanEmail = email.trim();
+  const cleanFlight = flightNumber.trim();
+  const cleanNotes = distinctiveNotes.trim();
+  const carrierOrFlight = cleanFlight || trip.companyName?.trim() || '';
+
+  const vcardLines = [
+    'BEGIN:VCARD',
+    'VERSION:3.0',
+    cleanName ? `FN:${cleanName}` : '',
+    cleanPhone ? `TEL:${cleanPhone}` : '',
+    cleanEmail ? `EMAIL:${cleanEmail}` : '',
+    isFr
+      ? `NOTE:CONTACT PROPRIÉTAIRE BAGAGE${carrierOrFlight ? ` (${carrierOrFlight})` : ''}. Si ce bagage est retrouvé, veuillez joindre le propriétaire par téléphone ou courriel.${cleanNotes ? ` Repères : ${cleanNotes}` : ''}`
+      : `NOTE:LUGGAGE OWNER CONTACT${carrierOrFlight ? ` (${carrierOrFlight})` : ''}. If this bag is found, please call, message, or email the owner.${cleanNotes ? ` Markers: ${cleanNotes}` : ''}`,
+    'END:VCARD'
+  ].filter(Boolean);
+  const qrPayload = vcardLines.join('\n');
 
   useEffect(() => {
     if (isOpen && canvasRef.current) {
@@ -129,52 +138,87 @@ END:VCARD`;
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
-  const displayBagColor = isFr
-    ? (POPULAR_COLORS.find((c) => c.name === bagColor)?.nameFr || bagColor)
-    : bagColor;
-  const displayBagBrand = isFr
-    ? (POPULAR_BRANDS.find((b) => b.value === bagBrand)?.labelFr || bagBrand)
-    : bagBrand;
+  const displayBagColor = bagColor
+    ? isFr
+      ? (POPULAR_COLORS.find((c) => c.name === bagColor)?.nameFr || bagColor)
+      : bagColor
+    : '';
+  const displayBagBrand = bagBrand
+    ? isFr
+      ? (POPULAR_BRANDS.find((b) => b.value === bagBrand)?.labelFr || bagBrand)
+      : bagBrand
+    : '';
 
-  const handleSave = () => {
+  const triggerQrPaywall = () => {
+    openPaywall(
+      isFr
+        ? `Les étiquettes QR de bagages imprimables et enregistrables sans filigrane sont débloquées avec Silver+. ${trialCtaLabel} — ${trialTermsExact}`
+        : `Unwatermarked printable & downloadable emergency QR luggage tags are unlocked on Silver+ plans. ${trialCtaLabel} — ${trialTermsExact}`,
+      { bypassValueMoment: true, defaultShowPlans: true, context: 'feature_unlock' }
+    );
+  };
+
+  const validateRequiredContact = (): boolean => {
+    if (!cleanName || (!cleanPhone && !cleanEmail)) {
+      setValidationError(
+        isFr
+          ? 'Veuillez saisir le nom du voyageur et au moins un moyen de contact (téléphone ou courriel) avant d’enregistrer, télécharger ou imprimer.'
+          : 'Please enter the traveler name and at least one contact method (phone or email) before saving, downloading, or printing.'
+      );
+      return false;
+    }
+    setValidationError(null);
+    return true;
+  };
+
+  const handleSave = (): boolean => {
+    if (!isPro) {
+      triggerQrPaywall();
+      return false;
+    }
+    if (!validateRequiredContact()) return false;
     updateLuggageTag(trip.id, activeBagId, {
-      travelerName,
-      phoneNumber,
-      email,
-      flightNumber,
+      travelerName: cleanName,
+      phoneNumber: cleanPhone,
+      email: cleanEmail,
+      flightNumber: cleanFlight,
       bagColor,
       bagBrand,
       bagStyle,
-      distinctiveNotes,
-      rewardOffered
+      distinctiveNotes: cleanNotes
     });
+    return true;
   };
 
   const handleCopy = () => {
+    if (!isPro) {
+      triggerQrPaywall();
+      return;
+    }
+    if (!validateRequiredContact()) return;
+    const bagDetails = [displayBagBrand, displayBagColor, bagStyle].filter(Boolean).join(' · ');
     const text = isFr
       ? `COORDONNÉES D'URGENCE DU PROPRIÉTAIRE DU BAGAGE :
-Nom : ${travelerName}
-Téléphone / WhatsApp : ${phoneNumber}
-Courriel : ${email}
-Vol / PNR : ${flightNumber}
-Bagage : ${displayBagBrand} (${displayBagColor}, ${bagStyle})
-Signes distinctifs : ${distinctiveNotes}
-${rewardOffered ? '★ RÉCOMPENSE OFFERTE POUR RETOUR SÉCURITAIRE' : ''}`
+Nom : ${cleanName}
+Téléphone / WhatsApp : ${cleanPhone || '—'}
+Courriel : ${cleanEmail || '—'}
+Vol / PNR : ${cleanFlight || '—'}
+Bagage : ${bagDetails || (bag?.label || '—')}
+Signes distinctifs : ${cleanNotes || '—'}`
       : `LUGGAGE OWNER EMERGENCY INFO:
-Name: ${travelerName}
-Phone/WhatsApp: ${phoneNumber}
-Email: ${email}
-Flight / PNR: ${flightNumber}
-Bag: ${bagColor} ${bagBrand} (${bagStyle})
-Markers: ${distinctiveNotes}
-${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
+Name: ${cleanName}
+Phone/WhatsApp: ${cleanPhone || '—'}
+Email: ${cleanEmail || '—'}
+Flight / PNR: ${cleanFlight || '—'}
+Bag: ${bagDetails || (bag?.label || '—')}
+Markers: ${cleanNotes || '—'}`;
     navigator.clipboard.writeText(text);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
 
   const handleDownload = () => {
-    handleSave();
+    if (!handleSave()) return;
     if (!canvasRef.current) return;
     const link = document.createElement('a');
     link.download = `etiquette-qr-${bag?.label || 'bagage'}.png`;
@@ -183,7 +227,7 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
   };
 
   const handlePrint = () => {
-    handleSave();
+    if (!handleSave()) return;
     window.print();
   };
 
@@ -238,28 +282,22 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
               </div>
               <div className="text-left">
                 <p className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
-                  <span>{isFr ? 'Étiquette QR intelligente (Aperçu gratuit avec filigrane)' : 'Smart QR Luggage Tag (Free Watermarked Preview)'}</span>
+                  <span>{isFr ? 'Aperçu en direct avec filigrane' : 'Live Watermarked Preview'}</span>
                   <span className="text-[10px] bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 font-extrabold px-1.5 py-0.2 rounded">
-                    {isFr ? 'FONCTION SILVER' : 'SILVER FEATURE'}
+                    {isFr ? 'EXPORT SILVER+' : 'SILVER+ TO EXPORT'}
                   </span>
                 </p>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400">
                   {trialTermsExact}{' '}
                   {isFr
-                    ? 'Débloquez les étiquettes QR haute résolution imprimables sans filigrane (Silver+).'
-                    : 'Unlock high-resolution printable QR luggage tags without watermarks (Silver+).'}
+                    ? 'Passez à Silver+ pour télécharger, imprimer ou enregistrer sans filigrane.'
+                    : 'Upgrade to Silver+ to download, print, copy, or save unwatermarked tags.'}
                 </p>
               </div>
             </div>
             <button
               type="button"
-              onClick={() =>
-                openPaywall(
-                  isFr
-                    ? `Les étiquettes QR de bagages imprimables sans filigrane sont débloquées avec Silver+. ${trialCtaLabel} — ${trialTermsExact}`
-                    : `Unwatermarked printable emergency QR luggage tags are unlocked on Silver+ plans. ${trialCtaLabel} — ${trialTermsExact}`
-                )
-              }
+              onClick={triggerQrPaywall}
               className="w-full sm:w-auto h-9 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/30 active:scale-95 transition-all cursor-pointer shrink-0"
             >
               <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
@@ -270,7 +308,14 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
         )}
 
         {/* Content Area */}
-        <div className="p-5 sm:p-6 overflow-y-auto space-y-6">
+        <div className="p-5 sm:p-6 overflow-y-auto space-y-4">
+          {validationError && (
+            <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-xs text-rose-800 dark:text-rose-200 flex items-start gap-2">
+              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+              <span>{validationError}</span>
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             {/* Left Column: QR Code & Printable Card */}
             <div className="relative flex flex-col items-center p-5 rounded-2xl bg-purple-50/60 dark:bg-slate-800/60 border border-purple-100 dark:border-purple-900/60 text-center shadow-xs overflow-hidden">
@@ -291,22 +336,23 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
               </div>
 
               <div className="w-full text-left space-y-1 mt-2 text-xs">
-                <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-100">
-                  <span>{travelerName || (isFr ? 'Nom du voyageur' : 'Traveler Name')}</span>
-                  <span className="text-[10px] uppercase font-bold text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-950 px-2 py-0.5 rounded-md">
-                    {bag?.label || (isFr ? 'Bagage principal' : 'Primary Bag')}
+                <div className="flex items-center justify-between font-bold text-slate-800 dark:text-slate-100 gap-2">
+                  <span className={!cleanName ? 'text-slate-400 italic font-medium' : ''}>
+                    {cleanName || (isFr ? 'Nom du voyageur requis' : 'Traveler name required')}
+                  </span>
+                  <span className="text-[10px] uppercase font-bold text-purple-600 dark:text-purple-400 bg-purple-100 dark:bg-purple-950 px-2 py-0.5 rounded-md shrink-0">
+                    {bag?.label || (isFr ? 'Bagage' : 'Bag')}
                   </span>
                 </div>
-                <p className="text-slate-600 dark:text-slate-400 font-mono text-[11px]">
-                  {phoneNumber || (isFr ? '+1 Téléphone de contact' : '+1 Contact Phone')}
+                <p className={`font-mono text-[11px] ${cleanPhone ? 'text-slate-600 dark:text-slate-400' : 'text-slate-400 italic'}`}>
+                  {cleanPhone || (isFr ? 'Téléphone / WhatsApp (non défini)' : 'Phone / WhatsApp (not set)')}
                 </p>
-                <p className="text-slate-500 dark:text-slate-400 text-[11px] truncate">
-                  {email || (isFr ? 'Courriel d’urgence' : 'Emergency Email')}
+                <p className={`text-[11px] truncate ${cleanEmail ? 'text-slate-500 dark:text-slate-400' : 'text-slate-400 italic'}`}>
+                  {cleanEmail || (isFr ? 'Courriel de contact (non défini)' : 'Contact email (not set)')}
                 </p>
-                {rewardOffered && (
-                  <p className="text-[10px] font-black text-amber-600 dark:text-amber-400 flex items-center gap-1 pt-1">
-                    <Sparkles className="w-3 h-3 shrink-0" />
-                    <span>{isFr ? 'Récompense offerte si retourné en toute sécurité' : 'Reward Offered If Returned Safely'}</span>
+                {(displayBagBrand || displayBagColor || bagStyle) && (
+                  <p className="text-[10px] text-slate-500 dark:text-slate-400 pt-1">
+                    {[displayBagBrand, displayBagColor, bagStyle].filter(Boolean).join(' · ')}
                   </p>
                 )}
               </div>
@@ -315,18 +361,12 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
                 {!isPro ? (
                   <button
                     type="button"
-                    onClick={() =>
-                      openPaywall(
-                        isFr
-                          ? `Les étiquettes QR de bagages imprimables sans filigrane sont débloquées avec Silver+. ${trialCtaLabel} — ${trialTermsExact}`
-                          : `Unwatermarked printable emergency QR luggage tags are unlocked on Silver+ plans. ${trialCtaLabel} — ${trialTermsExact}`
-                      )
-                    }
+                    onClick={triggerQrPaywall}
                     className="w-full h-10 px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-black flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/30 cursor-pointer active:scale-95 transition-all"
                     title={trialTermsExact}
                   >
-                    <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                    <span>{trialCtaLabel}</span>
+                    <Lock className="w-3.5 h-3.5" />
+                    <span>{isFr ? 'Télécharger / Imprimer (Silver+)' : 'Download / Print (Silver+)'}</span>
                   </button>
                 ) : (
                   <>
@@ -388,14 +428,17 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
 
               <div>
                 <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
-                  {isFr ? 'Nom du voyageur' : 'Traveler Name'}
+                  {isFr ? 'Nom du voyageur *' : 'Traveler Name *'}
                 </label>
                 <input
                   type="text"
                   value={travelerName}
-                  onChange={(e) => setTravelerName(e.target.value)}
-                  placeholder={isFr ? 'ex. Marc Tremblay' : 'e.g. Alex Miller'}
-                  className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setTravelerName(e.target.value);
+                    if (validationError) setValidationError(null);
+                  }}
+                  placeholder={isFr ? 'Votre nom complet' : 'Your full name'}
+                  className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400"
                 />
               </div>
 
@@ -407,9 +450,12 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
                   <input
                     type="tel"
                     value={phoneNumber}
-                    onChange={(e) => setPhoneNumber(e.target.value)}
+                    onChange={(e) => {
+                      setPhoneNumber(e.target.value);
+                      if (validationError) setValidationError(null);
+                    }}
                     placeholder="+1 514-555-0192"
-                    className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400"
                   />
                 </div>
                 <div>
@@ -421,7 +467,7 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
                     value={flightNumber}
                     onChange={(e) => setFlightNumber(e.target.value)}
                     placeholder="AC 870 / Q7Z9"
-                    className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400"
                   />
                 </div>
               </div>
@@ -433,9 +479,12 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
                 <input
                   type="email"
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={isFr ? 'marc.voyage@exemple.com' : 'alex.travels@example.com'}
-                  className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (validationError) setValidationError(null);
+                  }}
+                  placeholder="name@example.com"
+                  className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400"
                 />
               </div>
 
@@ -459,6 +508,7 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
                       onChange={(e) => setBagColor(e.target.value)}
                       className="w-full h-9 px-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
                     >
+                      <option value="">{isFr ? 'Choisir une couleur...' : 'Select color...'}</option>
                       {POPULAR_COLORS.map((c) => (
                         <option key={c.name} value={c.name}>
                           {isFr ? c.nameFr : c.name}
@@ -475,6 +525,7 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
                       onChange={(e) => setBagBrand(e.target.value)}
                       className="w-full h-9 px-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
                     >
+                      <option value="">{isFr ? 'Choisir une marque...' : 'Select brand...'}</option>
                       {POPULAR_BRANDS.map((b) => (
                         <option key={b.value} value={b.value}>
                           {isFr ? b.labelFr : b.value}
@@ -486,30 +537,16 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
 
                 <div className="mt-2">
                   <label className="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">
-                    {isFr ? 'Signes distinctifs (Ruban / Autocollants / Cadenas)' : 'Distinctive Markers (Ribbon / Stickers / Lock)'}
+                    {isFr ? 'Signes distinctifs (optionnel)' : 'Distinctive Markers (Optional)'}
                   </label>
                   <input
                     type="text"
                     value={distinctiveNotes}
                     onChange={(e) => setDistinctiveNotes(e.target.value)}
-                    placeholder={isFr ? 'ex. Étiquette jaune fluo, ruban rouge sur la poignée' : 'e.g. Neon yellow tag, red ribbon on top handle'}
-                    className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    placeholder={isFr ? 'ex. Ruban sur la poignée, cadenas TSA' : 'e.g. Ribbon on top handle, TSA lock'}
+                    className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400"
                   />
                 </div>
-
-                <label className="flex items-center gap-2 mt-3 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rewardOffered}
-                    onChange={(e) => setRewardOffered(e.target.checked)}
-                    className="rounded text-purple-600 focus:ring-purple-500"
-                  />
-                  <span className="text-xs text-slate-700 dark:text-slate-300 font-semibold">
-                    {isFr
-                      ? 'Afficher visiblement « Récompense offerte » sur l’étiquette'
-                      : 'Prominently display "Reward Offered" on tag'}
-                  </span>
-                </label>
               </div>
             </div>
           </div>
@@ -520,17 +557,30 @@ ${rewardOffered ? '★ REWARD OFFERED FOR SAFE RETURN' : ''}`;
           <p className="text-[11px] text-slate-400">
             {isFr
               ? 'Astuce : plastifiez ou utilisez une pochette transparente pour chaque bagage enregistré.'
-              : 'Tip: Laminate or use a transparent plastic tag loop on all checked bags.'}
+              : 'Tip: Laminate or use a transparent tag loop on all checked bags.'}
           </p>
-          <button
-            onClick={() => {
-              handleSave();
-              onClose();
-            }}
-            className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shrink-0"
-          >
-            {isFr ? 'Enregistrer l’étiquette' : 'Save Tag'}
-          </button>
+          {isPro ? (
+            <button
+              type="button"
+              onClick={() => {
+                if (handleSave()) {
+                  onClose();
+                }
+              }}
+              className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shrink-0"
+            >
+              {isFr ? 'Enregistrer l’étiquette' : 'Save Tag'}
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={triggerQrPaywall}
+              className="h-9 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-purple-950 text-xs font-black flex items-center gap-1.5 cursor-pointer shrink-0"
+            >
+              <Lock className="w-3.5 h-3.5" />
+              <span>{isFr ? 'Enregistrer avec Silver+' : 'Save with Silver+'}</span>
+            </button>
+          )}
         </div>
       </div>
     </div>,

@@ -399,8 +399,49 @@ export interface SharedTripMember {
   invitedAt: string;
 }
 
+export type CompanionStatus = 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'REVOKED' | 'LEFT';
+
+export interface CompanionRecord {
+  slotId: string;
+  inviteId: string;
+  ownerUid: string;
+  inviteeEmail: string;
+  inviteeUid?: string;
+  inviteeName?: string;
+  status: CompanionStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface CompanionInvite {
+  id: string;
+  ownerUid: string;
+  ownerEmail: string;
+  ownerName: string;
+  slotId: string;
+  inviteeEmail: string;
+  inviteeUid?: string;
+  inviteeName?: string;
+  status: CompanionStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface JoinedOwner {
+  ownerUid: string;
+  ownerEmail: string;
+  ownerName: string;
+  inviteId: string;
+  slotId: string;
+  joinedAt: string;
+}
+
 export interface Trip {
   id: string;
+  ownerUid?: string;
+  ownerName?: string;
+  ownerEmail?: string;
+  memberUids?: string[];
   name: string;
   travelType: TravelType;
   companyName: string;

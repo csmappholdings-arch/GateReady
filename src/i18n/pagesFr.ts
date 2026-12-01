@@ -197,6 +197,28 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     heading: 'Plans de référence des aérogares',
     subheading: 'Schémas statiques de 33 grands aéroports en Amérique du Nord, Europe et Asie — stations d’eau, toilettes accessibles et prises électriques par zone de porte.',
     schemaType: 'WebApplication'
+  },
+  '/cabin-intel': {
+    path: '/cabin-intel',
+    title: 'Infos cabine d’avion et dimensions des sièges (8 familles) – GateReady',
+    description:
+      'Guide de référence statique : espace dans les coffres à bagages, espacement et largeur des sièges, compatibilité bagage de cabine (21,5 x 15,5 x 9 po), prises et Wi-Fi sur 8 familles d’avions.',
+    keywords:
+      'infos cabine avion, dimensions sièges avion, coffres à bagages Boeing 737, Airbus A320 bagage cabine, avion régional enregistrement porte',
+    heading: 'Infos cabine d’avion et dimensions des sièges',
+    subheading: 'Consultez la capacité des coffres, l’espacement et la largeur typiques des sièges, les prises USB/CA et le format cabine sur 8 familles d’appareils.',
+    schemaType: 'WebApplication'
+  },
+  '/cash-or-card': {
+    path: '/cash-or-card',
+    title: 'Guides Argent comptant ou carte (54 pays) – GateReady',
+    description:
+      'Guide gratuit des paiements par destination dans 54 pays : acceptation des cartes sans contact, argent de poche quotidien recommandé, pièges de conversion DCC, pourboires et achats en espèces.',
+    keywords:
+      'argent comptant ou carte voyage, guide paiement destination, pourboires par pays, frais guichet automatique DCC, carte sans contact voyage',
+    heading: 'Guides Argent comptant ou carte (54 pays)',
+    subheading: 'Référence gratuite sur l’acceptation des cartes, le comptant quotidien conseillé, les pourboires et les dépenses en espèces dans 54 destinations.',
+    schemaType: 'WebApplication'
   }
 };
 
@@ -523,7 +545,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <div class="space-y-1.5">
               <h3 class="font-bold text-indigo-900">Platinum (4,99 $/mois · 39,99 $/an)</h3>
               <p class="text-[11px] font-semibold text-indigo-700">Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.</p>
-              <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils, demandes prioritaires de mise à jour des tarifs et tout Gold inclus.</p>
+              <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils et tout Gold inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
               <a href="${platinumMonthlyUrl}" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $/mois)</a>

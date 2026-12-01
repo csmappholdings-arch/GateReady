@@ -176,5 +176,23 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     heading: 'Terminal Concourse Reference Maps',
     subheading: 'Static airport terminal schematics for 33 major hubs across North America, Europe, and Asia — water refill stations, accessible restrooms, and power outlets by gate zone.',
     schemaType: 'WebApplication'
+  },
+  '/cabin-intel': {
+    path: '/cabin-intel',
+    title: 'Aircraft Cabin Intel & Seat Dimensions (8 Families) – GateReady',
+    description: 'Static reference overhead bin space, seat pitch and width, carry-on sizer fit (21.5 x 15.5 x 9 in), and underseat outlet/Wi-Fi guides across 8 major aircraft families.',
+    keywords: 'aircraft cabin intel, overhead bin space, aircraft seat pitch width, Boeing 737 carry-on fit, Airbus A320 overhead bin, regional jet gate check',
+    heading: 'Aircraft Cabin Intel & Seat Dimensions',
+    subheading: 'Check overhead bin space, typical seat pitch and width, USB/AC power, and carry-on fit across 8 major commercial aircraft families.',
+    schemaType: 'WebApplication'
+  },
+  '/cash-or-card': {
+    path: '/cash-or-card',
+    title: 'Global Cash-or-Card Payment Guides (54 Countries) – GateReady',
+    description: 'Free destination payment guide across 54 countries: contactless card acceptance, daily cash budget recommendations, ATM and DCC fee traps, tipping norms, and cash-only items.',
+    keywords: 'cash or card travel guide, destination cash guide, tipping norms by country, dynamic currency conversion DCC ATM fees, contactless card acceptance',
+    heading: 'Cash-or-Card Destination Guides (54 Countries)',
+    subheading: 'Free reference guide on card acceptance, suggested daily cash, tipping norms, and cash-only expenses across 54 destinations worldwide.',
+    schemaType: 'WebApplication'
   }
 };

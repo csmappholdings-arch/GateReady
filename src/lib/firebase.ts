@@ -63,6 +63,62 @@ export const db = (firebaseConfig.firestoreDatabaseId && firebaseConfig.firestor
   ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
   : getFirestore(app);
 
+export enum OperationType {
+  CREATE = 'create',
+  UPDATE = 'update',
+  DELETE = 'delete',
+  LIST = 'list',
+  GET = 'get',
+  WRITE = 'write'
+}
+
+export interface FirestoreErrorInfo {
+  error: string;
+  operationType: OperationType;
+  path: string | null;
+  authInfo: {
+    userId?: string | null;
+    email?: string | null;
+    emailVerified?: boolean | null;
+    isAnonymous?: boolean | null;
+    tenantId?: string | null;
+    providerInfo?: {
+      providerId?: string | null;
+      email?: string | null;
+    }[];
+  };
+}
+
+export function handleFirestoreError(
+  error: unknown,
+  operationType: OperationType,
+  path: string | null,
+  options?: { rethrow?: boolean }
+): FirestoreErrorInfo {
+  const errInfo: FirestoreErrorInfo = {
+    error: error instanceof Error ? error.message : String(error),
+    authInfo: {
+      userId: auth.currentUser?.uid,
+      email: auth.currentUser?.email,
+      emailVerified: auth.currentUser?.emailVerified,
+      isAnonymous: auth.currentUser?.isAnonymous,
+      tenantId: auth.currentUser?.tenantId,
+      providerInfo:
+        auth.currentUser?.providerData?.map((provider) => ({
+          providerId: provider.providerId,
+          email: provider.email
+        })) || []
+    },
+    operationType,
+    path
+  };
+  console.error('Firestore Error: ', JSON.stringify(errInfo));
+  if (options?.rethrow !== false) {
+    throw new Error(JSON.stringify(errInfo));
+  }
+  return errInfo;
+}
+
 // Skill Requirement: Validate connection to Firestore on startup
 export async function testConnection(): Promise<boolean> {
   try {
@@ -70,9 +126,8 @@ export async function testConnection(): Promise<boolean> {
     return true;
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
-      console.warn("Firestore client is offline. Operating in offline/cached mode.");
+      console.warn('Firestore client is offline. Operating in offline/cached mode.');
     }
-    // Expected on initial boot if doc doesn't exist
     return false;
   }
 }
@@ -158,6 +213,7 @@ export async function syncUserProfile(user: User): Promise<void> {
     const updatePayload: Record<string, any> = {
       userId: user.uid,
       email: user.email || '',
+      emailLower: (user.email || '').trim().toLowerCase(),
       displayName: user.displayName || 'Traveler',
       photoURL: user.photoURL || '',
       updatedAt: new Date().toISOString()
@@ -173,7 +229,7 @@ export async function syncUserProfile(user: User): Promise<void> {
 
     await setDoc(userRef, updatePayload, { merge: true });
   } catch (err) {
-    console.error('Error saving user profile to cloud:', err);
+    handleFirestoreError(err, OperationType.WRITE, `users/${user.uid}`, { rethrow: false });
   }
 }
 
@@ -424,6 +480,8 @@ export function subscribeToUserTrips(
       }
       cloudTrips.push({
         id: tripId,
+        ownerUid: data.userId || userId,
+        memberUids: Array.isArray(data.memberUids) ? data.memberUids : [],
         name: data.name,
         travelType: data.travelType,
         companyName: data.companyName || '',
@@ -451,18 +509,20 @@ export function subscribeToUserTrips(
     });
     onSuccess(cloudTrips);
   }, (err) => {
-    console.error('Error listening to user trips:', err);
+    handleFirestoreError(err, OperationType.LIST, `users/${userId}/trips`, { rethrow: false });
     if (onError) onError(err);
   });
 }
 
 export async function saveTripToCloud(userId: string, trip: Trip): Promise<void> {
   if (!userId || !trip.id) return;
+  const path = `users/${userId}/trips/${trip.id}`;
   try {
     const tripRef = doc(db, 'users', userId, 'trips', trip.id);
     await setDoc(tripRef, {
       id: trip.id,
       userId: userId,
+      memberUids: Array.isArray(trip.memberUids) ? trip.memberUids.slice(0, 20) : [],
       name: trip.name,
       travelType: trip.travelType,
       companyName: trip.companyName || '',
@@ -489,19 +549,18 @@ export async function saveTripToCloud(userId: string, trip: Trip): Promise<void>
       updatedAt: new Date().toISOString()
     }, { merge: true });
   } catch (err) {
-    console.error(`Failed to save trip ${trip.id} to cloud:`, err);
-    throw err;
+    handleFirestoreError(err, OperationType.WRITE, path);
   }
 }
 
 export async function deleteTripFromCloud(userId: string, tripId: string): Promise<void> {
   if (!userId || !tripId) return;
+  const path = `users/${userId}/trips/${tripId}`;
   try {
     const tripRef = doc(db, 'users', userId, 'trips', tripId);
     await deleteDoc(tripRef);
   } catch (err) {
-    console.error(`Failed to delete trip ${tripId} from cloud:`, err);
-    throw err;
+    handleFirestoreError(err, OperationType.DELETE, path);
   }
 }
 
@@ -514,6 +573,7 @@ export async function syncLocalTripsToCloud(userId: string, localTrips: Trip[]):
       batch.set(tripRef, {
         id: trip.id,
         userId: userId,
+        memberUids: Array.isArray(trip.memberUids) ? trip.memberUids.slice(0, 20) : [],
         name: trip.name,
         travelType: trip.travelType,
         companyName: trip.companyName || '',
@@ -542,8 +602,7 @@ export async function syncLocalTripsToCloud(userId: string, localTrips: Trip[]):
     }
     await batch.commit();
   } catch (err) {
-    console.error('Failed to batch sync local trips to cloud:', err);
-    throw err;
+    handleFirestoreError(err, OperationType.WRITE, `users/${userId}/trips`);
   }
 }
 

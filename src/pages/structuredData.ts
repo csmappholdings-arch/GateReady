@@ -192,7 +192,10 @@ export function buildStructuredDataGraph(
     '/packing-list-7-day',
     '/tare-weight',
     '/entry-requirements',
-    '/requirements'
+    '/requirements',
+    '/terminal-maps',
+    '/cabin-intel',
+    '/cash-or-card'
   ]);
 
   if (isAirlineGuide) {

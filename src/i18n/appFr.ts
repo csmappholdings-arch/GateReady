@@ -55,15 +55,13 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
   PLATINUM: {
     ...PLAN_DEFINITIONS.PLATINUM,
     name: 'Platinum',
-    badge: 'VIP Tout-Inclus',
+    badge: 'Tout-Inclus',
     tagline: 'Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.',
     features: [
       'Voyageurs et membres de la famille illimités',
       'Voyages actifs illimités',
       'Bagages et balances illimités',
       'Partage familial sur appareils illimités',
-      'Demandes prioritaires de mise à jour des tarifs',
-      'Réponse prioritaire VIP du soutien',
       'Tout ce qui est inclus dans Gold'
     ]
   }

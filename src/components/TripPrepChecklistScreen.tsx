@@ -43,6 +43,11 @@ import {
 import { AirportCitySearchInput } from './AirportCitySearchInput';
 import { TerminalHubMapsAdvisor } from './TerminalHubMapsAdvisor';
 import { getDestinationSafetyIntel } from '../data/emergencyNumbers';
+import {
+  findCashOrCardByDestination,
+  localizeCashOrCardCountry,
+  CASH_OR_CARD_VERIFIED_STAMP
+} from '../data/cashOrCardData';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { useLanguage } from '../i18n/LanguageContext';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
@@ -87,7 +92,7 @@ interface JetLagAdvice {
 export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = ({ trip, initialSubTab }) => {
   const { updateTripDetails, addItemToBag, selectedBagId, tempUnit, setTempUnit } = usePacking();
   const { isPro, openPaywall } = useSubscription();
-  const { isFr } = useLanguage();
+  const { lang, isFr, lPath } = useLanguage();
   const activeTrialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
   const activeTrialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
 
@@ -356,100 +361,46 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
     return `${f}°F`;
   };
 
-  // 2. Travel Cash & Digital Payment Profile
+  // 2. Travel Cash & Digital Payment Profile (backed by 54-country Cash-or-Card reference guide)
   const cashProfile: CashAdviceProfile = useMemo(() => {
-    const lower = city.toLowerCase();
-
-    if (lower.includes('london') || lower.includes('uk')) {
-      return isFr ? {
-        digitalScore: 95,
-        ratingText: 'Société quasi sans argent comptant',
-        primaryAdvice: 'La quasi-totalité des autobus londoniens, du métro (Tube), des cafés et des marchés privilégient Apple/Google Pay ou la carte sans contact. Plusieurs commerces n’acceptent plus l’argent comptant.',
-        cardAcceptance: 'Acceptation à 99 % (Visa, Mastercard, Amex)',
-        contactlessSupport: 'Universel (Apple Pay / Google Pay / cartes sans contact)',
-        tippingCustom: 'Des frais de service discrétionnaires de 12,5 % sont habituellement inclus sur l’addition au restaurant. Le pourboire en espèces est facultatif.',
-        atmTips: 'Utilisez les guichets de banques reconnues (Barclays, HSBC, NatWest) pour éviter les frais des guichets indépendants.',
-        cashMandatoryFor: ['Rares étals de marché', 'Casiers à pièces d’urgence'],
-        recommendedDailyCashUSD: 15
-      } : {
-        digitalScore: 95,
-        ratingText: 'Virtually Cashless Society',
-        primaryAdvice: 'Almost all London buses, Tube stations, cafes, and markets strictly prefer contactless Apple/Google Pay or contactless cards. Many venues no longer accept cash.',
-        cardAcceptance: '99% Acceptance (Visa, Mastercard, Amex)',
-        contactlessSupport: 'Universal (Apple Pay / Google Pay / Contactless Cards)',
-        tippingCustom: 'Discretionary 12.5% service charge is usually pre-added to restaurant bills. Extra cash tip is optional.',
-        atmTips: 'Use bank-branch ATMs (Barclays, HSBC, NatWest) to avoid independent ATM surcharge fees.',
-        cashMandatoryFor: ['Rare small market stalls', 'Emergency coin lockers'],
-        recommendedDailyCashUSD: 15
-      };
-    } else if (lower.includes('tokyo') || lower.includes('japan')) {
-      return isFr ? {
-        digitalScore: 68,
-        ratingText: 'Dominance des espèces et cartes IC',
-        primaryAdvice: 'Bien que dépanneurs et grands magasins acceptent la carte, les petits restos de ramen, l’entrée des temples et les distributeurs de billets de train exigent des yens ou une carte Suica/Pasmo.',
-        cardAcceptance: 'Élevée dans les hôtels/grands magasins ; faible dans les petits restos et transports ruraux',
-        contactlessSupport: 'Suica/Pasmo (Apple Wallet) incontournable ; cartes Visa/Mastercard sans contact en hausse',
-        tippingCustom: 'Zéro pourboire strict. Laisser un supplément peut sembler déroutant ou impoli.',
-        atmTips: 'Les guichets 7-Eleven (Seven Bank) et des bureaux de poste acceptent les cartes étrangères avec les frais les plus bas.',
-        cashMandatoryFor: ['Distributeurs de ramen', 'Casiers en gare', 'Entrée de sanctuaires et temples', 'Petits izakayas'],
-        recommendedDailyCashUSD: 45
-      } : {
-        digitalScore: 68,
-        ratingText: 'Cash & IC Card Dominant',
-        primaryAdvice: 'While convenience stores and major stores take credit cards, small ramen shops, temple entrance tickets, and train ticket vending machines strictly require physical Yen or Suica/Pasmo IC cards.',
-        cardAcceptance: 'High in hotels/department stores; Low in small eateries & rural transit',
-        contactlessSupport: 'Suica/Pasmo (Apple Wallet) is supreme; contactless Visa/Mastercard growing',
-        tippingCustom: 'Strictly zero tipping. Leaving extra money can be seen as confusing or insulting.',
-        atmTips: '7-Eleven (Seven Bank) and Post Office ATMs reliably accept foreign debit cards with lowest exchange fees.',
-        cashMandatoryFor: ['Ramen ticket machines', 'Coin lockers at stations', 'Shrines & temple entry', 'Small izakayas'],
-        recommendedDailyCashUSD: 45
-      };
-    } else if (lower.includes('paris') || lower.includes('france') || lower.includes('europe') || lower.includes('rome')) {
-      return isFr ? {
-        digitalScore: 88,
-        ratingText: 'Carte et sans contact répandus avec petite réserve d’espèces',
-        primaryAdvice: 'Les cartes sont acceptées partout dès 1 €. Gardez de 20 € à 30 € en petite monnaie pour les toilettes publiques, boulangeries et comptoirs à espresso.',
-        cardAcceptance: '95 % (Visa, Mastercard ; Amex moins acceptée)',
-        contactlessSupport: 'Très élevé dans les restaurants, métros et boutiques',
-        tippingCustom: 'Le service est inclus par la loi. Arrondir de 1 € à 2 € pour un bon service est apprécié.',
-        atmTips: 'Refusez toujours la conversion en devise locale au guichet (« conversion dynamique ») et laissez votre banque convertir.',
-        cashMandatoryFor: ['Toilettes payantes (0,50 € – 1 €)', 'Petits marchés aux puces', 'Boulangeries sous 3 €', 'Pourboire de guide'],
-        recommendedDailyCashUSD: 25
-      } : {
-        digitalScore: 88,
-        ratingText: 'Card & Contactless Friendly with Modest Cash Reserve',
-        primaryAdvice: 'Cards are accepted everywhere for purchases over €1. Keep €20-€30 in small coins and notes for public WC facilities, bakeries (boulangeries), and street espresso counters.',
-        cardAcceptance: '95% (Visa, Mastercard; Amex less widely accepted)',
-        contactlessSupport: 'Very high across restaurants, metros, and shops',
-        tippingCustom: 'Service is included by law (service compris). Rounding up by €1-€2 for good service is appreciated.',
-        atmTips: 'Always decline the ATM conversion rate ("dynamic currency conversion") and let your home bank convert.',
-        cashMandatoryFor: ['Pay toilets (WC 50c - €1)', 'Small flea markets', 'Bakeries under €3', 'Tour guide gratuity'],
-        recommendedDailyCashUSD: 25
+    const matched = findCashOrCardByDestination(city);
+    if (matched) {
+      const loc = localizeCashOrCardCountry(matched, lang);
+      return {
+        digitalScore: matched.digitalScore,
+        ratingText: `${loc.displayName} (${matched.currencyCode}) — ${loc.acceptanceLabel}`,
+        primaryAdvice: `${loc.displayAcceptanceSummary} ${loc.displayCashNeeded}`,
+        cardAcceptance: loc.acceptanceLabel,
+        contactlessSupport: loc.displayAcceptanceSummary,
+        tippingCustom: loc.displayTippingNorm,
+        atmTips: loc.displayAtmGuidance,
+        cashMandatoryFor: loc.displayCashMandatoryFor,
+        recommendedDailyCashUSD: matched.recommendedDailyUsd
       };
     }
 
     return isFr ? {
       digitalScore: 82,
-      ratingText: 'Destination favorable au paiement numérique',
-      primaryAdvice: 'Les cartes principales et portefeuilles mobiles sont largement acceptés. Prévoyez un léger coussin en espèces pour pourboires, toilettes publiques et petits vendeurs.',
-      cardAcceptance: '90 %+ en zone urbaine',
-      contactlessSupport: 'Largement disponible sur les terminaux récents',
-      tippingCustom: '15 à 20 % habituels en Amérique du Nord ; vérifiez les usages locaux à l’étranger.',
-      atmTips: 'Utilisez les guichets situés à l’intérieur des succursales bancaires pour la sécurité et de meilleurs taux.',
-      cashMandatoryFor: ['Vendeurs ambulants', 'Pourboires voiturier/bagagiste', 'Casiers à pièces', 'Marchés aux puces'],
+      ratingText: 'Guide paiement général (destination non listée)',
+      primaryAdvice: 'Les cartes principales et portefeuilles mobiles sont largement acceptés en zone urbaine. Prévoyez un léger coussin en espèces pour pourboires, toilettes publiques et petits vendeurs.',
+      cardAcceptance: 'Cartes largement acceptées en ville',
+      contactlessSupport: 'Largement disponible sur les terminaux récents Visa/Mastercard',
+      tippingCustom: '15 à 20 % habituels en Amérique du Nord ; consultez le guide complet par pays pour vérifier les usages locaux.',
+      atmTips: 'Utilisez les guichets situés à l’intérieur des succursales bancaires et refusez toujours la conversion dynamique (DCC).',
+      cashMandatoryFor: ['Vendeurs ambulants et marchés locaux', 'Pourboires voiturier/bagagiste', 'Casiers à pièces et transports locaux'],
       recommendedDailyCashUSD: 25
     } : {
       digitalScore: 82,
-      ratingText: 'Digital Friendly Destination',
-      primaryAdvice: 'Major cards and smartphone wallet payments are widely supported. Carry a modest cash buffer for tips, public restrooms, and small independent vendors.',
-      cardAcceptance: '90%+ in metro areas',
-      contactlessSupport: 'Widely available across modern terminals',
-      tippingCustom: '15-20% standard in North America; check local regional customs abroad.',
-      atmTips: 'Use official bank ATMs inside bank lobbies for security and fair exchange rates.',
-      cashMandatoryFor: ['Street vendors', 'Valet & bellhop tips', 'Transit coin lockers', 'Flea markets'],
+      ratingText: 'General Payment Guidance',
+      primaryAdvice: 'Major cards and smartphone wallets are widely supported in metro areas. Carry a modest cash buffer for tips, public restrooms, and small independent vendors.',
+      cardAcceptance: 'Cards broadly accepted in cities',
+      contactlessSupport: 'Widely available across modern Visa/Mastercard terminals',
+      tippingCustom: '15–20% standard in North America; open the full 54-country Cash-or-Card guide to check local rules abroad.',
+      atmTips: 'Use official bank ATMs inside bank lobbies and always decline Dynamic Currency Conversion (pay in local currency).',
+      cashMandatoryFor: ['Street vendors & local markets', 'Valet & bellhop tips', 'Transit coin lockers'],
       recommendedDailyCashUSD: 25
     };
-  }, [city, isFr]);
+  }, [city, isFr, lang]);
 
   // 3. Jet Lag Intel
   const jetLagIntel: JetLagAdvice = useMemo(() => {
@@ -1155,26 +1106,29 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
               <Banknote className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>{isFr ? 'Conseiller espèces c. paiement numérique' : 'Travel Cash vs. Digital Payment Advisor'}</span>
+              <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+                <span>{isFr ? 'Guide espèces ou carte par pays' : 'Cash-or-Card Travel Payment Advisor'}</span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300">
                   {cashProfile.digitalScore}% {isFr ? 'prêt numérique' : 'Digital Readiness'}
                 </span>
-                {!isPro && (
-                  <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
-                    <Crown className="w-2.5 h-2.5 fill-purple-950" /> Silver+
-                  </span>
-                )}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isFr ? (
-                  <>Coutumes de paiement, sans contact et recommandations d’espèces pour <strong className="text-emerald-700 dark:text-emerald-300">{city}</strong></>
+                  <>Coutumes de paiement, pourboires et recommandations d’espèces pour <strong className="text-emerald-700 dark:text-emerald-300">{city || 'votre voyage'}</strong></>
                 ) : (
-                  <>Payment customs, contactless acceptance, and cash recommendations for <strong className="text-emerald-700 dark:text-emerald-300">{city}</strong></>
+                  <>Payment customs, tipping norms, and cash recommendations for <strong className="text-emerald-700 dark:text-emerald-300">{city || 'your trip'}</strong></>
                 )}
               </p>
             </div>
           </div>
+
+          <a
+            href={lPath('/cash-or-card')}
+            className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors"
+          >
+            <span>{isFr ? 'Voir les 54 pays' : 'Browse All 54 Countries'}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
         </div>
 
         {/* Quick Verdict Card */}
@@ -1190,7 +1144,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
           </div>
         </div>
 
-        {/* Interactive Cash Calculator (Full for Pro, Sample for Free) */}
+        {/* Interactive Cash Calculator (Free for all tiers) */}
         <div className="p-4 sm:p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
@@ -1255,81 +1209,54 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
           </div>
         </div>
 
-        {/* Pro Unlock Card for full detailed breakdown if not Pro */}
-        {!isPro ? (
-          <div className="p-4 rounded-2xl bg-gradient-to-r from-purple-950 via-slate-900 to-indigo-950 text-white border border-purple-500/40 flex items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <Crown className="w-5 h-5 text-amber-400 shrink-0" />
-              <div>
-                <p className="text-xs font-black text-white">
-                  {isFr ? 'Débloquez les coutumes de pourboire et le guide change GAB' : 'Unlock Tipping Customs & ATM FX Guide'}
-                </p>
-                <p className="text-[11px] text-purple-200">
-                  {isFr
-                    ? 'Voyez exactement où l’argent comptant est requis et les particularités sans contact avec Silver+.'
-                    : 'See exact mandatory cash locations and contactless quirks with Silver+.'}
-                </p>
-              </div>
-            </div>
-            <button
-              onClick={() =>
-                openPaywall(
-                  isFr
-                    ? `Les infos paiement à destination et pièges de change GAB sont débloquées avec Silver+. ${activeTrialCta} — ${activeTrialTerms}`
-                    : `Destination Payment Intelligence & ATM FX Traps are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
-                )
-              }
-              className="h-8 px-4 rounded-xl bg-amber-400 hover:bg-amber-500 text-purple-950 font-black text-xs uppercase tracking-wider shrink-0 cursor-pointer shadow-xs"
-            >
-              {isFr ? 'Essai gratuit 7 jours' : 'Try 7 days free'}
-            </button>
+        {/* Key Insights Grid (Open for all tiers) */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+            <span className="text-xs font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+              <Smartphone className="w-3.5 h-3.5" />
+              <span>{isFr ? 'Acceptation et sans contact' : 'Card & Contactless Acceptance'}</span>
+            </span>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {cashProfile.contactlessSupport}
+            </p>
           </div>
-        ) : (
-          /* Key Insights Grid for Pro Users */
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="text-xs font-bold text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
-                <Smartphone className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Sans contact et paiement mobile (Apple/Google)' : 'Contactless & Phone Pay (Apple/Google)'}</span>
-              </span>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                {cashProfile.contactlessSupport}
-              </p>
-            </div>
 
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Coutumes de pourboire et étiquette' : 'Tipping Customs & Etiquette'}</span>
-              </span>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                {cashProfile.tippingCustom}
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="text-xs font-bold text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
-                <Banknote className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Stratégie GAB et conversion de devises' : 'ATM & FX Conversion Strategy'}</span>
-              </span>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                {cashProfile.atmTips}
-              </p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
-              <span className="text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
-                <AlertTriangle className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Où l’argent comptant est strictement obligatoire :' : 'Where Cash is Strictly Mandatory:'}</span>
-              </span>
-              <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5 list-disc list-inside">
-                {cashProfile.cashMandatoryFor.map((item, idx) => (
-                  <li key={idx}>{item}</li>
-                ))}
-              </ul>
-            </div>
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+            <span className="text-xs font-bold text-amber-700 dark:text-amber-300 flex items-center gap-1.5">
+              <Wallet className="w-3.5 h-3.5" />
+              <span>{isFr ? 'Coutumes de pourboire et étiquette' : 'Tipping Customs & Etiquette'}</span>
+            </span>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {cashProfile.tippingCustom}
+            </p>
           </div>
-        )}
+
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+            <span className="text-xs font-bold text-sky-700 dark:text-sky-300 flex items-center gap-1.5">
+              <Banknote className="w-3.5 h-3.5" />
+              <span>{isFr ? 'Stratégie GAB et conversion de devises' : 'ATM & FX Conversion Strategy'}</span>
+            </span>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {cashProfile.atmTips}
+            </p>
+          </div>
+
+          <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 space-y-1">
+            <span className="text-xs font-bold text-rose-700 dark:text-rose-300 flex items-center gap-1.5">
+              <AlertTriangle className="w-3.5 h-3.5" />
+              <span>{isFr ? 'Où l’argent comptant est strictement obligatoire :' : 'Where Cash is Strictly Mandatory:'}</span>
+            </span>
+            <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-0.5 list-disc list-inside">
+              {cashProfile.cashMandatoryFor.map((item, idx) => (
+                <li key={idx}>{item}</li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="text-[11px] text-slate-500 dark:text-slate-400">
+          {isFr ? CASH_OR_CARD_VERIFIED_STAMP.fr : CASH_OR_CARD_VERIFIED_STAMP.en}
+        </div>
       </div>
 
       {/* ============================================================== */}

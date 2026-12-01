@@ -244,14 +244,6 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   };
 
   const handleOpenQrTagSafe = (bag: Bag) => {
-    if (!isPro) {
-      openPaywall(
-        isFr
-          ? `Les étiquettes bagage QR d’urgence sont débloquées avec les forfaits Silver+. ${activeTrialCta} — ${activeTrialTerms}`
-          : `Emergency QR Luggage Tags are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
-      );
-      return;
-    }
     setShowQrModalForBag(bag);
   };
 
@@ -849,15 +841,15 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                 className="h-8 px-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 text-xs font-bold hover:bg-indigo-100 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
                 title={
                   isFr
-                    ? (isPro ? 'Générer une étiquette QR d’urgence imprimable' : 'Étiquette bagage QR d’urgence (Silver+)')
-                    : (isPro ? 'Generate printable emergency QR luggage tag' : 'Emergency QR Luggage Tag (Silver+)')
+                    ? (isPro ? 'Générer une étiquette QR d’urgence imprimable' : 'Prévisualiser l’étiquette bagage QR d’urgence (aperçu filigrané)')
+                    : (isPro ? 'Generate printable emergency QR luggage tag' : 'Preview emergency QR luggage tag (watermarked preview)')
                 }
               >
                 <QrCode className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span>{isFr ? 'Étiquette QR' : 'QR Tag'}</span>
                 {!isPro && (
-                  <span className="inline-flex items-center gap-0.5 bg-amber-400 text-purple-950 font-black text-[9px] px-1.5 py-0.2 rounded shadow-2xs">
-                    <Lock className="w-2.5 h-2.5" /> SILVER+
+                  <span className="inline-flex items-center bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-200 font-black text-[9px] px-1.5 py-0.2 rounded shadow-2xs">
+                    {isFr ? 'APERÇU' : 'PREVIEW'}
                   </span>
                 )}
               </button>

@@ -8,7 +8,9 @@ import {
   findAircraftInfo,
   AircraftInfo,
   localizeAircraftInfo,
-  getAircraftCategoryFr
+  getAircraftCategoryFr,
+  CABIN_INTEL_VERIFIED_STAMP,
+  CABIN_SEAT_DISCLAIMER
 } from '../data/aircraftData';
 import { 
   Plane, 
@@ -97,7 +99,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
       case 'CRITICAL_GATE_CHECK':
         return (
           <span className="px-3 py-1 rounded-xl text-xs font-bold bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800 flex items-center gap-1.5">
-            <ShieldAlert className="w-3.5 h-3.5 text-rose-600 animate-pulse" />
+            <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
             <span>{isFr ? 'Critique : mise en soute obligatoire à la porte' : 'Critical: Valet Gate Check Mandate'}</span>
           </span>
         );
@@ -742,6 +744,41 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
           </div>
         </div>
 
+        {/* Section 0: Typical Seat Dimensions & Cabin Configuration */}
+        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+              <Compass className="w-3.5 h-3.5 text-purple-600" />
+              <span>{isFr ? 'Dimensions typiques des sièges par cabine' : 'Typical Seat Dimensions by Cabin Class'}</span>
+            </h3>
+            <span className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-0.5 rounded-lg border border-amber-200 dark:border-amber-800/60">
+              {isFr ? CABIN_SEAT_DISCLAIMER.fr : CABIN_SEAT_DISCLAIMER.en}
+            </span>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+              <span className="font-bold text-slate-900 dark:text-white block">{isFr ? 'Économie' : 'Economy'}</span>
+              <p className="text-slate-600 dark:text-slate-300">{isFr ? 'Espacement :' : 'Pitch:'} <strong>{displayAircraft.seatSpecs.economyPitch}</strong></p>
+              <p className="text-slate-600 dark:text-slate-300">{isFr ? 'Largeur :' : 'Width:'} <strong>{displayAircraft.seatSpecs.economyWidth}</strong></p>
+            </div>
+            {displayAircraft.seatSpecs.premiumEconomyPitch && (
+              <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+                <span className="font-bold text-slate-900 dark:text-white block">{isFr ? 'Économie Privilège' : 'Premium Economy'}</span>
+                <p className="text-slate-600 dark:text-slate-300">{isFr ? 'Espacement :' : 'Pitch:'} <strong>{displayAircraft.seatSpecs.premiumEconomyPitch}</strong></p>
+                <p className="text-slate-600 dark:text-slate-300">{isFr ? 'Largeur :' : 'Width:'} <strong>{displayAircraft.seatSpecs.premiumEconomyWidth}</strong></p>
+              </div>
+            )}
+            <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 space-y-1">
+              <span className="font-bold text-slate-900 dark:text-white block">{isFr ? 'Affaires / Première' : 'Business / First'}</span>
+              <p className="text-slate-600 dark:text-slate-300">{isFr ? 'Espacement / lit :' : 'Pitch / bed:'} <strong>{displayAircraft.seatSpecs.businessFirstPitch}</strong></p>
+              <p className="text-slate-600 dark:text-slate-300">{isFr ? 'Largeur :' : 'Width:'} <strong>{displayAircraft.seatSpecs.businessFirstWidth}</strong></p>
+            </div>
+          </div>
+          <p className="text-[11px] text-slate-500 dark:text-slate-400">
+            <strong>{isFr ? 'Ce qui varie selon la compagnie :' : 'What varies by airline:'}</strong> {displayAircraft.seatSpecs.variesByAirline}
+          </p>
+        </div>
+
         {/* Section 1: In-Seat Power & Plugs Telemetry */}
         <div className="space-y-3">
           <h3 className="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-slate-500 flex items-center gap-1.5">
@@ -873,6 +910,11 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
             </ul>
           </div>
         )}
+
+        <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-[11px] text-slate-500 dark:text-slate-400">
+          <span>{isFr ? CABIN_INTEL_VERIFIED_STAMP.fr : CABIN_INTEL_VERIFIED_STAMP.en}</span>
+          <span>{isFr ? CABIN_SEAT_DISCLAIMER.fr : CABIN_SEAT_DISCLAIMER.en}</span>
+        </div>
       </div>
     </div>
   );

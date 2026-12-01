@@ -2,7 +2,7 @@
   "entities": {
     "UserProfile": {
       "title": "UserProfile",
-      "description": "User profile metadata, account details, and subscription tier",
+      "description": "User profile metadata, account details, companion entitlement cap, travel wallet, and subscription tier",
       "type": "object",
       "properties": {
         "userId": {
@@ -13,18 +13,27 @@
           "type": "string",
           "description": "Email address of the user"
         },
+        "emailLower": {
+          "type": "string",
+          "description": "Normalized lowercase email address for companion invite matching"
+        },
         "displayName": {
           "type": "string",
           "description": "Full display name of the user"
         },
         "photoURL": {
           "type": "string",
-          "description": "Profile picture URL from Google Account"
+          "description": "Profile picture URL from account provider"
         },
         "subscriptionTier": {
           "type": "string",
-          "enum": ["FREE", "PRO"],
-          "description": "Active tier: FREE (1 traveler, max 1 of each bag type up to 3 total) or PRO (unlimited travelers and bags)"
+          "enum": ["FREE", "SILVER", "GOLD", "PLATINUM", "PRO"],
+          "description": "Active subscription tier"
+        },
+        "companionCap": {
+          "type": "string",
+          "enum": ["NONE", "GOLD", "PLATINUM"],
+          "description": "Server-validated companion sync cap derived from active tier, trial, or referral Platinum"
         },
         "subscriptionBillingCycle": {
           "type": "string",
@@ -35,9 +44,61 @@
           "type": "boolean",
           "description": "Flag indicating if user has active paid subscription"
         },
+        "isMasterKey": {
+          "type": "boolean",
+          "description": "Flag indicating lifetime master license key"
+        },
+        "manualLicenseKey": {
+          "type": "string",
+          "description": "Redeemed manual license key if active"
+        },
         "subscriptionExpiresAt": {
           "type": "string",
           "description": "ISO timestamp for next renewal or subscription expiration"
+        },
+        "trialStartedAt": {
+          "type": "string",
+          "description": "ISO timestamp when 7-day trial began"
+        },
+        "trialExpiresAt": {
+          "type": "string",
+          "description": "ISO timestamp when 7-day trial expires"
+        },
+        "trialUsed": {
+          "type": "boolean",
+          "description": "Flag indicating whether 7-day trial has been activated"
+        },
+        "referralCode": {
+          "type": "string",
+          "description": "Unique persistent referral code"
+        },
+        "referralsCount": {
+          "type": "number",
+          "description": "Number of completed referrals"
+        },
+        "referralCreditsMonths": {
+          "type": "number",
+          "description": "Total earned referral Platinum months"
+        },
+        "hasClaimedReferralMonth": {
+          "type": "boolean",
+          "description": "Flag indicating whether user claimed referral signup bonus"
+        },
+        "referralFreeMonthStartedAt": {
+          "type": "string",
+          "description": "ISO timestamp when referral Platinum month started"
+        },
+        "referralFreeMonthExpiresAt": {
+          "type": "string",
+          "description": "ISO timestamp when referral Platinum month expires"
+        },
+        "referredByCode": {
+          "type": "string",
+          "description": "Referral code used during signup"
+        },
+        "travelWallet": {
+          "type": "array",
+          "description": "Saved loyalty and travel wallet accounts"
         },
         "updatedAt": {
           "type": "string",
@@ -59,6 +120,10 @@
           "type": "string",
           "description": "Firebase Auth UID of the trip owner"
         },
+        "memberUids": {
+          "type": "array",
+          "description": "Optional list of companion member UIDs collaborating on this trip"
+        },
         "name": {
           "type": "string",
           "description": "Display title of the trip"
@@ -74,6 +139,22 @@
         "seatClassOrCarSize": {
           "type": "string",
           "description": "Seating tier, fare class, or vehicle class"
+        },
+        "fareFamily": {
+          "type": "string",
+          "description": "Fare family name"
+        },
+        "originCity": {
+          "type": "string",
+          "description": "Origin city"
+        },
+        "destinationCity": {
+          "type": "string",
+          "description": "Destination city"
+        },
+        "destinationCountry": {
+          "type": "string",
+          "description": "Destination country"
         },
         "departureDate": {
           "type": "string",
@@ -99,9 +180,41 @@
           "type": "array",
           "description": "Bags assigned to travelers with packing items and weight thresholds"
         },
+        "aircraftType": {
+          "type": "string",
+          "description": "Selected aircraft family"
+        },
+        "isReturnRepackMode": {
+          "type": "boolean",
+          "description": "Whether return trip repack mode is active"
+        },
+        "returnTripDate": {
+          "type": "string",
+          "description": "Return date"
+        },
+        "returnTripTime": {
+          "type": "string",
+          "description": "Return time"
+        },
+        "souvenirBufferEnabled": {
+          "type": "boolean",
+          "description": "Whether return souvenir weight buffer is enabled"
+        },
         "gateChecklist": {
           "type": "array",
           "description": "Pre-departure and gate clearance checks"
+        },
+        "luggageTags": {
+          "type": "object",
+          "description": "QR luggage tag metadata indexed by bag ID"
+        },
+        "passportExpiryDate": {
+          "type": "string",
+          "description": "Passport expiry date string"
+        },
+        "modeProfiles": {
+          "type": "object",
+          "description": "Per-mode saved transport profiles"
         },
         "updatedAt": {
           "type": "string",
@@ -109,6 +222,88 @@
         }
       },
       "required": ["id", "userId", "name", "travelType"]
+    },
+    "CompanionSlot": {
+      "title": "CompanionSlot",
+      "description": "Companion slot owned by a Gold (max 1 slot gold_1) or Platinum user",
+      "type": "object",
+      "properties": {
+        "slotId": { "type": "string" },
+        "inviteId": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "inviteeEmail": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "ACCEPTED", "DECLINED", "REVOKED", "LEFT"]
+        },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["slotId", "inviteId", "ownerUid", "inviteeEmail", "status", "createdAt", "updatedAt"]
+    },
+    "CompanionInvite": {
+      "title": "CompanionInvite",
+      "description": "Cross-account companion invitation record matching inviteeEmail",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "slotId": { "type": "string" },
+        "inviteeEmail": { "type": "string" },
+        "inviteeUid": { "type": "string" },
+        "inviteeName": { "type": "string" },
+        "status": {
+          "type": "string",
+          "enum": ["PENDING", "ACCEPTED", "DECLINED", "REVOKED", "LEFT"]
+        },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "ownerUid", "ownerEmail", "ownerName", "slotId", "inviteeEmail", "status", "createdAt", "updatedAt"]
+    },
+    "SharedMember": {
+      "title": "SharedMember",
+      "description": "Accepted companion member document authorizing instant read/update of owner shared trips",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "email": { "type": "string" },
+        "displayName": { "type": "string" },
+        "inviteId": { "type": "string" },
+        "slotId": { "type": "string" },
+        "joinedAt": { "type": "string" }
+      },
+      "required": ["uid", "ownerUid", "email", "displayName", "inviteId", "slotId", "joinedAt"]
+    },
+    "JoinedOwner": {
+      "title": "JoinedOwner",
+      "description": "Reference stored under companion's own user subcollection to list shared trip owners without list-queries on other users",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "inviteId": { "type": "string" },
+        "slotId": { "type": "string" },
+        "joinedAt": { "type": "string" }
+      },
+      "required": ["ownerUid", "ownerEmail", "ownerName", "inviteId", "slotId", "joinedAt"]
+    },
+    "SharedTripIndex": {
+      "title": "SharedTripIndex",
+      "description": "Single-document index of non-demo trip IDs shared by the owner with accepted companions",
+      "type": "object",
+      "properties": {
+        "ownerUid": { "type": "string" },
+        "ownerEmail": { "type": "string" },
+        "ownerName": { "type": "string" },
+        "tripIds": { "type": "array" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["ownerUid", "tripIds", "updatedAt"]
     },
     "CapturedEmail": {
       "title": "CapturedEmail",
@@ -156,7 +351,27 @@
     },
     "/users/{userId}/trips/{tripId}": {
       "schema": "Trip",
-      "description": "Travel trips, luggage configurations, and packing checklists owned by the user"
+      "description": "Travel trips, luggage configurations, and packing checklists owned by the user and editable by accepted companions"
+    },
+    "/users/{userId}/companions/{slotId}": {
+      "schema": "CompanionSlot",
+      "description": "Companion slots owned by Gold (gold_1 max) or Platinum subscribers"
+    },
+    "/users/{userId}/shared_members/{memberUid}": {
+      "schema": "SharedMember",
+      "description": "Accepted companion members authorized to view and edit owner trips"
+    },
+    "/users/{userId}/joined_owners/{ownerUid}": {
+      "schema": "JoinedOwner",
+      "description": "Owner references joined by this companion user"
+    },
+    "/users/{userId}/shared_index/{docId}": {
+      "schema": "SharedTripIndex",
+      "description": "Owner index doc (trips) listing active trip IDs readable by accepted companions"
+    },
+    "/companion_invites/{inviteId}": {
+      "schema": "CompanionInvite",
+      "description": "Invitations between trip owners and companion email addresses"
     },
     "/captured_emails/{emailId}": {
       "schema": "CapturedEmail",

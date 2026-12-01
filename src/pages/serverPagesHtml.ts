@@ -11,7 +11,9 @@ import {
   getTsaLiquidsCheckerHtml,
   getCarryOnCheckerHtml,
   getPackingList7DayHtml,
-  getTerminalMapsHtml
+  getTerminalMapsHtml,
+  getCabinIntelHtml,
+  getCashOrCardHtml
 } from './serverGuidesHtml';
 import {
   PLAN_DEFINITIONS,
@@ -195,6 +197,12 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/terminal-maps') {
     return { meta, bodyHtml: renderPageShell(meta, getTerminalMapsHtml(lang), lang) };
+  }
+  if (normalizedPath === '/cabin-intel') {
+    return { meta, bodyHtml: renderPageShell(meta, getCabinIntelHtml(lang), lang) };
+  }
+  if (normalizedPath === '/cash-or-card') {
+    return { meta, bodyHtml: renderPageShell(meta, getCashOrCardHtml(lang), lang) };
   }
 
   if (isFr) {
@@ -811,6 +819,8 @@ export function renderPageShell(
               <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
               <li><a href="${localizePath('/entry-requirements', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
               <li><a href="${localizePath('/terminal-maps', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}</a></li>
+              <li><a href="${localizePath('/cabin-intel', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Infos cabine d’avion (8 familles)' : 'Aircraft Cabin Intel (8 Families)'}</a></li>
+              <li><a href="${localizePath('/cash-or-card', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guides argent ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}</a></li>
             </ul>
           </div>
           <!-- Column 2: Product -->

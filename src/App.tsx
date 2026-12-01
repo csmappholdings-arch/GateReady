@@ -39,7 +39,12 @@ import { NotificationsModal } from './components/NotificationsModal';
 import { LuggageLibraryModal } from './components/LuggageLibraryModal';
 import { OnboardingModal, isOnboardingCompleted, setOnboardingCompleted, saveUserPreferences } from './components/OnboardingModal';
 import { InAppNotification, LuggageProfile } from './types/travel';
-import { generateTripNotifications } from './utils/notifications';
+import {
+  generateTripNotifications,
+  getNotificationPreferences,
+  SentDepartureMarkInfo,
+  syncDepartureAlertsToServer
+} from './utils/notifications';
 import { trackEvent } from './utils/analytics';
 import { VALUE_MOMENT_EVENT } from './utils/valueMoment';
 import { AppFooter } from './components/AppFooter';
@@ -73,6 +78,8 @@ import { TsaLiquidsCheckerPage } from './pages/TsaLiquidsCheckerPage';
 import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
 import { TerminalMapsPage } from './pages/TerminalMapsPage';
+import { CabinIntelPage } from './pages/CabinIntelPage';
+import { CashOrCardPage } from './pages/CashOrCardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { getCanonicalBasePath, localizePath } from './i18n/config';
@@ -223,6 +230,38 @@ function PackingAppContent() {
   const [showOnboardingModal, setShowOnboardingModal] = useState<boolean>(false);
   const [softLimitNotice, setSoftLimitNotice] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<InAppNotification[]>(() => generateTripNotifications(trips, lang));
+  const [sentDepartureMarks, setSentDepartureMarks] = useState<Record<string, SentDepartureMarkInfo>>({});
+  const [notifPrefsTick, setNotifPrefsTick] = useState(0);
+
+  useEffect(() => {
+    const handlePrefsChanged = () => setNotifPrefsTick((t) => t + 1);
+    window.addEventListener('gateready:notif-prefs-changed', handlePrefsChanged);
+    return () => window.removeEventListener('gateready:notif-prefs-changed', handlePrefsChanged);
+  }, []);
+
+  useEffect(() => {
+    const datedTrips = trips.filter((t) => !t.isArchived && Boolean(t.departureDate));
+    if (datedTrips.length === 0 && !user?.email) {
+      return;
+    }
+    let cancelled = false;
+    const subscriberKey = user?.uid || 'guest';
+    const prefs = getNotificationPreferences();
+    syncDepartureAlertsToServer({
+      subscriberKey,
+      email: user?.email || '',
+      lang,
+      prefs,
+      trips: datedTrips
+    }).then((res) => {
+      if (!cancelled && res?.sentMarks) {
+        setSentDepartureMarks(res.sentMarks);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [trips, user?.uid, user?.email, lang, notifPrefsTick, showNotificationsModal]);
 
   useEffect(() => {
     const handleSoftNotice = (evt: Event) => {
@@ -1199,7 +1238,11 @@ function PackingAppContent() {
         isOpen={showNotificationsModal}
         onClose={() => setShowNotificationsModal(false)}
         notifications={notifications}
+        trips={trips}
+        userEmail={user?.email || ''}
+        sentMarks={sentDepartureMarks}
         onRefreshNotifications={() => setNotifications(generateTripNotifications(trips, lang))}
+        onRefreshSchedule={() => setNotifPrefsTick((t) => t + 1)}
         onSelectNotificationAction={(notif) => {
           setShowNotificationsModal(false);
           if (notif.tripId) {
@@ -1339,6 +1382,26 @@ function AppRouter() {
       <AuthProvider>
         <SubscriptionProvider>
           <TerminalMapsPage />
+          <SubscriptionModal />
+        </SubscriptionProvider>
+      </AuthProvider>
+    );
+  }
+  if (normalized === '/cabin-intel') {
+    return (
+      <AuthProvider>
+        <SubscriptionProvider>
+          <CabinIntelPage />
+          <SubscriptionModal />
+        </SubscriptionProvider>
+      </AuthProvider>
+    );
+  }
+  if (normalized === '/cash-or-card') {
+    return (
+      <AuthProvider>
+        <SubscriptionProvider>
+          <CashOrCardPage />
           <SubscriptionModal />
         </SubscriptionProvider>
       </AuthProvider>

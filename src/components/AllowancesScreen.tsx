@@ -19,7 +19,9 @@ import {
   Baby,
   Pill,
   Luggage,
-  ShieldCheck
+  ShieldCheck,
+  ArrowRight,
+  Zap
 } from 'lucide-react';
 
 import { BaggageFeeEstimatorCard } from './BaggageFeeEstimatorCard';
@@ -32,7 +34,7 @@ interface AllowancesScreenProps {
 }
 
 export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, lPath } = useLanguage();
   const isFlight = (trip.travelType === 'PLANE' || !trip.travelType) && !['CAR', 'TRAIN', 'CRUISE', 'BUS'].includes(trip.travelType || '');
   const isTrain = trip.travelType === 'TRAIN';
   const isCar = trip.travelType === 'CAR';
@@ -585,8 +587,32 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
         
         {/* Baggage Fee Estimator for configured bags & carrier (Flight only) */}
         {isFlight && (
-          <div className="mt-4">
+          <div className="mt-4 space-y-3">
             <BaggageFeeEstimatorCard trip={trip} />
+            <div className="rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/60 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-start gap-3">
+                <div className="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center shrink-0">
+                  <Zap className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs sm:text-sm font-black text-slate-900 dark:text-white">
+                    {isFr ? 'Infos cabine par modèle d’avion (sièges, coffres et prises)' : 'Aircraft Cabin Intel (Seats, Overhead Bins & Power)'}
+                  </h3>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
+                    {isFr
+                      ? 'Vérifiez l’espacement typique des sièges par classe, le risque de mise en soute à la porte et le format des coffres sur 8 familles d’appareils.'
+                      : 'Check typical seat pitch and width by cabin class, valet gate-check risk, and carry-on overhead bin fit across 8 aircraft families.'}
+                  </p>
+                </div>
+              </div>
+              <a
+                href={lPath('/cabin-intel')}
+                className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
+              >
+                <span>{isFr ? 'Ouvrir Infos cabine' : 'Open Cabin Intel'}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+            </div>
           </div>
         )}
 

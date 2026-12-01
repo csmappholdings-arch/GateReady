@@ -87,7 +87,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     isReferralPlatinumActive,
     referralTimeLeftText
   } = useSubscription();
-  const { clearDemoData, weightUnit } = usePacking();
+  const { clearDemoData, weightUnit, sharedTrips } = usePacking();
   const { openWalletModal, accounts: walletAccounts } = useTravelWallet();
   const { lang, isFr, lPath } = useLanguage();
   const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
@@ -645,28 +645,72 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           {/* Card 7: Terminal Maps */}
           <div 
             onClick={() => handleQuickCardClick('terminal_maps', lPath('/terminal-maps'))}
-            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group sm:col-span-2 lg:col-span-3"
+            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
           >
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="flex items-start gap-3.5">
-                <div className="w-10 h-10 rounded-2xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
-                  <Compass className="w-5 h-5" />
-                </div>
-                <div className="space-y-1">
-                  <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                    {isFr ? 'Plans de référence des aérogares (33 grands hubs)' : 'Terminal Maps & Concourse Reference (33 Major Hubs)'}
-                  </h3>
-                  <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                    {isFr
-                      ? 'Repérez les stations d’eau filtrée, toilettes accessibles et prises électriques par zone de porte. Londres Heathrow T5 en aperçu gratuit; 33 aéroports sur Silver+.'
-                      : 'Locate filtered water stations, accessible restrooms, and power outlets by gate zone. London Heathrow T5 free preview; all 33 hubs unlocked on Silver+.'}
-                  </p>
-                </div>
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
+                <Compass className="w-5 h-5" />
               </div>
-              <div className="flex items-center gap-1.5 text-xs font-bold text-purple-600 dark:text-purple-400 shrink-0">
-                <span>{isFr ? 'Ouvrir les plans' : 'Open Terminal Maps'}</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
+                {isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                {isFr
+                  ? 'Repérez stations d’eau, toilettes et prises par zone de porte. LHR T5 gratuit ; 33 hubs sur Silver+.'
+                  : 'Locate water stations, restrooms, and outlets by gate zone. LHR T5 free preview; 33 hubs on Silver+.'}
+              </p>
+            </div>
+            <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
+              <span>{isFr ? 'Ouvrir les plans' : 'Open Terminal Maps'}</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </div>
+
+          {/* Card 8: Aircraft Cabin Intel */}
+          <div 
+            onClick={() => handleQuickCardClick('cabin_intel', lPath('/cabin-intel'))}
+            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
+          >
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-indigo-50 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center">
+                <Plane className="w-5 h-5" />
               </div>
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
+                {isFr ? 'Infos cabine d’avion (8 familles)' : 'Aircraft Cabin Intel (8 Families)'}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                {isFr
+                  ? 'Capacité des coffres, dimensions des sièges et prises USB/CA. Boeing 737 gratuit ; 8 familles sur Silver+.'
+                  : 'Overhead bin space, seat pitch/width, and USB/AC outlets. Boeing 737 free preview; all 8 on Silver+.'}
+              </p>
+            </div>
+            <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
+              <span>{isFr ? 'Consulter les cabines' : 'Open Cabin Intel'}</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
+            </div>
+          </div>
+
+          {/* Card 9: Cash-or-Card Guides */}
+          <div 
+            onClick={() => handleQuickCardClick('cash_or_card', lPath('/cash-or-card'))}
+            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
+          >
+            <div className="space-y-2">
+              <div className="w-10 h-10 rounded-2xl bg-emerald-50 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center">
+                <Wallet className="w-5 h-5" />
+              </div>
+              <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
+                {isFr ? 'Argent comptant ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+                {isFr
+                  ? 'Acceptation des cartes, comptant quotidien conseillé, pourboires et conseils guichet/DCC — gratuit.'
+                  : 'Card acceptance, daily cash pocket guides, tipping norms, and ATM/DCC traps — free for everyone.'}
+              </p>
+            </div>
+            <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
+              <span>{isFr ? 'Voir les 54 pays' : 'Browse 54 Countries'}</span>
+              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
 
@@ -806,7 +850,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       <div className="text-right shrink-0">
                         <span className={`inline-flex items-center gap-1 px-3 py-1 rounded-xl text-xs font-black uppercase tracking-wider shadow-2xs ${
                           isToday 
-                            ? 'bg-rose-500 text-white animate-pulse' 
+                            ? 'bg-rose-500 text-white' 
                             : isTomorrow 
                               ? 'bg-amber-500 text-purple-950 font-black' 
                               : daysRemaining <= 7
@@ -937,6 +981,164 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           </div>
         )}
       </section>
+
+      {/* ================= 4B. SHARED TRIPS FROM COMPANIONS ================= */}
+      {sharedTrips.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <span>{isFr ? 'Voyages partagés' : 'Shared Trips'}</span>
+                <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                  {sharedTrips.length} {isFr ? (sharedTrips.length === 1 ? 'voyage' : 'voyages') : (sharedTrips.length === 1 ? 'Trip' : 'Trips')}
+                </span>
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {isFr
+                  ? 'Voyages partagés avec vous par vos compagnons pour une préparation en direct.'
+                  : 'Collaborative trips shared with you by your companions.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {sharedTrips.map((trip) => {
+              const score = calculateTravelReadinessScore(trip, lang, weightUnit);
+              const allItems = trip.bags.flatMap((b) => b.items || []);
+              const totalItems = allItems.length;
+              const packedItems = allItems.filter((i) => i.isPacked).length;
+              const packingPercent = totalItems > 0 ? Math.round((packedItems / totalItems) * 100) : 0;
+              const travelersCount = trip.familyMembers?.length || 1;
+              const bagsCount = trip.bags.length;
+              const originLabel = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity), lang);
+              const destLabel = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity), lang);
+              const routeText =
+                originLabel && destLabel
+                  ? `${originLabel} → ${destLabel}`
+                  : destLabel || originLabel || '';
+              const cardTitle = trip.name?.trim() || routeText || (isFr ? 'Voyage partagé' : 'Shared Trip');
+              const ownerLabel = trip.ownerName || trip.ownerEmail || (isFr ? 'Compagnon' : 'Companion');
+
+              return (
+                <div
+                  key={`shared-${trip.ownerUid || 'owner'}-${trip.id}`}
+                  className="rounded-3xl border border-emerald-200 dark:border-emerald-900/60 bg-white dark:bg-slate-900 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative group"
+                >
+                  <div className="space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                          {getModeIcon(trip.travelType)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-black text-base text-slate-900 dark:text-white truncate">
+                              {cardTitle}
+                            </h3>
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] shrink-0">
+                              {isFr ? `Partagé par ${ownerLabel}` : `Shared by ${ownerLabel}`}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
+                            {routeText && trip.name?.trim() && (
+                              <span className="font-medium text-slate-600 dark:text-slate-300">{routeText}</span>
+                            )}
+                            {routeText && trip.name?.trim() && trip.companyName && <span>·</span>}
+                            <span className="font-semibold text-purple-700 dark:text-purple-400">{trip.companyName}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {trip.departureDate && (
+                        <div className="text-right shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            <Calendar className="w-3 h-3" />
+                            <span>{trip.departureDate}</span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>
+                            {isFr ? 'Avancement :' : 'Packing Progress:'}{' '}
+                            {totalItems > 0
+                              ? isFr
+                                ? `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`
+                                : `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`
+                              : isFr
+                                ? 'Aucun article ajouté'
+                                : 'No items added yet'}
+                          </span>
+                        </span>
+                        <span className="font-black text-slate-900 dark:text-white">
+                          {isFr ? 'Indice :' : 'Score:'} {score.totalScore}/100
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className="h-full transition-all duration-300 rounded-full bg-emerald-500"
+                          style={{ width: `${packingPercent}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Users className="w-3 h-3 text-emerald-600" />
+                          {travelersCount} {isFr ? (travelersCount === 1 ? 'voyageur' : 'voyageurs') : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
+                        </span>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Luggage className="w-3 h-3 text-emerald-600" />
+                          {bagsCount} {isFr ? (bagsCount === 1 ? 'valise' : 'valises') : (bagsCount === 1 ? 'Suitcase' : 'Suitcases')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onOpenTripWorkspace(trip, 'Checklist')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
+                      >
+                        {isFr ? 'Liste' : 'Checklist'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenTripWorkspace(trip, 'Luggage')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
+                      >
+                        {isFr ? 'Bagages' : 'Luggage'} ({trip.bags.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenTripWorkspace(trip, 'AirlineRules')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
+                      >
+                        {isFr ? 'Franchises' : 'Allowances'}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenTripWorkspace(trip, 'Overview')}
+                      className="h-8.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
+                    >
+                      <span>{isFr ? 'Ouvrir l’espace' : 'Open Workspace'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {/* ================= 5. RECOMMENDED NEXT ACTIONS ================= */}
       {primaryTrip && primaryScore && primaryScore.recommendedNextActions.length > 0 && (

@@ -2,6 +2,19 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
+    // Global safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
     function isSignedIn() {
       return request.auth != null;
     }
@@ -11,47 +24,395 @@ service cloud.firestore {
     }
 
     function isValidId(id) {
-      return id is string && id.size() > 0 && id.size() <= 128;
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
-    // User Profile Document
-    match /users/{userId} {
-      allow get: if isSignedIn();
-      allow create: if isOwner(userId);
-      allow update: if isOwner(userId) || (isSignedIn() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['referralsCount', 'referralCreditsMonths', 'referralFreeMonthExpiresAt', 'updatedAt']));
-      allow delete: if isOwner(userId);
+    function isAcceptedSharedMember(ownerUid) {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(ownerUid)/shared_members/$(request.auth.uid));
+    }
 
-      // Trips Subcollection
+    function hasPlatinumCompanions(ownerUid) {
+      let ownerData = get(/databases/$(database)/documents/users/$(ownerUid)).data;
+      return ('companionCap' in ownerData && ownerData.companionCap == 'PLATINUM')
+        || ('subscriptionTier' in ownerData && (ownerData.subscriptionTier == 'PLATINUM' || ownerData.subscriptionTier == 'PRO'))
+        || ('isMasterKey' in ownerData && ownerData.isMasterKey == true);
+    }
+
+    function hasGoldCompanions(ownerUid) {
+      let ownerData = get(/databases/$(database)/documents/users/$(ownerUid)).data;
+      return ('companionCap' in ownerData && ownerData.companionCap == 'GOLD')
+        || ('subscriptionTier' in ownerData && ownerData.subscriptionTier == 'GOLD');
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasOnly([
+        'userId', 'email', 'emailLower', 'displayName', 'photoURL',
+        'subscriptionTier', 'companionCap', 'subscriptionBillingCycle',
+        'isSubscribed', 'isMasterKey', 'manualLicenseKey', 'subscriptionExpiresAt',
+        'trialStartedAt', 'trialExpiresAt', 'trialUsed',
+        'referralCode', 'referralsCount', 'referralCreditsMonths',
+        'hasClaimedReferralMonth', 'referralFreeMonthStartedAt',
+        'referralFreeMonthExpiresAt', 'referredByCode',
+        'travelWallet', 'updatedAt'
+      ])
+      && (!('userId' in data) || (data.userId is string && data.userId == userId))
+      && (!('email' in data) || (data.email is string && data.email.size() <= 320))
+      && (!('emailLower' in data) || (data.emailLower is string && data.emailLower.size() <= 320))
+      && (!('displayName' in data) || (data.displayName is string && data.displayName.size() <= 200))
+      && (!('photoURL' in data) || (data.photoURL is string && data.photoURL.size() <= 1024))
+      && (!('subscriptionTier' in data) || (data.subscriptionTier is string && data.subscriptionTier in ['FREE', 'SILVER', 'GOLD', 'PLATINUM', 'PRO']))
+      && (!('companionCap' in data) || (data.companionCap is string && data.companionCap in ['NONE', 'GOLD', 'PLATINUM']))
+      && (!('subscriptionBillingCycle' in data) || (data.subscriptionBillingCycle is string && data.subscriptionBillingCycle in ['monthly', 'yearly']))
+      && (!('isSubscribed' in data) || data.isSubscribed is bool)
+      && (!('isMasterKey' in data) || data.isMasterKey is bool)
+      && (!('manualLicenseKey' in data) || data.manualLicenseKey == null || (data.manualLicenseKey is string && data.manualLicenseKey.size() <= 128))
+      && (!('subscriptionExpiresAt' in data) || data.subscriptionExpiresAt == null || (data.subscriptionExpiresAt is string && data.subscriptionExpiresAt.size() <= 64))
+      && (!('trialStartedAt' in data) || (data.trialStartedAt is string && data.trialStartedAt.size() <= 64))
+      && (!('trialExpiresAt' in data) || (data.trialExpiresAt is string && data.trialExpiresAt.size() <= 64))
+      && (!('trialUsed' in data) || data.trialUsed is bool)
+      && (!('referralCode' in data) || (data.referralCode is string && data.referralCode.size() <= 64))
+      && (!('referralsCount' in data) || data.referralsCount is number)
+      && (!('referralCreditsMonths' in data) || data.referralCreditsMonths is number)
+      && (!('hasClaimedReferralMonth' in data) || data.hasClaimedReferralMonth is bool)
+      && (!('referralFreeMonthStartedAt' in data) || (data.referralFreeMonthStartedAt is string && data.referralFreeMonthStartedAt.size() <= 64))
+      && (!('referralFreeMonthExpiresAt' in data) || (data.referralFreeMonthExpiresAt is string && data.referralFreeMonthExpiresAt.size() <= 64))
+      && (!('referredByCode' in data) || (data.referredByCode is string && data.referredByCode.size() <= 64))
+      && (!('travelWallet' in data) || (data.travelWallet is list && data.travelWallet.size() <= 100))
+      && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidTrip(data, ownerId, tripId) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'travelType'])
+        && data.keys().hasOnly([
+          'id', 'userId', 'memberUids', 'name', 'travelType', 'companyName',
+          'seatClassOrCarSize', 'fareFamily', 'flightNumber', 'originCity',
+          'destinationCity', 'destinationCountry', 'departureDate', 'departureTime',
+          'departureCountdownEnabled', 'departureReminders', 'familyMembers',
+          'bags', 'aircraftType', 'isReturnRepackMode', 'returnTripDate',
+          'returnTripTime', 'souvenirBufferEnabled', 'souvenirBufferLbs',
+          'gateChecklist', 'luggageTags', 'passportExpiryDate', 'modeProfiles',
+          'travelerMembers', 'travelDocuments', 'isArchived', 'sharedWith', 'updatedAt'
+        ])
+        && data.id is string && data.id == tripId
+        && data.userId is string && data.userId == ownerId
+        && data.name is string && data.name.size() <= 200
+        && data.travelType is string && data.travelType in ['PLANE', 'TRAIN', 'CAR', 'CRUISE', 'BUS']
+        && (!('companyName' in data) || (data.companyName is string && data.companyName.size() <= 200))
+        && (!('seatClassOrCarSize' in data) || (data.seatClassOrCarSize is string && data.seatClassOrCarSize.size() <= 120))
+        && (!('fareFamily' in data) || (data.fareFamily is string && data.fareFamily.size() <= 120))
+        && (!('flightNumber' in data) || (data.flightNumber is string && data.flightNumber.size() <= 64))
+        && (!('originCity' in data) || (data.originCity is string && data.originCity.size() <= 160))
+        && (!('destinationCity' in data) || (data.destinationCity is string && data.destinationCity.size() <= 160))
+        && (!('destinationCountry' in data) || (data.destinationCountry is string && data.destinationCountry.size() <= 160))
+        && (!('departureDate' in data) || (data.departureDate is string && data.departureDate.size() <= 32))
+        && (!('departureTime' in data) || (data.departureTime is string && data.departureTime.size() <= 32))
+        && (!('aircraftType' in data) || (data.aircraftType is string && data.aircraftType.size() <= 120))
+        && (!('returnTripDate' in data) || (data.returnTripDate is string && data.returnTripDate.size() <= 32))
+        && (!('returnTripTime' in data) || (data.returnTripTime is string && data.returnTripTime.size() <= 32))
+        && (!('passportExpiryDate' in data) || (data.passportExpiryDate is string && data.passportExpiryDate.size() <= 32))
+        && (!('memberUids' in data) || (data.memberUids is list && data.memberUids.size() <= 20))
+        && (!('familyMembers' in data) || (data.familyMembers is list && data.familyMembers.size() <= 30))
+        && (!('bags' in data) || (data.bags is list && data.bags.size() <= 50))
+        && (!('departureReminders' in data) || (data.departureReminders is list && data.departureReminders.size() <= 100))
+        && (!('gateChecklist' in data) || (data.gateChecklist is list && data.gateChecklist.size() <= 100))
+        && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidCompanionSlot(data, ownerUid, slotId) {
+      return data.keys().hasAll(['slotId', 'inviteId', 'ownerUid', 'inviteeEmail', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly([
+          'slotId', 'inviteId', 'ownerUid', 'inviteeEmail',
+          'inviteeUid', 'inviteeName', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.slotId is string && data.slotId == slotId
+        && data.ownerUid is string && data.ownerUid == ownerUid
+        && data.inviteId is string && data.inviteId.size() > 0 && data.inviteId.size() <= 256
+        && data.inviteeEmail is string && data.inviteeEmail.size() >= 3 && data.inviteeEmail.size() <= 320
+        && data.status is string && data.status in ['PENDING', 'ACCEPTED', 'DECLINED', 'REVOKED', 'LEFT']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidCompanionInvite(data, inviteId) {
+      return data.keys().hasAll([
+          'id', 'ownerUid', 'ownerEmail', 'ownerName',
+          'slotId', 'inviteeEmail', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'id', 'ownerUid', 'ownerEmail', 'ownerName', 'slotId',
+          'inviteeEmail', 'inviteeUid', 'inviteeName', 'status', 'createdAt', 'updatedAt'
+        ])
+        && data.id is string && data.id == inviteId
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.ownerEmail is string && data.ownerEmail.size() <= 320
+        && data.ownerName is string && data.ownerName.size() <= 160
+        && data.slotId is string && isValidId(data.slotId)
+        && data.inviteeEmail is string && data.inviteeEmail.size() >= 3 && data.inviteeEmail.size() <= 320
+        && (!('inviteeUid' in data) || (data.inviteeUid is string && data.inviteeUid.size() <= 128))
+        && (!('inviteeName' in data) || (data.inviteeName is string && data.inviteeName.size() <= 160))
+        && data.status is string && data.status in ['PENDING', 'ACCEPTED', 'DECLINED', 'REVOKED', 'LEFT']
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSharedMember(data, ownerUid, memberUid) {
+      return data.keys().hasAll(['uid', 'ownerUid', 'email', 'displayName', 'inviteId', 'slotId', 'joinedAt'])
+        && data.keys().hasOnly(['uid', 'ownerUid', 'email', 'displayName', 'inviteId', 'slotId', 'joinedAt'])
+        && data.uid is string && data.uid == memberUid
+        && data.ownerUid is string && data.ownerUid == ownerUid
+        && data.email is string && data.email.size() <= 320
+        && data.displayName is string && data.displayName.size() <= 160
+        && data.inviteId is string && data.inviteId.size() > 0 && data.inviteId.size() <= 256
+        && data.slotId is string && isValidId(data.slotId)
+        && data.joinedAt is string && data.joinedAt.size() <= 64;
+    }
+
+    function isValidJoinedOwner(data, memberUid, ownerUid) {
+      return data.keys().hasAll(['ownerUid', 'ownerEmail', 'ownerName', 'inviteId', 'slotId', 'joinedAt'])
+        && data.keys().hasOnly(['ownerUid', 'ownerEmail', 'ownerName', 'inviteId', 'slotId', 'joinedAt'])
+        && data.ownerUid is string && data.ownerUid == ownerUid
+        && data.ownerUid != memberUid
+        && data.ownerEmail is string && data.ownerEmail.size() <= 320
+        && data.ownerName is string && data.ownerName.size() <= 160
+        && data.inviteId is string && data.inviteId.size() > 0 && data.inviteId.size() <= 256
+        && data.slotId is string && isValidId(data.slotId)
+        && data.joinedAt is string && data.joinedAt.size() <= 64;
+    }
+
+    function isValidSharedIndex(data, ownerUid) {
+      return data.keys().hasAll(['ownerUid', 'tripIds', 'updatedAt'])
+        && data.keys().hasOnly(['ownerUid', 'ownerEmail', 'ownerName', 'tripIds', 'updatedAt'])
+        && data.ownerUid is string && data.ownerUid == ownerUid
+        && (!('ownerEmail' in data) || (data.ownerEmail is string && data.ownerEmail.size() <= 320))
+        && (!('ownerName' in data) || (data.ownerName is string && data.ownerName.size() <= 160))
+        && data.tripIds is list && data.tripIds.size() <= 50
+        && (data.tripIds.size() == 0 || data.tripIds[0] is string)
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    // User Profile Document (PII strictly isolated to owner)
+    match /users/{userId} {
+      allow list: if false;
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow create: if isOwner(userId) && isValidId(userId) && isValidUserProfile(incoming(), userId);
+      allow update: if isValidId(userId) && isValidUserProfile(incoming(), userId) && (
+        isOwner(userId)
+        || (
+          isSignedIn()
+          && incoming().diff(existing()).affectedKeys().hasOnly(['referralsCount', 'referralCreditsMonths', 'referralFreeMonthExpiresAt', 'updatedAt'])
+        )
+      );
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // Trips Subcollection (no get/exists inside allow list; single-doc access checks instant membership)
       match /trips/{tripId} {
-        allow list, get: if isOwner(userId);
-        allow create, update: if isOwner(userId) && isValidId(tripId);
-        allow delete: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow get: if isValidId(tripId) && (isOwner(userId) || isAcceptedSharedMember(userId));
+        allow create: if isOwner(userId) && isValidId(tripId) && isValidTrip(incoming(), userId, tripId);
+        allow update: if isValidId(tripId)
+          && isValidTrip(incoming(), userId, tripId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && (
+            isOwner(userId)
+            || (
+              isAcceptedSharedMember(userId)
+              && incoming().diff(existing()).affectedKeys().hasOnly([
+                'name', 'companyName', 'seatClassOrCarSize', 'fareFamily', 'flightNumber',
+                'travelType', 'originCity', 'destinationCity', 'destinationCountry',
+                'departureDate', 'departureTime', 'departureCountdownEnabled',
+                'departureReminders', 'familyMembers', 'bags', 'aircraftType',
+                'isReturnRepackMode', 'returnTripDate', 'returnTripTime',
+                'souvenirBufferEnabled', 'souvenirBufferLbs', 'gateChecklist',
+                'luggageTags', 'passportExpiryDate', 'modeProfiles', 'travelerMembers',
+                'travelDocuments', 'isArchived', 'sharedWith', 'memberUids', 'updatedAt'
+              ])
+            )
+          );
+        allow delete: if isOwner(userId) && isValidId(tripId);
       }
+
+      // Companion Slots (Gold strictly capped to slotId == 'gold_1'; Platinum unlimited)
+      match /companions/{slotId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(slotId);
+        allow create: if isOwner(userId)
+          && isValidId(slotId)
+          && isValidCompanionSlot(incoming(), userId, slotId)
+          && (
+            hasPlatinumCompanions(userId)
+            || (hasGoldCompanions(userId) && slotId == 'gold_1')
+          );
+        allow update: if isOwner(userId)
+          && isValidId(slotId)
+          && isValidCompanionSlot(incoming(), userId, slotId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().slotId == existing().slotId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'inviteeEmail', 'inviteeUid', 'inviteeName', 'status', 'updatedAt'
+          ]);
+        allow delete: if isOwner(userId) && isValidId(slotId);
+      }
+
+      // Accepted Shared Members
+      match /shared_members/{memberUid} {
+        allow list: if isOwner(userId);
+        allow get: if isValidId(memberUid) && (isOwner(userId) || isOwner(memberUid));
+        allow create: if isSignedIn()
+          && isValidId(userId)
+          && isValidId(memberUid)
+          && isOwner(memberUid)
+          && userId != memberUid
+          && isValidSharedMember(incoming(), userId, memberUid)
+          && exists(/databases/$(database)/documents/companion_invites/$(incoming().inviteId))
+          && get(/databases/$(database)/documents/companion_invites/$(incoming().inviteId)).data.ownerUid == userId
+          && request.auth.token.email != null
+          && get(/databases/$(database)/documents/companion_invites/$(incoming().inviteId)).data.inviteeEmail == request.auth.token.email.lower();
+        allow update: if false;
+        allow delete: if isValidId(memberUid) && (isOwner(userId) || isOwner(memberUid));
+      }
+
+      // Joined Owners Index on Member Account
+      match /joined_owners/{ownerUid} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(ownerUid);
+        allow create: if isOwner(userId)
+          && isValidId(userId)
+          && isValidId(ownerUid)
+          && isValidJoinedOwner(incoming(), userId, ownerUid)
+          && exists(/databases/$(database)/documents/companion_invites/$(incoming().inviteId))
+          && get(/databases/$(database)/documents/companion_invites/$(incoming().inviteId)).data.ownerUid == ownerUid;
+        allow update: if false;
+        allow delete: if isValidId(ownerUid) && (isOwner(userId) || isOwner(ownerUid));
+      }
+
+      // Owner's Single-Doc Shared Trip Index
+      match /shared_index/{docId} {
+        allow list: if isOwner(userId);
+        allow get: if isValidId(docId) && docId == 'trips' && (isOwner(userId) || isAcceptedSharedMember(userId));
+        allow create: if isOwner(userId)
+          && isValidId(docId)
+          && docId == 'trips'
+          && isValidSharedIndex(incoming(), userId);
+        allow update: if isOwner(userId)
+          && isValidId(docId)
+          && docId == 'trips'
+          && isValidSharedIndex(incoming(), userId)
+          && incoming().ownerUid == existing().ownerUid
+          && incoming().diff(existing()).affectedKeys().hasOnly(['ownerEmail', 'ownerName', 'tripIds', 'updatedAt']);
+        allow delete: if isOwner(userId) && isValidId(docId);
+      }
+    }
+
+    // Cross-account Companion Invitations
+    match /companion_invites/{inviteId} {
+      allow list: if isSignedIn() && (
+        existing().ownerUid == request.auth.uid
+        || (request.auth.token.email != null && existing().inviteeEmail == request.auth.token.email.lower())
+      );
+      allow get: if isSignedIn() && isValidId(inviteId) && (
+        existing().ownerUid == request.auth.uid
+        || (request.auth.token.email != null && existing().inviteeEmail == request.auth.token.email.lower())
+      );
+      allow create: if isSignedIn()
+        && isValidId(inviteId)
+        && isValidCompanionInvite(incoming(), inviteId)
+        && incoming().ownerUid == request.auth.uid
+        && incoming().status == 'PENDING'
+        && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/companions/$(incoming().slotId))
+        && (
+          hasPlatinumCompanions(request.auth.uid)
+          || (hasGoldCompanions(request.auth.uid) && incoming().slotId == 'gold_1')
+        );
+      allow update: if isSignedIn()
+        && isValidId(inviteId)
+        && isValidCompanionInvite(incoming(), inviteId)
+        && incoming().id == existing().id
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().slotId == existing().slotId
+        && incoming().createdAt == existing().createdAt
+        && (
+          (
+            existing().status == 'PENDING'
+            && request.auth.token.email != null
+            && existing().inviteeEmail == request.auth.token.email.lower()
+            && incoming().status == 'ACCEPTED'
+            && incoming().inviteeUid == request.auth.uid
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'inviteeUid', 'inviteeName', 'updatedAt'])
+            && existsAfter(/databases/$(database)/documents/users/$(existing().ownerUid)/shared_members/$(request.auth.uid))
+            && existsAfter(/databases/$(database)/documents/users/$(request.auth.uid)/joined_owners/$(existing().ownerUid))
+          )
+          || (
+            existing().status == 'PENDING'
+            && request.auth.token.email != null
+            && existing().inviteeEmail == request.auth.token.email.lower()
+            && incoming().status == 'DECLINED'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          || (
+            existing().status == 'ACCEPTED'
+            && existing().inviteeUid == request.auth.uid
+            && incoming().status == 'LEFT'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+          || (
+            existing().ownerUid == request.auth.uid
+            && existing().status in ['PENDING', 'ACCEPTED']
+            && incoming().status == 'REVOKED'
+            && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          )
+        );
+      allow delete: if isSignedIn() && isValidId(inviteId) && existing().ownerUid == request.auth.uid;
     }
 
     // Captured Emails from "Email me my list"
     match /captured_emails/{emailId} {
-      allow create: if request.resource.data.email is string && request.resource.data.email.size() >= 3;
+      allow create: if isValidId(emailId)
+        && incoming().keys().hasAll(['email', 'capturedAt'])
+        && incoming().keys().hasOnly(['email', 'tripName', 'totalItems', 'source', 'capturedAt', 'consentNote'])
+        && incoming().email is string
+        && incoming().email.size() >= 3
+        && incoming().email.size() <= 320
+        && incoming().capturedAt is string
+        && incoming().capturedAt.size() <= 64;
       allow read, update, delete: if false;
     }
 
     // Referral code registry
     match /referral_codes/{code} {
-      allow read: if true;
-      allow create, update: if isSignedIn();
-      allow delete: if isSignedIn() && (resource.data.ownerUid == request.auth.uid || resource.data.uid == request.auth.uid);
+      allow list: if false;
+      allow get: if isValidId(code);
+      allow create: if isSignedIn()
+        && isValidId(code)
+        && incoming().keys().hasAll(['code', 'ownerUid', 'createdAt'])
+        && incoming().keys().hasOnly(['code', 'ownerUid', 'createdAt'])
+        && incoming().code is string && incoming().code == code
+        && incoming().ownerUid is string && incoming().ownerUid == request.auth.uid
+        && incoming().createdAt is string && incoming().createdAt.size() <= 64;
+      allow update: if isSignedIn()
+        && isValidId(code)
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().code == existing().code
+        && incoming().diff(existing()).affectedKeys().hasOnly(['code', 'createdAt']);
+      allow delete: if isSignedIn() && isValidId(code) && (existing().ownerUid == request.auth.uid || existing().uid == request.auth.uid);
     }
 
     // Referral attribution records
     match /referrals/{referralId} {
-      allow create: if isSignedIn();
-      allow read: if isSignedIn();
+      allow list: if isSignedIn() && (existing().newUserId == request.auth.uid || existing().referrerUid == request.auth.uid);
+      allow get: if isSignedIn() && isValidId(referralId) && (existing().newUserId == request.auth.uid || existing().referrerUid == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(referralId)
+        && incoming().keys().hasAll(['referrerCode', 'referrerUid', 'newUserId', 'createdAt'])
+        && incoming().keys().hasOnly(['referrerCode', 'referrerUid', 'newUserId', 'newUserEmail', 'freeMonthExpiresAt', 'createdAt'])
+        && incoming().newUserId is string && incoming().newUserId == request.auth.uid
+        && incoming().referrerCode is string && incoming().referrerCode.size() <= 64
+        && incoming().referrerUid is string && incoming().referrerUid.size() <= 128
+        && incoming().createdAt is string && incoming().createdAt.size() <= 64;
       allow update, delete: if false;
-    }
-
-    // Default deny for everything else
-    match /{document=**} {
-      allow read, write: if false;
     }
   }
 }

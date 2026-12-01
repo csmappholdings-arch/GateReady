@@ -2,14 +2,19 @@ import React, { useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Trip, Bag } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
+import { useSubscription } from '../context/SubscriptionContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getFrequentTravelerTemplates, PackingTemplate } from '../data/packingTemplates';
+import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { 
   Check, 
   Plus, 
   X, 
   FolderCheck, 
-  BookmarkPlus
+  BookmarkPlus,
+  Lock,
+  Crown
 } from 'lucide-react';
 
 interface PackingPresetsModalProps {
@@ -26,7 +31,11 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
   targetBag
 }) => {
   const { addItemToBag } = usePacking();
+  const { isPro, openPaywall } = useSubscription();
   const { lang, isFr } = useLanguage();
+
+  const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
+  const trialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
 
   const builtInTemplates = getFrequentTravelerTemplates(lang);
   const [selectedTemplate, setSelectedTemplate] = useState<PackingTemplate>(builtInTemplates[0]);
@@ -59,7 +68,21 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
+  const triggerPresetPaywall = () => {
+    openPaywall(
+      isFr
+        ? `Le chargement en 1 clic des modèles et l’enregistrement de trousses personnalisées sont débloqués sur les forfaits Silver+. ${trialCta} — ${trialTerms}`
+        : `1-click preset loading and custom packing templates are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`,
+      { bypassValueMoment: true, defaultShowPlans: true, context: 'feature_unlock' }
+    );
+  };
+
   const handleApplyTemplate = (template: PackingTemplate) => {
+    if (!isPro) {
+      triggerPresetPaywall();
+      return;
+    }
+
     template.items.forEach((item) => {
       addItemToBag(
         trip.id,
@@ -80,6 +103,10 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
 
   const handleSaveCurrentBagAsTemplate = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!isPro) {
+      triggerPresetPaywall();
+      return;
+    }
     if (!customName.trim() || targetBag.items.length === 0) return;
 
     const newTemplate: PackingTemplate = {
@@ -133,14 +160,22 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
               <FolderCheck className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                {isFr ? 'Modèles de bagages pour voyageurs fréquents' : 'Frequent Traveler Packing Presets'}
-              </h2>
+              <div className="flex items-center gap-2 flex-wrap">
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  {isFr ? 'Modèles de bagages pour voyageurs fréquents' : 'Frequent Traveler Packing Presets'}
+                </h2>
+                {!isPro && (
+                  <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-2 py-0.5 rounded-full">
+                    <Crown className="w-2.5 h-2.5 fill-purple-950" />
+                    <span>{isFr ? 'Chargement Silver+' : 'Silver+ to Load'}</span>
+                  </span>
+                )}
+              </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isFr ? (
-                  <>Chargez un modèle préconfiguré dans <strong>{targetBag.label}</strong> pour cocher rapidement vos articles.</>
+                  <>Parcourez chaque modèle ou chargez ses articles en 1 clic dans <strong>{targetBag.label}</strong>.</>
                 ) : (
-                  <>Load a pre-configured template into <strong>{targetBag.label}</strong> so all you have to do is check items off as you pack.</>
+                  <>Browse each kit or 1-click load its pre-configured items into <strong>{targetBag.label}</strong>.</>
                 )}
               </p>
             </div>
@@ -182,7 +217,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
 
         {/* Template Details Card */}
         <div className="my-3 p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/60 shrink-0">
-          <div className="flex items-center justify-between gap-3">
+          <div className="flex items-center justify-between gap-3 flex-wrap sm:flex-nowrap">
             <div>
               <h3 className="text-sm font-bold text-slate-900 dark:text-white">
                 {selectedTemplate.name}
@@ -193,12 +228,15 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
             </div>
 
             <button
+              type="button"
               onClick={() => handleApplyTemplate(selectedTemplate)}
               disabled={appliedSuccess}
               className={`h-9 px-4 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shrink-0 cursor-pointer ${
                 appliedSuccess
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-600/20 active:scale-95'
+                  : !isPro
+                    ? 'bg-amber-400 hover:bg-amber-500 text-purple-950 shadow-amber-500/20 active:scale-95'
+                    : 'bg-purple-600 hover:bg-purple-700 text-white shadow-purple-600/20 active:scale-95'
               }`}
             >
               {appliedSuccess ? (
@@ -206,6 +244,15 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                   <Check className="w-4 h-4 stroke-[3]" />
                   <span>
                     {isFr ? `Ajouté dans ${targetBag.label} !` : `Loaded to ${targetBag.label}!`}
+                  </span>
+                </>
+              ) : !isPro ? (
+                <>
+                  <Lock className="w-3.5 h-3.5 stroke-[2.5]" />
+                  <span>
+                    {isFr
+                      ? `Ajouter ${selectedTemplate.items.length} articles (Silver+)`
+                      : `Load ${selectedTemplate.items.length} Items (Silver+)`}
                   </span>
                 </>
               ) : (
@@ -262,12 +309,22 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
               </span>
               <button
                 type="button"
-                onClick={() => setShowSaveCustom(true)}
-                disabled={targetBag.items.length === 0}
+                onClick={() => {
+                  if (!isPro) {
+                    triggerPresetPaywall();
+                    return;
+                  }
+                  setShowSaveCustom(true);
+                }}
+                disabled={isPro && targetBag.items.length === 0}
                 className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer disabled:opacity-40"
               >
-                <BookmarkPlus className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Enregistrer comme modèle perso' : 'Save Bag as My Preset'}</span>
+                {!isPro ? <Lock className="w-3.5 h-3.5" /> : <BookmarkPlus className="w-3.5 h-3.5" />}
+                <span>
+                  {isFr
+                    ? `Enregistrer comme modèle perso${!isPro ? ' (Silver+)' : ''}`
+                    : `Save Bag as My Preset${!isPro ? ' (Silver+)' : ''}`}
+                </span>
               </button>
             </div>
           ) : (

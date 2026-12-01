@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
 import { useAuth } from './AuthContext';
 import { doc, getDoc, setDoc, onSnapshot, updateDoc, increment } from 'firebase/firestore';
 import { db, getOrCreateAccountReferralCode } from '../lib/firebase';
@@ -686,6 +686,38 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   }, []);
 
+  // Sync effective companionCap ('PLATINUM' | 'GOLD' | 'NONE') to /users/{uid} for Firestore Rules enforcement
+  const lastSyncedCompanionCapRef = useRef<string | null>(null);
+  useEffect(() => {
+    if (!user) {
+      lastSyncedCompanionCapRef.current = null;
+      return;
+    }
+    if (!cloudProfileLoaded && !hasPaidLicense) return;
+
+    const effectiveCap: 'PLATINUM' | 'GOLD' | 'NONE' =
+      tier === 'PLATINUM' || isMasterKey || isTrialActive || isReferralPlatinumActive
+        ? 'PLATINUM'
+        : tier === 'GOLD'
+          ? 'GOLD'
+          : 'NONE';
+
+    const syncKey = `${user.uid}:${effectiveCap}`;
+    if (lastSyncedCompanionCapRef.current === syncKey) return;
+    lastSyncedCompanionCapRef.current = syncKey;
+
+    setDoc(
+      doc(db, 'users', user.uid),
+      {
+        companionCap: effectiveCap,
+        updatedAt: new Date().toISOString()
+      },
+      { merge: true }
+    ).catch((err) => {
+      console.warn('Failed to sync companionCap to cloud:', err);
+    });
+  }, [user, cloudProfileLoaded, hasPaidLicense, tier, isMasterKey, isTrialActive, isReferralPlatinumActive]);
+
   // Persist locally
   useEffect(() => {
     try {
@@ -777,6 +809,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
           isSubscribed: true,
           isMasterKey: false,
           subscriptionExpiresAt: expiryStr,
+          companionCap: newTier === 'PLATINUM' ? 'PLATINUM' : newTier === 'GOLD' ? 'GOLD' : 'NONE',
           updatedAt: new Date().toISOString()
         }, { merge: true });
       } catch (err) {
@@ -811,6 +844,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
           isMasterKey: false,
           manualLicenseKey: null,
           subscriptionExpiresAt: null,
+          companionCap: isTrialActive || isReferralPlatinumActive ? 'PLATINUM' : 'NONE',
           updatedAt: new Date().toISOString()
         }, { merge: true });
       } catch (err) {
@@ -860,6 +894,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
             isSubscribed: true,
             isMasterKey: true,
             subscriptionExpiresAt: null,
+            companionCap: 'PLATINUM',
             updatedAt: new Date().toISOString()
           },
           { merge: true }
@@ -906,6 +941,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
           isSubscribed: true,
           isMasterKey: false,
           subscriptionExpiresAt: expiryStr,
+          companionCap: 'PLATINUM',
           updatedAt: new Date().toISOString()
         },
         { merge: true }
@@ -951,6 +987,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
           isSubscribed: false,
           isMasterKey: false,
           subscriptionExpiresAt: null,
+          companionCap: isTrialActive || isReferralPlatinumActive ? 'PLATINUM' : 'NONE',
           updatedAt: new Date().toISOString()
         },
         { merge: true }

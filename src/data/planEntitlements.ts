@@ -96,7 +96,7 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
   PLATINUM: {
     id: 'PLATINUM',
     name: 'Platinum All-Inclusive',
-    badge: 'All-Inclusive VIP',
+    badge: 'All-Inclusive',
     monthlyPrice: 4.99,
     yearlyPrice: 39.99,
     formattedMonthly: '$4.99',
@@ -110,8 +110,6 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
       'Unlimited active trips',
       'Unlimited bags & luggage scales',
       'Family sharing across unlimited devices',
-      'Priority baggage fee update requests',
-      'VIP fast support response',
       'Everything in Gold included'
     ]
   }

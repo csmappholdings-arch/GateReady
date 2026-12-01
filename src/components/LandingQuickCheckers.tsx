@@ -6,7 +6,8 @@ import {
   Plane,
   Scale,
   ExternalLink,
-  Compass
+  Compass,
+  Wallet
 } from 'lucide-react';
 import { AdPlacement } from './AdPlacement';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -168,6 +169,87 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
           </div>
         </div>
 
+      </div>
+
+      {/* Row 2: Cabin Intel & Cash-or-Card Guides */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch max-w-4xl mx-auto mt-6">
+        {/* Card 4: Aircraft Cabin Intel */}
+        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200/90 dark:border-purple-900/60 shadow-lg hover:shadow-xl hover:border-purple-400 dark:hover:border-purple-700 transition-all p-6 sm:p-8 flex flex-col justify-between group">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="w-12 h-12 rounded-2xl bg-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-indigo-600/25 group-hover:scale-105 transition-transform">
+                <Plane className="w-6 h-6" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">
+                {isFr ? '8 familles d’appareils' : '8 Aircraft Families'}
+              </span>
+            </div>
+
+            <div>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
+              </h3>
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
+                {isFr ? 'Boeing 737 gratuit · 8 familles sur Silver+' : 'Boeing 737 Free Preview · 8 on Silver+'}
+              </p>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {isFr
+                ? 'Vérifiez l’espace dans les coffres, le format cabine standard (21,5 × 15,5 × 9 po), les dimensions typiques des sièges et les prises électriques.'
+                : 'Check overhead bin space, standard carry-on fit (21.5 × 15.5 × 9 in), typical seat pitch and width, and underseat USB/AC outlets.'}
+            </p>
+          </div>
+
+          <div className="pt-6 mt-6 border-t border-purple-100 dark:border-purple-900/40">
+            <a
+              href={lPath('/cabin-intel')}
+              className="w-full h-11 px-5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm shadow-indigo-600/20 transition-all cursor-pointer"
+            >
+              <span>{isFr ? 'Explorer les infos cabine' : 'Explore Cabin Intel'}</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </a>
+          </div>
+        </div>
+
+        {/* Card 5: Cash-or-Card Destination Guides */}
+        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200/90 dark:border-purple-900/60 shadow-lg hover:shadow-xl hover:border-purple-400 dark:hover:border-purple-700 transition-all p-6 sm:p-8 flex flex-col justify-between group">
+          <div className="space-y-4">
+            <div className="flex items-center justify-between">
+              <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-600/25 group-hover:scale-105 transition-transform">
+                <Wallet className="w-6 h-6" />
+              </div>
+              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
+                {isFr ? '54 pays · Gratuit' : '54 Countries · Free'}
+              </span>
+            </div>
+
+            <div>
+              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+                {isFr ? 'Argent comptant ou carte' : 'Cash-or-Card Guides'}
+              </h3>
+              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
+                {isFr ? 'Pourboires, guichets et frais DCC' : 'Tipping, ATMs & DCC Fee Traps'}
+              </p>
+            </div>
+
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+              {isFr
+                ? 'Sachez quand payer sans contact ou en espèces dans 54 destinations, avec budget quotidien conseillé, pourboires et conseils de change.'
+                : 'Know when to tap or carry cash across 54 countries, with suggested daily cash budgets, local tipping norms, and ATM/DCC tips.'}
+            </p>
+          </div>
+
+          <div className="pt-6 mt-6 border-t border-purple-100 dark:border-purple-900/40">
+            <a
+              href={lPath('/cash-or-card')}
+              className="w-full h-11 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm shadow-emerald-600/20 transition-all cursor-pointer"
+            >
+              <span>{isFr ? 'Consulter les 54 pays' : 'Browse 54 Country Guides'}</span>
+              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
+            </a>
+          </div>
+        </div>
       </div>
 
       {/* Non-intrusive ad placement below the hub */}

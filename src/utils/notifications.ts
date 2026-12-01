@@ -234,3 +234,199 @@ export function dismissNotification(id: string): void {
   const filtered = current.filter((n) => n.id !== id);
   saveStoredNotifications(filtered);
 }
+
+export type DepartureTrigger = '14_DAYS' | '7_DAYS' | '3_DAYS' | '24_HOURS';
+
+export interface SentDepartureMarkInfo {
+  sentAt: string;
+  provider?: string;
+  previewUrl?: string;
+}
+
+export type ScheduledDepartureAlertStatus = 'SENT' | 'SCHEDULED' | 'DISABLED' | 'NO_EMAIL' | 'PAST';
+
+export interface ScheduledDepartureAlert {
+  markKey: string;
+  tripId: string;
+  tripName: string;
+  destination: string;
+  departureIso: string;
+  trigger: DepartureTrigger;
+  scheduledAtIso: string;
+  channel: 'EMAIL';
+  status: ScheduledDepartureAlertStatus;
+  sentAt?: string;
+}
+
+const MILESTONE_SCHEDULE_OFFSETS: Array<{
+  trigger: DepartureTrigger;
+  offsetMs: number;
+  prefKey: keyof NotificationPreferences;
+}> = [
+  { trigger: '14_DAYS', offsetMs: 14 * 24 * 60 * 60 * 1000, prefKey: 'fourteenDaysNotice' },
+  { trigger: '7_DAYS', offsetMs: 7 * 24 * 60 * 60 * 1000, prefKey: 'sevenDaysNotice' },
+  { trigger: '3_DAYS', offsetMs: 3 * 24 * 60 * 60 * 1000, prefKey: 'threeDaysNotice' },
+  { trigger: '24_HOURS', offsetMs: 24 * 60 * 60 * 1000, prefKey: 'twentyFourHoursNotice' }
+];
+
+function parseTripDepartureMs(departureDate?: string, departureTime?: string): number | null {
+  if (!departureDate) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(departureDate.trim());
+  if (!match) return null;
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  let hours = 9;
+  let minutes = 0;
+  if (departureTime && /^\d{1,2}:\d{2}$/.test(departureTime.trim())) {
+    const [hStr, mStr] = departureTime.trim().split(':');
+    const h = Number(hStr);
+    const m = Number(mStr);
+    if (h >= 0 && h <= 23 && m >= 0 && m <= 59) {
+      hours = h;
+      minutes = m;
+    }
+  }
+  const dt = new Date(year, month - 1, day, hours, minutes, 0, 0);
+  return Number.isNaN(dt.getTime()) ? null : dt.getTime();
+}
+
+export function computeDepartureAlertSchedule(
+  trips: Trip[],
+  prefs: NotificationPreferences,
+  sentMarks: Record<string, SentDepartureMarkInfo>,
+  hasEmail: boolean
+): ScheduledDepartureAlert[] {
+  const nowMs = Date.now();
+  const rows: ScheduledDepartureAlert[] = [];
+
+  for (const trip of trips) {
+    if (!trip || trip.isArchived || !trip.departureDate) continue;
+    const departureMs = parseTripDepartureMs(trip.departureDate, trip.departureTime);
+    if (departureMs === null) continue;
+
+    for (const milestone of MILESTONE_SCHEDULE_OFFSETS) {
+      const scheduledMs = departureMs - milestone.offsetMs;
+      const markKey = `${trip.id}::${trip.departureDate}::${milestone.trigger}`;
+      const sentInfo = sentMarks[markKey];
+      const toggleOn = Boolean(prefs.enabled && prefs[milestone.prefKey]);
+
+      let status: ScheduledDepartureAlertStatus;
+      if (sentInfo) {
+        status = 'SENT';
+      } else if (!hasEmail) {
+        status = 'NO_EMAIL';
+      } else if (!toggleOn) {
+        status = 'DISABLED';
+      } else if (departureMs <= nowMs) {
+        status = 'PAST';
+      } else {
+        status = 'SCHEDULED';
+      }
+
+      rows.push({
+        markKey,
+        tripId: trip.id,
+        tripName: trip.name,
+        destination: trip.destinationCity || trip.name,
+        departureIso: new Date(departureMs).toISOString(),
+        trigger: milestone.trigger,
+        scheduledAtIso: new Date(scheduledMs).toISOString(),
+        channel: 'EMAIL',
+        status,
+        sentAt: sentInfo?.sentAt
+      });
+    }
+  }
+
+  return rows.sort((a, b) => new Date(a.scheduledAtIso).getTime() - new Date(b.scheduledAtIso).getTime());
+}
+
+export interface DepartureAlertsSyncResponse {
+  ok: boolean;
+  subscriberKey: string;
+  email: string;
+  sentMarks: Record<string, SentDepartureMarkInfo>;
+  updatedAt?: string | null;
+  lastCheckAt?: string;
+  nextCheckAt?: string;
+}
+
+export async function syncDepartureAlertsToServer(params: {
+  subscriberKey: string;
+  email: string;
+  lang: AppLang;
+  prefs: NotificationPreferences;
+  trips: Trip[];
+}): Promise<DepartureAlertsSyncResponse | null> {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') return null;
+  try {
+    const compactTrips = params.trips
+      .filter((t) => !t.isArchived && Boolean(t.departureDate))
+      .slice(0, 50)
+      .map((t) => ({
+        id: t.id,
+        name: t.name,
+        destinationCity: t.destinationCity,
+        companyName: t.companyName,
+        travelType: t.travelType,
+        departureDate: t.departureDate,
+        departureTime: t.departureTime,
+        isArchived: Boolean(t.isArchived)
+      }));
+
+    const resp = await fetch('/api/departure-alerts/sync', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        subscriberKey: params.subscriberKey || 'guest',
+        email: params.email || '',
+        lang: params.lang,
+        prefs: {
+          enabled: params.prefs.enabled,
+          fourteenDaysNotice: params.prefs.fourteenDaysNotice,
+          sevenDaysNotice: params.prefs.sevenDaysNotice,
+          threeDaysNotice: params.prefs.threeDaysNotice,
+          twentyFourHoursNotice: params.prefs.twentyFourHoursNotice
+        },
+        trips: compactTrips
+      })
+    });
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return {
+      ok: Boolean(data?.ok),
+      subscriberKey: String(data?.subscriberKey || params.subscriberKey),
+      email: String(data?.email || ''),
+      sentMarks: (data?.sentMarks && typeof data.sentMarks === 'object') ? data.sentMarks : {},
+      updatedAt: data?.updatedAt || null,
+      lastCheckAt: data?.lastCheckAt,
+      nextCheckAt: data?.nextCheckAt
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function fetchDepartureAlertsStatus(
+  subscriberKey: string
+): Promise<DepartureAlertsSyncResponse | null> {
+  if (typeof window === 'undefined' || typeof fetch === 'undefined') return null;
+  try {
+    const resp = await fetch(`/api/departure-alerts/status?subscriberKey=${encodeURIComponent(subscriberKey || 'guest')}`);
+    if (!resp.ok) return null;
+    const data = await resp.json();
+    return {
+      ok: Boolean(data?.ok),
+      subscriberKey: String(data?.subscriberKey || subscriberKey),
+      email: String(data?.email || ''),
+      sentMarks: (data?.sentMarks && typeof data.sentMarks === 'object') ? data.sentMarks : {},
+      updatedAt: data?.updatedAt || null,
+      lastCheckAt: data?.lastCheckAt,
+      nextCheckAt: data?.nextCheckAt
+    };
+  } catch {
+    return null;
+  }
+}
+

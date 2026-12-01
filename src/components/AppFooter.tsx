@@ -135,6 +135,16 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                   {isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
                 </a>
               </li>
+              <li>
+                <a href={lPath('/cabin-intel')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
+                </a>
+              </li>
+              <li>
+                <a href={lPath('/cash-or-card')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Guides argent ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+                </a>
+              </li>
               {onOpenAirlineGuides && (
                 <li>
                   <button
