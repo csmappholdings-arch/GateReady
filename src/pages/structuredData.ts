@@ -24,6 +24,10 @@ import {
   getCanonicalUrlForLang,
   stripLangPrefix
 } from '../i18n/config';
+import {
+  buildTerminalFaqs,
+  getTerminalPageBySlug
+} from '../data/terminalHubsData';
 
 export const FAQ_BY_PATH: Record<string, PlainFaqItem[]> = {
   '/faq': MAIN_FAQS,
@@ -162,11 +166,21 @@ export function buildStructuredDataGraph(
   const isAirlineGuide = normalized.startsWith('/airlines/');
   const airlineSlug = isAirlineGuide ? normalized.replace(/^\/airlines\//, '') : '';
   const airlineGuide = isAirlineGuide && airlineSlug ? getAirlineGuideBySlug(airlineSlug) : undefined;
+
+  const isTerminalDetail = normalized.startsWith('/terminal-maps/');
+  const terminalSlug = isTerminalDetail ? normalized.replace(/^\/terminal-maps\//, '') : '';
+  const terminalEntry = isTerminalDetail && terminalSlug ? getTerminalPageBySlug(terminalSlug) : undefined;
+
   const faqs = airlineGuide
     ? getAirlineGuideFaqs(airlineGuide, lang)
-    : lang === 'fr-CA'
-      ? FAQ_BY_PATH_FR[normalized]
-      : FAQ_BY_PATH[normalized];
+    : terminalEntry
+      ? buildTerminalFaqs(terminalEntry, lang === 'fr-CA' ? 'fr' : 'en').map((f) => ({
+          question: f.q,
+          answer: f.a
+        }))
+      : lang === 'fr-CA'
+        ? FAQ_BY_PATH_FR[normalized]
+        : FAQ_BY_PATH[normalized];
   if (faqs && faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
@@ -218,6 +232,35 @@ export function buildStructuredDataGraph(
           '@type': 'ListItem',
           position: 3,
           name: meta.heading,
+          item: pageUrl
+        }
+      ]
+    });
+  } else if (isTerminalDetail && terminalEntry) {
+    const terminalMapsHubUrl = getCanonicalUrl('/terminal-maps', lang);
+    const shortTerm =
+      lang === 'fr-CA'
+        ? terminalEntry.terminal.terminalNameFr.split(' (')[0]
+        : terminalEntry.terminal.terminalName.split(' (')[0];
+    graph.push({
+      '@type': 'BreadcrumbList',
+      itemListElement: [
+        {
+          '@type': 'ListItem',
+          position: 1,
+          name: lang === 'fr-CA' ? 'Accueil' : 'Home',
+          item: homeUrl
+        },
+        {
+          '@type': 'ListItem',
+          position: 2,
+          name: lang === 'fr-CA' ? 'Plans d’aérogares' : 'Terminal Maps',
+          item: terminalMapsHubUrl
+        },
+        {
+          '@type': 'ListItem',
+          position: 3,
+          name: `${terminalEntry.hub.code} — ${shortTerm}`,
           item: pageUrl
         }
       ]

@@ -12,9 +12,11 @@ import {
   getCarryOnCheckerHtml,
   getPackingList7DayHtml,
   getTerminalMapsHtml,
+  getTerminalDetailHtml,
   getCabinIntelHtml,
   getCashOrCardHtml
 } from './serverGuidesHtml';
+import { getTerminalPageBySlug, TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 import {
   PLAN_DEFINITIONS,
   TRIAL_CTA_LABEL,
@@ -35,6 +37,7 @@ import {
 } from '../i18n/config';
 import { getLocalizedAirlineGuide } from '../i18n/airlinesFr';
 import { getPageMetaForLang, getStaticInnerHtmlFr } from '../i18n/pagesFr';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 
 export function getPageHtmlContent(
   pathname: string,
@@ -182,6 +185,34 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
+  // 6b. Individual Terminal Map pages (/terminal-maps/<slug> or /fr/terminal-maps/<slug>)
+  if (normalizedPath.startsWith('/terminal-maps/')) {
+    const slug = normalizedPath.replace(/^\/terminal-maps\//, '');
+    const termEntry = getTerminalPageBySlug(slug);
+    if (termEntry) {
+      const { hub, terminal } = termEntry;
+      const shortTerm = isFr
+        ? terminal.terminalNameFr.split(' (')[0]
+        : terminal.terminalName.split(' (')[0];
+      const termMeta: StaticPageMeta = {
+        path: termEntry.canonicalPath,
+        title: isFr
+          ? `Plan ${hub.code} ${shortTerm} — Portes, eau potable et services | GateReady`
+          : `${hub.code} ${shortTerm} Terminal Map — Gate Zones, Water & Amenities | GateReady`,
+        description: isFr
+          ? `Schéma de référence interactif pour ${hub.airportNameFr} (${hub.code}) ${shortTerm} : repérez stations d’eau, toilettes accessibles, prises électriques, salons et sorties ferroviaires par zone de porte.`
+          : `Interactive terminal reference schematic for ${hub.airportName} (${hub.code}) ${shortTerm}: locate water refill stations, accessible restrooms, power outlets, lounges, and transit exits by gate zone.`,
+        keywords: `${hub.code} terminal map, ${hub.airportName} ${shortTerm}, ${hub.city} airport concourse, water refill station, power outlets, lounges`,
+        heading: `${hub.code} — ${isFr ? hub.airportNameFr : hub.airportName} (${shortTerm})`,
+        subheading: isFr
+          ? `${hub.cityFr}, ${hub.countryFr} · Schéma de référence interactif, distances estimées et répertoire des services`
+          : `${hub.city}, ${hub.country} · Interactive reference schematic, estimated walking distances & amenity directory`,
+        schemaType: 'WebApplication'
+      };
+      return { meta: termMeta, bodyHtml: renderPageShell(termMeta, getTerminalDetailHtml(termEntry, lang), lang) };
+    }
+  }
+
   // 7. Check if path is one of the 16 static pages
   const meta = getPageMetaForLang(normalizedPath, lang) ?? STATIC_PAGES[normalizedPath];
   if (!meta) return null;
@@ -283,7 +314,7 @@ export function getPageHtmlContent(
     `;
   } else if (normalizedPath === '/privacy') {
     innerContentHtml = `
-      <div class="text-xs text-slate-500 font-medium">Last updated: November 1, 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Last updated: December 2, 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Privacy Policy</h2>
         <p class="text-slate-700 leading-relaxed">
@@ -295,6 +326,7 @@ export function getPageHtmlContent(
         <p class="text-xs text-slate-600"><strong>Guest Lists in Your Browser Only:</strong> If you use GateReady without creating an account, all your trip names, dates, luggage selections, tare weights, and packing checklists are stored strictly in your browser's local storage (localStorage). They never touch our servers.</p>
         <p class="text-xs text-slate-600"><strong>Account Data via Firebase:</strong> When you voluntarily register for a free account, your account email and saved trip manifests are synchronized via Firebase so you can access them across your devices.</p>
         <p class="text-xs text-slate-600"><strong>Payments via Lemon Squeezy:</strong> All subscription billing is processed by our Merchant of Record, Lemon Squeezy. GateReady never receives, handles, or stores your credit card number.</p>
+        <p class="text-xs text-slate-600"><strong>Optional On-Device Browser Location (Terminal Maps):</strong> If you voluntarily click &ldquo;Use my location&rdquo; inside Terminal Maps, GateReady uses browser geolocation (and optional device orientation) strictly on your device during your active session to place an approximate marker on the schematic and estimate distances. Location is never requested automatically, never saved or stored in history, and never transmitted to GateReady servers or any third party.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Cookies and Storage</h3>
@@ -818,9 +850,9 @@ export function renderPageShell(
               <li><a href="${localizePath('/packing-list-7-day', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
               <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
               <li><a href="${localizePath('/entry-requirements', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
-              <li><a href="${localizePath('/terminal-maps', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}</a></li>
+              <li><a href="${localizePath('/terminal-maps', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)` : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}</a></li>
               <li><a href="${localizePath('/cabin-intel', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Infos cabine d’avion (8 familles)' : 'Aircraft Cabin Intel (8 Families)'}</a></li>
-              <li><a href="${localizePath('/cash-or-card', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guides argent ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}</a></li>
+              <li><a href="${localizePath('/cash-or-card', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}</a></li>
             </ul>
           </div>
           <!-- Column 2: Product -->

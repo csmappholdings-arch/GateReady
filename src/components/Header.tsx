@@ -53,11 +53,13 @@ import {
 } from 'lucide-react';
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { AccountSyncModal } from './AccountSyncModal';
+import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 import { CompanionsModal } from './CompanionsModal';
 import { deleteUserAccountAndData } from '../lib/firebase';
 import { subscribeToIncomingInvites } from '../lib/companions';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { hasReachedValueMoment } from '../utils/valueMoment';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 
 interface HeaderProps {
@@ -539,7 +541,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <Compass className="w-4 h-4 text-cyan-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
+                        {isFr
+                          ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
+                          : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
                       </div>
                       <div className="text-[10px] text-slate-500">
                         {isFr ? 'Eau, toilettes et prises par porte' : 'Water, restrooms & power by gate zone'}
@@ -571,7 +575,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <Wallet className="w-4 h-4 text-emerald-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Argent comptant ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+                        {isFr
+                          ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
+                          : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
                       </div>
                       <div className="text-[10px] text-slate-500">
                         {isFr ? 'Cartes, comptant, pourboires et DCC' : 'Cards, daily cash, tipping & DCC tips'}
@@ -1895,9 +1901,11 @@ export const Header: React.FC<HeaderProps> = ({
       <CompanionsModal
         isOpen={companionsModalOpen}
         onClose={() => setCompanionsModalOpen(false)}
-        onOpenSharedTrip={() => {
+        onOpenSharedTrip={(tripId) => {
           if (onOpenDashboard) {
             onOpenDashboard();
+          } else if (typeof window !== 'undefined') {
+            window.location.href = `${lPath('/dashboard')}?trip=${encodeURIComponent(tripId)}`;
           }
         }}
       />
@@ -2532,7 +2540,9 @@ export const Header: React.FC<HeaderProps> = ({
                       <Compass className="w-4 h-4 text-cyan-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
+                          {isFr
+                            ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
+                            : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
                         </div>
                         <div className="text-[10px] text-slate-500">
                           {isFr ? 'Eau, toilettes et prises par porte' : 'Water, restrooms & power by gate zone'}
@@ -2564,7 +2574,9 @@ export const Header: React.FC<HeaderProps> = ({
                       <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Argent comptant ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+                          {isFr
+                            ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
+                            : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
                         </div>
                         <div className="text-[10px] text-slate-500">
                           {isFr ? 'Cartes, comptant, pourboires et DCC' : 'Cards, daily cash, tipping & DCC tips'}

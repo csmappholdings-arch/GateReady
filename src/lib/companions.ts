@@ -1,6 +1,9 @@
 import {
   collection,
   doc,
+  getDoc,
+  getDocFromServer,
+  getDocsFromServer,
   onSnapshot,
   query,
   setDoc,
@@ -14,7 +17,7 @@ import {
   JoinedOwner,
   Trip
 } from '../types/travel';
-import { db, handleFirestoreError, OperationType } from './firebase';
+import { db, handleFirestoreError, mapCloudTripData, OperationType } from './firebase';
 
 export function normalizeCompanionEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -38,13 +41,16 @@ export function subscribeToOwnerCompanions(
   }
 
   let slotsList: CompanionRecord[] = [];
-  let invitesBySlot = new Map<string, CompanionInvite>();
+  let invitesById = new Map<string, CompanionInvite>();
+  let latestInviteBySlot = new Map<string, CompanionInvite>();
   let membersByUid = new Map<string, { uid: string; email: string; displayName: string }>();
 
   const emitMerged = () => {
     const merged = slotsList
       .map((slot) => {
-        const inv = invitesBySlot.get(slot.slotId);
+        const inv =
+          (slot.inviteId ? invitesById.get(slot.inviteId) : undefined) ||
+          latestInviteBySlot.get(slot.slotId);
         const member = inv?.inviteeUid ? membersByUid.get(inv.inviteeUid) : undefined;
         return {
           ...slot,
@@ -90,7 +96,8 @@ export function subscribeToOwnerCompanions(
   const unsubInvites = onSnapshot(
     invitesQuery,
     (snap) => {
-      const nextMap = new Map<string, CompanionInvite>();
+      const nextById = new Map<string, CompanionInvite>();
+      const nextBySlot = new Map<string, CompanionInvite>();
       snap.docs.forEach((d) => {
         const data = d.data();
         const inv: CompanionInvite = {
@@ -106,11 +113,16 @@ export function subscribeToOwnerCompanions(
           createdAt: data.createdAt || '',
           updatedAt: data.updatedAt || ''
         };
+        nextById.set(inv.id, inv);
         if (inv.slotId) {
-          nextMap.set(inv.slotId, inv);
+          const prev = nextBySlot.get(inv.slotId);
+          if (!prev || inv.createdAt >= prev.createdAt) {
+            nextBySlot.set(inv.slotId, inv);
+          }
         }
       });
-      invitesBySlot = nextMap;
+      invitesById = nextById;
+      latestInviteBySlot = nextBySlot;
       emitMerged();
     },
     (err) => {
@@ -195,6 +207,67 @@ export function subscribeToIncomingInvites(
 }
 
 /**
+ * Fetch joined owners directly from Firestore server (bypassing stale IndexedDB cache).
+ */
+export async function fetchJoinedOwnersFromServer(memberUid: string): Promise<JoinedOwner[] | null> {
+  if (!memberUid) return [];
+  const path = `users/${memberUid}/joined_owners`;
+  try {
+    const snap = await getDocsFromServer(collection(db, 'users', memberUid, 'joined_owners'));
+    return snap.docs.map((d) => {
+      const data = d.data();
+      return {
+        ownerUid: data.ownerUid || d.id,
+        ownerEmail: String(data.ownerEmail || '').toLowerCase(),
+        ownerName: data.ownerName || data.ownerEmail || 'Owner',
+        inviteId: data.inviteId || '',
+        slotId: data.slotId || '',
+        joinedAt: data.joinedAt || ''
+      };
+    });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.LIST, path, { rethrow: false });
+    return null;
+  }
+}
+
+/**
+ * Verify directly against Firestore server whether the current signed-in user still has access to a specific shared trip.
+ */
+export async function verifySharedTripAccessFromServer(
+  ownerUid: string,
+  tripId: string
+): Promise<{ status: 'ok'; trip: Trip } | { status: 'denied' | 'missing' | 'offline' }> {
+  if (!ownerUid || !tripId) return { status: 'missing' };
+  const path = `users/${ownerUid}/trips/${tripId}`;
+  try {
+    const [snap, indexSnap] = await Promise.all([
+      getDocFromServer(doc(db, 'users', ownerUid, 'trips', tripId)),
+      getDocFromServer(doc(db, 'users', ownerUid, 'shared_index', 'trips')).catch(() => null)
+    ]);
+    if (!snap.exists()) {
+      return { status: 'missing' };
+    }
+    const indexData = indexSnap?.exists() ? indexSnap.data() : null;
+    const data = snap.data();
+    const trip = mapCloudTripData(data.id || snap.id, ownerUid, data, {
+      ownerName: indexData?.ownerName,
+      ownerEmail: indexData?.ownerEmail
+    });
+    return { status: 'ok', trip };
+  } catch (err: any) {
+    handleFirestoreError(err, OperationType.GET, path, { rethrow: false });
+    if (err?.code === 'permission-denied') {
+      return { status: 'denied' };
+    }
+    if (err?.code === 'unavailable') {
+      return { status: 'offline' };
+    }
+    return { status: 'denied' };
+  }
+}
+
+/**
  * Subscribe to owners whose shared trips the signed-in user has accepted.
  */
 export function subscribeToJoinedOwners(
@@ -262,36 +335,13 @@ export function subscribeToOwnerSharedTrips(
         }
         const data = snap.data();
         const resolvedId = data.id || snap.id;
-        tripsMap.set(tripId, {
-          id: resolvedId,
-          ownerUid: owner.ownerUid,
-          ownerName: owner.ownerName,
-          ownerEmail: owner.ownerEmail,
-          memberUids: Array.isArray(data.memberUids) ? data.memberUids : [],
-          name: data.name || 'Shared Trip',
-          travelType: data.travelType || 'PLANE',
-          companyName: data.companyName || '',
-          seatClassOrCarSize: data.seatClassOrCarSize || '',
-          fareFamily: data.fareFamily || '',
-          originCity: data.originCity || '',
-          destinationCity: data.destinationCity || '',
-          destinationCountry: data.destinationCountry || '',
-          departureDate: data.departureDate || '',
-          departureTime: data.departureTime || '',
-          departureCountdownEnabled: data.departureCountdownEnabled ?? false,
-          departureReminders: data.departureReminders || [],
-          familyMembers: data.familyMembers || [],
-          bags: data.bags || [],
-          aircraftType: data.aircraftType || '',
-          isReturnRepackMode: data.isReturnRepackMode ?? false,
-          returnTripDate: data.returnTripDate || '',
-          returnTripTime: data.returnTripTime || '',
-          souvenirBufferEnabled: data.souvenirBufferEnabled ?? true,
-          gateChecklist: data.gateChecklist || [],
-          luggageTags: data.luggageTags || {},
-          passportExpiryDate: data.passportExpiryDate || '',
-          modeProfiles: data.modeProfiles || {}
-        });
+        tripsMap.set(
+          tripId,
+          mapCloudTripData(resolvedId, owner.ownerUid, data, {
+            ownerName: owner.ownerName,
+            ownerEmail: owner.ownerEmail
+          })
+        );
         emitTrips();
       },
       (err: any) => {
@@ -433,11 +483,15 @@ export async function inviteCompanion(params: {
   }
 
   // Gold MUST strictly use 'gold_1' (enforced in firestore.rules)
+  // Include timestamp suffix on inviteId so re-inviting into gold_1 creates a fresh invite doc cleanly.
   const slotId = !hasPlatinum && hasGold
     ? 'gold_1'
     : `comp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-  const inviteId = `${ownerUid}_${slotId}`;
+  const inviteId = `${ownerUid}_${slotId}_${Date.now()}`;
   const nowIso = new Date().toISOString();
+
+  const existingSlot = existingCompanions.find((c) => c.slotId === slotId);
+  const slotCreatedAt = existingSlot?.createdAt || nowIso;
 
   const batch = writeBatch(db);
 
@@ -447,8 +501,10 @@ export async function inviteCompanion(params: {
     inviteId,
     ownerUid,
     inviteeEmail: cleanInvitee,
+    inviteeUid: '',
+    inviteeName: '',
     status: 'PENDING',
-    createdAt: nowIso,
+    createdAt: slotCreatedAt,
     updatedAt: nowIso
   });
 
@@ -559,16 +615,39 @@ export async function revokeCompanion(params: {
 }): Promise<void> {
   const { ownerUid, companion } = params;
   const nowIso = new Date().toISOString();
+
+  let targetInviteeUid = companion.inviteeUid || '';
+  let currentInviteStatus: string | null = companion.status || null;
+  if (companion.inviteId) {
+    try {
+      const inviteSnap = await getDocFromServer(doc(db, 'companion_invites', companion.inviteId)).catch(() =>
+        getDoc(doc(db, 'companion_invites', companion.inviteId))
+      );
+      if (inviteSnap.exists()) {
+        const invData = inviteSnap.data();
+        if (!targetInviteeUid) {
+          targetInviteeUid = String(invData?.inviteeUid || '');
+        }
+        currentInviteStatus = String(invData?.status || currentInviteStatus || '');
+      }
+    } catch {
+      // Fallback safely to slot & invite cleanup even if lookup fails
+    }
+  }
+
   const batch = writeBatch(db);
 
   batch.delete(doc(db, 'users', ownerUid, 'companions', companion.slotId));
 
-  if (companion.inviteeUid) {
-    batch.delete(doc(db, 'users', ownerUid, 'shared_members', companion.inviteeUid));
-    batch.delete(doc(db, 'users', companion.inviteeUid, 'joined_owners', ownerUid));
+  if (targetInviteeUid) {
+    batch.delete(doc(db, 'users', ownerUid, 'shared_members', targetInviteeUid));
+    batch.delete(doc(db, 'users', targetInviteeUid, 'joined_owners', ownerUid));
   }
 
-  if (companion.inviteId) {
+  if (
+    companion.inviteId &&
+    (!currentInviteStatus || currentInviteStatus === 'PENDING' || currentInviteStatus === 'ACCEPTED')
+  ) {
     batch.update(doc(db, 'companion_invites', companion.inviteId), {
       status: 'REVOKED',
       updatedAt: nowIso

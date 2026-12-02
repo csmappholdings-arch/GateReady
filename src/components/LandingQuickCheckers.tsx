@@ -11,6 +11,8 @@ import {
 } from 'lucide-react';
 import { AdPlacement } from './AdPlacement';
 import { useLanguage } from '../i18n/LanguageContext';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 
 interface LandingQuickCheckersProps {
   onBuildPackingList?: (config: {
@@ -138,7 +140,7 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 <Compass className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 px-2.5 py-1 rounded-full border border-cyan-200 dark:border-cyan-800">
-                {isFr ? '33 grands aéroports' : '33 Airport Hubs'}
+                {isFr ? `${TERMINAL_HUB_COUNT} grands aéroports` : `${TERMINAL_HUB_COUNT} Airport Hubs`}
               </span>
             </div>
 
@@ -147,7 +149,9 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 {isFr ? 'Plans d’aérogares' : 'Terminal Maps'}
               </h3>
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                {isFr ? 'LHR T5 gratuit · 33 hubs sur Silver+' : 'LHR T5 Free Preview · 33 on Silver+'}
+                {isFr
+                  ? `LHR T5 gratuit · ${TERMINAL_HUB_COUNT} hubs sur Silver+`
+                  : `LHR T5 Free Preview · ${TERMINAL_HUB_COUNT} on Silver+`}
               </p>
             </div>
 
@@ -220,7 +224,7 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 <Wallet className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2.5 py-1 rounded-full border border-emerald-200 dark:border-emerald-800">
-                {isFr ? '54 pays · Gratuit' : '54 Countries · Free'}
+                {isFr ? `${CASH_OR_CARD_COUNTRY_COUNT} pays · Gratuit` : `${CASH_OR_CARD_COUNTRY_COUNT} Countries · Free`}
               </span>
             </div>
 
@@ -235,8 +239,8 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {isFr
-                ? 'Sachez quand payer sans contact ou en espèces dans 54 destinations, avec budget quotidien conseillé, pourboires et conseils de change.'
-                : 'Know when to tap or carry cash across 54 countries, with suggested daily cash budgets, local tipping norms, and ATM/DCC tips.'}
+                ? `Sachez quand payer sans contact ou en espèces dans ${CASH_OR_CARD_COUNTRY_COUNT} destinations, avec budget quotidien conseillé, pourboires et conseils de change.`
+                : `Know when to tap or carry cash across ${CASH_OR_CARD_COUNTRY_COUNT} countries, with suggested daily cash budgets, local tipping norms, and ATM/DCC tips.`}
             </p>
           </div>
 
@@ -245,7 +249,7 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
               href={lPath('/cash-or-card')}
               className="w-full h-11 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm shadow-emerald-600/20 transition-all cursor-pointer"
             >
-              <span>{isFr ? 'Consulter les 54 pays' : 'Browse 54 Country Guides'}</span>
+              <span>{isFr ? `Consulter les ${CASH_OR_CARD_COUNTRY_COUNT} pays` : `Browse ${CASH_OR_CARD_COUNTRY_COUNT} Country Guides`}</span>
               <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
             </a>
           </div>

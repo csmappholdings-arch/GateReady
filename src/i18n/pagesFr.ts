@@ -18,6 +18,7 @@ import {
 } from './faqFr';
 import { buildLemonCheckoutUrl } from '../lib/lemonSqueezy';
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 
 export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   '/about': {
@@ -189,13 +190,13 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/terminal-maps': {
     path: '/terminal-maps',
-    title: 'Plans des aérogares (33 grands aéroports) – GateReady',
+    title: 'Plans des aérogares (44 grands aéroports) – GateReady',
     description:
-      'Schémas de référence statiques des aérogares pour 33 grands hubs en Amérique du Nord, Europe et Asie. Repérez stations d’eau filtrée, toilettes accessibles et prises électriques par zone de porte. Aperçu gratuit LHR Aérogare 5.',
+      'Schémas de référence statiques des aérogares pour 44 grands hubs (47 aérogares) en Amérique du Nord, Europe et Asie. Repérez stations d’eau filtrée, toilettes accessibles, prises électriques, salons et sorties ferroviaires par zone de porte. Aperçu gratuit LHR Aérogare 5.',
     keywords:
       'plans aérogares, carte terminal aéroport, station eau filtrée aéroport, toilettes accessibles aéroport, prises électriques porte embarquement, plan LHR T5',
     heading: 'Plans de référence des aérogares',
-    subheading: 'Schémas statiques de 33 grands aéroports en Amérique du Nord, Europe et Asie — stations d’eau, toilettes accessibles et prises électriques par zone de porte.',
+    subheading: 'Schémas statiques de 44 grands aéroports (47 aérogares) en Amérique du Nord, Europe et Asie — stations d’eau, toilettes accessibles, prises électriques, salons et sorties ferroviaires par zone de porte.',
     schemaType: 'WebApplication'
   },
   '/cabin-intel': {
@@ -211,13 +212,13 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/cash-or-card': {
     path: '/cash-or-card',
-    title: 'Guides Argent comptant ou carte (54 pays) – GateReady',
+    title: `Guides Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays) – GateReady`,
     description:
-      'Guide gratuit des paiements par destination dans 54 pays : acceptation des cartes sans contact, argent de poche quotidien recommandé, pièges de conversion DCC, pourboires et achats en espèces.',
+      `Guide gratuit des paiements par destination dans ${CASH_OR_CARD_COUNTRY_COUNT} pays : acceptation des cartes sans contact, argent de poche quotidien recommandé, pièges de conversion DCC, pourboires et achats en espèces.`,
     keywords:
       'argent comptant ou carte voyage, guide paiement destination, pourboires par pays, frais guichet automatique DCC, carte sans contact voyage',
-    heading: 'Guides Argent comptant ou carte (54 pays)',
-    subheading: 'Référence gratuite sur l’acceptation des cartes, le comptant quotidien conseillé, les pourboires et les dépenses en espèces dans 54 destinations.',
+    heading: `Guides Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`,
+    subheading: `Référence gratuite sur l’acceptation des cartes, le comptant quotidien conseillé, les pourboires et les dépenses en espèces dans ${CASH_OR_CARD_COUNTRY_COUNT} destinations.`,
     schemaType: 'WebApplication'
   }
 };
@@ -378,7 +379,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
 
   if (normalizedPath === '/privacy') {
     return `
-      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 1er novembre 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 2 décembre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique de confidentialité de GateReady</h2>
         <p class="text-slate-700 leading-relaxed">
@@ -390,6 +391,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <p class="text-xs text-slate-600"><strong>Listes invité dans votre navigateur uniquement :</strong> Si vous utilisez GateReady sans créer de compte, tous vos noms de voyage, dates, bagages, poids à vide (tare) et listes de vérification demeurent strictement dans le stockage local (localStorage) de votre navigateur.</p>
         <p class="text-xs text-slate-600"><strong>Données de compte via Firebase :</strong> Lorsque vous créez volontairement un compte gratuit, votre adresse courriel et vos listes de voyage sont synchronisées via Google Firebase pour y accéder sur tous vos appareils.</p>
         <p class="text-xs text-slate-600"><strong>Paiements via Lemon Squeezy :</strong> Toute facturation d’abonnement est traitée par notre marchand officiel Lemon Squeezy. GateReady ne reçoit ni ne conserve jamais votre numéro de carte de crédit.</p>
+        <p class="text-xs text-slate-600"><strong>Position optionnelle sur l’appareil (Plans d’aérogares) :</strong> Si vous appuyez volontairement sur « Utiliser ma position » dans les Plans d’aérogares, la géolocalisation du navigateur (et l’orientation optionnelle de l’appareil) reste uniquement sur votre appareil pendant la session en cours. Elle n’est jamais demandée automatiquement, ni enregistrée dans un historique, ni transmise aux serveurs de GateReady ou à des tiers.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Témoins et stockage local</h3>

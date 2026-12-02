@@ -1,5 +1,42 @@
 export type HubRegion = 'NORTH_AMERICA' | 'EUROPE' | 'ASIA';
-export type AmenityCategory = 'WATER' | 'RESTROOM' | 'POWER';
+
+export type AmenityCategory =
+  | 'WATER'
+  | 'RESTROOM'
+  | 'POWER'
+  | 'LOUNGE'
+  | 'FOOD_COFFEE'
+  | 'PHARMACY'
+  | 'NURSING'
+  | 'PRAYER'
+  | 'KIDS_PLAY'
+  | 'PET_RELIEF'
+  | 'SMOKING'
+  | 'ATM_CURRENCY'
+  | 'CHARGING'
+  | 'INFO_TRANSIT'
+  | 'BAGGAGE'
+  | 'EXITS_GROUND';
+
+export const ALL_AMENITY_CATEGORIES: AmenityCategory[] = [
+  'WATER',
+  'RESTROOM',
+  'POWER',
+  'CHARGING',
+  'LOUNGE',
+  'FOOD_COFFEE',
+  'PHARMACY',
+  'NURSING',
+  'PRAYER',
+  'KIDS_PLAY',
+  'PET_RELIEF',
+  'SMOKING',
+  'ATM_CURRENCY',
+  'INFO_TRANSIT',
+  'BAGGAGE',
+  'EXITS_GROUND'
+];
+
 export type TerminalLayoutType = 'LINEAR' | 'DUAL_PIER' | 'T_SATELLITE' | 'CONCOURSE_Y';
 
 export interface GateZone {
@@ -10,6 +47,10 @@ export interface GateZone {
   xPercent: number;
   yPercent: number;
   widthPercent: number;
+  /** Real-world WGS84 anchor latitude for approximate browser-location tie-in. */
+  lat: number;
+  /** Real-world WGS84 anchor longitude for approximate browser-location tie-in. */
+  lng: number;
 }
 
 export interface TerminalAmenity {
@@ -35,9 +76,16 @@ export interface TerminalAmenity {
 
 export interface TerminalSchematic {
   id: string;
+  /** Canonical URL slug under /terminal-maps/<slug> */
+  slug: string;
   terminalName: string;
   terminalNameFr: string;
   layoutType: TerminalLayoutType;
+  /** Real-world WGS84 center coordinates of the terminal concourse. */
+  centerLat: number;
+  centerLng: number;
+  /** True only for London Heathrow Terminal 5 (lhr-t5) free preview. */
+  isFreePreview?: boolean;
   airsideNote: string;
   airsideNoteFr: string;
   securityCheckpointLabel: string;
@@ -56,7 +104,7 @@ export interface AirportHubEntry {
   airportNameFr: string;
   region: HubRegion;
   isFreePreview?: boolean;
-  verifiedDate: '2026-12-01';
+  verifiedDate: '2026-12-01' | '2026-12-02';
   aliases: string[];
   terminals: TerminalSchematic[];
 }
@@ -66,4 +114,12 @@ export interface ClosestAmenityResult {
   amenity: TerminalAmenity;
   meters: number;
   walkMinutes: number;
+}
+
+export interface TerminalPageEntry {
+  hub: AirportHubEntry;
+  terminal: TerminalSchematic;
+  slug: string;
+  canonicalPath: string;
+  isFreePreview: boolean;
 }

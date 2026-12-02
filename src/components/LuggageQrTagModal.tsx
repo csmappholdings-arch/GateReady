@@ -95,8 +95,12 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
   const [distinctiveNotes, setDistinctiveNotes] = useState(existingTag?.distinctiveNotes || '');
 
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [pendingMissingContactAction, setPendingMissingContactAction] = useState<'save' | 'download' | 'print' | null>(null);
   const [copied, setCopied] = useState(false);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const phoneInputRef = useRef<HTMLInputElement>(null);
+  const emailInputRef = useRef<HTMLInputElement>(null);
+  const goBackBtnRef = useRef<HTMLButtonElement>(null);
 
   // Generate privacy-safe contact payload for QR Code (never embeds home street address)
   const cleanName = travelerName.trim();
@@ -135,6 +139,12 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
     }
   }, [isOpen, qrPayload]);
 
+  useEffect(() => {
+    if (pendingMissingContactAction) {
+      goBackBtnRef.current?.focus();
+    }
+  }, [pendingMissingContactAction]);
+
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
@@ -158,12 +168,12 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
     );
   };
 
-  const validateRequiredContact = (): boolean => {
-    if (!cleanName || (!cleanPhone && !cleanEmail)) {
+  const validateRequiredNameOnly = (): boolean => {
+    if (!cleanName) {
       setValidationError(
         isFr
-          ? 'Veuillez saisir le nom du voyageur et au moins un moyen de contact (téléphone ou courriel) avant d’enregistrer, télécharger ou imprimer.'
-          : 'Please enter the traveler name and at least one contact method (phone or email) before saving, downloading, or printing.'
+          ? 'Veuillez saisir le nom du voyageur avant d’enregistrer, copier, télécharger ou imprimer.'
+          : 'Please enter the traveler name before saving, copying, downloading, or printing.'
       );
       return false;
     }
@@ -171,12 +181,7 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
     return true;
   };
 
-  const handleSave = (): boolean => {
-    if (!isPro) {
-      triggerQrPaywall();
-      return false;
-    }
-    if (!validateRequiredContact()) return false;
+  const performSaveTag = () => {
     updateLuggageTag(trip.id, activeBagId, {
       travelerName: cleanName,
       phoneNumber: cleanPhone,
@@ -187,7 +192,63 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
       bagStyle,
       distinctiveNotes: cleanNotes
     });
-    return true;
+  };
+
+  const triggerPngDownload = () => {
+    if (!canvasRef.current) return;
+    const link = document.createElement('a');
+    link.download = `etiquette-qr-${bag?.label || 'bagage'}.png`;
+    link.href = canvasRef.current.toDataURL('image/png');
+    link.click();
+  };
+
+  const executePostSaveAction = (action: 'save' | 'download' | 'print') => {
+    performSaveTag();
+    if (action === 'save') {
+      onClose();
+    } else if (action === 'download') {
+      triggerPngDownload();
+    } else {
+      window.print();
+    }
+  };
+
+  const handleTagAction = (action: 'save' | 'download' | 'print') => {
+    if (!isPro) {
+      triggerQrPaywall();
+      return;
+    }
+    if (!validateRequiredNameOnly()) return;
+    if (!cleanPhone || !cleanEmail) {
+      setPendingMissingContactAction(action);
+      return;
+    }
+    executePostSaveAction(action);
+  };
+
+  const getMissingContactWarning = (): { title: string; body: string } => {
+    if (!cleanPhone && !cleanEmail) {
+      return {
+        title: isFr ? 'Coordonnées de contact manquantes' : 'Missing contact information',
+        body: isFr
+          ? 'Cette étiquette ne contient ni numéro de téléphone ni courriel d’urgence — la personne qui retrouve votre bagage ne pourra ni vous appeler ni vous écrire.'
+          : "This tag has no phone number or emergency email — someone who finds your bag won't be able to call or email you."
+      };
+    }
+    if (!cleanPhone) {
+      return {
+        title: isFr ? 'Numéro de téléphone manquant' : 'Missing phone number',
+        body: isFr
+          ? 'Cette étiquette ne contient aucun numéro de téléphone — la personne qui retrouve votre bagage ne pourra pas vous appeler.'
+          : "This tag has no phone number — someone who finds your bag won't be able to call you."
+      };
+    }
+    return {
+      title: isFr ? 'Courriel d’urgence manquant' : 'Missing emergency email',
+      body: isFr
+        ? 'Cette étiquette ne contient aucun courriel d’urgence — la personne qui retrouve votre bagage ne pourra pas vous écrire.'
+        : "This tag has no emergency email — someone who finds your bag won't be able to email you."
+    };
   };
 
   const handleCopy = () => {
@@ -195,7 +256,7 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
       triggerQrPaywall();
       return;
     }
-    if (!validateRequiredContact()) return;
+    if (!validateRequiredNameOnly()) return;
     const bagDetails = [displayBagBrand, displayBagColor, bagStyle].filter(Boolean).join(' · ');
     const text = isFr
       ? `COORDONNÉES D'URGENCE DU PROPRIÉTAIRE DU BAGAGE :
@@ -218,17 +279,11 @@ Markers: ${cleanNotes || '—'}`;
   };
 
   const handleDownload = () => {
-    if (!handleSave()) return;
-    if (!canvasRef.current) return;
-    const link = document.createElement('a');
-    link.download = `etiquette-qr-${bag?.label || 'bagage'}.png`;
-    link.href = canvasRef.current.toDataURL('image/png');
-    link.click();
+    handleTagAction('download');
   };
 
   const handlePrint = () => {
-    if (!handleSave()) return;
-    window.print();
+    handleTagAction('print');
   };
 
   return createPortal(
@@ -448,6 +503,7 @@ Markers: ${cleanNotes || '—'}`;
                     {isFr ? 'Téléphone / WhatsApp' : 'Phone / WhatsApp'}
                   </label>
                   <input
+                    ref={phoneInputRef}
                     type="tel"
                     value={phoneNumber}
                     onChange={(e) => {
@@ -477,6 +533,7 @@ Markers: ${cleanNotes || '—'}`;
                   {isFr ? 'Courriel d’urgence' : 'Emergency Email'}
                 </label>
                 <input
+                  ref={emailInputRef}
                   type="email"
                   value={email}
                   onChange={(e) => {
@@ -562,11 +619,7 @@ Markers: ${cleanNotes || '—'}`;
           {isPro ? (
             <button
               type="button"
-              onClick={() => {
-                if (handleSave()) {
-                  onClose();
-                }
-              }}
+              onClick={() => handleTagAction('save')}
               className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shrink-0"
             >
               {isFr ? 'Enregistrer l’étiquette' : 'Save Tag'}
@@ -582,6 +635,67 @@ Markers: ${cleanNotes || '—'}`;
             </button>
           )}
         </div>
+
+        {/* Missing Contact Confirmation Dialog */}
+        {pendingMissingContactAction && (() => {
+          const warning = getMissingContactWarning();
+          const pendingAction = pendingMissingContactAction;
+          return (
+            <div className="absolute inset-0 z-30 flex items-center justify-center p-5 bg-slate-950/65 backdrop-blur-[2px]">
+              <div
+                role="alertdialog"
+                aria-modal="true"
+                aria-labelledby="qr-missing-contact-title"
+                aria-describedby="qr-missing-contact-desc"
+                className="w-full max-w-md rounded-2xl bg-white dark:bg-slate-900 border-2 border-amber-400 dark:border-amber-600 shadow-2xl p-5 space-y-4"
+              >
+                <div className="flex items-start gap-3">
+                  <div className="w-9 h-9 rounded-xl bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                    <AlertTriangle className="w-5 h-5" />
+                  </div>
+                  <div className="space-y-1">
+                    <h3
+                      id="qr-missing-contact-title"
+                      className="text-sm font-black text-slate-900 dark:text-white"
+                    >
+                      {warning.title}
+                    </h3>
+                    <p
+                      id="qr-missing-contact-desc"
+                      className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"
+                    >
+                      {warning.body}
+                    </p>
+                  </div>
+                </div>
+                <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPendingMissingContactAction(null);
+                      executePostSaveAction(pendingAction);
+                    }}
+                    className="h-9 px-4 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold cursor-pointer"
+                  >
+                    {isFr ? 'Enregistrer quand même' : 'Save anyway'}
+                  </button>
+                  <button
+                    ref={goBackBtnRef}
+                    type="button"
+                    onClick={() => {
+                      setPendingMissingContactAction(null);
+                      const targetRef = !cleanPhone ? phoneInputRef : emailInputRef;
+                      setTimeout(() => targetRef.current?.focus(), 0);
+                    }}
+                    className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+                  >
+                    {isFr ? 'Revenir et l’ajouter' : 'Go back and add it'}
+                  </button>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
       </div>
     </div>,
     document.body

@@ -37,6 +37,7 @@ import {
 import { useSubscription } from '../context/SubscriptionContext';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
+import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 
 interface WalkthroughStep {
   id: string;
@@ -104,16 +105,16 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'terminal_maps',
-        title: '4. [Silver+] Plans des aérogares (33 grands hubs)',
+        title: `4. [Silver+] Plans des aérogares (${TERMINAL_HUB_COUNT} grands hubs)`,
         tagline: 'Stations d’eau filtrée, toilettes et prises par zone de porte',
         description:
-          'GateReady Silver+ débloque les schémas statiques de 33 grands aéroports en Amérique du Nord, Europe et Asie (avec Londres Heathrow T5 gratuit) pour estimer la distance à pied vers l’eau filtrée, les toilettes accessibles et les prises depuis votre zone de porte.',
+          `GateReady Silver+ débloque les schémas statiques de ${TERMINAL_HUB_COUNT} grands aéroports en Amérique du Nord, Europe et Asie (avec Londres Heathrow T5 gratuit) pour estimer la distance à pied vers l’eau filtrée, les toilettes accessibles et les prises depuis votre zone de porte.`,
         duration: 7.5,
         icon: Compass,
         color: 'from-cyan-600 to-blue-600',
         isPro: true,
         features: [
-          '33 grands aéroports mondiaux (Amérique du Nord, Europe et Asie ; LHR T5 gratuit)',
+          `${TERMINAL_HUB_COUNT} grands aéroports mondiaux (Amérique du Nord, Europe et Asie ; LHR T5 gratuit)`,
           'Distances et temps de marche estimés depuis votre zone de porte sélectionnée',
           'Stations d’eau filtrée, toilettes accessibles / familiales et prises électriques'
         ],
@@ -221,15 +222,15 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
   },
   {
     id: 'terminal_maps',
-    title: '4. [Silver+] Airport Terminal Maps (33 Major Hubs)',
+    title: `4. [Silver+] Airport Terminal Maps (${TERMINAL_HUB_COUNT} Major Hubs)`,
     tagline: 'Water refill stations, accessible restrooms & power by gate zone',
-    description: 'Gate Ready Silver+ unlocks static reference concourse schematics for 33 major airports across North America, Europe, and Asia (with London Heathrow T5 open free). Pick your gate zone manually to view estimated walking distance and time to water refill stations, restrooms, and power outlets.',
+    description: `Gate Ready Silver+ unlocks static reference concourse schematics for ${TERMINAL_HUB_COUNT} major airports across North America, Europe, and Asia (with London Heathrow T5 open free). Pick your gate zone manually to view estimated walking distance and time to water refill stations, restrooms, and power outlets.`,
     duration: 7.5,
     icon: Compass,
     color: 'from-cyan-600 to-blue-600',
     isPro: true,
     features: [
-      '33 major global airport hubs across North America, Europe & Asia (LHR T5 free preview)',
+      `${TERMINAL_HUB_COUNT} major global airport hubs across North America, Europe & Asia (LHR T5 free preview)`,
       'Estimated walking distance & minutes from your manually selected gate zone',
       'Filtered water refill stations, accessible/family restrooms & power outlets'
     ],

@@ -78,6 +78,7 @@ import { TsaLiquidsCheckerPage } from './pages/TsaLiquidsCheckerPage';
 import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
 import { TerminalMapsPage } from './pages/TerminalMapsPage';
+import { TerminalMapDetailPage } from './pages/TerminalMapDetailPage';
 import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -108,6 +109,10 @@ function PackingAppContent() {
   const { 
     currentTrip, 
     trips, 
+    sharedAccessRevoked,
+    isVerifyingSharedTrip,
+    clearSharedAccessRevoked,
+    verifyAndOpenSharedTrip,
     selectedBagId, 
     setSelectedBagId, 
     addTrip, 
@@ -118,7 +123,7 @@ function PackingAppContent() {
     updateTripDetails
   } = usePacking();
   const { isPro, isTrialActive, isPaywallOpen, canAddTrip, openPaywall, hasPendingReferralCode, clearPendingReferralCode } = useSubscription();
-  const { user, resendVerificationEmail } = useAuth();
+  const { user, loading: authLoading, resendVerificationEmail } = useAuth();
   const [resentEmailNotice, setResentEmailNotice] = useState(false);
   const [dismissedEmailVerify, setDismissedEmailVerify] = useState(() => {
     try {
@@ -178,11 +183,27 @@ function PackingAppContent() {
 
   const { lang, isFr, lPath } = useLanguage();
 
+  const [sharedLinkTarget, setSharedLinkTarget] = useState<{ tripId: string; ownerUid: string } | null>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tripId = params.get('trip');
+        const ownerUid = params.get('owner');
+        if (tripId && ownerUid) {
+          return { tripId, ownerUid };
+        }
+      } catch {}
+    }
+    return null;
+  });
+
   // Phase 2: Personalized Travel Dashboard & Workspace State
   // Root path (/) or (/fr/) MUST always render the public homepage, even for authenticated or returning users.
   const [appView, setAppView] = useState<'dashboard' | 'workspace' | 'home'>(() => {
     if (typeof window !== 'undefined') {
       const base = getCanonicalBasePath(window.location.pathname);
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('trip') && params.get('owner')) return 'workspace';
       if (base === '/dashboard') return 'dashboard';
     }
     return 'home';
@@ -192,9 +213,17 @@ function PackingAppContent() {
     if (typeof window === 'undefined') return;
     const syncViewFromLocation = () => {
       const base = getCanonicalBasePath(window.location.pathname);
-      if (base === '/dashboard') {
+      const params = new URLSearchParams(window.location.search);
+      const tripId = params.get('trip');
+      const ownerUid = params.get('owner');
+      if (tripId && ownerUid) {
+        setSharedLinkTarget({ tripId, ownerUid });
+        setAppView('workspace');
+      } else if (base === '/dashboard') {
+        setSharedLinkTarget(null);
         setAppView('dashboard');
       } else if (base === '/') {
+        setSharedLinkTarget(null);
         setAppView('home');
       }
     };
@@ -202,11 +231,29 @@ function PackingAppContent() {
     return () => window.removeEventListener('popstate', syncViewFromLocation);
   }, []);
 
+  // Verify shared-trip bookmark/URL directly against Firestore server after auth resolves
+  useEffect(() => {
+    if (!sharedLinkTarget || authLoading) return;
+    if (!user) return;
+    let cancelled = false;
+    verifyAndOpenSharedTrip(sharedLinkTarget.ownerUid, sharedLinkTarget.tripId).then((allowed) => {
+      if (cancelled) return;
+      if (allowed) {
+        setAppView('workspace');
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [sharedLinkTarget, authLoading, user, verifyAndOpenSharedTrip]);
+
   const handleGoHome = () => {
+    clearSharedAccessRevoked();
+    setSharedLinkTarget(null);
     setAppView('home');
     const targetHome = lPath('/');
     if (typeof window !== 'undefined') {
-      if (window.location.pathname !== targetHome) {
+      if (window.location.pathname !== targetHome || window.location.search) {
         try {
           window.history.pushState({}, '', targetHome);
         } catch {}
@@ -216,9 +263,11 @@ function PackingAppContent() {
   };
 
   const handleOpenDashboard = () => {
+    clearSharedAccessRevoked();
+    setSharedLinkTarget(null);
     setAppView('dashboard');
     const targetDash = lPath('/dashboard');
-    if (typeof window !== 'undefined' && window.location.pathname !== targetDash) {
+    if (typeof window !== 'undefined' && (window.location.pathname !== targetDash || window.location.search)) {
       try {
         window.history.pushState({}, '', targetDash);
       } catch {}
@@ -347,6 +396,9 @@ function PackingAppContent() {
   }, [user, trips.length, lPath]);
 
   useEffect(() => {
+    if (sharedAccessRevoked || isVerifyingSharedTrip || sharedLinkTarget) {
+      return;
+    }
     if (appView === 'workspace' && !currentTrip) {
       if (trips.length > 0) {
         selectTrip(trips[0]);
@@ -362,7 +414,7 @@ function PackingAppContent() {
         setAppView('dashboard');
       }
     }
-  }, [appView, currentTrip, trips, selectTrip, user, lPath]);
+  }, [appView, currentTrip, trips, selectTrip, user, lPath, sharedAccessRevoked, isVerifyingSharedTrip, sharedLinkTarget]);
 
   // Track separate browser visits in localStorage & GA4
   useEffect(() => {
@@ -408,7 +460,7 @@ function PackingAppContent() {
     } catch {}
   }, []);
 
-  // Listen for open referral modal & trial signup modal events from paywalls / Header
+  // Listen for open referral modal, shared trip workspace & trial signup modal events from paywalls / Header / CompanionsModal
   useEffect(() => {
     const handleOpenReferralEvent = () => setShowReferralModal(true);
     const handleOpenAccountSyncEvent = (evt: Event) => {
@@ -417,13 +469,29 @@ function PackingAppContent() {
       setAccountModalMode(detail?.mode || 'signup');
       setShowAccountModal(true);
     };
+    const handleOpenSharedTripEvent = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ tripId?: string; ownerUid?: string }>).detail;
+      if (detail?.tripId && detail?.ownerUid) {
+        setSharedLinkTarget({ tripId: detail.tripId, ownerUid: detail.ownerUid });
+        setWorkspaceInitialTab('Overview');
+        setAppView('workspace');
+        if (typeof window !== 'undefined') {
+          const targetUrl = `${lPath('/dashboard')}?trip=${encodeURIComponent(detail.tripId)}&owner=${encodeURIComponent(detail.ownerUid)}`;
+          try {
+            window.history.pushState({}, '', targetUrl);
+          } catch {}
+        }
+      }
+    };
     window.addEventListener('gateready:open-referral', handleOpenReferralEvent);
     window.addEventListener('gateready:open-account-sync', handleOpenAccountSyncEvent);
+    window.addEventListener('gateready:open-shared-trip', handleOpenSharedTripEvent);
     return () => {
       window.removeEventListener('gateready:open-referral', handleOpenReferralEvent);
       window.removeEventListener('gateready:open-account-sync', handleOpenAccountSyncEvent);
+      window.removeEventListener('gateready:open-shared-trip', handleOpenSharedTripEvent);
     };
-  }, []);
+  }, [lPath]);
 
   const totalBags = currentTrip?.bags.length ?? 0;
   const totalItems = currentTrip?.bags.reduce((acc, b) => acc + b.items.length, 0) ?? 0;
@@ -977,7 +1045,76 @@ function PackingAppContent() {
           <div className="absolute inset-0 bg-[radial-gradient(#c084fc_1px,transparent_1px)] [background-size:32px_32px]" />
         </div>
 
-        {appView === 'workspace' && currentTrip ? (
+        {sharedAccessRevoked ? (
+          <div className="max-w-lg mx-auto my-12 px-4">
+            <div
+              role="alert"
+              className="rounded-3xl bg-white dark:bg-slate-900 border border-rose-200 dark:border-rose-900/60 p-8 text-center shadow-xl space-y-4"
+            >
+              <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950/70 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+                <Info className="w-6 h-6" />
+              </div>
+              <h1 className="text-xl font-black text-slate-900 dark:text-white">
+                {isFr ? 'Vous n’avez plus accès à ce voyage' : 'You no longer have access to this trip'}
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {isFr
+                  ? 'Ce voyage partagé n’est plus accessible depuis votre compte. L’accès a été révoqué par son propriétaire ou le partage a pris fin.'
+                  : 'This shared trip is no longer available to your account. Access was revoked by the owner or sharing has ended.'}
+              </p>
+              <div className="pt-2 flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={handleOpenDashboard}
+                  className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer transition-colors"
+                >
+                  {isFr ? 'Retour au tableau de bord' : 'Return to Dashboard'}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : sharedLinkTarget && !authLoading && !user ? (
+          <div className="max-w-lg mx-auto my-12 px-4">
+            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-900/60 p-8 text-center shadow-xl space-y-4">
+              <h1 className="text-xl font-black text-slate-900 dark:text-white">
+                {isFr ? 'Connexion requise pour ce voyage partagé' : 'Sign in to access this shared trip'}
+              </h1>
+              <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                {isFr
+                  ? 'Connectez-vous avec le compte compagnon invité pour vérifier votre accès.'
+                  : 'Sign in with your invited companion account to verify access.'}
+              </p>
+              <div className="pt-2 flex items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setAccountModalOrigin('header');
+                    setAccountModalMode('signin');
+                    setShowAccountModal(true);
+                  }}
+                  className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer transition-colors"
+                >
+                  {isFr ? 'Se connecter' : 'Log In'}
+                </button>
+                <button
+                  type="button"
+                  onClick={handleGoHome}
+                  className="h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold cursor-pointer"
+                >
+                  {isFr ? 'Accueil' : 'Home'}
+                </button>
+              </div>
+            </div>
+          </div>
+        ) : sharedLinkTarget && (authLoading || isVerifyingSharedTrip) && !currentTrip ? (
+          <div className="max-w-lg mx-auto my-16 px-4">
+            <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center shadow-sm space-y-2">
+              <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                {isFr ? 'Vérification de l’accès au voyage partagé…' : 'Verifying shared trip access…'}
+              </p>
+            </div>
+          </div>
+        ) : appView === 'workspace' && currentTrip ? (
           <TripWorkspace
             trip={currentTrip}
             initialTab={workspaceInitialTab}
@@ -1019,6 +1156,23 @@ function PackingAppContent() {
                 setWorkspaceInitialTab(initialTab as WorkspaceTab);
               } else {
                 setWorkspaceInitialTab('Overview');
+              }
+              const isShared = Boolean(trip.ownerUid && user && trip.ownerUid !== user.uid);
+              if (isShared && trip.ownerUid) {
+                setSharedLinkTarget({ tripId: trip.id, ownerUid: trip.ownerUid });
+                if (typeof window !== 'undefined') {
+                  const targetUrl = `${lPath('/dashboard')}?trip=${encodeURIComponent(trip.id)}&owner=${encodeURIComponent(trip.ownerUid)}`;
+                  try {
+                    window.history.pushState({}, '', targetUrl);
+                  } catch {}
+                }
+              } else {
+                setSharedLinkTarget(null);
+                if (typeof window !== 'undefined' && window.location.search) {
+                  try {
+                    window.history.replaceState({}, '', lPath('/dashboard'));
+                  } catch {}
+                }
               }
               setAppView('workspace');
             }}
@@ -1382,6 +1536,17 @@ function AppRouter() {
       <AuthProvider>
         <SubscriptionProvider>
           <TerminalMapsPage />
+          <SubscriptionModal />
+        </SubscriptionProvider>
+      </AuthProvider>
+    );
+  }
+  if (normalized.startsWith('/terminal-maps/')) {
+    const slug = normalized.replace(/^\/terminal-maps\//, '').replace(/\/+$/, '');
+    return (
+      <AuthProvider>
+        <SubscriptionProvider>
+          <TerminalMapDetailPage slug={slug} />
           <SubscriptionModal />
         </SubscriptionProvider>
       </AuthProvider>

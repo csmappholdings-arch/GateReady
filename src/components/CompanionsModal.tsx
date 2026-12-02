@@ -229,6 +229,15 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
     const ownerTrip = sharedTrips.find((t) => t.ownerUid === owner.ownerUid);
     if (ownerTrip) {
       selectTrip(ownerTrip);
+      if (typeof window !== 'undefined') {
+        try {
+          window.dispatchEvent(
+            new CustomEvent('gateready:open-shared-trip', {
+              detail: { tripId: ownerTrip.id, ownerUid: owner.ownerUid }
+            })
+          );
+        } catch {}
+      }
       if (onOpenSharedTrip) {
         onOpenSharedTrip(ownerTrip.id);
       }

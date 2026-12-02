@@ -6,6 +6,12 @@ import { AIRLINE_GUIDES } from '../src/data/airlineGuidesData';
 import { getPageHtmlContent, getNotFoundPageHtml } from '../src/pages/serverPagesHtml';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import { AppLang, buildHreflangHtml, localizePath } from '../src/i18n/config';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../src/data/cashOrCardData';
+import {
+  ALL_TERMINAL_PAGES,
+  TERMINAL_COUNT,
+  TERMINAL_HUB_COUNT
+} from '../src/data/terminalHubsData';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -153,7 +159,7 @@ async function prerender() {
 
   const baseHtml = fs.readFileSync(baseIndexPath, 'utf-8');
 
-  // Collect all 64 canonical routes (matches sitemap-en.xml and sitemap-fr.xml)
+  // Collect all canonical routes (matches sitemap-en.xml and sitemap-fr.xml)
   const baseRoutes: string[] = [
     '/',
     ...Object.keys(STATIC_PAGES),
@@ -162,7 +168,8 @@ async function prerender() {
     '/tare-weight',
     '/entry-requirements',
     '/requirements',
-    ...AIRLINE_GUIDES.map((g) => g.canonicalPath)
+    ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
+    ...ALL_TERMINAL_PAGES.map((t) => t.canonicalPath)
   ];
 
   const langs: AppLang[] = ['en-CA', 'fr-CA'];
@@ -294,6 +301,20 @@ async function prerender() {
     'Guides des franchises de bagages',
     'fr-CA'
   );
+
+  // Sync llms.txt Cash-or-Card country count & Terminal Maps hub counts dynamically in dist/llms.txt
+  const publicLlmsPath = path.resolve(__dirname, '..', 'public', 'llms.txt');
+  const distLlmsPath = path.join(distDir, 'llms.txt');
+  if (fs.existsSync(publicLlmsPath)) {
+    const llmsContent = fs
+      .readFileSync(publicLlmsPath, 'utf-8')
+      .replace(/Cash-or-Card Destination Guides \(\d+ Countries\)/g, `Cash-or-Card Destination Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`)
+      .replace(/payment guides across \d+ countries/g, `payment guides across ${CASH_OR_CARD_COUNTRY_COUNT} countries`)
+      .replace(/Terminal Maps \(\d+ Major Hubs\)/g, `Terminal Maps (${TERMINAL_HUB_COUNT} Major Hubs)`)
+      .replace(/across \d+ airport hubs \(\d+ terminals\)/g, `across ${TERMINAL_HUB_COUNT} airport hubs (${TERMINAL_COUNT} terminals)`)
+      .replace(/and \d+ countries; walking distances/g, `and ${CASH_OR_CARD_COUNTRY_COUNT} countries; walking distances`);
+    fs.writeFileSync(distLlmsPath, llmsContent, 'utf-8');
+  }
 
   console.log(
     `[Prerender] Successfully generated ${successCount} prerendered pages (${baseRoutes.length} EN + ${baseRoutes.length} FR) and bilingual alias redirects.`

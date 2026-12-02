@@ -46,7 +46,8 @@ import { getDestinationSafetyIntel } from '../data/emergencyNumbers';
 import {
   findCashOrCardByDestination,
   localizeCashOrCardCountry,
-  CASH_OR_CARD_VERIFIED_STAMP
+  CASH_OR_CARD_VERIFIED_STAMP,
+  CASH_OR_CARD_COUNTRY_COUNT
 } from '../data/cashOrCardData';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -395,7 +396,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
       primaryAdvice: 'Major cards and smartphone wallets are widely supported in metro areas. Carry a modest cash buffer for tips, public restrooms, and small independent vendors.',
       cardAcceptance: 'Cards broadly accepted in cities',
       contactlessSupport: 'Widely available across modern Visa/Mastercard terminals',
-      tippingCustom: '15–20% standard in North America; open the full 54-country Cash-or-Card guide to check local rules abroad.',
+      tippingCustom: `15–20% standard in North America; open the full ${CASH_OR_CARD_COUNTRY_COUNT}-country Cash-or-Card guide to check local rules abroad.`,
       atmTips: 'Use official bank ATMs inside bank lobbies and always decline Dynamic Currency Conversion (pay in local currency).',
       cashMandatoryFor: ['Street vendors & local markets', 'Valet & bellhop tips', 'Transit coin lockers'],
       recommendedDailyCashUSD: 25
@@ -1126,7 +1127,11 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
             href={lPath('/cash-or-card')}
             className="h-9 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold inline-flex items-center gap-1.5 shrink-0 transition-colors"
           >
-            <span>{isFr ? 'Voir les 54 pays' : 'Browse All 54 Countries'}</span>
+            <span>
+              {isFr
+                ? `Voir les ${CASH_OR_CARD_COUNTRY_COUNT} pays`
+                : `Browse All ${CASH_OR_CARD_COUNTRY_COUNT} Countries`}
+            </span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>

@@ -18,6 +18,8 @@ export const ALL_CASH_OR_CARD_COUNTRIES: CashOrCardCountry[] = [
   ...CASH_OR_CARD_PART_2,
 ];
 
+export const CASH_OR_CARD_COUNTRY_COUNT = ALL_CASH_OR_CARD_COUNTRIES.length;
+
 export function findCashOrCardByDestination(query: string): CashOrCardCountry | null {
   if (!query || !query.trim()) return null;
   const q = query.trim().toLowerCase();

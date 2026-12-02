@@ -13,6 +13,8 @@
  * - No invented addresses/phones: omitted from public pages until provided by owner
  */
 
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+
 export interface StaticPageMeta {
   path: string;
   title: string;
@@ -170,11 +172,11 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/terminal-maps': {
     path: '/terminal-maps',
-    title: 'Airport Terminal Maps (33 Major Hubs) – GateReady',
-    description: 'Static reference airport terminal concourse schematics for 33 major hubs across North America, Europe, and Asia. Locate water refill stations, accessible restrooms, and power outlets by gate zone. LHR Terminal 5 free preview.',
+    title: 'Airport Terminal Maps (44 Major Hubs) – GateReady',
+    description: 'Static reference airport terminal concourse schematics for 44 major hubs (47 terminals) across North America, Europe, and Asia. Locate water refill stations, accessible restrooms, power outlets, lounges, and transit exits by gate zone. LHR Terminal 5 free preview.',
     keywords: 'airport terminal maps, concourse amenity finder, airport water refill station, accessible airport restrooms, airport power outlets by gate, LHR Terminal 5 map',
     heading: 'Terminal Concourse Reference Maps',
-    subheading: 'Static airport terminal schematics for 33 major hubs across North America, Europe, and Asia — water refill stations, accessible restrooms, and power outlets by gate zone.',
+    subheading: 'Static airport terminal schematics for 44 major hubs (47 terminals) across North America, Europe, and Asia — water refill stations, accessible restrooms, power outlets, lounges, and transit exits by gate zone.',
     schemaType: 'WebApplication'
   },
   '/cabin-intel': {
@@ -188,11 +190,11 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/cash-or-card': {
     path: '/cash-or-card',
-    title: 'Global Cash-or-Card Payment Guides (54 Countries) – GateReady',
-    description: 'Free destination payment guide across 54 countries: contactless card acceptance, daily cash budget recommendations, ATM and DCC fee traps, tipping norms, and cash-only items.',
+    title: `Global Cash-or-Card Payment Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries) – GateReady`,
+    description: `Free destination payment guide across ${CASH_OR_CARD_COUNTRY_COUNT} countries: contactless card acceptance, daily cash budget recommendations, ATM and DCC fee traps, tipping norms, and cash-only items.`,
     keywords: 'cash or card travel guide, destination cash guide, tipping norms by country, dynamic currency conversion DCC ATM fees, contactless card acceptance',
-    heading: 'Cash-or-Card Destination Guides (54 Countries)',
-    subheading: 'Free reference guide on card acceptance, suggested daily cash, tipping norms, and cash-only expenses across 54 destinations worldwide.',
+    heading: `Cash-or-Card Destination Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
+    subheading: `Free reference guide on card acceptance, suggested daily cash, tipping norms, and cash-only expenses across ${CASH_OR_CARD_COUNTRY_COUNT} destinations worldwide.`,
     schemaType: 'WebApplication'
   }
 };

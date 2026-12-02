@@ -462,6 +462,88 @@ export async function attributeReferralOnSignup(newUserId: string, newUserEmail?
   }
 }
 
+export function mapCloudTripData(
+  tripId: string,
+  ownerUid: string,
+  data: Record<string, any>,
+  ownerMeta?: { ownerName?: string; ownerEmail?: string }
+): Trip {
+  return {
+    id: tripId,
+    ownerUid: data.userId || ownerUid,
+    ...(ownerMeta?.ownerName ? { ownerName: ownerMeta.ownerName } : {}),
+    ...(ownerMeta?.ownerEmail ? { ownerEmail: ownerMeta.ownerEmail } : {}),
+    memberUids: Array.isArray(data.memberUids) ? data.memberUids : [],
+    name: data.name || 'Trip',
+    travelType: data.travelType || 'PLANE',
+    companyName: data.companyName || '',
+    seatClassOrCarSize: data.seatClassOrCarSize || '',
+    fareFamily: data.fareFamily || '',
+    flightNumber: data.flightNumber || '',
+    originCity: data.originCity || '',
+    destinationCity: data.destinationCity || '',
+    destinationCountry: data.destinationCountry || '',
+    departureDate: data.departureDate || '',
+    departureTime: data.departureTime || '',
+    departureCountdownEnabled: data.departureCountdownEnabled ?? false,
+    departureReminders: data.departureReminders || [],
+    familyMembers: data.familyMembers || [],
+    ...(Array.isArray(data.travelerMembers) ? { travelerMembers: data.travelerMembers } : {}),
+    bags: data.bags || [],
+    aircraftType: data.aircraftType || '',
+    isReturnRepackMode: data.isReturnRepackMode ?? false,
+    returnTripDate: data.returnTripDate || '',
+    returnTripTime: data.returnTripTime || '',
+    souvenirBufferEnabled: data.souvenirBufferEnabled ?? true,
+    ...(typeof data.souvenirBufferLbs === 'number' ? { souvenirBufferLbs: data.souvenirBufferLbs } : {}),
+    gateChecklist: data.gateChecklist || [],
+    luggageTags: data.luggageTags || {},
+    passportExpiryDate: data.passportExpiryDate || '',
+    modeProfiles: data.modeProfiles || {},
+    ...(data.travelDocuments ? { travelDocuments: data.travelDocuments } : {}),
+    ...(typeof data.isArchived === 'boolean' ? { isArchived: data.isArchived } : {}),
+    ...(Array.isArray(data.sharedWith) ? { sharedWith: data.sharedWith } : {})
+  };
+}
+
+export function buildCloudTripPayload(userId: string, trip: Trip): Record<string, any> {
+  return {
+    id: trip.id,
+    userId,
+    memberUids: Array.isArray(trip.memberUids) ? trip.memberUids.slice(0, 20) : [],
+    name: trip.name,
+    travelType: trip.travelType,
+    companyName: trip.companyName || '',
+    seatClassOrCarSize: trip.seatClassOrCarSize || '',
+    fareFamily: trip.fareFamily || '',
+    flightNumber: trip.flightNumber || '',
+    originCity: trip.originCity || '',
+    destinationCity: trip.destinationCity || '',
+    destinationCountry: trip.destinationCountry || '',
+    departureDate: trip.departureDate || '',
+    departureTime: trip.departureTime || '',
+    departureCountdownEnabled: trip.departureCountdownEnabled ?? false,
+    departureReminders: trip.departureReminders || [],
+    familyMembers: trip.familyMembers || [],
+    ...(Array.isArray(trip.travelerMembers) ? { travelerMembers: trip.travelerMembers } : {}),
+    bags: trip.bags || [],
+    aircraftType: trip.aircraftType || '',
+    isReturnRepackMode: trip.isReturnRepackMode ?? false,
+    returnTripDate: trip.returnTripDate || '',
+    returnTripTime: trip.returnTripTime || '',
+    souvenirBufferEnabled: trip.souvenirBufferEnabled ?? true,
+    ...(typeof trip.souvenirBufferLbs === 'number' ? { souvenirBufferLbs: trip.souvenirBufferLbs } : {}),
+    gateChecklist: trip.gateChecklist || [],
+    luggageTags: trip.luggageTags || {},
+    passportExpiryDate: trip.passportExpiryDate || '',
+    modeProfiles: trip.modeProfiles || {},
+    ...(trip.travelDocuments ? { travelDocuments: trip.travelDocuments } : {}),
+    ...(typeof trip.isArchived === 'boolean' ? { isArchived: trip.isArchived } : {}),
+    ...(Array.isArray(trip.sharedWith) ? { sharedWith: trip.sharedWith } : {}),
+    updatedAt: new Date().toISOString()
+  };
+}
+
 // Cloud Data Sync Helpers for Trips
 export function subscribeToUserTrips(
   userId: string, 
@@ -478,34 +560,7 @@ export function subscribeToUserTrips(
       if (tripId === 'trip-nyc-delta' || tripId === 'trip-1' || tripId === 'trip-orlando' || data.name === 'New York Fall Flight') {
         return;
       }
-      cloudTrips.push({
-        id: tripId,
-        ownerUid: data.userId || userId,
-        memberUids: Array.isArray(data.memberUids) ? data.memberUids : [],
-        name: data.name,
-        travelType: data.travelType,
-        companyName: data.companyName || '',
-        seatClassOrCarSize: data.seatClassOrCarSize || '',
-        fareFamily: data.fareFamily || '',
-        originCity: data.originCity || '',
-        destinationCity: data.destinationCity || '',
-        destinationCountry: data.destinationCountry || '',
-        departureDate: data.departureDate || '',
-        departureTime: data.departureTime || '',
-        departureCountdownEnabled: data.departureCountdownEnabled ?? false,
-        departureReminders: data.departureReminders || [],
-        familyMembers: data.familyMembers || [],
-        bags: data.bags || [],
-        aircraftType: data.aircraftType || '',
-        isReturnRepackMode: data.isReturnRepackMode ?? false,
-        returnTripDate: data.returnTripDate || '',
-        returnTripTime: data.returnTripTime || '',
-        souvenirBufferEnabled: data.souvenirBufferEnabled ?? true,
-        gateChecklist: data.gateChecklist || [],
-        luggageTags: data.luggageTags || {},
-        passportExpiryDate: data.passportExpiryDate || '',
-        modeProfiles: data.modeProfiles || {}
-      });
+      cloudTrips.push(mapCloudTripData(tripId, userId, data));
     });
     onSuccess(cloudTrips);
   }, (err) => {
@@ -519,35 +574,7 @@ export async function saveTripToCloud(userId: string, trip: Trip): Promise<void>
   const path = `users/${userId}/trips/${trip.id}`;
   try {
     const tripRef = doc(db, 'users', userId, 'trips', trip.id);
-    await setDoc(tripRef, {
-      id: trip.id,
-      userId: userId,
-      memberUids: Array.isArray(trip.memberUids) ? trip.memberUids.slice(0, 20) : [],
-      name: trip.name,
-      travelType: trip.travelType,
-      companyName: trip.companyName || '',
-      seatClassOrCarSize: trip.seatClassOrCarSize || '',
-      fareFamily: trip.fareFamily || '',
-      originCity: trip.originCity || '',
-      destinationCity: trip.destinationCity || '',
-      destinationCountry: trip.destinationCountry || '',
-      departureDate: trip.departureDate || '',
-      departureTime: trip.departureTime || '',
-      departureCountdownEnabled: trip.departureCountdownEnabled ?? false,
-      departureReminders: trip.departureReminders || [],
-      familyMembers: trip.familyMembers || [],
-      bags: trip.bags || [],
-      aircraftType: trip.aircraftType || '',
-      isReturnRepackMode: trip.isReturnRepackMode ?? false,
-      returnTripDate: trip.returnTripDate || '',
-      returnTripTime: trip.returnTripTime || '',
-      souvenirBufferEnabled: trip.souvenirBufferEnabled ?? true,
-      gateChecklist: trip.gateChecklist || [],
-      luggageTags: trip.luggageTags || {},
-      passportExpiryDate: trip.passportExpiryDate || '',
-      modeProfiles: trip.modeProfiles || {},
-      updatedAt: new Date().toISOString()
-    }, { merge: true });
+    await setDoc(tripRef, buildCloudTripPayload(userId, trip), { merge: true });
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, path);
   }
@@ -569,36 +596,9 @@ export async function syncLocalTripsToCloud(userId: string, localTrips: Trip[]):
   try {
     const batch = writeBatch(db);
     for (const trip of localTrips) {
+      if (trip.ownerUid && trip.ownerUid !== userId) continue;
       const tripRef = doc(db, 'users', userId, 'trips', trip.id);
-      batch.set(tripRef, {
-        id: trip.id,
-        userId: userId,
-        memberUids: Array.isArray(trip.memberUids) ? trip.memberUids.slice(0, 20) : [],
-        name: trip.name,
-        travelType: trip.travelType,
-        companyName: trip.companyName || '',
-        seatClassOrCarSize: trip.seatClassOrCarSize || '',
-        fareFamily: trip.fareFamily || '',
-        originCity: trip.originCity || '',
-        destinationCity: trip.destinationCity || '',
-        destinationCountry: trip.destinationCountry || '',
-        departureDate: trip.departureDate || '',
-        departureTime: trip.departureTime || '',
-        departureCountdownEnabled: trip.departureCountdownEnabled ?? false,
-        departureReminders: trip.departureReminders || [],
-        familyMembers: trip.familyMembers || [],
-        bags: trip.bags || [],
-        aircraftType: trip.aircraftType || '',
-        isReturnRepackMode: trip.isReturnRepackMode ?? false,
-        returnTripDate: trip.returnTripDate || '',
-        returnTripTime: trip.returnTripTime || '',
-        souvenirBufferEnabled: trip.souvenirBufferEnabled ?? true,
-        gateChecklist: trip.gateChecklist || [],
-        luggageTags: trip.luggageTags || {},
-        passportExpiryDate: trip.passportExpiryDate || '',
-        modeProfiles: trip.modeProfiles || {},
-        updatedAt: new Date().toISOString()
-      }, { merge: true });
+      batch.set(tripRef, buildCloudTripPayload(userId, trip), { merge: true });
     }
     await batch.commit();
   } catch (err) {

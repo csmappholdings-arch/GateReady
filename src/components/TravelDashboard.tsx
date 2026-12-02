@@ -53,6 +53,8 @@ import { computeBagWeightStatus } from '../utils/bagWeightAnalysis';
 import { computeDepartureCountdown } from '../utils/countdown';
 import { trackEvent } from '../utils/analytics';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 
 interface TravelDashboardProps {
   trips: Trip[];
@@ -652,12 +654,14 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Compass className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
+                {isFr
+                  ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
+                  : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr
-                  ? 'Repérez stations d’eau, toilettes et prises par zone de porte. LHR T5 gratuit ; 33 hubs sur Silver+.'
-                  : 'Locate water stations, restrooms, and outlets by gate zone. LHR T5 free preview; 33 hubs on Silver+.'}
+                  ? `Repérez stations d’eau, toilettes et prises par zone de porte. LHR T5 gratuit ; ${TERMINAL_HUB_COUNT} hubs sur Silver+.`
+                  : `Locate water stations, restrooms, and outlets by gate zone. LHR T5 free preview; ${TERMINAL_HUB_COUNT} hubs on Silver+.`}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
@@ -700,7 +704,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Wallet className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Argent comptant ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+                {isFr
+                  ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
+                  : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr
@@ -709,7 +715,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? 'Voir les 54 pays' : 'Browse 54 Countries'}</span>
+              <span>{isFr ? `Voir les ${CASH_OR_CARD_COUNTRY_COUNT} pays` : `Browse ${CASH_OR_CARD_COUNTRY_COUNT} Countries`}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>

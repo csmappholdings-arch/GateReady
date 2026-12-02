@@ -106,13 +106,19 @@ interface PageLayoutProps {
   pathname: string;
   children: React.ReactNode;
   fullWidthContent?: boolean;
+  metaOverride?: StaticPageMeta;
 }
 
-export const PageLayout: React.FC<PageLayoutProps> = ({ pathname, children, fullWidthContent = false }) => {
+export const PageLayout: React.FC<PageLayoutProps> = ({
+  pathname,
+  children,
+  fullWidthContent = false,
+  metaOverride
+}) => {
   const { lang, isFr } = useLanguage();
   const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
 
-  const meta = getPageMetaForLang(basePath, lang) || {
+  const meta = metaOverride || getPageMetaForLang(basePath, lang) || {
     path: basePath,
     title: isFr
       ? 'GateReady – Préparation intelligente des bagages et limites aériennes'

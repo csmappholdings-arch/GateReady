@@ -6,6 +6,8 @@ import {
 import { SocialLinks } from './SocialLinks';
 import { useSubscriptionOptional } from '../context/SubscriptionContext';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 
 interface AppFooterProps {
   onOpenPricing?: () => void;
@@ -132,7 +134,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               </li>
               <li>
                 <a href={lPath('/terminal-maps')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isFr ? 'Plans d’aérogares (33 hubs)' : 'Terminal Maps (33 Hubs)'}
+                  {isFr
+                    ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
+                    : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
                 </a>
               </li>
               <li>
@@ -142,7 +146,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               </li>
               <li>
                 <a href={lPath('/cash-or-card')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isFr ? 'Guides argent ou carte (54 pays)' : 'Cash-or-Card Guides (54 Countries)'}
+                  {isFr
+                    ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
+                    : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
                 </a>
               </li>
               {onOpenAirlineGuides && (

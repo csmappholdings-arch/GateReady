@@ -46,14 +46,14 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
   familyMembers,
   weightUnit
 }) => {
-  const { updateBag, trips } = usePacking();
+  const { updateBag, trips, sharedTrips } = usePacking();
   const { isPro, canAddBag, openPaywall } = useSubscription();
   const { lang, isFr } = useLanguage();
 
   const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
   const unitHeading = weightUnit === 'KG' ? 'KG' : isFr ? 'LB' : 'LBS';
 
-  const activeTrip = trips.find((t) => t.id === tripId);
+  const activeTrip = trips.find((t) => t.id === tripId) || sharedTrips.find((t) => t.id === tripId);
   const carrierPolicy = getCarrierCarryOnPolicy(activeTrip?.companyName, activeTrip?.travelType, lang);
 
   const [label, setLabel] = useState('');
@@ -165,7 +165,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
     if (!trimmedLabel) return;
 
     if (!isPro && type !== bag.type) {
-      const currentTrip = trips.find((t) => t.id === tripId);
+      const currentTrip = trips.find((t) => t.id === tripId) || sharedTrips.find((t) => t.id === tripId);
       const otherBags = (currentTrip?.bags || []).filter((b) => b.id !== bag.id);
       const bagCheck = canAddBag(otherBags, type);
       if (!bagCheck.allowed) {

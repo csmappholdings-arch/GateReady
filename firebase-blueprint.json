@@ -216,6 +216,14 @@
           "type": "object",
           "description": "Per-mode saved transport profiles"
         },
+        "isDemo": {
+          "type": "boolean",
+          "description": "Whether this is a local demo sample trip"
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "ISO timestamp when the trip was created"
+        },
         "updatedAt": {
           "type": "string",
           "description": "Timestamp of the last modification"

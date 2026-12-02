@@ -113,9 +113,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
   onOpenAccountSync
 }) => {
   const { lang, isFr, lPath } = useLanguage();
-  const { trips, selectTrip, updateTripDetails, deleteTrip } = usePacking();
+  const { trips, sharedTrips, selectTrip, updateTripDetails, deleteTrip } = usePacking();
   const { isPro, openPaywall } = useSubscription();
   const { user, loading: authLoading, hasCachedAuth } = useAuth();
+  const isViewingSharedTrip = Boolean(currentTrip?.ownerUid && user && currentTrip.ownerUid !== user.uid);
   const [dropdownOpen, setDropdownOpen] = useState(false);
   const [isEditing, setIsEditing] = useState(false);
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
@@ -452,7 +453,9 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               <div className="absolute left-0 mt-2 w-80 sm:w-96 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-purple-100 dark:border-purple-900/60 p-2 z-50 animate-in fade-in duration-150">
                 <div className="px-3 py-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
                   <span className="text-xs font-extrabold uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                    {isFr ? `Changer de voyage (${trips.length})` : `Switch Active Trip (${trips.length})`}
+                    {isFr
+                      ? `Changer de voyage (${trips.length + sharedTrips.length})`
+                      : `Switch Active Trip (${trips.length + sharedTrips.length})`}
                   </span>
                   <button
                     onClick={() => {
@@ -467,8 +470,9 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 </div>
 
                 <div className="max-h-72 overflow-y-auto py-1 space-y-1">
-                  {trips.map((t) => {
+                  {[...trips, ...sharedTrips].map((t) => {
                     const isSelected = t.id === currentTrip.id;
+                    const isShared = Boolean(t.ownerUid && user && t.ownerUid !== user.uid);
                     const totalItems = t.bags.reduce((acc, b) => acc + b.items.length, 0);
                     const packedItems = t.bags.reduce((acc, b) => acc + b.items.filter((i) => i.isPacked).length, 0);
 
@@ -516,16 +520,18 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                           </div>
                         </button>
 
-                        <button
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            setTripToDelete(t);
-                          }}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors shrink-0 cursor-pointer"
-                          title={isFr ? `Supprimer « ${t.name} »` : `Delete "${t.name}"`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                        {!isShared && (
+                          <button
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setTripToDelete(t);
+                            }}
+                            className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors shrink-0 cursor-pointer"
+                            title={isFr ? `Supprimer « ${t.name} »` : `Delete "${t.name}"`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
                       </div>
                     );
                   })}
@@ -536,6 +542,13 @@ export const TripBanner: React.FC<TripBannerProps> = ({
 
           {/* Quick Actions in Banner: Edit Trip Details, Delete Trip & New Trip */}
           <div className="flex items-center gap-2">
+            {isViewingSharedTrip && (
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
+                {isFr
+                  ? `Partagé par ${currentTrip.ownerName || currentTrip.ownerEmail || 'Compagnon'}`
+                  : `Shared by ${currentTrip.ownerName || currentTrip.ownerEmail || 'Companion'}`}
+              </span>
+            )}
             <button
               onClick={() => {
                 if (isEditing) {
@@ -556,14 +569,16 @@ export const TripBanner: React.FC<TripBannerProps> = ({
               </span>
             </button>
 
-            <button
-              onClick={() => setTripToDelete(currentTrip)}
-              className="h-8.5 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-              title={isFr ? 'Supprimer ce voyage et ses bagages' : 'Delete this trip and its bags'}
-            >
-              <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-              <span>{isFr ? 'Supprimer' : 'Delete Trip'}</span>
-            </button>
+            {!isViewingSharedTrip && (
+              <button
+                onClick={() => setTripToDelete(currentTrip)}
+                className="h-8.5 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-800 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                title={isFr ? 'Supprimer ce voyage et ses bagages' : 'Delete this trip and its bags'}
+              >
+                <Trash2 className="w-3.5 h-3.5 text-rose-500" />
+                <span>{isFr ? 'Supprimer' : 'Delete Trip'}</span>
+              </button>
+            )}
 
             <button
               onClick={() => onOpenAddTrip()}

@@ -10,7 +10,7 @@ export const PrivacyPage: React.FC = () => {
     <PageLayout pathname="/privacy">
       <div className="space-y-6">
         <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 text-xs text-slate-500">
-          <span>{isFr ? 'Dernière mise à jour : 1er novembre 2026' : 'Last updated: November 1, 2026'}</span>
+          <span>{isFr ? 'Dernière mise à jour : 2 décembre 2026' : 'Last updated: December 2, 2026'}</span>
           <span className="font-semibold text-purple-600 dark:text-purple-400">CSM App Holdings</span>
         </div>
 
@@ -84,6 +84,25 @@ export const PrivacyPage: React.FC = () => {
                 ) : (
                   <>
                     All payment processing, plan subscriptions, and invoices are handled directly by our Merchant of Record, <strong>Lemon Squeezy</strong>. GateReady and CSM App Holdings never receive, process, or store your credit card numbers or banking credentials.
+                  </>
+                )}
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-cyan-50/60 dark:bg-cyan-950/30 border border-cyan-200/80 dark:border-cyan-900/60">
+              <h3 className="font-bold text-slate-900 dark:text-white text-xs">
+                {isFr
+                  ? 'Position optionnelle sur l’appareil (Plans d’aérogares)'
+                  : 'Optional On-Device Browser Location (Terminal Maps)'}
+              </h3>
+              <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                {isFr ? (
+                  <>
+                    Si vous appuyez volontairement sur « Utiliser ma position » dans nos Plans d’aérogares, GateReady utilise l’API de géolocalisation du navigateur (et l’orientation optionnelle de l’appareil) uniquement sur votre appareil pendant la session en cours pour placer un repère approximatif sur le schéma de l’aérogare et estimer les distances vers les commodités. Votre position n’est jamais demandée automatiquement au chargement, ni enregistrée sur disque, ni conservée dans votre historique, ni transmise aux serveurs de GateReady ou à des tiers.
+                  </>
+                ) : (
+                  <>
+                    If you voluntarily click &ldquo;Use my location&rdquo; inside Terminal Maps, GateReady uses browser geolocation (and optional device orientation) strictly on your device during your active session to place an approximate marker on the terminal schematic and estimate distances to amenities. Location is never requested automatically on page load, never saved or stored in history, and never transmitted to GateReady servers or any third party.
                   </>
                 )}
               </p>

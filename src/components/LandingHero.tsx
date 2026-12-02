@@ -44,6 +44,7 @@ import {
   FEE_MATH_STATEMENT_FR
 } from '../i18n/faqFr';
 import { SEARCH_STRENGTHENED_GUIDE_LINKS_FR } from '../i18n/airlinesFr';
+import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 
 interface LandingHeroProps {
   onOpenAddTrip: () => void;
@@ -324,7 +325,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a href={lPath('/cabin-intel')} className="hover:underline">{isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
-            <a href={lPath('/cash-or-card')} className="hover:underline">{isFr ? 'Argent comptant ou carte' : 'Cash or Card (54 Countries)'}</a>
+            <a href={lPath('/cash-or-card')} className="hover:underline">
+              {isFr ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash or Card (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
+            </a>
           </nav>
 
           {/* Popular Airline Guide Links (Item 7) */}
