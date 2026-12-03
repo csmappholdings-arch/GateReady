@@ -4,6 +4,7 @@ import {
   TerminalAmenity,
   TerminalSchematic
 } from '../data/terminalHubsTypes';
+import { clampPointToTerminalShape } from '../data/terminalOsmLayouts';
 
 const EARTH_RADIUS_M = 6371000;
 
@@ -146,12 +147,33 @@ export function interpolateSchematicPosition(
   }
 
   const totalWeight = weights.reduce((acc, item) => acc + item.weight, 0);
-  const rawX = weights.reduce((acc, item) => acc + item.zone.xPercent * item.weight, 0) / totalWeight;
-  const rawY = weights.reduce((acc, item) => acc + item.zone.yPercent * item.weight, 0) / totalWeight;
+  const idwX = weights.reduce((acc, item) => acc + item.zone.xPercent * item.weight, 0) / totalWeight;
+  const idwY = weights.reduce((acc, item) => acc + item.zone.yPercent * item.weight, 0) / totalWeight;
+
+  let blendedX = idwX;
+  let blendedY = idwY;
+
+  // Blend in bilinear OSM geoBounds projection oriented by terminal compassDeg
+  if (terminal.geoBounds) {
+    const { minLat, maxLat, minLng, maxLng } = terminal.geoBounds;
+    const latSpan = Math.max(0.0004, maxLat - minLat);
+    const lngSpan = Math.max(0.0004, maxLng - minLng);
+    const normEast = Math.min(1, Math.max(0, (lng - minLng) / lngSpan)) - 0.5;
+    const normNorth = Math.min(1, Math.max(0, (lat - minLat) / latSpan)) - 0.5;
+    const theta = toRad(terminal.compassDeg ?? 0);
+    const rotX = normEast * Math.cos(theta) - normNorth * Math.sin(theta);
+    const rotY = -(normEast * Math.sin(theta) + normNorth * Math.cos(theta));
+    const boundsX = 50 + rotX * 76;
+    const boundsY = 50 + rotY * 68;
+    blendedX = idwX * 0.72 + boundsX * 0.28;
+    blendedY = idwY * 0.72 + boundsY * 0.28;
+  }
+
+  const clamped = clampPointToTerminalShape(blendedX, blendedY, terminal);
 
   return {
-    xPercent: Math.min(92, Math.max(10, Number(rawX.toFixed(1)))),
-    yPercent: Math.min(88, Math.max(14, Number(rawY.toFixed(1)))),
+    xPercent: clamped.x,
+    yPercent: clamped.y,
     nearestZone,
     nearestZoneDistanceMeters: minDist
   };

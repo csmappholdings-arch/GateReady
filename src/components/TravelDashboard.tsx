@@ -55,6 +55,7 @@ import { trackEvent } from '../utils/analytics';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
+import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 interface TravelDashboardProps {
   trips: Trip[];
@@ -79,16 +80,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   onOpenOnboarding,
   onLoadDemoTrip
 }) => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { 
     tier, 
     isPro, 
+    isResolvingTier,
     openPaywall, 
     isTrialActive, 
     trialTimeLeftText,
     isReferralPlatinumActive,
     referralTimeLeftText
   } = useSubscription();
+  const isAccountResolving = Boolean(authLoading || isResolvingTier);
   const { clearDemoData, weightUnit, sharedTrips } = usePacking();
   const { openWalletModal, accounts: walletAccounts } = useTravelWallet();
   const { lang, isFr, lPath } = useLanguage();
@@ -257,13 +260,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
-            {isFr
-              ? hasCreatedTrips
-                ? `Bon retour sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
-                : `Bienvenue sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
-              : hasCreatedTrips
-                ? `Welcome Back to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`
-                : `Welcome to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`}
+            {authLoading
+              ? isFr
+                ? 'Votre centre de commande voyage GateReady'
+                : 'Your GateReady Travel Command Center'
+              : isFr
+                ? hasCreatedTrips
+                  ? `Bon retour sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
+                  : `Bienvenue sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
+                : hasCreatedTrips
+                  ? `Welcome Back to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`
+                  : `Welcome to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`}
           </h1>
 
           <p className="text-sm sm:text-base text-purple-100/90 font-medium leading-relaxed">
@@ -385,6 +392,23 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
       {/* ================= 2. SUBSCRIPTION & PLAN CARD (THE ONE PLACE USER SEES PLAN) ================= */}
       <section className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm">
+        {isAccountResolving ? (
+          <div aria-busy="true" className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-pulse">
+            <div className="space-y-2">
+              <div className="flex items-center gap-2">
+                <span className="text-xs font-black uppercase tracking-wider text-slate-500">
+                  {isFr ? 'Votre forfait actuel' : 'Your Subscription Plan'}
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                  <span className="w-2 h-2 rounded-full bg-slate-400" />
+                  <span>{isFr ? 'Vérification du forfait…' : 'Checking plan…'}</span>
+                </span>
+              </div>
+              <div className="h-3.5 w-64 rounded bg-slate-100 dark:bg-slate-800" />
+            </div>
+            <div className="h-9 w-36 rounded-xl bg-slate-100 dark:bg-slate-800 shrink-0" />
+          </div>
+        ) : (
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
@@ -467,6 +491,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           )}
         </div>
+        )}
       </section>
 
       {/* ================= 3. QUICK ACCESS FEATURE CARDS (SECTION 3 & 5) ================= */}
@@ -680,12 +705,14 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Plane className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Infos cabine d’avion (8 familles)' : 'Aircraft Cabin Intel (8 Families)'}
+                {isFr
+                  ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)`
+                  : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr
-                  ? 'Capacité des coffres, dimensions des sièges et prises USB/CA. Boeing 737 gratuit ; 8 familles sur Silver+.'
-                  : 'Overhead bin space, seat pitch/width, and USB/AC outlets. Boeing 737 free preview; all 8 on Silver+.'}
+                  ? `Capacité des coffres, dimensions des sièges et prises USB/CA. Boeing 737 gratuit ; ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+.`
+                  : `Overhead bin space, seat pitch/width, and USB/AC outlets. Boeing 737 free preview; all ${CABIN_INTEL_FAMILY_COUNT} on Silver+.`}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">

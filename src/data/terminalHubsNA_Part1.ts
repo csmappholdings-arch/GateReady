@@ -18,30 +18,30 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
         slug: 'toronto-pearson-terminal-1',
         terminalName: 'Terminal 1 (Concourses D, E & F)',
         terminalNameFr: 'Aérogare 1 (Salles D, E et F)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 43.6817,
         centerLng: -79.6122,
-        airsideNote: 'Post-security international/transborder/domestic concourses; US Preclearance is located in Pier F.',
-        airsideNoteFr: 'Zones après sûreté (national, transfrontalier et international); prédédouanement É.-U. dans la jetée F.',
+        airsideNote: 'Post-security international/transborder/domestic concourses; US Preclearance is located in Concourse F.',
+        airsideNoteFr: 'Zones après sûreté (national, transfrontalier et international); prédédouanement É.-U. dans le hall F.',
         securityCheckpointLabel: 'T1 Security Screening (Domestic / International / US Preclearance)',
         securityCheckpointLabelFr: 'Contrôle de sûreté A1 (National / International / É.-U.)',
         gateZones: [
-          { id: 'd-north', label: 'Pier D (D1–D28)', labelFr: 'Jetée D (D1–D28)', gateRange: 'D1–D28', xPercent: 20, yPercent: 24, widthPercent: 24, lat: 43.6836, lng: -79.6104 },
-          { id: 'd-south', label: 'Pier D (D31–D45)', labelFr: 'Jetée D (D31–D45)', gateRange: 'D31–D45', xPercent: 52, yPercent: 24, widthPercent: 24, lat: 43.6818, lng: -79.6122 },
-          { id: 'e-intl', label: 'Pier E International (E70–E81)', labelFr: 'Jetée E International (E70–E81)', gateRange: 'E70–E81', xPercent: 78, yPercent: 46, widthPercent: 20, lat: 43.6808, lng: -79.6152 },
-          { id: 'f-usa', label: 'Pier F Transborder (F50–F99)', labelFr: 'Jetée F Transfrontalier (F50–F99)', gateRange: 'F50–F99', xPercent: 24, yPercent: 68, widthPercent: 30, lat: 43.6793, lng: -79.6114 }
+          { id: 'd-north', label: 'Concourse D (D1–D28)', labelFr: 'Aile D (D1–D28)', gateRange: 'D1–D28', xPercent: 20, yPercent: 24, widthPercent: 24, lat: 43.6836, lng: -79.6104 },
+          { id: 'd-south', label: 'Concourse D (D31–D45)', labelFr: 'Aile D (D31–D45)', gateRange: 'D31–D45', xPercent: 52, yPercent: 24, widthPercent: 24, lat: 43.6818, lng: -79.6122 },
+          { id: 'e-intl', label: 'Concourse E International (E70–E81)', labelFr: 'Aile E International (E70–E81)', gateRange: 'E70–E81', xPercent: 78, yPercent: 46, widthPercent: 20, lat: 43.6808, lng: -79.6152 },
+          { id: 'f-usa', label: 'Concourse F Transborder (F50–F99)', labelFr: 'Aile F Transfrontalier (F50–F99)', gateRange: 'F50–F99', xPercent: 24, yPercent: 68, widthPercent: 30, lat: 43.6793, lng: -79.6114 }
         ],
         amenities: [
           {
-            id: 'yyz-w1', category: 'WATER', name: 'Bottle Refill Station — Pier D Node', nameFr: 'Station de remplissage d’eau — Jetée D',
+            id: 'yyz-w1', category: 'WATER', name: 'Bottle Refill Station — Concourse D Node', nameFr: 'Station de remplissage d’eau — Aile D',
             zoneId: 'd-north', zoneLabel: 'Near Gate D20 corridor', zoneLabelFr: 'Près du couloir porte D20',
-            locationDescription: 'Filtered bottle filler beside the Pier D central washroom block.',
-            locationDescriptionFr: 'Fontaine de remplissage filtrée près des toilettes centrales de la jetée D.',
+            locationDescription: 'Filtered bottle filler beside the Concourse D central washroom block.',
+            locationDescriptionFr: 'Fontaine de remplissage filtrée près des toilettes centrales de l’aile D.',
             isColdFiltered: true, xPercent: 34, yPercent: 28,
             distancesFromZones: { 'd-north': 55, 'd-south': 115, 'e-intl': 220, 'f-usa': 290 }
           },
           {
-            id: 'yyz-w2', category: 'WATER', name: 'Bottle Refill Station — Pier F Hammerhead', nameFr: 'Station de remplissage d’eau — Jetée F',
+            id: 'yyz-w2', category: 'WATER', name: 'Bottle Refill Station — Concourse F Hammerhead', nameFr: 'Station de remplissage d’eau — Aile F',
             zoneId: 'f-usa', zoneLabel: 'Near Gate F64 concourse fork', zoneLabelFr: 'Près de la bifurcation porte F64',
             locationDescription: 'Chilled drinking fountain and bottle fill spout post-US Preclearance.',
             locationDescriptionFr: 'Fontaine d’eau réfrigérée et bec de remplissage après le prédédouanement É.-U.',
@@ -49,7 +49,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             distancesFromZones: { 'd-north': 285, 'd-south': 310, 'e-intl': 340, 'f-usa': 45 }
           },
           {
-            id: 'yyz-r1', category: 'RESTROOM', name: 'Washrooms & Family Care — Pier D / E Junction', nameFr: 'Toilettes et salle familiale — Jonction D / E',
+            id: 'yyz-r1', category: 'RESTROOM', name: 'Washrooms & Family Care — Concourse D / E Junction', nameFr: 'Toilettes et salle familiale — Jonction D / E',
             zoneId: 'd-south', zoneLabel: 'Between Gates D36 & E72', zoneLabelFr: 'Entre les portes D36 et E72',
             locationDescription: 'Accessible stalls, adult/baby changing table, and tactile signage.',
             locationDescriptionFr: 'Cabines accessibles, table à langer et signalisation tactile.',
@@ -57,7 +57,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             distancesFromZones: { 'd-north': 140, 'd-south': 50, 'e-intl': 95, 'f-usa': 260 }
           },
           {
-            id: 'yyz-r2', category: 'RESTROOM', name: 'Accessible Washrooms — Pier F Central', nameFr: 'Toilettes accessibles — Centre jetée F',
+            id: 'yyz-r2', category: 'RESTROOM', name: 'Accessible Washrooms — Concourse F Central', nameFr: 'Toilettes accessibles — Centre aile F',
             zoneId: 'f-usa', zoneLabel: 'Near Gate F60 corridor', zoneLabelFr: 'Près du couloir porte F60',
             locationDescription: 'Multi-stall washrooms with family/accessible private room.',
             locationDescriptionFr: 'Toilettes complètes avec salle familiale privée accessible.',
@@ -73,7 +73,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             distancesFromZones: { 'd-north': 125, 'd-south': 35, 'e-intl': 155, 'f-usa': 275 }
           },
           {
-            id: 'yyz-p2', category: 'POWER', name: 'Power Towers & Seating — Pier E & Pier F', nameFr: 'Comptoirs avec prises — Jetées E et F',
+            id: 'yyz-p2', category: 'POWER', name: 'Power Towers & Seating — Concourses E & F', nameFr: 'Comptoirs avec prises — Ailes E et F',
             zoneId: 'e-intl', zoneLabel: 'Near Gate E75', zoneLabelFr: 'Près de la porte E75',
             locationDescription: 'Seated charging counters facing apron windows.',
             locationDescriptionFr: 'Comptoirs de recharge avec vue sur les pistes.',
@@ -82,16 +82,16 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'yyz-lg1', category: 'LOUNGE', name: 'Air Canada Maple Leaf Lounge & Plaza Premium — T1', nameFr: 'Salon Feuille d’érable Air Canada et Plaza Premium — A1',
-            zoneId: 'e-intl', zoneLabel: 'Pier E near Gate E77 (Domestic D20 / Transborder F56)', zoneLabelFr: 'Jetée E près porte E77 (National D20 / É.-U. F56)',
-            locationDescription: 'Star Alliance / Air Canada Maple Leaf Lounges across Domestic, International, and Transborder piers plus Plaza Premium Pier E.',
-            locationDescriptionFr: 'Salons Feuille d’érable Air Canada dans les trois jetées et salon Plaza Premium dans la jetée E.',
+            zoneId: 'e-intl', zoneLabel: 'Concourse E near Gate E77 (Domestic D20 / Transborder F56)', zoneLabelFr: 'Aile E près porte E77 (National D20 / É.-U. F56)',
+            locationDescription: 'Star Alliance / Air Canada Maple Leaf Lounges across Domestic, International, and Transborder concourses plus Plaza Premium Concourse E.',
+            locationDescriptionFr: 'Salons Feuille d’érable Air Canada dans les trois ailes et salon Plaza Premium dans l’aile E.',
             xPercent: 70, yPercent: 42
           },
           {
-            id: 'yyz-fc1', category: 'FOOD_COFFEE', name: 'T1 Food Court, Tim Hortons & Starbucks — Piers D & E', nameFr: 'Aire de restauration, Tim Hortons et Starbucks — Jetées D et E',
-            zoneId: 'd-south', zoneLabel: 'Central T1 Promenade & Pier D36', zoneLabelFr: 'Promenade centrale A1 et D36',
-            locationDescription: 'Full-service dining, grab-and-go bakeries, and Tim Hortons/Starbucks coffee bars across piers.',
-            locationDescriptionFr: 'Restaurants, comptoirs rapides et cafés Tim Hortons / Starbucks dans les jetées.',
+            id: 'yyz-fc1', category: 'FOOD_COFFEE', name: 'T1 Food Court, Tim Hortons & Starbucks — Concourses D & E', nameFr: 'Aire de restauration, Tim Hortons et Starbucks — Ailes D et E',
+            zoneId: 'd-south', zoneLabel: 'Central T1 Promenade & Gate D36', zoneLabelFr: 'Promenade centrale A1 et D36',
+            locationDescription: 'Full-service dining, grab-and-go bakeries, and Tim Hortons/Starbucks coffee bars across concourses.',
+            locationDescriptionFr: 'Restaurants, comptoirs rapides et cafés Tim Hortons / Starbucks dans les ailes.',
             xPercent: 55, yPercent: 30
           },
           {
@@ -116,14 +116,14 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             xPercent: 18, yPercent: 34
           },
           {
-            id: 'yyz-kp1', category: 'KIDS_PLAY', name: 'Pearson Children’s Play Area — Pier D', nameFr: 'Aire de jeux pour enfants — Jetée D',
+            id: 'yyz-kp1', category: 'KIDS_PLAY', name: 'Pearson Children’s Play Area — Concourse D', nameFr: 'Aire de jeux pour enfants — Aile D',
             zoneId: 'd-north', zoneLabel: 'Near Gate D24 boarding bay', zoneLabelFr: 'Près de la porte D24',
             locationDescription: 'Padded aviation-themed play structure for toddlers and young travelers.',
             locationDescriptionFr: 'Aire de jeux sécurisée sur le thème de l’aviation.',
             xPercent: 26, yPercent: 20
           },
           {
-            id: 'yyz-pet1', category: 'PET_RELIEF', name: 'Indoor Airside Pet Relief Room — Pier D & Pier F', nameFr: 'Aire intérieure pour animaux — Jetées D et F',
+            id: 'yyz-pet1', category: 'PET_RELIEF', name: 'Indoor Airside Pet Relief Room — Concourses D & F', nameFr: 'Aire intérieure pour animaux — Ailes D et F',
             zoneId: 'f-usa', zoneLabel: 'Near Gate D36 & Transborder Gate F66', zoneLabelFr: 'Près des portes D36 et F66',
             locationDescription: 'Post-security artificial-turf relief room with wash sink and bags.',
             locationDescriptionFr: 'Salle après sûreté équipée pour chiens d’assistance et animaux en cabine.',
@@ -131,14 +131,14 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'yyz-atm1', category: 'ATM_CURRENCY', name: 'CIBC ATMs & ICE Currency Exchange — T1', nameFr: 'Guichets CIBC et bureau de change ICE — A1',
-            zoneId: 'd-south', zoneLabel: 'Pier D / E International junction', zoneLabelFr: 'Jonction des jetées D et E',
+            zoneId: 'd-south', zoneLabel: 'Concourses D / E International junction', zoneLabelFr: 'Jonction des ailes D et E',
             locationDescription: 'CAD & USD ATM cash dispensers and multi-currency exchange counters.',
             locationDescriptionFr: 'Guichets automatiques CAD/USD et comptoirs de change de devises.',
             xPercent: 60, yPercent: 38
           },
           {
             id: 'yyz-inf1', category: 'INFO_TRANSIT', name: 'Toronto Pearson Info & Connections Desk', nameFr: 'Comptoir d’information et correspondances Pearson',
-            zoneId: 'd-south', zoneLabel: 'Central Promenade & Pier E transfer hall', zoneLabelFr: 'Promenade centrale et hall E',
+            zoneId: 'd-south', zoneLabel: 'Central Promenade & Concourse E transfer hall', zoneLabelFr: 'Promenade centrale et hall E',
             locationDescription: 'Volunteer information ambassadors and international connection guidance.',
             locationDescriptionFr: 'Agents d’accueil et assistance aux correspondances internationales.',
             xPercent: 52, yPercent: 36
@@ -181,14 +181,14 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
         layoutType: 'LINEAR',
         centerLat: 49.1946,
         centerLng: -123.1783,
-        airsideNote: 'Post-security International Wing (Pier D); US Transborder departures clear CBP in Pier E (E70–E96).',
-        airsideNoteFr: 'Aile internationale après sûreté (jetée D); les vols vers les É.-U. passent par la jetée E.',
+        airsideNote: 'Post-security International Wing (Concourse D); US Transborder departures clear CBP in Concourse E (E70–E96).',
+        airsideNoteFr: 'Aile internationale après sûreté (aile D); les vols vers les É.-U. passent par l’aile E.',
         securityCheckpointLabel: 'International Security Screening (Level 3)',
         securityCheckpointLabelFr: 'Contrôle de sûreté international (Niveau 3)',
         gateZones: [
           { id: 'd50-59', label: 'Central Atrium (D50–D59)', labelFr: 'Atrium central (D50–D59)', gateRange: 'D50–D59', xPercent: 22, yPercent: 46, widthPercent: 22, lat: 49.1948, lng: -123.1766 },
-          { id: 'd60-68', label: 'Mid Pier (D60–D68)', labelFr: 'Milieu de jetée (D60–D68)', gateRange: 'D60–D68', xPercent: 50, yPercent: 46, widthPercent: 22, lat: 49.1946, lng: -123.1783 },
-          { id: 'd69-78', label: 'West Pier End (D69–D78)', labelFr: 'Bout ouest de jetée (D69–D78)', gateRange: 'D69–D78', xPercent: 78, yPercent: 46, widthPercent: 20, lat: 49.1943, lng: -123.1806 }
+          { id: 'd60-68', label: 'Mid Concourse (D60–D68)', labelFr: 'Milieu d’aile D (D60–D68)', gateRange: 'D60–D68', xPercent: 50, yPercent: 46, widthPercent: 22, lat: 49.1946, lng: -123.1783 },
+          { id: 'd69-78', label: 'West Concourse (D69–D78)', labelFr: 'Bout ouest aile D (D69–D78)', gateRange: 'D69–D78', xPercent: 78, yPercent: 46, widthPercent: 20, lat: 49.1943, lng: -123.1806 }
         ],
         amenities: [
           {
@@ -216,7 +216,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             distancesFromZones: { 'd50-59': 50, 'd60-68': 105, 'd69-78': 210 }
           },
           {
-            id: 'yvr-r2', category: 'RESTROOM', name: 'West Pier Washrooms — Gate D71', nameFr: 'Toilettes jetée ouest — Porte D71',
+            id: 'yvr-r2', category: 'RESTROOM', name: 'West Concourse Washrooms — Gate D71', nameFr: 'Toilettes aile ouest — Porte D71',
             zoneId: 'd69-78', zoneLabel: 'Opposite Gate D71 holdroom', zoneLabelFr: 'Face à la porte D71',
             locationDescription: 'Accessible stalls and baby changing facilities serving widebody gates.',
             locationDescriptionFr: 'Cabines accessibles et table à langer pour les portes gros-porteurs.',
@@ -248,7 +248,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'yvr-fc1', category: 'FOOD_COFFEE', name: 'Salmon n’ Bannock On The Fly, Koho & Tim Hortons', nameFr: 'Salmon n’ Bannock, Koho et Tim Hortons',
-            zoneId: 'd50-59', zoneLabel: 'International Atrium & Pier D64', zoneLabelFr: 'Atrium international et D64',
+            zoneId: 'd50-59', zoneLabel: 'International Atrium & Concourse D64', zoneLabelFr: 'Atrium international et D64',
             locationDescription: 'Sit-down West Coast restaurants, coffee bars, and grab-and-go markets.',
             locationDescriptionFr: 'Restaurants de la côte Ouest, cafés et comptoirs rapides.',
             xPercent: 36, yPercent: 40
@@ -261,7 +261,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             xPercent: 20, yPercent: 36
           },
           {
-            id: 'yvr-nu1', category: 'NURSING', name: 'Nursing Suites — Pier D', nameFr: 'Salles d’allaitement — Jetée D',
+            id: 'yvr-nu1', category: 'NURSING', name: 'Nursing Suites — Wing D', nameFr: 'Salles d’allaitement — Aile D',
             zoneId: 'd60-68', zoneLabel: 'Beside Gates D56 & D71 washrooms', zoneLabelFr: 'Près des toilettes D56 et D71',
             locationDescription: 'Quiet feeding rooms with glider chairs, sink, and changing counter.',
             locationDescriptionFr: 'Espaces d’allaitement avec fauteuil, lavabo et table à langer.',
@@ -275,14 +275,14 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             xPercent: 18, yPercent: 60
           },
           {
-            id: 'yvr-pet1', category: 'PET_RELIEF', name: 'Airside Pet Relief Station — Pier D', nameFr: 'Aire intérieure pour animaux — Jetée D',
+            id: 'yvr-pet1', category: 'PET_RELIEF', name: 'Airside Pet Relief Station — Wing D', nameFr: 'Aire intérieure pour animaux — Aile D',
             zoneId: 'd60-68', zoneLabel: 'Near Gate D64 concourse alcove', zoneLabelFr: 'Près de la porte D64',
             locationDescription: 'Indoor post-security pet relief facility.',
             locationDescriptionFr: 'Installation intérieure après sûreté pour animaux d’assistance.',
             xPercent: 46, yPercent: 60
           },
           {
-            id: 'yvr-atm1', category: 'ATM_CURRENCY', name: 'RBC ATMs & ICE Currency Exchange — Pier D', nameFr: 'Guichets RBC et change ICE — Jetée D',
+            id: 'yvr-atm1', category: 'ATM_CURRENCY', name: 'RBC ATMs & ICE Currency Exchange — Wing D', nameFr: 'Guichets RBC et change ICE — Aile D',
             zoneId: 'd50-59', zoneLabel: 'Central Duty Free Atrium', zoneLabelFr: 'Atrium central hors taxes',
             locationDescription: 'Multi-currency ATMs and foreign exchange desk.',
             locationDescriptionFr: 'Guichets multidevises et comptoir de change.',
@@ -323,7 +323,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
         slug: 'jfk-terminal-4',
         terminalName: 'Terminal 4 (Concourses A & B)',
         terminalNameFr: 'Aérogare 4 (Halls A et B)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 40.6437,
         centerLng: -73.7824,
         airsideNote: 'Single post-security airside complex; Retail Hall separates Concourse A (east) and Concourse B (west).',
@@ -455,7 +455,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
         slug: 'jfk-terminal-8',
         terminalName: 'Terminal 8 (Concourses B & C)',
         terminalNameFr: 'Aérogare 8 (Halls B et C)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 40.6468,
         centerLng: -73.7908,
         airsideNote: 'Home to American Airlines and British Airways at JFK; pedestrian tunnel links Main Concourse B (Gates 1–20) to Satellite Concourse C (Gates 31–47).',
@@ -677,11 +677,11 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
         slug: 'chicago-ohare-terminal-5',
         terminalName: 'Terminal 5 (Gates M1–M40)',
         terminalNameFr: 'Aérogare 5 (Portes M1–M40)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 41.9746,
         centerLng: -87.8899,
         airsideNote: 'International and partner concourse with newly expanded east extension (Gates M22–M40).',
-        airsideNoteFr: 'Aérogare internationale incluant la jetée est prolongée (portes M22–M40).',
+        airsideNoteFr: 'Aérogare internationale incluant l’extension est prolongée (portes M22–M40).',
         securityCheckpointLabel: 'T5 Upper Level TSA Checkpoint',
         securityCheckpointLabelFr: 'Contrôle TSA niveau supérieur A5',
         gateZones: [
@@ -801,9 +801,9 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
         securityCheckpointLabel: 'Terminal D TSA Checkpoints (D18 / D22 / D30)',
         securityCheckpointLabelFr: 'Contrôles TSA Aérogare D (D18 / D22 / D30)',
         gateZones: [
-          { id: 'd-south', label: 'South Pier (D1–D16)', labelFr: 'Aile sud (D1–D16)', gateRange: 'D1–D16', xPercent: 20, yPercent: 48, widthPercent: 22, lat: 32.8942, lng: -97.0446 },
+          { id: 'd-south', label: 'South Wing (D1–D16)', labelFr: 'Aile sud (D1–D16)', gateRange: 'D1–D16', xPercent: 20, yPercent: 48, widthPercent: 22, lat: 32.8942, lng: -97.0446 },
           { id: 'd-central', label: 'Grand Atrium (D17–D28)', labelFr: 'Grand Atrium (D17–D28)', gateRange: 'D17–D28', xPercent: 50, yPercent: 48, widthPercent: 24, lat: 32.8975, lng: -97.0445 },
-          { id: 'd-north', label: 'North Pier (D29–D40)', labelFr: 'Aile nord (D29–D40)', gateRange: 'D29–D40', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 32.9008, lng: -97.0442 }
+          { id: 'd-north', label: 'North Wing (D29–D40)', labelFr: 'Aile nord (D29–D40)', gateRange: 'D29–D40', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 32.9008, lng: -97.0442 }
         ],
         amenities: [
           {
@@ -831,7 +831,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
             distancesFromZones: { 'd-south': 170, 'd-central': 35, 'd-north': 150 }
           },
           {
-            id: 'dfw-r2', category: 'RESTROOM', name: 'North Pier Restrooms — Gate D34', nameFr: 'Toilettes aile nord — Porte D34',
+            id: 'dfw-r2', category: 'RESTROOM', name: 'North Wing Restrooms — Gate D34', nameFr: 'Toilettes aile nord — Porte D34',
             zoneId: 'd-north', zoneLabel: 'Near Gate D34 Skylink station', zoneLabelFr: 'Près de la station Skylink D34',
             locationDescription: 'Accessible restrooms with baby changing facilities.',
             locationDescriptionFr: 'Toilettes accessibles avec tables à langer.',
@@ -909,7 +909,7 @@ export const NORTH_AMERICA_HUBS_PART1: RawHubInput[] = [
         slug: 'houston-bush-terminal-e',
         terminalName: 'Terminal E (Gates E1–E24)',
         terminalNameFr: 'Aérogare E (Portes E1–E24)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 29.9852,
         centerLng: -95.3358,
         airsideNote: 'Connected airside via Skyway APM to Terminals A, B, C, and D.',

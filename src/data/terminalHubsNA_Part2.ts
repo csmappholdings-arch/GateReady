@@ -18,7 +18,7 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
         slug: 'lax-tom-bradley-terminal',
         terminalName: 'Tom Bradley International Terminal (TBIT)',
         terminalNameFr: 'Aérogare internationale Tom Bradley (TBIT)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 33.9434,
         centerLng: -118.4110,
         airsideNote: 'Great Hall + North/South Concourses (130–159) linked airside via tunnel to West Gates (201–225).',
@@ -134,85 +134,85 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
         slug: 'san-francisco-international-terminal',
         terminalName: 'International Terminal (Boarding Areas A & G)',
         terminalNameFr: 'Aérogare internationale (Zones A et G)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 37.6163,
         centerLng: -122.3905,
-        airsideNote: 'Two airside piers (Boarding Area A & Boarding Area G) connected airside via the International Main Hall & T2/T3 walkways.',
-        airsideNoteFr: 'Deux jetées (zones A et G) reliées côté piste par les passerelles du hall principal.',
+        airsideNote: 'Two airside boarding concourses (Boarding Area A & Boarding Area G) connected airside via the International Main Hall & T2/T3 walkways.',
+        airsideNoteFr: 'Deux ailes d’embarquement (zones A et G) reliées côté piste par les passerelles du hall principal.',
         securityCheckpointLabel: 'International Security Checkpoints (A & G)',
         securityCheckpointLabelFr: 'Contrôles de sûreté internationaux (A et G)',
         gateZones: [
-          { id: 'pier-a', label: 'Boarding Area A (A1–A15)', labelFr: 'Zone d’embarquement A (A1–A15)', gateRange: 'A1–A15', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 37.6143, lng: -122.3886 },
+          { id: 'area-a', label: 'Boarding Area A (A1–A15)', labelFr: 'Zone d’embarquement A (A1–A15)', gateRange: 'A1–A15', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 37.6143, lng: -122.3886 },
           { id: 'intl-connector', label: 'Main Hall Airside Connector', labelFr: 'Passerelle hall principal', gateRange: 'Connector', xPercent: 50, yPercent: 26, widthPercent: 22, lat: 37.6163, lng: -122.3905 },
-          { id: 'pier-g', label: 'Boarding Area G (G1–G14)', labelFr: 'Zone d’embarquement G (G1–G14)', gateRange: 'G1–G14', xPercent: 76, yPercent: 48, widthPercent: 24, lat: 37.6181, lng: -122.3914 }
+          { id: 'area-g', label: 'Boarding Area G (G1–G14)', labelFr: 'Zone d’embarquement G (G1–G14)', gateRange: 'G1–G14', xPercent: 76, yPercent: 48, widthPercent: 24, lat: 37.6181, lng: -122.3914 }
         ],
         amenities: [
           {
             id: 'sfo-w1', category: 'WATER', name: 'Hydration Station — Boarding Area G (G3)', nameFr: 'Station d’eau — Zone G (G3)',
-            zoneId: 'pier-g', zoneLabel: 'Just past Security G near Gate G3', zoneLabelFr: 'Après le contrôle G près de la porte G3',
+            zoneId: 'area-g', zoneLabel: 'Just past Security G near Gate G3', zoneLabelFr: 'Après le contrôle G près de la porte G3',
             locationDescription: 'SFO chilled filtered water bottle refill fountain.',
             locationDescriptionFr: 'Fontaine d’eau fraîche filtrée SFO pour gourdes.',
             isColdFiltered: true, xPercent: 72, yPercent: 36,
-            distancesFromZones: { 'pier-a': 280, 'intl-connector': 120, 'pier-g': 45 }
+            distancesFromZones: { 'area-a': 280, 'intl-connector': 120, 'area-g': 45 }
           },
           {
             id: 'sfo-w2', category: 'WATER', name: 'Hydration Station — Boarding Area A (A4)', nameFr: 'Station d’eau — Zone A (A4)',
-            zoneId: 'pier-a', zoneLabel: 'Near Gate A4 corridor', zoneLabelFr: 'Près du couloir porte A4',
-            locationDescription: 'Chilled bottle filler post-TSA screening in Pier A.',
+            zoneId: 'area-a', zoneLabel: 'Near Gate A4 corridor', zoneLabelFr: 'Près du couloir porte A4',
+            locationDescription: 'Chilled bottle filler post-TSA screening in Boarding Area A.',
             locationDescriptionFr: 'Fontaine réfrigérée après le contrôle TSA en zone A.',
             isColdFiltered: true, xPercent: 26, yPercent: 36,
-            distancesFromZones: { 'pier-a': 45, 'intl-connector': 125, 'pier-g': 285 }
+            distancesFromZones: { 'area-a': 45, 'intl-connector': 125, 'area-g': 285 }
           },
           {
-            id: 'sfo-r1', category: 'RESTROOM', name: 'Accessible & Family Restrooms — Pier A & Pier G', nameFr: 'Toilettes accessibles et familiales — Zones A et G',
-            zoneId: 'pier-a', zoneLabel: 'Near Gate A6 & Gate G6', zoneLabelFr: 'Près des portes A6 et G6',
+            id: 'sfo-r1', category: 'RESTROOM', name: 'Accessible & Family Restrooms — Areas A & G', nameFr: 'Toilettes accessibles et familiales — Zones A et G',
+            zoneId: 'area-a', zoneLabel: 'Near Gate A6 & Gate G6', zoneLabelFr: 'Près des portes A6 et G6',
             locationDescription: 'ADA restrooms, family care rooms, and sensory/nursing rooms.',
             locationDescriptionFr: 'Toilettes ADA, salles familiales et espaces d’allaitement.',
             isAccessible: true, hasBabyChanging: true, xPercent: 24, yPercent: 62,
-            distancesFromZones: { 'pier-a': 40, 'intl-connector': 155, 'pier-g': 295 }
+            distancesFromZones: { 'area-a': 40, 'intl-connector': 155, 'area-g': 295 }
           },
           {
             id: 'sfo-r2', category: 'RESTROOM', name: 'Boarding Area G Restrooms — G7', nameFr: 'Toilettes Zone G — Porte G7',
-            zoneId: 'pier-g', zoneLabel: 'Near Gate G7 concourse spine', zoneLabelFr: 'Près de la porte G7',
+            zoneId: 'area-g', zoneLabel: 'Near Gate G7 concourse spine', zoneLabelFr: 'Près de la porte G7',
             locationDescription: 'Accessible stalls and baby changing suite.',
             locationDescriptionFr: 'Cabines accessibles et espace à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 78, yPercent: 62,
-            distancesFromZones: { 'pier-a': 300, 'intl-connector': 155, 'pier-g': 40 }
+            distancesFromZones: { 'area-a': 300, 'intl-connector': 155, 'area-g': 40 }
           },
           {
             id: 'sfo-p1', category: 'POWER', name: 'Workstations & Power Seating — A & G', nameFr: 'Bornes de recharge et bureaux — A et G',
-            zoneId: 'pier-g', zoneLabel: 'Gates G4–G10 seating lounge', zoneLabelFr: 'Salons d’embarquement G4–G10',
+            zoneId: 'area-g', zoneLabel: 'Gates G4–G10 seating lounge', zoneLabelFr: 'Salons d’embarquement G4–G10',
             locationDescription: 'Dedicated laptop counters with 110V AC outlets and USB charging.',
             locationDescriptionFr: 'Comptoirs portables avec prises 110 V et ports USB.',
             xPercent: 80, yPercent: 48,
-            distancesFromZones: { 'pier-a': 270, 'intl-connector': 135, 'pier-g': 35 }
+            distancesFromZones: { 'area-a': 270, 'intl-connector': 135, 'area-g': 35 }
           },
           {
             id: 'sfo-lg1', category: 'LOUNGE', name: 'United Polaris Lounge (G), Air France, Virgin & British Airways Lounges', nameFr: 'Salons United Polaris (G), Air France, Virgin et British Airways',
-            zoneId: 'pier-g', zoneLabel: 'Near Gate G1 & Pier A Level 4', zoneLabelFr: 'Près de G1 et niveau 4 de la jetée A',
+            zoneId: 'area-g', zoneLabel: 'Near Gate G1 & Area A Level 4', zoneLabelFr: 'Près de G1 et niveau 4 de la zone A',
             locationDescription: 'Major international airline lounges across Boarding Areas G and A.',
             locationDescriptionFr: 'Grands salons internationaux dans les zones G et A.',
             xPercent: 68, yPercent: 34
           },
           {
             id: 'sfo-fc1', category: 'FOOD_COFFEE', name: 'Boudin Bakery, Mustards Grill & Peet’s Coffee', nameFr: 'Boudin Bakery, Mustards Grill et Peet’s Coffee',
-            zoneId: 'pier-a', zoneLabel: 'Boarding Areas A & G main plazas', zoneLabelFr: 'Places principales des zones A et G',
+            zoneId: 'area-a', zoneLabel: 'Boarding Areas A & G main plazas', zoneLabelFr: 'Places principales des zones A et G',
             locationDescription: 'Bay Area sourdough bakeries, dining, and coffee shops.',
             locationDescriptionFr: 'Boulangeries de San Francisco, restaurants et cafés.',
             xPercent: 28, yPercent: 48
           },
           {
             id: 'sfo-nu1', category: 'NURSING', name: 'SFO Nursery & Reflection Rooms — A & G', nameFr: 'Salles d’allaitement et détente SFO — A et G',
-            zoneId: 'pier-a', zoneLabel: 'Near Gate A3 & Gate G11', zoneLabelFr: 'Près des portes A3 et G11',
+            zoneId: 'area-a', zoneLabel: 'Near Gate A3 & Gate G11', zoneLabelFr: 'Près des portes A3 et G11',
             locationDescription: 'Private SFO nursing rooms plus Berman Reflection Room pre-security.',
-            locationDescriptionFr: 'Salles d’allaitement privées dans les deux jetées.',
+            locationDescriptionFr: 'Salles d’allaitement privées dans les deux ailes.',
             xPercent: 20, yPercent: 54
           },
           {
             id: 'sfo-pet1', category: 'PET_RELIEF', name: 'Indoor Animal Relief Rooms — Gate A9 & Gate G11', nameFr: 'Aires intérieures pour animaux — Portes A9 et G11',
-            zoneId: 'pier-g', zoneLabel: 'Near Gate G11 & Gate A9', zoneLabelFr: 'Près des portes G11 et A9',
-            locationDescription: 'Post-security indoor pet relief areas in both international piers.',
-            locationDescriptionFr: 'Aires intérieures après sûreté dans les deux jetées.',
+            zoneId: 'area-g', zoneLabel: 'Near Gate G11 & Gate A9', zoneLabelFr: 'Près des portes G11 et A9',
+            locationDescription: 'Post-security indoor pet relief areas in both international concourses.',
+            locationDescriptionFr: 'Aires intérieures après sûreté dans les deux ailes.',
             xPercent: 82, yPercent: 60
           },
           {
@@ -464,7 +464,7 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
         slug: 'seattle-tacoma-main-terminal',
         terminalName: 'Main Terminal (Central Terminal, Concourses A–D & Satellites N/S)',
         terminalNameFr: 'Aérogare principale (Hall central, Halls A–D et Satellites N/S)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 47.4452,
         centerLng: -122.3016,
         airsideNote: 'All concourses A, B, C, D and N/S Satellites are connected post-security; underground SEA Underground trains reach North (N) and South (S) Satellites.',
@@ -567,72 +567,72 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
         id: 'ewr-tc',
         slug: 'newark-terminal-c',
         terminalName: 'Terminal C (Concourses C1, C2 & C3)',
-        terminalNameFr: 'Aérogare C (Jetées C1, C2 et C3)',
-        layoutType: 'CONCOURSE_Y',
+        terminalNameFr: 'Aérogare C (Ailes C1, C2 et C3)',
+        layoutType: 'Y_HUB',
         centerLat: 40.6956,
         centerLng: -74.1782,
-        airsideNote: 'United Airlines’ primary East Coast hub; all three piers (C1, C2, C3) are interconnected post-security via the central retail promenade.',
-        airsideNoteFr: 'Principal carrefour United sur la côte Est; les trois jetées (C1, C2, C3) communiquent après sûreté.',
+        airsideNote: 'United Airlines’ primary East Coast hub; all three concourses (C1, C2, C3) are interconnected post-security via the central retail promenade.',
+        airsideNoteFr: 'Principal carrefour United sur la côte Est; les trois ailes (C1, C2, C3) communiquent après sûreté.',
         securityCheckpointLabel: 'Terminal C Main TSA & Clear Checkpoints',
         securityCheckpointLabelFr: 'Contrôles TSA principaux Aérogare C',
         gateZones: [
-          { id: 'pier-c1', label: 'Concourse C1 (C70–C99)', labelFr: 'Jetée C1 (C70–C99)', gateRange: 'C70–C99', xPercent: 22, yPercent: 50, widthPercent: 22, lat: 40.6944, lng: -74.1798 },
-          { id: 'pier-c2', label: 'Concourse C2 Central (C101–C115)', labelFr: 'Jetée centrale C2 (C101–C115)', gateRange: 'C101–C115', xPercent: 50, yPercent: 32, widthPercent: 24, lat: 40.6956, lng: -74.1782 },
-          { id: 'pier-c3', label: 'Concourse C3 (C120–C139)', labelFr: 'Jetée C3 (C120–C139)', gateRange: 'C120–C139', xPercent: 78, yPercent: 50, widthPercent: 22, lat: 40.6970, lng: -74.1764 }
+          { id: 'concourse-c1', label: 'Concourse C1 (C70–C99)', labelFr: 'Aile C1 (C70–C99)', gateRange: 'C70–C99', xPercent: 22, yPercent: 50, widthPercent: 22, lat: 40.6944, lng: -74.1798 },
+          { id: 'concourse-c2', label: 'Concourse C2 Central (C101–C115)', labelFr: 'Aile centrale C2 (C101–C115)', gateRange: 'C101–C115', xPercent: 50, yPercent: 32, widthPercent: 24, lat: 40.6956, lng: -74.1782 },
+          { id: 'concourse-c3', label: 'Concourse C3 (C120–C139)', labelFr: 'Aile C3 (C120–C139)', gateRange: 'C120–C139', xPercent: 78, yPercent: 50, widthPercent: 22, lat: 40.6970, lng: -74.1764 }
         ],
         amenities: [
           {
-            id: 'ewr-w1', category: 'WATER', name: 'Bottle Refill Station — Central C2 & Pier C3', nameFr: 'Station d’eau filtrée — Centre C2 et C3',
-            zoneId: 'pier-c2', zoneLabel: 'Near Gate C102 & C124 restroom corridors', zoneLabelFr: 'Près des portes C102 et C124',
+            id: 'ewr-w1', category: 'WATER', name: 'Bottle Refill Station — Central C2 & Concourse C3', nameFr: 'Station d’eau filtrée — Centre C2 et C3',
+            zoneId: 'concourse-c2', zoneLabel: 'Near Gate C102 & C124 restroom corridors', zoneLabelFr: 'Près des portes C102 et C124',
             locationDescription: 'Touchless chilled bottle fillers post-TSA screening.',
             locationDescriptionFr: 'Fontaines sans contact d’eau fraîche après la sûreté.',
             isColdFiltered: true, xPercent: 50, yPercent: 26
           },
           {
             id: 'ewr-r1', category: 'RESTROOM', name: 'Accessible & Family Restrooms — C1, C2 & C3', nameFr: 'Toilettes accessibles et familiales — C1, C2 et C3',
-            zoneId: 'pier-c1', zoneLabel: 'Near Gate C84 & Gate C125', zoneLabelFr: 'Près des portes C84 et C125',
+            zoneId: 'concourse-c1', zoneLabel: 'Near Gate C84 & Gate C125', zoneLabelFr: 'Près des portes C84 et C125',
             locationDescription: 'ADA-accessible toilets and baby changing suites.',
             locationDescriptionFr: 'Toilettes accessibles ADA et salles à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 22, yPercent: 62
           },
           {
             id: 'ewr-p1', category: 'POWER', name: 'Tablets & 110V / USB Work Desks — C1–C3', nameFr: 'Comptoirs prises 110 V / USB — C1–C3',
-            zoneId: 'pier-c3', zoneLabel: 'Gates C120–C135 boarding bays', zoneLabelFr: 'Zones d’embarquement C120–C135',
+            zoneId: 'concourse-c3', zoneLabel: 'Gates C120–C135 boarding bays', zoneLabelFr: 'Zones d’embarquement C120–C135',
             locationDescription: 'OTG gate seating bays with 110V AC outlets and USB ports.',
             locationDescriptionFr: 'Tables et sièges équipés de prises 110 V et ports USB.',
             xPercent: 78, yPercent: 60
           },
           {
             id: 'ewr-lg1', category: 'LOUNGE', name: 'United Polaris Lounge (C102) & United Clubs (C74 / C123)', nameFr: 'Salons United Polaris (C102) et United Club (C74 / C123)',
-            zoneId: 'pier-c2', zoneLabel: 'Gates C102, C74 & C123', zoneLabelFr: 'Portes C102, C74 et C123',
+            zoneId: 'concourse-c2', zoneLabel: 'Gates C102, C74 & C123', zoneLabelFr: 'Portes C102, C74 et C123',
             locationDescription: 'International United Polaris Lounge near C102 plus major United Clubs in C1 and C3.',
             locationDescriptionFr: 'Salon international United Polaris (C102) et salons United Club (C1 et C3).',
             xPercent: 46, yPercent: 34
           },
           {
             id: 'ewr-fc1', category: 'FOOD_COFFEE', name: 'Classified, Saison & OTG Dining — Terminal C', nameFr: 'Saison, bistros et cafés OTG — Aérogare C',
-            zoneId: 'pier-c2', zoneLabel: 'Central promenade & C1/C3 concourses', zoneLabelFr: 'Promenade centrale et jetées C1/C3',
-            locationDescription: 'Bistros, bars, and espresso counters across all three piers.',
-            locationDescriptionFr: 'Bistros et cafés dans les trois jetées.',
+            zoneId: 'concourse-c2', zoneLabel: 'Central promenade & C1/C3 concourses', zoneLabelFr: 'Promenade centrale et ailes C1/C3',
+            locationDescription: 'Bistros, bars, and espresso counters across all three concourses.',
+            locationDescriptionFr: 'Bistros et cafés dans les trois ailes.',
             xPercent: 56, yPercent: 36
           },
           {
             id: 'ewr-nu1', category: 'NURSING', name: 'Mamava Nursing Pods — C93 & C120', nameFr: 'Cabines d’allaitement Mamava — C93 et C120',
-            zoneId: 'pier-c3', zoneLabel: 'Near Gate C120 & Gate C93', zoneLabelFr: 'Près des portes C120 et C93',
+            zoneId: 'concourse-c3', zoneLabel: 'Near Gate C120 & Gate C93', zoneLabelFr: 'Près des portes C120 et C93',
             locationDescription: 'Private breastfeeding pods with power outlet.',
             locationDescriptionFr: 'Cabines privées pour l’allaitement.',
             xPercent: 74, yPercent: 42
           },
           {
             id: 'ewr-pet1', category: 'PET_RELIEF', name: 'Indoor Pet Relief Room — Near Gate C109', nameFr: 'Aire intérieure pour animaux — Porte C109',
-            zoneId: 'pier-c2', zoneLabel: 'Concourse C2 near Gate C109', zoneLabelFr: 'Jetée C2 près de la porte C109',
+            zoneId: 'concourse-c2', zoneLabel: 'Concourse C2 near Gate C109', zoneLabelFr: 'Aile C2 près de la porte C109',
             locationDescription: 'Airside indoor relief station.',
             locationDescriptionFr: 'Installation intérieure après sûreté.',
             xPercent: 54, yPercent: 42
           },
           {
             id: 'ewr-ex1', category: 'EXITS_GROUND', name: 'AirTrain Newark & NJ Transit Rail Link', nameFr: 'AirTrain Newark et trains NJ Transit',
-            zoneId: 'pier-c2', zoneLabel: 'Upper Concourse Level AirTrain Station', zoneLabelFr: 'Niveau supérieur vers la station AirTrain',
+            zoneId: 'concourse-c2', zoneLabel: 'Upper Concourse Level AirTrain Station', zoneLabelFr: 'Niveau supérieur vers la station AirTrain',
             locationDescription: 'AirTrain connecting Terminal C to Newark Airport Rail Station (NJ Transit/Amtrak to NYC Penn).',
             locationDescriptionFr: 'Navette AirTrain vers la gare ferroviaire NJ Transit/Amtrak pour New York.',
             xPercent: 48, yPercent: 20
@@ -658,7 +658,7 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
         slug: 'montreal-trudeau-terminal',
         terminalName: 'Main Terminal (Domestic, International 50–68 & US 72–89)',
         terminalNameFr: 'Aérogare principale (National, International 50–68 et É.-U. 72–89)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 45.4682,
         centerLng: -73.7440,
         airsideNote: 'Single terminal divided into Domestic (1–34), International (50–68 past border control), and US Transborder (72–89 past US Preclearance).',
@@ -666,16 +666,16 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
         securityCheckpointLabel: 'Central Security & US Preclearance Checkpoints',
         securityCheckpointLabelFr: 'Contrôles de sûreté centraux et prédédouanement É.-U.',
         gateZones: [
-          { id: 'yul-dom', label: 'Domestic Pier (Gates 1–34)', labelFr: 'Jetée nationale (Portes 1–34)', gateRange: '1–34', xPercent: 22, yPercent: 48, widthPercent: 22, lat: 45.4694, lng: -73.7458 },
-          { id: 'yul-intl', label: 'International Pier (Gates 50–68)', labelFr: 'Jetée internationale (Portes 50–68)', gateRange: '50–68', xPercent: 50, yPercent: 32, widthPercent: 24, lat: 45.4682, lng: -73.7440 },
-          { id: 'yul-usa', label: 'US Transborder Pier (Gates 72–89)', labelFr: 'Jetée Transfrontalière É.-U. (72–89)', gateRange: '72–89', xPercent: 78, yPercent: 52, widthPercent: 22, lat: 45.4662, lng: -73.7422 }
+          { id: 'yul-dom', label: 'Domestic Wing (Gates 1–34)', labelFr: 'Aile nationale (Portes 1–34)', gateRange: '1–34', xPercent: 22, yPercent: 48, widthPercent: 22, lat: 45.4694, lng: -73.7458 },
+          { id: 'yul-intl', label: 'International Wing (Gates 50–68)', labelFr: 'Aile internationale (Portes 50–68)', gateRange: '50–68', xPercent: 50, yPercent: 32, widthPercent: 24, lat: 45.4682, lng: -73.7440 },
+          { id: 'yul-usa', label: 'US Transborder Wing (Gates 72–89)', labelFr: 'Aile Transfrontalière É.-U. (72–89)', gateRange: '72–89', xPercent: 78, yPercent: 52, widthPercent: 22, lat: 45.4662, lng: -73.7422 }
         ],
         amenities: [
           {
-            id: 'yul-w1', category: 'WATER', name: 'Stations de remplissage d’eau — Zones 1–68 et 72–89', nameFr: 'Stations d’eau filtrée — Toutes les jetées',
+            id: 'yul-w1', category: 'WATER', name: 'Stations de remplissage d’eau — Zones 1–68 et 72–89', nameFr: 'Stations d’eau filtrée — Toutes les ailes',
             zoneId: 'yul-intl', zoneLabel: 'Near Gate 53, Gate 12 & Gate 76', zoneLabelFr: 'Près des portes 53, 12 et 76',
-            locationDescription: 'Chilled filtered water refill fountains located next to washroom blocks in every pier.',
-            locationDescriptionFr: 'Fontaines d’eau fraîche filtrée près des blocs sanitaires de chaque jetée.',
+            locationDescription: 'Chilled filtered water refill fountains located next to washroom blocks in every concourse.',
+            locationDescriptionFr: 'Fontaines d’eau fraîche filtrée près des blocs sanitaires de chaque aile.',
             isColdFiltered: true, xPercent: 50, yPercent: 26
           },
           {
@@ -714,10 +714,10 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
             xPercent: 26, yPercent: 40
           },
           {
-            id: 'yul-nu1', category: 'NURSING', name: 'Salles d’allaitement YUL — Toutes les jetées', nameFr: 'Espaces d’allaitement YUL — Toutes les jetées',
+            id: 'yul-nu1', category: 'NURSING', name: 'Salles d’allaitement YUL — Toutes les ailes', nameFr: 'Espaces d’allaitement YUL — Toutes les ailes',
             zoneId: 'yul-intl', zoneLabel: 'Near Gate 55, Gate 15 & Gate 78', zoneLabelFr: 'Près des portes 55, 15 et 78',
             locationDescription: 'Dedicated quiet nursing rooms inside all three concourses.',
-            locationDescriptionFr: 'Salles d’allaitement calmes dans chaque jetée.',
+            locationDescriptionFr: 'Salles d’allaitement calmes dans chaque aile.',
             xPercent: 54, yPercent: 44
           },
           {
@@ -778,7 +778,7 @@ export const NORTH_AMERICA_HUBS_PART2: RawHubInput[] = [
           {
             id: 'mex-w1', category: 'WATER', name: 'Purified Water Fountains — Intl Hall (Gates 20–30)', nameFr: 'Fontaines d’eau purifiée — Hall international',
             zoneId: 't1-intl', zoneLabel: 'Beside restroom corridors near Gates 24 & 31', zoneLabelFr: 'Près des sanitaires portes 24 et 31',
-            locationDescription: 'Filtered drinking water stations inside the international departures pier.',
+            locationDescription: 'Filtered drinking water stations inside the international departures concourse.',
             locationDescriptionFr: 'Fontaines d’eau filtrée dans l’aile des départs internationaux.',
             isColdFiltered: true, xPercent: 78, yPercent: 34
           },

@@ -3,6 +3,7 @@ import {
   getAuth, 
   GoogleAuthProvider, 
   GithubAuthProvider,
+  EmailAuthProvider,
   signInWithPopup, 
   signOut as firebaseSignOut,
   onAuthStateChanged,
@@ -13,6 +14,9 @@ import {
   updateProfile,
   getAdditionalUserInfo,
   sendEmailVerification,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
+  ActionCodeSettings,
   deleteUser
 } from 'firebase/auth';
 import { 
@@ -191,8 +195,93 @@ export async function signInWithEmail(email: string, pass: string): Promise<User
   return user;
 }
 
-export async function resetPassword(email: string): Promise<void> {
-  await sendPasswordResetEmail(auth, email);
+const AUTHORIZED_AUTH_HOSTS = new Set([
+  'localhost',
+  '127.0.0.1',
+  'gateready.ca',
+  'www.gateready.ca',
+  'gate-ready-prod.firebaseapp.com',
+  'gate-ready-prod.web.app'
+]);
+
+export async function resetPassword(email: string, lang: 'en-CA' | 'fr-CA' = 'en-CA'): Promise<void> {
+  const normalizedEmail = (email || '').trim();
+  if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+    const invalidErr = new Error('Please enter a valid email address.');
+    (invalidErr as any).code = 'auth/invalid-email';
+    throw invalidErr;
+  }
+
+  auth.languageCode = lang === 'fr-CA' ? 'fr' : 'en';
+
+  let actionCodeSettings: ActionCodeSettings | undefined;
+  if (typeof window !== 'undefined' && AUTHORIZED_AUTH_HOSTS.has(window.location.hostname)) {
+    actionCodeSettings = {
+      url: `${window.location.origin}${lang === 'fr-CA' ? '/fr/' : '/'}`,
+      handleCodeInApp: false
+    };
+  }
+
+  try {
+    if (actionCodeSettings) {
+      await sendPasswordResetEmail(auth, normalizedEmail, actionCodeSettings);
+    } else {
+      await sendPasswordResetEmail(auth, normalizedEmail);
+    }
+  } catch (err: any) {
+    if (
+      actionCodeSettings &&
+      (err?.code === 'auth/unauthorized-continue-uri' || err?.code === 'auth/invalid-continue-uri')
+    ) {
+      await sendPasswordResetEmail(auth, normalizedEmail);
+      return;
+    }
+    throw err;
+  }
+}
+
+export function getCurrentUserAuthProviders(): string[] {
+  const currentUser = auth.currentUser;
+  if (!currentUser) return [];
+  return (currentUser.providerData || []).map((p) => p.providerId).filter(Boolean);
+}
+
+export async function reauthenticateCurrentUser(password?: string): Promise<void> {
+  const currentUser = auth.currentUser;
+  if (!currentUser) {
+    const err = new Error('No authenticated user session found.');
+    (err as any).code = 'auth/requires-recent-login';
+    throw err;
+  }
+
+  const providers = getCurrentUserAuthProviders();
+  if (providers.includes('password')) {
+    if (!currentUser.email) {
+      throw new Error('Cannot re-authenticate an email/password account without an email address.');
+    }
+    if (!password || !password.trim()) {
+      const err = new Error('Please enter your current password to continue.');
+      (err as any).code = 'auth/wrong-password';
+      throw err;
+    }
+    const cred = EmailAuthProvider.credential(currentUser.email, password);
+    await reauthenticateWithCredential(currentUser, cred);
+    return;
+  }
+
+  if (providers.includes('google.com')) {
+    await reauthenticateWithPopup(currentUser, googleProvider);
+    return;
+  }
+
+  if (providers.includes('github.com')) {
+    await reauthenticateWithPopup(currentUser, githubProvider);
+    return;
+  }
+
+  const err = new Error('Please sign in again to verify your identity.');
+  (err as any).code = 'auth/requires-recent-login';
+  throw err;
 }
 
 export async function signOutUser(): Promise<void> {
@@ -304,24 +393,13 @@ export async function getOrCreateAccountReferralCode(userId: string): Promise<{
       };
     }
 
-    // Grandfather existing anonymous-issued code from localStorage if available
-    let chosenCode = '';
-    try {
-      const existing = localStorage.getItem('gateready_referral_code');
-      if (existing && existing.startsWith('GR-')) {
-        chosenCode = existing.trim();
-      }
-    } catch {}
-
-    if (!chosenCode) {
-      // Generate clean new 6-char alphanumeric code e.g. GR-8K2N9P
-      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-      let rand = '';
-      for (let i = 0; i < 6; i++) {
-        rand += chars.charAt(Math.floor(Math.random() * chars.length));
-      }
-      chosenCode = `GR-${rand}`;
+    // Generate clean new 6-char alphanumeric code e.g. GR-8K2N9P
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    let rand = '';
+    for (let i = 0; i < 6; i++) {
+      rand += chars.charAt(Math.floor(Math.random() * chars.length));
     }
+    const chosenCode = `GR-${rand}`;
 
     // Register code in referral_codes collection
     try {
@@ -345,7 +423,7 @@ export async function getOrCreateAccountReferralCode(userId: string): Promise<{
 
     // Store in localStorage as sync cache
     try {
-      localStorage.setItem('gateready_referral_code', chosenCode);
+      localStorage.setItem('gateready_referral_code_v1', chosenCode);
     } catch {}
 
     return {
@@ -606,7 +684,10 @@ export async function syncLocalTripsToCloud(userId: string, localTrips: Trip[]):
   }
 }
 
-export async function deleteUserAccountAndData(userId: string): Promise<void> {
+export async function deleteUserAccountAndData(
+  userId: string,
+  options?: { recentlyReauthenticated?: boolean }
+): Promise<void> {
   if (!userId) return;
 
   const currentUser = auth.currentUser;
@@ -614,15 +695,19 @@ export async function deleteUserAccountAndData(userId: string): Promise<void> {
     throw new Error('Authentication mismatch: Cannot delete account without an active authenticated session.');
   }
 
-  // 1. Delete all trips in users/{userId}/trips
-  const tripsColl = collection(db, 'users', userId, 'trips');
-  const snapshot = await getDocs(tripsColl);
-  const batch = writeBatch(db);
-  snapshot.forEach((docSnap) => {
-    batch.delete(docSnap.ref);
-  });
+  // Enforce recent authentication BEFORE wiping Firestore data so partial deletions never leave an active Auth user
+  if (!options?.recentlyReauthenticated) {
+    const lastSignInMs = currentUser.metadata?.lastSignInTime
+      ? Date.parse(currentUser.metadata.lastSignInTime)
+      : NaN;
+    if (!Number.isFinite(lastSignInMs) || Date.now() - lastSignInMs > 4 * 60 * 1000) {
+      const recentErr = new Error('Recent authentication is required before deleting your account.');
+      (recentErr as any).code = 'auth/requires-recent-login';
+      throw recentErr;
+    }
+  }
 
-  // 2. Inspect user doc to clean up any registered referral code document
+  // 1. Inspect user doc to capture registered referral code before removing
   const userDocRef = doc(db, 'users', userId);
   let referralCodeToDelete: string | null = null;
   try {
@@ -637,13 +722,40 @@ export async function deleteUserAccountAndData(userId: string): Promise<void> {
     console.warn('Could not inspect referral code before deletion:', refErr);
   }
 
-  // 3. Delete user profile doc in users/{userId}
-  batch.delete(userDocRef);
+  // 2. If this user joined any owners as a companion, remove their membership from each owner's shared_members
+  try {
+    const joinedSnap = await getDocs(collection(db, 'users', userId, 'joined_owners'));
+    for (const joinedDoc of joinedSnap.docs) {
+      const ownerUid = joinedDoc.data()?.ownerUid || joinedDoc.id;
+      if (ownerUid) {
+        await deleteDoc(doc(db, 'users', ownerUid, 'shared_members', userId)).catch(() => {});
+      }
+    }
+  } catch (joinedErr) {
+    console.warn('Could not inspect joined_owners before deletion:', joinedErr);
+  }
 
-  // Commit Firestore batch delete for user doc + all trips first and await server confirmation
-  await batch.commit();
+  // 3. Collect all user-owned docs across subcollections + root user doc
+  const subcollections = ['trips', 'companions', 'shared_members', 'joined_owners', 'shared_index', 'departure_alerts'] as const;
+  const refsToDelete = [];
+  for (const sub of subcollections) {
+    const snap = await getDocs(collection(db, 'users', userId, sub));
+    snap.forEach((docSnap) => {
+      refsToDelete.push(docSnap.ref);
+    });
+  }
+  refsToDelete.push(userDocRef);
 
-  // Try cleaning up the referral code separately so it never blocks account deletion
+  // Commit deletions in Firestore-safe batches (max 450 ops per batch)
+  for (let i = 0; i < refsToDelete.length; i += 450) {
+    const batch = writeBatch(db);
+    for (const ref of refsToDelete.slice(i, i + 450)) {
+      batch.delete(ref);
+    }
+    await batch.commit();
+  }
+
+  // Try cleaning up the referral code registry entry
   if (referralCodeToDelete) {
     try {
       await deleteDoc(doc(db, 'referral_codes', referralCodeToDelete));
@@ -652,13 +764,7 @@ export async function deleteUserAccountAndData(userId: string): Promise<void> {
     }
   }
 
-  // 4. Delete Firebase Auth user account - DO NOT swallow error.
-  // Refresh token first to ensure credentials are fresh
-  try {
-    await currentUser.getIdToken(true);
-  } catch (refreshErr) {
-    console.warn('Token refresh warning prior to deletion:', refreshErr);
-  }
-
+  // 4. Delete Firebase Auth user account - DO NOT swallow error
+  await currentUser.getIdToken(true);
   await deleteUser(currentUser);
 }

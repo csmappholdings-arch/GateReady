@@ -17,6 +17,7 @@ import {
   getCashOrCardHtml
 } from './serverGuidesHtml';
 import { getTerminalPageBySlug, TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
+import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import {
   PLAN_DEFINITIONS,
   TRIAL_CTA_LABEL,
@@ -851,7 +852,7 @@ export function renderPageShell(
               <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
               <li><a href="${localizePath('/entry-requirements', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
               <li><a href="${localizePath('/terminal-maps', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)` : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}</a></li>
-              <li><a href="${localizePath('/cabin-intel', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Infos cabine d’avion (8 familles)' : 'Aircraft Cabin Intel (8 Families)'}</a></li>
+              <li><a href="${localizePath('/cabin-intel', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>
               <li><a href="${localizePath('/cash-or-card', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}</a></li>
             </ul>
           </div>

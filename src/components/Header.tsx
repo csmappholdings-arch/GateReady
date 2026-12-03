@@ -54,13 +54,15 @@ import {
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { AccountSyncModal } from './AccountSyncModal';
 import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
+import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import { CompanionsModal } from './CompanionsModal';
-import { deleteUserAccountAndData } from '../lib/firebase';
+import { deleteUserAccountAndData, getCurrentUserAuthProviders } from '../lib/firebase';
 import { subscribeToIncomingInvites } from '../lib/companions';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
+import { clearAccountScopedStorage } from '../utils/accountStorage';
 
 interface HeaderProps {
   onOpenAddTrip: () => void;
@@ -107,7 +109,7 @@ export const Header: React.FC<HeaderProps> = ({
     clearAllTripsLocalAndState
   } = usePacking();
 
-  const { user, signIn, signOut, loading: authLoading, cachedUser, hasCachedAuth, error: authError, clearError, resendVerificationEmail } = useAuth();
+  const { user, signIn, signOut, loading: authLoading, cachedUser, hasCachedAuth, error: authError, clearError, resendVerificationEmail, reauthenticate } = useAuth();
   const [resentVerification, setResentVerification] = useState(false);
   const { 
     isPro, 
@@ -147,6 +149,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [showDeleteAccountModal, setShowDeleteAccountModal] = useState(false);
   const [isDeletingAccount, setIsDeletingAccount] = useState(false);
   const [deleteAccountError, setDeleteAccountError] = useState<string | null>(null);
+  const [deleteRequiresReauth, setDeleteRequiresReauth] = useState(false);
+  const [deleteReauthPassword, setDeleteReauthPassword] = useState('');
   const [showCancelSubConfirm, setShowCancelSubConfirm] = useState(false);
 
   // Manual Pro license input state
@@ -562,7 +566,9 @@ export const Header: React.FC<HeaderProps> = ({
                         {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Coffres, sièges et prises (8 familles)' : 'Overhead bins, seats & power (8 families)'}
+                        {isFr
+                          ? `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`
+                          : `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`}
                       </div>
                     </div>
                   </a>
@@ -807,6 +813,12 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
                 <ChevronDown className="w-3 h-3 text-emerald-400 shrink-0 ml-0.5" />
               </button>
+            ) : authLoading ? (
+              <div
+                className="h-9 sm:h-10 w-28 sm:w-36 rounded-xl bg-white/10 border border-white/15 animate-pulse"
+                aria-busy="true"
+                aria-label={isFr ? 'Vérification du compte…' : 'Checking account…'}
+              />
             ) : (
               /* Single Combined Guest Action: Gold Log In / Create Account Button */
               <button
@@ -1983,7 +1995,12 @@ export const Header: React.FC<HeaderProps> = ({
         <div 
           className="fixed inset-0 z-[99999] overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-150 min-h-screen cursor-pointer"
           onClick={(e) => {
-            if (e.target === e.currentTarget && !isDeletingAccount) setShowDeleteAccountModal(false);
+            if (e.target === e.currentTarget && !isDeletingAccount) {
+              setShowDeleteAccountModal(false);
+              setDeleteRequiresReauth(false);
+              setDeleteReauthPassword('');
+              setDeleteAccountError(null);
+            }
           }}
         >
           <div 
@@ -2015,6 +2032,39 @@ export const Header: React.FC<HeaderProps> = ({
               </ul>
             </div>
 
+            {deleteRequiresReauth && (() => {
+              const providers = getCurrentUserAuthProviders();
+              const hasPasswordProvider = providers.includes('password');
+              const hasGoogleProvider = providers.includes('google.com');
+              const hasGithubProvider = providers.includes('github.com');
+              return (
+                <div className="p-3.5 mb-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2.5">
+                  <p className="text-xs font-bold text-amber-950 dark:text-amber-200">
+                    {isFr ? 'Confirmez votre identité pour terminer la suppression' : 'Confirm your identity to finish deleting your account'}
+                  </p>
+                  <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
+                    {hasPasswordProvider
+                      ? (isFr
+                          ? 'Pour des raisons de sécurité, entrez votre mot de passe actuel ci-dessous puis confirmez.'
+                          : 'For your security, please enter your current password below to complete deletion.')
+                      : (isFr
+                          ? `Pour des raisons de sécurité, revalidez votre session ${hasGoogleProvider ? 'Google' : hasGithubProvider ? 'GitHub' : ''} lorsque vous cliquerez sur le bouton de confirmation.`
+                          : `For your security, click the button below to re-verify via ${hasGoogleProvider ? 'Google' : hasGithubProvider ? 'GitHub' : 'your sign-in provider'} and finish deleting your account.`)}
+                  </p>
+                  {hasPasswordProvider && (
+                    <input
+                      type="password"
+                      value={deleteReauthPassword}
+                      onChange={(e) => setDeleteReauthPassword(e.target.value)}
+                      placeholder={isFr ? 'Mot de passe actuel' : 'Current password'}
+                      autoFocus
+                      className="w-full h-10 px-3 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
+                    />
+                  )}
+                </div>
+              );
+            })()}
+
             {deleteAccountError && (
               <div className="p-3 mb-4 rounded-xl bg-rose-100 dark:bg-rose-950 border border-rose-300 text-rose-700 dark:text-rose-300 text-xs font-semibold">
                 {deleteAccountError}
@@ -2025,7 +2075,12 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 disabled={isDeletingAccount}
-                onClick={() => setShowDeleteAccountModal(false)}
+                onClick={() => {
+                  setShowDeleteAccountModal(false);
+                  setDeleteRequiresReauth(false);
+                  setDeleteReauthPassword('');
+                  setDeleteAccountError(null);
+                }}
                 className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer disabled:opacity-50"
               >
                 {isFr ? 'Annuler' : 'Cancel'}
@@ -2039,34 +2094,33 @@ export const Header: React.FC<HeaderProps> = ({
                   setDeleteAccountError(null);
                   try {
                     const uid = user.uid;
-                    await deleteUserAccountAndData(uid);
+                    let reauthenticatedNow = false;
+                    if (deleteRequiresReauth) {
+                      await reauthenticate(deleteReauthPassword);
+                      reauthenticatedNow = true;
+                    }
+                    await deleteUserAccountAndData(uid, { recentlyReauthenticated: reauthenticatedNow });
                     clearAllTripsLocalAndState();
-                    try {
-                      localStorage.removeItem('gateready_cached_auth_user');
-                      localStorage.removeItem('gateready_cached_user_tier');
-                      localStorage.removeItem('gateready_subscription_tier_v1');
-                      localStorage.removeItem('gateready_trial_expires_at');
-                      localStorage.removeItem('gateready_referral_free_month_expires_at');
-                      localStorage.removeItem('gateready_referral_code');
-                      localStorage.removeItem('gateready_trips_v1');
-                      localStorage.setItem('gateready_trips_v1', '[]');
-                      localStorage.removeItem('gateready_deleted_trip_ids');
-                      localStorage.removeItem('gateready_active_trip_id');
-                      localStorage.removeItem('gateready_trips_history_v1');
-                      localStorage.removeItem('gateready_email_verify_dismissed');
-                    } catch {}
+                    clearAccountScopedStorage({
+                      uidToPurge: uid,
+                      clearGuestWallet: true,
+                      clearPendingReferralAttribution: true
+                    });
                     await signOut();
+                    setDeleteRequiresReauth(false);
+                    setDeleteReauthPassword('');
                     setShowDeleteAccountModal(false);
                   } catch (err: any) {
                     console.error('Account deletion error:', err);
                     const isRecentLogin = err?.code === 'auth/requires-recent-login';
-                    setDeleteAccountError(
-                      isRecentLogin
-                        ? (isFr
-                            ? 'Pour des raisons de sécurité, la suppression exige une connexion récente. Veuillez vous déconnecter puis vous reconnecter avant de réessayer.'
-                            : 'For security reasons, deleting your account requires a recent sign-in. Please sign out and sign back in, then delete your account.')
-                        : (err?.message || (isFr ? 'Échec de la suppression du compte.' : 'Failed to delete account. Server deletion could not be completed.'))
-                    );
+                    if (isRecentLogin) {
+                      setDeleteRequiresReauth(true);
+                      setDeleteAccountError(null);
+                    } else {
+                      setDeleteAccountError(
+                        err?.message || (isFr ? 'Échec de la suppression du compte.' : 'Failed to delete account. Server deletion could not be completed.')
+                      );
+                    }
                   } finally {
                     setIsDeletingAccount(false);
                   }
@@ -2077,7 +2131,9 @@ export const Header: React.FC<HeaderProps> = ({
                 <span>
                   {isDeletingAccount
                     ? (isFr ? 'Suppression en cours…' : 'Deleting Account...')
-                    : (isFr ? 'Supprimer définitivement' : 'Permanently Delete Account')}
+                    : deleteRequiresReauth
+                      ? (isFr ? 'Confirmer et supprimer' : 'Verify & Delete Account')
+                      : (isFr ? 'Supprimer définitivement' : 'Permanently Delete Account')}
                 </span>
               </button>
             </div>
@@ -2147,42 +2203,44 @@ export const Header: React.FC<HeaderProps> = ({
 
               {/* 1. Account & Subscription Card */}
               <div className="rounded-2xl bg-purple-50/70 dark:bg-purple-950/40 border border-purple-100 dark:border-purple-900/50 p-3.5 space-y-3">
-                {user ? (
+                {user || (authLoading && cachedUser) ? (
                   <>
                     <div className="flex items-center gap-3">
-                      {user.photoURL ? (
+                      {(user?.photoURL || cachedUser?.photoURL) ? (
                         <img
-                          src={user.photoURL}
+                          src={user?.photoURL || cachedUser?.photoURL || ''}
                           alt=""
                           className="w-10 h-10 rounded-full border-2 border-emerald-400 object-cover shrink-0"
                         />
                       ) : (
                         <div className="w-10 h-10 rounded-full bg-emerald-600 text-white font-bold flex items-center justify-center text-sm shrink-0">
-                          {(user.displayName || user.email || 'U')[0].toUpperCase()}
+                          {((user?.displayName || cachedUser?.displayName || user?.email || cachedUser?.email || 'U')[0]).toUpperCase()}
                         </div>
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <p className="text-xs font-black text-slate-900 dark:text-white truncate">
-                            {user.displayName || (isFr ? 'Voyageur GateReady' : 'GateReady Traveler')}
+                            {user?.displayName || cachedUser?.displayName || (isFr ? 'Voyageur GateReady' : 'GateReady Traveler')}
                           </p>
                           <span className="text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-1.5 py-0.2 rounded-md shrink-0">
-                            {isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier}
+                            {isResolvingTier ? '…' : isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                          {user.email}
+                          {user?.email || cachedUser?.email}
                         </p>
-                        {user.emailVerified ? (
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
-                            <CheckCircle className="w-3 h-3 text-emerald-500" />
-                            <span>{isFr ? 'Courriel vérifié' : 'Verified'}</span>
-                          </span>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                            <span>{isFr ? 'Courriel non vérifié' : 'Email unverified'}</span>
-                          </span>
-                        )}
+                        {user ? (
+                          user.emailVerified ? (
+                            <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
+                              <CheckCircle className="w-3 h-3 text-emerald-500" />
+                              <span>{isFr ? 'Courriel vérifié' : 'Verified'}</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
+                              <span>{isFr ? 'Courriel non vérifié' : 'Email unverified'}</span>
+                            </span>
+                          )
+                        ) : null}
                       </div>
                     </div>
 
@@ -2257,6 +2315,16 @@ export const Header: React.FC<HeaderProps> = ({
                       </button>
                     )}
                   </>
+                ) : authLoading ? (
+                  <div className="space-y-2.5 py-2 animate-pulse" aria-busy="true">
+                    <div className="flex items-center gap-3">
+                      <div className="w-10 h-10 rounded-full bg-purple-200/70 dark:bg-purple-800/50 shrink-0" />
+                      <div className="space-y-1.5 flex-1">
+                        <div className="h-3 w-28 rounded bg-purple-200/70 dark:bg-purple-800/50" />
+                        <div className="h-2.5 w-36 rounded bg-purple-200/50 dark:bg-purple-800/40" />
+                      </div>
+                    </div>
+                  </div>
                 ) : (
                   <>
                     <div className="space-y-1">
@@ -2561,7 +2629,9 @@ export const Header: React.FC<HeaderProps> = ({
                           {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Coffres, sièges et prises (8 familles)' : 'Overhead bins, seats & power (8 families)'}
+                          {isFr
+                            ? `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`
+                            : `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`}
                         </div>
                       </div>
                     </a>

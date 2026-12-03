@@ -13,6 +13,7 @@ import { AdPlacement } from './AdPlacement';
 import { useLanguage } from '../i18n/LanguageContext';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
+import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 interface LandingQuickCheckersProps {
   onBuildPackingList?: (config: {
@@ -185,7 +186,7 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 <Plane className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-950/60 px-2.5 py-1 rounded-full border border-indigo-200 dark:border-indigo-800">
-                {isFr ? '8 familles d’appareils' : '8 Aircraft Families'}
+                {isFr ? `${CABIN_INTEL_FAMILY_COUNT} familles d’appareils` : `${CABIN_INTEL_FAMILY_COUNT} Aircraft Families`}
               </span>
             </div>
 
@@ -194,7 +195,9 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
               </h3>
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                {isFr ? 'Boeing 737 gratuit · 8 familles sur Silver+' : 'Boeing 737 Free Preview · 8 on Silver+'}
+                {isFr
+                  ? `Boeing 737 gratuit · ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+`
+                  : `Boeing 737 Free Preview · ${CABIN_INTEL_FAMILY_COUNT} on Silver+`}
               </p>
             </div>
 

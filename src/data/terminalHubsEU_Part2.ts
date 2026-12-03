@@ -18,7 +18,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
         slug: 'zurich-airport-terminal',
         terminalName: 'Main Terminal (Airside Center, Gates A/B/D & Dock E)',
         terminalNameFr: 'Aérogare principale (Airside Center, Portes A/B/D et Dock E)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 47.4508,
         centerLng: 8.5618,
         airsideNote: 'Central Airside Center serves Gates A/B/D; Skymetro underground train connects airside to Non-Schengen Dock E (Gates E16–E67).',
@@ -161,7 +161,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
         slug: 'munich-terminal-2',
         terminalName: 'Terminal 2 (Main Gates G/H & Satellite K/L)',
         terminalNameFr: 'Aérogare 2 (Portes G/H et Satellite K/L)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 48.3548,
         centerLng: 11.7926,
         airsideNote: 'Main building (G Schengen / H Non-Schengen) links via 1-minute underground PTS train to T2 Satellite (K Schengen / L Non-Schengen).',
@@ -307,14 +307,14 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
         layoutType: 'LINEAR',
         centerLat: 53.4272,
         centerLng: -6.2422,
-        airsideNote: 'Main departures concourse (401–410) leads to US Preclearance & Transatlantic Gates (411–426) on the lower/west pier.',
+        airsideNote: 'Main departures concourse (401–410) leads to US Preclearance & Transatlantic Gates (411–426) on the lower/west wing.',
         airsideNoteFr: 'Le hall principal (401–410) mène au prédédouanement É.-U. et aux portes transatlantiques (411–426).',
         securityCheckpointLabel: 'Terminal 2 Security Screening',
         securityCheckpointLabelFr: 'Contrôle de sûreté Aérogare 2',
         gateZones: [
-          { id: 't2-main', label: 'Main Pier (401–410)', labelFr: 'Jetée principale (401–410)', gateRange: '401–410', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 53.4274, lng: -6.2412 },
+          { id: 't2-main', label: 'Main Concourse (401–410)', labelFr: 'Hall principal (401–410)', gateRange: '401–410', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 53.4274, lng: -6.2412 },
           { id: 't2-cbp', label: 'Pre-US CBP Concourse (411–416)', labelFr: 'Zone avant CBP É.-U. (411–416)', gateRange: '411–416', xPercent: 52, yPercent: 48, widthPercent: 22, lat: 53.4268, lng: -6.2435 },
-          { id: 't2-usa', label: 'US Preclearance Pier (417–426)', labelFr: 'Jetée Prédédouanement É.-U. (417–426)', gateRange: '417–426', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 53.4263, lng: -6.2464 }
+          { id: 't2-usa', label: 'US Preclearance Wing (417–426)', labelFr: 'Aile Prédédouanement É.-U. (417–426)', gateRange: '417–426', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 53.4263, lng: -6.2464 }
         ],
         amenities: [
           {
@@ -343,7 +343,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'dub-p1', category: 'POWER', name: 'Charging Counters — Gates 402–424', nameFr: 'Comptoirs de recharge — Portes 402–424',
-            zoneId: 't2-main', zoneLabel: 'Main pier laptop desks & USB seats', zoneLabelFr: 'Bureaux et sièges avec prises USB',
+            zoneId: 't2-main', zoneLabel: 'Main concourse laptop desks & USB seats', zoneLabelFr: 'Bureaux et sièges avec prises USB',
             locationDescription: 'UK/Ireland Type G 230V sockets and USB ports (adapter needed for NA plugs).',
             locationDescriptionFr: 'Prises type G 230 V et ports USB (adaptateur requis pour fiches nord-américaines).',
             xPercent: 28, yPercent: 60,
@@ -371,7 +371,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
             xPercent: 20, yPercent: 44
           },
           {
-            id: 'dub-nu1', category: 'NURSING', name: 'Parent & Baby Feeding Rooms — T2 Main & US Pier', nameFr: 'Salles d’allaitement et soins bébé — T2',
+            id: 'dub-nu1', category: 'NURSING', name: 'Parent & Baby Feeding Rooms — T2 Main & US Wing', nameFr: 'Salles d’allaitement et soins bébé — T2',
             zoneId: 't2-cbp', zoneLabel: 'Beside restrooms near Gates 405 & 420', zoneLabelFr: 'À côté des toilettes près portes 405 et 420',
             locationDescription: 'Private baby changing & feeding rooms available pre- and post-Preclearance.',
             locationDescriptionFr: 'Cabines privées d’allaitement et de change.',
@@ -436,14 +436,14 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
         layoutType: 'LINEAR',
         centerLat: 38.7742,
         centerLng: -9.1342,
-        airsideNote: 'Central plaza separates Schengen Pier (Gates 7–26) from Non-Schengen passport control and Gates 41–47.',
+        airsideNote: 'Central plaza separates Schengen Concourse (Gates 7–26) from Non-Schengen passport control and Gates 41–47.',
         airsideNoteFr: 'La place centrale sépare la zone Schengen (portes 7–26) du contrôle passeports vers les portes 41–47.',
         securityCheckpointLabel: 'Terminal 1 Central Security Check',
         securityCheckpointLabelFr: 'Contrôle de sûreté central Aérogare 1',
         gateZones: [
           { id: 't1-schengen', label: 'Schengen Concourse (7–26)', labelFr: 'Hall Schengen (7–26)', gateRange: '7–26', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 38.7731, lng: -9.1354 },
           { id: 't1-plaza', label: 'Central Airside Plaza', labelFr: 'Place centrale après sûreté', gateRange: 'Plaza', xPercent: 52, yPercent: 48, widthPercent: 22, lat: 38.7745, lng: -9.1341 },
-          { id: 't1-nonschengen', label: 'Non-Schengen Pier (41–47)', labelFr: 'Jetée Hors-Schengen (41–47)', gateRange: '41–47', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 38.7764, lng: -9.1325 }
+          { id: 't1-nonschengen', label: 'Non-Schengen Wing (41–47)', labelFr: 'Aile Hors-Schengen (41–47)', gateRange: '41–47', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 38.7764, lng: -9.1325 }
         ],
         amenities: [
           {
@@ -562,50 +562,50 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
         slug: 'istanbul-airport-terminal',
         terminalName: 'Main Terminal (International Concourses A, B, D & F)',
         terminalNameFr: 'Aérogare principale (Halls internationaux A, B, D et F)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 41.2753,
         centerLng: 28.7519,
         airsideNote: 'Massive single-roof international departures hub; Concourses A, B, D, and F radiate from the central Bosphorus zone.',
-        airsideNoteFr: 'Immense aérogare internationale sous un même toit; les jetées A, B, D et F rayonnent depuis le hall central.',
+        airsideNoteFr: 'Immense aérogare internationale sous un même toit; les ailes A, B, D et F rayonnent depuis le hall central.',
         securityCheckpointLabel: 'Main International Security & Passport Control',
         securityCheckpointLabelFr: 'Contrôle sûreté central et passeports internationaux',
         gateZones: [
-          { id: 'pier-ab', label: 'West Piers A & B', labelFr: 'Jetées ouest A et B', gateRange: 'A1–B18', xPercent: 22, yPercent: 48, widthPercent: 24, lat: 41.2768, lng: 28.7458 },
+          { id: 'concourse-ab', label: 'West Concourses A & B', labelFr: 'Ailes ouest A et B', gateRange: 'A1–B18', xPercent: 22, yPercent: 48, widthPercent: 24, lat: 41.2768, lng: 28.7458 },
           { id: 'central-hub', label: 'Central International Hub', labelFr: 'Hall central international', gateRange: 'Central', xPercent: 50, yPercent: 32, widthPercent: 22, lat: 41.2753, lng: 28.7519 },
-          { id: 'pier-df', label: 'East Piers D & F', labelFr: 'Jetées est D et F', gateRange: 'D1–F18', xPercent: 78, yPercent: 52, widthPercent: 22, lat: 41.2738, lng: 28.7582 }
+          { id: 'concourse-df', label: 'East Concourses D & F', labelFr: 'Ailes est D et F', gateRange: 'D1–F18', xPercent: 78, yPercent: 52, widthPercent: 22, lat: 41.2738, lng: 28.7582 }
         ],
         amenities: [
           {
-            id: 'ist-w1', category: 'WATER', name: 'Free Hot & Chilled Water Dispenser — Central & Piers', nameFr: 'Distributeur d’eau gratuit — Centre et Jetées',
-            zoneId: 'central-hub', zoneLabel: 'Central concourse near Piers B / D junction', zoneLabelFr: 'Hall central près jonction B / D',
+            id: 'ist-w1', category: 'WATER', name: 'Free Hot & Chilled Water Dispenser — Central & Concourses', nameFr: 'Distributeur d’eau gratuit — Centre et Ailes',
+            zoneId: 'central-hub', zoneLabel: 'Central concourse near Wings B / D junction', zoneLabelFr: 'Hall central près jonction B / D',
             locationDescription: 'IGA free drinking water fountain & bottle refill station.',
             locationDescriptionFr: 'Point d’eau potable gratuit IGA pour remplir les gourdes.',
             isColdFiltered: true, xPercent: 50, yPercent: 26,
-            distancesFromZones: { 'pier-ab': 260, 'central-hub': 55, 'pier-df': 275 }
+            distancesFromZones: { 'concourse-ab': 260, 'central-hub': 55, 'concourse-df': 275 }
           },
           {
-            id: 'ist-w2', category: 'WATER', name: 'Drinking Water Station — Pier B / Pier D', nameFr: 'Station d’eau — Jetée B / Jetée D',
-            zoneId: 'pier-df', zoneLabel: 'Mid-Pier D corridor near D8', zoneLabelFr: 'Milieu jetée D près porte D8',
-            locationDescription: 'Free bottle filler beside central pier washrooms.',
-            locationDescriptionFr: 'Fontaine gratuite à côté des sanitaires de la jetée.',
+            id: 'ist-w2', category: 'WATER', name: 'Drinking Water Station — Concourse B / D', nameFr: 'Station d’eau — Aile B / Aile D',
+            zoneId: 'concourse-df', zoneLabel: 'Mid-Concourse D corridor near D8', zoneLabelFr: 'Milieu aile D près porte D8',
+            locationDescription: 'Free bottle filler beside central concourse washrooms.',
+            locationDescriptionFr: 'Fontaine gratuite à côté des sanitaires de l’aile.',
             isColdFiltered: true, xPercent: 78, yPercent: 42,
-            distancesFromZones: { 'pier-ab': 540, 'central-hub': 280, 'pier-df': 55 }
+            distancesFromZones: { 'concourse-ab': 540, 'central-hub': 280, 'concourse-df': 55 }
           },
           {
-            id: 'ist-r1', category: 'RESTROOM', name: 'Accessible & Family Washrooms — Piers A/B & D/F', nameFr: 'Toilettes accessibles et familiales — Jetées A/B et D/F',
-            zoneId: 'pier-ab', zoneLabel: 'Near Gate B6 & Gate A6', zoneLabelFr: 'Près des portes B6 et A6',
+            id: 'ist-r1', category: 'RESTROOM', name: 'Accessible & Family Washrooms — Concourses A/B & D/F', nameFr: 'Toilettes accessibles et familiales — Ailes A/B et D/F',
+            zoneId: 'concourse-ab', zoneLabel: 'Near Gate B6 & Gate A6', zoneLabelFr: 'Près des portes B6 et A6',
             locationDescription: 'PRM-accessible toilets, baby care rooms, and prayer room access.',
             locationDescriptionFr: 'Toilettes PMR accessibles, salles soins bébé et salles de prière.',
             isAccessible: true, hasBabyChanging: true, xPercent: 22, yPercent: 60,
-            distancesFromZones: { 'pier-ab': 50, 'central-hub': 265, 'pier-df': 550 }
+            distancesFromZones: { 'concourse-ab': 50, 'central-hub': 265, 'concourse-df': 550 }
           },
           {
             id: 'ist-p1', category: 'POWER', name: 'Napping / Work Zones & Power Seats', nameFr: 'Zones de repos / travail avec prises',
-            zoneId: 'central-hub', zoneLabel: 'Central concourse & Pier lounge seating', zoneLabelFr: 'Hall central et salons des jetées',
+            zoneId: 'central-hub', zoneLabel: 'Central concourse & wing lounge seating', zoneLabelFr: 'Hall central et salons des ailes',
             locationDescription: 'Europlug 230V (Type F) and USB charging towers.',
             locationDescriptionFr: 'Colonnes avec prises européennes 230 V (Type F) et ports USB.',
             xPercent: 54, yPercent: 44,
-            distancesFromZones: { 'pier-ab': 250, 'central-hub': 45, 'pier-df': 260 }
+            distancesFromZones: { 'concourse-ab': 250, 'central-hub': 45, 'concourse-df': 260 }
           },
           {
             id: 'ist-lg1', category: 'LOUNGE', name: 'Turkish Airlines Business/Miles&Smiles & IGA Lounge', nameFr: 'Salons Turkish Airlines et Salon IGA — IST',
@@ -616,7 +616,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'ist-fc1', category: 'FOOD_COFFEE', name: 'Bosphorus Food Court, Simit Sarayı & Yo! Sushi — IST', nameFr: 'Aire de restauration Bosphorus, Simit Sarayı et cafés — IST',
-            zoneId: 'central-hub', zoneLabel: 'Central Bosphorus Hub & Piers A/B/D/F kiosks', zoneLabelFr: 'Hall central Bosphorus et jetées A/B/D/F',
+            zoneId: 'central-hub', zoneLabel: 'Central Bosphorus Hub & Concourses A/B/D/F kiosks', zoneLabelFr: 'Hall central Bosphorus et ailes A/B/D/F',
             locationDescription: '24-hour Turkish & international dining, Starbucks, Popeyes, and local pastry stands.',
             locationDescriptionFr: 'Restauration turque et internationale ouverte 24 h/24.',
             xPercent: 52, yPercent: 38
@@ -630,34 +630,34 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'ist-nu1', category: 'NURSING', name: 'IGA Baby Care Rooms — Concourses A, B, D & F', nameFr: 'Salles soins bébé IGA — Halls A, B, D et F',
-            zoneId: 'pier-df', zoneLabel: 'Adjacent to restroom corridors in all piers', zoneLabelFr: 'À côté des toilettes dans chaque jetée',
+            zoneId: 'concourse-df', zoneLabel: 'Adjacent to restroom corridors in all wings', zoneLabelFr: 'À côté des toilettes dans chaque aile',
             locationDescription: 'Free 24h baby feeding and changing rooms plus complimentary airport strollers.',
             locationDescriptionFr: 'Salles d’allaitement et de change 24 h/24 et poussettes gratuites.',
             xPercent: 76, yPercent: 58
           },
           {
             id: 'ist-pr1', category: 'PRAYER', name: '24h Prayer Rooms & Ablution Suites (Masjid) — IST', nameFr: 'Salles de prière 24 h/24 et ablutions — IST',
-            zoneId: 'pier-ab', zoneLabel: 'Across piers A, B, D, F & Central Mezzanine', zoneLabelFr: 'Dans les jetées A, B, D, F et mezzanine centrale',
+            zoneId: 'concourse-ab', zoneLabel: 'Across wings A, B, D, F & Central Mezzanine', zoneLabelFr: 'Dans les ailes A, B, D, F et mezzanine centrale',
             locationDescription: 'Dedicated men’s and women’s prayer rooms with ablution facilities across every concourse.',
             locationDescriptionFr: 'Salles de prière avec espaces d’ablutions dans chaque hall.',
             xPercent: 24, yPercent: 36
           },
           {
             id: 'ist-kp1', category: 'KIDS_PLAY', name: 'IGA Children’s Playgrounds — A, B, D & F', nameFr: 'Aires de jeux enfants IGA — A, B, D et F',
-            zoneId: 'pier-df', zoneLabel: 'Piers B/D junction & gate zones (5 play areas)', zoneLabelFr: 'Jonctions des jetées A, B, D et F',
+            zoneId: 'concourse-df', zoneLabel: 'Wings B/D junction & gate zones (5 play areas)', zoneLabelFr: 'Jonctions des ailes A, B, D et F',
             locationDescription: '5 themed indoor playgrounds positioned near family boarding gates.',
             locationDescriptionFr: 'Cinq terrains de jeux couverts près des portes d’embarquement.',
             xPercent: 80, yPercent: 34
           },
           {
-            id: 'ist-sm1', category: 'SMOKING', name: 'Airside Smoking Terraces — Piers A, B, D & F', nameFr: 'Terrasses fumeurs côté piste — Jetées A, B, D et F',
-            zoneId: 'pier-ab', zoneLabel: 'Open-air balconies in Piers A, B, D & Central Zone', zoneLabelFr: 'Balcons extérieurs dans les jetées A, B, D et Centre',
+            id: 'ist-sm1', category: 'SMOKING', name: 'Airside Smoking Terraces — Concourses A, B, D & F', nameFr: 'Terrasses fumeurs côté piste — Ailes A, B, D et F',
+            zoneId: 'concourse-ab', zoneLabel: 'Open-air balconies in Concourses A, B, D & Central Zone', zoneLabelFr: 'Balcons extérieurs dans les ailes A, B, D et Centre',
             locationDescription: 'Outdoor airside smoking terraces accessible near gate concourses.',
             locationDescriptionFr: 'Terrasses fumeurs en plein air côté piste.',
             xPercent: 20, yPercent: 30
           },
           {
-            id: 'ist-pet1', category: 'PET_RELIEF', name: 'Pet Relief Rooms — International Piers', nameFr: 'Espaces animaux de compagnie — Jetées internationales',
+            id: 'ist-pet1', category: 'PET_RELIEF', name: 'Pet Relief Rooms — International Concourses', nameFr: 'Espaces animaux de compagnie — Ailes internationales',
             zoneId: 'central-hub', zoneLabel: 'Dedicated airside & landside pet relief areas', zoneLabelFr: 'Salles pour animaux après la sûreté et en zone publique',
             locationDescription: 'Marked relief facilities for pets & service dogs transiting IST.',
             locationDescriptionFr: 'Salles dédiées pour les animaux voyageant en cabine et chiens d’assistance.',
@@ -673,20 +673,20 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
           {
             id: 'ist-inf1', category: 'INFO_TRANSIT', name: 'IGA Info Kiosks & Turkish Airlines Transfer Desk', nameFr: 'Bornes Info IGA et Correspondances Turkish Airlines',
             zoneId: 'central-hub', zoneLabel: 'Central International Hub & Buggy stops', zoneLabelFr: 'Hall central et arrêts navettes électriques',
-            locationDescription: 'Multilingual connection kiosks and interactive airport-wide map columns (allow 20+ min between far piers).',
-            locationDescriptionFr: 'Bornes multilingues; prévoyez 20 min et plus entre les jetées opposées.',
+            locationDescription: 'Multilingual connection kiosks and interactive airport-wide map columns (allow 20+ min between far concourses).',
+            locationDescriptionFr: 'Bornes multilingues; prévoyez 20 min et plus entre les ailes opposées.',
             xPercent: 48, yPercent: 42
           },
           {
             id: 'ist-bag1', category: 'BAGGAGE', name: 'IGA Left Luggage & Lockers — Arrivals Level', nameFr: 'Consigne bagages et casiers IGA — Niveau Arrivées',
-            zoneId: 'pier-ab', zoneLabel: 'Arrivals Floor opposite Gate 13 exit', zoneLabelFr: 'Niveau Arrivées face à la sortie porte 13',
+            zoneId: 'concourse-ab', zoneLabel: 'Arrivals Floor opposite Gate 13 exit', zoneLabelFr: 'Niveau Arrivées face à la sortie porte 13',
             locationDescription: '24-hour baggage storage, wrapping kiosks, and international reclaim hall.',
             locationDescriptionFr: 'Consigne ouverte 24 h/24, emballage et livraison des bagages.',
             xPercent: 14, yPercent: 44
           },
           {
             id: 'ist-ex1', category: 'EXITS_GROUND', name: 'Metro M11 (Gayrettepe) & Havaist Express Coaches', nameFr: 'Métro M11 (Gayrettepe) et navettes Havaist — IST',
-            zoneId: 'pier-ab', zoneLabel: 'Transport Plaza Level -2 outside Arrivals', zoneLabelFr: 'Pôle transport Niveau -2 devant les Arrivées',
+            zoneId: 'concourse-ab', zoneLabel: 'Transport Plaza Level -2 outside Arrivals', zoneLabelFr: 'Pôle transport Niveau -2 devant les Arrivées',
             locationDescription: 'High-speed M11 airport metro line plus Havaist coaches to Taksim & Sultanahmet.',
             locationDescriptionFr: 'Métro M11 vers Gayrettepe et autocars Havaist vers Taksim et Sultanahmet.',
             xPercent: 14, yPercent: 62
@@ -712,7 +712,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
         slug: 'barcelona-terminal-1',
         terminalName: 'Terminal 1 (Concourses A, B, C, D & E)',
         terminalNameFr: 'Aérogare 1 (Zones A, B, C, D et E)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 41.2889,
         centerLng: 2.0736,
         airsideNote: 'Main Sky Centre (Schengen Gates A/B/C) links directly to Non-Schengen Passport Control leading up to Concourses D & E.',
@@ -720,22 +720,22 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
         securityCheckpointLabel: 'Terminal 1 Central Security Filters',
         securityCheckpointLabelFr: 'Contrôles de sûreté centraux Aérogare 1',
         gateZones: [
-          { id: 't1-ab', label: 'South Piers A & B (Schengen)', labelFr: 'Jetées Sud A et B (Schengen)', gateRange: 'A01–B59', xPercent: 22, yPercent: 52, widthPercent: 24, lat: 41.2874, lng: 2.0706 },
-          { id: 't1-sky', label: 'Sky Centre & Pier C', labelFr: 'Sky Centre et Jetée C', gateRange: 'C70–C89', xPercent: 50, yPercent: 34, widthPercent: 24, lat: 41.2889, lng: 2.0736 },
+          { id: 't1-ab', label: 'South Concourses A & B (Schengen)', labelFr: 'Ailes Sud A et B (Schengen)', gateRange: 'A01–B59', xPercent: 22, yPercent: 52, widthPercent: 24, lat: 41.2874, lng: 2.0706 },
+          { id: 't1-sky', label: 'Sky Centre & Concourse C', labelFr: 'Sky Centre et Aile C', gateRange: 'C70–C89', xPercent: 50, yPercent: 34, widthPercent: 24, lat: 41.2889, lng: 2.0736 },
           { id: 't1-de', label: 'Non-Schengen D & E', labelFr: 'Hors-Schengen D et E', gateRange: 'D01–E85', xPercent: 80, yPercent: 52, widthPercent: 20, lat: 41.2908, lng: 2.0772 }
         ],
         amenities: [
           {
-            id: 'bcn-w1', category: 'WATER', name: 'Fuentes de Agua — Sky Centre & Piers B / D', nameFr: 'Fontaines d’eau — Sky Centre et Jetées B / D',
+            id: 'bcn-w1', category: 'WATER', name: 'Fuentes de Agua — Sky Centre & Concourses B / D', nameFr: 'Fontaines d’eau — Sky Centre et Ailes B / D',
             zoneId: 't1-sky', zoneLabel: 'Near Sky Centre restrooms & Non-Schengen Gate D12', zoneLabelFr: 'Près des toilettes Sky Centre et porte D12',
             locationDescription: 'Free Aena chilled drinking water & bottle fill fountains post-security.',
             locationDescriptionFr: 'Fontaines gratuites Aena d’eau potable après la sûreté.',
             isColdFiltered: true, xPercent: 50, yPercent: 26
           },
           {
-            id: 'bcn-r1', category: 'RESTROOM', name: 'Aseos Accesibles y Familiares — Piers A–E', nameFr: 'Toilettes accessibles et familiales — A à E',
-            zoneId: 't1-ab', zoneLabel: 'Near Gate B35 & Non-Schengen Pier D', zoneLabelFr: 'Près porte B35 et jetée D',
-            locationDescription: 'PRM-accessible stalls and baby changing suites across all piers.',
+            id: 'bcn-r1', category: 'RESTROOM', name: 'Aseos Accesibles y Familiares — Concourses A–E', nameFr: 'Toilettes accessibles et familiales — A à E',
+            zoneId: 't1-ab', zoneLabel: 'Near Gate B35 & Non-Schengen Concourse D', zoneLabelFr: 'Près porte B35 et aile D',
+            locationDescription: 'PRM-accessible stalls and baby changing suites across all concourses.',
             locationDescriptionFr: 'Cabines accessibles PMR et tables à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 22, yPercent: 64
           },
@@ -768,7 +768,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
             xPercent: 28, yPercent: 44
           },
           {
-            id: 'bcn-nu1', category: 'NURSING', name: 'Salas de Lactancia — T1 Sky Centre & Piers', nameFr: 'Salles d’allaitement — T1 Sky Centre et Jetées',
+            id: 'bcn-nu1', category: 'NURSING', name: 'Salas de Lactancia — T1 Sky Centre & Concourses', nameFr: 'Salles d’allaitement — T1 Sky Centre et Ailes',
             zoneId: 't1-sky', zoneLabel: 'Near main Sky Centre & Gate D restrooms', zoneLabelFr: 'Près des toilettes du Sky Centre et de la porte D',
             locationDescription: 'Dedicated baby feeding and diaper changing rooms.',
             locationDescriptionFr: 'Salles dédiées pour l’allaitement et le change bébé.',
@@ -784,7 +784,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
           {
             id: 'bcn-kp1', category: 'KIDS_PLAY', name: 'Aena Kids Areas — T1 Sky Centre & Gates', nameFr: 'Aires de jeux Aena — T1 Sky Centre et Portes',
             zoneId: 't1-de', zoneLabel: 'Near Gate D16 & Gate B40 concourses', zoneLabelFr: 'Près des portes D16 et B40',
-            locationDescription: 'Children’s play zones positioned inside both Schengen and Non-Schengen piers.',
+            locationDescription: 'Children’s play zones positioned inside both Schengen and Non-Schengen concourses.',
             locationDescriptionFr: 'Aires de jeux dans les zones Schengen et Hors-Schengen.',
             xPercent: 80, yPercent: 40
           },
@@ -828,23 +828,23 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
       {
         id: 'cph-t3',
         slug: 'copenhagen-terminal-3',
-        terminalName: 'Terminal 3 & Airside Piers A–F',
-        terminalNameFr: 'Aérogare 3 et Jetées A à F',
-        layoutType: 'CONCOURSE_Y',
+        terminalName: 'Terminal 3 & Airside Concourses A–F',
+        terminalNameFr: 'Aérogare 3 et Ailes A à F',
+        layoutType: 'Y_HUB',
         centerLat: 55.6295,
         centerLng: 12.6476,
-        airsideNote: 'Unified post-security Tax-Free shopping hub links Schengen Piers A/B/D with Non-Schengen Passport Control leading to Piers C & F.',
-        airsideNoteFr: 'Le hall central après sûreté relie les jetées Schengen A/B/D au contrôle passeports vers les jetées hors Schengen C et F.',
+        airsideNote: 'Unified post-security Tax-Free shopping hub links Schengen Wings A/B/D with Non-Schengen Passport Control leading to Concourses C & F.',
+        airsideNoteFr: 'Le hall central après sûreté relie les ailes Schengen A/B/D au contrôle passeports vers les ailes hors Schengen C et F.',
         securityCheckpointLabel: 'Central Terminal 2/3 Security Screening',
         securityCheckpointLabelFr: 'Contrôle de sûreté central Terminaux 2/3',
         gateZones: [
-          { id: 'cph-ab', label: 'Schengen Piers A & B', labelFr: 'Jetées Schengen A et B', gateRange: 'A2–B19', xPercent: 22, yPercent: 52, widthPercent: 24, lat: 55.6291, lng: 12.6406 },
-          { id: 'cph-hub', label: 'Central Hub & Pier D', labelFr: 'Hall central et Jetée D', gateRange: 'D1–D104', xPercent: 50, yPercent: 34, widthPercent: 22, lat: 55.6296, lng: 12.6478 },
-          { id: 'cph-c', label: 'Non-Schengen Pier C (C15–C40)', labelFr: 'Jetée Hors-Schengen C (C15–C40)', gateRange: 'C15–C40', xPercent: 80, yPercent: 52, widthPercent: 20, lat: 55.6309, lng: 12.6548 }
+          { id: 'cph-ab', label: 'Schengen Wings A & B', labelFr: 'Ailes Schengen A et B', gateRange: 'A2–B19', xPercent: 22, yPercent: 52, widthPercent: 24, lat: 55.6291, lng: 12.6406 },
+          { id: 'cph-hub', label: 'Central Hub & Concourse D', labelFr: 'Hall central et Aile D', gateRange: 'D1–D104', xPercent: 50, yPercent: 34, widthPercent: 22, lat: 55.6296, lng: 12.6478 },
+          { id: 'cph-c', label: 'Non-Schengen Wing C (C15–C40)', labelFr: 'Aile Hors-Schengen C (C15–C40)', gateRange: 'C15–C40', xPercent: 80, yPercent: 52, widthPercent: 20, lat: 55.6309, lng: 12.6548 }
         ],
         amenities: [
           {
-            id: 'cph-w1', category: 'WATER', name: 'Drinking Water Tap — Central Hub & Piers B / C', nameFr: 'Fontaine d’eau potable — Centre et Jetées B / C',
+            id: 'cph-w1', category: 'WATER', name: 'Drinking Water Tap — Central Hub & Concourses B / C', nameFr: 'Fontaine d’eau potable — Centre et Ailes B / C',
             zoneId: 'cph-hub', zoneLabel: 'Near Gate B4 / Central Hub & Gate C26', zoneLabelFr: 'Près porte B4 / Centre et porte C26',
             locationDescription: 'Clean Danish drinking water refill taps positioned beside restroom corridors.',
             locationDescriptionFr: 'Fontaines d’eau potable danoise gratuite près des toilettes.',
@@ -852,28 +852,28 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'cph-r1', category: 'RESTROOM', name: 'Accessible & Family Washrooms — A, B, C & Hub', nameFr: 'Toilettes accessibles et familiales — A, B, C et Centre',
-            zoneId: 'cph-ab', zoneLabel: 'Near Pier B entrance & Gate C25', zoneLabelFr: 'Entrée jetée B et porte C25',
+            zoneId: 'cph-ab', zoneLabel: 'Near Concourse B entrance & Gate C25', zoneLabelFr: 'Entrée aile B et porte C25',
             locationDescription: 'Step-free PRM washrooms and family baby changing rooms.',
             locationDescriptionFr: 'Toilettes accessibles sans seuil et tables à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 22, yPercent: 64
           },
           {
-            id: 'cph-p1', category: 'POWER', name: 'Workspaces & Europlug / USB Seating — Piers B & C', nameFr: 'Bureaux et prises UE / USB — Jetées B et C',
-            zoneId: 'cph-c', zoneLabel: 'Central Hub seating & Pier C lounge benches', zoneLabelFr: 'Hall central et banquettes jetée C',
+            id: 'cph-p1', category: 'POWER', name: 'Workspaces & Europlug / USB Seating — Wings B & C', nameFr: 'Bureaux et prises UE / USB — Ailes B et C',
+            zoneId: 'cph-c', zoneLabel: 'Central Hub seating & Concourse C lounge benches', zoneLabelFr: 'Hall central et banquettes aile C',
             locationDescription: 'Nordic work counters and charging islands with 230V Europlugs & USB.',
             locationDescriptionFr: 'Comptoirs de travail scandinaves avec prises 230 V et ports USB.',
             xPercent: 78, yPercent: 62
           },
           {
-            id: 'cph-lg1', category: 'LOUNGE', name: 'SAS Lounge, Eventyr Lounge (Pier C) & Carlsberg Aviator', nameFr: 'Salons SAS, Eventyr (Jetée C) et Carlsberg Aviator',
-            zoneId: 'cph-c', zoneLabel: 'Between Piers B/C (SAS) & Past Passport Control (Eventyr Pier C)', zoneLabelFr: 'Entre B et C (SAS) et jetée hors Schengen C (Eventyr)',
-            locationDescription: 'SAS Gold/Business Lounge near Gate C10 and panoramic Eventyr Lounge in Non-Schengen Pier C.',
-            locationDescriptionFr: 'Salons SAS près porte C10 et Eventyr Lounge panoramique en jetée C.',
+            id: 'cph-lg1', category: 'LOUNGE', name: 'SAS Lounge, Eventyr Lounge (Wing C) & Carlsberg Aviator', nameFr: 'Salons SAS, Eventyr (Aile C) et Carlsberg Aviator',
+            zoneId: 'cph-c', zoneLabel: 'Between Wings B/C (SAS) & Past Passport Control (Eventyr Wing C)', zoneLabelFr: 'Entre B et C (SAS) et aile hors Schengen C (Eventyr)',
+            locationDescription: 'SAS Gold/Business Lounge near Gate C10 and panoramic Eventyr Lounge in Non-Schengen Wing C.',
+            locationDescriptionFr: 'Salons SAS près porte C10 et Eventyr Lounge panoramique en aile C.',
             xPercent: 76, yPercent: 42
           },
           {
             id: 'cph-fc1', category: 'FOOD_COFFEE', name: 'Lagkagehuset Bakery, Joe & The Juice & Aamanns — CPH', nameFr: 'Boulangerie Lagkagehuset, Joe & The Juice et restauration — CPH',
-            zoneId: 'cph-hub', zoneLabel: 'Central Hub (Nytorv) & Pier C', zoneLabelFr: 'Hall central (Nytorv) et Jetée C',
+            zoneId: 'cph-hub', zoneLabel: 'Central Hub (Nytorv) & Concourse C', zoneLabelFr: 'Hall central (Nytorv) et Aile C',
             locationDescription: 'Danish pastries at Lagkagehuset, smørrebrød open sandwiches, Joe & The Juice & Pret.',
             locationDescriptionFr: 'Pâtisseries danoises, sandwichs nordiques et bars à café.',
             xPercent: 54, yPercent: 40
@@ -886,28 +886,28 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
             xPercent: 44, yPercent: 32
           },
           {
-            id: 'cph-nu1', category: 'NURSING', name: 'Baby Changing & Nursing Rooms — CPH Piers', nameFr: 'Salles soins bébé et allaitement — Jetées CPH',
+            id: 'cph-nu1', category: 'NURSING', name: 'Baby Changing & Nursing Rooms — CPH Concourses', nameFr: 'Salles soins bébé et allaitement — Ailes CPH',
             zoneId: 'cph-ab', zoneLabel: 'Signposted adjacent to main washrooms in A, B & C', zoneLabelFr: 'À côté des toilettes principales A, B et C',
             locationDescription: 'Private family changing rooms with heated floors and bottle-warming sinks.',
             locationDescriptionFr: 'Cabines familiales calmes pour les soins et l’allaitement.',
             xPercent: 26, yPercent: 44
           },
           {
-            id: 'cph-pr1', category: 'PRAYER', name: 'Quiet / Prayer Room — Between Piers B & C', nameFr: 'Salle calme et de prière — Entre Jetées B et C',
+            id: 'cph-pr1', category: 'PRAYER', name: 'Quiet / Prayer Room — Between Wings B & C', nameFr: 'Salle calme et de prière — Entre Ailes B et C',
             zoneId: 'cph-c', zoneLabel: 'Near Gate C26 Non-Schengen', zoneLabelFr: 'Près de la porte C26 hors Schengen',
-            locationDescription: 'Multi-faith silent prayer and meditation room in Pier C.',
-            locationDescriptionFr: 'Salle calme de prière et méditation dans la jetée C.',
+            locationDescription: 'Multi-faith silent prayer and meditation room in Concourse C.',
+            locationDescriptionFr: 'Salle calme de prière et méditation dans l’aile C.',
             xPercent: 82, yPercent: 42
           },
           {
-            id: 'cph-kp1', category: 'KIDS_PLAY', name: 'Children’s Play Zone — Pier B / Pier C', nameFr: 'Aire de jeux enfants — Jetées B / C',
+            id: 'cph-kp1', category: 'KIDS_PLAY', name: 'Children’s Play Zone — Concourse B / Concourse C', nameFr: 'Aire de jeux enfants — Ailes B / C',
             zoneId: 'cph-hub', zoneLabel: 'Between Gates B3–B4 & Nytorv dining area', zoneLabelFr: 'Près des portes B3–B4 et Nytorv',
             locationDescription: 'Indoor play corner and complimentary airport strollers across concourses.',
             locationDescriptionFr: 'Coin jeux couvert et poussettes gratuites dans l’aérogare.',
             xPercent: 46, yPercent: 44
           },
           {
-            id: 'cph-sm1', category: 'SMOKING', name: 'Outdoor Airside Smoking Terrace — Near Pier C / Hub', nameFr: 'Terrasse fumeurs extérieure côté piste — CPH',
+            id: 'cph-sm1', category: 'SMOKING', name: 'Outdoor Airside Smoking Terrace — Near Concourse C / Hub', nameFr: 'Terrasse fumeurs extérieure côté piste — CPH',
             zoneId: 'cph-hub', zoneLabel: 'Near Tax-Free Plaza / Gate A/B mezzanine terrace', zoneLabelFr: 'Terrasse extérieure près de la galerie centrale',
             locationDescription: 'Open-air courtyard smoking terrace accessible past security.',
             locationDescriptionFr: 'Patio fumeurs en plein air accessible après la sûreté.',
@@ -953,38 +953,38 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
       {
         id: 'vie-t3',
         slug: 'vienna-terminal-3',
-        terminalName: 'Terminal 3 (Pier F Schengen & Pier G Non-Schengen)',
-        terminalNameFr: 'Aérogare 3 (Jetée F Schengen et Jetée G Hors-Schengen)',
-        layoutType: 'DUAL_PIER',
+        terminalName: 'Terminal 3 (Concourse F Schengen & Concourse G Non-Schengen)',
+        terminalNameFr: 'Aérogare 3 (Hall F Schengen et Hall G Hors-Schengen)',
+        layoutType: 'DUAL_WING',
         centerLat: 48.1103,
         centerLng: 16.5697,
-        airsideNote: 'Two-level central pier: Level 1 Gates F01–F37 (Schengen) sit directly below Level 3 Gates G01–G37 (Non-Schengen) past passport control.',
-        airsideNoteFr: 'Jetée superposée à deux niveaux : les portes F01–F37 (Schengen) sont situées sous les portes G01–G37 (Hors-Schengen).',
+        airsideNote: 'Two-level central concourse: Level 1 Gates F01–F37 (Schengen) sit directly below Level 3 Gates G01–G37 (Non-Schengen) past passport control.',
+        airsideNoteFr: 'Aile superposée à deux niveaux : les portes F01–F37 (Schengen) sont situées sous les portes G01–G37 (Hors-Schengen).',
         securityCheckpointLabel: 'Terminal 3 Central Security Check',
         securityCheckpointLabelFr: 'Contrôle de sûreté central Aérogare 3',
         gateZones: [
           { id: 't3-plaza', label: 'T3 Central Airside Plaza', labelFr: 'Place centrale Aérogare 3', gateRange: 'Central', xPercent: 22, yPercent: 48, widthPercent: 22, lat: 48.1112, lng: 16.5655 },
-          { id: 'pier-f', label: 'Level 1 Pier F (Schengen)', labelFr: 'Niveau 1 Jetée F (Schengen)', gateRange: 'F01–F37', xPercent: 52, yPercent: 32, widthPercent: 24, lat: 48.1103, lng: 16.5704 },
-          { id: 'pier-g', label: 'Level 3 Pier G (Non-Schengen)', labelFr: 'Niveau 3 Jetée G (Hors-Schengen)', gateRange: 'G01–G37', xPercent: 78, yPercent: 60, widthPercent: 22, lat: 48.1095, lng: 16.5742 }
+          { id: 'concourse-f', label: 'Level 1 Concourse F (Schengen)', labelFr: 'Niveau 1 Hall F (Schengen)', gateRange: 'F01–F37', xPercent: 52, yPercent: 32, widthPercent: 24, lat: 48.1103, lng: 16.5704 },
+          { id: 'concourse-g', label: 'Level 3 Concourse G (Non-Schengen)', labelFr: 'Niveau 3 Hall G (Hors-Schengen)', gateRange: 'G01–G37', xPercent: 78, yPercent: 60, widthPercent: 22, lat: 48.1095, lng: 16.5742 }
         ],
         amenities: [
           {
-            id: 'vie-w1', category: 'WATER', name: 'Drinking Water Fountain — Central Plaza & Pier F/G', nameFr: 'Fontaine d’eau potable — Place centrale et Jetées F/G',
-            zoneId: 'pier-f', zoneLabel: 'Near Gate F10 & Gate G10 restroom blocks', zoneLabelFr: 'Près des sanitaires portes F10 et G10',
+            id: 'vie-w1', category: 'WATER', name: 'Drinking Water Fountain — Central Plaza & Concourses F/G', nameFr: 'Fontaine d’eau potable — Place centrale et Halls F/G',
+            zoneId: 'concourse-f', zoneLabel: 'Near Gate F10 & Gate G10 restroom blocks', zoneLabelFr: 'Près des sanitaires portes F10 et G10',
             locationDescription: 'Free Vienna Alpine drinking water refill fountains airside.',
             locationDescriptionFr: 'Fontaines d’eau potable alpine de Vienne gratuites après la sûreté.',
             isColdFiltered: true, xPercent: 52, yPercent: 24
           },
           {
             id: 'vie-r1', category: 'RESTROOM', name: 'Accessible & Family Washrooms — F & G', nameFr: 'Toilettes accessibles et familiales — F et G',
-            zoneId: 'pier-g', zoneLabel: 'Central T3 Plaza, F12 & G12', zoneLabelFr: 'Place centrale T3, F12 et G12',
+            zoneId: 'concourse-g', zoneLabel: 'Central T3 Plaza, F12 & G12', zoneLabelFr: 'Place centrale T3, F12 et G12',
             locationDescription: 'Barrier-free toilets and baby changing cabins on both Schengen & Non-Schengen levels.',
             locationDescriptionFr: 'Toilettes sans obstacle et espaces soins bébé sur les deux niveaux.',
             isAccessible: true, hasBabyChanging: true, xPercent: 78, yPercent: 70
           },
           {
             id: 'vie-p1', category: 'POWER', name: 'Work Lounges & Schuko / USB Seating — F & G', nameFr: 'Espaces travail et prises UE / USB — F et G',
-            zoneId: 'pier-f', zoneLabel: 'Pier F & G gate seating rows and work islands', zoneLabelFr: 'Rangées et îlots de travail F et G',
+            zoneId: 'concourse-f', zoneLabel: 'Concourse F & G gate seating rows and work islands', zoneLabelFr: 'Rangées et îlots de travail F et G',
             locationDescription: '230V Type F Schuko sockets and USB ports built into benches and desks.',
             locationDescriptionFr: 'Prises 230 V type F Schuko et ports USB intégrés.',
             xPercent: 56, yPercent: 40
@@ -992,7 +992,7 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
           {
             id: 'vie-lg1', category: 'LOUNGE', name: 'Austrian Airlines Lounges (F & G) & Vienna Lounge', nameFr: 'Salons Austrian Airlines (F et G) et Vienna Lounge',
             zoneId: 't3-plaza', zoneLabel: 'Central T3 Level 2 (Austrian Schengen/Non-Schengen) & Terminal 2 Vienna Lounge', zoneLabelFr: 'Niveau 2 T3 (Austrian F/G) et Vienna Lounge',
-            locationDescription: 'Austrian Senator & Business lounges in Pier F & Pier G plus the acclaimed Vienna Lounge.',
+            locationDescription: 'Austrian Senator & Business lounges in Concourse F & Concourse G plus the acclaimed Vienna Lounge.',
             locationDescriptionFr: 'Salons Austrian Airlines (zones F et G) et salon Vienna Lounge.',
             xPercent: 26, yPercent: 38
           },
@@ -1011,8 +1011,8 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
             xPercent: 18, yPercent: 40
           },
           {
-            id: 'vie-nu1', category: 'NURSING', name: 'Baby Care & Nursing Rooms — Piers F & G', nameFr: 'Salles soins bébé et allaitement — Jetées F et G',
-            zoneId: 'pier-g', zoneLabel: 'Beside main washroom suites on Level 1 & Level 3', zoneLabelFr: 'À côté des toilettes niveaux 1 et 3',
+            id: 'vie-nu1', category: 'NURSING', name: 'Baby Care & Nursing Rooms — Concourses F & G', nameFr: 'Salles soins bébé et allaitement — Halls F et G',
+            zoneId: 'concourse-g', zoneLabel: 'Beside main washroom suites on Level 1 & Level 3', zoneLabelFr: 'À côté des toilettes niveaux 1 et 3',
             locationDescription: 'Quiet baby feeding and changing rooms in both concourses.',
             locationDescriptionFr: 'Cabines privées pour les soins et l’allaitement.',
             xPercent: 74, yPercent: 54
@@ -1025,17 +1025,17 @@ export const EUROPE_HUBS_PART2: RawHubInput[] = [
             xPercent: 20, yPercent: 60
           },
           {
-            id: 'vie-kp1', category: 'KIDS_PLAY', name: 'Family Fun Gate Playgrounds — Piers F & G', nameFr: 'Espaces jeux Family Fun Gate — Jetées F et G',
-            zoneId: 'pier-f', zoneLabel: 'Between Gates F09/F11 and Gates G10/G12', zoneLabelFr: 'Près des portes F09/F11 et G10/G12',
+            id: 'vie-kp1', category: 'KIDS_PLAY', name: 'Family Fun Gate Playgrounds — Concourses F & G', nameFr: 'Espaces jeux Family Fun Gate — Halls F et G',
+            zoneId: 'concourse-f', zoneLabel: 'Between Gates F09/F11 and Gates G10/G12', zoneLabelFr: 'Près des portes F09/F11 et G10/G12',
             locationDescription: 'Children’s indoor slides and playhouses on both Schengen & Non-Schengen levels.',
             locationDescriptionFr: 'Aires de jeux avec toboggans sur les deux niveaux.',
             xPercent: 48, yPercent: 36
           },
           {
             id: 'vie-sm1', category: 'SMOKING', name: 'Smoking Lounges — Terminal 3 Airside', nameFr: 'Cabines fumeurs ventilées — Aérogare 3',
-            zoneId: 'pier-g', zoneLabel: 'Near Gate F16 & Non-Schengen Gate G16', zoneLabelFr: 'Près des portes F16 et G16',
-            locationDescription: 'Enclosed glass smoking lounges inside departure piers.',
-            locationDescriptionFr: 'Espaces fumeurs vitrés dans les jetées d’embarquement.',
+            zoneId: 'concourse-g', zoneLabel: 'Near Gate F16 & Non-Schengen Gate G16', zoneLabelFr: 'Près des portes F16 et G16',
+            locationDescription: 'Enclosed glass smoking lounges inside departure concourses.',
+            locationDescriptionFr: 'Espaces fumeurs vitrés dans les ailes d’embarquement.',
             xPercent: 82, yPercent: 54
           },
           {

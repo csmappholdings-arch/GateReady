@@ -18,7 +18,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
         slug: 'tokyo-haneda-terminal-3',
         terminalName: 'Terminal 3 (International Gates 105–114 & 140–149)',
         terminalNameFr: 'Aérogare 3 (Portes internationales 105–114 et 140–149)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 35.5446,
         centerLng: 139.7681,
         airsideNote: 'Central security & immigration opens into Main Concourse (105–114) and North Wing extension (140–149).',
@@ -42,7 +42,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
           {
             id: 'hnd-w2', category: 'WATER', name: 'Drinking Water Station — North Wing 143', nameFr: 'Fontaine d’eau — Aile nord 143',
             zoneId: 't3-north', zoneLabel: 'Near Gate 143 corridor', zoneLabelFr: 'Près du couloir porte 143',
-            locationDescription: 'Free bottle refill station in the North Wing pier.',
+            locationDescription: 'Free bottle refill station in the North Wing concourse.',
             locationDescriptionFr: 'Station de remplissage gratuite dans l’aile nord.',
             isColdFiltered: true, xPercent: 78, yPercent: 40,
             distancesFromZones: { 't3-south': 290, 't3-center': 165, 't3-north': 40 }
@@ -154,7 +154,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
         slug: 'osaka-kansai-terminal-1',
         terminalName: 'Terminal 1 (North Wing 1–16 & South Wing 26–41)',
         terminalNameFr: 'Aérogare 1 (Aile Nord 1–16 et Aile Sud 26–41)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 34.4342,
         centerLng: 135.2442,
         airsideNote: 'Central International Concourse links via Wing Shuttle automated people mover to North Wing (1–16) and South Wing (26–41).',
@@ -433,7 +433,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
         slug: 'beijing-capital-terminal-3',
         terminalName: 'Terminal 3 (T3E International Concourse E01–E36)',
         terminalNameFr: 'Aérogare 3 (Hall international T3E E01–E36)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 40.0801,
         centerLng: 116.5945,
         airsideNote: 'T3E serves international departures; reached via automated APM train from main T3C check-in hall before/after border exit.',
@@ -441,9 +441,9 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
         securityCheckpointLabel: 'T3E International Security & Exit Immigration',
         securityCheckpointLabelFr: 'Contrôle sûreté et immigration internationale T3E',
         gateZones: [
-          { id: 'e-west', label: 'T3E West Pier (E01–E12)', labelFr: 'Jetée Ouest T3E (E01–E12)', gateRange: 'E01–E12', xPercent: 22, yPercent: 50, widthPercent: 22, lat: 40.0812, lng: 116.5882 },
+          { id: 'e-west', label: 'T3E West Concourse (E01–E12)', labelFr: 'Aile Ouest T3E (E01–E12)', gateRange: 'E01–E12', xPercent: 22, yPercent: 50, widthPercent: 22, lat: 40.0812, lng: 116.5882 },
           { id: 'e-center', label: 'T3E Central Hall (E13–E24)', labelFr: 'Hall central T3E (E13–E24)', gateRange: 'E13–E24', xPercent: 50, yPercent: 34, widthPercent: 22, lat: 40.0801, lng: 116.5945 },
-          { id: 'e-east', label: 'T3E East Pier (E25–E36)', labelFr: 'Jetée Est T3E (E25–E36)', gateRange: 'E25–E36', xPercent: 78, yPercent: 50, widthPercent: 22, lat: 40.0792, lng: 116.6008 }
+          { id: 'e-east', label: 'T3E East Concourse (E25–E36)', labelFr: 'Aile Est T3E (E25–E36)', gateRange: 'E25–E36', xPercent: 78, yPercent: 50, widthPercent: 22, lat: 40.0792, lng: 116.6008 }
         ],
         amenities: [
           {
@@ -463,7 +463,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
             distancesFromZones: { 'e-west': 40, 'e-center': 160, 'e-east': 320 }
           },
           {
-            id: 'pek-p1', category: 'POWER', name: 'Charging Counters — T3E Central & Piers', nameFr: 'Bornes de recharge — Centre et Jetées T3E',
+            id: 'pek-p1', category: 'POWER', name: 'Charging Counters — T3E Central & Wings', nameFr: 'Bornes de recharge — Centre et Ailes T3E',
             zoneId: 'e-east', zoneLabel: 'Gates E16–E30 concourse desks', zoneLabelFr: 'Comptoirs portes E16–E30',
             locationDescription: 'Universal multi-pin 220V sockets (accept Type A/I/C) and USB ports.',
             locationDescriptionFr: 'Prises universelles 220 V et ports USB.',
@@ -472,7 +472,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'pek-lg1', category: 'LOUNGE', name: 'Air China First/Business Lounge & BGS Premier — T3E', nameFr: 'Salons Air China First/Business et BGS Premier — T3E',
-            zoneId: 'e-center', zoneLabel: 'Mezzanine level opposite Gate E19 & East Pier', zoneLabelFr: 'Mezzanine face à la porte E19 et jetée Est',
+            zoneId: 'e-center', zoneLabel: 'Mezzanine level opposite Gate E19 & East Wing', zoneLabelFr: 'Mezzanine face à la porte E19 et aile Est',
             locationDescription: 'Air China International flagship lounges plus BGS Premier Priority Pass lounge.',
             locationDescriptionFr: 'Grands salons internationaux Air China et salon BGS Premier.',
             xPercent: 48, yPercent: 38
@@ -654,7 +654,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
         slug: 'hong-kong-terminal-1',
         terminalName: 'Terminal 1 (Central Concourse 1–36 & West Y-Gates 40–71)',
         terminalNameFr: 'Aérogare 1 (Hall central 1–36 et Portes Ouest 40–71)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 22.3156,
         centerLng: 113.9365,
         airsideNote: 'Y-shaped main T1 concourse served by automated APM train underneath the spine; Sky Bridge links T1 to Gates 13–22.',
@@ -700,10 +700,10 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
             distancesFromZones: { 'east-hall': 165, 'mid-spine': 35, 'west-y': 200 }
           },
           {
-            id: 'hkg-lg1', category: 'LOUNGE', name: 'Cathay Pacific (The Wing, The Pier, The Deck) & Plaza Premium', nameFr: 'Salons Cathay Pacific (The Wing, The Pier) et Plaza Premium',
-            zoneId: 'west-y', zoneLabel: 'Gates 1–2 (The Wing), Gate 65 (The Pier) & Plaza Premium', zoneLabelFr: 'Portes 1–2 (The Wing), Porte 65 (The Pier) et Plaza Premium',
-            locationDescription: 'Flagship Cathay Pacific lounges (The Pier near Gate 65, The Wing near Gate 2) plus 24h Plaza Premium.',
-            locationDescriptionFr: 'Grands salons Cathay Pacific (The Pier, The Wing) et Plaza Premium 24 h/24.',
+            id: 'hkg-lg1', category: 'LOUNGE', name: 'Cathay Pacific Flagship Lounges (The Wing, The Deck, Gate 65) & Plaza Premium', nameFr: 'Salons Cathay Pacific (The Wing, Porte 65) et Plaza Premium',
+            zoneId: 'west-y', zoneLabel: 'Gates 1–2 (The Wing), Gate 65 Flagship Lounge & Plaza Premium', zoneLabelFr: 'Portes 1–2 (The Wing), Porte 65 et Plaza Premium',
+            locationDescription: 'Flagship Cathay Pacific lounges (Gate 65 First/Business, The Wing near Gate 2, The Deck near Gate 6) plus 24h Plaza Premium.',
+            locationDescriptionFr: 'Grands salons Cathay Pacific (Porte 65, The Wing) et Plaza Premium 24 h/24.',
             xPercent: 78, yPercent: 42
           },
           {
@@ -790,7 +790,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
         slug: 'taipei-taoyuan-terminal-2',
         terminalName: 'Terminal 2 (Concourses C & D)',
         terminalNameFr: 'Aérogare 2 (Halls C et D)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 25.0777,
         centerLng: 121.2328,
         airsideNote: 'North Concourse D (D1–D10) and South Concourse C (C1–C10) connect at the Central Departure Hall & link airside to T1.',
@@ -798,34 +798,34 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
         securityCheckpointLabel: 'Terminal 2 Departures Security & Passport Control',
         securityCheckpointLabelFr: 'Contrôle sûreté et passeports Aérogare 2',
         gateZones: [
-          { id: 'pier-c', label: 'South Concourse C (C1–C10)', labelFr: 'Hall Sud C (C1–C10)', gateRange: 'C1–C10', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 25.0758, lng: 121.2304 },
+          { id: 'concourse-c', label: 'South Concourse C (C1–C10)', labelFr: 'Hall Sud C (C1–C10)', gateRange: 'C1–C10', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 25.0758, lng: 121.2304 },
           { id: 't2-central', label: 'Central Departure Hall', labelFr: 'Hall central des départs', gateRange: 'Central', xPercent: 50, yPercent: 28, widthPercent: 22, lat: 25.0777, lng: 121.2328 },
-          { id: 'pier-d', label: 'North Concourse D (D1–D10)', labelFr: 'Hall Nord D (D1–D10)', gateRange: 'D1–D10', xPercent: 76, yPercent: 48, widthPercent: 24, lat: 25.0796, lng: 121.2353 }
+          { id: 'concourse-d', label: 'North Concourse D (D1–D10)', labelFr: 'Hall Nord D (D1–D10)', gateRange: 'D1–D10', xPercent: 76, yPercent: 48, widthPercent: 24, lat: 25.0796, lng: 121.2353 }
         ],
         amenities: [
           {
             id: 'tpe-w1', category: 'WATER', name: 'Drinking Water Station — Gate C4 & Gate D4', nameFr: 'Station d’eau potable — Portes C4 et D4',
-            zoneId: 'pier-c', zoneLabel: 'Near Gate C4 restroom alcove', zoneLabelFr: 'Près des toilettes porte C4',
+            zoneId: 'concourse-c', zoneLabel: 'Near Gate C4 restroom alcove', zoneLabelFr: 'Près des toilettes porte C4',
             locationDescription: 'Hot, warm & cold purified water refill dispenser.',
             locationDescriptionFr: 'Fontaine d’eau purifiée chaude, tiède et froide.',
             isColdFiltered: true, xPercent: 24, yPercent: 34,
-            distancesFromZones: { 'pier-c': 40, 't2-central': 140, 'pier-d': 290 }
+            distancesFromZones: { 'concourse-c': 40, 't2-central': 140, 'concourse-d': 290 }
           },
           {
             id: 'tpe-w2', category: 'WATER', name: 'Water Dispenser — Concourse D5', nameFr: 'Fontaine d’eau — Hall D5',
-            zoneId: 'pier-d', zoneLabel: 'Near Gate D5 corridor', zoneLabelFr: 'Près du couloir porte D5',
+            zoneId: 'concourse-d', zoneLabel: 'Near Gate D5 corridor', zoneLabelFr: 'Près du couloir porte D5',
             locationDescription: 'Free bottle filling station along Concourse D.',
             locationDescriptionFr: 'Station gratuite de remplissage dans le hall D.',
             isColdFiltered: true, xPercent: 76, yPercent: 34,
-            distancesFromZones: { 'pier-c': 295, 't2-central': 145, 'pier-d': 40 }
+            distancesFromZones: { 'concourse-c': 295, 't2-central': 145, 'concourse-d': 40 }
           },
           {
             id: 'tpe-r1', category: 'RESTROOM', name: 'Accessible & Nursing Suite — C5 & D5', nameFr: 'Toilettes accessibles et allaitement — C5 et D5',
-            zoneId: 'pier-d', zoneLabel: 'Near Gate D5 themed lounge', zoneLabelFr: 'Près du salon thématique D5',
+            zoneId: 'concourse-d', zoneLabel: 'Near Gate D5 themed lounge', zoneLabelFr: 'Près du salon thématique D5',
             locationDescription: 'Wheelchair-accessible toilets, nursery room, and diaper-changing stations.',
             locationDescriptionFr: 'Toilettes accessibles, salle d’allaitement et tables à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 78, yPercent: 62,
-            distancesFromZones: { 'pier-c': 300, 't2-central': 150, 'pier-d': 35 }
+            distancesFromZones: { 'concourse-c': 300, 't2-central': 150, 'concourse-d': 35 }
           },
           {
             id: 'tpe-p1', category: 'POWER', name: 'E-Library & Power Lounges — Gates C & D', nameFr: 'Zones de travail et prises Type A/USB — C et D',
@@ -833,7 +833,7 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
             locationDescription: '110V Type A outlets (compatible with North American plugs) & USB.',
             locationDescriptionFr: 'Prises 110 V Type A (compatibles fiches nord-américaines) et ports USB.',
             xPercent: 52, yPercent: 44,
-            distancesFromZones: { 'pier-c': 130, 't2-central': 35, 'pier-d': 135 }
+            distancesFromZones: { 'concourse-c': 130, 't2-central': 35, 'concourse-d': 135 }
           },
           {
             id: 'tpe-lg1', category: 'LOUNGE', name: 'EVA Air The Infinity/Star, China Airlines & Plaza Premium — T2 4F', nameFr: 'Salons EVA Air, China Airlines et Plaza Premium — T2 4F',
@@ -858,22 +858,22 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'tpe-nu1', category: 'NURSING', name: 'Themed Nursing & Baby Care Rooms — Gates C3 & D4', nameFr: 'Salles d’allaitement thématiques — Portes C3 et D4',
-            zoneId: 'pier-c', zoneLabel: 'Near Gate C3 & Gate D4', zoneLabelFr: 'Près des portes C3 et D4',
+            zoneId: 'concourse-c', zoneLabel: 'Near Gate C3 & Gate D4', zoneLabelFr: 'Près des portes C3 et D4',
             locationDescription: 'Taoyuan signature themed nursing suites with hot/cold formula water and cribs.',
             locationDescriptionFr: 'Cabines d’allaitement privées avec eau chaude pour biberons.',
             xPercent: 22, yPercent: 58
           },
           {
             id: 'tpe-pr1', category: 'PRAYER', name: 'Multi-Faith Prayer Rooms (Buddhist, Christian, Muslim) — C/D', nameFr: 'Salles de prière multiconfessionnelles — C et D',
-            zoneId: 'pier-d', zoneLabel: 'Between Gates C1/D1 & Departure Corridor', zoneLabelFr: 'Près des portes C1/D1 et couloir des départs',
+            zoneId: 'concourse-d', zoneLabel: 'Between Gates C1/D1 & Departure Corridor', zoneLabelFr: 'Près des portes C1/D1 et couloir des départs',
             locationDescription: 'Separate Buddhist, Christian & Muslim prayer rooms airside.',
             locationDescriptionFr: 'Salles distinctes bouddhiste, chrétienne et musulmane.',
             xPercent: 74, yPercent: 40
           },
           {
             id: 'tpe-kp1', category: 'KIDS_PLAY', name: 'Sanrio Hello Kitty & Children’s Playgrounds — C3 / D4', nameFr: 'Espaces enfants Sanrio et aires de jeux — C3 / D4',
-            zoneId: 'pier-c', zoneLabel: 'Gate C3 Hello Kitty Pavilion & Gate D5 playground', zoneLabelFr: 'Pavillon C3 et aire de jeux porte D5',
-            locationDescription: 'Themed children’s playrooms positioned in both South C and North D piers.',
+            zoneId: 'concourse-c', zoneLabel: 'Gate C3 Hello Kitty Pavilion & Gate D5 playground', zoneLabelFr: 'Pavillon C3 et aire de jeux porte D5',
+            locationDescription: 'Themed children’s playrooms positioned in both South C and North D wings.',
             locationDescriptionFr: 'Aires de jeux thématiques dans les halls C et D.',
             xPercent: 28, yPercent: 42
           },
@@ -886,14 +886,14 @@ export const ASIA_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'tpe-bag1', category: 'BAGGAGE', name: 'Pelican Left Luggage Storage — T2 1F & 3F', nameFr: 'Consigne bagages Pelican — T2 1F et 3F',
-            zoneId: 'pier-c', zoneLabel: 'T2 1F Arrivals South & 3F Departures counters', zoneLabelFr: 'Arrivées 1F et Départs 3F T2',
+            zoneId: 'concourse-c', zoneLabel: 'T2 1F Arrivals South & 3F Departures counters', zoneLabelFr: 'Arrivées 1F et Départs 3F T2',
             locationDescription: 'Luggage storage counters and Taoyuan hotel courier shipping.',
             locationDescriptionFr: 'Consigne bagages et envoi vers les hôtels.',
             xPercent: 14, yPercent: 46
           },
           {
             id: 'tpe-ex1', category: 'EXITS_GROUND', name: 'Taoyuan Airport MRT Express Train to Taipei Main — T2', nameFr: 'Métro Airport MRT Express vers Taipei Main — T2',
-            zoneId: 'pier-c', zoneLabel: 'Basement Level B2 directly below T2 Arrivals', zoneLabelFr: 'Sous-sol B2 directement sous les Arrivées T2',
+            zoneId: 'concourse-c', zoneLabel: 'Basement Level B2 directly below T2 Arrivals', zoneLabelFr: 'Sous-sol B2 directement sous les Arrivées T2',
             locationDescription: '35-minute purple Express train direct to Taipei Main Station plus THSR shuttles.',
             locationDescriptionFr: 'Train Express violet en 35 min vers Taipei Main Station.',
             xPercent: 14, yPercent: 64

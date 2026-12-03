@@ -7,10 +7,17 @@ import {
   signUpWithEmail as fbSignUpWithEmail,
   signInWithEmail as fbSignInWithEmail,
   resetPassword as fbResetPassword,
+  reauthenticateCurrentUser as fbReauthenticateCurrentUser,
   signOutUser,
   resendVerificationEmail as fbResendVerificationEmail
 } from '../lib/firebase';
 import { detectLangFromPath } from '../i18n/config';
+import {
+  CACHED_AUTH_KEY,
+  clearAccountScopedStorage,
+  getLastAuthUid,
+  setLastAuthUid
+} from '../utils/accountStorage';
 
 const isFrenchEnv = () =>
   typeof window !== 'undefined' && detectLangFromPath(window.location.pathname) === 'fr-CA';
@@ -22,8 +29,6 @@ export interface CachedAuthUser {
   photoURL: string | null;
 }
 
-const CACHED_AUTH_KEY = 'gateready_cached_auth_state';
-
 interface AuthContextType {
   user: User | null;
   cachedUser: CachedAuthUser | null;
@@ -34,6 +39,7 @@ interface AuthContextType {
   signUpWithEmail: (email: string, pass: string, name?: string) => Promise<void>;
   signInWithEmail: (email: string, pass: string) => Promise<void>;
   resetPassword: (email: string) => Promise<void>;
+  reauthenticate: (password?: string) => Promise<void>;
   resendVerificationEmail: () => Promise<void>;
   signOut: () => Promise<void>;
   error: string | null;
@@ -57,8 +63,14 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   useEffect(() => {
     const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      const previousUid = getLastAuthUid();
       setUser(currentUser);
       if (currentUser) {
+        if (previousUid && previousUid !== currentUser.uid) {
+          // Account switched directly without explicit sign-out — clear prior user's local caches
+          clearAccountScopedStorage({ uidToPurge: previousUid, clearGuestWallet: true });
+        }
+        setLastAuthUid(currentUser.uid);
         const cached: CachedAuthUser = {
           uid: currentUser.uid,
           email: currentUser.email,
@@ -70,6 +82,10 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
           localStorage.setItem(CACHED_AUTH_KEY, JSON.stringify(cached));
         } catch {}
       } else {
+        if (previousUid) {
+          // Session ended or user signed out in another tab — clear prior user's signed-in caches
+          clearAccountScopedStorage({ uidToPurge: previousUid, clearGuestWallet: true });
+        }
         setCachedUser(null);
         try {
           localStorage.removeItem(CACHED_AUTH_KEY);
@@ -196,16 +212,59 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const resetPassword = async (email: string) => {
     setError(null);
     const fr = isFrenchEnv();
+    const lang = fr ? 'fr-CA' : 'en-CA';
     try {
-      await fbResetPassword(email);
+      await fbResetPassword(email, lang);
     } catch (err: any) {
       console.error('Password reset failed:', err);
       let msg = err.message || (fr ? 'Échec de l’envoi du courriel de réinitialisation' : 'Failed to send password reset email');
       if (err.code === 'auth/user-not-found') {
         msg = fr ? 'Aucun compte trouvé pour cette adresse courriel.' : 'No account found with this email address.';
+      } else if (err.code === 'auth/invalid-email') {
+        msg = fr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.';
+      } else if (err.code === 'auth/too-many-requests') {
+        msg = fr
+          ? 'Trop de demandes consécutives. Veuillez patienter quelques minutes avant de réessayer.'
+          : 'Too many requests in a short time. Please wait a few minutes and try again.';
+      } else if (err.code === 'auth/network-request-failed') {
+        msg = fr
+          ? 'Erreur réseau pendant l’envoi du courriel de réinitialisation. Vérifiez votre connexion.'
+          : 'Network error while sending the password reset email. Check your connection and try again.';
       }
       setError(msg);
       throw new Error(msg);
+    }
+  };
+
+  const reauthenticate = async (password?: string) => {
+    setError(null);
+    const fr = isFrenchEnv();
+    try {
+      await fbReauthenticateCurrentUser(password);
+    } catch (err: any) {
+      console.error('Re-authentication failed:', err);
+      let msg = err.message || (fr ? 'Échec de la vérification d’identité.' : 'Identity verification failed.');
+      if (err.code === 'auth/wrong-password' || err.code === 'auth/invalid-credential') {
+        msg = fr
+          ? 'Mot de passe incorrect. Veuillez réessayer.'
+          : 'Incorrect password. Please try again.';
+      } else if (err.code === 'auth/too-many-requests') {
+        msg = fr
+          ? 'Trop de tentatives. Veuillez réessayer dans quelques minutes.'
+          : 'Too many failed attempts. Please try again in a few minutes.';
+      } else if (err.code === 'auth/popup-closed-by-user') {
+        msg = fr
+          ? 'La fenêtre de confirmation a été fermée avant la vérification.'
+          : 'Verification popup was closed before completing re-authentication.';
+      } else if (err.code === 'auth/user-mismatch') {
+        msg = fr
+          ? 'Le compte sélectionné ne correspond pas à la session actuelle.'
+          : 'Selected account does not match the currently signed-in account.';
+      }
+      const wrapped = new Error(msg);
+      (wrapped as any).code = err.code;
+      setError(msg);
+      throw wrapped;
     }
   };
 
@@ -226,12 +285,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   const signOut = async () => {
     const fr = isFrenchEnv();
     setError(null);
+    const uidBeingSignedOut = user?.uid || cachedUser?.uid || getLastAuthUid();
     try {
       setCachedUser(null);
-      try {
-        localStorage.removeItem(CACHED_AUTH_KEY);
-        localStorage.removeItem('gateready_cached_user_tier');
-      } catch {}
+      clearAccountScopedStorage({
+        uidToPurge: uidBeingSignedOut,
+        clearGuestWallet: true
+      });
       await signOutUser();
     } catch (err: any) {
       console.error('Sign-out failed:', err);
@@ -253,6 +313,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       signUpWithEmail, 
       signInWithEmail, 
       resetPassword, 
+      reauthenticate,
       resendVerificationEmail,
       signOut, 
       error, 

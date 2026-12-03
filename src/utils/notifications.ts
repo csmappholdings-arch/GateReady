@@ -1,6 +1,7 @@
 import { Trip, InAppNotification } from '../types/travel';
 import { getDaysUntilDeparture } from './countdown';
 import { AppLang, detectLangFromPath } from '../i18n/config';
+import { auth } from '../lib/firebase';
 
 const NOTIFICATIONS_STORAGE_KEY = 'gateready_in_app_notifications_v1';
 const NOTIFICATION_PREFS_KEY = 'gateready_notification_prefs_v1';
@@ -352,6 +353,17 @@ export interface DepartureAlertsSyncResponse {
   nextCheckAt?: string;
 }
 
+async function getOptionalAuthHeaders(): Promise<Record<string, string>> {
+  const headers: Record<string, string> = { 'Content-Type': 'application/json' };
+  try {
+    const token = await auth.currentUser?.getIdToken();
+    if (token) {
+      headers.Authorization = `Bearer ${token}`;
+    }
+  } catch {}
+  return headers;
+}
+
 export async function syncDepartureAlertsToServer(params: {
   subscriberKey: string;
   email: string;
@@ -375,13 +387,15 @@ export async function syncDepartureAlertsToServer(params: {
         isArchived: Boolean(t.isArchived)
       }));
 
+    const headers = await getOptionalAuthHeaders();
     const resp = await fetch('/api/departure-alerts/sync', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers,
       body: JSON.stringify({
         subscriberKey: params.subscriberKey || 'guest',
         email: params.email || '',
         lang: params.lang,
+        tzOffsetMinutes: new Date().getTimezoneOffset(),
         prefs: {
           enabled: params.prefs.enabled,
           fourteenDaysNotice: params.prefs.fourteenDaysNotice,
@@ -413,7 +427,11 @@ export async function fetchDepartureAlertsStatus(
 ): Promise<DepartureAlertsSyncResponse | null> {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return null;
   try {
-    const resp = await fetch(`/api/departure-alerts/status?subscriberKey=${encodeURIComponent(subscriberKey || 'guest')}`);
+    const headers = await getOptionalAuthHeaders();
+    const resp = await fetch(
+      `/api/departure-alerts/status?subscriberKey=${encodeURIComponent(subscriberKey || 'guest')}`,
+      { headers }
+    );
     if (!resp.ok) return null;
     const data = await resp.json();
     return {

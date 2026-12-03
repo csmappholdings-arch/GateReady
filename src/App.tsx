@@ -295,20 +295,25 @@ function PackingAppContent() {
     }
     let cancelled = false;
     const subscriberKey = user?.uid || 'guest';
-    const prefs = getNotificationPreferences();
-    syncDepartureAlertsToServer({
-      subscriberKey,
-      email: user?.email || '',
-      lang,
-      prefs,
-      trips: datedTrips
-    }).then((res) => {
-      if (!cancelled && res?.sentMarks) {
-        setSentDepartureMarks(res.sentMarks);
-      }
-    });
+    const runSync = () => {
+      const prefs = getNotificationPreferences();
+      syncDepartureAlertsToServer({
+        subscriberKey,
+        email: user?.email || '',
+        lang,
+        prefs,
+        trips: datedTrips
+      }).then((res) => {
+        if (!cancelled && res?.sentMarks) {
+          setSentDepartureMarks(res.sentMarks);
+        }
+      });
+    };
+    runSync();
+    const pollInterval = window.setInterval(runSync, 5 * 60 * 1000);
     return () => {
       cancelled = true;
+      window.clearInterval(pollInterval);
     };
   }, [trips, user?.uid, user?.email, lang, notifPrefsTick, showNotificationsModal]);
 

@@ -22,6 +22,7 @@ import { createAirCanadaSampleTrip } from '../data/sampleTrip';
 import { markValueMomentReached } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getDefaultChecklistForModeLocalized, getBagTypeLabelFr } from '../i18n/appFr';
+import { clearAccountScopedStorage, getLastAuthUid } from '../utils/accountStorage';
 
 export type CloudSyncStatus = 'synced' | 'syncing' | 'offline' | 'guest';
 
@@ -200,7 +201,7 @@ function sanitizeOwnedTripsForLocal(list: Trip[], ownerUid?: string | null): Tri
 }
 
 export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const { lang, isFr } = useLanguage();
 
   const [trips, setTrips] = useState<Trip[]>(() => {
@@ -351,6 +352,23 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   // Track recent local updates to protect against stale remote onSnapshot races
   const recentLocalUpdatesRef = useRef<Map<string, { updatedAt: number; trip: Trip }>>(new Map());
 
+  // Clear owned trips immediately if user signs out or switches accounts in-session
+  const prevPackingUidRef = useRef<string | null>(getCachedAuthUid());
+  useEffect(() => {
+    if (authLoading) return;
+    const nextUid = user?.uid || null;
+    const prevUid = prevPackingUidRef.current;
+    if (prevUid && prevUid !== nextUid) {
+      setTrips([]);
+      tripsRef.current = [];
+      setCurrentTripId('');
+      setSelectedBagId(null);
+      recentLocalUpdatesRef.current.clear();
+      clearAccountScopedStorage({ uidToPurge: prevUid, clearGuestWallet: true });
+    }
+    prevPackingUidRef.current = nextUid;
+  }, [user?.uid, authLoading]);
+
   // Listen to Firestore real-time trips when authenticated
   useEffect(() => {
     if (!user) {
@@ -375,9 +393,12 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }
 
         if (activeCloudTrips.length === 0) {
-          // New account or empty cloud: migrate local guest/owned trips up to Firestore (never shared trips)
+          // New account or empty cloud: migrate local guest/owned trips up to Firestore (never shared trips or another user's trips)
+          const lastAuthUid = getLastAuthUid();
           const localToSync = tripsRef.current.filter(
-            (lt) => !deletedIds.has(lt.id) && (!lt.ownerUid || lt.ownerUid === user.uid)
+            (lt) =>
+              !deletedIds.has(lt.id) &&
+              (lt.ownerUid === user.uid || (!lt.ownerUid && (!lastAuthUid || lastAuthUid === user.uid)))
           );
           if (localToSync.length > 0) {
             try {
@@ -401,8 +422,11 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           }
         } else {
           // Cloud has trips. Check if current device has any locally created owned/guest trips that aren't in the cloud yet
+          const lastAuthUid = getLastAuthUid();
           const localToSync = tripsRef.current.filter(
-            (lt) => !deletedIds.has(lt.id) && (!lt.ownerUid || lt.ownerUid === user.uid)
+            (lt) =>
+              !deletedIds.has(lt.id) &&
+              (lt.ownerUid === user.uid || (!lt.ownerUid && (!lastAuthUid || lastAuthUid === user.uid)))
           );
           const missingInCloud = localToSync.filter(
             (lt) => !activeCloudTrips.some((ct) => ct.id === lt.id)
@@ -935,6 +959,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const newTrip: Trip = {
       id: newTripId,
+      ...(user?.uid ? { ownerUid: user.uid } : {}),
       name: name.trim() || (isFr ? 'Mon prochain voyage' : 'My Upcoming Trip'),
       travelType: deducedType,
       companyName: company.trim(),

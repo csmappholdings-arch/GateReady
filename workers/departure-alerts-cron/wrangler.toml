@@ -1,0 +1,17 @@
+name = "gateready-departure-alerts-cron"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+APP_ORIGIN = "https://gateready.ca"
+FIREBASE_PROJECT_ID = "gate-ready-prod"
+SENDER_EMAIL = "GateReady <alerts@gateready.ca>"
+
+# Required secrets / bindings to attach in Cloudflare Dashboard or via `wrangler secret put`:
+# 1. `RESEND_API_KEY` (same key as Cloudflare Pages)
+# 2. Either bind KV namespace `DEPARTURE_ALERTS_KV` (shared with Pages project)
+#    OR set secret `FIREBASE_SERVICE_ACCOUNT_JSON` (Service Account for gate-ready-prod)
+#    OR set secret `DEPARTURE_ALERTS_CRON_SECRET` matching the Pages project secret

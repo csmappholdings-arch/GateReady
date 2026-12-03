@@ -71,6 +71,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
     if (isOpen) {
       setMode(getEffectiveInitialMode());
       setLocalError(null);
+      setForgotSuccess(false);
       clearError();
     }
   }, [isOpen, initialMode, origin]);
@@ -169,17 +170,21 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
     setLocalError(null);
     clearError();
 
-    if (!email || !email.includes('@')) {
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
       setLocalError(isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.');
       return;
     }
 
     if (mode === 'forgot') {
       setIsLoading(true);
+      setForgotSuccess(false);
       try {
-        await resetPassword(email);
+        await resetPassword(trimmedEmail);
+        setEmail(trimmedEmail);
         setForgotSuccess(true);
       } catch (err: any) {
+        setForgotSuccess(false);
         setLocalError(err.message || (isFr ? 'Échec de l’envoi du lien de réinitialisation.' : 'Failed to send reset link.'));
       } finally {
         setIsLoading(false);
@@ -204,7 +209,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
     setIsLoading(true);
     try {
       if (mode === 'signup') {
-        await signUpWithEmail(email, password, displayName);
+        await signUpWithEmail(trimmedEmail, password, displayName);
         trackAccountCreated('email', getEffectiveOrigin());
         trackEvent('registration_completed', { method: 'email', origin: getEffectiveOrigin() });
         if (onRegistrationSuccess) {
@@ -213,7 +218,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
           window.dispatchEvent(new CustomEvent('gateready:registration-success'));
         }
       } else {
-        await signInWithEmail(email, password);
+        await signInWithEmail(trimmedEmail, password);
       }
       onClose();
     } catch (err: any) {
@@ -438,14 +443,16 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
 
           {/* Forgot Password Success Banner */}
           {forgotSuccess && (
-            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-800 dark:text-emerald-300 flex items-start gap-2">
+            <div className="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200 flex items-start gap-2.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
-                <p className="font-bold">{isFr ? 'Lien de réinitialisation envoyé !' : 'Password Reset Link Sent!'}</p>
-                <p className="mt-0.5">
+              <div className="space-y-1">
+                <p className="font-bold">
+                  {isFr ? 'Demande de réinitialisation envoyée' : 'Reset Request Submitted'}
+                </p>
+                <p className="leading-relaxed text-[11px] text-emerald-800 dark:text-emerald-300">
                   {isFr
-                    ? `Veuillez consulter votre boîte de réception à ${email} et suivre le lien pour réinitialiser votre mot de passe.`
-                    : `Please check your inbox at ${email} and follow the link to reset your password.`}
+                    ? `Si un compte par courriel et mot de passe existe pour ${email.trim()}, un lien de réinitialisation de noreply@gate-ready-prod.firebaseapp.com vient d’être envoyé. Vérifiez vos courriels indésirables (pourriel). Si vous vous êtes inscrit avec Google ou GitHub, connectez-vous plutôt avec ce fournisseur.`
+                    : `If an email/password account exists for ${email.trim()}, a password reset email from noreply@gate-ready-prod.firebaseapp.com has been sent. Please check Spam/Junk if it does not appear within 2 minutes. If you signed up with Google or GitHub, use that sign-in button instead.`}
                 </p>
               </div>
             </div>
@@ -481,7 +488,10 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                   type="email"
                   required
                   value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  onChange={(e) => {
+                    setEmail(e.target.value);
+                    if (forgotSuccess) setForgotSuccess(false);
+                  }}
                   placeholder={isFr ? 'voyageur@exemple.com' : 'traveler@example.com'}
                   className="w-full h-10 pl-9 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />

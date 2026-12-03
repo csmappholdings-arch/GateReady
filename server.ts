@@ -80,74 +80,81 @@ async function dispatchTransactionalEmail(params: {
   subject: string;
   html: string;
   text: string;
+  idempotencyKey?: string;
 }): Promise<EmailDispatchResult> {
   const cleanEmail = params.to.trim();
   const sender = process.env.SENDER_EMAIL || 'GateReady <alerts@gateready.ca>';
   const sendgridFrom = process.env.SENDGRID_FROM_EMAIL || 'alerts@gateready.ca';
 
-  // 1. Check for Resend API Key
+  // 1. Check for Resend API Key — never silently fall back to Ethereal if Resend fails
   if (process.env.RESEND_API_KEY) {
-    try {
-      const resendResp = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          from: sender,
-          to: [cleanEmail],
-          subject: params.subject,
-          html: params.html,
-          text: params.text
-        })
-      });
-
-      if (resendResp.ok) {
-        const resendData = await resendResp.json();
-        return {
-          success: true,
-          provider: 'resend',
-          id: resendData.id
-        };
-      } else {
-        const errText = await resendResp.text();
-        console.warn('[Resend API Error]', errText);
-      }
-    } catch (err) {
-      console.warn('[Resend Exception]', err);
+    const headers: Record<string, string> = {
+      'Authorization': `Bearer ${process.env.RESEND_API_KEY}`,
+      'Content-Type': 'application/json'
+    };
+    if (params.idempotencyKey) {
+      headers['Idempotency-Key'] = params.idempotencyKey.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 200);
     }
+
+    const resendResp = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        from: sender,
+        to: [cleanEmail],
+        subject: params.subject,
+        html: params.html,
+        text: params.text
+      })
+    });
+
+    const bodyText = await resendResp.text();
+    if (!resendResp.ok) {
+      console.error(`[Resend API Error] status=${resendResp.status} body=${bodyText}`);
+      throw new Error(`Resend API error (${resendResp.status}): ${bodyText}`);
+    }
+
+    let resendData: any = {};
+    try {
+      resendData = JSON.parse(bodyText);
+    } catch {}
+    console.log(`[Resend] Dispatched email id=${resendData?.id || 'n/a'} to=${cleanEmail}`);
+    return {
+      success: true,
+      provider: 'resend',
+      id: resendData?.id
+    };
   }
 
   // 2. Check for SendGrid API Key
   if (process.env.SENDGRID_API_KEY) {
-    try {
-      const sgResp = await fetch('https://api.sendgrid.com/v3/mail/send', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${process.env.SENDGRID_API_KEY}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          personalizations: [{ to: [{ email: cleanEmail }] }],
-          from: { email: sendgridFrom, name: 'GateReady' },
-          subject: params.subject,
-          content: [
-            { type: 'text/plain', value: params.text },
-            { type: 'text/html', value: params.html }
-          ]
-        })
-      });
+    const sgResp = await fetch('https://api.sendgrid.com/v3/mail/send', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.SENDGRID_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        personalizations: [{ to: [{ email: cleanEmail }] }],
+        from: { email: sendgridFrom, name: 'GateReady' },
+        subject: params.subject,
+        content: [
+          { type: 'text/plain', value: params.text },
+          { type: 'text/html', value: params.html }
+        ]
+      })
+    });
 
-      if (sgResp.status === 202 || sgResp.ok) {
-        return {
-          success: true,
-          provider: 'sendgrid'
-        };
-      }
-    } catch (err) {
-      console.warn('[SendGrid Exception]', err);
+    if (sgResp.status === 202 || sgResp.ok) {
+      return {
+        success: true,
+        provider: 'sendgrid'
+      };
     }
+
+    const sgErr = await sgResp.text();
+    console.error(`[SendGrid API Error] status=${sgResp.status} body=${sgErr}`);
+    throw new Error(`SendGrid API error (${sgResp.status}): ${sgErr}`);
   }
 
   // 3. Check for Custom SMTP Host
@@ -177,7 +184,12 @@ async function dispatchTransactionalEmail(params: {
     };
   }
 
-  // 4. Reliable Real Test Mailer (Ethereal Email)
+  if (isProduction) {
+    console.error('[DepartureAlerts] Missing RESEND_API_KEY / SENDGRID_API_KEY / SMTP_HOST in production.');
+    throw new Error('No email provider configured in production environment.');
+  }
+
+  // 4. Local Dev Test Mailer (Ethereal Email) when running unconfigured locally
   const testTransporter = await getTestTransporter();
   const info = await testTransporter.sendMail({
     from: sender,
@@ -188,7 +200,7 @@ async function dispatchTransactionalEmail(params: {
   });
 
   const previewUrl = nodemailer.getTestMessageUrl(info) || undefined;
-  console.log(`[Email Sent] Message ID: ${info.messageId}`);
+  console.log(`[Email Sent (Dev Ethereal)] Message ID: ${info.messageId}`);
   if (previewUrl) {
     console.log(`[Email Delivered Viewable URL]: ${previewUrl}`);
   }
@@ -245,6 +257,7 @@ interface SubscriberAlertRecord {
   subscriberKey: string;
   email: string;
   lang: AppLang;
+  tzOffsetMinutes?: number;
   prefs: ServerNotificationPrefs;
   trips: ServerAlertTripInput[];
   marks: DepartureMarkState[];
@@ -295,7 +308,11 @@ function writeDepartureAlertsStore(store: DepartureAlertsStore): void {
   }
 }
 
-function parseDepartureTimestampMs(departureDate?: string, departureTime?: string): number | null {
+function parseDepartureTimestampMs(
+  departureDate?: string,
+  departureTime?: string,
+  tzOffsetMinutes?: number
+): number | null {
   if (!departureDate || typeof departureDate !== 'string') return null;
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(departureDate.trim());
   if (!match) return null;
@@ -313,6 +330,11 @@ function parseDepartureTimestampMs(departureDate?: string, departureTime?: strin
       minutes = m;
     }
   }
+  if (typeof tzOffsetMinutes === 'number' && Number.isFinite(tzOffsetMinutes)) {
+    const safeOffset = Math.max(-840, Math.min(840, Math.round(tzOffsetMinutes)));
+    const utcMs = Date.UTC(year, month - 1, day, hours, minutes, 0, 0) + safeOffset * 60 * 1000;
+    return Number.isNaN(utcMs) ? null : utcMs;
+  }
   const dt = new Date(year, month - 1, day, hours, minutes, 0, 0);
   return Number.isNaN(dt.getTime()) ? null : dt.getTime();
 }
@@ -323,7 +345,11 @@ function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.n
 
   for (const trip of record.trips) {
     if (!trip || trip.isArchived || !trip.departureDate) continue;
-    const departureMs = parseDepartureTimestampMs(trip.departureDate, trip.departureTime);
+    const departureMs = parseDepartureTimestampMs(
+      trip.departureDate,
+      trip.departureTime,
+      record.tzOffsetMinutes
+    );
     if (departureMs === null) continue;
 
     for (const milestone of MILESTONE_OFFSETS_MS) {
@@ -545,7 +571,8 @@ async function processDueDepartureAlerts(): Promise<number> {
               to: record.email,
               subject: emailPayload.subject,
               html: emailPayload.html,
-              text: emailPayload.text
+              text: emailPayload.text,
+              idempotencyKey: `gateready_${subKey}_${mark.markKey}`
             });
             record.sentMarks[mark.markKey] = {
               sentAt: new Date().toISOString(),
@@ -584,6 +611,10 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
     const subscriberKey = (rawKey || 'default').slice(0, 128);
     const email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : '';
     const lang: AppLang = body.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
+    const tzOffsetMinutes =
+      typeof body.tzOffsetMinutes === 'number' && Number.isFinite(body.tzOffsetMinutes)
+        ? Math.max(-840, Math.min(840, Math.round(body.tzOffsetMinutes)))
+        : undefined;
 
     const rawPrefs = body.prefs && typeof body.prefs === 'object' ? body.prefs : {};
     const prefs: ServerNotificationPrefs = {
@@ -614,6 +645,7 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
       subscriberKey,
       email,
       lang,
+      tzOffsetMinutes,
       prefs,
       trips,
       marks: [],

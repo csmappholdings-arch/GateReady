@@ -33,7 +33,7 @@ import {
   getPresentCategories,
   isTerminalFreePreview
 } from '../data/terminalHubsData';
-import { AIRCRAFT_DATABASE, localizeAircraftInfo } from '../data/aircraftData';
+import { AIRCRAFT_DATABASE, CABIN_INTEL_FAMILY_COUNT, localizeAircraftInfo } from '../data/aircraftData';
 import {
   ALL_CASH_OR_CARD_COUNTRIES,
   CASH_OR_CARD_COUNTRY_COUNT,
@@ -1897,14 +1897,14 @@ export function getCabinIntelHtml(lang: AppLang = 'en-CA'): string {
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">${
           isFr
-            ? 'Infos cabine et dimensions typiques des sièges — 8 familles d’appareils'
-            : 'Aircraft Cabin Intel & Typical Seat Dimensions — 8 Commercial Families'
+            ? `Infos cabine et dimensions typiques des sièges — ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils`
+            : `Aircraft Cabin Intel & Typical Seat Dimensions — ${CABIN_INTEL_FAMILY_COUNT} Commercial Families`
         }</h2>
         <p class="text-sm text-slate-700 leading-relaxed">
           ${
             isFr
-              ? 'Comparez l’espace dans les coffres à bagages, le format cabine standard (21,5 × 15,5 × 9 po), l’espacement et la largeur typiques des sièges, et la disponibilité des prises USB/CA sur 8 grandes familles d’avions commerciaux. La famille Boeing 737 est ouverte gratuitement ; Silver, Gold et Platinum débloquent les 8 familles.'
-              : 'Compare overhead bin capacity, standard carry-on fit (21.5 × 15.5 × 9 in), typical seat pitch and width, and USB/AC outlet availability across 8 major commercial aircraft families. Boeing 737 is open as a free preview; Silver, Gold, and Platinum unlock all 8 families.'
+              ? `Comparez l’espace dans les coffres à bagages, le format cabine standard (21,5 × 15,5 × 9 po), l’espacement et la largeur typiques des sièges, et la disponibilité des prises USB/CA sur ${CABIN_INTEL_FAMILY_COUNT} grandes familles d’avions commerciaux. La famille Boeing 737 est ouverte gratuitement ; Silver, Gold et Platinum débloquent les ${CABIN_INTEL_FAMILY_COUNT} familles.`
+              : `Compare overhead bin capacity, standard carry-on fit (21.5 × 15.5 × 9 in), typical seat pitch and width, and USB/AC outlet availability across ${CABIN_INTEL_FAMILY_COUNT} major commercial aircraft families. Boeing 737 is open as a free preview; Silver, Gold, and Platinum unlock all ${CABIN_INTEL_FAMILY_COUNT} families.`
           }
         </p>
         <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">

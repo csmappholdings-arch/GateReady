@@ -47,11 +47,13 @@ import {
   TerminalAmenity,
   TerminalSchematic,
   estimateWalkMinutes,
+  getNearestGateForAmenity,
   getPresentCategories,
   isTerminalFreePreview,
   resolveCoveredHubForLocation,
   searchTerminalHubs
 } from '../data/terminalHubsData';
+import { clampPointToTerminalShape, rectToPolygon } from '../data/terminalOsmLayouts';
 import {
   buildDirectionGuidance,
   estimateMetersFromMarker,
@@ -59,6 +61,7 @@ import {
   interpolateSchematicPosition
 } from '../utils/terminalGeo';
 import { useSubscriptionOptional } from '../context/SubscriptionContext';
+import { useAuthOptional } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export interface TerminalMapsToolProps {
@@ -189,8 +192,10 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
   presetHubCode,
   presetTerminalId
 }) => {
+  const auth = useAuthOptional();
   const subscription = useSubscriptionOptional();
   const isPro = subscription?.isPro ?? false;
+  const isAuthResolving = Boolean(auth?.loading || subscription?.isResolvingTier);
   const openPaywall = subscription?.openPaywall;
   const { isFr, lPath } = useLanguage();
 
@@ -207,14 +212,14 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
     if (presetHubCode && TERMINAL_HUB_BY_CODE[presetHubCode]) {
       return presetHubCode;
     }
-    if (tripDepartureHub && (isPro || isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0]))) {
+    if (tripDepartureHub && (isPro || isAuthResolving || isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0]))) {
       return tripDepartureHub.code;
     }
-    if (tripArrivalHub && (isPro || isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0]))) {
+    if (tripArrivalHub && (isPro || isAuthResolving || isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0]))) {
       return tripArrivalHub.code;
     }
     return FREE_PREVIEW_HUB_CODE;
-  }, [presetHubCode, tripDepartureHub, tripArrivalHub, isPro]);
+  }, [presetHubCode, tripDepartureHub, tripArrivalHub, isPro, isAuthResolving]);
 
   const [selectedHubCode, setSelectedHubCode] = useState<string>(initialHubCode);
   const [regionFilter, setRegionFilter] = useState<HubRegion | 'ALL'>('ALL');
@@ -279,15 +284,17 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
     }
   }, [presetHubCode, presetTerminalId, resolveInitialTerminalIdx]);
 
-  // Sync trip departure/arrival hubs when inside workspace
+  // Sync trip departure/arrival hubs when inside workspace (wait until auth/tier resolution settles before falling back to LHR)
   useEffect(() => {
-    if (presetHubCode) return;
+    if (presetHubCode || isAuthResolving) return;
     if (tripDepartureHub && (isPro || isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0]))) {
       setSelectedHubCode(tripDepartureHub.code);
     } else if (tripArrivalHub && (isPro || isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0]))) {
       setSelectedHubCode(tripArrivalHub.code);
+    } else if (!isPro && (tripDepartureHub || tripArrivalHub)) {
+      setSelectedHubCode(FREE_PREVIEW_HUB_CODE);
     }
-  }, [presetHubCode, tripDepartureHub?.code, tripArrivalHub?.code, isPro]);
+  }, [presetHubCode, tripDepartureHub, tripArrivalHub, isPro, isAuthResolving]);
 
   // Reset zone/pin cleanly on terminal switch
   const activeTerminalId = activeTerminal.id;
@@ -381,6 +388,11 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
     }
     return counts;
   }, [activeTerminal]);
+
+  const totalAmenitiesCount = useMemo(
+    () => Object.values(categoryCounts).reduce((sum, n) => sum + (n || 0), 0),
+    [categoryCounts]
+  );
 
   const getDistanceMeters = useCallback(
     (amenity: TerminalAmenity): number => {
@@ -483,7 +495,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
   const handleSelectHub = (hub: AirportHubEntry) => {
     const firstTerm = hub.terminals[0];
     const unlocked = isPro || isTerminalFreePreview(hub, firstTerm);
-    if (!unlocked) {
+    if (!unlocked && !isAuthResolving) {
       triggerHubUnlock(hub, firstTerm);
       return;
     }
@@ -496,7 +508,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
   const handleSelectTerminalTab = (idx: number) => {
     const term = activeHub.terminals[idx];
     if (!term) return;
-    if (!isPro && !isTerminalFreePreview(activeHub, term)) {
+    if (!isPro && !isAuthResolving && !isTerminalFreePreview(activeHub, term)) {
       triggerHubUnlock(activeHub, term);
       return;
     }
@@ -646,12 +658,11 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
     if (rect.width <= 0 || rect.height <= 0) return;
     const rawX = ((clientX - rect.left) / rect.width) * 100;
     const rawY = ((clientY - rect.top) / rect.height) * 100;
-    const xPercent = Math.min(94, Math.max(10, Number(rawX.toFixed(1))));
-    const yPercent = Math.min(90, Math.max(12, Number(rawY.toFixed(1))));
+    const clamped = clampPointToTerminalShape(rawX, rawY, activeTerminal);
     manualOverrideRef.current = true;
     setUserMarker((prev) => ({
-      xPercent,
-      yPercent,
+      xPercent: clamped.x,
+      yPercent: clamped.y,
       source: 'manual',
       accuracyMeters: prev?.accuracyMeters
     }));
@@ -660,14 +671,15 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
   const hasTripInputs = Boolean((tripOrigin && tripOrigin.trim()) || (tripDestination && tripDestination.trim()));
   const isFlightMode = !travelType || travelType === 'PLANE';
   const hasLockedTripHub = Boolean(
-    !isPro &&
+    !isAuthResolving &&
+      !isPro &&
       ((tripDepartureHub && !isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0])) ||
         (tripArrivalHub && !isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0])))
   );
   const lockedTripHub =
-    !isPro && tripDepartureHub && !isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0])
+    !isAuthResolving && !isPro && tripDepartureHub && !isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0])
       ? tripDepartureHub
-      : !isPro && tripArrivalHub && !isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0])
+      : !isAuthResolving && !isPro && tripArrivalHub && !isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0])
         ? tripArrivalHub
         : null;
 
@@ -706,7 +718,15 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                     ? `Plans de référence des aérogares (${TERMINAL_HUB_COUNT} grands aéroports)`
                     : `Terminal Concourse Reference Maps (${TERMINAL_HUB_COUNT} Major Hubs)`}
                 </h2>
-                {isPro ? (
+                {isAuthResolving ? (
+                  <span
+                    aria-busy="true"
+                    className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-[10px] font-bold"
+                  >
+                    <span className="w-2 h-2 rounded-full bg-slate-400 animate-pulse" />
+                    <span>{isFr ? 'Vérification de l’accès…' : 'Checking access…'}</span>
+                  </span>
+                ) : isPro ? (
                   <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-black uppercase tracking-wider">
                     <CheckCircle2 className="w-3 h-3" />
                     <span>{isFr ? `${TERMINAL_HUB_COUNT} aéroports débloqués` : `All ${TERMINAL_HUB_COUNT} Hubs Unlocked`}</span>
@@ -726,7 +746,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
             </div>
           </div>
 
-          {!isPro && (
+          {!isPro && !isAuthResolving && (
             <button
               type="button"
               onClick={() => triggerHubUnlock(lockedTripHub || undefined)}
@@ -761,7 +781,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                     <span>
                       {isFr ? 'Départ' : 'Departure'}: {tripDepartureHub.code} ({isFr ? tripDepartureHub.cityFr : tripDepartureHub.city})
                     </span>
-                    {!isPro && !isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0]) && (
+                    {!isPro && !isAuthResolving && !isTerminalFreePreview(tripDepartureHub, tripDepartureHub.terminals[0]) && (
                       <Lock className="w-3 h-3 text-amber-500" />
                     )}
                   </button>
@@ -781,7 +801,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                     <span>
                       {isFr ? 'Arrivée' : 'Arrival'}: {tripArrivalHub.code} ({isFr ? tripArrivalHub.cityFr : tripArrivalHub.city})
                     </span>
-                    {!isPro && !isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0]) && (
+                    {!isPro && !isAuthResolving && !isTerminalFreePreview(tripArrivalHub, tripArrivalHub.terminals[0]) && (
                       <Lock className="w-3 h-3 text-amber-500" />
                     )}
                   </button>
@@ -905,7 +925,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                       >
                         {isFr ? 'T5 Gratuit' : 'T5 Free'}
                       </span>
-                    ) : !unlocked ? (
+                    ) : !unlocked && !isAuthResolving ? (
                       <Lock className="w-3 h-3 text-amber-500 shrink-0" />
                     ) : hub.terminals.length > 1 ? (
                       <span className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200'}`}>
@@ -949,7 +969,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                   {isFr ? activeTerminal.terminalNameFr : activeTerminal.terminalName}
                 </span>
               </h3>
-              {isTerminalFreePreview(activeHub, activeTerminal) && !isPro && (
+              {isTerminalFreePreview(activeHub, activeTerminal) && !isPro && !isAuthResolving && (
                 <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
                   {isFr ? 'Aperçu gratuit complet' : 'Full Free Preview'}
                 </span>
@@ -980,11 +1000,11 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                       }`}
                     >
                       <span>{shortName}</span>
-                      {term.id === FREE_PREVIEW_TERMINAL_ID && !isPro ? (
+                      {term.id === FREE_PREVIEW_TERMINAL_ID && !isPro && !isAuthResolving ? (
                         <span className="text-[9px] font-black uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-700 dark:text-emerald-300">
                           {isFr ? 'Gratuit' : 'Free'}
                         </span>
-                      ) : !termUnlocked ? (
+                      ) : !termUnlocked && !isAuthResolving ? (
                         <Lock className="w-3 h-3 text-amber-500" />
                       ) : null}
                     </button>
@@ -1026,8 +1046,19 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
           </div>
         </div>
 
-        {/* Locked Preset Terminal Overlay (when user visits /terminal-maps/<slug> for non-free terminal without Silver+) */}
-        {!activeTerminalUnlocked ? (
+        {/* Loading skeleton or Locked Preset Terminal Overlay */}
+        {!activeTerminalUnlocked && isAuthResolving ? (
+          <div
+            aria-busy="true"
+            className="rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 text-center space-y-3 animate-pulse"
+          >
+            <div className="h-5 w-52 mx-auto rounded bg-slate-200 dark:bg-slate-700" />
+            <div className="h-4 w-80 max-w-full mx-auto rounded bg-slate-200/70 dark:bg-slate-800" />
+            <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+              {isFr ? 'Chargement du schéma d’aérogare…' : 'Loading terminal schematic…'}
+            </p>
+          </div>
+        ) : !activeTerminalUnlocked ? (
           <div className="rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/80 p-6 sm:p-8 text-center space-y-4">
             <div className="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-700 dark:text-amber-300 flex items-center justify-center mx-auto">
               <Lock className="w-6 h-6" />
@@ -1111,10 +1142,15 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                     <button
                       type="button"
                       onClick={() => {
+                        const initialPos = clampPointToTerminalShape(
+                          activeZone.xPercent,
+                          activeZone.yPercent + 4,
+                          activeTerminal
+                        );
                         manualOverrideRef.current = true;
                         setUserMarker({
-                          xPercent: activeZone.xPercent,
-                          yPercent: Math.min(86, activeZone.yPercent + 6),
+                          xPercent: initialPos.x,
+                          yPercent: initialPos.y,
                           source: 'manual'
                         });
                       }}
@@ -1202,7 +1238,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                     : 'bg-slate-50 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-purple-400'
                 }`}
               >
-                {isFr ? `Toutes (${activeTerminal.amenities.length})` : `All (${activeTerminal.amenities.length})`}
+                {isFr ? `Toutes (${totalAmenitiesCount})` : `All (${totalAmenitiesCount})`}
               </button>
 
               {presentCategories.map((cat) => {
@@ -1230,216 +1266,570 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
               })}
             </div>
 
-            {/* Interactive Dark Slate Terminal Schematic Canvas */}
-            <div className="rounded-2xl bg-slate-950 border border-slate-800 overflow-hidden">
+            {/* Interactive OSM-Derived Connected Terminal Schematic Canvas */}
+            <div className="rounded-2xl bg-slate-100 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 overflow-hidden">
               {/* Top Airside Bar */}
-              <div className="px-4 py-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
-                <div className="flex items-center gap-2 text-slate-200 font-bold">
-                  <MapPin className="w-3.5 h-3.5 text-cyan-400" />
+              <div className="px-4 py-2.5 bg-white/95 dark:bg-slate-900/95 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                <div className="flex items-center gap-2 text-slate-900 dark:text-slate-100 font-bold">
+                  <MapPin className="w-3.5 h-3.5 text-purple-600 dark:text-cyan-400" />
                   <span>
-                    {isFr ? 'Schéma côté piste — ' : 'Airside Concourse Schematic — '}
+                    {isFr ? 'Plan de l’aérogare — ' : 'Terminal Layout Schematic — '}
                     {activeHub.code}
                   </span>
                 </div>
-                <div className="text-slate-400 font-medium">
+                <div className="text-slate-600 dark:text-slate-400 font-medium">
                   {isFr ? 'Contrôle : ' : 'Checkpoint: '}
-                  <span className="text-slate-200">
+                  <span className="text-slate-900 dark:text-slate-200">
                     {isFr ? activeTerminal.securityCheckpointLabelFr : activeTerminal.securityCheckpointLabel}
                   </span>
                 </div>
               </div>
 
-              {/* Schematic Canvas */}
-              <div
-                ref={canvasRef}
-                onPointerMove={(e) => {
-                  if (isDraggingPin) {
-                    updateMarkerFromPointer(e.clientX, e.clientY);
-                  }
-                }}
-                onPointerUp={() => setIsDraggingPin(false)}
-                onPointerLeave={() => setIsDraggingPin(false)}
-                className="relative h-80 sm:h-96 w-full select-none touch-none"
-              >
-                {/* Subtle Technical Grid */}
+              {/* Horizontally Scrollable 16:10 Architectural Schematic Viewport */}
+              <div className="overflow-x-auto bg-slate-100 dark:bg-slate-950">
                 <div
-                  className="absolute inset-0 opacity-20 pointer-events-none"
-                  style={{
-                    backgroundImage:
-                      'radial-gradient(rgba(148, 163, 184, 0.45) 1px, transparent 1px)',
-                    backgroundSize: '20px 20px'
+                  ref={canvasRef}
+                  onPointerMove={(e) => {
+                    if (isDraggingPin) {
+                      updateMarkerFromPointer(e.clientX, e.clientY);
+                    }
                   }}
-                />
-
-                {/* Pre-Security Left Divider Strip */}
-                <div className="absolute left-0 top-0 bottom-0 w-7 bg-slate-900/95 border-r border-dashed border-amber-500/40 flex items-center justify-center z-10 pointer-events-none">
-                  <span className="-rotate-90 whitespace-nowrap text-[9px] font-black uppercase tracking-widest text-amber-300/80">
-                    {isFr ? 'Pré-sûreté / Contrôle' : 'Pre-Security'}
-                  </span>
-                </div>
-
-                {/* SVG Concourse Geometry + Route Lines */}
-                <svg
-                  viewBox="0 0 100 100"
-                  preserveAspectRatio="none"
-                  className="absolute inset-0 w-full h-full pointer-events-none"
+                  onPointerUp={() => setIsDraggingPin(false)}
+                  onPointerLeave={() => setIsDraggingPin(false)}
+                  className="relative min-w-[640px] sm:min-w-0 w-full aspect-[16/10] select-none touch-none bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] dark:bg-[radial-gradient(#1e293b_1px,transparent_1px)] [background-size:20px_20px]"
                 >
-                  {activeTerminal.layoutType === 'LINEAR' && (
-                    <rect x="10" y="34" width="84" height="30" rx="4" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                  )}
-                  {activeTerminal.layoutType === 'DUAL_PIER' && (
-                    <>
-                      <rect x="12" y="16" width="76" height="16" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                      <rect x="12" y="32" width="24" height="48" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                      <rect x="64" y="32" width="24" height="48" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                    </>
-                  )}
-                  {activeTerminal.layoutType === 'T_SATELLITE' && (
-                    <>
-                      <rect x="10" y="20" width="28" height="60" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                      <line x1="38" y1="48" x2="90" y2="48" stroke="#475569" strokeWidth="1.1" strokeDasharray="1.8 1.2" />
-                      <rect x="44" y="28" width="20" height="40" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                      <rect x="70" y="28" width="22" height="40" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                    </>
-                  )}
-                  {activeTerminal.layoutType === 'CONCOURSE_Y' && (
-                    <>
-                      <path
-                        d="M 14 50 L 44 34 L 86 50 L 86 64 L 44 48 L 14 64 Z"
-                        fill="#0f172a"
-                        stroke="#334155"
-                        strokeWidth="0.6"
-                      />
-                      <rect x="38" y="22" width="24" height="22" rx="3" fill="#0f172a" stroke="#334155" strokeWidth="0.6" />
-                    </>
-                  )}
+                  {/* 1:1 Scale Architectural SVG Layer (160x100 mirrors aspect-[16/10]) */}
+                  <svg
+                    viewBox="0 0 160 100"
+                    preserveAspectRatio="none"
+                    className="absolute inset-0 w-full h-full"
+                    role="img"
+                    aria-label={
+                      isFr
+                        ? `Plan vectoriel de ${activeTerminal.terminalNameFr}`
+                        : `Vector schematic of ${activeTerminal.terminalName}`
+                    }
+                  >
+                    {/* 1. Solid Architectural Connectors / Corridors / APM Shuttles */}
+                    {(activeTerminal.connectors || []).map((conn, idx) => {
+                      const ptsStr = conn.points
+                        .map((p) => `${(p.x * 1.6).toFixed(1)},${p.y.toFixed(1)}`)
+                        .join(' ');
+                      const firstPt = conn.points[0] || { x: 50, y: 50 };
+                      const lastPt = conn.points[conn.points.length - 1] || firstPt;
+                      const midX = ((firstPt.x + lastPt.x) / 2) * 1.6;
+                      const midY = (firstPt.y + lastPt.y) / 2;
+                      const connLabel = isFr ? conn.labelFr : conn.label;
+                      const outerWidth = Math.max(4.4, conn.width * 1.45);
+                      const innerWidth = Math.max(2.6, conn.width * 1.05);
+                      return (
+                        <g key={`conn-${idx}`}>
+                          <polyline
+                            points={ptsStr}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={outerWidth}
+                            className={
+                              conn.isUnderground
+                                ? 'fill-none stroke-cyan-500/40 dark:stroke-cyan-500/45'
+                                : 'fill-none stroke-slate-300 dark:stroke-slate-700'
+                            }
+                          />
+                          <polyline
+                            points={ptsStr}
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            strokeWidth={innerWidth}
+                            className={
+                              conn.isUnderground
+                                ? 'fill-none stroke-cyan-50 dark:stroke-cyan-950/90'
+                                : 'fill-none stroke-white dark:stroke-slate-900'
+                            }
+                          />
+                          {connLabel && (
+                            <g transform={`translate(${midX.toFixed(1)}, ${midY.toFixed(1)})`}>
+                              <rect
+                                x={-Math.min(26, Math.max(10, connLabel.length * 0.62))}
+                                y="-2.2"
+                                width={Math.min(52, Math.max(20, connLabel.length * 1.24))}
+                                height="4.4"
+                                rx="1.4"
+                                className={
+                                  conn.isUnderground
+                                    ? 'fill-cyan-50 dark:fill-cyan-950 stroke-cyan-400/70 dark:stroke-cyan-600/70'
+                                    : 'fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-700'
+                                }
+                                strokeWidth="0.35"
+                              />
+                              <text
+                                x="0"
+                                y="0.2"
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fontSize="2.1"
+                                fontWeight="700"
+                                className={
+                                  conn.isUnderground
+                                    ? 'fill-cyan-800 dark:fill-cyan-200'
+                                    : 'fill-slate-700 dark:fill-slate-200'
+                                }
+                              >
+                                {connLabel}
+                              </text>
+                            </g>
+                          )}
+                        </g>
+                      );
+                    })}
 
-                  {/* Dashed Route Lines from Active Gate Zone OR User Pin to Closest Essential Amenities */}
-                  {closestResults.map((res) => {
-                    if (categoryFilter !== 'ALL' && res.category !== categoryFilter) return null;
-                    const display = getCategoryDisplay(res.category);
-                    return (
-                      <line
-                        key={res.amenity.id}
-                        x1={originX}
-                        y1={originY}
-                        x2={res.amenity.xPercent}
-                        y2={res.amenity.yPercent}
-                        stroke={display.colorHex}
-                        strokeWidth="0.7"
-                        strokeDasharray="1.6 1.2"
-                        strokeOpacity="0.9"
+                    {/* 2. Connected Main Terminal Headhouse / Body */}
+                    {activeTerminal.terminalBody && (() => {
+                      const body = activeTerminal.terminalBody;
+                      const bPoly =
+                        body.polygon && body.polygon.length >= 3
+                          ? body.polygon
+                          : rectToPolygon(body.bounds);
+                      const bodyPts = bPoly
+                        .map((p) => `${(p.x * 1.6).toFixed(1)},${p.y.toFixed(1)}`)
+                        .join(' ');
+                      const bx = body.bounds.x * 1.6;
+                      const by = body.bounds.y;
+                      const bw = body.bounds.width * 1.6;
+                      const bh = body.bounds.height;
+
+                      let stripRect = { x: bx, y: by, width: bw, height: 3.4 };
+                      let stripTextPos = { x: bx + bw / 2, y: by + 1.8 };
+                      let rotateStripText = false;
+                      if (body.landsideEdge === 'bottom') {
+                        stripRect = { x: bx, y: by + bh - 3.4, width: bw, height: 3.4 };
+                        stripTextPos = { x: bx + bw / 2, y: by + bh - 1.6 };
+                      } else if (body.landsideEdge === 'left') {
+                        stripRect = { x: bx, y: by, width: 4.4, height: bh };
+                        stripTextPos = { x: bx + 2.2, y: by + bh / 2 };
+                        rotateStripText = true;
+                      } else if (body.landsideEdge === 'right') {
+                        stripRect = { x: bx + bw - 4.4, y: by, width: 4.4, height: bh };
+                        stripTextPos = { x: bx + bw - 2.2, y: by + bh / 2 };
+                        rotateStripText = true;
+                      }
+
+                      const landsideText = isFr ? body.landsideLabelFr : body.landsideLabel;
+                      return (
+                        <g>
+                          <polygon
+                            points={bodyPts}
+                            strokeWidth="0.7"
+                            className="fill-white dark:fill-slate-900 stroke-slate-300 dark:stroke-slate-600"
+                          />
+                          {/* Landside Curb / Rail Edge Bar */}
+                          <rect
+                            x={stripRect.x}
+                            y={stripRect.y}
+                            width={stripRect.width}
+                            height={stripRect.height}
+                            rx="0.8"
+                            className="fill-slate-200/90 dark:fill-slate-800/95"
+                          />
+                          <text
+                            x={stripTextPos.x}
+                            y={stripTextPos.y}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fontSize="2.0"
+                            fontWeight="700"
+                            transform={
+                              rotateStripText
+                                ? `rotate(-90 ${stripTextPos.x} ${stripTextPos.y})`
+                                : undefined
+                            }
+                            className="fill-slate-700 dark:fill-slate-200 uppercase tracking-wider"
+                          >
+                            {landsideText}
+                          </text>
+
+                          {/* Check-in Marker */}
+                          <g
+                            transform={`translate(${(body.checkInPoint.x * 1.6).toFixed(1)}, ${body.checkInPoint.y.toFixed(1)})`}
+                          >
+                            <rect
+                              x="-6.5"
+                              y="-1.8"
+                              width="13"
+                              height="3.6"
+                              rx="1.2"
+                              className="fill-slate-100 dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-600"
+                              strokeWidth="0.3"
+                            />
+                            <text
+                              x="0"
+                              y="0.1"
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize="1.9"
+                              fontWeight="700"
+                              className="fill-slate-700 dark:fill-slate-200"
+                            >
+                              {isFr ? 'Enregistrement' : 'Check-in'}
+                            </text>
+                          </g>
+
+                          {/* Security Screening Landmark */}
+                          <g
+                            transform={`translate(${(body.securityPoint.x * 1.6).toFixed(1)}, ${body.securityPoint.y.toFixed(1)})`}
+                          >
+                            <rect
+                              x="-6.2"
+                              y="-1.8"
+                              width="12.4"
+                              height="3.6"
+                              rx="1.2"
+                              className="fill-amber-100 dark:fill-amber-950/90 stroke-amber-400 dark:stroke-amber-600/80"
+                              strokeWidth="0.35"
+                            />
+                            <text
+                              x="0"
+                              y="0.1"
+                              textAnchor="middle"
+                              dominantBaseline="central"
+                              fontSize="1.9"
+                              fontWeight="800"
+                              className="fill-amber-800 dark:fill-amber-300"
+                            >
+                              {isFr ? 'Sûreté' : 'Security'}
+                            </text>
+                          </g>
+
+                          {/* Arrivals / Baggage Claim Marker */}
+                          {body.baggagePoint && (
+                            <g
+                              transform={`translate(${(body.baggagePoint.x * 1.6).toFixed(1)}, ${body.baggagePoint.y.toFixed(1)})`}
+                            >
+                              <rect
+                                x="-6.2"
+                                y="-1.8"
+                                width="12.4"
+                                height="3.6"
+                                rx="1.2"
+                                className="fill-sky-50 dark:fill-sky-950/90 stroke-sky-300 dark:stroke-sky-700"
+                                strokeWidth="0.3"
+                              />
+                              <text
+                                x="0"
+                                y="0.1"
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fontSize="1.9"
+                                fontWeight="700"
+                                className="fill-sky-800 dark:fill-sky-300"
+                              >
+                                {isFr ? 'Bagages' : 'Baggage'}
+                              </text>
+                            </g>
+                          )}
+                        </g>
+                      );
+                    })()}
+
+                    {/* 3. Connected Clickable Gate Wings + Ordered Gate Numbers */}
+                    {activeTerminal.gateZones.map((zone) => {
+                      const poly =
+                        zone.armPolygon && zone.armPolygon.length >= 3
+                          ? zone.armPolygon
+                          : zone.armRect
+                            ? rectToPolygon(zone.armRect)
+                            : rectToPolygon({
+                                x: zone.xPercent - 10,
+                                y: zone.yPercent - 9,
+                                width: 20,
+                                height: 18
+                              });
+                      const ptsStr = poly
+                        .map((p) => `${(p.x * 1.6).toFixed(1)},${p.y.toFixed(1)}`)
+                        .join(' ');
+                      const isSelected = zone.id === activeZone.id && !userMarker;
+                      const labelPt = zone.labelPoint || { x: zone.xPercent, y: zone.yPercent };
+                      const zoneShortLabel = (isFr ? zone.labelFr : zone.label).split(' (')[0];
+
+                      return (
+                        <g
+                          key={zone.id}
+                          role="button"
+                          tabIndex={0}
+                          aria-label={isFr ? zone.labelFr : zone.label}
+                          onClick={() => {
+                            setSelectedZoneId(zone.id);
+                            setSelectedAmenityId(null);
+                            setUserMarker(null);
+                            manualOverrideRef.current = false;
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' || e.key === ' ') {
+                              e.preventDefault();
+                              setSelectedZoneId(zone.id);
+                              setSelectedAmenityId(null);
+                              setUserMarker(null);
+                              manualOverrideRef.current = false;
+                            }
+                          }}
+                          className="cursor-pointer group"
+                        >
+                          <title>{isFr ? zone.labelFr : zone.label}</title>
+                          <polygon
+                            points={ptsStr}
+                            strokeWidth={isSelected ? '0.9' : '0.6'}
+                            className={`transition-colors ${
+                              isSelected
+                                ? 'fill-purple-100/85 dark:fill-purple-950/65 stroke-purple-600 dark:stroke-purple-400'
+                                : 'fill-slate-50/95 dark:fill-slate-900/90 stroke-slate-300 dark:stroke-slate-700 group-hover:fill-purple-50/70 dark:group-hover:fill-slate-800'
+                            }`}
+                          />
+
+                          {/* Ordered Gate Numbers Along Wing Apron Edge */}
+                          {(zone.gates || []).map((gate, gIdx) => {
+                            const gx = gate.x * 1.6;
+                            const gy = gate.y;
+                            let lx = gx;
+                            let ly = gy;
+                            let anchor: 'start' | 'middle' | 'end' = 'middle';
+                            if (gate.side === 'left') {
+                              lx = Math.max(3.2, gx - 2.3);
+                              anchor = 'end';
+                            } else if (gate.side === 'right') {
+                              lx = Math.min(156.8, gx + 2.3);
+                              anchor = 'start';
+                            } else if (gate.side === 'top') {
+                              ly = Math.max(3.2, gy - 2.1);
+                            } else if (gate.side === 'bottom') {
+                              ly = Math.min(97.0, gy + 2.3);
+                            }
+                            return (
+                              <g key={`${zone.id}-g-${gate.num}-${gIdx}`} className="pointer-events-none">
+                                <circle
+                                  cx={gx}
+                                  cy={gy}
+                                  r="0.55"
+                                  className={
+                                    isSelected
+                                      ? 'fill-purple-600 dark:fill-purple-400'
+                                      : 'fill-slate-400 dark:fill-slate-500'
+                                  }
+                                />
+                                <text
+                                  x={lx}
+                                  y={ly}
+                                  textAnchor={anchor}
+                                  dominantBaseline="central"
+                                  fontSize="2.1"
+                                  fontWeight="700"
+                                  className="font-mono fill-slate-700 dark:fill-slate-300 select-none"
+                                >
+                                  {gate.num}
+                                </text>
+                              </g>
+                            );
+                          })}
+
+                          {/* Non-Overlapping Always-Visible Zone Label Inside Wing */}
+                          <text
+                            x={labelPt.x * 1.6}
+                            y={labelPt.y - (isSelected ? 2.2 : 1.0)}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fontSize="2.5"
+                            fontWeight="800"
+                            className={`pointer-events-none select-none ${
+                              isSelected
+                                ? 'fill-purple-900 dark:fill-purple-200'
+                                : 'fill-slate-800 dark:fill-slate-200'
+                            }`}
+                          >
+                            {zoneShortLabel}
+                          </text>
+                          <text
+                            x={labelPt.x * 1.6}
+                            y={labelPt.y + (isSelected ? 0.5 : 1.8)}
+                            textAnchor="middle"
+                            dominantBaseline="central"
+                            fontSize="2.0"
+                            fontWeight="600"
+                            className="font-mono pointer-events-none select-none fill-slate-500 dark:fill-slate-400"
+                          >
+                            {zone.gateRange}
+                          </text>
+
+                          {/* Explicit "You are here" Badge on Selected Zone */}
+                          {isSelected && (
+                            <g
+                              transform={`translate(${(labelPt.x * 1.6).toFixed(1)}, ${Math.min(93, labelPt.y + 4.3).toFixed(1)})`}
+                              className="pointer-events-none"
+                            >
+                              <rect
+                                x="-10.5"
+                                y="-1.9"
+                                width="21"
+                                height="3.8"
+                                rx="1.9"
+                                className="fill-purple-600 dark:fill-purple-500"
+                              />
+                              <text
+                                x="0"
+                                y="0.1"
+                                textAnchor="middle"
+                                dominantBaseline="central"
+                                fontSize="1.9"
+                                fontWeight="800"
+                                className="fill-white uppercase tracking-wider"
+                              >
+                                {isFr ? 'VOUS ÊTES ICI' : 'YOU ARE HERE'}
+                              </text>
+                            </g>
+                          )}
+                        </g>
+                      );
+                    })}
+
+                    {/* 4. AT MOST ONE Walking Route Line to Selected Active Amenity ONLY */}
+                    {activeAmenity &&
+                      (categoryFilter === 'ALL' || activeAmenity.category === categoryFilter) && (
+                        <g className="pointer-events-none">
+                          <circle
+                            cx={originX * 1.6}
+                            cy={originY}
+                            r="2.0"
+                            className="fill-purple-500/20 stroke-purple-600 dark:stroke-purple-400"
+                            strokeWidth="0.5"
+                          />
+                          <line
+                            x1={originX * 1.6}
+                            y1={originY}
+                            x2={activeAmenity.xPercent * 1.6}
+                            y2={activeAmenity.yPercent}
+                            strokeWidth="1.4"
+                            strokeLinecap="round"
+                            className="stroke-white/75 dark:stroke-slate-950/80"
+                          />
+                          <line
+                            x1={originX * 1.6}
+                            y1={originY}
+                            x2={activeAmenity.xPercent * 1.6}
+                            y2={activeAmenity.yPercent}
+                            stroke="#9333ea"
+                            strokeWidth="0.85"
+                            strokeDasharray="2.2 1.4"
+                            strokeLinecap="round"
+                          />
+                          <circle
+                            cx={activeAmenity.xPercent * 1.6}
+                            cy={activeAmenity.yPercent}
+                            r="2.9"
+                            fill="none"
+                            stroke="#9333ea"
+                            strokeWidth="0.55"
+                          />
+                        </g>
+                      )}
+
+                    {/* 5. Rotated Real-World North Compass Rose (Top-Right Apron) */}
+                    <g transform="translate(150.5, 9.5)" className="pointer-events-none">
+                      <circle
+                        cx="0"
+                        cy="0"
+                        r="6.2"
+                        className="fill-white/95 dark:fill-slate-900/95 stroke-slate-300 dark:stroke-slate-700"
+                        strokeWidth="0.45"
                       />
+                      <g transform={`rotate(${-(activeTerminal.compassDeg ?? 0)})`}>
+                        <polygon points="0,-4.4 1.3,0.4 0,-0.4 -1.3,0.4" className="fill-rose-600 dark:fill-rose-500" />
+                        <polygon points="0,4.2 1.1,0.4 0,0.9 -1.1,0.4" className="fill-slate-300 dark:fill-slate-600" />
+                        <text
+                          x="0"
+                          y="-4.9"
+                          textAnchor="middle"
+                          dominantBaseline="central"
+                          fontSize="2.1"
+                          fontWeight="900"
+                          className="fill-slate-800 dark:fill-slate-100"
+                        >
+                          N
+                        </text>
+                      </g>
+                    </g>
+                  </svg>
+
+                  {/* Interactive Zone-Level Amenity Pins (100% Inside Terminal Envelope) */}
+                  {activeTerminal.amenities.map((amenity) => {
+                    if (categoryFilter !== 'ALL' && amenity.category !== categoryFilter) return null;
+                    const display = getCategoryDisplay(amenity.category);
+                    const Icon = display.Icon;
+                    const isPinSelected = activeAmenity?.id === amenity.id;
+                    return (
+                      <button
+                        key={amenity.id}
+                        type="button"
+                        onClick={() => setSelectedAmenityId(amenity.id)}
+                        aria-label={isFr ? amenity.nameFr : amenity.name}
+                        title={isFr ? amenity.nameFr : amenity.name}
+                        style={{
+                          left: `${amenity.xPercent}%`,
+                          top: `${amenity.yPercent}%`
+                        }}
+                        className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 w-6 h-6 sm:w-7 sm:h-7 rounded-full flex items-center justify-center shadow-md border border-white/80 dark:border-slate-900/80 transition-transform cursor-pointer ${
+                          display.pinBg
+                        } ${isPinSelected ? 'scale-125 ring-4 ring-purple-500/70 dark:ring-white/70 z-30' : 'hover:scale-110'}`}
+                      >
+                        <Icon className="w-3.5 h-3.5" />
+                      </button>
                     );
                   })}
-                </svg>
 
-                {/* Interactive Gate Zone Blocks */}
-                {activeTerminal.gateZones.map((zone) => {
-                  const isSelected = zone.id === activeZone.id && !userMarker;
-                  return (
-                    <button
-                      key={zone.id}
-                      type="button"
-                      onClick={() => {
-                        setSelectedZoneId(zone.id);
-                        setSelectedAmenityId(null);
-                        setUserMarker(null);
-                        manualOverrideRef.current = false;
+                  {/* Draggable On-Device User Marker ("You are here") */}
+                  {userMarker && (
+                    <div
+                      role="slider"
+                      tabIndex={0}
+                      aria-label={isFr ? 'Votre position approximative déplaçable' : 'Your draggable approximate position marker'}
+                      aria-valuenow={Math.round(userMarker.xPercent)}
+                      onPointerDown={(e) => {
+                        e.stopPropagation();
+                        (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+                        setIsDraggingPin(true);
                       }}
                       style={{
-                        left: `${zone.xPercent}%`,
-                        top: `${zone.yPercent}%`
+                        left: `${userMarker.xPercent}%`,
+                        top: `${userMarker.yPercent}%`
                       }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 z-10 px-2.5 py-1.5 rounded-xl border text-center transition-all cursor-pointer shadow-sm ${
-                        isSelected
-                          ? 'bg-purple-600 text-white border-purple-300 ring-2 ring-purple-400/40 scale-105'
-                          : 'bg-slate-800/95 text-slate-200 border-slate-600 hover:border-purple-400'
-                      }`}
+                      className="absolute -translate-x-1/2 -translate-y-1/2 z-40 flex flex-col items-center cursor-grab active:cursor-grabbing"
                     >
-                      <div className="text-[10px] font-black leading-tight whitespace-nowrap">
-                        {isFr ? zone.labelFr : zone.label}
+                      <div className="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 border-2 border-white shadow-lg flex items-center justify-center ring-4 ring-emerald-400/40">
+                        {compassActive && deviceHeadingDeg !== null ? (
+                          <Navigation
+                            className="w-4 h-4 transition-transform"
+                            style={{ transform: `rotate(${deviceHeadingDeg}deg)` }}
+                          />
+                        ) : (
+                          <LocateFixed className="w-4 h-4" />
+                        )}
                       </div>
-                      <div className="text-[9px] font-mono opacity-80">
-                        {isSelected ? (isFr ? 'Zone active' : 'Selected') : zone.gateRange}
-                      </div>
-                    </button>
-                  );
-                })}
-
-                {/* Interactive Zone-Level Amenity Pins */}
-                {activeTerminal.amenities.map((amenity) => {
-                  if (categoryFilter !== 'ALL' && amenity.category !== categoryFilter) return null;
-                  const display = getCategoryDisplay(amenity.category);
-                  const Icon = display.Icon;
-                  const isPinSelected = activeAmenity?.id === amenity.id;
-                  return (
-                    <button
-                      key={amenity.id}
-                      type="button"
-                      onClick={() => setSelectedAmenityId(amenity.id)}
-                      aria-label={isFr ? amenity.nameFr : amenity.name}
-                      title={isFr ? amenity.nameFr : amenity.name}
-                      style={{
-                        left: `${amenity.xPercent}%`,
-                        top: `${amenity.yPercent}%`
-                      }}
-                      className={`absolute -translate-x-1/2 -translate-y-1/2 z-20 w-7 h-7 rounded-full flex items-center justify-center shadow-md border border-white/40 transition-transform cursor-pointer ${
-                        display.pinBg
-                      } ${isPinSelected ? 'scale-125 ring-4 ring-white/60 z-30' : 'hover:scale-110'}`}
-                    >
-                      <Icon className="w-3.5 h-3.5" />
-                    </button>
-                  );
-                })}
-
-                {/* Draggable On-Device User Marker ("You — approx.") */}
-                {userMarker && (
-                  <div
-                    role="slider"
-                    tabIndex={0}
-                    aria-label={isFr ? 'Votre position approximative déplaçable' : 'Your draggable approximate position marker'}
-                    aria-valuenow={Math.round(userMarker.xPercent)}
-                    onPointerDown={(e) => {
-                      e.stopPropagation();
-                      (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
-                      setIsDraggingPin(true);
-                    }}
-                    style={{
-                      left: `${userMarker.xPercent}%`,
-                      top: `${userMarker.yPercent}%`
-                    }}
-                    className="absolute -translate-x-1/2 -translate-y-1/2 z-40 flex flex-col items-center cursor-grab active:cursor-grabbing"
-                  >
-                    <div className="w-8 h-8 rounded-full bg-emerald-500 text-slate-950 border-2 border-white shadow-lg flex items-center justify-center ring-4 ring-emerald-400/35">
-                      {compassActive && deviceHeadingDeg !== null ? (
-                        <Navigation
-                          className="w-4 h-4 transition-transform"
-                          style={{ transform: `rotate(${deviceHeadingDeg}deg)` }}
-                        />
-                      ) : (
-                        <LocateFixed className="w-4 h-4" />
-                      )}
+                      <span className="mt-1 px-1.5 py-0.5 rounded bg-emerald-950/95 text-emerald-200 border border-emerald-500/60 text-[9px] font-black whitespace-nowrap tabular-nums">
+                        {userMarker.accuracyMeters
+                          ? isFr
+                            ? `Vous êtes ici (~${userMarker.accuracyMeters} m)`
+                            : `You are here (~${userMarker.accuracyMeters} m)`
+                          : isFr
+                            ? 'Vous êtes ici'
+                            : 'You are here'}
+                      </span>
                     </div>
-                    <span className="mt-1 px-1.5 py-0.5 rounded bg-emerald-950/90 text-emerald-200 border border-emerald-500/50 text-[9px] font-black whitespace-nowrap tabular-nums">
-                      {userMarker.accuracyMeters
-                        ? isFr
-                          ? `Vous (~${userMarker.accuracyMeters} m)`
-                          : `You (~${userMarker.accuracyMeters} m)`
-                        : isFr
-                          ? 'Votre repère'
-                          : 'Your pin'}
-                    </span>
-                  </div>
-                )}
+                  )}
+                </div>
               </div>
 
-              {/* Schematic Legend + Pin Inspector + Compass/Bearing Direction */}
-              <div className="px-4 py-3 bg-slate-900/95 border-t border-slate-800 space-y-2.5 text-[11px]">
+              {/* Schematic Legend + Pin Inspector + Compass Bearing + OSM Attribution */}
+              <div className="px-4 py-3 bg-white/95 dark:bg-slate-900/95 border-t border-slate-200 dark:border-slate-800 space-y-2.5 text-[11px]">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                  <div className="flex flex-wrap items-center gap-4 text-slate-300">
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-slate-700 dark:text-slate-300">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-purple-500 inline-block" />
+                      <span className="w-2.5 h-2.5 rounded-full bg-purple-600 inline-block" />
                       <span>{isFr ? 'Zone active' : 'Selected Zone'}</span>
                     </span>
                     <span className="inline-flex items-center gap-1.5">
@@ -1462,13 +1852,23 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                       <span className="w-2.5 h-2.5 rounded-full bg-sky-500 inline-block" />
                       <span>{isFr ? 'Trains / Sorties' : 'Rail / Exits'}</span>
                     </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="w-5 border-t-2 border-dashed border-purple-600 dark:border-purple-400 inline-block" />
+                      <span>
+                        {isFr ? 'Trajet à pied vers le point sélectionné' : 'Walking route to selected amenity'}
+                      </span>
+                    </span>
                   </div>
 
                   {activeAmenity && (
-                    <div className="px-3 py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-100 flex flex-wrap items-center gap-2">
+                    <div className="px-3 py-1.5 rounded-xl bg-purple-50 dark:bg-slate-800 border border-purple-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 flex flex-wrap items-center gap-2">
                       <span className="font-bold">{isFr ? activeAmenity.nameFr : activeAmenity.name}</span>
                       <span className="text-slate-400">·</span>
-                      <span className="font-mono tabular-nums text-cyan-300 font-bold">
+                      <span className="text-purple-700 dark:text-purple-300 font-semibold">
+                        {getNearestGateForAmenity(activeAmenity, activeTerminal, isFr).anchorLabel}
+                      </span>
+                      <span className="text-slate-400">·</span>
+                      <span className="font-mono tabular-nums text-cyan-700 dark:text-cyan-300 font-bold">
                         ~{getDistanceMeters(activeAmenity)} m (
                         {estimateWalkMinutes(getDistanceMeters(activeAmenity))} min)
                       </span>
@@ -1477,11 +1877,20 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                 </div>
 
                 {activeAmenity && activeAmenityGuidance && (
-                  <div className="px-3 py-2 rounded-xl bg-slate-800/80 border border-slate-700/80 text-slate-200 flex items-center gap-2">
-                    <Navigation className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
+                  <div className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 text-slate-800 dark:text-slate-200 flex items-center gap-2">
+                    <Navigation className="w-3.5 h-3.5 text-purple-600 dark:text-cyan-400 shrink-0" />
                     <span>{activeAmenityGuidance.guidanceText}</span>
                   </div>
                 )}
+
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 pt-2 border-t border-slate-200/80 dark:border-slate-800 text-[10px] text-slate-500 dark:text-slate-400">
+                  <span>
+                    {isFr
+                      ? 'Plan basé sur les données OpenStreetMap © Contributeurs OpenStreetMap'
+                      : 'Layout based on OpenStreetMap data © OpenStreetMap contributors'}
+                  </span>
+                  <span>{estimateDisclaimer}</span>
+                </div>
               </div>
             </div>
 
@@ -1528,6 +1937,10 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                         {isFr ? res.amenity.nameFr : res.amenity.name}
                       </div>
                       <div className="text-[11px] text-slate-600 dark:text-slate-400">
+                        <span className="font-semibold text-purple-700 dark:text-purple-300">
+                          {getNearestGateForAmenity(res.amenity, activeTerminal, isFr).anchorLabel}
+                        </span>
+                        {' · '}
                         {isFr ? res.amenity.zoneLabelFr : res.amenity.zoneLabel}
                       </div>
                       {(res.amenity.isAccessible || res.amenity.hasBabyChanging) && (
@@ -1577,6 +1990,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                   const dist = getDistanceMeters(amenity);
                   const mins = estimateWalkMinutes(dist);
                   const isSelected = activeAmenity?.id === amenity.id;
+                  const nearestGate = getNearestGateForAmenity(amenity, activeTerminal, isFr);
 
                   return (
                     <div
@@ -1598,7 +2012,7 @@ export const TerminalMapsTool: React.FC<TerminalMapsToolProps> = ({
                           </span>
                         </div>
                         <div className="text-[11px] font-semibold text-purple-700 dark:text-purple-300">
-                          {isFr ? amenity.zoneLabelFr : amenity.zoneLabel}
+                          {nearestGate.anchorLabel} · {isFr ? amenity.zoneLabelFr : amenity.zoneLabel}
                         </div>
                         <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                           {isFr ? amenity.locationDescriptionFr : amenity.locationDescription}

@@ -19,7 +19,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         slug: 'london-heathrow-terminal-5',
         terminalName: 'Terminal 5 (T5A, Satellite T5B & Satellite T5C)',
         terminalNameFr: 'Aérogare 5 (T5A, Satellite T5B et Satellite T5C)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 51.4720,
         centerLng: -0.4882,
         isFreePreview: true,
@@ -159,44 +159,44 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         slug: 'london-heathrow-terminal-3',
         terminalName: 'Terminal 3 (Gates 1–42)',
         terminalNameFr: 'Aérogare 3 (Portes 1–42)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 51.4713,
         centerLng: -0.4563,
         isFreePreview: false,
-        airsideNote: 'Main departures lounge branches into Pier 5 (Gates 23–36) and Pier 7 (Gates 1–22 & 38–42). Long walks up to 15–20 minutes to far gates.',
-        airsideNoteFr: 'Le salon central mène à la jetée 5 (portes 23–36) et à la jetée 7 (portes 1–22 et 38–42). Prévoyez jusqu’à 15–20 min de marche pour les portes éloignées.',
+        airsideNote: 'Main departures lounge branches into North Wing (Gates 23–36) and South Wing (Gates 1–22 & 38–42). Long walks up to 15–20 minutes to far gates.',
+        airsideNoteFr: 'Le salon central mène à l’aile Nord (portes 23–36) et à l’aile Sud (portes 1–22 et 38–42). Prévoyez jusqu’à 15–20 min de marche pour les portes éloignées.',
         securityCheckpointLabel: 'Terminal 3 Central Departures Security',
         securityCheckpointLabelFr: 'Contrôle de sûreté central Aérogare 3',
         gateZones: [
           { id: 't3-lounge', label: 'Main Lounge & Lounges A–H', labelFr: 'Salon central et Salons A–H', gateRange: 'Central', xPercent: 22, yPercent: 48, widthPercent: 24, lat: 51.4719, lng: -0.4547 },
-          { id: 't3-pier5', label: 'Pier 5 (Gates 23–36)', labelFr: 'Jetée 5 (Portes 23–36)', gateRange: '23–36', xPercent: 54, yPercent: 30, widthPercent: 24, lat: 51.4716, lng: -0.4576 },
-          { id: 't3-pier7', label: 'Pier 7 (Gates 1–22, 38–42)', labelFr: 'Jetée 7 (Portes 1–22, 38–42)', gateRange: '1–22, 38–42', xPercent: 76, yPercent: 64, widthPercent: 24, lat: 51.4694, lng: -0.4579 }
+          { id: 't3-wing5', label: 'North Wing (Gates 23–36)', labelFr: 'Aile Nord (Portes 23–36)', gateRange: '23–36', xPercent: 54, yPercent: 30, widthPercent: 24, lat: 51.4716, lng: -0.4576 },
+          { id: 't3-wing7', label: 'South Wing (Gates 1–22, 38–42)', labelFr: 'Aile Sud (Portes 1–22, 38–42)', gateRange: '1–22, 38–42', xPercent: 76, yPercent: 64, widthPercent: 24, lat: 51.4694, lng: -0.4579 }
         ],
         amenities: [
           {
             id: 'lhr3-w1', category: 'WATER', name: 'Water Refill Fountain — T3 Central & Gate 24', nameFr: 'Fontaine d’eau — Centre T3 et Porte 24',
-            zoneId: 't3-lounge', zoneLabel: 'Central Departure Lounge & Pier 5 entrance', zoneLabelFr: 'Salon central et entrée jetée 5',
+            zoneId: 't3-lounge', zoneLabel: 'Central Departure Lounge & North Wing entrance', zoneLabelFr: 'Salon central et entrée aile Nord',
             locationDescription: 'Chilled drinking water bottle refill stations past security.',
             locationDescriptionFr: 'Fontaines d’eau fraîche filtrée après le contrôle sûreté.',
             isColdFiltered: true, xPercent: 30, yPercent: 40
           },
           {
-            id: 'lhr3-w2', category: 'WATER', name: 'Water Refill — Pier 7 Concourse (Near Gate 11)', nameFr: 'Fontaine d’eau — Jetée 7 (près porte 11)',
-            zoneId: 't3-pier7', zoneLabel: 'Near Gate 11 corridor', zoneLabelFr: 'Près du couloir porte 11',
-            locationDescription: 'Bottle refill tap adjacent to Pier 7 washrooms.',
-            locationDescriptionFr: 'Point d’eau à côté des toilettes de la jetée 7.',
+            id: 'lhr3-w2', category: 'WATER', name: 'Water Refill — South Wing Concourse (Near Gate 11)', nameFr: 'Fontaine d’eau — Aile Sud (près porte 11)',
+            zoneId: 't3-wing7', zoneLabel: 'Near Gate 11 corridor', zoneLabelFr: 'Près du couloir porte 11',
+            locationDescription: 'Bottle refill tap adjacent to South Wing washrooms.',
+            locationDescriptionFr: 'Point d’eau à côté des toilettes de l’aile Sud.',
             isColdFiltered: true, xPercent: 74, yPercent: 56
           },
           {
-            id: 'lhr3-r1', category: 'RESTROOM', name: 'Accessible & Family Washrooms — Central & Pier 7', nameFr: 'Toilettes accessibles et familiales — Centre et Jetée 7',
-            zoneId: 't3-pier5', zoneLabel: 'Central Lounge & Pier 5 mid-corridor (Gate 28)', zoneLabelFr: 'Salon central et milieu jetée 5 (Porte 28)',
+            id: 'lhr3-r1', category: 'RESTROOM', name: 'Accessible & Family Washrooms — Central & South Wing', nameFr: 'Toilettes accessibles et familiales — Centre et Aile Sud',
+            zoneId: 't3-wing5', zoneLabel: 'Central Lounge & North Wing mid-corridor (Gate 28)', zoneLabelFr: 'Salon central et milieu aile Nord (Porte 28)',
             locationDescription: 'Step-free PRM toilets and baby changing suites.',
             locationDescriptionFr: 'Toilettes accessibles sans seuil et salles à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 54, yPercent: 38
           },
           {
             id: 'lhr3-p1', category: 'POWER', name: 'Charging Tables & UK / USB Power — T3 Seating', nameFr: 'Tables et prises UK / USB — Sièges T3',
-            zoneId: 't3-lounge', zoneLabel: 'Main Lounge seating & Pier 5/7 gate benches', zoneLabelFr: 'Salon central et banquettes des jetées',
+            zoneId: 't3-lounge', zoneLabel: 'Main Lounge seating & North/South Wing gate benches', zoneLabelFr: 'Salon central et banquettes des ailes',
             locationDescription: 'UK 3-pin sockets and USB ports along gate seating rows.',
             locationDescriptionFr: 'Prises britanniques 3 broches et ports USB.',
             xPercent: 26, yPercent: 58
@@ -231,14 +231,14 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'lhr3-pr1', category: 'PRAYER', name: 'Multi-Faith Prayer Room — T3 Airside', nameFr: 'Salle de prière multiconfessionnelle — T3',
-            zoneId: 't3-pier5', zoneLabel: 'Airside corridor between Main Lounge and Pier 5', zoneLabelFr: 'Couloir après sûreté vers la jetée 5',
+            zoneId: 't3-wing5', zoneLabel: 'Airside corridor between Main Lounge and North Wing', zoneLabelFr: 'Couloir après sûreté vers l’aile Nord',
             locationDescription: 'Open 24h quiet prayer & meditation room.',
             locationDescriptionFr: 'Salle de recueillement et de prière accessible 24 h/24.',
             xPercent: 46, yPercent: 24
           },
           {
             id: 'lhr3-kp1', category: 'KIDS_PLAY', name: 'Heathrow Stay & Play Area — T3', nameFr: 'Espace jeux enfants Stay & Play — T3',
-            zoneId: 't3-lounge', zoneLabel: 'Near Lounge Area B & Pier 5 junction', zoneLabelFr: 'Près de la zone B et jetée 5',
+            zoneId: 't3-lounge', zoneLabel: 'Near Lounge Area B & North Wing junction', zoneLabelFr: 'Près de la zone B et aile Nord',
             locationDescription: 'Dedicated soft-play zone for young children before boarding.',
             locationDescriptionFr: 'Aire de jeux couverte pour enfants avant l’embarquement.',
             xPercent: 34, yPercent: 32
@@ -252,7 +252,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'lhr3-inf1', category: 'INFO_TRANSIT', name: 'T3 Flight Connections & Assistance Desk', nameFr: 'Comptoir Correspondances et Accueil T3',
-            zoneId: 't3-pier5', zoneLabel: 'Purple Flight Connections bus hub & Central Desk', zoneLabelFr: 'Centre des correspondances bus T3',
+            zoneId: 't3-wing5', zoneLabel: 'Purple Flight Connections bus hub & Central Desk', zoneLabelFr: 'Centre des correspondances bus T3',
             locationDescription: 'Inter-terminal airside bus hub linking T3 with T2, T4 & T5.',
             locationDescriptionFr: 'Navettes côté piste reliant T3 aux terminaux T2, T4 et T5.',
             xPercent: 48, yPercent: 36
@@ -292,7 +292,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         slug: 'paris-cdg-terminal-2e',
         terminalName: 'Terminal 2E (Halls K, L & M)',
         terminalNameFr: 'Aérogare 2E (Halls K, L et M)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 49.0036,
         centerLng: 2.5762,
         airsideNote: 'Main concourse Hall K (K21–K55) links airside via automated Lisa shuttle to Satellite Hall L (L21–L53) and Hall M (M21–M50).',
@@ -429,7 +429,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         slug: 'paris-cdg-terminal-1',
         terminalName: 'Terminal 1 (Central Rotunda & Satellites 1–7)',
         terminalNameFr: 'Aérogare 1 (Rotonde centrale et Satellites 1 à 7)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 49.0138,
         centerLng: 2.5425,
         isFreePreview: false,
@@ -518,127 +518,127 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
       {
         id: 'ams-main',
         slug: 'amsterdam-schiphol-terminal',
-        terminalName: 'Main Terminal (Piers D–G)',
-        terminalNameFr: 'Aérogare principale (Jetées D à G)',
-        layoutType: 'CONCOURSE_Y',
+        terminalName: 'Main Terminal (Concourses D–G)',
+        terminalNameFr: 'Aérogare principale (Halls D à G)',
+        layoutType: 'Y_HUB',
         centerLat: 52.3105,
         centerLng: 4.7683,
-        airsideNote: 'Single interconnected terminal roof; Piers D–G serve predominantly non-Schengen/long-haul flights via Lounge 2 & Lounge 3.',
-        airsideNoteFr: 'Aérogare unique interconnectée; les jetées D à G desservent principalement les vols hors Schengen via les salons 2 et 3.',
+        airsideNote: 'Single interconnected terminal roof; Concourses D–G serve predominantly non-Schengen/long-haul flights via Lounge 2 & Lounge 3.',
+        airsideNoteFr: 'Aérogare unique interconnectée; les ailes D à G desservent principalement les vols hors Schengen via les salons 2 et 3.',
         securityCheckpointLabel: 'Departures 2 & 3 Central Security Filter',
         securityCheckpointLabelFr: 'Contrôle sûreté central Départs 2 et 3',
         gateZones: [
-          { id: 'pier-d', label: 'Pier D (D1–D87)', labelFr: 'Jetée D (D1–D87)', gateRange: 'D1–D87', xPercent: 22, yPercent: 48, widthPercent: 22, lat: 52.3121, lng: 4.7634 },
-          { id: 'pier-ef', label: 'Piers E & F (E1–F9)', labelFr: 'Jetées E et F (E1–F9)', gateRange: 'E1–F9', xPercent: 52, yPercent: 34, widthPercent: 24, lat: 52.3108, lng: 4.7695 },
-          { id: 'pier-g', label: 'Pier G (G1–G9)', labelFr: 'Jetée G (G1–G9)', gateRange: 'G1–G9', xPercent: 80, yPercent: 56, widthPercent: 20, lat: 52.3078, lng: 4.7720 }
+          { id: 'wing-d', label: 'Wing D (D1–D87)', labelFr: 'Aile D (D1–D87)', gateRange: 'D1–D87', xPercent: 22, yPercent: 48, widthPercent: 22, lat: 52.3121, lng: 4.7634 },
+          { id: 'wing-ef', label: 'Wings E & F (E1–F9)', labelFr: 'Ailes E et F (E1–F9)', gateRange: 'E1–F9', xPercent: 52, yPercent: 34, widthPercent: 24, lat: 52.3108, lng: 4.7695 },
+          { id: 'wing-g', label: 'Wing G (G1–G9)', labelFr: 'Aile G (G1–G9)', gateRange: 'G1–G9', xPercent: 80, yPercent: 56, widthPercent: 20, lat: 52.3078, lng: 4.7720 }
         ],
         amenities: [
           {
-            id: 'ams-w1', category: 'WATER', name: 'Water Tap Point — Lounge 2 / Pier E Base', nameFr: 'Point d’eau potable — Salon 2 / Base jetée E',
-            zoneId: 'pier-ef', zoneLabel: 'Near Pier E entrance & Lounge 2', zoneLabelFr: 'Entrée de la jetée E / Salon 2',
+            id: 'ams-w1', category: 'WATER', name: 'Water Tap Point — Lounge 2 / Wing E Base', nameFr: 'Point d’eau potable — Salon 2 / Base aile E',
+            zoneId: 'wing-ef', zoneLabel: 'Near Wing E entrance & Lounge 2', zoneLabelFr: 'Entrée de l’aile E / Salon 2',
             locationDescription: 'Schiphol tap-water refill station (clean Dutch drinking water).',
             locationDescriptionFr: 'Fontaine d’eau potable gratuite Schiphol pour gourdes.',
             isColdFiltered: true, xPercent: 52, yPercent: 28,
-            distancesFromZones: { 'pier-d': 185, 'pier-ef': 45, 'pier-g': 210 }
+            distancesFromZones: { 'wing-d': 185, 'wing-ef': 45, 'wing-g': 210 }
           },
           {
-            id: 'ams-w2', category: 'WATER', name: 'Water Tap Point — Pier D Mid', nameFr: 'Point d’eau — Milieu jetée D',
-            zoneId: 'pier-d', zoneLabel: 'Near Gate D24 corridor', zoneLabelFr: 'Près du couloir porte D24',
-            locationDescription: 'Bottle refill tap next to central Pier D restrooms.',
-            locationDescriptionFr: 'Point d’eau à côté des toilettes centrales de la jetée D.',
+            id: 'ams-w2', category: 'WATER', name: 'Water Tap Point — Wing D Mid', nameFr: 'Point d’eau — Milieu aile D',
+            zoneId: 'wing-d', zoneLabel: 'Near Gate D24 corridor', zoneLabelFr: 'Près du couloir porte D24',
+            locationDescription: 'Bottle refill tap next to central Wing D restrooms.',
+            locationDescriptionFr: 'Point d’eau à côté des toilettes centrales de l’aile D.',
             isColdFiltered: true, xPercent: 24, yPercent: 36,
-            distancesFromZones: { 'pier-d': 50, 'pier-ef': 195, 'pier-g': 360 }
+            distancesFromZones: { 'wing-d': 50, 'wing-ef': 195, 'wing-g': 360 }
           },
           {
-            id: 'ams-r1', category: 'RESTROOM', name: 'Accessible & Baby Care — Lounge 2 / Pier D', nameFr: 'Toilettes accessibles et espace bébé — Salon 2 / D',
-            zoneId: 'pier-d', zoneLabel: 'Base of Pier D near D12', zoneLabelFr: 'Début de la jetée D près de D12',
+            id: 'ams-r1', category: 'RESTROOM', name: 'Accessible & Baby Care — Lounge 2 / Wing D', nameFr: 'Toilettes accessibles et espace bébé — Salon 2 / D',
+            zoneId: 'wing-d', zoneLabel: 'Base of Wing D near D12', zoneLabelFr: 'Début de l’aile D près de D12',
             locationDescription: 'PRM restrooms and dedicated Baby Care Lounge signage nearby.',
             locationDescriptionFr: 'Toilettes PMR accessibles et espace soins bébé à proximité.',
             isAccessible: true, hasBabyChanging: true, xPercent: 22, yPercent: 60,
-            distancesFromZones: { 'pier-d': 45, 'pier-ef': 165, 'pier-g': 340 }
+            distancesFromZones: { 'wing-d': 45, 'wing-ef': 165, 'wing-g': 340 }
           },
           {
-            id: 'ams-r2', category: 'RESTROOM', name: 'Pier G Restrooms — G4', nameFr: 'Toilettes jetée G — Porte G4',
-            zoneId: 'pier-g', zoneLabel: 'Near Gate G4 corridor', zoneLabelFr: 'Près du couloir porte G4',
+            id: 'ams-r2', category: 'RESTROOM', name: 'Wing G Restrooms — G4', nameFr: 'Toilettes aile G — Porte G4',
+            zoneId: 'wing-g', zoneLabel: 'Near Gate G4 corridor', zoneLabelFr: 'Près du couloir porte G4',
             locationDescription: 'Accessible toilets and changing tables for widebody gates.',
             locationDescriptionFr: 'Toilettes accessibles et tables à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 80, yPercent: 66,
-            distancesFromZones: { 'pier-d': 350, 'pier-ef': 215, 'pier-g': 40 }
+            distancesFromZones: { 'wing-d': 350, 'wing-ef': 215, 'wing-g': 40 }
           },
           {
-            id: 'ams-p1', category: 'POWER', name: 'Workstations & Power Seating — Piers E/F', nameFr: 'Bureaux et prises — Jetées E/F',
-            zoneId: 'pier-ef', zoneLabel: 'Lounge 2 & Gate E4–E8 tables', zoneLabelFr: 'Tables Salon 2 et portes E4–E8',
+            id: 'ams-p1', category: 'POWER', name: 'Workstations & Power Seating — Wings E/F', nameFr: 'Bureaux et prises — Ailes E/F',
+            zoneId: 'wing-ef', zoneLabel: 'Lounge 2 & Gate E4–E8 tables', zoneLabelFr: 'Tables Salon 2 et portes E4–E8',
             locationDescription: 'Type F Europlug 230V outlets and USB ports along seating desks.',
             locationDescriptionFr: 'Prises européennes 230 V type F et ports USB sur les tables.',
             xPercent: 56, yPercent: 46,
-            distancesFromZones: { 'pier-d': 180, 'pier-ef': 35, 'pier-g': 195 }
+            distancesFromZones: { 'wing-d': 180, 'wing-ef': 35, 'wing-g': 195 }
           },
           {
             id: 'ams-lg1', category: 'LOUNGE', name: 'KLM Crown Lounge 52 & Aspire Lounge — Lounge 2', nameFr: 'Salons KLM Crown 52 et Aspire — Lounge 2',
-            zoneId: 'pier-ef', zoneLabel: 'Between Piers E & F (Crown Lounge 52)', zoneLabelFr: 'Entre les jetées E et F (Crown Lounge 52)',
+            zoneId: 'wing-ef', zoneLabel: 'Between Wings E & F (Crown Lounge 52)', zoneLabelFr: 'Entre les ailes E et F (Crown Lounge 52)',
             locationDescription: 'Flagship KLM Non-Schengen Crown Lounge 52 plus Aspire Lounge 41.',
             locationDescriptionFr: 'Grand salon KLM Crown 52 hors Schengen et salon Aspire 41.',
             xPercent: 58, yPercent: 32
           },
           {
             id: 'ams-fc1', category: 'FOOD_COFFEE', name: 'Dutch Bar & Kitchen, McDonald’s & Starbucks — Lounge 2/3', nameFr: 'Dutch Bar & Kitchen, cafés et restauration rapide — Lounge 2/3',
-            zoneId: 'pier-ef', zoneLabel: 'Holland Boulevard & Lounge 2 plaza', zoneLabelFr: 'Holland Boulevard et place Lounge 2',
+            zoneId: 'wing-ef', zoneLabel: 'Holland Boulevard & Lounge 2 plaza', zoneLabelFr: 'Holland Boulevard et place Lounge 2',
             locationDescription: '24/7 grab-and-go cafés, Starbucks, Heineken Bar, and Dutch sit-down eateries.',
             locationDescriptionFr: 'Cafés ouverts en continu, restaurants néerlandais et comptoirs rapides.',
             xPercent: 48, yPercent: 40
           },
           {
             id: 'ams-ph1', category: 'PHARMACY', name: 'Schiphol Airport Pharmacy / Etos — Lounge 2 & Plaza', nameFr: 'Pharmacie Etos / Schiphol — Lounge 2 et Plaza',
-            zoneId: 'pier-d', zoneLabel: 'Holland Boulevard & landside Schiphol Plaza', zoneLabelFr: 'Holland Boulevard et Schiphol Plaza',
+            zoneId: 'wing-d', zoneLabel: 'Holland Boulevard & landside Schiphol Plaza', zoneLabelFr: 'Holland Boulevard et Schiphol Plaza',
             locationDescription: 'Etos drugstores airside and main Airport Pharmacy at Schiphol Plaza.',
             locationDescriptionFr: 'Parapharmacies Etos côté piste et pharmacie officielle à Schiphol Plaza.',
             xPercent: 28, yPercent: 52
           },
           {
             id: 'ams-nu1', category: 'NURSING', name: 'Schiphol Baby Care Lounge — Holland Boulevard', nameFr: 'Salon Soins Bébé Schiphol — Holland Boulevard',
-            zoneId: 'pier-ef', zoneLabel: 'Holland Boulevard (between Lounge 2 & 3)', zoneLabelFr: 'Holland Boulevard (entre Lounge 2 et 3)',
+            zoneId: 'wing-ef', zoneLabel: 'Holland Boulevard (between Lounge 2 & 3)', zoneLabelFr: 'Holland Boulevard (entre Lounge 2 et 3)',
             locationDescription: 'Free family lounge with private feeding booths, cribs, and bottle warmers.',
             locationDescriptionFr: 'Espace famille gratuit avec cabines d’allaitement, berceaux et chauffe-biberons.',
             xPercent: 60, yPercent: 42
           },
           {
             id: 'ams-pr1', category: 'PRAYER', name: 'Silence Centre & Meditation Room — Lounge 2', nameFr: 'Centre de silence et prière — Lounge 2',
-            zoneId: 'pier-ef', zoneLabel: 'Holland Boulevard upper floor', zoneLabelFr: 'Étage supérieur Holland Boulevard',
+            zoneId: 'wing-ef', zoneLabel: 'Holland Boulevard upper floor', zoneLabelFr: 'Étage supérieur Holland Boulevard',
             locationDescription: '24h quiet meditation and multi-faith prayer sanctuary.',
             locationDescriptionFr: 'Sanctuaire calme de méditation et prière multiconfessionnelle 24 h/24.',
             xPercent: 46, yPercent: 26
           },
           {
             id: 'ams-kp1', category: 'KIDS_PLAY', name: 'Children’s Forest Play Area & Rijksmuseum Corner', nameFr: 'Aire de jeux Children’s Forest et coin famille',
-            zoneId: 'pier-ef', zoneLabel: 'Holland Boulevard central gallery', zoneLabelFr: 'Galerie centrale Holland Boulevard',
+            zoneId: 'wing-ef', zoneLabel: 'Holland Boulevard central gallery', zoneLabelFr: 'Galerie centrale Holland Boulevard',
             locationDescription: 'Indoor play zone adjacent to the free Rijksmuseum Schiphol gallery and Airport Library.',
             locationDescriptionFr: 'Zone de jeux intérieure près de la galerie gratuite du Rijksmuseum et de la bibliothèque.',
             xPercent: 50, yPercent: 50
           },
           {
             id: 'ams-atm1', category: 'ATM_CURRENCY', name: 'ABN AMRO ATMs & GWK Travelex — Lounge 2', nameFr: 'Guichets ABN AMRO et change GWK Travelex',
-            zoneId: 'pier-d', zoneLabel: 'Lounge 2 plaza & Pier D/E crossroads', zoneLabelFr: 'Place Lounge 2 et carrefour D/E',
+            zoneId: 'wing-d', zoneLabel: 'Lounge 2 plaza & Wing D/E crossroads', zoneLabelFr: 'Place Lounge 2 et carrefour D/E',
             locationDescription: 'EUR cash machines and GWK Travelex currency counters.',
             locationDescriptionFr: 'Distributeurs d’euros et comptoirs de change GWK Travelex.',
             xPercent: 30, yPercent: 44
           },
           {
-            id: 'ams-inf1', category: 'INFO_TRANSIT', name: 'Transfer Desks & Self-Service Kiosks — Pier D/E', nameFr: 'Comptoirs Correspondances — Jetées D/E',
-            zoneId: 'pier-d', zoneLabel: 'Transfer Desk T4/T5 between Lounge 1 & 2', zoneLabelFr: 'Comptoirs correspondances entre Lounge 1 et 2',
+            id: 'ams-inf1', category: 'INFO_TRANSIT', name: 'Transfer Desks & Self-Service Kiosks — Wings D/E', nameFr: 'Comptoirs Correspondances — Ailes D/E',
+            zoneId: 'wing-d', zoneLabel: 'Transfer Desk T4/T5 between Lounge 1 & 2', zoneLabelFr: 'Comptoirs correspondances entre Lounge 1 et 2',
             locationDescription: 'KLM/SkyTeam transfer kiosks and Schengen passport-control queuing guidance.',
             locationDescriptionFr: 'Bornes de correspondance KLM/SkyTeam et orientation Schengen.',
             xPercent: 26, yPercent: 48
           },
           {
             id: 'ams-bag1', category: 'BAGGAGE', name: 'Schiphol Baggage Lockers & Basement Storage', nameFr: 'Consignes automatiques et dépôt bagages Schiphol',
-            zoneId: 'pier-d', zoneLabel: 'Airside Holland Boulevard lockers & Landside Basement Arrivals 1–2', zoneLabelFr: 'Casiers Holland Boulevard et sous-sol Arrivées 1–2',
+            zoneId: 'wing-d', zoneLabel: 'Airside Holland Boulevard lockers & Landside Basement Arrivals 1–2', zoneLabelFr: 'Casiers Holland Boulevard et sous-sol Arrivées 1–2',
             locationDescription: 'Short-term airside baggage lockers on Holland Boulevard plus 7-day depot landside.',
             locationDescriptionFr: 'Casiers côté piste sur Holland Boulevard et consigne longue durée aux Arrivées.',
             xPercent: 16, yPercent: 42
           },
           {
             id: 'ams-ex1', category: 'EXITS_GROUND', name: 'Schiphol Airport NS Train Station (Under Plaza)', nameFr: 'Gare ferroviaire NS Schiphol (sous Schiphol Plaza)',
-            zoneId: 'pier-d', zoneLabel: 'Directly beneath Schiphol Plaza Arrivals Hall', zoneLabelFr: 'Directement sous le hall Schiphol Plaza',
+            zoneId: 'wing-d', zoneLabel: 'Directly beneath Schiphol Plaza Arrivals Hall', zoneLabelFr: 'Directement sous le hall Schiphol Plaza',
             locationDescription: '15-minute NS trains to Amsterdam Centraal plus Thalys/Eurostar connections.',
             locationDescriptionFr: 'Trains NS directs en 15 min vers Amsterdam-Centraal et liaisons Eurostar.',
             xPercent: 14, yPercent: 60
@@ -664,7 +664,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         slug: 'frankfurt-terminal-1',
         terminalName: 'Terminal 1 (Concourses A, B & Z)',
         terminalNameFr: 'Aérogare 1 (Halls A, B et Z)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 50.0493,
         centerLng: 8.5706,
         airsideNote: 'Concourse Z sits directly above Schengen Concourse A; Skyline APM connects Concourse A/Z with Concourse B.',
@@ -672,124 +672,124 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         securityCheckpointLabel: 'Terminal 1 Security Lanes (A, B & Z)',
         securityCheckpointLabelFr: 'Contrôles de sûreté Aérogare 1 (A, B et Z)',
         gateZones: [
-          { id: 'pier-a', label: 'Concourse A (A1–A69)', labelFr: 'Hall A Schengen (A1–A69)', gateRange: 'A1–A69', xPercent: 22, yPercent: 46, widthPercent: 22, lat: 50.0487, lng: 8.5675 },
-          { id: 'pier-z', label: 'Concourse Z Non-Schengen (Z11–Z69)', labelFr: 'Hall Z Hors-Schengen (Z11–Z69)', gateRange: 'Z11–Z69', xPercent: 50, yPercent: 32, widthPercent: 24, lat: 50.0493, lng: 8.5698 },
-          { id: 'pier-b', label: 'Concourse B (B1–B63)', labelFr: 'Hall B (B1–B63)', gateRange: 'B1–B63', xPercent: 78, yPercent: 54, widthPercent: 20, lat: 50.0504, lng: 8.5750 }
+          { id: 'concourse-a', label: 'Concourse A (A1–A69)', labelFr: 'Hall A Schengen (A1–A69)', gateRange: 'A1–A69', xPercent: 22, yPercent: 46, widthPercent: 22, lat: 50.0487, lng: 8.5675 },
+          { id: 'concourse-z', label: 'Concourse Z Non-Schengen (Z11–Z69)', labelFr: 'Hall Z Hors-Schengen (Z11–Z69)', gateRange: 'Z11–Z69', xPercent: 50, yPercent: 32, widthPercent: 24, lat: 50.0493, lng: 8.5698 },
+          { id: 'concourse-b', label: 'Concourse B (B1–B63)', labelFr: 'Hall B (B1–B63)', gateRange: 'B1–B63', xPercent: 78, yPercent: 54, widthPercent: 20, lat: 50.0504, lng: 8.5750 }
         ],
         amenities: [
           {
             id: 'fra-w1', category: 'WATER', name: 'Trinkwasserbrunnen — Concourse Z20 / A20', nameFr: 'Fontaine d’eau potable — Halls Z20 / A20',
-            zoneId: 'pier-z', zoneLabel: 'Near Gate Z20 & Gate A20 plaza', zoneLabelFr: 'Près des portes Z20 et A20',
+            zoneId: 'concourse-z', zoneLabel: 'Near Gate Z20 & Gate A20 plaza', zoneLabelFr: 'Près des portes Z20 et A20',
             locationDescription: 'Official Frankfurt Airport free drinking water refill fountain.',
             locationDescriptionFr: 'Fontaine d’eau potable gratuite officielle de l’aéroport de Francfort.',
             isColdFiltered: true, xPercent: 50, yPercent: 26,
-            distancesFromZones: { 'pier-a': 135, 'pier-z': 45, 'pier-b': 310 }
+            distancesFromZones: { 'concourse-a': 135, 'concourse-z': 45, 'concourse-b': 310 }
           },
           {
             id: 'fra-w2', category: 'WATER', name: 'Water Fountain — Concourse B Central (B24)', nameFr: 'Fontaine d’eau — Hall B Centre (B24)',
-            zoneId: 'pier-b', zoneLabel: 'Near Gate B24 plaza', zoneLabelFr: 'Près de la place porte B24',
+            zoneId: 'concourse-b', zoneLabel: 'Near Gate B24 plaza', zoneLabelFr: 'Près de la place porte B24',
             locationDescription: 'Drinking water dispenser near central Concourse B restrooms.',
             locationDescriptionFr: 'Point d’eau près des toilettes centrales du hall B.',
             isColdFiltered: true, xPercent: 78, yPercent: 42,
-            distancesFromZones: { 'pier-a': 350, 'pier-z': 295, 'pier-b': 45 }
+            distancesFromZones: { 'concourse-a': 350, 'concourse-z': 295, 'concourse-b': 45 }
           },
           {
             id: 'fra-r1', category: 'RESTROOM', name: 'Accessible & Family Restrooms — Concourse A', nameFr: 'Toilettes accessibles et familiales — Hall A',
-            zoneId: 'pier-a', zoneLabel: 'Near Gate A18 corridor', zoneLabelFr: 'Près du couloir porte A18',
+            zoneId: 'concourse-a', zoneLabel: 'Near Gate A18 corridor', zoneLabelFr: 'Près du couloir porte A18',
             locationDescription: 'Barrier-free WC and baby changing room.',
             locationDescriptionFr: 'Toilettes sans obstacle et espace à langer.',
             isAccessible: true, hasBabyChanging: true, xPercent: 22, yPercent: 60,
-            distancesFromZones: { 'pier-a': 40, 'pier-z': 140, 'pier-b': 345 }
+            distancesFromZones: { 'concourse-a': 40, 'concourse-z': 140, 'concourse-b': 345 }
           },
           {
             id: 'fra-r2', category: 'RESTROOM', name: 'Accessible Restrooms — Concourse B26', nameFr: 'Toilettes accessibles — Hall B26',
-            zoneId: 'pier-b', zoneLabel: 'Near Gate B26 corridor', zoneLabelFr: 'Près du couloir porte B26',
+            zoneId: 'concourse-b', zoneLabel: 'Near Gate B26 corridor', zoneLabelFr: 'Près du couloir porte B26',
             locationDescription: 'Barrier-free WC with family care facilities.',
             locationDescriptionFr: 'Toilettes sans obstacle avec cabine familiale.',
             isAccessible: true, hasBabyChanging: true, xPercent: 80, yPercent: 68,
-            distancesFromZones: { 'pier-a': 360, 'pier-z': 310, 'pier-b': 45 }
+            distancesFromZones: { 'concourse-a': 360, 'concourse-z': 310, 'concourse-b': 45 }
           },
           {
             id: 'fra-p1', category: 'POWER', name: 'Workbenches & Schuko / USB Seating — Z & A', nameFr: 'Tables de travail prises UE / USB — Z et A',
-            zoneId: 'pier-z', zoneLabel: 'Gates Z15–Z25 lounge bays', zoneLabelFr: 'Zones d’attente portes Z15–Z25',
+            zoneId: 'concourse-z', zoneLabel: 'Gates Z15–Z25 lounge bays', zoneLabelFr: 'Zones d’attente portes Z15–Z25',
             locationDescription: '230V Type F Schuko sockets and USB ports built into work counters.',
             locationDescriptionFr: 'Prises 230 V type F et ports USB intégrés aux comptoirs.',
             xPercent: 54, yPercent: 44,
-            distancesFromZones: { 'pier-a': 130, 'pier-z': 35, 'pier-b': 295 }
+            distancesFromZones: { 'concourse-a': 130, 'concourse-z': 35, 'concourse-b': 295 }
           },
           {
             id: 'fra-lg1', category: 'LOUNGE', name: 'Lufthansa Senator, Business & Maple Leaf Lounges — A/B/Z', nameFr: 'Salons Lufthansa Senator, Business et Air Canada — A/B/Z',
-            zoneId: 'pier-z', zoneLabel: 'Near Gates Z11/Z50, A13/A26 & Concourse B20/B43', zoneLabelFr: 'Près portes Z11/Z50, A13/A26 et Hall B',
+            zoneId: 'concourse-z', zoneLabel: 'Near Gates Z11/Z50, A13/A26 & Concourse B20/B43', zoneLabelFr: 'Près portes Z11/Z50, A13/A26 et Hall B',
             locationDescription: 'Lufthansa lounges across all 3 concourses plus Air Canada Maple Leaf Lounge in Concourse B Non-Schengen.',
             locationDescriptionFr: 'Salons Lufthansa dans les trois halls et salon Air Canada Maple Leaf en zone B.',
             xPercent: 48, yPercent: 38
           },
           {
             id: 'fra-fc1', category: 'FOOD_COFFEE', name: 'Kamps Bakery, Hausmann’s & Quick Dining — A/B/Z', nameFr: 'Boulangeries Kamps, brasseries et cafés — A/B/Z',
-            zoneId: 'pier-a', zoneLabel: 'A15/Z15 central Marketplaces & Concourse B', zoneLabelFr: 'Places centrales A15/Z15 et Hall B',
+            zoneId: 'concourse-a', zoneLabel: 'A15/Z15 central Marketplaces & Concourse B', zoneLabelFr: 'Places centrales A15/Z15 et Hall B',
             locationDescription: 'German pretzel bakeries, espresso bars, sit-down biergartens, and grab-and-go markets.',
             locationDescriptionFr: 'Boulangeries allemandes, bars à café et restauration rapide ou assise.',
             xPercent: 28, yPercent: 44
           },
           {
             id: 'fra-ph1', category: 'PHARMACY', name: 'Metropolitan Pharmacy — Terminal 1 (A & B)', nameFr: 'Pharmacie Metropolitan — Aérogare 1 (A et B)',
-            zoneId: 'pier-b', zoneLabel: 'Concourse B Departures & Concourse A/Z airside plaza', zoneLabelFr: 'Hall B et place centrale A/Z',
+            zoneId: 'concourse-b', zoneLabel: 'Concourse B Departures & Concourse A/Z airside plaza', zoneLabelFr: 'Hall B et place centrale A/Z',
             locationDescription: 'Full German airport pharmacy with prescription & OTC medicines open daily.',
             locationDescriptionFr: 'Pharmacie d’aéroport complète avec médicaments avec et sans ordonnance.',
             xPercent: 74, yPercent: 50
           },
           {
             id: 'fra-nu1', category: 'NURSING', name: 'Baby Changing & Nursing Rooms — A, B & Z', nameFr: 'Salles soins bébé et allaitement — A, B et Z',
-            zoneId: 'pier-a', zoneLabel: 'Adjacent to main restrooms near A16, Z20 & B24', zoneLabelFr: 'Près des toilettes centrales A16, Z20 et B24',
+            zoneId: 'concourse-a', zoneLabel: 'Adjacent to main restrooms near A16, Z20 & B24', zoneLabelFr: 'Près des toilettes centrales A16, Z20 et B24',
             locationDescription: 'Private infant feeding & changing cabins with warm-water sinks.',
             locationDescriptionFr: 'Cabines privées pour soins et allaitement.',
             xPercent: 24, yPercent: 56
           },
           {
             id: 'fra-pr1', category: 'PRAYER', name: 'Multi-Faith Prayer Rooms — T1 Concourses B & Z', nameFr: 'Salles de prière multiconfessionnelles — T1 B et Z',
-            zoneId: 'pier-b', zoneLabel: 'Near Gate B42 Non-Schengen & Concourse Z gallery', zoneLabelFr: 'Près porte B42 hors Schengen et galerie Z',
+            zoneId: 'concourse-b', zoneLabel: 'Near Gate B42 Non-Schengen & Concourse Z gallery', zoneLabelFr: 'Près porte B42 hors Schengen et galerie Z',
             locationDescription: 'Dedicated Christian, Jewish, Muslim & silent meditation chapels across Terminal 1.',
             locationDescriptionFr: 'Espaces multiconfessionnels et salles de prière silencieux.',
             xPercent: 82, yPercent: 48
           },
           {
             id: 'fra-kp1', category: 'KIDS_PLAY', name: 'Fraport Children’s Play Areas — Gates A50, Z50 & B22', nameFr: 'Aires de jeux Fraport — Portes A50, Z50 et B22',
-            zoneId: 'pier-z', zoneLabel: 'Near Gates Z24 / Z52 & A50', zoneLabelFr: 'Près des portes Z24 / Z52 et A50',
+            zoneId: 'concourse-z', zoneLabel: 'Near Gates Z24 / Z52 & A50', zoneLabelFr: 'Près des portes Z24 / Z52 et A50',
             locationDescription: 'Free climbing and aviation play corners positioned along major long-haul gates.',
             locationDescriptionFr: 'Aires de jeux gratuites à proximité des portes long-courriers.',
             xPercent: 56, yPercent: 28
           },
           {
             id: 'fra-sm1', category: 'SMOKING', name: 'Camel / Airside Smoking Lounges — A, B & Z', nameFr: 'Cabines fumeurs ventilées — Halls A, B et Z',
-            zoneId: 'pier-z', zoneLabel: 'Near Gates Z15, A18 & B25', zoneLabelFr: 'Près des portes Z15, A18 et B25',
+            zoneId: 'concourse-z', zoneLabel: 'Near Gates Z15, A18 & B25', zoneLabelFr: 'Près des portes Z15, A18 et B25',
             locationDescription: 'Enclosed glass smoking lounges inside post-security concourses.',
             locationDescriptionFr: 'Espaces fumeurs vitrés et ventilés dans chaque hall.',
             xPercent: 44, yPercent: 32
           },
           {
             id: 'fra-atm1', category: 'ATM_CURRENCY', name: 'ReiseBank & Deutsche Bank ATMs — T1', nameFr: 'ReiseBank et guichets EUR — T1',
-            zoneId: 'pier-a', zoneLabel: 'Departures Halls A/B & Airside Transit plazas', zoneLabelFr: 'Halls Départs A/B et places de correspondance',
+            zoneId: 'concourse-a', zoneLabel: 'Departures Halls A/B & Airside Transit plazas', zoneLabelFr: 'Halls Départs A/B et places de correspondance',
             locationDescription: 'EUR ATMs and ReiseBank foreign exchange desks.',
             locationDescriptionFr: 'Distributeurs d’euros et comptoirs de change ReiseBank.',
             xPercent: 26, yPercent: 36
           },
           {
             id: 'fra-inf1', category: 'INFO_TRANSIT', name: 'Fraport Info & Lufthansa Service Center — T1', nameFr: 'Comptoirs Info Fraport et Service Lufthansa — T1',
-            zoneId: 'pier-z', zoneLabel: 'Central Transfer Hall Z/A & SkyLine Station B', zoneLabelFr: 'Hall correspondances Z/A et station SkyLine B',
+            zoneId: 'concourse-z', zoneLabel: 'Central Transfer Hall Z/A & SkyLine Station B', zoneLabelFr: 'Hall correspondances Z/A et station SkyLine B',
             locationDescription: 'Connection assistance desks and automated SkyLine inter-terminal train signage.',
             locationDescriptionFr: 'Assistance correspondances et accès au train SkyLine.',
             xPercent: 52, yPercent: 52
           },
           {
             id: 'fra-bag1', category: 'BAGGAGE', name: 'T1 Left Luggage & Baggage Storage', nameFr: 'Consigne bagages Aérogare 1',
-            zoneId: 'pier-a', zoneLabel: 'Concourse B Arrivals Level 1 & Concourse A/C link', zoneLabelFr: 'Arrivées Hall B Niveau 1 et liaison A/C',
+            zoneId: 'concourse-a', zoneLabel: 'Concourse B Arrivals Level 1 & Concourse A/C link', zoneLabelFr: 'Arrivées Hall B Niveau 1 et liaison A/C',
             locationDescription: '24-hour attended baggage storage and oversize claim counters.',
             locationDescriptionFr: 'Consigne bagages ouverte 24 h/24 et réclamation hors format.',
             xPercent: 14, yPercent: 46
           },
           {
             id: 'fra-ex1', category: 'EXITS_GROUND', name: 'Frankfurt Airport Regional (S-Bahn) & Fernbahnhof ICE', nameFr: 'Gares S-Bahn et Fernbahnhof TGV/ICE de Francfort',
-            zoneId: 'pier-a', zoneLabel: 'Pedestrian bridge across autobahn from T1 Arrivals', zoneLabelFr: 'Passerelle piétonne depuis les Arrivées T1',
+            zoneId: 'concourse-a', zoneLabel: 'Pedestrian bridge across autobahn from T1 Arrivals', zoneLabelFr: 'Passerelle piétonne depuis les Arrivées T1',
             locationDescription: 'Direct S-Bahn S8/S9 to Frankfurt Hauptbahnhof plus high-speed ICE rail across Germany.',
             locationDescriptionFr: 'Train S-Bahn vers le centre de Francfort et gare ICE longue distance.',
             xPercent: 14, yPercent: 64
@@ -815,7 +815,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         slug: 'madrid-barajas-terminal-4',
         terminalName: 'Terminal 4 (Main T4 H/J/K & Satellite T4S M/R/S/U)',
         terminalNameFr: 'Aérogare 4 (Principal H/J/K et Satellite T4S M/R/S/U)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 40.4918,
         centerLng: -3.5934,
         airsideNote: 'Main Terminal 4 (Gates H/J/K) connects via automated underground APM train (approx. 3–4 min ride) to Non-Schengen Satellite T4S.',
@@ -959,7 +959,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         slug: 'rome-fiumicino-terminal-3',
         terminalName: 'Terminal 3 (Boarding Area E: E1–E8, E11–E24, E31–E44)',
         terminalNameFr: 'Aérogare 3 (Zone d’embarquement E : E1–E44)',
-        layoutType: 'T_SATELLITE',
+        layoutType: 'SATELLITE',
         centerLat: 41.7975,
         centerLng: 12.2538,
         airsideNote: 'Main Boarding Area E (E1–E24) connects airside via SkyBridge people mover to Satellite Gates E31–E44.',
@@ -968,7 +968,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
         securityCheckpointLabelFr: 'Contrôle sûreté central et passeports Aérogare 3',
         gateZones: [
           { id: 'e-main', label: 'Area E Main (E1–E8)', labelFr: 'Zone E Principale (E1–E8)', gateRange: 'E1–E8', xPercent: 22, yPercent: 48, widthPercent: 22, lat: 41.7976, lng: 12.2512 },
-          { id: 'e-pier', label: 'Area E Pier (E11–E24)', labelFr: 'Jetée E (E11–E24)', gateRange: 'E11–E24', xPercent: 52, yPercent: 48, widthPercent: 22, lat: 41.7975, lng: 12.2542 },
+          { id: 'e-concourse', label: 'Area E Concourse (E11–E24)', labelFr: 'Aile E (E11–E24)', gateRange: 'E11–E24', xPercent: 52, yPercent: 48, widthPercent: 22, lat: 41.7975, lng: 12.2542 },
           { id: 'e-sat', label: 'Satellite E (E31–E44)', labelFr: 'Satellite E (E31–E44)', gateRange: 'E31–E44', xPercent: 82, yPercent: 48, widthPercent: 18, lat: 41.7971, lng: 12.2595 }
         ],
         amenities: [
@@ -978,7 +978,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
             locationDescription: 'Public chilled drinking fountain & bottle refill post-passport control.',
             locationDescriptionFr: 'Fontaine publique gratuite après le contrôle des passeports.',
             isColdFiltered: true, xPercent: 24, yPercent: 34,
-            distancesFromZones: { 'e-main': 45, 'e-pier': 160, 'e-sat': 430 }
+            distancesFromZones: { 'e-main': 45, 'e-concourse': 160, 'e-sat': 430 }
           },
           {
             id: 'fco-w2', category: 'WATER', name: 'Water Refill — Satellite E31–E44', nameFr: 'Fontaine d’eau — Satellite E31–E44',
@@ -986,23 +986,23 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
             locationDescription: 'Bottle refill station beside satellite restrooms.',
             locationDescriptionFr: 'Station de remplissage à côté des toilettes du satellite.',
             isColdFiltered: true, xPercent: 80, yPercent: 36,
-            distancesFromZones: { 'e-main': 440, 'e-pier': 290, 'e-sat': 45 }
+            distancesFromZones: { 'e-main': 440, 'e-concourse': 290, 'e-sat': 45 }
           },
           {
             id: 'fco-r1', category: 'RESTROOM', name: 'Accessible & Family Restrooms — E11–E24', nameFr: 'Toilettes accessibles et familiales — E11–E24',
-            zoneId: 'e-pier', zoneLabel: 'Near Gate E16 corridor', zoneLabelFr: 'Près du couloir porte E16',
+            zoneId: 'e-concourse', zoneLabel: 'Near Gate E16 corridor', zoneLabelFr: 'Près du couloir porte E16',
             locationDescription: 'PRM-accessible restrooms and baby nursery room.',
             locationDescriptionFr: 'Toilettes accessibles PMR et espace nurserie.',
             isAccessible: true, hasBabyChanging: true, xPercent: 52, yPercent: 62,
-            distancesFromZones: { 'e-main': 155, 'e-pier': 40, 'e-sat': 285 }
+            distancesFromZones: { 'e-main': 155, 'e-concourse': 40, 'e-sat': 285 }
           },
           {
             id: 'fco-p1', category: 'POWER', name: 'Charging Workstations — Area E & Satellite', nameFr: 'Stations de recharge — Zone E et Satellite',
-            zoneId: 'e-pier', zoneLabel: 'Gates E12–E22 seating rows', zoneLabelFr: 'Rangées d’attente portes E12–E22',
+            zoneId: 'e-concourse', zoneLabel: 'Gates E12–E22 seating rows', zoneLabelFr: 'Rangées d’attente portes E12–E22',
             locationDescription: 'European 230V outlets and USB ports at window work counters.',
             locationDescriptionFr: 'Prises européennes 230 V et ports USB aux comptoirs.',
             xPercent: 56, yPercent: 36,
-            distancesFromZones: { 'e-main': 150, 'e-pier': 35, 'e-sat': 290 }
+            distancesFromZones: { 'e-main': 150, 'e-concourse': 35, 'e-sat': 290 }
           },
           {
             id: 'fco-lg1', category: 'LOUNGE', name: 'ITA Airways Hangar, Plaza Premium & Primeclass — Area E', nameFr: 'Salons ITA Airways, Plaza Premium et Primeclass — Zone E',
@@ -1013,7 +1013,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'fco-fc1', category: 'FOOD_COFFEE', name: 'Eataly, Ferrari Spazio Bollicine & Espresso Bars — Area E', nameFr: 'Eataly, bars espresso et restauration italienne — Zone E',
-            zoneId: 'e-main', zoneLabel: 'Main Area E Tax-Free Piazza & E11–E24', zoneLabelFr: 'Place centrale Zone E et jetée E11–E24',
+            zoneId: 'e-main', zoneLabel: 'Main Area E Tax-Free Piazza & E11–E24', zoneLabelFr: 'Place centrale Zone E et aile E11–E24',
             locationDescription: 'Authentic Italian espresso bars, pizzerias, and panini/pasta restaurants.',
             locationDescriptionFr: 'Bars à espresso italiens, pizzérias et restaurants de pâtes.',
             xPercent: 28, yPercent: 56
@@ -1027,7 +1027,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'fco-nu1', category: 'NURSING', name: 'Nursery & Family Care — Area E14 & E34', nameFr: 'Espace Nurserie et Famille — E14 et E34',
-            zoneId: 'e-pier', zoneLabel: 'Adjacent to Area E restrooms near E16', zoneLabelFr: 'Près des toilettes E16',
+            zoneId: 'e-concourse', zoneLabel: 'Adjacent to Area E restrooms near E16', zoneLabelFr: 'Près des toilettes E16',
             locationDescription: 'Dedicated baby feeding and changing rooms across Area E.',
             locationDescriptionFr: 'Salles dédiées pour l’allaitement et le change des bébés.',
             xPercent: 50, yPercent: 60
@@ -1041,7 +1041,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'fco-kp1', category: 'KIDS_PLAY', name: 'ADR Family Play Area — Area E', nameFr: 'Aire de jeux enfants ADR — Zone E',
-            zoneId: 'e-pier', zoneLabel: 'Between Area E Piazza & Gate E12', zoneLabelFr: 'Entre la place Zone E et porte E12',
+            zoneId: 'e-concourse', zoneLabel: 'Between Area E Piazza & Gate E12', zoneLabelFr: 'Entre la place Zone E et porte E12',
             locationDescription: 'Play corner for children waiting before long-haul boarding.',
             locationDescriptionFr: 'Coin jeux pour enfants avant les vols long-courriers.',
             xPercent: 44, yPercent: 40
@@ -1062,7 +1062,7 @@ export const EUROPE_HUBS_PART1: RawHubInput[] = [
           },
           {
             id: 'fco-inf1', category: 'INFO_TRANSIT', name: 'ADR Info & SkyBridge Train to E31–E44', nameFr: 'Info ADR et navette SkyBridge vers E31–E44',
-            zoneId: 'e-pier', zoneLabel: 'SkyBridge boarding end of Pier E (E24)', zoneLabelFr: 'Bout de jetée E24 vers le métro SkyBridge',
+            zoneId: 'e-concourse', zoneLabel: 'SkyBridge boarding end of Area E (E24)', zoneLabelFr: 'Bout d’aile E24 vers le métro SkyBridge',
             locationDescription: 'Transfer counters and automated SkyBridge shuttle down to Gates E31–E44.',
             locationDescriptionFr: 'Comptoirs correspondances et navette automatique SkyBridge.',
             xPercent: 64, yPercent: 48

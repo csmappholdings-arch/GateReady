@@ -28,6 +28,7 @@ import { BaggageFeeEstimatorCard } from './BaggageFeeEstimatorCard';
 import { inferDepartureLiquidRegion } from '../utils/liquidScanner';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit, localizeCarCapacities, getModeLabelFr } from '../i18n/appFr';
+import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 interface AllowancesScreenProps {
   trip: Trip;
@@ -600,8 +601,8 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
                   </h3>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">
                     {isFr
-                      ? 'Vérifiez l’espacement typique des sièges par classe, le risque de mise en soute à la porte et le format des coffres sur 8 familles d’appareils.'
-                      : 'Check typical seat pitch and width by cabin class, valet gate-check risk, and carry-on overhead bin fit across 8 aircraft families.'}
+                      ? `Vérifiez l’espacement typique des sièges par classe, le risque de mise en soute à la porte et le format des coffres sur ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils.`
+                      : `Check typical seat pitch and width by cabin class, valet gate-check risk, and carry-on overhead bin fit across ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`}
                   </p>
                 </div>
               </div>

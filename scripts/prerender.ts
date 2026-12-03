@@ -7,6 +7,7 @@ import { getPageHtmlContent, getNotFoundPageHtml } from '../src/pages/serverPage
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import { AppLang, buildHreflangHtml, localizePath } from '../src/i18n/config';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../src/data/cashOrCardData';
+import { CABIN_INTEL_FAMILY_COUNT } from '../src/data/aircraftData';
 import {
   ALL_TERMINAL_PAGES,
   TERMINAL_COUNT,
@@ -312,6 +313,11 @@ async function prerender() {
       .replace(/payment guides across \d+ countries/g, `payment guides across ${CASH_OR_CARD_COUNTRY_COUNT} countries`)
       .replace(/Terminal Maps \(\d+ Major Hubs\)/g, `Terminal Maps (${TERMINAL_HUB_COUNT} Major Hubs)`)
       .replace(/across \d+ airport hubs \(\d+ terminals\)/g, `across ${TERMINAL_HUB_COUNT} airport hubs (${TERMINAL_COUNT} terminals)`)
+      .replace(
+        /across \d+ major aircraft families \(Boeing 737 free preview; all \d+ unlocked/g,
+        `across ${CABIN_INTEL_FAMILY_COUNT} major aircraft families (Boeing 737 free preview; all ${CABIN_INTEL_FAMILY_COUNT} unlocked`
+      )
+      .replace(/\d+ commercial aircraft families/g, `${CABIN_INTEL_FAMILY_COUNT} commercial aircraft families`)
       .replace(/and \d+ countries; walking distances/g, `and ${CASH_OR_CARD_COUNTRY_COUNT} countries; walking distances`);
     fs.writeFileSync(distLlmsPath, llmsContent, 'utf-8');
   }

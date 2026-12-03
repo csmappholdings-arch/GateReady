@@ -737,68 +737,114 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 </div>
               )}
 
-              {/* 4. Reference Mockup: TERMINAL_MAPS (PRO) */}
+              {/* 4. Reference Mockup: TERMINAL_MAPS (PRO / LHR T5 FREE) */}
               {step.mockupType === 'TERMINAL_MAPS' && (
                 <div className="space-y-3 animate-in fade-in duration-300">
-                  <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/40 flex items-center justify-between">
+                  <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/40 flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold">
+                      <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold shrink-0">
                         <Compass className="w-4 h-4 text-cyan-400" />
                       </div>
                       <div>
-                        <h4 className="text-xs font-black text-white">{isFr ? 'Schéma CDG Aérogare 2E' : 'CDG Terminal 2E Reference Map'}</h4>
-                        <p className="text-[10px] text-cyan-200">{isFr ? 'Zone après sûreté · Hall K' : 'Post-Security Airside Hall K'}</p>
+                        <h4 className="text-xs font-black text-white">
+                          {isFr ? 'LHR T5 & CDG 2E · 44 grands aéroports (47 aérogares)' : 'LHR T5 & CDG 2E · 44 Hubs (47 Terminals)'}
+                        </h4>
+                        <p className="text-[10px] text-cyan-200">
+                          {isFr ? 'Eau, WC, prises, salons, pharmacie, bébé, trains' : 'Water, WC, power, lounges, pharmacy, nursing & rail exits'}
+                        </p>
                       </div>
                     </div>
-                    <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold border border-cyan-400/30 flex items-center gap-1">
-                      <Crown className="w-3 h-3 text-amber-400" /> {isFr ? 'Silver+' : 'Silver+ Feature'}
+                    <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold border border-cyan-400/30 flex items-center gap-1 shrink-0">
+                      <Crown className="w-3 h-3 text-amber-400" /> {isFr ? 'LHR T5 gratuit · Silver+' : 'LHR T5 Free · Silver+'}
                     </span>
                   </div>
 
-                  {/* Terminal Reference Schematic Canvas */}
-                  <div className="relative h-28 rounded-xl bg-slate-900 border border-slate-800 p-2 overflow-hidden flex flex-col justify-between">
-                    <div className="absolute inset-0 bg-[radial-gradient(#38bdf8_1px,transparent_1px)] [background-size:16px_16px] opacity-20 pointer-events-none" />
-                    
-                    {/* SVG vectors connecting hub gate to amenities */}
-                    <svg className="absolute inset-0 w-full h-full pointer-events-none">
-                      <line x1="45" y1="56" x2="160" y2="35" stroke="#38bdf8" strokeWidth="2" strokeDasharray="4 4" />
-                      <line x1="45" y1="56" x2="260" y2="75" stroke="#ec4899" strokeWidth="2" strokeDasharray="4 4" />
-                    </svg>
+                  {/* Amenity Category Filter Controls */}
+                  <div className="flex flex-wrap items-center gap-1.5 text-[9px] font-bold">
+                    <span className="px-2 py-0.5 rounded-md bg-purple-600 text-white">{isFr ? 'Toutes (16)' : 'All (16)'}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 border border-cyan-500/30">{isFr ? 'Eau (3)' : 'Water (3)'}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-200 border border-pink-500/30">{isFr ? 'Toilettes (3)' : 'Restrooms (3)'}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-500/30">{isFr ? 'Prises (2)' : 'Power (2)'}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/30">{isFr ? 'Salons (2)' : 'Lounges (2)'}</span>
+                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">{isFr ? 'Pharmacie (1)' : 'Pharmacy (1)'}</span>
+                  </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 relative z-10">
-                      <span>{isFr ? 'Zone Hall K (K21–K55)' : 'Hall K Zone (K21–K55)'}</span>
-                      <span className="text-emerald-400 font-bold">{isFr ? 'Données déc. 2026' : 'Dec 2026 Reference'}</span>
+                  {/* Connected OSM-Informed Terminal Schematic Mockup */}
+                  <div className="rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
+                    <div className="px-3 py-1.5 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between text-[9px] text-slate-300">
+                      <span className="font-bold">LHR T5 · {isFr ? 'Plan connecté (A1–A12 / B32–B48)' : 'Connected Layout (A1–A12 / B32–B48)'}</span>
+                      <span className="text-emerald-400 font-bold">{isFr ? 'Données déc. 2026' : 'Dec 2026 Verified'}</span>
                     </div>
 
-                    <div className="relative z-10 flex items-center justify-around">
-                      {/* Gate Marker */}
-                      <div className="flex flex-col items-center">
-                        <div className="w-7 h-7 rounded-full bg-purple-600 text-white flex items-center justify-center ring-4 ring-purple-500/30 shadow-md">
-                          <MapPin className="w-3.5 h-3.5" />
-                        </div>
-                        <span className="text-[9px] font-black text-purple-300 mt-1">{isFr ? 'Zone choisie' : 'Selected Gate'}</span>
-                      </div>
+                    <div className="relative h-32 w-full bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:14px_14px]">
+                      <svg viewBox="0 0 160 72" preserveAspectRatio="none" className="w-full h-full">
+                        {/* Solid connector between Main Terminal A and Concourse B */}
+                        <line x1="78" y1="36" x2="104" y2="36" stroke="#475569" strokeWidth="6" strokeLinecap="round" />
+                        <line x1="78" y1="36" x2="104" y2="36" stroke="#0f172a" strokeWidth="3.8" strokeLinecap="round" />
+                        <text x="91" y="31" textAnchor="middle" fontSize="2.8" fill="#cbd5e1" fontWeight="700">Transit</text>
 
-                      {/* Water Bottle Station */}
-                      <div className="flex flex-col items-center">
-                        <div className="w-7 h-7 rounded-full bg-cyan-500 text-slate-950 flex items-center justify-center shadow-md">
-                          <Droplets className="w-3.5 h-3.5 fill-slate-950" />
-                        </div>
-                        <span className="text-[9px] font-bold text-cyan-300 mt-1 tabular-nums">{isFr ? 'Eau (~50 m · 1 min)' : 'Water (~50 m · 1 min)'}</span>
-                      </div>
+                        {/* Main Terminal Body (Check-in / Security / Gates A1-A12) */}
+                        <rect x="14" y="14" width="64" height="44" rx="2.5" fill="#0f172a" stroke="#475569" strokeWidth="0.9" />
+                        <rect x="14" y="14" width="10" height="44" rx="1.5" fill="#1e293b" />
+                        <text x="19" y="36" textAnchor="middle" fontSize="2.6" fill="#cbd5e1" fontWeight="700" transform="rotate(-90 19 36)">
+                          {isFr ? 'ENREG. / TRAIN' : 'CHECK-IN / RAIL'}
+                        </text>
+                        <rect x="28" y="21" width="16" height="6" rx="1.5" fill="#451a03" stroke="#d97706" strokeWidth="0.4" />
+                        <text x="36" y="24.8" textAnchor="middle" fontSize="2.4" fill="#fcd34d" fontWeight="800">
+                          {isFr ? 'Sûreté' : 'Security'}
+                        </text>
 
-                      {/* Restroom */}
-                      <div className="flex flex-col items-center">
-                        <div className="w-7 h-7 rounded-full bg-pink-500 text-white flex items-center justify-center shadow-md">
-                          <span className="text-[10px] font-black">WC</span>
-                        </div>
-                        <span className="text-[9px] font-bold text-pink-300 mt-1 tabular-nums">{isFr ? 'Toilettes (~40 m)' : 'Restroom (~40 m)'}</span>
-                      </div>
+                        {/* Selected Concourse A Wing */}
+                        <rect x="48" y="18" width="28" height="36" rx="2" fill="#3b0764" fillOpacity="0.45" stroke="#a855f7" strokeWidth="0.9" />
+                        <text x="62" y="27" textAnchor="middle" fontSize="3.1" fill="#e9d5ff" fontWeight="800">
+                          {isFr ? 'Aile A' : 'Gates A1–A12'}
+                        </text>
+                        <rect x="50" y="30" width="24" height="5.2" rx="2.6" fill="#9333ea" />
+                        <text x="62" y="33.4" textAnchor="middle" fontSize="2.4" fill="#ffffff" fontWeight="800">
+                          {isFr ? 'VOUS ÊTES ICI' : 'YOU ARE HERE'}
+                        </text>
+
+                        {/* Satellite Concourse B Wing */}
+                        <rect x="104" y="18" width="42" height="36" rx="2" fill="#0f172a" stroke="#475569" strokeWidth="0.8" />
+                        <text x="125" y="29" textAnchor="middle" fontSize="3.0" fill="#cbd5e1" fontWeight="700">
+                          B32–B48
+                        </text>
+
+                        {/* Individual Ordered Gate Numbers Along Edges */}
+                        <text x="52" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">A1</text>
+                        <text x="62" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">A6</text>
+                        <text x="72" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">A12</text>
+                        <text x="110" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">B32</text>
+                        <text x="125" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">B40</text>
+                        <text x="140" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">B48</text>
+
+                        {/* Single Active Walking Route ONLY to Selected Water Pin */}
+                        <line x1="62" y1="39" x2="114" y2="42" stroke="#a855f7" strokeWidth="1.2" strokeDasharray="2.8 1.8" strokeLinecap="round" />
+                        <circle cx="62" cy="39" r="2.2" fill="#9333ea" stroke="#ffffff" strokeWidth="0.6" />
+
+                        {/* Pins strictly inside terminal envelope */}
+                        <circle cx="114" cy="42" r="4.2" fill="#06b6d4" stroke="#ffffff" strokeWidth="0.7" />
+                        <text x="114" y="43.2" textAnchor="middle" fontSize="2.8" fill="#082f49" fontWeight="900">H₂O</text>
+
+                        <circle cx="70" cy="45" r="3.6" fill="#ec4899" stroke="#ffffff" strokeWidth="0.6" />
+                        <text x="70" y="46.1" textAnchor="middle" fontSize="2.5" fill="#ffffff" fontWeight="800">WC</text>
+
+                        <circle cx="132" cy="44" r="3.6" fill="#8b5cf6" stroke="#ffffff" strokeWidth="0.6" />
+                        <text x="132" y="45.1" textAnchor="middle" fontSize="2.5" fill="#ffffff" fontWeight="800">⚡</text>
+
+                        {/* North Compass Rose */}
+                        <circle cx="151" cy="10" r="5.2" fill="#0f172a" stroke="#475569" strokeWidth="0.6" />
+                        <polygon points="151,5.8 152.3,10.2 151,9.2 149.7,10.2" fill="#f43f5e" />
+                        <text x="151" y="14.2" textAnchor="middle" fontSize="2.4" fill="#e2e8f0" fontWeight="900">N</text>
+                      </svg>
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-slate-400 relative z-10">
-                      <span className="text-cyan-300 font-bold">{isFr ? 'Eau froide filtrée' : 'Filtered Water'}</span>
-                      <span className="text-slate-400">{isFr ? 'Estimé selon le schéma' : 'Estimated from layout'}</span>
+                    <div className="px-3 py-1.5 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-400">
+                      <span className="inline-flex items-center gap-1.5 text-purple-300 font-semibold">
+                        <span className="w-4 border-t border-dashed border-purple-400 inline-block" />
+                        <span>{isFr ? 'Trajet vers point sélectionné (~110 m · près porte B34)' : 'Walking route to selected amenity (~110 m · near Gate B34)'}</span>
+                      </span>
+                      <span>{isFr ? 'Plan basé sur OpenStreetMap · Estimé' : 'OpenStreetMap-based layout · Estimated'}</span>
                     </div>
                   </div>
                 </div>

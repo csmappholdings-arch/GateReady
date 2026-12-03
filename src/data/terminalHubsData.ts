@@ -13,6 +13,7 @@ import {
 import { NORTH_AMERICA_HUBS } from './terminalHubsNA';
 import { EUROPE_HUBS } from './terminalHubsEU';
 import { ASIA_HUBS } from './terminalHubsAsia';
+import { isPointInTerminalShape } from './terminalOsmLayouts';
 
 export type {
   AirportHubEntry,
@@ -211,8 +212,48 @@ export function searchTerminalHubs(query: string, region?: HubRegion | 'ALL'): A
   });
 }
 
+export { isPointInTerminalShape };
+
 export function estimateWalkMinutes(meters: number): number {
   return Math.max(1, Math.round(meters / 80));
+}
+
+export function getNearestGateForAmenity(
+  amenity: TerminalAmenity,
+  terminal: TerminalSchematic,
+  isFr: boolean
+): { gateNum: string | null; anchorLabel: string } {
+  const homeZone = terminal.gateZones.find((z) => z.id === amenity.zoneId);
+  const candidateGates =
+    homeZone?.gates && homeZone.gates.length > 0
+      ? homeZone.gates
+      : terminal.gateZones.flatMap((z) => z.gates || []);
+
+  if (candidateGates.length === 0) {
+    return {
+      gateNum: null,
+      anchorLabel: isFr
+        ? terminal.securityCheckpointLabelFr
+        : terminal.securityCheckpointLabel
+    };
+  }
+
+  let bestGate = candidateGates[0];
+  let bestDistSq =
+    (amenity.xPercent - bestGate.x) ** 2 + (amenity.yPercent - bestGate.y) ** 2;
+
+  for (const g of candidateGates.slice(1)) {
+    const d2 = (amenity.xPercent - g.x) ** 2 + (amenity.yPercent - g.y) ** 2;
+    if (d2 < bestDistSq) {
+      bestDistSq = d2;
+      bestGate = g;
+    }
+  }
+
+  return {
+    gateNum: bestGate.num,
+    anchorLabel: isFr ? `près de la porte ${bestGate.num}` : `near Gate ${bestGate.num}`
+  };
 }
 
 export function computeClosestAmenities(

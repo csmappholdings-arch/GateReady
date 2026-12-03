@@ -187,8 +187,8 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
         : 'GateReady Departure Readiness summary screen showing overall trip preparation score, checklist items, and airline rules',
       secondaryScreenshotSrc: '/screenshots/demo-terminal-maps.png',
       secondaryScreenshotAlt: isFr
-        ? 'Vue interactive des plans de référence d’aérogares et gares GateReady'
-        : 'GateReady Interactive Airport Terminal and Station Reference Advisor view',
+        ? 'Plans de référence interactifs des aérogares GateReady couvrant 44 grands aéroports, eau filtrée, toilettes, prises, salons, restauration, pharmacies et sorties ferroviaires'
+        : 'GateReady Interactive Airport Terminal Reference Maps across 44 hubs showing water refill stations, restrooms, power, lounges, coffee, pharmacy, and transit exits',
       primaryLabel: isFr ? 'Bilan préparation' : 'Readiness Review',
       secondaryLabel: isFr ? 'Plans aérogares' : 'Terminal Reference',
       icon: ShieldCheck
@@ -464,16 +464,16 @@ const ShowcaseArchitecturalFallback: React.FC<{
             <div className="flex items-center justify-between">
               <span className="font-bold text-white flex items-center gap-1.5">
                 <MapPin className="w-4 h-4 text-amber-400" />
-                {isFr ? 'Guide de référence des halls — Grands aéroports' : 'Reference Concourse Guide — Major Hubs'}
+                {isFr ? 'Plans d’aérogares — 44 grands hubs (47 aérogares)' : 'Reference Terminal Maps — 44 Major Hubs (47 Terminals)'}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/25 text-purple-200">
-                {isFr ? 'Silver+ (Silver, Gold et Platinum)' : 'Silver+ (Silver, Gold & Platinum)'}
+                {isFr ? 'LHR T5 gratuit · Silver+' : 'LHR T5 Free · Silver+'}
               </span>
             </div>
             <p className="text-[11px] text-slate-300 leading-relaxed">
               {isFr
-                ? 'Plans statiques des aérogares et temps de marche estimés entre les portes. GateReady ne diffuse pas de données de vol en direct ni d’alertes de changement de porte.'
-                : 'Static terminal concourse layouts and transfer walking times for major hubs. GateReady does not stream live flight statuses or gate-change alerts.'}
+                ? 'Plans statiques avec stations d’eau, toilettes, prises, salons, cafés, pharmacies, salles bébé, prière et sorties trains par zone de porte.'
+                : 'Static concourse layouts with water refill stations, restrooms, power, lounges, coffee, pharmacy, nursing, prayer, and ground transit exits by gate zone.'}
             </p>
           </div>
         </div>

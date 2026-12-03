@@ -6,6 +6,7 @@ import { Bag, BagType } from '../types/travel';
 import { checkLemonRedirectSuccess } from '../lib/lemonSqueezy';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
+import { clearAccountScopedStorage } from '../utils/accountStorage';
 
 export type SubscriptionTier = 'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM';
 export type PaidTier = 'SILVER' | 'GOLD' | 'PLATINUM';
@@ -166,6 +167,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   // Track if cloud Firestore profile has loaded
   const [cloudProfileLoaded, setCloudProfileLoaded] = useState<boolean>(false);
+  const prevAuthUidRef = useRef<string | null>(null);
 
   // Pending anonymous referral code in URL waiting for account creation
   const [pendingReferralCode, setPendingReferralCode] = useState<string | null>(() => {
@@ -383,7 +385,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
           : `${trialMinutesRemaining}m ${trialSecondsRemaining}s left`);
 
   const isTrialExpiringSoon = isTrialActive && trialDiffMs <= 2 * 24 * 60 * 60 * 1000;
-  const isResolvingTier = Boolean(user && !cloudProfileLoaded && !isTrialActive && !isReferralPlatinumActive && !hasPaidLicense);
+  const isResolvingTier = Boolean(
+    authLoading || (user && !cloudProfileLoaded && !isTrialActive && !isReferralPlatinumActive && !hasPaidLicense)
+  );
 
   // Active tier arbitration: Paid > Referral Platinum (1 mo) > Account Trial (7 days) > Free
   useEffect(() => {
@@ -396,13 +400,20 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     if (!user) {
       if (!authLoading && !cachedUser) {
+        setCloudProfileLoaded(false);
         setTier('FREE');
+        setManualLicenseKey(null);
+        setSubscriptionExpiresAt(null);
         setTrialExpiresAt(null);
         setReferralFreeMonthExpiresAt(null);
         try {
           localStorage.removeItem('gateready_cached_user_tier');
+          localStorage.removeItem(SUBSCRIPTION_STORAGE_KEY);
+          localStorage.removeItem(LICENSE_STORAGE_KEY);
+          localStorage.removeItem(EXPIRY_STORAGE_KEY);
           localStorage.removeItem(TRIAL_EXPIRES_KEY);
           localStorage.removeItem(REFERRAL_EXPIRES_KEY);
+          localStorage.removeItem(REFERRAL_CODE_KEY);
         } catch {}
       }
       return;
@@ -445,6 +456,29 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const [referralsCount, setReferralsCount] = useState<number>(0);
   const [referralCreditsMonths, setReferralCreditsMonths] = useState<number>(0);
 
+  // Reset subscription & referral state whenever signed-in UID changes
+  useEffect(() => {
+    const nextUid = user?.uid || null;
+    const prevUid = prevAuthUidRef.current;
+    if (prevUid && prevUid !== nextUid) {
+      setCloudProfileLoaded(false);
+      setTier('FREE');
+      setManualLicenseKey(null);
+      setSubscriptionExpiresAt(null);
+      setTrialExpiresAt(null);
+      setReferralFreeMonthExpiresAt(null);
+      setReferralCode('');
+      setReferralsCount(0);
+      setReferralCreditsMonths(0);
+      clearAccountScopedStorage({ uidToPurge: prevUid });
+    }
+    if (nextUid) {
+      prevAuthUidRef.current = nextUid;
+    } else if (!authLoading) {
+      prevAuthUidRef.current = null;
+    }
+  }, [user?.uid, authLoading]);
+
   // Sync persistent referral code, stats, trial, and referral credit from Firestore when signed in
   useEffect(() => {
     if (!user) {
@@ -459,6 +493,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
 
     let isMounted = true;
+    setCloudProfileLoaded(false);
 
     // Ensure user has a persistent code registered
     getOrCreateAccountReferralCode(user.uid).then((res) => {

@@ -19,6 +19,7 @@ import {
 import { buildLemonCheckoutUrl } from '../lib/lemonSqueezy';
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   '/about': {
@@ -201,13 +202,13 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/cabin-intel': {
     path: '/cabin-intel',
-    title: 'Infos cabine d’avion et dimensions des sièges (8 familles) – GateReady',
+    title: `Infos cabine d’avion et dimensions des sièges (${CABIN_INTEL_FAMILY_COUNT} familles) – GateReady`,
     description:
-      'Guide de référence statique : espace dans les coffres à bagages, espacement et largeur des sièges, compatibilité bagage de cabine (21,5 x 15,5 x 9 po), prises et Wi-Fi sur 8 familles d’avions.',
+      `Guide de référence statique : espace dans les coffres à bagages, espacement et largeur des sièges, compatibilité bagage de cabine (21,5 x 15,5 x 9 po), prises et Wi-Fi sur ${CABIN_INTEL_FAMILY_COUNT} familles d’avions.`,
     keywords:
-      'infos cabine avion, dimensions sièges avion, coffres à bagages Boeing 737, Airbus A320 bagage cabine, avion régional enregistrement porte',
+      'infos cabine avion, dimensions sièges avion, coffres à bagages Boeing 737, Airbus A320 bagage cabine, Airbus A380, Embraer E195 bagage cabine, avion régional enregistrement porte',
     heading: 'Infos cabine d’avion et dimensions des sièges',
-    subheading: 'Consultez la capacité des coffres, l’espacement et la largeur typiques des sièges, les prises USB/CA et le format cabine sur 8 familles d’appareils.',
+    subheading: `Consultez la capacité des coffres, l’espacement et la largeur typiques des sièges, les prises USB/CA et le format cabine sur ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils.`,
     schemaType: 'WebApplication'
   },
   '/cash-or-card': {

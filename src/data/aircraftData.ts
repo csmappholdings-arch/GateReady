@@ -383,8 +383,93 @@ export const AIRCRAFT_DATABASE: AircraftInfo[] = [
     frequentFlyerTips: [
       'Fan favorite for road warriors: large overhead bins and full in-seat power across both 2-seat and 3-seat sides.'
     ]
+  },
+  {
+    id: 'a380',
+    name: 'Airbus A380-800 (Double-Deck Superjumbo)',
+    manufacturer: 'Airbus',
+    category: 'Widebody (Twin Aisle)',
+    aliases: ['A380', 'A380-800', '380', '388', 'A388', 'Superjumbo'],
+    seatSpecs: {
+      economyPitch: '31–33 in (79–84 cm)',
+      economyWidth: '17.5–18.5 in (44–47 cm)',
+      premiumEconomyPitch: '38–40 in (97–102 cm)',
+      premiumEconomyWidth: '19.0–19.5 in (48–50 cm)',
+      businessFirstPitch: '74–82 in lie-flat suites (Upper Deck)',
+      businessFirstWidth: '21.0–23.5 in (53–60 cm)',
+      seatLayout: 'Main Deck: 3-4-3 Economy · Upper Deck: 2-4-2 Economy (where fitted) & 1-2-1 Business / First',
+      variesByAirline: 'Upper Deck Economy (offered on Emirates 2-class, Singapore Airlines, Lufthansa, British Airways, and Qantas) has a 2-4-2 twin-seat edge ideal for couples, whereas Main Deck is uniformly 3-4-3. Airlines such as Emirates and Etihad allocate the entire Upper Deck to Business/First on 3-class layouts.'
+    },
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      standardCarryOnVerdict: 'Fits standard 21.5 × 15.5 × 9 in carry-on (note Upper Deck side lockers)',
+      fitDescription: 'Main Deck center and outer pivot bins are cavernous and accept standard 22 in rollaboards wheels-first with room to spare. Upper Deck overhead bins have a tighter fuselage curve along the windows, but window seats feature deep side stowage lockers under the window ledge.',
+      gateCheckRisk: 'LOW',
+      riskSummary: 'Low risk of gate check on both Main Deck and Upper Deck across full-service widebody operators.',
+      valetTagGuidance: 'Checked through to final destination carousel only on rare full-flight overflow.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Universal 110V AC (100W) + USB-A/C at every Upper Deck suite.',
+      premiumEconomy: 'Dedicated Universal 110V AC (75W) + USB-A/C.',
+      economy: 'Universal 110V AC (shared 2-per-3 on Main Deck, 1-per-2 on Upper Deck) + seatback USB-A port.',
+      usbPorts: 'USB-A at every seatback; USB-C fast charging on recently refurbished Emirates, Qantas, and Lufthansa cabins.',
+      socketCompatibility: 'Universal multi-region AC socket accepts US/Canadian, UK, and European plugs without an adapter.',
+      maxWattage: '75W–100W depending on cabin retrofit.'
+    },
+    underSeatClearance: {
+      dimensions: 'Main Deck approx. 18.5" W x 14.5" D x 9.5" H; Upper Deck window seats gain deep side-wall storage bins.',
+      windowSeatNote: 'On the Upper Deck, a built-in side bin beneath the window holds backpacks, cameras, and coats—preserving full under-seat legroom.',
+      middleSeatNote: 'Flat floor pan on Main Deck; spacious dual-legroom on Upper Deck 2-4-2 outer pairs.',
+      aisleSeatNote: 'Unobstructed footwell with small aisle-side rail.'
+    },
+    frequentFlyerTips: [
+      'Book Upper Deck Economy window seats (2-4-2 rows, where available) to get both the deep window-side stowage locker and only one neighbor.',
+      'Upper Deck overhead center bins fit standard 22 in rollers easily; use the window-side bins for backpacks and jackets because outer upper-deck overhead bins are shallower.'
+    ]
+  },
+  {
+    id: 'e190',
+    name: 'Embraer 190 / 195 / E190-E2 (E-Jets)',
+    manufacturer: 'Embraer',
+    category: 'Regional Jet',
+    aliases: ['E190', 'E195', 'E190-E2', 'E195-E2', '190', '195', 'E90', 'E95', '290', '295', 'ERJ-190', 'E295'],
+    seatSpecs: {
+      economyPitch: '30–32 in (76–81 cm)',
+      economyWidth: '18.0–18.3 in (46 cm)',
+      businessFirstPitch: '36–38 in (91–97 cm)',
+      businessFirstWidth: '19.5–20.5 in (50–52 cm)',
+      seatLayout: '2-2 Economy (zero middle seats) · 1-2 or 2-2 Domestic Business',
+      variesByAirline: 'Larger than the E175 with noticeably deeper overhead compartments on E195-E2 cabins (Porter Airlines offers 30–36 in pitch; Air France Hop, KLM Cityhopper, Lufthansa CityLine, JetBlue, and Breeze configure 2-2 Economy with ~18.2 in seats).'
+    },
+    overheadBins: {
+      fitRollaboard: 'YES_SIDEWAYS',
+      standardCarryOnVerdict: 'Fits standard 21.5 × 15.5 × 9 in carry-on sideways (fuller on E195-E2)',
+      fitDescription: 'Unlike the E175 and CRJ where rollers must be valet gate-checked, the Embraer 190/195 fuselage is taller and accepts standard 21.5 × 15.5 × 9 in carry-ons placed sideways (wheels toward the aisle/window). Newer E195-E2 cabins feature significantly larger bins.',
+      gateCheckRisk: 'MODERATE',
+      riskSummary: 'Moderate gate-check risk on full legacy E190 flights for late boarding groups; low-to-moderate on newer E195-E2 bins (no automatic valet mandate like E175/CRJ).',
+      valetTagGuidance: 'Unlike E175/CRJ valet tags, carry-ons gate-tagged on full E190/E195 flights are normally checked through to final baggage claim (white tag) unless the carrier operates a jet-bridge regional valet service.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Dedicated Universal 110V AC + USB-A/C per seat.',
+      economy: 'Dedicated or shared 110V AC + USB-A/C on E195-E2 (Porter, KLM) and refurbished E190s; older European regional E190s may have USB-only or no outlets.',
+      usbPorts: 'USB-A and USB-C standard on E195-E2; select legacy E190 cabins lack USB.',
+      socketCompatibility: 'Universal AC sockets accept North American and European plugs on equipped aircraft.',
+      maxWattage: '60W–75W where fitted.'
+    },
+    underSeatClearance: {
+      dimensions: 'Approx. 17.5" W x 13.5" D x 9" H in a 2-2 cabin with zero middle seats.',
+      windowSeatNote: 'Comfortable flat floor with slight outer fuselage taper.',
+      middleSeatNote: 'No middle seats in 2-2 Economy.',
+      aisleSeatNote: 'Open under-seat space for personal backpacks and camera bags.'
+    },
+    frequentFlyerTips: [
+      'A big upgrade over the E175/CRJ: you can bring a standard 21.5 in rollaboard onboard on E190/E195/E195-E2 jets without mandatory valet gate-checking, just place it sideways on legacy E190 bins.',
+      'Porter Airlines and KLM E195-E2 aircraft include noticeably deeper overhead bins and in-seat AC/USB power compared to older first-generation regional jets.'
+    ]
   }
 ];
+
+export const CABIN_INTEL_FAMILY_COUNT = AIRCRAFT_DATABASE.length;
 
 export function findAircraftInfo(query: string): AircraftInfo | null {
   if (!query) return null;
@@ -400,7 +485,9 @@ export function findAircraftInfo(query: string): AircraftInfo | null {
 
   // Fuzzy keyword matching
   if (q.includes('737') || q.includes('max')) return AIRCRAFT_DATABASE.find(a => a.id === 'b737') || null;
+  if (q.includes('380') || q.includes('a380') || q.includes('388') || q.includes('superjumbo')) return AIRCRAFT_DATABASE.find(a => a.id === 'a380') || null;
   if (q.includes('320') || q.includes('321') || q.includes('a320') || q.includes('a321')) return AIRCRAFT_DATABASE.find(a => a.id === 'a320') || null;
+  if (q.includes('190') || q.includes('195') || q.includes('e90') || q.includes('e95') || q.includes('e190') || q.includes('e195') || q.includes('290') || q.includes('295')) return AIRCRAFT_DATABASE.find(a => a.id === 'e190') || null;
   if (q.includes('175') || q.includes('170') || q.includes('embraer') || q.includes('erj')) return AIRCRAFT_DATABASE.find(a => a.id === 'e175') || null;
   if (q.includes('crj') || q.includes('bombardier') || q.includes('canadair')) return AIRCRAFT_DATABASE.find(a => a.id === 'crj') || null;
   if (q.includes('787') || q.includes('dreamliner')) return AIRCRAFT_DATABASE.find(a => a.id === 'b787') || null;
@@ -711,6 +798,79 @@ const AIRCRAFT_FR: Record<string, Omit<AircraftInfo, 'id' | 'name' | 'manufactur
     },
     frequentFlyerTips: [
       'Chouchou des grands voyageurs : immenses coffres supérieurs et alimentation complète à chaque siège des deux côtés (2 et 3 places).'
+    ]
+  },
+  a380: {
+    seatSpecs: {
+      economyPitch: '31–33 po (79–84 cm)',
+      economyWidth: '17,5–18,5 po (44–47 cm)',
+      premiumEconomyPitch: '38–40 po (97–102 cm)',
+      premiumEconomyWidth: '19,0–19,5 po (48–50 cm)',
+      businessFirstPitch: '74–82 po en suites lit plat (pont supérieur)',
+      businessFirstWidth: '21,0–23,5 po (53–60 cm)',
+      seatLayout: 'Pont principal : 3-4-3 Économie · Pont supérieur : 2-4-2 Économie (selon l’appareil) et 1-2-1 Affaires / Première',
+      variesByAirline: 'La classe Économie au pont supérieur (Emirates 2 classes, Singapore Airlines, Lufthansa, British Airways, Qantas) offre des rangées latérales à 2 sièges (2-4-2) très appréciées des couples, tandis que le pont principal est en 3-4-3. Sur certains appareils 3 classes (Emirates, Etihad), tout le pont supérieur est réservé aux classes Affaires et Première.'
+    },
+    overheadBins: {
+      fitRollaboard: 'YES_WHEELS_FIRST',
+      standardCarryOnVerdict: 'Entre dans le coffre (21,5 × 15,5 × 9 po ; coffres latéraux au pont supérieur)',
+      fitDescription: 'Au pont principal, les coffres centraux et latéraux sont très profonds et reçoivent aisément les valises de 22 po roulettes en premier. Au pont supérieur, les coffres au-dessus des hublots sont légèrement plus courbés, mais les sièges côté fenêtre possèdent de profonds caissons de rangement latéraux sous le hublot.',
+      gateCheckRisk: 'LOW',
+      riskSummary: 'Faible risque de mise en soute à la porte tant sur le pont principal que sur le pont supérieur.',
+      valetTagGuidance: 'Enregistrement standard au carrousel final uniquement en cas exceptionnel de vol complet.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V (100 W) + USB-A/C à chaque suite du pont supérieur.',
+      premiumEconomy: 'Prise CA universelle 110 V dédiée (75 W) + USB-A/C.',
+      economy: 'Prise CA universelle 110 V (2 pour 3 sièges au pont principal, 1 pour 2 au pont supérieur) + port USB-A au dossier.',
+      usbPorts: 'Port USB-A à chaque dossier ; recharge rapide USB-C sur les cabines récemment rénovées (Emirates, Qantas, Lufthansa).',
+      socketCompatibility: 'Prise internationale universelle acceptant fiches nord-américaines, britanniques et européennes sans adaptateur.',
+      maxWattage: '75 W–100 W selon le réaménagement de la cabine.'
+    },
+    underSeatClearance: {
+      dimensions: 'Pont principal env. 18,5 po L x 14,5 po P x 9,5 po H ; les sièges hublot du pont supérieur bénéficient en plus de caissons latéraux.',
+      windowSeatNote: 'Au pont supérieur, le coffre latéral intégré sous le hublot accueille sac à dos, appareil photo et manteau tout en libérant l’espace pour les jambes.',
+      middleSeatNote: 'Plancher plat au pont principal ; espace généreux sur les paires latérales 2-4-2 du pont supérieur.',
+      aisleSeatNote: 'Espace pour les pieds dégagé avec petit rail côté allée.'
+    },
+    frequentFlyerTips: [
+      'Réservez un siège hublot en Économie au pont supérieur (2-4-2 lorsqu’offert) pour profiter du profond caisson de rangement sous la fenêtre et n’avoir qu’un seul voisin.',
+      'Au pont supérieur, les coffres centraux acceptent facilement les valises de 22 po ; utilisez les caissons latéraux sous hublot pour votre sac à dos.'
+    ]
+  },
+  e190: {
+    seatSpecs: {
+      economyPitch: '30–32 po (76–81 cm)',
+      economyWidth: '18,0–18,3 po (46 cm)',
+      businessFirstPitch: '36–38 po (91–97 cm)',
+      businessFirstWidth: '19,5–20,5 po (50–52 cm)',
+      seatLayout: '2-2 Économie (aucun siège du milieu) · 1-2 ou 2-2 Affaires intérieure',
+      variesByAirline: 'Plus spacieux que le E175 avec des coffres supérieurs nettement plus profonds sur les cabines E195-E2 (Porter offre 30–36 po d’espacement ; Air France Hop, KLM Cityhopper, Lufthansa CityLine, JetBlue et Breeze proposent le format 2-2 d’env. 18,2 po).'
+    },
+    overheadBins: {
+      fitRollaboard: 'YES_SIDEWAYS',
+      standardCarryOnVerdict: 'Entre de côté dans le coffre (21,5 × 15,5 × 9 po ; plus grand sur E195-E2)',
+      fitDescription: 'Contrairement aux E175 et CRJ qui imposent l’étiquetage valet, le fuselage des Embraer 190/195 est plus haut et accepte les valises standards 21,5 × 15,5 × 9 po placées de côté. Les nouveaux appareils E195-E2 disposent de coffres nettement plus vastes.',
+      gateCheckRisk: 'MODERATE',
+      riskSummary: 'Risque modéré sur les anciens E190 complets pour les derniers groupes d’embarquement ; risque faible à modéré sur les E195-E2 (aucune mise en soute valet systématique comme sur E175/CRJ).',
+      valetTagGuidance: 'Contrairement au service valet des E175/CRJ, les valises étiquetées à la porte sur E190/E195 sont généralement acheminées jusqu’au carrousel final (étiquette blanche), sauf procédure régionale sur passerelle.'
+    },
+    inSeatPower: {
+      firstBusiness: 'Prise CA universelle 110 V dédiée + USB-A/C à chaque siège.',
+      economy: 'Prise CA 110 V dédiée ou partagée + USB-A/C sur les E195-E2 (Porter, KLM) et E190 rénovés ; certains anciens E190 régionaux européens n’ont que des ports USB ou aucune prise.',
+      usbPorts: 'Ports USB-A et USB-C de série sur E195-E2 ; variables sur les premiers E190.',
+      socketCompatibility: 'Prises universelles acceptant fiches nord-américaines et européennes sur les appareils équipés.',
+      maxWattage: '60 W–75 W lorsque équipé.'
+    },
+    underSeatClearance: {
+      dimensions: 'Env. 17,5 po L x 13,5 po P x 9 po H en cabine 2-2 sans siège central.',
+      windowSeatNote: 'Plancher plat confortable avec légère courbure extérieure du fuselage.',
+      middleSeatNote: 'Aucun siège du milieu en classe Économie 2-2.',
+      aisleSeatNote: 'Espace dégagé sous le siège pour sacs à dos et sacoches.'
+    },
+    frequentFlyerTips: [
+      'Gros avantage par rapport aux E175/CRJ : une valise de cabine standard de 21,5 po entre en cabine sur E190/E195/E195-E2 sans mise en soute valet obligatoire ; placez-la simplement de côté sur les anciens E190.',
+      'Les E195-E2 de Porter Airlines et de KLM offrent des coffres supérieurs nettement plus grands et des prises électriques au siège.'
     ]
   }
 };

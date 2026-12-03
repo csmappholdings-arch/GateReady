@@ -16,9 +16,9 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
       {
         id: 'sin-t1',
         slug: 'singapore-changi-terminal-1',
-        terminalName: 'Terminal 1 (Piers C & D)',
-        terminalNameFr: 'Aérogare 1 (Jetées C et D)',
-        layoutType: 'DUAL_PIER',
+        terminalName: 'Terminal 1 (Concourses C & D)',
+        terminalNameFr: 'Aérogare 1 (Halls C et D)',
+        layoutType: 'DUAL_WING',
         centerLat: 1.3612,
         centerLng: 103.9903,
         airsideNote: 'Security screening at Changi T1 takes place at each individual gate holdroom — fill water bottles in the concourse before entering the gate queue.',
@@ -26,42 +26,42 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
         securityCheckpointLabel: 'Central Immigration Exit (Security Screening at Each Gate)',
         securityCheckpointLabelFr: 'Contrôle passeports central (Sûreté individuelle à chaque porte)',
         gateZones: [
-          { id: 'pier-c', label: 'Pier C (Gates C1–C26)', labelFr: 'Jetée C (Portes C1–C26)', gateRange: 'C1–C26', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 1.3608, lng: 103.9875 },
+          { id: 'wing-c', label: 'Wing C (Gates C1–C26)', labelFr: 'Aile C (Portes C1–C26)', gateRange: 'C1–C26', xPercent: 24, yPercent: 48, widthPercent: 24, lat: 1.3608, lng: 103.9875 },
           { id: 't1-transit', label: 'Central Transit Mall & Skytrain', labelFr: 'Galerie centrale et Skytrain', gateRange: 'Central', xPercent: 50, yPercent: 28, widthPercent: 22, lat: 1.3612, lng: 103.9903 },
-          { id: 'pier-d', label: 'Pier D (Gates D30–D49)', labelFr: 'Jetée D (Portes D30–D49)', gateRange: 'D30–D49', xPercent: 76, yPercent: 48, widthPercent: 24, lat: 1.3616, lng: 103.9935 }
+          { id: 'wing-d', label: 'Wing D (Gates D30–D49)', labelFr: 'Aile D (Portes D30–D49)', gateRange: 'D30–D49', xPercent: 76, yPercent: 48, widthPercent: 24, lat: 1.3616, lng: 103.9935 }
         ],
         amenities: [
           {
-            id: 'sin-w1', category: 'WATER', name: 'Water Refill Fountain — Pier C & Pier D Holdroom Entries', nameFr: 'Fontaine d’eau — Entrées salles C et D',
-            zoneId: 'pier-c', zoneLabel: 'Concourse corridor near Gate C14 (pre-holdroom)', zoneLabelFr: 'Couloir porte C14 (avant la sûreté de porte)',
+            id: 'sin-w1', category: 'WATER', name: 'Water Refill Fountain — Wing C & Wing D Holdroom Entries', nameFr: 'Fontaine d’eau — Entrées salles C et D',
+            zoneId: 'wing-c', zoneLabel: 'Concourse corridor near Gate C14 (pre-holdroom)', zoneLabelFr: 'Couloir porte C14 (avant la sûreté de porte)',
             locationDescription: 'Warm & chilled drinking water dispenser outside gate security.',
             locationDescriptionFr: 'Fontaine d’eau chaude et fraîche hors contrôle de porte.',
             isColdFiltered: true, xPercent: 24, yPercent: 34,
-            distancesFromZones: { 'pier-c': 40, 't1-transit': 135, 'pier-d': 285 }
+            distancesFromZones: { 'wing-c': 40, 't1-transit': 135, 'wing-d': 285 }
           },
           {
-            id: 'sin-w2', category: 'WATER', name: 'Drinking Water Tap — Pier D36 Corridor', nameFr: 'Point d’eau — Couloir Porte D36',
-            zoneId: 'pier-d', zoneLabel: 'Near Gate D36 outside gate holdroom', zoneLabelFr: 'Près de la porte D36 avant le contrôle',
-            locationDescription: 'Chilled bottle refill station along Pier D concourse.',
-            locationDescriptionFr: 'Fontaine d’eau réfrigérée le long de la jetée D.',
+            id: 'sin-w2', category: 'WATER', name: 'Drinking Water Tap — Wing D36 Corridor', nameFr: 'Point d’eau — Couloir Porte D36',
+            zoneId: 'wing-d', zoneLabel: 'Near Gate D36 outside gate holdroom', zoneLabelFr: 'Près de la porte D36 avant le contrôle',
+            locationDescription: 'Chilled bottle refill station along Wing D concourse.',
+            locationDescriptionFr: 'Fontaine d’eau réfrigérée le long de l’aile D.',
             isColdFiltered: true, xPercent: 76, yPercent: 34,
-            distancesFromZones: { 'pier-c': 285, 't1-transit': 140, 'pier-d': 40 }
+            distancesFromZones: { 'wing-c': 285, 't1-transit': 140, 'wing-d': 40 }
           },
           {
-            id: 'sin-r1', category: 'RESTROOM', name: 'Accessible & Baby Care Rooms — Piers C & D', nameFr: 'Toilettes accessibles et soins bébé — Jetées C et D',
+            id: 'sin-r1', category: 'RESTROOM', name: 'Accessible & Baby Care Rooms — Wings C & D', nameFr: 'Toilettes accessibles et soins bébé — Ailes C et D',
             zoneId: 't1-transit', zoneLabel: 'Central Transit Mall & Gate C16 / D38', zoneLabelFr: 'Galerie centrale et portes C16 / D38',
             locationDescription: 'Accessible toilets, nursing room, and baby care facilities.',
             locationDescriptionFr: 'Toilettes accessibles, salle d’allaitement et espace bébé.',
             isAccessible: true, hasBabyChanging: true, xPercent: 50, yPercent: 44,
-            distancesFromZones: { 'pier-c': 130, 't1-transit': 35, 'pier-d': 135 }
+            distancesFromZones: { 'wing-c': 130, 't1-transit': 35, 'wing-d': 135 }
           },
           {
-            id: 'sin-p1', category: 'POWER', name: 'Charging Counters & Seating — Transit Mall & Piers', nameFr: 'Bornes de recharge et sièges — Galerie et Jetées',
-            zoneId: 'pier-d', zoneLabel: 'Central Transit Lounge & Pier D seating', zoneLabelFr: 'Salon central et sièges jetée D',
+            id: 'sin-p1', category: 'POWER', name: 'Charging Counters & Seating — Transit Mall & Wings', nameFr: 'Bornes de recharge et sièges — Galerie et Ailes',
+            zoneId: 'wing-d', zoneLabel: 'Central Transit Lounge & Wing D seating', zoneLabelFr: 'Salon central et sièges aile D',
             locationDescription: 'Type G (UK-style) 230V sockets and USB-A/USB-C charging ports.',
             locationDescriptionFr: 'Prises Type G 230 V et ports USB-A/USB-C.',
             xPercent: 78, yPercent: 60,
-            distancesFromZones: { 'pier-c': 275, 't1-transit': 135, 'pier-d': 35 }
+            distancesFromZones: { 'wing-c': 275, 't1-transit': 135, 'wing-d': 35 }
           },
           {
             id: 'sin-lg1', category: 'LOUNGE', name: 'Plaza Premium, Marhaba, Qantas & British Airways Lounges — T1', nameFr: 'Salons Plaza Premium, Marhaba, Qantas et British Airways — T1',
@@ -85,15 +85,15 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
             xPercent: 46, yPercent: 34
           },
           {
-            id: 'sin-nu1', category: 'NURSING', name: 'Changi Baby Care Rooms — Piers C, D & Central', nameFr: 'Salles soins bébé Changi — Jetées C, D et Centre',
-            zoneId: 'pier-c', zoneLabel: 'Adjacent to restroom corridors in C & D', zoneLabelFr: 'À côté des toilettes des jetées C et D',
+            id: 'sin-nu1', category: 'NURSING', name: 'Changi Baby Care Rooms — Wings C, D & Central', nameFr: 'Salles soins bébé Changi — Ailes C, D et Centre',
+            zoneId: 'wing-c', zoneLabel: 'Adjacent to restroom corridors in C & D', zoneLabelFr: 'À côté des toilettes des ailes C et D',
             locationDescription: 'Dedicated nursing & baby rooms with diaper dispensers and hot water.',
             locationDescriptionFr: 'Espaces d’allaitement privés avec eau chaude pour biberons.',
             xPercent: 26, yPercent: 58
           },
           {
             id: 'sin-pr1', category: 'PRAYER', name: 'Changi Multi-Faith Prayer Room — T1 Transit', nameFr: 'Salle de prière multiconfessionnelle — Transit T1',
-            zoneId: 't1-transit', zoneLabel: 'Level 3 Transit near Cactus Garden / Pier D', zoneLabelFr: 'Niveau 3 Transit près du Jardin des Cactus',
+            zoneId: 't1-transit', zoneLabel: 'Level 3 Transit near Cactus Garden / Wing D', zoneLabelFr: 'Niveau 3 Transit près du Jardin des Cactus',
             locationDescription: '24-hour quiet prayer room open to travelers of all faiths.',
             locationDescriptionFr: 'Salle de prière accessible 24 h/24 côté piste.',
             xPercent: 56, yPercent: 24
@@ -114,21 +114,21 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'sin-inf1', category: 'INFO_TRANSIT', name: 'Changi Experience Concierge & Inter-Terminal Skytrain', nameFr: 'Accueil Changi et train Skytrain (vers T2 / T3)',
-            zoneId: 't1-transit', zoneLabel: 'Skytrain Stations near Pier C (to T3) & Pier D (to T2)', zoneLabelFr: 'Stations Skytrain Jetée C (T3) et Jetée D (T2)',
+            zoneId: 't1-transit', zoneLabel: 'Skytrain Stations near Wing C (to T3) & Wing D (to T2)', zoneLabelFr: 'Stations Skytrain Aile C (T3) et Aile D (T2)',
             locationDescription: 'Free automated airside Skytrain connecting T1, T2 & T3 plus transfer desks.',
             locationDescriptionFr: 'Train gratuit côté piste reliant T1, T2 et T3.',
             xPercent: 52, yPercent: 48
           },
           {
             id: 'sin-bag1', category: 'BAGGAGE', name: 'Smart Baggage Storage — T1 Arrivals & Jewel Changi', nameFr: 'Consigne bagages — Arrivées T1 et Jewel Changi',
-            zoneId: 'pier-c', zoneLabel: 'T1 Arrivals Public Level 1 & Jewel Level 1 concierge', zoneLabelFr: 'Arrivées T1 Niveau 1 et Jewel Changi',
+            zoneId: 'wing-c', zoneLabel: 'T1 Arrivals Public Level 1 & Jewel Level 1 concierge', zoneLabelFr: 'Arrivées T1 Niveau 1 et Jewel Changi',
             locationDescription: '24h attended baggage storage in T1 and Jewel Changi directly opposite arrivals.',
             locationDescriptionFr: 'Consigne bagages ouverte 24 h/24 dans T1 et à Jewel Changi.',
             xPercent: 14, yPercent: 46
           },
           {
             id: 'sin-ex1', category: 'EXITS_GROUND', name: 'Changi Airport MRT Station (via T2/T3) & Jewel Link', nameFr: 'Accès direct Jewel Changi, Métro MRT et Taxis — T1',
-            zoneId: 'pier-c', zoneLabel: 'Walk straight out of T1 Arrivals into Jewel & Skytrain to MRT', zoneLabelFr: 'Sortie directe T1 vers Jewel Changi et Skytrain vers MRT',
+            zoneId: 'wing-c', zoneLabel: 'Walk straight out of T1 Arrivals into Jewel & Skytrain to MRT', zoneLabelFr: 'Sortie directe T1 vers Jewel Changi et Skytrain vers MRT',
             locationDescription: 'Walk directly into Jewel Changi; take free Skytrain to T2/T3 for East-West Line MRT.',
             locationDescriptionFr: 'Accès piéton direct à Jewel Changi et liaison MRT via T2/T3.',
             xPercent: 14, yPercent: 62
@@ -154,11 +154,11 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
         slug: 'bangkok-suvarnabhumi-terminal',
         terminalName: 'Main Terminal (International Concourses C, D, E, F & G)',
         terminalNameFr: 'Aérogare principale (Halls internationaux C, D, E, F et G)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 13.6900,
         centerLng: 100.7501,
         airsideNote: 'Main Spine Concourse D links east to Concourses C and west to Concourses E, F, and G.',
-        airsideNoteFr: 'Le hall central D relie les jetées est (C) et ouest (E, F et G).',
+        airsideNoteFr: 'Le hall central D relie les ailes est (C) et ouest (E, F et G).',
         securityCheckpointLabel: 'Departures Level 4 Security & Passport Control',
         securityCheckpointLabelFr: 'Contrôle sûreté et passeports Départs Niveau 4',
         gateZones: [
@@ -223,7 +223,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
           {
             id: 'bkk-nu1', category: 'NURSING', name: 'Baby Changing & Nursing Rooms — Concourses C–G', nameFr: 'Salles soins bébé et allaitement — Halls C–G',
             zoneId: 'concourse-c', zoneLabel: 'Adjacent to main restroom suites across Level 3', zoneLabelFr: 'À côté des blocs sanitaires Niveau 3',
-            locationDescription: 'Clean enclosed baby care rooms inside each departures pier.',
+            locationDescription: 'Clean enclosed baby care rooms inside each departures concourse.',
             locationDescriptionFr: 'Salles dédiées pour les soins et l’allaitement.',
             xPercent: 24, yPercent: 56
           },
@@ -288,19 +288,19 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
       {
         id: 'del-t3',
         slug: 'delhi-terminal-3',
-        terminalName: 'Terminal 3 (International Pier Gates 1–26)',
-        terminalNameFr: 'Aérogare 3 (Jetée internationale Portes 1–26)',
+        terminalName: 'Terminal 3 (International Concourse Gates 1–26)',
+        terminalNameFr: 'Aérogare 3 (Aile internationale Portes 1–26)',
         layoutType: 'LINEAR',
         centerLat: 28.5562,
         centerLng: 77.0868,
-        airsideNote: 'International departures branch left from the Central T3 Shopping Atrium along the International Pier (Gates 1–26).',
-        airsideNoteFr: 'Les départs internationaux s’étendent depuis le hall commercial central le long de la jetée internationale (portes 1–26).',
+        airsideNote: 'International departures branch left from the Central T3 Shopping Atrium along the International Concourse (Gates 1–26).',
+        airsideNoteFr: 'Les départs internationaux s’étendent depuis le hall commercial central le long de l’aile internationale (portes 1–26).',
         securityCheckpointLabel: 'T3 International Security & Immigration',
         securityCheckpointLabelFr: 'Contrôle sûreté et immigration internationale A3',
         gateZones: [
           { id: 't3-atrium', label: 'Central Atrium & Gates 1–6', labelFr: 'Atrium central et Portes 1–6', gateRange: '1–6', xPercent: 22, yPercent: 48, widthPercent: 22, lat: 28.5562, lng: 77.0888 },
-          { id: 't3-mid', label: 'Mid Pier (Gates 7–16)', labelFr: 'Milieu jetée (Portes 7–16)', gateRange: '7–16', xPercent: 50, yPercent: 48, widthPercent: 24, lat: 28.5554, lng: 77.0862 },
-          { id: 't3-end', label: 'Far Pier (Gates 17–26)', labelFr: 'Bout de jetée (Portes 17–26)', gateRange: '17–26', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 28.5546, lng: 77.0835 }
+          { id: 't3-mid', label: 'Mid Concourse (Gates 7–16)', labelFr: 'Milieu aile (Portes 7–16)', gateRange: '7–16', xPercent: 50, yPercent: 48, widthPercent: 24, lat: 28.5554, lng: 77.0862 },
+          { id: 't3-end', label: 'Far Concourse (Gates 17–26)', labelFr: 'Bout d’aile (Portes 17–26)', gateRange: '17–26', xPercent: 80, yPercent: 48, widthPercent: 20, lat: 28.5546, lng: 77.0835 }
         ],
         amenities: [
           {
@@ -321,7 +321,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'del-p1', category: 'POWER', name: 'Power Columns & Lounge Seating — Gates 1–26', nameFr: 'Bornes de recharge — Portes 1–26',
-            zoneId: 't3-atrium', zoneLabel: 'Atrium & Mid Pier laptop stations', zoneLabelFr: 'Atrium et stations centrales',
+            zoneId: 't3-atrium', zoneLabel: 'Atrium & Mid Concourse laptop stations', zoneLabelFr: 'Atrium et stations centrales',
             locationDescription: 'Universal 230V sockets and USB charging hubs.',
             locationDescriptionFr: 'Prises universelles 230 V et ports USB.',
             xPercent: 24, yPercent: 60,
@@ -336,7 +336,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'del-fc1', category: 'FOOD_COFFEE', name: 'T3 Food Court, Haldiram’s, Curry Kitchen & Costa — DEL', nameFr: 'Restauration T3, cuisine indienne, Curry Kitchen et Costa',
-            zoneId: 't3-atrium', zoneLabel: 'Central T3 Food Hall (past Duty Free) & Pier kiosks', zoneLabelFr: 'Aire de restauration T3 et kiosques de jetée',
+            zoneId: 't3-atrium', zoneLabel: 'Central T3 Food Hall (past Duty Free) & Concourse kiosks', zoneLabelFr: 'Aire de restauration T3 et kiosques d’embarquement',
             locationDescription: '24-hour North/South Indian thalis, Starbucks, Costa Coffee, and global quick bites.',
             locationDescriptionFr: 'Cuisine indienne 24 h/24, Starbucks, Costa Coffee et restauration rapide.',
             xPercent: 30, yPercent: 42
@@ -349,7 +349,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
             xPercent: 20, yPercent: 36
           },
           {
-            id: 'del-nu1', category: 'NURSING', name: 'Mother & Child Care Rooms — T3 International Pier', nameFr: 'Salles mère-enfant — Jetée internationale T3',
+            id: 'del-nu1', category: 'NURSING', name: 'Mother & Child Care Rooms — T3 International Concourse', nameFr: 'Salles mère-enfant — Aile internationale T3',
             zoneId: 't3-mid', zoneLabel: 'Near Gates 4, 14 & 20 washroom suites', zoneLabelFr: 'Près des toilettes portes 4, 14 et 20',
             locationDescription: 'Private baby nursing rooms with feeding chairs and changing counters.',
             locationDescriptionFr: 'Salles privées d’allaitement et tables à langer.',
@@ -363,7 +363,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
             xPercent: 46, yPercent: 38
           },
           {
-            id: 'del-sm1', category: 'SMOKING', name: 'Smoking Lounge — T3 International Pier', nameFr: 'Salon fumeurs — Jetée internationale T3',
+            id: 'del-sm1', category: 'SMOKING', name: 'Smoking Lounge — T3 International Concourse', nameFr: 'Salon fumeurs — Aile internationale T3',
             zoneId: 't3-mid', zoneLabel: 'Upper Atrium near Encalm Lounge & Gate 15', zoneLabelFr: 'Atrium supérieur et près porte 15',
             locationDescription: 'Ventilated enclosed airside smoking room.',
             locationDescriptionFr: 'Espace fumeurs intérieur ventilé après la sûreté.',
@@ -411,7 +411,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
         slug: 'dubai-terminal-3',
         terminalName: 'Terminal 3 (Concourses A & B)',
         terminalNameFr: 'Aérogare 3 (Halls A et B)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 25.2498,
         centerLng: 55.3575,
         airsideNote: 'Concourse B connects directly to Departures; automated underground train links airside to Satellite Concourse A (A1–A24).',
@@ -554,7 +554,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
         slug: 'doha-hamad-terminal',
         terminalName: 'Main Terminal (Concourses A–E)',
         terminalNameFr: 'Aérogare principale (Halls A à E)',
-        layoutType: 'CONCOURSE_Y',
+        layoutType: 'Y_HUB',
         centerLat: 25.2611,
         centerLng: 51.6138,
         airsideNote: 'All Concourses A, B, C, D, and E connect under one continuous airside roof with an elevated interior Passenger Train along Concourse C.',
@@ -687,23 +687,23 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
       {
         id: 'kul-t1',
         slug: 'kuala-lumpur-terminal-1',
-        terminalName: 'Terminal 1 (Main Contact Pier & Satellite Building C)',
-        terminalNameFr: 'Aérogare 1 (Jetée principale et Satellite C)',
-        layoutType: 'T_SATELLITE',
+        terminalName: 'Terminal 1 (Main Contact Wing & Satellite Building C)',
+        terminalNameFr: 'Aérogare 1 (Aile principale et Satellite C)',
+        layoutType: 'SATELLITE',
         centerLat: 2.7532,
         centerLng: 101.7052,
-        airsideNote: 'Main Contact Pier (Gates A/B/G/H) links airside via Aerotrain / transfer bus to Satellite Building A (Gates C1–C37) for long-haul departures.',
-        airsideNoteFr: 'La jetée principale communique côté piste par Aerotrain / navette vers le satellite C (portes C1–C37) pour les longs-courriers.',
+        airsideNote: 'Main Contact Wing (Gates A/B/G/H) links airside via Aerotrain / transfer bus to Satellite Building C (Gates C1–C37) for long-haul departures.',
+        airsideNoteFr: 'L’aile principale communique côté piste par Aerotrain / navette vers le satellite C (portes C1–C37) pour les longs-courriers.',
         securityCheckpointLabel: 'KLIA T1 Immigration & Gate-Level Security',
         securityCheckpointLabelFr: 'Immigration KLIA T1 et contrôle sûreté aux portes',
         gateZones: [
-          { id: 'main-gh', label: 'Contact Pier Gates G & H', labelFr: 'Jetée principale Portes G et H', gateRange: 'G2–H10', xPercent: 22, yPercent: 48, widthPercent: 24, lat: 2.7556, lng: 101.7053 },
+          { id: 'main-gh', label: 'Contact Wing Gates G & H', labelFr: 'Aile principale Portes G et H', gateRange: 'G2–H10', xPercent: 22, yPercent: 48, widthPercent: 24, lat: 2.7556, lng: 101.7053 },
           { id: 'sat-center', label: 'Satellite C Central Forest', labelFr: 'Cœur du Satellite C (Jungle)', gateRange: 'C1–C17', xPercent: 54, yPercent: 48, widthPercent: 22, lat: 2.7521, lng: 101.7053 },
           { id: 'sat-outer', label: 'Satellite C Outer Wings (C21–C37)', labelFr: 'Ailes Satellite C (C21–C37)', gateRange: 'C21–C37', xPercent: 82, yPercent: 48, widthPercent: 18, lat: 2.7498, lng: 101.7051 }
         ],
         amenities: [
           {
-            id: 'kul-w1', category: 'WATER', name: 'Drinking Water Dispensers — Contact Pier & Satellite C', nameFr: 'Fontaines d’eau potable — Jetée principale et Satellite C',
+            id: 'kul-w1', category: 'WATER', name: 'Drinking Water Dispensers — Contact Wing & Satellite C', nameFr: 'Fontaines d’eau potable — Aile principale et Satellite C',
             zoneId: 'sat-center', zoneLabel: 'Outside gate holdrooms near restroom blocks', zoneLabelFr: 'À l’extérieur des salles d’embarquement près des toilettes',
             locationDescription: 'Hot & cold drinking water dispensers (refill bottles before individual gate security).',
             locationDescriptionFr: 'Distributeurs d’eau chaude et froide (avant le contrôle de porte).',
@@ -711,13 +711,13 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'kul-r1', category: 'RESTROOM', name: 'Accessible & Family Washrooms — G/H & Satellite C', nameFr: 'Toilettes accessibles et familiales — G/H et Satellite C',
-            zoneId: 'sat-center', zoneLabel: 'Central Satellite C arms & Contact Pier', zoneLabelFr: 'Bras centraux Satellite C et jetée principale',
+            zoneId: 'sat-center', zoneLabel: 'Central Satellite C arms & Contact Wing', zoneLabelFr: 'Bras centraux Satellite C et aile principale',
             locationDescription: 'Wheelchair-accessible stalls and baby changing suites.',
             locationDescriptionFr: 'Cabines accessibles aux fauteuils roulants et espaces bébé.',
             isAccessible: true, hasBabyChanging: true, xPercent: 52, yPercent: 62
           },
           {
-            id: 'kul-p1', category: 'POWER', name: 'Charging Counters & Seating — Satellite C & Pier G/H', nameFr: 'Comptoirs de recharge — Satellite C et G/H',
+            id: 'kul-p1', category: 'POWER', name: 'Charging Counters & Seating — Satellite C & Wing G/H', nameFr: 'Comptoirs de recharge — Satellite C et G/H',
             zoneId: 'sat-outer', zoneLabel: 'Satellite C Central Plaza & Gate seating pillars', zoneLabelFr: 'Place centrale Satellite C et bornes d’embarquement',
             locationDescription: 'UK-style Type G 240V outlets and USB charging stations.',
             locationDescriptionFr: 'Prises Type G 240 V et ports USB.',
@@ -725,7 +725,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'kul-lg1', category: 'LOUNGE', name: 'Malaysia Airlines Golden Lounge & Plaza Premium — Satellite C', nameFr: 'Salons Malaysia Airlines Golden et Plaza Premium — Satellite C',
-            zoneId: 'sat-center', zoneLabel: 'Satellite Building C Mezzanine Level (also Contact Pier G)', zoneLabelFr: 'Mezzanine du Satellite C (et jetée G)',
+            zoneId: 'sat-center', zoneLabel: 'Satellite Building C Mezzanine Level (also Contact Wing G)', zoneLabelFr: 'Mezzanine du Satellite C (et aile G)',
             locationDescription: 'Flagship Malaysia Airlines Golden Lounge, Sky Suite & Plaza Premium First lounges.',
             locationDescriptionFr: 'Grand salon Malaysia Airlines Golden et salons Plaza Premium.',
             xPercent: 56, yPercent: 38
@@ -739,21 +739,21 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
           },
           {
             id: 'kul-ph1', category: 'PHARMACY', name: 'Watsons & Caring Pharmacy — T1 Main & Satellite C', nameFr: 'Pharmacies Watsons et Caring — T1 et Satellite C',
-            zoneId: 'main-gh', zoneLabel: 'Satellite C shopping ring & Contact Pier', zoneLabelFr: 'Galerie Satellite C et jetée principale',
+            zoneId: 'main-gh', zoneLabel: 'Satellite C shopping ring & Contact Wing', zoneLabelFr: 'Galerie Satellite C et aile principale',
             locationDescription: 'Watsons & Caring drugstores for travel remedies and personal care.',
             locationDescriptionFr: 'Pharmacies Watsons et Caring pour médicaments sans ordonnance et soins.',
             xPercent: 24, yPercent: 40
           },
           {
-            id: 'kul-nu1', category: 'NURSING', name: 'Baby Care & Nursing Rooms — Contact Pier & Satellite', nameFr: 'Salles soins bébé et allaitement — T1 et Satellite',
-            zoneId: 'main-gh', zoneLabel: 'Beside main washroom corridors in Contact & Satellite piers', zoneLabelFr: 'À côté des toilettes dans chaque bâtiment',
+            id: 'kul-nu1', category: 'NURSING', name: 'Baby Care & Nursing Rooms — Contact Wing & Satellite', nameFr: 'Salles soins bébé et allaitement — T1 et Satellite',
+            zoneId: 'main-gh', zoneLabel: 'Beside main washroom corridors in Contact & Satellite wings', zoneLabelFr: 'À côté des toilettes dans chaque bâtiment',
             locationDescription: 'Private baby nursing rooms with changing counters.',
             locationDescriptionFr: 'Cabines privées d’allaitement avec tables à langer.',
             xPercent: 26, yPercent: 60
           },
           {
             id: 'kul-pr1', category: 'PRAYER', name: 'Surau / Muslim Prayer Rooms & Ablutions — T1', nameFr: 'Salles de prière Surau et ablutions — T1',
-            zoneId: 'sat-outer', zoneLabel: 'Every Satellite C wing & Contact Pier Level 3/4', zoneLabelFr: 'Dans chaque aile Satellite C et jetée principale',
+            zoneId: 'sat-outer', zoneLabel: 'Every Satellite C wing & Contact Wing Level 3/4', zoneLabelFr: 'Dans chaque aile Satellite C et aile principale',
             locationDescription: 'Clean 24h Surau prayer rooms with dedicated ablution rooms throughout KLIA T1.',
             locationDescriptionFr: 'Salles de prière Surau propres avec ablutions 24 h/24.',
             xPercent: 78, yPercent: 38
@@ -798,23 +798,23 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
       {
         id: 'bom-t2',
         slug: 'mumbai-terminal-2',
-        terminalName: 'Terminal 2 (International Piers Level 3/4: Gates 41–88)',
-        terminalNameFr: 'Aérogare 2 (Jetées internationales : Portes 41–88)',
-        layoutType: 'CONCOURSE_Y',
+        terminalName: 'Terminal 2 (International Wings Level 3/4: Gates 41–88)',
+        terminalNameFr: 'Aérogare 2 (Ailes internationales : Portes 41–88)',
+        layoutType: 'Y_HUB',
         centerLat: 19.0974,
         centerLng: 72.8745,
-        airsideNote: 'Central Security & Immigration opens onto the grand Level 3 Jaya He Museum Retail Atrium branching to East and West International Piers.',
-        airsideNoteFr: 'Le contrôle central et l’immigration débouchent sur l’atrium Jaya He et les jetées internationales Est et Ouest.',
+        airsideNote: 'Central Security & Immigration opens onto the grand Level 3 Jaya He Museum Retail Atrium branching to East and West International Wings.',
+        airsideNoteFr: 'Le contrôle central et l’immigration débouchent sur l’atrium Jaya He et les ailes internationales Est et Ouest.',
         securityCheckpointLabel: 'Terminal 2 International Security & Emigration',
         securityCheckpointLabelFr: 'Contrôle sûreté et immigration internationale A2',
         gateZones: [
-          { id: 't2-west', label: 'West Pier (Gates 41–53)', labelFr: 'Jetée Ouest (Portes 41–53)', gateRange: '41–53', xPercent: 22, yPercent: 52, widthPercent: 22, lat: 19.0992, lng: 72.8726 },
+          { id: 't2-west', label: 'West Wing (Gates 41–53)', labelFr: 'Aile Ouest (Portes 41–53)', gateRange: '41–53', xPercent: 22, yPercent: 52, widthPercent: 22, lat: 19.0992, lng: 72.8726 },
           { id: 't2-atrium', label: 'Central Atrium (Gates 61–69)', labelFr: 'Atrium central (Portes 61–69)', gateRange: '61–69', xPercent: 50, yPercent: 34, widthPercent: 24, lat: 19.0974, lng: 72.8745 },
-          { id: 't2-east', label: 'East Pier (Gates 70–88)', labelFr: 'Jetée Est (Portes 70–88)', gateRange: '70–88', xPercent: 78, yPercent: 52, widthPercent: 22, lat: 19.0956, lng: 72.8768 }
+          { id: 't2-east', label: 'East Wing (Gates 70–88)', labelFr: 'Aile Est (Portes 70–88)', gateRange: '70–88', xPercent: 78, yPercent: 52, widthPercent: 22, lat: 19.0956, lng: 72.8768 }
         ],
         amenities: [
           {
-            id: 'bom-w1', category: 'WATER', name: 'RO Drinking Water Stations — Piers & Atrium', nameFr: 'Fontaines d’eau filtrée RO — Atrium et Jetées',
+            id: 'bom-w1', category: 'WATER', name: 'RO Drinking Water Stations — Wings & Atrium', nameFr: 'Fontaines d’eau filtrée RO — Atrium et Ailes',
             zoneId: 't2-atrium', zoneLabel: 'Near restroom corridors at Atrium & Gates 44 / 74', zoneLabelFr: 'Près des toilettes Atrium et portes 44 / 74',
             locationDescription: 'Purified RO chilled drinking water fountains free across airside.',
             locationDescriptionFr: 'Fontaines gratuites d’eau potable purifiée après la sûreté.',
@@ -828,7 +828,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
             isAccessible: true, hasBabyChanging: true, xPercent: 22, yPercent: 62
           },
           {
-            id: 'bom-p1', category: 'POWER', name: 'Charging Pillars & Business Desks — T2 Piers', nameFr: 'Bornes de recharge et bureaux — Jetées T2',
+            id: 'bom-p1', category: 'POWER', name: 'Charging Pillars & Business Desks — T2 Wings', nameFr: 'Bornes de recharge et bureaux — Ailes T2',
             zoneId: 't2-east', zoneLabel: 'Gate seating hubs across Gates 41–88', zoneLabelFr: 'Zones d’attente portes 41–88',
             locationDescription: 'Universal 230V multi-pin sockets and USB ports built into seating islands.',
             locationDescriptionFr: 'Prises universelles 230 V et ports USB.',
@@ -856,7 +856,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
             xPercent: 44, yPercent: 32
           },
           {
-            id: 'bom-nu1', category: 'NURSING', name: 'Baby Care & Nursing Rooms — T2 Piers', nameFr: 'Salles soins bébé et allaitement — T2',
+            id: 'bom-nu1', category: 'NURSING', name: 'Baby Care & Nursing Rooms — T2 Wings', nameFr: 'Salles soins bébé et allaitement — T2',
             zoneId: 't2-east', zoneLabel: 'Adjacent to restroom corridors near Gates 46, 65 & 76', zoneLabelFr: 'Près des toilettes portes 46, 65 et 76',
             locationDescription: 'Private baby feeding cabins with changing counters.',
             locationDescriptionFr: 'Cabines d’allaitement privées avec table à langer.',
@@ -870,7 +870,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
             xPercent: 52, yPercent: 50
           },
           {
-            id: 'bom-sm1', category: 'SMOKING', name: 'Enclosed Smoking Lounges — East & West Piers', nameFr: 'Salons fumeurs ventilés — Jetées Est et Ouest',
+            id: 'bom-sm1', category: 'SMOKING', name: 'Enclosed Smoking Lounges — East & West Wings', nameFr: 'Salons fumeurs ventilés — Ailes Est et Ouest',
             zoneId: 't2-west', zoneLabel: 'Near Gate 47 & Gate 75 concourses', zoneLabelFr: 'Près des portes 47 et 75',
             locationDescription: 'Ventilated enclosed airside smoking rooms.',
             locationDescriptionFr: 'Salons fumeurs intérieurs ventilés.',
@@ -918,7 +918,7 @@ export const ASIA_HUBS_PART2: RawHubInput[] = [
         slug: 'manila-terminal-1',
         terminalName: 'Terminal 1 (East & West International Concourses: Gates 1–16)',
         terminalNameFr: 'Aérogare 1 (Halls internationaux Est et Ouest : Portes 1–16)',
-        layoutType: 'DUAL_PIER',
+        layoutType: 'DUAL_WING',
         centerLat: 14.5086,
         centerLng: 121.0011,
         airsideNote: 'Main departures immigration hall divides into the West Wing (Gates 1–7, 15) and East Wing (Gates 8–14, 16) with central seating and duty-free corridors.',

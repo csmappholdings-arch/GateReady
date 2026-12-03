@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Trip } from '../types/travel';
+import { useAuthOptional } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { usePacking } from '../context/PackingContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -43,7 +44,9 @@ interface CabinIntelScreenProps {
 }
 
 export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
-  const { isPro, openPaywall } = useSubscription();
+  const auth = useAuthOptional();
+  const { isPro, isResolvingTier, openPaywall } = useSubscription();
+  const isAuthResolving = Boolean(auth?.loading || isResolvingTier);
   const { updateTripDetails } = usePacking();
   const { lang, isFr } = useLanguage();
 
@@ -145,6 +148,37 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
     : isCar
     ? 'Trunk packing layout, 12V auxiliary sockets, inverter capacity, USB-C fast charging, and road trip safety gear stowage.'
     : 'Overhead bin sizing, valet gate-check risk notices, in-seat plug specs, and under-seat clearances for 20+ commercial aircraft.';
+
+  // Neutral loading state while auth or tier is resolving (prevents cold-load Silver+ lock flash)
+  if (isAuthResolving) {
+    return (
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-4 pb-24 space-y-6" aria-busy="true">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-purple-100 dark:border-purple-950/60">
+          <div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center justify-center shrink-0">
+                <Zap className="w-4 h-4 text-amber-500" />
+              </div>
+              <h1 className="text-lg sm:text-xl font-extrabold text-slate-900 dark:text-white tracking-tight">
+                {modeTitle}
+              </h1>
+            </div>
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+              {modeSubtitle}
+            </p>
+          </div>
+        </div>
+        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-sm space-y-4 animate-pulse">
+          <div className="h-5 w-48 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-8 w-80 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-full max-w-2xl rounded bg-slate-100 dark:bg-slate-800/70" />
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {isFr ? 'Vérification de l’accès de votre compte…' : 'Checking account access…'}
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   // If user is not Pro, lock down the screen
   if (!isPro) {

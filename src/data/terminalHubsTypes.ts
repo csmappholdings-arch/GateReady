@@ -37,7 +37,55 @@ export const ALL_AMENITY_CATEGORIES: AmenityCategory[] = [
   'EXITS_GROUND'
 ];
 
-export type TerminalLayoutType = 'LINEAR' | 'DUAL_PIER' | 'T_SATELLITE' | 'CONCOURSE_Y';
+export type TerminalLayoutType = 'LINEAR' | 'DUAL_WING' | 'SATELLITE' | 'Y_HUB';
+
+export interface SchematicPoint {
+  x: number;
+  y: number;
+}
+
+export interface SchematicRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+export interface GatePin {
+  num: string;
+  x: number;
+  y: number;
+  zoneId: string;
+  side?: 'top' | 'bottom' | 'left' | 'right';
+}
+
+export interface TerminalBodyGeometry {
+  bounds: SchematicRect;
+  polygon?: SchematicPoint[];
+  landsideEdge: 'top' | 'bottom' | 'left' | 'right';
+  landsideLabel: string;
+  landsideLabelFr: string;
+  checkInPoint: SchematicPoint;
+  securityPoint: SchematicPoint;
+  baggagePoint?: SchematicPoint;
+  transitLabel?: string;
+  transitLabelFr?: string;
+}
+
+export interface TerminalConnector {
+  points: SchematicPoint[];
+  width: number;
+  label: string;
+  labelFr: string;
+  isUnderground?: boolean;
+}
+
+export interface TerminalGeoBounds {
+  minLat: number;
+  maxLat: number;
+  minLng: number;
+  maxLng: number;
+}
 
 export interface GateZone {
   id: string;
@@ -51,6 +99,11 @@ export interface GateZone {
   lat: number;
   /** Real-world WGS84 anchor longitude for approximate browser-location tie-in. */
   lng: number;
+  /** Hydrated connected OSM wing geometry (percentage canvas 0..100). */
+  armRect?: SchematicRect;
+  armPolygon?: SchematicPoint[];
+  labelPoint?: SchematicPoint;
+  gates?: GatePin[];
 }
 
 export interface TerminalAmenity {
@@ -92,6 +145,14 @@ export interface TerminalSchematic {
   securityCheckpointLabelFr: string;
   gateZones: GateZone[];
   amenities: TerminalAmenity[];
+  /** Screen-up true bearing (degrees clockwise from North, 0 = North up). */
+  compassDeg?: number;
+  /** Real-world OSM terminal footprint bounding box for georeferencing. */
+  geoBounds?: TerminalGeoBounds;
+  /** Connected main terminal building envelope & landside/security landmarks. */
+  terminalBody?: TerminalBodyGeometry;
+  /** Solid labeled architectural concourse connectors / underground shuttles. */
+  connectors?: TerminalConnector[];
 }
 
 export interface AirportHubEntry {

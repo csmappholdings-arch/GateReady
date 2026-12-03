@@ -1,8 +1,9 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { LoyaltyAccount, LoyaltyCategory } from '../types/travel';
+import React, { createContext, useContext, useState, useEffect, useRef } from 'react';
+import { LoyaltyAccount } from '../types/travel';
 import { useAuth } from './AuthContext';
 import { db } from '../lib/firebase';
-import { doc, getDoc, setDoc, onSnapshot } from 'firebase/firestore';
+import { doc, setDoc, onSnapshot } from 'firebase/firestore';
+import { getWalletStorageKey, WALLET_STORAGE_PREFIX } from '../utils/accountStorage';
 
 interface TravelWalletContextType {
   accounts: LoyaltyAccount[];
@@ -15,30 +16,50 @@ interface TravelWalletContextType {
   syncStatus: 'local' | 'synced' | 'syncing';
 }
 
-const WALLET_STORAGE_KEY = 'gateready_travel_wallet_v1';
-
 const TravelWalletContext = createContext<TravelWalletContextType | undefined>(undefined);
 
+function readScopedWallet(uid?: string | null): LoyaltyAccount[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    // Purge legacy unscoped key so an earlier account's entries can never bleed into a new account
+    localStorage.removeItem(WALLET_STORAGE_PREFIX);
+    const saved = localStorage.getItem(getWalletStorageKey(uid));
+    if (saved) {
+      const parsed = JSON.parse(saved);
+      if (Array.isArray(parsed)) return parsed;
+    }
+  } catch {
+    // Fallback
+  }
+  return [];
+}
+
+function writeScopedWallet(uid: string | null | undefined, accounts: LoyaltyAccount[]): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.setItem(getWalletStorageKey(uid), JSON.stringify(accounts));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
 export const TravelWalletProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const { user } = useAuth();
+  const { user, loading: authLoading } = useAuth();
   const [isWalletModalOpen, setIsWalletModalOpen] = useState(false);
   const [syncStatus, setSyncStatus] = useState<'local' | 'synced' | 'syncing'>('local');
+  const [accounts, setAccounts] = useState<LoyaltyAccount[]>([]);
+  const activeScopeUidRef = useRef<string | null | undefined>(undefined);
 
-  const [accounts, setAccounts] = useState<LoyaltyAccount[]>(() => {
-    try {
-      const saved = localStorage.getItem(WALLET_STORAGE_KEY);
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed)) return parsed;
-      }
-    } catch {
-      // Fallback
-    }
-    return [];
-  });
-
-  // Sync with Firestore when logged in with Google
+  // Sync strictly scoped per UID; reset cleanly when auth state or active UID changes
   useEffect(() => {
+    if (authLoading) return;
+
+    const scopeUid = user?.uid || null;
+    if (activeScopeUidRef.current !== scopeUid) {
+      activeScopeUidRef.current = scopeUid;
+      setAccounts(readScopedWallet(scopeUid));
+    }
+
     if (!user) {
       setSyncStatus('local');
       return;
@@ -47,65 +68,54 @@ export const TravelWalletProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setSyncStatus('syncing');
     const userRef = doc(db, 'users', user.uid);
 
-    const unsubscribe = onSnapshot(userRef, (snapshot) => {
-      if (snapshot.exists()) {
-        const data = snapshot.data();
-        const cloudWallet: LoyaltyAccount[] = Array.isArray(data.travelWallet) ? data.travelWallet : [];
+    const unsubscribe = onSnapshot(
+      userRef,
+      (snapshot) => {
+        if (snapshot.exists()) {
+          const data = snapshot.data();
+          const cloudWallet: LoyaltyAccount[] = Array.isArray(data.travelWallet) ? data.travelWallet : [];
 
-        // Read current local accounts from storage to avoid losing offline entries
-        let currentLocal: LoyaltyAccount[] = [];
-        try {
-          const raw = localStorage.getItem(WALLET_STORAGE_KEY);
-          if (raw) currentLocal = JSON.parse(raw);
-        } catch {}
+          // Only check offline entries saved specifically under THIS user's scoped key
+          const currentLocal = readScopedWallet(user.uid);
+          const missingInCloud = currentLocal.filter(
+            (la) => !cloudWallet.some((ca) => ca.id === la.id)
+          );
 
-        const missingInCloud = currentLocal.filter(
-          (la) => !cloudWallet.some((ca) => ca.id === la.id)
-        );
-
-        if (missingInCloud.length > 0) {
-          const merged = [...cloudWallet, ...missingInCloud];
-          setAccounts(merged);
-          try {
-            localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(merged));
-          } catch {}
-          setDoc(userRef, { travelWallet: merged, updatedAt: new Date().toISOString() }, { merge: true })
-            .catch((err) => console.warn('Failed to merge local wallet to cloud:', err));
+          if (missingInCloud.length > 0) {
+            const merged = [...cloudWallet, ...missingInCloud];
+            setAccounts(merged);
+            writeScopedWallet(user.uid, merged);
+            setDoc(userRef, { travelWallet: merged, updatedAt: new Date().toISOString() }, { merge: true })
+              .catch((err) => console.warn('Failed to merge scoped wallet to cloud:', err));
+          } else {
+            setAccounts(cloudWallet);
+            writeScopedWallet(user.uid, cloudWallet);
+          }
         } else {
-          setAccounts(cloudWallet);
-          try {
-            localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(cloudWallet));
-          } catch {}
+          // New/empty Firestore profile starts with only this UID's own local entries (empty for new accounts)
+          const currentLocal = readScopedWallet(user.uid);
+          setAccounts(currentLocal);
+          if (currentLocal.length > 0) {
+            setDoc(userRef, { travelWallet: currentLocal, updatedAt: new Date().toISOString() }, { merge: true })
+              .catch((err) => console.warn('Failed to push scoped wallet to cloud:', err));
+          }
         }
-      } else {
-        // Document doesn't exist yet, push local accounts if any
-        let currentLocal: LoyaltyAccount[] = [];
-        try {
-          const raw = localStorage.getItem(WALLET_STORAGE_KEY);
-          if (raw) currentLocal = JSON.parse(raw);
-        } catch {}
-        if (currentLocal.length > 0) {
-          setDoc(userRef, { travelWallet: currentLocal, updatedAt: new Date().toISOString() }, { merge: true })
-            .catch((err) => console.warn('Failed to push local wallet to cloud:', err));
-        }
+        setSyncStatus('synced');
+      },
+      (err) => {
+        console.warn('Error reading travel wallet from cloud:', err);
+        setSyncStatus('local');
       }
-      setSyncStatus('synced');
-    }, (err) => {
-      console.warn('Error reading travel wallet from cloud:', err);
-      setSyncStatus('local');
-    });
+    );
 
     return () => unsubscribe();
-  }, [user]);
+  }, [user, authLoading]);
 
-  // Persist to local storage
+  // Persist strictly to current user's scoped local storage & Firestore
   const persistAccounts = (nextAccounts: LoyaltyAccount[]) => {
+    const scopeUid = user?.uid || null;
     setAccounts(nextAccounts);
-    try {
-      localStorage.setItem(WALLET_STORAGE_KEY, JSON.stringify(nextAccounts));
-    } catch {
-      // Ignore
-    }
+    writeScopedWallet(scopeUid, nextAccounts);
 
     if (user) {
       setSyncStatus('syncing');
@@ -129,7 +139,7 @@ export const TravelWalletProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   const updateAccount = (id: string, updates: Partial<LoyaltyAccount>) => {
-    const nextAccounts = accounts.map((acc) => 
+    const nextAccounts = accounts.map((acc) =>
       acc.id === id ? { ...acc, ...updates, updatedAt: new Date().toISOString() } : acc
     );
     persistAccounts(nextAccounts);

@@ -14,6 +14,7 @@
  */
 
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 export interface StaticPageMeta {
   path: string;
@@ -181,11 +182,11 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/cabin-intel': {
     path: '/cabin-intel',
-    title: 'Aircraft Cabin Intel & Seat Dimensions (8 Families) – GateReady',
-    description: 'Static reference overhead bin space, seat pitch and width, carry-on sizer fit (21.5 x 15.5 x 9 in), and underseat outlet/Wi-Fi guides across 8 major aircraft families.',
-    keywords: 'aircraft cabin intel, overhead bin space, aircraft seat pitch width, Boeing 737 carry-on fit, Airbus A320 overhead bin, regional jet gate check',
+    title: `Aircraft Cabin Intel & Seat Dimensions (${CABIN_INTEL_FAMILY_COUNT} Families) – GateReady`,
+    description: `Static reference overhead bin space, seat pitch and width, carry-on sizer fit (21.5 x 15.5 x 9 in), and underseat outlet/Wi-Fi guides across ${CABIN_INTEL_FAMILY_COUNT} major aircraft families.`,
+    keywords: 'aircraft cabin intel, overhead bin space, aircraft seat pitch width, Boeing 737 carry-on fit, Airbus A320 overhead bin, Airbus A380 cabin, Embraer E195 carry-on, regional jet gate check',
     heading: 'Aircraft Cabin Intel & Seat Dimensions',
-    subheading: 'Check overhead bin space, typical seat pitch and width, USB/AC power, and carry-on fit across 8 major commercial aircraft families.',
+    subheading: `Check overhead bin space, typical seat pitch and width, USB/AC power, and carry-on fit across ${CABIN_INTEL_FAMILY_COUNT} major commercial aircraft families.`,
     schemaType: 'WebApplication'
   },
   '/cash-or-card': {

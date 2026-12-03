@@ -350,6 +350,22 @@
         "createdAt": { "type": "string" }
       },
       "required": ["referrerCode", "newUserId", "createdAt"]
+    },
+    "DepartureAlertSchedule": {
+      "title": "DepartureAlertSchedule",
+      "description": "Scheduled departure email alerts and idempotent sentMarks record for a subscriber",
+      "type": "object",
+      "properties": {
+        "subscriberKey": { "type": "string" },
+        "email": { "type": "string" },
+        "lang": { "type": "string" },
+        "tzOffsetMinutes": { "type": "number" },
+        "prefs": { "type": "object" },
+        "trips": { "type": "array" },
+        "sentMarks": { "type": "object" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["subscriberKey", "updatedAt"]
     }
   },
   "firestore": {
@@ -376,6 +392,10 @@
     "/users/{userId}/shared_index/{docId}": {
       "schema": "SharedTripIndex",
       "description": "Owner index doc (trips) listing active trip IDs readable by accepted companions"
+    },
+    "/users/{userId}/departure_alerts/{docId}": {
+      "schema": "DepartureAlertSchedule",
+      "description": "Automated departure alert preferences, active dated trips, and sentMarks ledger"
     },
     "/companion_invites/{inviteId}": {
       "schema": "CompanionInvite",

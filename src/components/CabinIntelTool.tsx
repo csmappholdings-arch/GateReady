@@ -17,6 +17,7 @@ import {
 import {
   AIRCRAFT_DATABASE,
   AircraftInfo,
+  CABIN_INTEL_FAMILY_COUNT,
   CABIN_INTEL_VERIFIED_STAMP,
   CABIN_SEAT_DISCLAIMER,
   findAircraftInfo,
@@ -25,11 +26,14 @@ import {
 } from '../data/aircraftData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { useSubscriptionOptional } from '../context/SubscriptionContext';
+import { useAuthOptional } from '../context/AuthContext';
 
 export const CabinIntelTool: React.FC = () => {
   const { lang, isFr } = useLanguage();
+  const auth = useAuthOptional();
   const sub = useSubscriptionOptional();
   const isPro = sub?.isPro ?? false;
+  const isAuthResolving = Boolean(auth?.loading || sub?.isResolvingTier);
 
   const [selectedId, setSelectedId] = useState<string>(AIRCRAFT_DATABASE[0].id);
   const [searchQuery, setSearchQuery] = useState('');
@@ -54,11 +58,11 @@ export const CabinIntelTool: React.FC = () => {
 
   const handleSelectFamily = (ac: AircraftInfo, idx: number) => {
     setSelectedId(ac.id);
-    if (idx > 0 && !isPro && sub) {
+    if (idx > 0 && !isPro && !isAuthResolving && sub) {
       sub.openPaywall(
         isFr
-          ? `${ac.name} et les 7 autres familles d’appareils complets sont inclus dès Silver+. Le Boeing 737 reste ouvert en aperçu gratuit.`
-          : `${ac.name} and all 8 aircraft families are unlocked on Silver+. Boeing 737 remains open as a free preview.`,
+          ? `${ac.name} et les ${CABIN_INTEL_FAMILY_COUNT - 1} autres familles d’appareils complets sont inclus dès Silver+. Le Boeing 737 reste ouvert en aperçu gratuit.`
+          : `${ac.name} and all ${CABIN_INTEL_FAMILY_COUNT} aircraft families are unlocked on Silver+. Boeing 737 remains open as a free preview.`,
         { bypassValueMoment: true, context: 'feature_unlock', defaultShowPlans: true }
       );
     }
@@ -106,7 +110,11 @@ export const CabinIntelTool: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-200">
             <Plane className="w-4 h-4 text-amber-300" />
-            <span>{isFr ? '8 familles d’avions · Cabine, sièges et coffres' : '8 Aircraft Families · Seats, Bins & Power'}</span>
+            <span>
+              {isFr
+                ? `${CABIN_INTEL_FAMILY_COUNT} familles d’avions · Cabine, sièges et coffres`
+                : `${CABIN_INTEL_FAMILY_COUNT} Aircraft Families · Seats, Bins & Power`}
+            </span>
           </div>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
             <ShieldCheck className="w-3.5 h-3.5" />
@@ -120,8 +128,8 @@ export const CabinIntelTool: React.FC = () => {
           </h2>
           <p className="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
             {isFr
-              ? 'Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques. La famille Boeing 737 est en aperçu gratuit; Silver+ débloque les 8 familles.'
-              : 'Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs. Boeing 737 is open free; Silver+ unlocks all 8 aircraft families.'}
+              ? `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques. La famille Boeing 737 est en aperçu gratuit; Silver+ débloque les ${CABIN_INTEL_FAMILY_COUNT} familles.`
+              : `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs. Boeing 737 is open free; Silver+ unlocks all ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`}
           </p>
         </div>
 
@@ -134,8 +142,8 @@ export const CabinIntelTool: React.FC = () => {
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={
               isFr
-                ? 'Rechercher un appareil (ex. : 737 MAX, A321neo, E175, CRJ-900, Dreamliner, A220)...'
-                : 'Search aircraft family or code (e.g. 737 MAX, A321neo, E175, CRJ-900, 787, A220)...'
+                ? 'Rechercher un appareil (ex. : 737 MAX, A321neo, A380, E195, E175, CRJ-900, 787, A220)...'
+                : 'Search aircraft family or code (e.g. 737 MAX, A321neo, A380, E195, E175, CRJ-900, 787, A220)...'
             }
             className="w-full h-11 pl-10 pr-24 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm text-white placeholder-purple-200/70 focus:outline-hidden focus:border-amber-300"
           />
@@ -149,7 +157,7 @@ export const CabinIntelTool: React.FC = () => {
       </div>
 
       {/* Aircraft Family Selector Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
         {filteredList.map((ac) => {
           const fullIdx = AIRCRAFT_DATABASE.findIndex((a) => a.id === ac.id);
           const isSelected = selectedRaw.id === ac.id;
@@ -177,6 +185,8 @@ export const CabinIntelTool: React.FC = () => {
                   }`}>
                     {isFr ? 'Aperçu gratuit' : 'Free Preview'}
                   </span>
+                ) : isAuthResolving ? (
+                  <span className="h-4 w-12 rounded-md bg-slate-200 dark:bg-slate-800 animate-pulse" aria-hidden="true" />
                 ) : !cardUnlocked ? (
                   <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
                     isSelected ? 'bg-white/20 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'
@@ -197,8 +207,23 @@ export const CabinIntelTool: React.FC = () => {
         })}
       </div>
 
-      {/* Selected Aircraft Detail Card or Silver+ Lock Card */}
-      {!isUnlocked ? (
+      {/* Selected Aircraft Detail Card, Loading Skeleton, or Silver+ Lock Card */}
+      {!isUnlocked && isAuthResolving ? (
+        <div
+          aria-busy="true"
+          className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 sm:p-8 shadow-sm space-y-4 animate-pulse"
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="h-4 w-44 rounded bg-slate-200 dark:bg-slate-800" />
+            <div className="h-4 w-28 rounded bg-slate-200 dark:bg-slate-800" />
+          </div>
+          <div className="h-7 w-72 rounded bg-slate-200 dark:bg-slate-800" />
+          <div className="h-4 w-full max-w-xl rounded bg-slate-100 dark:bg-slate-800/70" />
+          <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+            {isFr ? 'Vérification de l’accès de votre compte…' : 'Checking account access…'}
+          </p>
+        </div>
+      ) : !isUnlocked ? (
         <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-purple-950 to-indigo-950 text-white p-6 sm:p-8 border-2 border-amber-400/50 shadow-xl space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-300">
@@ -213,8 +238,8 @@ export const CabinIntelTool: React.FC = () => {
           <h3 className="text-xl sm:text-2xl font-black text-white">{selectedRaw.name}</h3>
           <p className="text-xs sm:text-sm text-purple-100/90 max-w-2xl leading-relaxed">
             {isFr
-              ? 'Débloquez les dimensions complètes des sièges par classe, la compatibilité exacte des coffres supérieurs pour bagage de cabine (21,5 × 15,5 × 9 po), les notes de dégagement sous le siège et les spécifications électriques pour cette famille d’avions ainsi que les 6 autres modèles verrouillés.'
-              : 'Unlock complete cabin seat pitch and width ranges, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit analysis, under-seat clearance notes, and in-seat power specs for this aircraft and the remaining Silver+ families.'}
+              ? `Débloquez les dimensions complètes des sièges par classe, la compatibilité exacte des coffres supérieurs pour bagage de cabine (21,5 × 15,5 × 9 po), les notes de dégagement sous le siège et les spécifications électriques pour cette famille d’avions ainsi que les ${CABIN_INTEL_FAMILY_COUNT - 1} autres modèles verrouillés.`
+              : `Unlock complete cabin seat pitch and width ranges, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit analysis, under-seat clearance notes, and in-seat power specs for this aircraft and the remaining Silver+ families.`}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -224,8 +249,8 @@ export const CabinIntelTool: React.FC = () => {
                 if (sub) {
                   sub.openPaywall(
                     isFr
-                      ? `Passez à Silver+ (dès 1,99 $/mois) pour consulter toutes les 8 familles d’appareils.`
-                      : `Upgrade to Silver+ (from $1.99/mo) to unlock all 8 commercial aircraft families.`,
+                      ? `Passez à Silver+ (dès 1,99 $/mois) pour consulter toutes les ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils.`
+                      : `Upgrade to Silver+ (from $1.99/mo) to unlock all ${CABIN_INTEL_FAMILY_COUNT} commercial aircraft families.`,
                     { bypassValueMoment: true, context: 'feature_unlock', defaultShowPlans: true }
                   );
                 }
@@ -233,7 +258,11 @@ export const CabinIntelTool: React.FC = () => {
               className="h-11 px-6 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs uppercase tracking-wider inline-flex items-center gap-2 cursor-pointer transition-colors shadow-md"
             >
               <Crown className="w-4 h-4 fill-purple-950" />
-              <span>{isFr ? 'Débloquer toutes les familles (Silver+)' : 'Unlock All 8 Aircraft Families (Silver+)'}</span>
+              <span>
+                {isFr
+                  ? `Débloquer les ${CABIN_INTEL_FAMILY_COUNT} familles (Silver+)`
+                  : `Unlock All ${CABIN_INTEL_FAMILY_COUNT} Aircraft Families (Silver+)`}
+              </span>
             </button>
 
             <button
