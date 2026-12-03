@@ -632,8 +632,8 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
                     {isFr
-                      ? 'Débloque tous les niveaux pendant 7 jours (voyages et bagages illimités, déduction du poids à vide, rééquilibrage des bagages, manifestes PDF, étiquettes QR, plans des aérogares et synchro familiale). Tous vos voyages restent en sécurité.'
-                      : 'Unlocks all tiers for 7 days (unlimited trips & bags, empty suitcase tare deduction, Rebalance Bags, PDF manifests, QR tags, terminal maps, and family sync). All your trips stay safely preserved.'}
+                      ? 'Débloque tous les niveaux pendant 7 jours (voyages et bagages illimités, déduction du poids à vide, rééquilibrage des bagages, manifestes PDF, étiquettes QR et synchro familiale). Tous vos voyages restent en sécurité.'
+                      : 'Unlocks all tiers for 7 days (unlimited trips & bags, empty suitcase tare deduction, Rebalance Bags, PDF manifests, QR tags, and family sync). All your trips stay safely preserved.'}
                   </p>
                 </div>
               </div>

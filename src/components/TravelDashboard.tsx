@@ -54,7 +54,6 @@ import { computeDepartureCountdown } from '../utils/countdown';
 import { trackEvent } from '../utils/analytics';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
-import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 interface TravelDashboardProps {
@@ -509,7 +508,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           
           {/* Card 1: Baggage Fee Calculator */}
           <div 
@@ -669,33 +668,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
 
-          {/* Card 7: Terminal Maps */}
-          <div 
-            onClick={() => handleQuickCardClick('terminal_maps', lPath('/terminal-maps'))}
-            className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
-          >
-            <div className="space-y-2">
-              <div className="w-10 h-10 rounded-2xl bg-cyan-50 dark:bg-cyan-950 text-cyan-600 dark:text-cyan-400 flex items-center justify-center">
-                <Compass className="w-5 h-5" />
-              </div>
-              <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr
-                  ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
-                  : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? `Repérez stations d’eau, toilettes et prises par zone de porte. LHR T5 gratuit ; ${TERMINAL_HUB_COUNT} hubs sur Silver+.`
-                  : `Locate water stations, restrooms, and outlets by gate zone. LHR T5 free preview; ${TERMINAL_HUB_COUNT} hubs on Silver+.`}
-              </p>
-            </div>
-            <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? 'Ouvrir les plans' : 'Open Terminal Maps'}</span>
-              <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
-            </div>
-          </div>
-
-          {/* Card 8: Aircraft Cabin Intel */}
+          {/* Card 7: Aircraft Cabin Intel */}
           <div 
             onClick={() => handleQuickCardClick('cabin_intel', lPath('/cabin-intel'))}
             className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"

@@ -48,12 +48,10 @@ import {
   HelpCircle,
   FileText,
   Menu,
-  ChevronRight,
-  Compass
+  ChevronRight
 } from 'lucide-react';
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { AccountSyncModal } from './AccountSyncModal';
-import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import { CompanionsModal } from './CompanionsModal';
 import { deleteUserAccountAndData, getCurrentUserAuthProviders } from '../lib/firebase';
@@ -533,24 +531,6 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <div className="text-[10px] text-slate-500">
                         {isFr ? 'Garde-robe capsule et matrice de poids' : 'Capsule packing & weight matrix'}
-                      </div>
-                    </div>
-                  </a>
-
-                  <a
-                    href={lPath('/terminal-maps')}
-                    onClick={() => setToolsMenuOpen(false)}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
-                  >
-                    <Compass className="w-4 h-4 text-cyan-600" />
-                    <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr
-                          ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
-                          : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
-                      </div>
-                      <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Eau, toilettes et prises par porte' : 'Water, restrooms & power by gate zone'}
                       </div>
                     </div>
                   </a>
@@ -2596,24 +2576,6 @@ export const Header: React.FC<HeaderProps> = ({
                         </div>
                         <div className="text-[10px] text-slate-500">
                           {isFr ? 'Déduction calibrée du bagage vide' : 'Calibrated empty bag deduction'}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/terminal-maps')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <Compass className="w-4 h-4 text-cyan-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr
-                            ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
-                            : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Eau, toilettes et prises par porte' : 'Water, restrooms & power by gate zone'}
                         </div>
                       </div>
                     </a>

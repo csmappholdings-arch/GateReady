@@ -77,8 +77,6 @@ import { DemoPage } from './pages/DemoPage';
 import { TsaLiquidsCheckerPage } from './pages/TsaLiquidsCheckerPage';
 import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
-import { TerminalMapsPage } from './pages/TerminalMapsPage';
-import { TerminalMapDetailPage } from './pages/TerminalMapDetailPage';
 import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
 import { NotFoundPage } from './pages/NotFoundPage';
@@ -1536,26 +1534,11 @@ function AppRouter() {
   if (normalized === '/tsa-liquids-checker') return <TsaLiquidsCheckerPage />;
   if (normalized === '/carry-on-checker') return <CarryOnCheckerPage />;
   if (normalized === '/packing-list-7-day') return <PackingList7DayPage />;
-  if (normalized === '/terminal-maps') {
-    return (
-      <AuthProvider>
-        <SubscriptionProvider>
-          <TerminalMapsPage />
-          <SubscriptionModal />
-        </SubscriptionProvider>
-      </AuthProvider>
-    );
-  }
-  if (normalized.startsWith('/terminal-maps/')) {
-    const slug = normalized.replace(/^\/terminal-maps\//, '').replace(/\/+$/, '');
-    return (
-      <AuthProvider>
-        <SubscriptionProvider>
-          <TerminalMapDetailPage slug={slug} />
-          <SubscriptionModal />
-        </SubscriptionProvider>
-      </AuthProvider>
-    );
+  if (normalized === '/terminal-maps' || normalized.startsWith('/terminal-maps/')) {
+    if (typeof window !== 'undefined') {
+      window.location.replace(lang === 'fr-CA' ? '/fr/' : '/');
+    }
+    return null;
   }
   if (normalized === '/cabin-intel') {
     return (

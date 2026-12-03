@@ -33,7 +33,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
       'Déduction du poids à vide (tare)',
       'Optimiseur pour rééquilibrer les bagages',
       'Étiquettes de récupération QR d’urgence',
-      'Plans des aérogares et conseils cabine',
+      'Infos cabine d’avion (10 familles d’appareils)',
       'Portefeuille de voyage (fidélité et codes PNR)',
       'Listes de vérification PDF imprimables',
       'Synchronisation infonuagique personnelle (tous vos appareils)'

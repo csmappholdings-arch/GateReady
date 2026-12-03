@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Trip } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -32,7 +32,6 @@ import {
   Clock,
   Coffee,
   Moon,
-  Compass,
   ShieldAlert,
   Copy,
   Shirt,
@@ -41,7 +40,6 @@ import {
   Scale
 } from 'lucide-react';
 import { AirportCitySearchInput } from './AirportCitySearchInput';
-import { TerminalHubMapsAdvisor } from './TerminalHubMapsAdvisor';
 import { getDestinationSafetyIntel } from '../data/emergencyNumbers';
 import {
   findCashOrCardByDestination,
@@ -55,7 +53,6 @@ import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 
 interface TripPrepChecklistScreenProps {
   trip: Trip;
-  initialSubTab?: 'PREP' | 'MAPS';
 }
 
 interface WeatherForecastDay {
@@ -90,7 +87,7 @@ interface JetLagAdvice {
   sleepShiftStrategy: string;
 }
 
-export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = ({ trip, initialSubTab }) => {
+export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = ({ trip }) => {
   const { updateTripDetails, addItemToBag, selectedBagId, tempUnit, setTempUnit } = usePacking();
   const { isPro, openPaywall } = useSubscription();
   const { lang, isFr, lPath } = useLanguage();
@@ -107,13 +104,6 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
   const isCruise = !isFlight && (trip.travelType === 'CRUISE' || (Boolean(trip.seatClassOrCarSize) && /cruise|stateroom|ship|porthole/i.test(trip.seatClassOrCarSize || '')));
   const isBus = !isFlight && (trip.travelType === 'BUS' || (Boolean(trip.seatClassOrCarSize) && /bus/i.test(trip.seatClassOrCarSize || '')));
 
-  const [intelSubTab, setIntelSubTab] = useState<'PREP' | 'MAPS'>(initialSubTab || 'PREP');
-
-  useEffect(() => {
-    if ((isCar || isBus) && intelSubTab === 'MAPS') {
-      setIntelSubTab('PREP');
-    }
-  }, [isCar, isBus, intelSubTab]);
   const [destinationInput, setDestinationInput] = useState(trip.destinationCity || '');
   const [isEditingDestination, setIsEditingDestination] = useState(false);
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
@@ -577,8 +567,8 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
               {isFr
-                ? `Aperçus climatiques saisonniers, matrice de garde-robe capsule, ${!(isCar || isBus) ? 'plans des aérogares et gares, ' : ''}conseils espèces c. paiement numérique et guide douanier pour ${city}.`
-                : `Destination seasonal climate previews, capsule wardrobe outfit matrix, ${!(isCar || isBus) ? 'terminal & station maps, ' : ''}cash vs digital payment advice, and customs duty reference for ${city}.`}
+                ? `Aperçus climatiques saisonniers, matrice de garde-robe capsule, conseils espèces c. paiement numérique et guide douanier pour ${city}.`
+                : `Destination seasonal climate previews, capsule wardrobe outfit matrix, cash vs digital payment advice, and customs duty reference for ${city}.`}
             </p>
           </div>
         </div>
@@ -593,15 +583,13 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
             </div>
 
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              {isFr
-                ? `Infos voyage ${!(isCar || isBus) ? 'et plans des terminaux ' : ''}verrouillés`
-                : `Trip Intel ${!(isCar || isBus) ? '& Terminal Maps ' : ''}is Locked`}
+              {isFr ? 'Infos voyage verrouillées' : 'Trip Intel is Locked'}
             </h2>
 
             <p className="text-xs sm:text-sm text-purple-200/90 leading-relaxed">
               {isFr
-                ? `Arrivez à destination bien préparé grâce aux aperçus climatiques saisonniers, ${!(isCar || isBus) ? 'à la navigation interactive des terminaux, ' : ''}aux règles de devises et douanes et au calendrier de récupération du décalage horaire.`
-                : `Arrive at your destination prepared with seasonal climate previews, ${!(isCar || isBus) ? 'interactive terminal navigation, ' : ''}currency customs, and jet lag recovery schedules.`}
+                ? 'Arrivez à destination bien préparé grâce aux aperçus climatiques saisonniers, aux règles de devises et douanes et au calendrier de récupération du décalage horaire.'
+                : 'Arrive at your destination prepared with seasonal climate previews, currency customs, and jet lag recovery schedules.'}
             </p>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2">
@@ -612,14 +600,6 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
               <div className="flex items-center gap-2 text-xs text-purple-100 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
                 <span>{isFr ? 'Calculateur de matrice garde-robe capsule 5-4-3-2-1' : '5-4-3-2-1 Capsule wardrobe outfit matrix calculator'}</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-purple-100 font-semibold">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>{isFr ? 'Plans interactifs des aérogares, gares TGV et ports de croisière' : 'Interactive terminal maps for Airports, High-Speed Rail & Cruise'}</span>
-              </div>
-              <div className="flex items-center gap-2 text-xs text-purple-100 font-semibold">
-                <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
-                <span>{isFr ? 'Repérage des portes, toilettes et stations de remplissage d’eau' : 'Concourse gate wayfinding, restroom & water refill station directory'}</span>
               </div>
               <div className="flex items-center gap-2 text-xs text-purple-100 font-semibold">
                 <CheckCircle2 className="w-4 h-4 text-amber-400 shrink-0" />
@@ -645,8 +625,8 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
                 onClick={() =>
                   openPaywall(
                     isFr
-                      ? `Les infos voyage complètes, plans des terminaux et guides climatiques sont débloqués avec Silver+. ${activeTrialCta} — ${activeTrialTerms}`
-                      : `Full Trip Intel, Terminal Maps & Seasonal Climate Guide are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+                      ? `Les infos voyage complètes et guides climatiques sont débloqués avec Silver+. ${activeTrialCta} — ${activeTrialTerms}`
+                      : `Full Trip Intel & Seasonal Climate Guide are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
                   )
                 }
                 className="h-11 px-6 rounded-2xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-500 hover:to-amber-600 text-purple-950 font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2 shadow-lg shadow-amber-500/25 cursor-pointer active:scale-95 transition-all"
@@ -692,47 +672,13 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {isFr
-              ? `Aperçus climatiques saisonniers, calculateur de garde-robe capsule${!(isCar || isBus) ? ', plans des terminaux' : ''} et franchises douanières.`
-              : `Destination seasonal climate previews, capsule wardrobe calculator${!(isCar || isBus) ? ', terminal maps' : ''} & customs allowances.`}
+              ? 'Aperçus climatiques saisonniers, calculateur de garde-robe capsule et franchises douanières.'
+              : 'Destination seasonal climate previews, capsule wardrobe calculator & customs allowances.'}
           </p>
         </div>
 
-        {/* Sub-Tab Navigation Buttons & Unit Toggle - Moved to Top of Section */}
+        {/* Temperature Unit Toggle */}
         <div className="flex items-center gap-2 flex-wrap self-start lg:self-center">
-          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-slate-800/80 rounded-xl border border-slate-200/80 dark:border-slate-700/80">
-            <button
-              type="button"
-              onClick={() => setIntelSubTab('PREP')}
-              className={`py-1.5 px-3 rounded-lg flex items-center gap-1.5 text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
-                intelSubTab === 'PREP'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 hover:text-purple-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
-              }`}
-            >
-              <CloudSun className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span>{isFr ? 'Climat et préparation' : 'Climate & Prep'}</span>
-            </button>
-
-            {!(isCar || isBus) && (
-              <button
-                type="button"
-                onClick={() => setIntelSubTab('MAPS')}
-                className={`py-1.5 px-3 rounded-lg flex items-center gap-1.5 text-xs font-black transition-all cursor-pointer whitespace-nowrap ${
-                  intelSubTab === 'MAPS'
-                    ? 'bg-purple-600 text-white shadow-xs'
-                    : 'text-slate-600 dark:text-slate-300 hover:text-purple-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-700/60'
-                }`}
-              >
-                <Compass className="w-3.5 h-3.5 text-cyan-400 shrink-0" />
-                <span>{isFr ? 'Plans des aérogares' : 'Terminal Maps'}</span>
-                <span className="text-[8px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1 py-0.2 rounded-sm ml-0.5 shrink-0">
-                  SILVER+
-                </span>
-              </button>
-            )}
-          </div>
-
-          {/* Temperature Unit Toggle */}
           <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-0.5 rounded-xl border border-slate-200 dark:border-slate-700 shadow-2xs">
             <button
               type="button"
@@ -758,11 +704,6 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
         </div>
       </div>
 
-      {/* Sub-Tab Content: Maps vs Climate/Checklists */}
-      {intelSubTab === 'MAPS' ? (
-        <TerminalHubMapsAdvisor trip={trip} />
-      ) : (
-        <>
       {/* ============================================================== */}
       {/* 1. DESTINATION SEASONAL CLIMATE NORMS (FREE FOR ALL USERS)     */}
       {/* ============================================================== */}
@@ -1723,8 +1664,6 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
           </div>
         </div>
       </div>
-      </>
-      )}
     </div>
   );
 };

@@ -547,11 +547,11 @@ export const PricingPage: React.FC = () => {
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isFr ? 'Plans des aérogares et conseils cabine' : 'Terminal Maps & Hub Cabin Intelligence'}</td>
-                <td className="p-4 text-slate-500">{isFr ? 'Aperçu' : 'Locked / Preview'}</td>
-                <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Accès complet' : '✓ Full Hub Intel'}</td>
-                <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Accès complet' : '✓ Full Hub Intel'}</td>
-                <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Accès complet' : '✓ Full Hub Intel'}</td>
+                <td className="p-4 font-semibold">{isFr ? 'Infos cabine d’avion (10 familles)' : 'Aircraft Cabin Intelligence (10 Families)'}</td>
+                <td className="p-4 text-slate-500">{isFr ? 'Aperçu (Boeing 737)' : 'Preview (Boeing 737)'}</td>
+                <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Accès complet' : '✓ Full Cabin Intel'}</td>
+                <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Accès complet' : '✓ Full Cabin Intel'}</td>
+                <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Accès complet' : '✓ Full Cabin Intel'}</td>
               </tr>
               <tr>
                 <td className="p-4 font-semibold">{isFr ? 'Portefeuille de voyage (fidélité et codes PNR)' : 'Travel Wallet (Loyalty Numbers & PNR Codes)'}</td>

@@ -14,8 +14,7 @@ import {
   ShieldCheck,
   HelpCircle,
   Sparkles,
-  ArrowRight,
-  Compass
+  ArrowRight
 } from 'lucide-react';
 import { SocialLinks } from '../components/SocialLinks';
 import { PublicHeader } from '../components/PublicHeader';
@@ -23,7 +22,6 @@ import { applySeoHead } from './PageLayout';
 import { NotFoundPage } from './NotFoundPage';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { stripLangPrefix } from '../i18n/config';
-import { getHubTerminalForAirline } from '../data/terminalHubsData';
 import {
   CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR,
   JAL_CABIN_BREAKDOWN_FR,
@@ -130,7 +128,6 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
         : null;
   const porterComparisonRows =
     guide.id === 'porter' ? (isFr ? PORTER_BASIC_VS_STANDARD_ROWS_FR : PORTER_BASIC_VS_STANDARD_ROWS) : null;
-  const hubTerminalLink = getHubTerminalForAirline(rawGuide.id);
   const isFlair = guide.id === 'flair';
   const isTurkish = guide.id === 'turkish';
   const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
@@ -796,38 +793,6 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
           </div>
         </section>
 
-        {hubTerminalLink && (
-          <section className="rounded-3xl bg-cyan-50/70 border border-cyan-200 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div className="space-y-1">
-              <div className="inline-flex items-center gap-1.5 text-[11px] font-black uppercase tracking-wider text-cyan-800">
-                <Compass className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Plan de l’aérogare principale' : 'Primary Hub Terminal Map'}</span>
-              </div>
-              <div className="text-sm font-black text-slate-900">
-                {isFr
-                  ? `Vous transitez par ${hubTerminalLink.airportNameFr} (${hubTerminalLink.hubCode}) ?`
-                  : `Flying through ${hubTerminalLink.airportName} (${hubTerminalLink.hubCode})?`}
-              </div>
-              <p className="text-xs text-slate-600">
-                {isFr
-                  ? `Consultez notre schéma de référence interactif pour ${hubTerminalLink.terminalLabelFr} : fontaines d’eau, toilettes accessibles, prises et distances par porte.`
-                  : `See our interactive ${hubTerminalLink.terminalLabel} reference map: water refill stations, accessible restrooms, power outlets, and walking distances by gate zone.`}
-              </p>
-            </div>
-            <a
-              href={lPath(`/terminal-maps/${hubTerminalLink.terminalSlug}`)}
-              className="h-10 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors"
-            >
-              <span>
-                {isFr
-                  ? `Voir le plan ${hubTerminalLink.hubCode} — ${hubTerminalLink.terminalLabelFr}`
-                  : `See ${hubTerminalLink.hubCode} ${hubTerminalLink.terminalLabel} Map`}
-              </span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </a>
-          </section>
-        )}
-
         {/* 5. Bottom Navigation / Directory link */}
         <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
           <a 
@@ -848,10 +813,6 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
             <span>·</span>
             <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-700">
               {isFr ? 'Liquides TSA' : 'TSA Liquids Checker'}
-            </a>
-            <span>·</span>
-            <a href={lPath('/terminal-maps')} className="hover:text-purple-700">
-              {isFr ? 'Plans d’aérogares' : 'Terminal Maps'}
             </a>
           </div>
         </div>

@@ -13,7 +13,7 @@ export const FEE_MATH_YEARLY_FRAME_FR =
 export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment fonctionnent le compte gratuit et l’essai Platinum de 7 jours ?',
-    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages, plans des aérogares et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 56 compagnies aériennes et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
+    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 56 compagnies aériennes et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
   },
   {
     question: 'Que se passe-t-il au 7e jour à la fin de l’essai ?',

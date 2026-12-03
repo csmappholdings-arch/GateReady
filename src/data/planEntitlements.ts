@@ -66,7 +66,7 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
       'Suitcase tare weight deduction',
       'Smart bag rebalance optimizer',
       'Emergency QR luggage recovery tags',
-      'Terminal maps & hub cabin intelligence',
+      'Aircraft cabin intelligence (10 aircraft families)',
       'Travel wallet (loyalty numbers & PNR codes)',
       'Printable PDF packing manifests',
       'Personal cloud sync (all your devices)'

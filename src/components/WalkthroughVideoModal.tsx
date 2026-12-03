@@ -19,10 +19,6 @@ import {
   Volume2, 
   VolumeX,
   Plane,
-  Compass,
-  MapPin,
-  Droplets,
-  Footprints,
   Train,
   Ship,
   Bus,
@@ -37,7 +33,6 @@ import {
 import { useSubscription } from '../context/SubscriptionContext';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
-import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 
 interface WalkthroughStep {
   id: string;
@@ -49,7 +44,7 @@ interface WalkthroughStep {
   color: string;
   isPro?: boolean;
   features: string[];
-  mockupType: 'TRIP_SETUP' | 'BAGGAGE_WEIGHT' | 'TRIP_INTEL' | 'TERMINAL_MAPS' | 'CABIN_PLUGS' | 'QR_RECOVERY' | 'PRO_VS_FREE';
+  mockupType: 'TRIP_SETUP' | 'BAGGAGE_WEIGHT' | 'TRIP_INTEL' | 'CABIN_PLUGS' | 'QR_RECOVERY' | 'PRO_VS_FREE';
 }
 
 function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
@@ -104,25 +99,8 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
         mockupType: 'TRIP_INTEL'
       },
       {
-        id: 'terminal_maps',
-        title: `4. [Silver+] Plans des aérogares (${TERMINAL_HUB_COUNT} grands hubs)`,
-        tagline: 'Stations d’eau filtrée, toilettes et prises par zone de porte',
-        description:
-          `GateReady Silver+ débloque les schémas statiques de ${TERMINAL_HUB_COUNT} grands aéroports en Amérique du Nord, Europe et Asie (avec Londres Heathrow T5 gratuit) pour estimer la distance à pied vers l’eau filtrée, les toilettes accessibles et les prises depuis votre zone de porte.`,
-        duration: 7.5,
-        icon: Compass,
-        color: 'from-cyan-600 to-blue-600',
-        isPro: true,
-        features: [
-          `${TERMINAL_HUB_COUNT} grands aéroports mondiaux (Amérique du Nord, Europe et Asie ; LHR T5 gratuit)`,
-          'Distances et temps de marche estimés depuis votre zone de porte sélectionnée',
-          'Stations d’eau filtrée, toilettes accessibles / familiales et prises électriques'
-        ],
-        mockupType: 'TERMINAL_MAPS'
-      },
-      {
         id: 'cabin',
-        title: '5. [Silver+] Fiches cabine et prises électriques',
+        title: '4. [Silver+] Fiches cabine et prises électriques',
         tagline: 'Prises secteur, puissance USB-C et coffres supérieurs',
         description:
           'Ne restez plus avec un portable déchargé ou une valise mise en soute à la porte. Consultez les prises 110 V / USB-C PD et le dégagement des coffres sur plus de 20 appareils commerciaux et classes ferroviaires.',
@@ -139,7 +117,7 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'recovery',
-        title: '6. [Silver+] Étiquettes QR confidentielles et PDF',
+        title: '5. [Silver+] Étiquettes QR confidentielles et PDF',
         tagline: 'Protégez votre adresse avec contact direct WhatsApp',
         description:
           'GateReady Silver+ génère des étiquettes QR qui masquent votre adresse domiciliaire tout en permettant aux transporteurs ou à un tiers de vous joindre par WhatsApp ou téléphone. Exportez aussi vos listes en PDF haute résolution.',
@@ -156,10 +134,10 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
       },
       {
         id: 'pro_vs_free',
-        title: '7. Forfaits : Free, Silver, Gold et Platinum',
+        title: '6. Forfaits : Free, Silver, Gold et Platinum',
         tagline: 'Choisissez la formule adaptée à vos voyages',
         description:
-          'Commencez gratuitement avec les jauges de poids et listes d’emballage. Passez à Silver, Gold ou Platinum pour les bagages illimités, les plans d’aérogares, les étiquettes QR et la synchronisation familiale. Garantie de remboursement de 14 jours.',
+          'Commencez gratuitement avec les jauges de poids et listes d’emballage. Passez à Silver, Gold ou Platinum pour les bagages illimités, les étiquettes QR et la synchronisation familiale. Garantie de remboursement de 14 jours.',
         duration: 8.5,
         icon: Crown,
         color: 'from-purple-600 to-fuchsia-600',
@@ -221,24 +199,8 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
     mockupType: 'TRIP_INTEL'
   },
   {
-    id: 'terminal_maps',
-    title: `4. [Silver+] Airport Terminal Maps (${TERMINAL_HUB_COUNT} Major Hubs)`,
-    tagline: 'Water refill stations, accessible restrooms & power by gate zone',
-    description: `Gate Ready Silver+ unlocks static reference concourse schematics for ${TERMINAL_HUB_COUNT} major airports across North America, Europe, and Asia (with London Heathrow T5 open free). Pick your gate zone manually to view estimated walking distance and time to water refill stations, restrooms, and power outlets.`,
-    duration: 7.5,
-    icon: Compass,
-    color: 'from-cyan-600 to-blue-600',
-    isPro: true,
-    features: [
-      `${TERMINAL_HUB_COUNT} major global airport hubs across North America, Europe & Asia (LHR T5 free preview)`,
-      'Estimated walking distance & minutes from your manually selected gate zone',
-      'Filtered water refill stations, accessible/family restrooms & power outlets'
-    ],
-    mockupType: 'TERMINAL_MAPS'
-  },
-  {
     id: 'cabin',
-    title: '5. [Silver+] Aircraft Cabin Intel & In-Seat Power',
+    title: '4. [Silver+] Aircraft Cabin Intel & In-Seat Power',
     tagline: 'AC power outlets, USB-C watts & overhead bin dimensions',
     description: 'Never get stuck with a dead laptop or a gate-checked roller bag. Gate Ready Silver+ provides seat-back electrical outlet maps (110V AC vs USB-C PD wattages) and overhead bin clearances for 20+ commercial aircraft (Boeing 787, 737 MAX, Airbus A350, A321neo) and train coach classes.',
     duration: 6.5,
@@ -254,7 +216,7 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
   },
   {
     id: 'recovery',
-    title: '6. [Silver+] Privacy QR Luggage Tags & PDF Exports',
+    title: '5. [Silver+] Privacy QR Luggage Tags & PDF Exports',
     tagline: 'Conceal home address with instant WhatsApp bag recovery',
     description: 'Gate Ready Silver+ issues smart privacy-safe QR luggage tags. Unlike traditional luggage tags that display your home address to onlookers, these QR tags allow airlines and good Samaritans to contact you directly via WhatsApp or encrypted phone. Export high-resolution formatted PDF lists for one-tap printing.',
     duration: 6.5,
@@ -270,9 +232,9 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
   },
   {
     id: 'pro_vs_free',
-    title: '7. Plans: Free vs Silver vs Gold vs Platinum',
+    title: '6. Plans: Free vs Silver vs Gold vs Platinum',
     tagline: 'Choose the plan that fits your travel style',
-    description: 'Start free with essential luggage scales and packing checklists. Upgrade to Silver, Gold, or Platinum for unlimited bags, interactive terminal maps, privacy QR tags, multiple travelers, and shared family sync. All paid plans include a 14-day money-back guarantee.',
+    description: 'Start free with essential luggage scales and packing checklists. Upgrade to Silver, Gold, or Platinum for unlimited bags, privacy QR tags, multiple travelers, and shared family sync. All paid plans include a 14-day money-back guarantee.',
     duration: 8.5,
     icon: Crown,
     color: 'from-purple-600 to-fuchsia-600',
@@ -737,120 +699,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 </div>
               )}
 
-              {/* 4. Reference Mockup: TERMINAL_MAPS (PRO / LHR T5 FREE) */}
-              {step.mockupType === 'TERMINAL_MAPS' && (
-                <div className="space-y-3 animate-in fade-in duration-300">
-                  <div className="p-3 rounded-xl bg-cyan-950/40 border border-cyan-500/40 flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <div className="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-300 flex items-center justify-center font-bold shrink-0">
-                        <Compass className="w-4 h-4 text-cyan-400" />
-                      </div>
-                      <div>
-                        <h4 className="text-xs font-black text-white">
-                          {isFr ? 'LHR T5 & CDG 2E · 44 grands aéroports (47 aérogares)' : 'LHR T5 & CDG 2E · 44 Hubs (47 Terminals)'}
-                        </h4>
-                        <p className="text-[10px] text-cyan-200">
-                          {isFr ? 'Eau, WC, prises, salons, pharmacie, bébé, trains' : 'Water, WC, power, lounges, pharmacy, nursing & rail exits'}
-                        </p>
-                      </div>
-                    </div>
-                    <span className="px-2 py-0.5 rounded-full bg-cyan-500/20 text-cyan-300 text-[10px] font-bold border border-cyan-400/30 flex items-center gap-1 shrink-0">
-                      <Crown className="w-3 h-3 text-amber-400" /> {isFr ? 'LHR T5 gratuit · Silver+' : 'LHR T5 Free · Silver+'}
-                    </span>
-                  </div>
-
-                  {/* Amenity Category Filter Controls */}
-                  <div className="flex flex-wrap items-center gap-1.5 text-[9px] font-bold">
-                    <span className="px-2 py-0.5 rounded-md bg-purple-600 text-white">{isFr ? 'Toutes (16)' : 'All (16)'}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-cyan-500/20 text-cyan-200 border border-cyan-500/30">{isFr ? 'Eau (3)' : 'Water (3)'}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-pink-500/20 text-pink-200 border border-pink-500/30">{isFr ? 'Toilettes (3)' : 'Restrooms (3)'}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-amber-500/20 text-amber-200 border border-amber-500/30">{isFr ? 'Prises (2)' : 'Power (2)'}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-violet-500/20 text-violet-200 border border-violet-500/30">{isFr ? 'Salons (2)' : 'Lounges (2)'}</span>
-                    <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-200 border border-emerald-500/30">{isFr ? 'Pharmacie (1)' : 'Pharmacy (1)'}</span>
-                  </div>
-
-                  {/* Connected OSM-Informed Terminal Schematic Mockup */}
-                  <div className="rounded-xl bg-slate-900 border border-slate-700 overflow-hidden">
-                    <div className="px-3 py-1.5 bg-slate-800/90 border-b border-slate-700 flex items-center justify-between text-[9px] text-slate-300">
-                      <span className="font-bold">LHR T5 · {isFr ? 'Plan connecté (A1–A12 / B32–B48)' : 'Connected Layout (A1–A12 / B32–B48)'}</span>
-                      <span className="text-emerald-400 font-bold">{isFr ? 'Données déc. 2026' : 'Dec 2026 Verified'}</span>
-                    </div>
-
-                    <div className="relative h-32 w-full bg-[radial-gradient(#334155_1px,transparent_1px)] [background-size:14px_14px]">
-                      <svg viewBox="0 0 160 72" preserveAspectRatio="none" className="w-full h-full">
-                        {/* Solid connector between Main Terminal A and Concourse B */}
-                        <line x1="78" y1="36" x2="104" y2="36" stroke="#475569" strokeWidth="6" strokeLinecap="round" />
-                        <line x1="78" y1="36" x2="104" y2="36" stroke="#0f172a" strokeWidth="3.8" strokeLinecap="round" />
-                        <text x="91" y="31" textAnchor="middle" fontSize="2.8" fill="#cbd5e1" fontWeight="700">Transit</text>
-
-                        {/* Main Terminal Body (Check-in / Security / Gates A1-A12) */}
-                        <rect x="14" y="14" width="64" height="44" rx="2.5" fill="#0f172a" stroke="#475569" strokeWidth="0.9" />
-                        <rect x="14" y="14" width="10" height="44" rx="1.5" fill="#1e293b" />
-                        <text x="19" y="36" textAnchor="middle" fontSize="2.6" fill="#cbd5e1" fontWeight="700" transform="rotate(-90 19 36)">
-                          {isFr ? 'ENREG. / TRAIN' : 'CHECK-IN / RAIL'}
-                        </text>
-                        <rect x="28" y="21" width="16" height="6" rx="1.5" fill="#451a03" stroke="#d97706" strokeWidth="0.4" />
-                        <text x="36" y="24.8" textAnchor="middle" fontSize="2.4" fill="#fcd34d" fontWeight="800">
-                          {isFr ? 'Sûreté' : 'Security'}
-                        </text>
-
-                        {/* Selected Concourse A Wing */}
-                        <rect x="48" y="18" width="28" height="36" rx="2" fill="#3b0764" fillOpacity="0.45" stroke="#a855f7" strokeWidth="0.9" />
-                        <text x="62" y="27" textAnchor="middle" fontSize="3.1" fill="#e9d5ff" fontWeight="800">
-                          {isFr ? 'Aile A' : 'Gates A1–A12'}
-                        </text>
-                        <rect x="50" y="30" width="24" height="5.2" rx="2.6" fill="#9333ea" />
-                        <text x="62" y="33.4" textAnchor="middle" fontSize="2.4" fill="#ffffff" fontWeight="800">
-                          {isFr ? 'VOUS ÊTES ICI' : 'YOU ARE HERE'}
-                        </text>
-
-                        {/* Satellite Concourse B Wing */}
-                        <rect x="104" y="18" width="42" height="36" rx="2" fill="#0f172a" stroke="#475569" strokeWidth="0.8" />
-                        <text x="125" y="29" textAnchor="middle" fontSize="3.0" fill="#cbd5e1" fontWeight="700">
-                          B32–B48
-                        </text>
-
-                        {/* Individual Ordered Gate Numbers Along Edges */}
-                        <text x="52" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">A1</text>
-                        <text x="62" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">A6</text>
-                        <text x="72" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">A12</text>
-                        <text x="110" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">B32</text>
-                        <text x="125" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">B40</text>
-                        <text x="140" y="16.2" textAnchor="middle" fontSize="2.5" fill="#94a3b8" className="font-mono">B48</text>
-
-                        {/* Single Active Walking Route ONLY to Selected Water Pin */}
-                        <line x1="62" y1="39" x2="114" y2="42" stroke="#a855f7" strokeWidth="1.2" strokeDasharray="2.8 1.8" strokeLinecap="round" />
-                        <circle cx="62" cy="39" r="2.2" fill="#9333ea" stroke="#ffffff" strokeWidth="0.6" />
-
-                        {/* Pins strictly inside terminal envelope */}
-                        <circle cx="114" cy="42" r="4.2" fill="#06b6d4" stroke="#ffffff" strokeWidth="0.7" />
-                        <text x="114" y="43.2" textAnchor="middle" fontSize="2.8" fill="#082f49" fontWeight="900">H₂O</text>
-
-                        <circle cx="70" cy="45" r="3.6" fill="#ec4899" stroke="#ffffff" strokeWidth="0.6" />
-                        <text x="70" y="46.1" textAnchor="middle" fontSize="2.5" fill="#ffffff" fontWeight="800">WC</text>
-
-                        <circle cx="132" cy="44" r="3.6" fill="#8b5cf6" stroke="#ffffff" strokeWidth="0.6" />
-                        <text x="132" y="45.1" textAnchor="middle" fontSize="2.5" fill="#ffffff" fontWeight="800">⚡</text>
-
-                        {/* North Compass Rose */}
-                        <circle cx="151" cy="10" r="5.2" fill="#0f172a" stroke="#475569" strokeWidth="0.6" />
-                        <polygon points="151,5.8 152.3,10.2 151,9.2 149.7,10.2" fill="#f43f5e" />
-                        <text x="151" y="14.2" textAnchor="middle" fontSize="2.4" fill="#e2e8f0" fontWeight="900">N</text>
-                      </svg>
-                    </div>
-
-                    <div className="px-3 py-1.5 bg-slate-950/90 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[9px] text-slate-400">
-                      <span className="inline-flex items-center gap-1.5 text-purple-300 font-semibold">
-                        <span className="w-4 border-t border-dashed border-purple-400 inline-block" />
-                        <span>{isFr ? 'Trajet vers point sélectionné (~110 m · près porte B34)' : 'Walking route to selected amenity (~110 m · near Gate B34)'}</span>
-                      </span>
-                      <span>{isFr ? 'Plan basé sur OpenStreetMap · Estimé' : 'OpenStreetMap-based layout · Estimated'}</span>
-                    </div>
-                  </div>
-                </div>
-              )}
-
-              {/* 5. Dynamic Mockup: CABIN_PLUGS (PRO) */}
+              {/* 4. Dynamic Mockup: CABIN_PLUGS (PRO) */}
               {step.mockupType === 'CABIN_PLUGS' && (
                 <div className="space-y-3 animate-in fade-in duration-300">
                   <div className="p-3.5 rounded-xl bg-violet-950/40 border border-violet-500/30 space-y-2">
@@ -881,7 +730,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 </div>
               )}
 
-              {/* 6. Dynamic Mockup: QR_RECOVERY (PRO) */}
+              {/* 5. Dynamic Mockup: QR_RECOVERY (PRO) */}
               {step.mockupType === 'QR_RECOVERY' && (
                 <div className="space-y-3 animate-in fade-in duration-300">
                   <div className="p-3.5 rounded-xl bg-emerald-950/40 border border-emerald-500/40 flex items-center justify-between">
@@ -918,7 +767,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                 </div>
               )}
 
-              {/* 7. Dynamic Mockup: PRO_VS_FREE (4-Column Comparison: Free / Silver / Gold / Platinum) */}
+              {/* 6. Dynamic Mockup: PRO_VS_FREE (4-Column Comparison: Free / Silver / Gold / Platinum) */}
               {step.mockupType === 'PRO_VS_FREE' && (
                 <div className="space-y-3 animate-in fade-in duration-300">
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[10px]">
@@ -946,7 +795,6 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? '2 voyages actifs' : '2 active trips'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Outils complets' : 'Core packing tools'}</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Plans aérogares' : 'Terminal maps'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? 'Cabine et prises' : 'Cabin & plugs intel'}</li>
                       </ul>
                     </div>

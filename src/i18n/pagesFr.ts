@@ -41,7 +41,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     keywords:
       'tarifs GateReady, forfaits application bagages, calculateur frais bagages, forfait Silver Gold Platinum, Lemon Squeezy, essai gratuit 7 jours',
     heading: 'Tarification simple et transparente',
-    subheading: 'Gratuit pour les voyages de base, avec des forfaits abordables pour les bagages illimités, les voyages en famille et les plans des aérogares.',
+    subheading: 'Gratuit pour les voyages de base, avec des forfaits abordables pour les bagages illimités, les voyages en famille et les infos cabine d’avion.',
     schemaType: 'ItemPage'
   },
   '/how-it-works': {
@@ -188,17 +188,6 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     heading: 'Liste de bagages cabine 7 jours et matrice capsule',
     subheading: 'Préparez 40 tenues dans un seul bagage de cabine grâce à la matrice capsule 5-4-3-2-1 et au calcul du poids à vide (tare).',
     schemaType: 'FAQPage'
-  },
-  '/terminal-maps': {
-    path: '/terminal-maps',
-    title: 'Plans des aérogares (44 grands aéroports) – GateReady',
-    description:
-      'Schémas de référence statiques des aérogares pour 44 grands hubs (47 aérogares) en Amérique du Nord, Europe et Asie. Repérez stations d’eau filtrée, toilettes accessibles, prises électriques, salons et sorties ferroviaires par zone de porte. Aperçu gratuit LHR Aérogare 5.',
-    keywords:
-      'plans aérogares, carte terminal aéroport, station eau filtrée aéroport, toilettes accessibles aéroport, prises électriques porte embarquement, plan LHR T5',
-    heading: 'Plans de référence des aérogares',
-    subheading: 'Schémas statiques de 44 grands aéroports (47 aérogares) en Amérique du Nord, Europe et Asie — stations d’eau, toilettes accessibles, prises électriques, salons et sorties ferroviaires par zone de porte.',
-    schemaType: 'WebApplication'
   },
   '/cabin-intel': {
     path: '/cabin-intel',
@@ -392,7 +381,6 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <p class="text-xs text-slate-600"><strong>Listes invité dans votre navigateur uniquement :</strong> Si vous utilisez GateReady sans créer de compte, tous vos noms de voyage, dates, bagages, poids à vide (tare) et listes de vérification demeurent strictement dans le stockage local (localStorage) de votre navigateur.</p>
         <p class="text-xs text-slate-600"><strong>Données de compte via Firebase :</strong> Lorsque vous créez volontairement un compte gratuit, votre adresse courriel et vos listes de voyage sont synchronisées via Google Firebase pour y accéder sur tous vos appareils.</p>
         <p class="text-xs text-slate-600"><strong>Paiements via Lemon Squeezy :</strong> Toute facturation d’abonnement est traitée par notre marchand officiel Lemon Squeezy. GateReady ne reçoit ni ne conserve jamais votre numéro de carte de crédit.</p>
-        <p class="text-xs text-slate-600"><strong>Position optionnelle sur l’appareil (Plans d’aérogares) :</strong> Si vous appuyez volontairement sur « Utiliser ma position » dans les Plans d’aérogares, la géolocalisation du navigateur (et l’orientation optionnelle de l’appareil) reste uniquement sur votre appareil pendant la session en cours. Elle n’est jamais demandée automatiquement, ni enregistrée dans un historique, ni transmise aux serveurs de GateReady ou à des tiers.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Témoins et stockage local</h3>
@@ -523,7 +511,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <div class="space-y-1.5">
               <h3 class="font-bold text-purple-900">Silver (1,99 $/mois · 19,99 $/an)</h3>
               <p class="text-[11px] font-semibold text-purple-700">Pour les voyageurs solos et d’affaires qui veulent bagages illimités, poids à vide (tare) et étiquettes QR.</p>
-              <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, plans des aérogares, Portefeuille de voyage et listes PDF imprimables.</p>
+              <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, infos cabine d’avion, Portefeuille de voyage et listes PDF imprimables.</p>
             </div>
             <div class="space-y-1.5 pt-2">
               <a href="${silverMonthlyUrl}" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $/mois)</a>

@@ -7,7 +7,6 @@ import { SocialLinks } from './SocialLinks';
 import { useSubscriptionOptional } from '../context/SubscriptionContext';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
-import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 
 interface AppFooterProps {
   onOpenPricing?: () => void;
@@ -130,13 +129,6 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               <li>
                 <a href={lPath('/requirements')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Centre des exigences de voyage' : 'Requirements Hub'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/terminal-maps')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isFr
-                    ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)`
-                    : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
                 </a>
               </li>
               <li>

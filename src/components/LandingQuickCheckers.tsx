@@ -6,13 +6,11 @@ import {
   Plane,
   Scale,
   ExternalLink,
-  Compass,
   Wallet
 } from 'lucide-react';
 import { AdPlacement } from './AdPlacement';
 import { useLanguage } from '../i18n/LanguageContext';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
-import { TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 interface LandingQuickCheckersProps {
@@ -52,8 +50,8 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
         </p>
       </div>
 
-      {/* Clean 3-Card Hub: One click to each standalone tool */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch max-w-6xl mx-auto">
+      {/* Clean 2x2 Card Hub: One click to each standalone tool */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch max-w-5xl mx-auto">
         
         {/* Card 1: Baggage Fee Calculator */}
         <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200/90 dark:border-purple-900/60 shadow-lg hover:shadow-xl hover:border-purple-400 dark:hover:border-purple-700 transition-all p-6 sm:p-8 flex flex-col justify-between group">
@@ -133,52 +131,7 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
           </div>
         </div>
 
-        {/* Card 3: Terminal Maps */}
-        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200/90 dark:border-purple-900/60 shadow-lg hover:shadow-xl hover:border-purple-400 dark:hover:border-purple-700 transition-all p-6 sm:p-8 flex flex-col justify-between group">
-          <div className="space-y-4">
-            <div className="flex items-center justify-between">
-              <div className="w-12 h-12 rounded-2xl bg-cyan-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-cyan-600/25 group-hover:scale-105 transition-transform">
-                <Compass className="w-6 h-6" />
-              </div>
-              <span className="text-[10px] font-black uppercase tracking-wider text-cyan-700 dark:text-cyan-300 bg-cyan-50 dark:bg-cyan-950/60 px-2.5 py-1 rounded-full border border-cyan-200 dark:border-cyan-800">
-                {isFr ? `${TERMINAL_HUB_COUNT} grands aéroports` : `${TERMINAL_HUB_COUNT} Airport Hubs`}
-              </span>
-            </div>
-
-            <div>
-              <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                {isFr ? 'Plans d’aérogares' : 'Terminal Maps'}
-              </h3>
-              <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                {isFr
-                  ? `LHR T5 gratuit · ${TERMINAL_HUB_COUNT} hubs sur Silver+`
-                  : `LHR T5 Free Preview · ${TERMINAL_HUB_COUNT} on Silver+`}
-              </p>
-            </div>
-
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-              {isFr
-                ? 'Schémas de référence des aérogares : repérez les stations d’eau filtrée, toilettes accessibles et prises électriques par zone de porte.'
-                : 'Static reference terminal schematics to locate water refill stations, accessible restrooms, and power outlets by departure gate zone.'}
-            </p>
-          </div>
-
-          <div className="pt-6 mt-6 border-t border-purple-100 dark:border-purple-900/40">
-            <a
-              href={lPath('/terminal-maps')}
-              className="w-full h-11 px-5 rounded-2xl bg-cyan-600 hover:bg-cyan-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm shadow-cyan-600/20 transition-all cursor-pointer"
-            >
-              <span>{isFr ? 'Explorer les plans d’aérogares' : 'Explore Terminal Maps'}</span>
-              <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-            </a>
-          </div>
-        </div>
-
-      </div>
-
-      {/* Row 2: Cabin Intel & Cash-or-Card Guides */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-stretch max-w-4xl mx-auto mt-6">
-        {/* Card 4: Aircraft Cabin Intel */}
+        {/* Card 3: Aircraft Cabin Intel */}
         <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200/90 dark:border-purple-900/60 shadow-lg hover:shadow-xl hover:border-purple-400 dark:hover:border-purple-700 transition-all p-6 sm:p-8 flex flex-col justify-between group">
           <div className="space-y-4">
             <div className="flex items-center justify-between">

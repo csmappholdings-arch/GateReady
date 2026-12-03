@@ -11,7 +11,6 @@ import {
   Droplets,
   AlertTriangle,
   CheckCircle2,
-  MapPin,
   Lock,
   Sparkles,
   Phone,
@@ -164,20 +163,20 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
     {
       id: 'readiness',
       tabLabel: isFr ? 'Préparation départ' : 'Departure Readiness',
-      badge: isFr ? '5. État de préparation et plans d’aérogares' : '5. Departure Readiness & Airport Maps',
+      badge: isFr ? '5. État de préparation au départ' : '5. Departure Readiness',
       headline: isFr ? 'Quittez la maison avec la certitude d’être prêt.' : "Leave Home Knowing You're Prepared.",
       summary: isFr
-        ? 'Vérifiez la validité du passeport, les barèmes publiés de 56 compagnies aériennes, vos codes PNR dans le Portefeuille de voyage et les plans des aérogares avant le départ.'
-        : 'Verify passport validity guidelines, 56-airline published fee tables, Travel Wallet PNR records, and terminal concourse layouts in a single pre-departure review.',
+        ? 'Vérifiez la validité du passeport, les barèmes publiés de 56 compagnies aériennes et vos codes PNR dans le Portefeuille de voyage avant le départ.'
+        : 'Verify passport validity guidelines, 56-airline published fee tables, and Travel Wallet PNR records in a single pre-departure review.',
       highlights: isFr
         ? [
             'Score de préparation 0–100 suivant bagages, documents, liquides et articles essentiels',
-            'Plans de référence des aérogares (Silver+) et stockage PNR / fidélité dans le Portefeuille de voyage',
+            'Stockage PNR et cartes de fidélité dans le Portefeuille de voyage',
             'Les frais et franchises sont des estimations selon les tableaux publiés — vérifiez toujours à l’enregistrement'
           ]
         : [
             '0–100 Departure Readiness score tracking bags, documents, liquids, and essential items',
-            'Reference terminal concourse maps (Silver+) and Travel Wallet loyalty & PNR storage',
+            'Travel Wallet loyalty numbers & PNR record storage',
             'Baggage fees and allowances are estimates from published airline tables — always confirm at check-in'
           ],
       ctaLabel: isFr ? 'Explorer l’état de préparation' : 'Explore Travel Readiness',
@@ -185,12 +184,6 @@ function getShowcaseFeatures(isFr: boolean): ShowcaseFeatureSpec[] {
       screenshotAlt: isFr
         ? 'Écran GateReady État de préparation au départ affichant le score global, la liste de vérification et les règles de la compagnie'
         : 'GateReady Departure Readiness summary screen showing overall trip preparation score, checklist items, and airline rules',
-      secondaryScreenshotSrc: '/screenshots/demo-terminal-maps.png',
-      secondaryScreenshotAlt: isFr
-        ? 'Plans de référence interactifs des aérogares GateReady couvrant 44 grands aéroports, eau filtrée, toilettes, prises, salons, restauration, pharmacies et sorties ferroviaires'
-        : 'GateReady Interactive Airport Terminal Reference Maps across 44 hubs showing water refill stations, restrooms, power, lounges, coffee, pharmacy, and transit exits',
-      primaryLabel: isFr ? 'Bilan préparation' : 'Readiness Review',
-      secondaryLabel: isFr ? 'Plans aérogares' : 'Terminal Reference',
       icon: ShieldCheck
     }
   ];
@@ -458,27 +451,6 @@ const ShowcaseArchitecturalFallback: React.FC<{
         </div>
       )}
 
-      {tabId === 'readiness' && subView === 'secondary' && (
-        <div className="space-y-3 flex-1 flex flex-col justify-center text-xs">
-          <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-800 space-y-2">
-            <div className="flex items-center justify-between">
-              <span className="font-bold text-white flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-amber-400" />
-                {isFr ? 'Plans d’aérogares — 44 grands hubs (47 aérogares)' : 'Reference Terminal Maps — 44 Major Hubs (47 Terminals)'}
-              </span>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-purple-500/25 text-purple-200">
-                {isFr ? 'LHR T5 gratuit · Silver+' : 'LHR T5 Free · Silver+'}
-              </span>
-            </div>
-            <p className="text-[11px] text-slate-300 leading-relaxed">
-              {isFr
-                ? 'Plans statiques avec stations d’eau, toilettes, prises, salons, cafés, pharmacies, salles bébé, prière et sorties trains par zone de porte.'
-                : 'Static concourse layouts with water refill stations, restrooms, power, lounges, coffee, pharmacy, nursing, prayer, and ground transit exits by gate zone.'}
-            </p>
-          </div>
-        </div>
-      )}
-
       {/* Honest Screenshot Slot Caption */}
       <div className="pt-2 border-t border-slate-800 flex items-center justify-between gap-2 text-[10px] text-slate-400">
         <span>{isFr ? 'Aperçu interactif des fonctionnalités' : 'Interactive feature preview'}</span>
@@ -736,7 +708,7 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
 
             {/* Right / Visual Screenshot Frame Column */}
             <div className="lg:col-span-7 space-y-3">
-              {/* Sub-view switcher when feature has two verified app screens (e.g. Weight Meters + Tare, Readiness + Terminal Maps) */}
+              {/* Sub-view switcher when feature has two verified app screens (e.g. Weight Meters + Tare) */}
               {activeFeature.secondaryScreenshotSrc && (
                 <div className="flex items-center justify-end gap-2">
                   <button
@@ -806,20 +778,19 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
             </div>
           </div>
 
-          {/* Thumbnail / Screen Selector Strip covering all 7 product screens */}
+          {/* Thumbnail / Screen Selector Strip covering all 6 product screens */}
           <div className="mt-8 pt-6 border-t border-slate-100 dark:border-slate-800">
             <div className="text-[11px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 mb-3">
-              {isFr ? 'Explorer les 7 écrans du produit' : 'Explore All 7 Product Screens'}
+              {isFr ? 'Explorer les 6 écrans du produit' : 'Explore All 6 Product Screens'}
             </div>
-            <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2.5">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
               {[
                 { label: isFr ? 'Tableau de bord' : 'Dashboard', tab: 'dashboard' as ShowcaseTabId, sub: 'primary' as const, path: '/screenshots/demo-dashboard.png' },
                 { label: isFr ? 'Jauges de poids' : 'Weight Meters', tab: 'baggage' as ShowcaseTabId, sub: 'primary' as const, path: '/screenshots/demo-weight-meters.png' },
                 { label: isFr ? 'Poids à vide' : 'Tare Weight', tab: 'baggage' as ShowcaseTabId, sub: 'secondary' as const, path: '/screenshots/demo-tare-weight.png' },
                 { label: isFr ? 'Liste bagages' : 'Packing List', tab: 'packing' as ShowcaseTabId, sub: 'primary' as const, path: '/screenshots/demo-packing-checklist.png' },
                 { label: isFr ? 'Étiquette QR' : 'QR Bag Tag', tab: 'qr-tags' as ShowcaseTabId, sub: 'primary' as const, path: '/screenshots/demo-qr-tag.png' },
-                { label: isFr ? 'Préparation' : 'Readiness', tab: 'readiness' as ShowcaseTabId, sub: 'primary' as const, path: '/screenshots/demo-departure-readiness.png' },
-                { label: isFr ? 'Plans aérogares' : 'Terminal Maps', tab: 'readiness' as ShowcaseTabId, sub: 'secondary' as const, path: '/screenshots/demo-terminal-maps.png' }
+                { label: isFr ? 'Préparation' : 'Readiness', tab: 'readiness' as ShowcaseTabId, sub: 'primary' as const, path: '/screenshots/demo-departure-readiness.png' }
               ].map((screen) => {
                 const isSelected = activeTab === screen.tab && subView === screen.sub;
                 return (

@@ -1,0 +1,6 @@
+/fr/terminal-maps /fr/ 301
+/fr/terminal-maps/ /fr/ 301
+/fr/terminal-maps/* /fr/ 301
+/terminal-maps / 301
+/terminal-maps/ / 301
+/terminal-maps/* / 301

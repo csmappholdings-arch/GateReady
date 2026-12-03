@@ -11,12 +11,9 @@ import {
   getTsaLiquidsCheckerHtml,
   getCarryOnCheckerHtml,
   getPackingList7DayHtml,
-  getTerminalMapsHtml,
-  getTerminalDetailHtml,
   getCabinIntelHtml,
   getCashOrCardHtml
 } from './serverGuidesHtml';
-import { getTerminalPageBySlug, TERMINAL_HUB_COUNT } from '../data/terminalHubsData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import {
   PLAN_DEFINITIONS,
@@ -186,35 +183,7 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 6b. Individual Terminal Map pages (/terminal-maps/<slug> or /fr/terminal-maps/<slug>)
-  if (normalizedPath.startsWith('/terminal-maps/')) {
-    const slug = normalizedPath.replace(/^\/terminal-maps\//, '');
-    const termEntry = getTerminalPageBySlug(slug);
-    if (termEntry) {
-      const { hub, terminal } = termEntry;
-      const shortTerm = isFr
-        ? terminal.terminalNameFr.split(' (')[0]
-        : terminal.terminalName.split(' (')[0];
-      const termMeta: StaticPageMeta = {
-        path: termEntry.canonicalPath,
-        title: isFr
-          ? `Plan ${hub.code} ${shortTerm} — Portes, eau potable et services | GateReady`
-          : `${hub.code} ${shortTerm} Terminal Map — Gate Zones, Water & Amenities | GateReady`,
-        description: isFr
-          ? `Schéma de référence interactif pour ${hub.airportNameFr} (${hub.code}) ${shortTerm} : repérez stations d’eau, toilettes accessibles, prises électriques, salons et sorties ferroviaires par zone de porte.`
-          : `Interactive terminal reference schematic for ${hub.airportName} (${hub.code}) ${shortTerm}: locate water refill stations, accessible restrooms, power outlets, lounges, and transit exits by gate zone.`,
-        keywords: `${hub.code} terminal map, ${hub.airportName} ${shortTerm}, ${hub.city} airport concourse, water refill station, power outlets, lounges`,
-        heading: `${hub.code} — ${isFr ? hub.airportNameFr : hub.airportName} (${shortTerm})`,
-        subheading: isFr
-          ? `${hub.cityFr}, ${hub.countryFr} · Schéma de référence interactif, distances estimées et répertoire des services`
-          : `${hub.city}, ${hub.country} · Interactive reference schematic, estimated walking distances & amenity directory`,
-        schemaType: 'WebApplication'
-      };
-      return { meta: termMeta, bodyHtml: renderPageShell(termMeta, getTerminalDetailHtml(termEntry, lang), lang) };
-    }
-  }
-
-  // 7. Check if path is one of the 16 static pages
+  // 7. Check if path is one of the static pages
   const meta = getPageMetaForLang(normalizedPath, lang) ?? STATIC_PAGES[normalizedPath];
   if (!meta) return null;
 
@@ -226,9 +195,6 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/packing-list-7-day') {
     return { meta, bodyHtml: renderPageShell(meta, getPackingList7DayHtml(lang), lang) };
-  }
-  if (normalizedPath === '/terminal-maps') {
-    return { meta, bodyHtml: renderPageShell(meta, getTerminalMapsHtml(lang), lang) };
   }
   if (normalizedPath === '/cabin-intel') {
     return { meta, bodyHtml: renderPageShell(meta, getCabinIntelHtml(lang), lang) };
@@ -327,7 +293,6 @@ export function getPageHtmlContent(
         <p class="text-xs text-slate-600"><strong>Guest Lists in Your Browser Only:</strong> If you use GateReady without creating an account, all your trip names, dates, luggage selections, tare weights, and packing checklists are stored strictly in your browser's local storage (localStorage). They never touch our servers.</p>
         <p class="text-xs text-slate-600"><strong>Account Data via Firebase:</strong> When you voluntarily register for a free account, your account email and saved trip manifests are synchronized via Firebase so you can access them across your devices.</p>
         <p class="text-xs text-slate-600"><strong>Payments via Lemon Squeezy:</strong> All subscription billing is processed by our Merchant of Record, Lemon Squeezy. GateReady never receives, handles, or stores your credit card number.</p>
-        <p class="text-xs text-slate-600"><strong>Optional On-Device Browser Location (Terminal Maps):</strong> If you voluntarily click &ldquo;Use my location&rdquo; inside Terminal Maps, GateReady uses browser geolocation (and optional device orientation) strictly on your device during your active session to place an approximate marker on the schematic and estimate distances. Location is never requested automatically, never saved or stored in history, and never transmitted to GateReady servers or any third party.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Cookies and Storage</h3>
@@ -607,7 +572,7 @@ export function getPageHtmlContent(
             <div class="font-bold text-slate-900 text-sm">November 26, 2026 — Production Consistency Pass: Unified Public Header, Live App Screenshots, TSA vs. CATSA Rules &amp; 42-Airline Verification</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Unified Public Navigation &amp; Brand Home Routing:</strong> Replaced legacy "Back to App" public headers across all React and pre-rendered pages with unified navigation (Home, How It Works, Interactive Demo, Pricing, Help / FAQ, Log In / Open App), where clicking GateReady always returns to the public homepage (/).</li>
-              <li><strong>Genuine UI Screenshots, TSA vs. CATSA Guidance &amp; Terms Update:</strong> Captured 7 real GateReady interface screenshots for the Interactive Demo &amp; showcase, added explicit departure-aware US TSA 3-1-1 vs. Canadian CATSA 100 mL / 1 L resealable bag guidance with official agency links, synced Terminal Maps tier copy (Silver+), and updated Terms of Service to November 26, 2026.</li>
+              <li><strong>Genuine UI Screenshots, TSA vs. CATSA Guidance &amp; Terms Update:</strong> Captured real GateReady interface screenshots for the Interactive Demo &amp; showcase, added explicit departure-aware US TSA 3-1-1 vs. Canadian CATSA 100 mL / 1 L resealable bag guidance with official agency links, and updated Terms of Service to November 26, 2026.</li>
               <li><strong>42-Airline Baggage Data &amp; Spirit Shutdown Verification:</strong> Updated all 42 carrier fee and allowance records to November 26, 2026 (including Delta/American/United $45/$55 bag tiers, Allegiant 50 lb cap, SAS Go Light carry-on restriction, and Spirit's archived May 2, 2026 shutdown status), and reinforced route, fare-family, and operating-carrier disclaimers.</li>
               <li><strong>Interactive Real-UI Demo, 6 Checkout Variants &amp; Value-Moment Gating:</strong> Live homepage interactive demo with exact partial-quantity Rebalance Apply/Undo, all 6 Lemon Squeezy monthly/annual checkout URLs, direct post-signup trip creation, and value-moment Add Trip gating.</li>
             </ul>
@@ -632,7 +597,7 @@ export function getPageHtmlContent(
             <div class="font-bold text-slate-900 text-sm">November 22, 2026 — Mode-Aware Workspaces, Guest Save-Gate Timing, Carrier Verification &amp; UI Clarity</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Save-Gate Timing &amp; Last-Trip Navigation:</strong> Fired the guest save prompt only after packing items are added, kept dismissals durable across reloads until saved or signed in, renamed secondary button to "Maybe Later", and returned guests to the homepage after deleting their final trip.</li>
-              <li><strong>Mode-Aware Non-Flight Workspaces:</strong> Eliminated flight/airport/TSA terminology from Cruise, Train, Bus, and Road Trip workspaces, scoped baggage directories by mode, and hid Terminal Maps on Car and Bus trips.</li>
+              <li><strong>Mode-Aware Non-Flight Workspaces:</strong> Eliminated flight/airport/TSA terminology from Cruise, Train, Bus, and Road Trip workspaces and scoped baggage directories by mode.</li>
               <li><strong>Carrier Accuracy, Destination Ranking &amp; Watermark Readability:</strong> Added Southwest active-duty military checked-bag exemptions, added dated Verified stamps to all 42 airline guides, updated UK entry badges to ETA, prioritized London Heathrow (LHR), synced bag labels with bag types, added /airline-guides redirect to /airlines/, and softened the free print watermark behind text.</li>
               <li><strong>Zero-Flash Header, Input Contrast &amp; Honest Copy:</strong> Displayed the Free Plan badge for guests without pulse placeholders, fixed homepage preview input contrast, fixed singular grammar, and removed overstated live/alert labels on static rule tables.</li>
             </ul>
@@ -851,7 +816,6 @@ export function renderPageShell(
               <li><a href="${localizePath('/packing-list-7-day', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
               <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
               <li><a href="${localizePath('/entry-requirements', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
-              <li><a href="${localizePath('/terminal-maps', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)` : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}</a></li>
               <li><a href="${localizePath('/cabin-intel', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>
               <li><a href="${localizePath('/cash-or-card', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}</a></li>
             </ul>

@@ -11,7 +11,7 @@ export interface PlainFaqItem {
 export const MAIN_FAQS: PlainFaqItem[] = [
   {
     question: 'How do the free account and 7-day Platinum trial work?',
-    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, terminal maps, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, 56 airline allowance lookup, and personal cloud sync) remains yours forever.`
+    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, 56 airline allowance lookup, and personal cloud sync) remains yours forever.`
   },
   {
     question: 'What happens at day 7 when the trial ends?',

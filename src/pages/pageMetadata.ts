@@ -42,7 +42,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     description: 'Explore GateReady plans from Free ($0) to Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo). Includes 14-day money-back guarantee.',
     keywords: 'GateReady pricing, packing app plans, baggage fee calculator subscription, Silver Gold Platinum travel plan, Lemon Squeezy, luggage checklist cost, free travel trial',
     heading: 'Simple, Transparent Pricing',
-    subheading: 'Free for basic travel, with affordable upgrades for unlimited bags, family packing, and terminal intel.',
+    subheading: 'Free for basic travel, with affordable upgrades for unlimited bags, family packing, and cabin intel.',
     schemaType: 'ItemPage'
   },
   '/how-it-works': {
@@ -170,15 +170,6 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     heading: '7-Day Carry-On Packing List & Capsule Matrix',
     subheading: 'Pack 40 outfits into one carry-on bag using GateReady’s 5-4-3-2-1 capsule matrix and tare weight math.',
     schemaType: 'FAQPage'
-  },
-  '/terminal-maps': {
-    path: '/terminal-maps',
-    title: 'Airport Terminal Maps (44 Major Hubs) – GateReady',
-    description: 'Static reference airport terminal concourse schematics for 44 major hubs (47 terminals) across North America, Europe, and Asia. Locate water refill stations, accessible restrooms, power outlets, lounges, and transit exits by gate zone. LHR Terminal 5 free preview.',
-    keywords: 'airport terminal maps, concourse amenity finder, airport water refill station, accessible airport restrooms, airport power outlets by gate, LHR Terminal 5 map',
-    heading: 'Terminal Concourse Reference Maps',
-    subheading: 'Static airport terminal schematics for 44 major hubs (47 terminals) across North America, Europe, and Asia — water refill stations, accessible restrooms, power outlets, lounges, and transit exits by gate zone.',
-    schemaType: 'WebApplication'
   },
   '/cabin-intel': {
     path: '/cabin-intel',

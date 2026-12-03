@@ -18,21 +18,6 @@ import {
   SPORTS_EQUIPMENT_SECTIONS
 } from '../data/airlineGuideSections';
 import { AppLang, localizePath } from '../i18n/config';
-import {
-  ALL_TERMINAL_HUBS,
-  AMENITY_CATEGORY_META,
-  HUB_BASED_AIRLINES,
-  HUB_REGIONS,
-  TERMINAL_COUNT,
-  TERMINAL_HUB_COUNT,
-  TerminalPageEntry,
-  buildTerminalFaqs,
-  buildTerminalQuickAnswer,
-  getHubTerminalForAirline,
-  getNeighbouringTerminalPages,
-  getPresentCategories,
-  isTerminalFreePreview
-} from '../data/terminalHubsData';
 import { AIRCRAFT_DATABASE, CABIN_INTEL_FAMILY_COUNT, localizeAircraftInfo } from '../data/aircraftData';
 import {
   ALL_CASH_OR_CARD_COUNTRIES,
@@ -94,7 +79,6 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
   const isTurkish = guide.id === 'turkish';
   const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
   const directSummary = isFr ? buildAirlineDirectSummaryFr(guide) : buildAirlineDirectSummary(rawGuide);
-  const hubTerminalLink = getHubTerminalForAirline(rawGuide.id);
 
   return `
     <div class="space-y-8">
@@ -495,31 +479,6 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
         </div>
       </section>
 
-      ${hubTerminalLink ? `
-        <section class="p-5 rounded-3xl bg-cyan-50/70 border border-cyan-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div class="space-y-1">
-            <div class="text-[11px] font-black uppercase tracking-wider text-cyan-800">${
-              isFr ? 'Plan de l’aérogare principale' : 'Primary Hub Terminal Map'
-            }</div>
-            <div class="text-sm font-black text-slate-900">${
-              isFr
-                ? `Vous transitez par ${hubTerminalLink.airportNameFr} (${hubTerminalLink.hubCode}) ?`
-                : `Flying through ${hubTerminalLink.airportName} (${hubTerminalLink.hubCode})?`
-            }</div>
-            <p class="text-xs text-slate-600">${
-              isFr
-                ? `Consultez notre schéma de référence interactif pour ${hubTerminalLink.terminalLabelFr} : fontaines d’eau, toilettes accessibles, prises et distances par porte.`
-                : `See our interactive ${hubTerminalLink.terminalLabel} reference map: water refill stations, accessible restrooms, power outlets, and walking distances by gate zone.`
-            }</p>
-          </div>
-          <a href="${localizePath(`/terminal-maps/${hubTerminalLink.terminalSlug}`, lang)}" class="h-10 px-4 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-xs inline-flex items-center justify-center shrink-0">
-            ${isFr
-              ? `Voir le plan ${hubTerminalLink.hubCode} — ${hubTerminalLink.terminalLabelFr} →`
-              : `See ${hubTerminalLink.hubCode} ${hubTerminalLink.terminalLabel} Map →`}
-          </a>
-        </section>
-      ` : ''}
-
       <!-- Section 5: Interactive Tools -->
       <section class="p-6 rounded-3xl bg-purple-600 text-white space-y-3">
         <h3 class="text-lg font-black tracking-tight">${
@@ -542,9 +501,6 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
           </a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
             ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Checker'}
-          </a>
-          <a href="${localizePath('/terminal-maps', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/70 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)` : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/60 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
             ${isFr ? 'Voir les 56 compagnies aériennes' : 'Browse All 56 Airlines'}
@@ -1025,9 +981,6 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           </a>
           <a href="${localizePath('/entry-requirements', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}
-          </a>
-          <a href="${localizePath('/terminal-maps', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
-            ${isFr ? `Plans d’aérogares (${TERMINAL_HUB_COUNT} hubs)` : `Terminal Maps (${TERMINAL_HUB_COUNT} Hubs)`}
           </a>
         </div>
         <div class="pt-3 border-t border-slate-200/80 space-y-2">
@@ -1627,245 +1580,6 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
         </div>
         <a href="${localizePath('/?action=new_trip', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isFr ? 'Créer ma liste capsule 7 jours →' : 'Build My 7-Day Capsule Trip →'}
-        </a>
-      </section>
-    </div>
-  `;
-}
-
-export function getTerminalMapsHtml(lang: AppLang = 'en-CA'): string {
-  const isFr = lang === 'fr-CA';
-
-  const regionCards = HUB_REGIONS.map((region) => {
-    const hubs = ALL_TERMINAL_HUBS.filter((h) => h.region === region.id);
-    const items = hubs
-      .flatMap((hub) =>
-        hub.terminals.map((term) => {
-          const isFree = isTerminalFreePreview(hub, term);
-          return `
-            <li>
-              <a href="${localizePath(`/terminal-maps/${term.slug}`, lang)}" class="p-2.5 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 flex items-center justify-between gap-2 transition-colors">
-                <div>
-                  <strong class="text-slate-900 font-mono">${hub.code}</strong>
-                  <span class="font-semibold text-slate-800"> — ${isFr ? hub.cityFr : hub.city}</span>
-                  <div class="text-[11px] text-slate-500">${isFr ? term.terminalNameFr : term.terminalName}</div>
-                </div>
-                ${
-                  isFree
-                    ? `<span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 shrink-0">${
-                        isFr ? 'Aperçu gratuit' : 'Free Preview'
-                      }</span>`
-                    : ''
-                }
-              </a>
-            </li>
-          `;
-        })
-      )
-      .join('');
-
-    return `
-      <div class="space-y-3">
-        <h3 class="text-sm font-black uppercase tracking-wider text-purple-700">${
-          isFr ? region.labelFr : region.label
-        } (${hubs.length})</h3>
-        <ul class="space-y-2 text-xs">${items}</ul>
-      </div>
-    `;
-  }).join('');
-
-  return `
-    <div class="space-y-8">
-      <section class="space-y-3">
-        <h2 class="text-2xl font-black text-slate-900 tracking-tight">${
-          isFr
-            ? `Plans statiques des aérogares — ${TERMINAL_HUB_COUNT} grands aéroports mondiaux (${TERMINAL_COUNT} aérogares)`
-            : `Static Airport Terminal Reference Maps — ${TERMINAL_HUB_COUNT} Major Global Hubs (${TERMINAL_COUNT} Terminals)`
-        }</h2>
-        <p class="text-sm text-slate-700 leading-relaxed">
-          ${
-            isFr
-              ? `Sélectionnez manuellement votre zone de porte (ou activez en option votre position sur l’appareil) pour repérer les stations d’eau filtrée, toilettes accessibles, prises électriques, bornes de recharge, salons et sorties ferroviaires à partir des répertoires publiés. Londres Heathrow (LHR) Aérogare 5 est ouvert gratuitement ; Silver, Gold et Platinum débloquent les ${TERMINAL_HUB_COUNT} aéroports.`
-              : `Select your departure gate zone manually (or opt in to on-device approximate location) to locate water refill stations, accessible restrooms, power outlets, charging stations, lounges, and transit exits from published airport directories. London Heathrow (LHR) Terminal 5 is open as a free preview; Silver, Gold, and Platinum unlock all ${TERMINAL_HUB_COUNT} hubs.`
-          }
-        </p>
-        <div class="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-950">
-          ${
-            isFr
-              ? 'Données de référence statiques vérifiées en décembre 2026 — les distances et temps de marche sont estimés à partir du schéma de l’aérogare (vérifiez toujours la signalisation sur place). Aucune donnée de vol ni historique GPS.'
-              : 'Static reference data verified December 2026 — walking distances and times are estimated from the terminal layout (always check airport signage). No live flight feeds or stored location history.'
-          }
-        </div>
-      </section>
-
-      <section class="grid grid-cols-1 md:grid-cols-3 gap-6">
-        ${regionCards}
-      </section>
-    </div>
-  `;
-}
-
-export function getTerminalDetailHtml(entry: TerminalPageEntry, lang: AppLang = 'en-CA'): string {
-  const isFr = lang === 'fr-CA';
-  const { hub, terminal, isFreePreview } = entry;
-  const shortTerm = isFr ? terminal.terminalNameFr.split(' (')[0] : terminal.terminalName.split(' (')[0];
-  const quickAnswer = buildTerminalQuickAnswer(entry, isFr ? 'fr' : 'en');
-  const faqs = buildTerminalFaqs(entry, isFr ? 'fr' : 'en');
-  const presentCategories = getPresentCategories(terminal);
-  const basedAirlines = HUB_BASED_AIRLINES[hub.code] || [];
-  const neighbouring = getNeighbouringTerminalPages(entry, 4);
-  const siblings = hub.terminals.filter((t) => t.id !== terminal.id);
-
-  const categorySectionsHtml = presentCategories
-    .map((cat) => {
-      const meta = AMENITY_CATEGORY_META[cat];
-      const items = terminal.amenities.filter((a) => a.category === cat);
-      if (items.length === 0) return '';
-      return `
-        <div class="space-y-2.5">
-          <h3 class="text-xs font-black uppercase tracking-wider text-purple-700">${
-            isFr ? meta.labelFr : meta.label
-          } (${items.length})</h3>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            ${items
-              .map(
-                (am) => `
-              <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-                <div class="flex items-start justify-between gap-2">
-                  <strong class="text-xs text-slate-900">${isFr ? am.nameFr : am.name}</strong>
-                  ${
-                    am.isAccessible
-                      ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800 shrink-0">${
-                          isFr ? 'Accessible' : 'Accessible'
-                        }</span>`
-                      : ''
-                  }
-                </div>
-                <div class="text-[11px] font-semibold text-purple-700">${isFr ? am.zoneLabelFr : am.zoneLabel}</div>
-                <p class="text-xs text-slate-600 leading-relaxed">${
-                  isFr ? am.locationDescriptionFr : am.locationDescription
-                }</p>
-              </div>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-      `;
-    })
-    .join('');
-
-  return `
-    <div class="space-y-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs">
-        <div class="flex flex-wrap items-center gap-3">
-          <a href="${localizePath('/terminal-maps', lang)}" class="font-bold text-purple-700 hover:underline">
-            ← ${isFr ? `Tous les ${TERMINAL_HUB_COUNT} plans d’aérogares` : `All ${TERMINAL_HUB_COUNT} Terminal Maps`}
-          </a>
-          ${siblings
-            .map(
-              (s) => `
-            <a href="${localizePath(`/terminal-maps/${s.slug}`, lang)}" class="px-2.5 py-1 rounded-lg bg-purple-100 text-purple-800 font-bold text-[11px] hover:bg-purple-200">
-              ${isFr ? `Voir aussi : ${s.terminalNameFr.split(' (')[0]}` : `Also mapped: ${s.terminalName.split(' (')[0]}`}
-            </a>
-          `
-            )
-            .join('')}
-        </div>
-        <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded font-bold text-[11px] ${
-            isFreePreview ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'
-          }">${isFreePreview ? (isFr ? 'Aperçu gratuit' : 'Free Preview') : 'Silver+'}</span>
-          <span class="font-semibold text-emerald-700">${
-            isFr ? 'Données de référence vérifiées en décembre 2026' : 'Reference data verified December 2026'
-          }</span>
-        </div>
-      </div>
-
-      <section class="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-1.5">
-        <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isFr ? `Réponse rapide — ${hub.code} ${shortTerm}` : `Quick Answer — ${hub.code} ${shortTerm}`
-        }</div>
-        <p class="text-sm text-slate-800 leading-relaxed">${quickAnswer}</p>
-      </section>
-
-      <section class="space-y-4">
-        <div class="space-y-1 pb-3 border-b border-slate-200">
-          <h2 class="text-xl font-black text-slate-900 tracking-tight">${
-            isFr
-              ? `Répertoire des commodités — ${hub.code} ${shortTerm}`
-              : `Static Amenity Directory — ${hub.code} ${shortTerm}`
-          }</h2>
-          <p class="text-xs text-slate-600">${isFr ? terminal.airsideNoteFr : terminal.airsideNote}</p>
-        </div>
-        <div class="space-y-6">${categorySectionsHtml}</div>
-      </section>
-
-      <section class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-4 border-t border-slate-200">
-        <div class="space-y-3">
-          <h2 class="text-base font-black text-slate-900">${
-            isFr ? `Guides de bagages et outils pour ${hub.code}` : `Airline Baggage Guides & Tools for ${hub.code}`
-          }</h2>
-          ${
-            basedAirlines.length > 0
-              ? `<div class="flex flex-wrap gap-2">${basedAirlines
-                  .map(
-                    (air) => `
-                  <a href="${localizePath(`/airlines/${air.slug}`, lang)}" class="px-3 py-1.5 rounded-xl bg-purple-50 border border-purple-200 text-xs font-bold text-purple-800 hover:bg-purple-100">
-                    ${isFr ? `Bagages ${air.nameFr}` : `${air.name} Baggage`} →
-                  </a>
-                `
-                  )
-                  .join('')}</div>`
-              : ''
-          }
-          <div class="flex flex-wrap gap-2 pt-1">
-            <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="px-3.5 py-2 rounded-xl bg-slate-900 text-white text-xs font-bold">
-              ${isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
-            </a>
-            <a href="${localizePath('/carry-on-checker', lang)}" class="px-3.5 py-2 rounded-xl border border-slate-300 text-slate-800 text-xs font-bold">
-              ${isFr ? 'Vérificateur format cabine' : 'Carry-On Size Checker'}
-            </a>
-          </div>
-        </div>
-
-        <div class="space-y-3">
-          <h2 class="text-base font-black text-slate-900">${
-            isFr ? 'Autres plans d’aérogares dans la même région' : 'Other Terminal Maps in This Region'
-          }</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-            ${neighbouring
-              .map(
-                (nbr) => `
-              <a href="${localizePath(`/terminal-maps/${nbr.slug}`, lang)}" class="p-3 rounded-xl bg-slate-50 border border-slate-200 hover:border-purple-400">
-                <div class="font-bold text-slate-900">${nbr.hub.code} — ${isFr ? nbr.hub.cityFr : nbr.hub.city}</div>
-                <div class="text-[11px] text-slate-500">${
-                  isFr ? nbr.terminal.terminalNameFr.split(' (')[0] : nbr.terminal.terminalName.split(' (')[0]
-                }</div>
-              </a>
-            `
-              )
-              .join('')}
-          </div>
-        </div>
-      </section>
-
-      <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h2 class="text-lg font-black text-slate-900">${
-          isFr ? `Foire aux questions : ${hub.code} ${shortTerm}` : `Frequently Asked Questions: ${hub.code} ${shortTerm}`
-        }</h2>
-        <div class="space-y-3 text-xs">
-          ${faqs
-            .map(
-              (item) => `
-            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
-              <h3 class="font-bold text-slate-900">${item.q}</h3>
-              <p class="text-slate-600 leading-relaxed">${item.a}</p>
-            </div>
-          `
-            )
-            .join('')}
-        </div>
       </section>
     </div>
   `;

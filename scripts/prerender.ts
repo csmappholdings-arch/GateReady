@@ -8,11 +8,6 @@ import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structur
 import { AppLang, buildHreflangHtml, localizePath } from '../src/i18n/config';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../src/data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../src/data/aircraftData';
-import {
-  ALL_TERMINAL_PAGES,
-  TERMINAL_COUNT,
-  TERMINAL_HUB_COUNT
-} from '../src/data/terminalHubsData';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -169,8 +164,7 @@ async function prerender() {
     '/tare-weight',
     '/entry-requirements',
     '/requirements',
-    ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
-    ...ALL_TERMINAL_PAGES.map((t) => t.canonicalPath)
+    ...AIRLINE_GUIDES.map((g) => g.canonicalPath)
   ];
 
   const langs: AppLang[] = ['en-CA', 'fr-CA'];
@@ -303,7 +297,7 @@ async function prerender() {
     'fr-CA'
   );
 
-  // Sync llms.txt Cash-or-Card country count & Terminal Maps hub counts dynamically in dist/llms.txt
+  // Sync llms.txt Cash-or-Card country count & Cabin Intel counts dynamically in dist/llms.txt
   const publicLlmsPath = path.resolve(__dirname, '..', 'public', 'llms.txt');
   const distLlmsPath = path.join(distDir, 'llms.txt');
   if (fs.existsSync(publicLlmsPath)) {
@@ -311,14 +305,12 @@ async function prerender() {
       .readFileSync(publicLlmsPath, 'utf-8')
       .replace(/Cash-or-Card Destination Guides \(\d+ Countries\)/g, `Cash-or-Card Destination Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`)
       .replace(/payment guides across \d+ countries/g, `payment guides across ${CASH_OR_CARD_COUNTRY_COUNT} countries`)
-      .replace(/Terminal Maps \(\d+ Major Hubs\)/g, `Terminal Maps (${TERMINAL_HUB_COUNT} Major Hubs)`)
-      .replace(/across \d+ airport hubs \(\d+ terminals\)/g, `across ${TERMINAL_HUB_COUNT} airport hubs (${TERMINAL_COUNT} terminals)`)
       .replace(
         /across \d+ major aircraft families \(Boeing 737 free preview; all \d+ unlocked/g,
         `across ${CABIN_INTEL_FAMILY_COUNT} major aircraft families (Boeing 737 free preview; all ${CABIN_INTEL_FAMILY_COUNT} unlocked`
       )
       .replace(/\d+ commercial aircraft families/g, `${CABIN_INTEL_FAMILY_COUNT} commercial aircraft families`)
-      .replace(/and \d+ countries; walking distances/g, `and ${CASH_OR_CARD_COUNTRY_COUNT} countries; walking distances`);
+      .replace(/and \d+ countries; cash budgets/g, `and ${CASH_OR_CARD_COUNTRY_COUNT} countries; cash budgets`);
     fs.writeFileSync(distLlmsPath, llmsContent, 'utf-8');
   }
 

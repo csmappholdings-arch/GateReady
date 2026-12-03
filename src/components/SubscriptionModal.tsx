@@ -397,8 +397,8 @@ export const SubscriptionModal: React.FC = () => {
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
                     {isFr
-                      ? `Débloque toutes les fonctionnalités pendant 7 jours — voyages illimités, bagages illimités, déduction du poids à vide (tare), optimiseur de rééquilibrage des bagages, plans des aérogares, étiquettes QR d’urgence, manifestes PDF imprimables et synchronisation compagnon. ${trialDropNote}`
-                      : `Unlocks every tier feature for 7 days — unlimited trips, unlimited bags, empty suitcase tare deduction, smart bag rebalance optimizer, terminal maps, emergency QR tags, printable PDF manifests, and companion sync. ${trialDropNote}`}
+                      ? `Débloque toutes les fonctionnalités pendant 7 jours — voyages illimités, bagages illimités, déduction du poids à vide (tare), optimiseur de rééquilibrage des bagages, étiquettes QR d’urgence, manifestes PDF imprimables et synchronisation compagnon. ${trialDropNote}`
+                      : `Unlocks every tier feature for 7 days — unlimited trips, unlimited bags, empty suitcase tare deduction, smart bag rebalance optimizer, emergency QR tags, printable PDF manifests, and companion sync. ${trialDropNote}`}
                   </p>
                 </div>
               </div>

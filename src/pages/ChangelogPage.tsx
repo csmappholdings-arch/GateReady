@@ -293,7 +293,7 @@ export const ChangelogPage: React.FC = () => {
               <span>Unified Public Navigation, Genuine UI Screenshots, TSA vs. CATSA Rules &amp; Terms Update</span>
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300">
-              Replaced legacy &ldquo;Back to App&rdquo; headers across all React and pre-rendered public pages with unified navigation (Home, How It Works, Interactive Demo, Pricing, Help / FAQ, Log In / Open App) where clicking GateReady always returns to the public homepage (/). Captured 7 genuine GateReady workspace screenshots for the Interactive Demo, synced Terminal Maps tier copy (Silver+), added departure-aware US TSA 3-1-1 vs. Canadian CATSA (100 mL / 100 g in a 1 L resealable bag) guidance with official agency links, and updated Terms of Service to November 26, 2026.
+              Replaced legacy &ldquo;Back to App&rdquo; headers across all React and pre-rendered public pages with unified navigation (Home, How It Works, Interactive Demo, Pricing, Help / FAQ, Log In / Open App) where clicking GateReady always returns to the public homepage (/). Captured 6 genuine GateReady workspace screenshots for the Interactive Demo, added departure-aware US TSA 3-1-1 vs. Canadian CATSA (100 mL / 100 g in a 1 L resealable bag) guidance with official agency links, and updated Terms of Service to November 26, 2026.
             </p>
           </div>
 
@@ -785,7 +785,7 @@ export const ChangelogPage: React.FC = () => {
               <span>Silver Feature List Exact Parity</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Synchronized the Silver plan feature list across the plans dialog, /pricing page, and server HTML to match item for item, in the exact same words: 1 traveler, 2 active trips, unlimited bags, suitcase tare weight deduction, emergency QR luggage recovery tag, terminal maps & cabin intel, printable PDF packing lists, and Travel wallet (loyalty numbers, TSA PreCheck, PNRs).
+              Synchronized the Silver plan feature list across the plans dialog, /pricing page, and server HTML to match item for item, in the exact same words: 1 traveler, 2 active trips, unlimited bags, suitcase tare weight deduction, emergency QR luggage recovery tag, cabin intel, printable PDF packing lists, and Travel wallet (loyalty numbers, TSA PreCheck, PNRs).
             </p>
           </div>
 

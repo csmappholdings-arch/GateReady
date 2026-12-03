@@ -764,6 +764,13 @@ app.get(['/fr/airline-guides', '/fr/airline-guides/'], (_req: Request, res: Resp
   return res.redirect(301, '/fr/airlines/');
 });
 
+app.get(['/fr/terminal-maps', '/fr/terminal-maps/*'], (_req: Request, res: Response) => {
+  return res.redirect(301, '/fr/');
+});
+app.get(['/terminal-maps', '/terminal-maps/*'], (_req: Request, res: Response) => {
+  return res.redirect(301, '/');
+});
+
 // Helper to resolve XML/text static files from public/ or dist/
 function servePublicOrDistFile(res: Response, filename: string, contentType: string) {
   const publicPath = path.resolve(__dirname, 'public', filename);
