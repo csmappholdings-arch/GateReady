@@ -43,6 +43,9 @@ import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scanItemForLiquids } from '../utils/liquidScanner';
 import { computeBagWeightStatus, computeTripWeightStatus, getItemDisplayedWeight } from '../utils/bagWeightAnalysis';
+import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
+import { localizeFareFamily } from '../i18n/airlinesFr';
 
 interface PrintPackingListModalProps {
   isOpen: boolean;
@@ -154,8 +157,19 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
     } else if (validDest) {
       summary += `Destination: ${validDest}\n`;
     }
+    const flightRouteRegion = isFlight
+      ? deriveRouteRegionFromTrip(trip.originCity, trip.destinationCity, trip.destinationCountry)
+      : undefined;
+    const matchedFare =
+      isFlight && trip.companyName && trip.fareFamily
+        ? getAirlineFareFamilies(trip.companyName, flightRouteRegion).find((f) => f.id === trip.fareFamily)
+        : undefined;
+    const tierSummaryLabel = matchedFare
+      ? `${localizeFareFamily(matchedFare, trip.companyName || '', lang).name}${flightRouteRegion ? ` · ${getRouteRegionShortLabel(flightRouteRegion, lang)}` : ''}`
+      : trip.seatClassOrCarSize || 'Standard';
+
     if (trip.companyName) {
-      summary += `${isFr ? 'Transporteur' : 'Carrier'}: ${trip.companyName} (${trip.seatClassOrCarSize || 'Standard'})\n`;
+      summary += `${isFr ? 'Transporteur' : 'Carrier'}: ${trip.companyName} (${tierSummaryLabel})\n`;
     }
     if (trip.departureDate) {
       summary += `${isFr ? 'Départ' : 'Departure'}: ${trip.departureDate} ${trip.departureTime || ''}\n`;
@@ -721,22 +735,34 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                     }
                     return null;
                   })()}
-                  {trip.companyName && (
-                    <span className="flex items-center gap-1">
-                      {trip.travelType === 'TRAIN' ? (
-                        <Train className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      ) : trip.travelType === 'CRUISE' ? (
-                        <Ship className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      ) : trip.travelType === 'CAR' ? (
-                        <Car className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      ) : trip.travelType === 'BUS' ? (
-                        <Bus className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      ) : (
-                        <Plane className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      )}
-                      <span>{trip.companyName} • {trip.seatClassOrCarSize || 'Standard'}</span>
-                    </span>
-                  )}
+                  {trip.companyName && (() => {
+                    const flightRouteRegion = isFlight
+                      ? deriveRouteRegionFromTrip(trip.originCity, trip.destinationCity, trip.destinationCountry)
+                      : undefined;
+                    const matchedFare =
+                      isFlight && trip.fareFamily
+                        ? getAirlineFareFamilies(trip.companyName, flightRouteRegion).find((f) => f.id === trip.fareFamily)
+                        : undefined;
+                    const tierSummaryLabel = matchedFare
+                      ? `${localizeFareFamily(matchedFare, trip.companyName, lang).name}${flightRouteRegion ? ` · ${getRouteRegionShortLabel(flightRouteRegion, lang)}` : ''}`
+                      : trip.seatClassOrCarSize || 'Standard';
+                    return (
+                      <span className="flex items-center gap-1">
+                        {trip.travelType === 'TRAIN' ? (
+                          <Train className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                        ) : trip.travelType === 'CRUISE' ? (
+                          <Ship className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                        ) : trip.travelType === 'CAR' ? (
+                          <Car className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                        ) : trip.travelType === 'BUS' ? (
+                          <Bus className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                        ) : (
+                          <Plane className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                        )}
+                        <span>{trip.companyName} • {tierSummaryLabel}</span>
+                      </span>
+                    );
+                  })()}
                   {trip.departureDate && (
                     <span className="flex items-center gap-1">
                       <Calendar className="w-3.5 h-3.5 text-purple-600 shrink-0" />

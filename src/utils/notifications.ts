@@ -244,7 +244,21 @@ export interface SentDepartureMarkInfo {
   previewUrl?: string;
 }
 
-export type ScheduledDepartureAlertStatus = 'SENT' | 'SCHEDULED' | 'DISABLED' | 'NO_EMAIL' | 'PAST';
+export interface FailedDepartureMarkInfo {
+  failedAt: string;
+  reason: string;
+  provider?: string;
+  statusCode?: number;
+}
+
+export type ScheduledDepartureAlertStatus =
+  | 'SENT'
+  | 'FAILED'
+  | 'SCHEDULED'
+  | 'MISSED'
+  | 'DISABLED'
+  | 'NO_EMAIL'
+  | 'PAST';
 
 export interface ScheduledDepartureAlert {
   markKey: string;
@@ -257,6 +271,8 @@ export interface ScheduledDepartureAlert {
   channel: 'EMAIL';
   status: ScheduledDepartureAlertStatus;
   sentAt?: string;
+  failedAt?: string;
+  failureReason?: string;
 }
 
 const MILESTONE_SCHEDULE_OFFSETS: Array<{
@@ -296,7 +312,8 @@ export function computeDepartureAlertSchedule(
   trips: Trip[],
   prefs: NotificationPreferences,
   sentMarks: Record<string, SentDepartureMarkInfo>,
-  hasEmail: boolean
+  hasEmail: boolean,
+  failedMarks: Record<string, FailedDepartureMarkInfo> = {}
 ): ScheduledDepartureAlert[] {
   const nowMs = Date.now();
   const rows: ScheduledDepartureAlert[] = [];
@@ -310,6 +327,7 @@ export function computeDepartureAlertSchedule(
       const scheduledMs = departureMs - milestone.offsetMs;
       const markKey = `${trip.id}::${trip.departureDate}::${milestone.trigger}`;
       const sentInfo = sentMarks[markKey];
+      const failedInfo = failedMarks[markKey];
       const toggleOn = Boolean(prefs.enabled && prefs[milestone.prefKey]);
 
       let status: ScheduledDepartureAlertStatus;
@@ -319,8 +337,12 @@ export function computeDepartureAlertSchedule(
         status = 'NO_EMAIL';
       } else if (!toggleOn) {
         status = 'DISABLED';
+      } else if (failedInfo) {
+        status = 'FAILED';
       } else if (departureMs <= nowMs) {
         status = 'PAST';
+      } else if (scheduledMs <= nowMs) {
+        status = 'MISSED';
       } else {
         status = 'SCHEDULED';
       }
@@ -335,7 +357,9 @@ export function computeDepartureAlertSchedule(
         scheduledAtIso: new Date(scheduledMs).toISOString(),
         channel: 'EMAIL',
         status,
-        sentAt: sentInfo?.sentAt
+        sentAt: sentInfo?.sentAt,
+        failedAt: !sentInfo ? failedInfo?.failedAt : undefined,
+        failureReason: !sentInfo ? failedInfo?.reason : undefined
       });
     }
   }
@@ -348,6 +372,7 @@ export interface DepartureAlertsSyncResponse {
   subscriberKey: string;
   email: string;
   sentMarks: Record<string, SentDepartureMarkInfo>;
+  failedMarks: Record<string, FailedDepartureMarkInfo>;
   updatedAt?: string | null;
   lastCheckAt?: string;
   nextCheckAt?: string;
@@ -413,6 +438,7 @@ export async function syncDepartureAlertsToServer(params: {
       subscriberKey: String(data?.subscriberKey || params.subscriberKey),
       email: String(data?.email || ''),
       sentMarks: (data?.sentMarks && typeof data.sentMarks === 'object') ? data.sentMarks : {},
+      failedMarks: (data?.failedMarks && typeof data.failedMarks === 'object') ? data.failedMarks : {},
       updatedAt: data?.updatedAt || null,
       lastCheckAt: data?.lastCheckAt,
       nextCheckAt: data?.nextCheckAt
@@ -439,6 +465,7 @@ export async function fetchDepartureAlertsStatus(
       subscriberKey: String(data?.subscriberKey || subscriberKey),
       email: String(data?.email || ''),
       sentMarks: (data?.sentMarks && typeof data.sentMarks === 'object') ? data.sentMarks : {},
+      failedMarks: (data?.failedMarks && typeof data.failedMarks === 'object') ? data.failedMarks : {},
       updatedAt: data?.updatedAt || null,
       lastCheckAt: data?.lastCheckAt,
       nextCheckAt: data?.nextCheckAt

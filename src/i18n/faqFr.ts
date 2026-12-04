@@ -53,6 +53,11 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
     question: 'Quelles compagnies aériennes figurent dans la base de données des franchises ?',
     answer:
       'GateReady répertorie 56 grands transporteurs au Canada, aux États-Unis, en Europe, en Asie-Pacifique, en Amérique latine et en Afrique dont Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo et bien d’autres.'
+  },
+  {
+    question: 'Comment supprimer mon compte et mes données ?',
+    answer:
+      'Vous pouvez supprimer définitivement votre compte et toutes vos données infonuagiques à tout moment directement dans GateReady sous Paramètres → Préférences → « Supprimer le compte et effacer les données infonuagiques ». La suppression est immédiate et définitive : elle efface votre profil, vos voyages synchronisés, vos listes, votre Portefeuille de voyage et votre dossier d’authentification. Tous les détails figurent dans notre Politique de confidentialité (/fr/privacy), et vous pouvez aussi écrire à csmappholdings@gmail.com depuis votre adresse inscrite pour demander l’accès, une rectification ou une copie transférable de vos données (réponse dans un délai de 30 jours).'
   }
 ];
 

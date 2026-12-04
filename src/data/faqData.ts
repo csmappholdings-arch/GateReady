@@ -44,6 +44,10 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   {
     question: 'Which airlines are included in the allowance database?',
     answer: `GateReady includes 56 major carriers across Canada, the US, Europe, Asia-Pacific, Latin America, and Africa including Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo, and many others.`
+  },
+  {
+    question: 'How do I delete my account and my data?',
+    answer: `You can permanently delete your account and all associated cloud data anytime directly inside GateReady under Settings → Preferences → "Delete Account & Erase Cloud Data". Deletion is immediate and permanent—it removes your profile, synced trips, checklists, Travel Wallet entries, and authentication record right away. Full details are in our Privacy Policy (/privacy), and you can also email csmappholdings@gmail.com from your registered email address to request access, correction, or a portable copy of your data (answered within 30 days).`
   }
 ];
 

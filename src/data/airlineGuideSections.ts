@@ -96,23 +96,23 @@ export const PORTER_BASIC_VS_STANDARD_ROWS: PorterFareComparisonRow[] = [
   {
     fareName: 'PorterClassic Basic',
     personalItem: '1 free personal item (17 x 13 x 6 in / 43 x 33 x 16 cm, under seat)',
-    carryOn: 'Not included (CAD $35 gate-check fee if brought to the gate)',
-    checkedBags: 'CAD $35 1st bag online · CAD $50 2nd bag (max 50 lbs / 23 kg)',
-    notes: 'Personal item only. Overhead bin roller is excluded unless you upgrade fare.'
+    carryOn: 'Not included on Canada/US/Sun flights (CAD $35 gate fee); included on transatlantic flights',
+    checkedBags: 'Canada/US: CAD $35 1st · CAD $50 2nd | Transatlantic: CAD $85 (€60) 1st · CAD $100 2nd (max 50 lbs / 23 kg)',
+    notes: 'Personal item only on North America & Sun routes; overhead carry-on is included on Canada–Europe transatlantic flights.'
   },
   {
     fareName: 'PorterClassic Standard',
     personalItem: '1 free personal item (17 x 13 x 6 in / 43 x 33 x 16 cm, under seat)',
     carryOn: 'Included free (21.5 x 15.5 x 9 in / 55 x 40 x 23 cm, approx 20 lbs / 9 kg)',
-    checkedBags: 'CAD $35 1st bag online · CAD $50 2nd bag (max 50 lbs / 23 kg)',
-    notes: 'Includes both a personal item and a standard overhead carry-on bag.'
+    checkedBags: 'Canada/US: CAD $35 1st · CAD $50 2nd | Transatlantic: 1st bag included free · CAD $100 2nd (max 50 lbs / 23 kg)',
+    notes: 'Includes both a personal item and an overhead carry-on bag across all routes, plus 1st checked bag free transatlantic.'
   },
   {
     fareName: 'PorterReserve',
     personalItem: '1 free personal item (17 x 13 x 6 in / 43 x 33 x 16 cm, under seat)',
     carryOn: 'Included free (21.5 x 15.5 x 9 in / 55 x 40 x 23 cm, approx 20 lbs / 9 kg)',
     checkedBags: '2 checked bags included free (max 50 lbs / 23 kg each)',
-    notes: 'All-inclusive fare with overhead carry-on and 2 free checked bags.'
+    notes: 'All-inclusive fare with overhead carry-on and 2 free checked bags across all routes.'
   }
 ];
 

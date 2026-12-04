@@ -316,7 +316,7 @@ service cloud.firestore {
           && isValidId(docId)
           && docId == 'schedule'
           && incoming().keys().hasAll(['subscriberKey', 'updatedAt'])
-          && incoming().keys().hasOnly(['subscriberKey', 'email', 'lang', 'tzOffsetMinutes', 'prefs', 'trips', 'sentMarks', 'updatedAt'])
+          && incoming().keys().hasOnly(['subscriberKey', 'email', 'lang', 'tzOffsetMinutes', 'prefs', 'trips', 'sentMarks', 'failedMarks', 'updatedAt'])
           && incoming().subscriberKey is string && incoming().subscriberKey == userId
           && incoming().updatedAt is string && incoming().updatedAt.size() <= 64;
         allow delete: if isOwner(userId) && isValidId(docId);

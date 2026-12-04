@@ -2,7 +2,8 @@
 // Brand rule: NEVER present static reference data as live.
 // Every estimate carries a last_verified date and official sources disclaimer.
 
-import { getAirlineFareFamilies, AirlineFareFamily } from './airlineFareFamilies';
+import { getAirlineFareFamilies, resolveAirlineKey, AirlineFareFamily } from './airlineFareFamilies';
+import { BaggageRouteRegion, getRouteRegionShortLabel } from './routeRegions';
 
 export interface AirlineFeeData {
   airlineId: string;
@@ -36,8 +37,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 100,
     oversizeFee: 200,
-    feeNotes: 'Standard domestic US Main Cabin & Basic Economy fees ($45 first, $55 second). First / Delta One includes 2 free checked bags up to 70 lbs. Confirm route/Medallion waivers at booking.',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Standard domestic US Main Cabin & Basic Economy fees ($45 first, $55 second); Europe/Asia/South America Main Cabin includes 1st bag free. First / Delta One includes 2 free checked bags up to 70 lbs.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.delta.com/us/en/baggage/overview'
   },
   {
@@ -51,8 +52,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 100,
     oversizeFee: 150,
-    feeNotes: 'Domestic Main Cabin: $45 online ($50 airport) 1st bag, $55 online ($60 airport) 2nd bag; Basic Economy is $50 online / $55 airport for 1st bag. Business & First include 2–3 free bags up to 70 lbs.',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Domestic Main Cabin: $45 online ($50 airport) 1st bag, $55 2nd; Transatlantic/Transpacific/South America Main Cabin includes 1st bag free. Business & First include 2–3 free bags up to 70 lbs.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.aa.com/i18n/travel-info/baggage/checked-baggage-policy.jsp'
   },
   {
@@ -66,8 +67,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 100,
     oversizeFee: 200,
-    feeNotes: '$45 first bag prepaid ($50 airport), $55 second bag prepaid ($60 airport) on domestic Main Cabin. Basic Economy excludes overhead carry-on on domestic US routes (personal item only; $75 gate-handling fee if brought).',
-    lastVerified: 'November 26, 2026',
+    feeNotes: '$45 first bag prepaid ($50 airport), $55 second bag on domestic Main Cabin; long-haul Europe/Asia/South America Economy includes 1st bag free. Basic Economy excludes overhead carry-on on North America/Sun routes ($75 gate fee), but includes carry-on on long-haul routes.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.united.com/en/us/baggage-calculator'
   },
   {
@@ -96,8 +97,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 150,
     oversizeFee: 150,
-    feeNotes: 'Dynamic off-peak/peak pricing on Blue & Blue Basic: ~$50–$55 1st bag prepaid online ($60–$70 within 24h/airport); 2nd bag ~$70–$85. Blue Plus includes 1 free bag; Mint includes 2 free bags (70 lbs). All fares include carry-on + personal item.',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Dynamic off-peak/peak pricing on Americas Blue, Blue Extra & Blue Basic (~$50–$55 1st bag prepaid, ~$70–$85 2nd). Transatlantic flights include 1st checked bag free across all fares ($109 2nd off-peak). Blue Plus includes 1 free bag; Mint includes 2 free bags (70 lbs).',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.jetblue.com/flying-with-us/baggage'
   },
   {
@@ -126,8 +127,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 100,
     oversizeFee: 100,
-    feeNotes: 'North America Mainland Main Cabin: $45 1st bag, $55 2nd bag (neighbor-island Hawaii flights $30 1st / $40 2nd; HawaiianMiles discounts available). Carry-on capped at 25 lbs (11.5 kg). First Class includes 2 free bags (70 lbs).',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'North America Mainland Main Cabin: $45 1st bag, $55 2nd bag (neighbor-island Hawaii flights $30 1st / $40 2nd; Transpacific Asia/Oceania includes 2 free bags). Carry-on capped at 25 lbs (11.5 kg). First Class includes 2 free bags (70 lbs).',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://hawaiianair.custhelp.com/app/answers/detail/a_id/2246'
   },
   {
@@ -206,8 +207,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     usdEquivalentNote: 'approx ~$33 USD (1st bag Standard/Basic) / ~$44 USD (2nd bag)',
     firstCheckedUsdNote: 'approx ~$33 USD ($45 CAD Basic/Standard; $0 Flex+)',
     secondCheckedUsdNote: 'approx ~$44 USD ($60 CAD)',
-    feeNotes: 'North America & Sun routes: Basic & Standard Economy typically charge $35–$55 CAD (~$45 CAD representative) 1st bag / $50–$72 CAD (~$60 CAD) 2nd bag; Flex includes 1st bag free; Comfort/Latitude/Business include 2. Basic NA/Sun allows personal item only ($65 CAD gate check).',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'North America & Sun routes: Basic & Standard Economy charge $45 CAD 1st bag / $60 CAD 2nd bag ($0 Flex+; Basic NA/Sun personal item only, $65 gate check). Transatlantic, Transpacific & South America: Standard includes 1st bag free ($120 2nd), Basic includes free carry-on ($90 1st / $120 2nd). Premium Economy & Business include 2 bags up to 70 lbs (32 kg).',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.aircanada.com/ca/en/aco/home/plan/baggage/checked.html'
   },
   {
@@ -222,10 +223,10 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     overweightFee51to70lbs: 100,
     oversizeFee: 100,
     usdEquivalentNote: 'approx ~$30 USD (1st bag Econo prepaid) / ~$44 USD (2nd bag)',
-    firstCheckedUsdNote: 'approx ~$30 USD ($40 CAD Econo prepaid; $0 EconoFlex)',
-    secondCheckedUsdNote: 'approx ~$44 USD ($60 CAD prepaid)',
-    feeNotes: 'Econo prepaid checked bag starts ~$35–$45 CAD ($40 representative; $50–$65+ at check-in), 2nd bag ~$60 CAD; EconoFlex includes 1st bag free. UltraBasic excludes overhead carry-on on Canada/US/Sun routes ($45–$65+ prepaid 1st checked).',
-    lastVerified: 'November 26, 2026',
+    firstCheckedUsdNote: 'approx ~$30 USD ($40 CAD Econo prepaid NA; $0 EconoFlex & Asia Econo)',
+    secondCheckedUsdNote: 'approx ~$44 USD ($60 CAD NA / $110 CAD Europe & Asia)',
+    feeNotes: 'Canada/US/Sun: Econo ~$40 CAD prepaid 1st / $60 2nd; UltraBasic excludes overhead carry-on ($50/$75 checked). Transatlantic Europe: UltraBasic includes carry-on ($80/$110 checked), Econo $45 prepaid 1st. Transpacific Asia: Econo includes 1st bag free ($110 2nd).',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.westjet.com/en-ca/baggage/fees'
   },
   {
@@ -240,8 +241,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     overweightFee51to70lbs: 100,
     oversizeFee: 100,
     usdEquivalentNote: 'approx ~$26 USD (1st bag) / ~$37 USD (2nd bag)',
-    feeNotes: 'PorterClassic Standard includes free carry-on (approx. 20 lbs / 9 kg liftable overhead). PorterClassic Basic excludes overhead carry-on (personal item only). 1st checked bag ~$35 CAD online ($50 2nd).',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'North America & Sun: PorterClassic Standard includes carry-on + $35/$50 checked; Basic excludes carry-on (personal item only); Flexible/Freedom includes 1 free bag; PorterReserve includes 2. Transatlantic routes include carry-on on Basic and 1 free bag on Standard.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.flyporter.com/en-ca/travel-information/baggage'
   },
   {
@@ -256,8 +257,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     overweightFee51to70lbs: 100,
     oversizeFee: 100,
     usdEquivalentNote: 'approx ~$30 USD (1st bag) / ~$41 USD (2nd bag)',
-    feeNotes: 'Eco Budget fares exclude checked baggage (~$30–$40+ CAD online, $62–$78+ CAD at airport). Standard carry-on (51 x 40 x 23 cm; must fit overhead unassisted) is included.',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Canada/US/Sun: Eco Budget excludes carry-on & checked bags (~$40/$55 online; $62.50 Can/US / $55 South airport); Eco Standard includes carry-on ($40/$55 checked); Eco Flex includes 1 free bag. Europe, Peru & Brazil: Eco Standard/Flex include 1 free bag + carry-on; Eco Budget includes carry-on ($100 1st / $145 2nd <24h/airport).',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.airtransat.com/en-CA/travel-information/baggage'
   },
   {
@@ -291,8 +292,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     oversizeFee: 65,
     firstCheckedUsdNote: 'Included in Economy Standard (Basic Hand Baggage Only charges £35 / ~$45 USD)',
     secondCheckedUsdNote: 'approx ~$85 USD (2nd bag)',
-    feeNotes: 'Economy Standard / Club Europe includes 1-2 checked bags free (51 lbs / 23 kg). Hand Baggage Only (Basic) fares charge £35 first checked bag.',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Economy Standard & World Traveller Plus include 1–2 checked bags free (50 lbs / 23 kg). Hand Baggage Only (Basic) charges ~£35 within Europe or ~£60 (~$75 USD) online on long-haul routes.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.britishairways.com/en-gb/information/baggage-essentials'
   },
   {
@@ -306,10 +307,10 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 75,
     oversizeFee: 75,
-    firstCheckedUsdNote: 'Included in Standard / Classic (Light unbundled charges €30 / ~$33 USD)',
-    secondCheckedUsdNote: 'approx ~$82 USD (2nd bag)',
-    feeNotes: 'Standard economy includes 1 free checked bag (23 kg). "Light" unbundled fares charge €30 online for the 1st checked bag (€70 at airport).',
-    lastVerified: 'November 26, 2026',
+    firstCheckedUsdNote: 'Included in Standard / Classic (Light charges €30 Europe / €70 transatlantic)',
+    secondCheckedUsdNote: 'approx ~$82 USD (€75 Europe / €100 long-haul)',
+    feeNotes: 'Standard economy includes 1 free checked bag (23 kg). "Light" unbundled fares charge €30 online within Europe or €70 (~$75 USD) on transatlantic/long-haul routes.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://wwws.airfrance.us/information/bagages'
   },
   {
@@ -323,10 +324,10 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 65,
     oversizeFee: 100,
-    firstCheckedUsdNote: 'Included in Classic / Flex (Economy Light charges €30 / ~$33 USD)',
+    firstCheckedUsdNote: 'Included in Classic / Flex (Light charges €30 Europe / €65 transatlantic)',
     secondCheckedUsdNote: 'approx ~$87 USD (2nd bag)',
-    feeNotes: 'Economy Classic & Flex include 1 checked bag (23 kg) free. Economy Light charges €30 online for the 1st bag (€60 at airport). Overweight up to 32 kg is €65.',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Economy Classic & Flex include 1 checked bag (23 kg) free. Economy Light charges €30 online within Europe or €65 (~$75 USD) on transatlantic/long-haul routes.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.lufthansa.com/us/en/free-baggage-rules'
   },
   {
@@ -389,8 +390,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     oversizeFee: 75,
     firstCheckedUsdNote: 'Included in Standard / Optimal (Basic unbundled charges €25 / ~$27 USD)',
     secondCheckedUsdNote: 'approx ~$49 USD (2nd bag)',
-    feeNotes: 'Standard fares include 1 free checked bag (23 kg). "Basic" unbundled fares charge €25-€35 online for the 1st checked bag. Carry-on + personal item free.',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Standard fares include 1 free checked bag (23 kg). "Basic" unbundled fares charge €25–€35 online within Europe or €105+ on long-haul Americas/Asia routes. Carry-on + personal item free.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.iberia.com/us/baggage/'
   },
   {
@@ -404,10 +405,10 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 55,
     oversizeFee: 75,
-    firstCheckedUsdNote: 'Included in SAS Go / Standard (SAS Go Light charges €30+ / ~$33 USD)',
-    secondCheckedUsdNote: 'approx ~$65 USD (2nd bag)',
-    feeNotes: 'SAS Go / Standard includes 1 free checked bag (23 kg) + 8 kg overhead cabin bag. SAS Go Light unbundled tickets include only an under-seat bag unless overhead cabin/checked bags are added online (~€12–€35+ / €30+ checked).',
-    lastVerified: 'November 26, 2026',
+    firstCheckedUsdNote: 'Included in SAS Go / Standard (Light €30+ Europe / €109 transatlantic)',
+    secondCheckedUsdNote: 'approx ~$65 USD (€60 Europe / €109 transatlantic)',
+    feeNotes: 'SAS Go / Smart includes 1 free checked bag (23 kg) + 8 kg overhead bag. SAS Go Light within Europe is under-seat only (€30+ checked); on US/Canada/Asia routes SAS Go Light includes 8 kg carry-on and charges €109 ($125 USD) per checked bag.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.flysas.com/en/travel-info/baggage/'
   },
   {
@@ -440,8 +441,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     oversizeFee: 75,
     firstCheckedUsdNote: 'Included in Classic Economy (Light fare charges €30–€60+ depending on route)',
     secondCheckedUsdNote: 'approx ~$65 USD (2nd bag)',
-    feeNotes: 'Classic economy includes 1 free 23 kg bag. Light unbundled fares exclude checked baggage (€30–€60+ short-haul/long-haul online, higher at airport). Business includes 2 bags (32 kg).',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Classic economy includes 1 free 23 kg bag. Light unbundled fares exclude checked baggage (€30 online within Europe; ~€100 / $120 USD on North America/long-haul routes). Premium Economy includes 2 x 23 kg; Business includes 2 x 32 kg.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.ita-airways.com/en_us/fly-ita/baggage.html'
   },
   {
@@ -455,10 +456,10 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 60,
     oversizeFee: 75,
-    firstCheckedUsdNote: 'Included in Classic / Plus (Discount unbundled charges €30+ / ~$33 USD)',
+    firstCheckedUsdNote: 'Included in Classic / Plus (Discount €30+ Europe / €130+ North America)',
     secondCheckedUsdNote: 'approx ~$60 USD (2nd bag)',
-    feeNotes: 'Basic/Classic includes 1 free checked bag; Discount fare charges €30+ online for 1st checked bag. Economy cabin bag up to 10 kg (22 lbs) + personal item 2 kg. Executive includes 2 bags (32 kg).',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Basic/Classic includes 1 free checked bag; Discount fare charges €30+ online within Europe (higher on transatlantic routes, up to ~€130 / $160 USD overweight/airport). Economy cabin bag up to 10 kg (22 lbs) + personal item 2 kg.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.flytap.com/en-us/baggage'
   },
   {
@@ -472,10 +473,10 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 60,
     oversizeFee: 75,
-    firstCheckedUsdNote: 'Included in Classic / Flex (Superlight / Light charges €30 / ~$33 USD)',
-    secondCheckedUsdNote: 'approx ~$65 USD (2nd bag)',
-    feeNotes: 'Classic/Flex includes 1 checked bag (23 kg). "Superlight" / "Light" charges €30 for checked bag and €9-€14 for overhead trolley. Business includes 1-2 bags.',
-    lastVerified: 'November 26, 2026',
+    firstCheckedUsdNote: 'Included in Classic / Flex (Light €30 Europe / €90 transatlantic)',
+    secondCheckedUsdNote: 'approx ~$65 USD (€60 Europe / €105 transatlantic)',
+    feeNotes: 'Classic/Flex includes 1 checked bag (23 kg; 2 on Japan routes). Superlight/Light charges €30 online within Europe or €90 ($90 USD) 1st / €105 ($110 USD) 2nd on North America routes.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.finnair.com/en/baggage-on-finnair-flights'
   },
   {
@@ -613,8 +614,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     overweightFee51to70lbs: 100,
     oversizeFee: 100,
     usdEquivalentNote: 'Americas routes include 2 free bags',
-    feeNotes: 'Transpacific flights to USA/Canada include 2 FREE checked bags up to 23 kg (50 lbs) each. Domestic Australian flights include 1 free checked bag (23 kg).',
-    lastVerified: 'November 26, 2026',
+    feeNotes: 'Transpacific flights to USA/Canada include 2 FREE checked bags up to 23 kg (50 lbs) each. Domestic Australian & Trans-Tasman flights include 1 free checked bag (23 kg).',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.qantas.com/us/en/travel-info/baggage.html'
   },
   {
@@ -723,8 +724,8 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     usdEquivalentNote: 'Transatlantic Smart/Flex 1st bag FREE / ~€75 (~$82 USD) 2nd bag or Saver',
     firstCheckedUsdNote: '1st bag FREE on Transatlantic Smart/Flex (€75 on Saver)',
     secondCheckedUsdNote: 'approx ~$82 USD (2nd checked bag €75)',
-    feeNotes: 'Transatlantic Smart & Flex include 1 free 23 kg bag and free 10 kg cabin bag. Transatlantic Saver charges €75 (~$82 USD) for 1st checked bag; Intra-Europe Saver charges €9.99 online (€35 gate) for 10 kg carry-on.',
-    lastVerified: 'November 30, 2026',
+    feeNotes: 'Transatlantic Smart & Flex include 1 free 23 kg bag and free 10 kg cabin bag. Transatlantic Saver charges €75 (~$82 USD) for 1st checked bag (free 10 kg cabin bag); Intra-Europe Saver charges €9.99 online (€35 gate) for 10 kg carry-on.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.aerlingus.com/prepare-for-your-flight/baggage-information/checked-baggage/'
   },
   {
@@ -738,11 +739,11 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     carryOnFee: 0,
     overweightFee51to70lbs: 75,
     oversizeFee: 75,
-    usdEquivalentNote: 'Long-haul Standard/Flex 1st bag FREE / ~€70 (~$76 USD) 2nd or Saver',
-    firstCheckedUsdNote: '1st bag FREE on Long-haul Standard/Flex (€70 on Saver)',
+    usdEquivalentNote: 'Long-haul includes 1st bag FREE / ~€70 (~$76 USD) 2nd bag',
+    firstCheckedUsdNote: '1st bag FREE on Long-haul (incl. Saver) & Europe Standard (from €20 Europe Saver)',
     secondCheckedUsdNote: 'approx ~$76 USD (2nd checked bag €70)',
-    feeNotes: 'Long-haul Economy Standard & Flex include 1 free checked bag (23 kg) and 8 kg carry-on. Economy Saver excludes checked baggage (€70 / ~$76 USD online). Business includes 2 x 32 kg.',
-    lastVerified: 'November 30, 2026',
+    feeNotes: 'Long-haul routes (North America / Asia) include 1 free checked bag (23 kg) across Standard, Flex & Saver + 8 kg carry-on. Within Europe, Economy Saver excludes checked baggage (starts ~€20+ online). Business includes 2 x 32 kg.',
+    lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.lot.com/ca/en/journey/baggage/checked-baggage'
   },
   {
@@ -927,6 +928,9 @@ export interface BagFeeCalculationResult {
   totalEstimatedFeeFormatted: string;
   fareFamilyName?: string;
   fareFamilyId?: string;
+  routeRegion?: BaggageRouteRegion;
+  routeRegionLabel?: string;
+  checkedWeightCapLbs?: number;
   carryOnAllowed?: boolean;
   carryOnRestrictionNotice?: string;
   includedCheckedBags?: number;
@@ -971,10 +975,15 @@ export function findAirlineFeeRecord(companyName: string | undefined): AirlineFe
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
+  const compactQuery = query.replace(/\s+/g, '');
 
   // 1. Direct ID match
-  const byId = AIRLINE_BAGGAGE_FEES.find((item) => item.airlineId.toLowerCase() === query);
+  const byId = AIRLINE_BAGGAGE_FEES.find(
+    (item) => item.airlineId.toLowerCase() === query || item.airlineId.toLowerCase() === compactQuery
+  );
   if (byId) return byId;
 
   // 2. Direct exact name match
@@ -992,13 +1001,13 @@ export function findAirlineFeeRecord(companyName: string | undefined): AirlineFe
   if (byStartsWith) return byStartsWith;
 
   // 5. Word boundary or long-alias match
+  const words = query.split(/[\s-_]+/);
   return AIRLINE_BAGGAGE_FEES.find((item) => {
     if (item.airlineName.toLowerCase().includes(query) || query.includes(item.airlineName.toLowerCase())) {
       return true;
     }
     return item.aliases.some((alias) => {
-      if (alias.length <= 2) {
-        const words = query.split(/[\s-_]+/);
+      if (alias.length <= 3) {
         return words.includes(alias);
       }
       return query.includes(alias) || alias.includes(query);
@@ -1021,7 +1030,8 @@ export function calculateTripBaggageFees(
     maxWeightLimitLbs?: number;
   }>,
   cabinOrSeatClass?: string,
-  fareFamilyId?: string
+  fareFamilyId?: string,
+  routeRegion?: BaggageRouteRegion
 ): BagFeeCalculationResult | null {
   if (!companyName || !companyName.trim()) {
     return null;
@@ -1038,6 +1048,8 @@ export function calculateTripBaggageFees(
       currencySymbol: '$',
       totalEstimatedFee: 0,
       totalEstimatedFeeFormatted: '$0',
+      routeRegion,
+      routeRegionLabel: routeRegion ? getRouteRegionShortLabel(routeRegion, 'en-CA') : undefined,
       breakdown: [],
       overweightBagCount: 0,
       totalOverweightFee: 0,
@@ -1047,8 +1059,9 @@ export function calculateTripBaggageFees(
     };
   }
 
-  // Retrieve published fare families for this airline
-  const families = getAirlineFareFamilies(feeRecord.airlineId || feeRecord.airlineName);
+  // Retrieve published fare families resolved for the active route region
+  const resolvedId = resolveAirlineKey(feeRecord.airlineId || feeRecord.airlineName) || feeRecord.airlineId;
+  const families = getAirlineFareFamilies(resolvedId, routeRegion);
   let activeFamily: AirlineFareFamily | undefined;
   if (fareFamilyId) {
     activeFamily = families.find((f) => f.id === fareFamilyId);
@@ -1058,14 +1071,17 @@ export function calculateTripBaggageFees(
   }
 
   const isBusinessOrFirst = Boolean(
-    (cabinOrSeatClass && /business|first|polaris|delta one|signature|mint|club/i.test(cabinOrSeatClass)) ||
-    (activeFamily && /business|first|mint|signature|club/i.test(activeFamily.name))
+    (!activeFamily && cabinOrSeatClass && /business|first|polaris|delta one|signature|mint|club/i.test(cabinOrSeatClass)) ||
+    (activeFamily && /business|first|mint|signature|club|upper|polaris|royal|prestige/i.test(activeFamily.name))
   );
 
-  // Combine inclusions: bag is free if either cabin class OR fare family includes it
-  const cabinIncludedCheckedBags = isBusinessOrFirst ? 2 : 0;
+  // When an explicit fare family is matched, it is authoritative for checked bag count
+  const cabinIncludedCheckedBags = !activeFamily && isBusinessOrFirst ? 2 : 0;
   const familyIncludedCheckedBags = activeFamily ? activeFamily.includedCheckedBags : 0;
-  const effectiveIncludedCheckedBags = Math.max(cabinIncludedCheckedBags, familyIncludedCheckedBags);
+  const effectiveIncludedCheckedBags = activeFamily ? familyIncludedCheckedBags : cabinIncludedCheckedBags;
+
+  const defaultCheckedCapLbs = /spirit|frontier/i.test(feeRecord.airlineId) ? 40 : 50;
+  const resolvedCheckedWeightCapLbs = activeFamily?.checkedWeightCapLbs ?? (isBusinessOrFirst ? 70 : defaultCheckedCapLbs);
 
   let checkedBagIndex = 0;
   let totalFee = 0;
@@ -1080,9 +1096,10 @@ export function calculateTripBaggageFees(
     let isOverweight = false;
     let overweightReason: string | undefined;
 
-    // Weight cap: 70 lbs (32 kg) for Business/First; 40 lbs for ULCCs Spirit (archived) / Frontier; standard 50 lbs (23 kg) otherwise (including Allegiant)
-    const defaultCheckedCapLbs = /spirit|frontier/i.test(feeRecord.airlineId) ? 40 : 50;
-    const weightCap = bag.maxWeightLimitLbs || (bag.type === 'CHECKED' ? (isBusinessOrFirst ? 70 : defaultCheckedCapLbs) : bag.type === 'CARRY_ON' ? 22 : 15);
+    const weightCap =
+      bag.type === 'CHECKED'
+        ? Math.max(bag.maxWeightLimitLbs || 0, resolvedCheckedWeightCapLbs)
+        : bag.maxWeightLimitLbs || (bag.type === 'CARRY_ON' ? 22 : 15);
     const weightLbs = bag.currentWeightLbs || 0;
 
     if (bag.type === 'CHECKED') {
@@ -1143,7 +1160,6 @@ export function calculateTripBaggageFees(
     ? `${feeRecord.currencySymbol}0` 
     : `${feeRecord.currencySymbol}${totalFee}`;
 
-  // Dynamic USD equivalent note based on actual totalFee (never showing static non-zero USD when total is $0)
   let usdEquivalentNote: string | undefined = undefined;
   if (feeRecord.currency !== 'USD') {
     if (totalFee === 0) {
@@ -1156,6 +1172,7 @@ export function calculateTripBaggageFees(
   }
 
   const disclaimer = 'Estimate from published airline fee tables. Fees vary by route, fare family, loyalty/card tier, and booking timing — confirm with your operating carrier at booking.';
+  const activeRegionLabel = routeRegion ? getRouteRegionShortLabel(routeRegion, 'en-CA') : undefined;
 
   return {
     hasFeeData: true,
@@ -1169,6 +1186,9 @@ export function calculateTripBaggageFees(
     totalEstimatedFeeFormatted: totalFormatted,
     fareFamilyName: activeFamily?.name,
     fareFamilyId: activeFamily?.id,
+    routeRegion,
+    routeRegionLabel: activeRegionLabel,
+    checkedWeightCapLbs: resolvedCheckedWeightCapLbs,
     carryOnAllowed: activeFamily?.carryOnAllowed ?? true,
     carryOnRestrictionNotice: activeFamily?.carryOnRestrictionNotice,
     includedCheckedBags: effectiveIncludedCheckedBags,

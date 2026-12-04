@@ -24,6 +24,7 @@ import {
   markAllNotificationsAsRead, 
   dismissNotification,
   SentDepartureMarkInfo,
+  FailedDepartureMarkInfo,
   ScheduledDepartureAlert,
   computeDepartureAlertSchedule
 } from '../utils/notifications';
@@ -39,6 +40,7 @@ interface NotificationsModalProps {
   trips?: Trip[];
   userEmail?: string;
   sentMarks?: Record<string, SentDepartureMarkInfo>;
+  failedMarks?: Record<string, FailedDepartureMarkInfo>;
   onRefreshSchedule?: () => void;
 }
 
@@ -51,6 +53,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   trips = [],
   userEmail = '',
   sentMarks = {},
+  failedMarks = {},
   onRefreshSchedule
 }) => {
   const { isFr } = useLanguage();
@@ -92,7 +95,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     trips,
     prefs,
     sentMarks,
-    hasEmail
+    hasEmail,
+    failedMarks
   ).filter((row) => row.status !== 'PAST');
 
   const formatAlertDateTime = (iso: string) => {
@@ -108,6 +112,32 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     }
   };
 
+  const localizeFailureReason = (reason?: string) => {
+    if (!reason) {
+      return isFr
+        ? 'Échec de l’envoi du courriel ; nouvelle tentative prévue.'
+        : 'Email delivery failed; will retry automatically.';
+    }
+    if (!isFr) return reason;
+    const lower = reason.toLowerCase();
+    if (lower.includes('missing resend_api_key') || lower.includes('not configured')) {
+      return 'L’envoi de courriels n’est pas configuré sur le serveur (clé RESEND_API_KEY manquante).';
+    }
+    if (lower.includes('unauthorized') || lower.includes('api key')) {
+      return 'Le fournisseur de courriel a refusé la clé API du serveur.';
+    }
+    if (lower.includes('sender or recipient')) {
+      return 'Le fournisseur a refusé l’adresse d’expéditeur ou de destinataire.';
+    }
+    if (lower.includes('rate limit')) {
+      return 'Limite de débit atteinte ; nouvelle tentative automatique au prochain passage.';
+    }
+    if (lower.includes('temporary server error')) {
+      return 'Erreur temporaire du serveur de messagerie ; nouvelle tentative automatique.';
+    }
+    return reason;
+  };
+
   const getScheduleStatusBadge = (status: ScheduledDepartureAlert['status']) => {
     switch (status) {
       case 'SENT':
@@ -115,10 +145,20 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
           label: isFr ? 'Envoyé' : 'Sent',
           cls: 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300'
         };
+      case 'FAILED':
+        return {
+          label: isFr ? 'Échoué' : 'Failed',
+          cls: 'bg-rose-100 text-rose-800 dark:bg-rose-950/60 dark:text-rose-300'
+        };
       case 'SCHEDULED':
         return {
           label: isFr ? 'Planifié' : 'Scheduled',
           cls: 'bg-purple-100 text-purple-800 dark:bg-purple-950/60 dark:text-purple-300'
+        };
+      case 'MISSED':
+        return {
+          label: isFr ? 'Fenêtre passée' : 'Past window',
+          cls: 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300'
         };
       case 'DISABLED':
         return {
@@ -347,31 +387,43 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                       return (
                         <div
                           key={item.markKey}
-                          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex items-center justify-between gap-2 text-xs"
+                          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-1.5 text-xs"
                         >
-                          <div className="min-w-0">
-                            <div className="flex items-center gap-1.5 flex-wrap">
-                              <span className="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[170px]">
-                                {item.tripName}
-                              </span>
-                              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
-                                {getTriggerLabel(item.trigger)}
-                              </span>
+                          <div className="flex items-center justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span className="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[170px]">
+                                  {item.tripName}
+                                </span>
+                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                                  {getTriggerLabel(item.trigger)}
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+                                <Clock className="w-3 h-3 shrink-0" />
+                                <span>
+                                  {item.status === 'SENT' && item.sentAt
+                                    ? (isFr ? `Envoyé le ${formatAlertDateTime(item.sentAt)}` : `Sent ${formatAlertDateTime(item.sentAt)}`)
+                                    : item.status === 'FAILED' && item.failedAt
+                                      ? (isFr ? `Tentative le ${formatAlertDateTime(item.failedAt)}` : `Attempted ${formatAlertDateTime(item.failedAt)}`)
+                                      : item.status === 'MISSED'
+                                        ? (isFr ? `Prévu le ${formatAlertDateTime(item.scheduledAtIso)} (fenêtre passée)` : `Scheduled ${formatAlertDateTime(item.scheduledAtIso)} (past due)`)
+                                        : formatAlertDateTime(item.scheduledAtIso)}
+                                </span>
+                                <span>·</span>
+                                <span>{isFr ? 'Courriel' : 'Email'}</span>
+                              </p>
                             </div>
-                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
-                              <Clock className="w-3 h-3 shrink-0" />
-                              <span>
-                                {item.status === 'SENT' && item.sentAt
-                                  ? (isFr ? `Envoyé le ${formatAlertDateTime(item.sentAt)}` : `Sent ${formatAlertDateTime(item.sentAt)}`)
-                                  : formatAlertDateTime(item.scheduledAtIso)}
-                              </span>
-                              <span>·</span>
-                              <span>{isFr ? 'Courriel' : 'Email'}</span>
-                            </p>
+                            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${badge.cls}`}>
+                              {badge.label}
+                            </span>
                           </div>
-                          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${badge.cls}`}>
-                            {badge.label}
-                          </span>
+                          {item.status === 'FAILED' && (
+                            <p className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 rounded-lg px-2 py-1 flex items-start gap-1.5">
+                              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                              <span>{localizeFailureReason(item.failureReason)}</span>
+                            </p>
+                          )}
                         </div>
                       );
                     })}

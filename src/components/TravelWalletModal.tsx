@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { useAuth } from '../context/AuthContext';
-import { LoyaltyAccount, LoyaltyCategory } from '../types/travel';
+import { LoyaltyCategory } from '../types/travel';
 import { 
   CreditCard, 
   Plane, 
@@ -17,7 +17,8 @@ import {
   X, 
   Sparkles, 
   Cloud, 
-  User
+  User,
+  AlertCircle
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
@@ -27,9 +28,7 @@ export const TravelWalletModal: React.FC = () => {
     closeWalletModal, 
     accounts, 
     addAccount, 
-    deleteAccount,
-    updateAccount,
-    syncStatus 
+    deleteAccount
   } = useTravelWallet();
   const { user } = useAuth();
   const { isFr } = useLanguage();
@@ -37,6 +36,8 @@ export const TravelWalletModal: React.FC = () => {
   const [activeFilter, setActiveFilter] = useState<'ALL' | LoyaltyCategory>('ALL');
   const [isAdding, setIsAdding] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [walletError, setWalletError] = useState<string | null>(null);
 
   // Form State
   const [formCategory, setFormCategory] = useState<LoyaltyCategory>('AIRLINE');
@@ -46,8 +47,46 @@ export const TravelWalletModal: React.FC = () => {
   const [formTraveler, setFormTraveler] = useState('');
   const [formExpiryDate, setFormExpiryDate] = useState('');
 
+  const resetFormFields = () => {
+    setFormCategory('AIRLINE');
+    setFormProgram('');
+    setFormNumber('');
+    setFormTierNotes('');
+    setFormTraveler('');
+    setFormExpiryDate('');
+    setWalletError(null);
+  };
+
+  const resetAllModalState = () => {
+    resetFormFields();
+    setIsAdding(false);
+    setActiveFilter('ALL');
+    setCopiedId(null);
+    setIsSaving(false);
+  };
+
+  // Clear all unsaved form values, filters, and UI state whenever signed-in user changes or signs out
+  useEffect(() => {
+    resetAllModalState();
+  }, [user?.uid]);
+
+  // Also clear unsaved form inputs when modal closes
+  useEffect(() => {
+    if (!isWalletModalOpen) {
+      resetFormFields();
+      setIsAdding(false);
+      setCopiedId(null);
+      setIsSaving(false);
+    }
+  }, [isWalletModalOpen]);
+
   if (!isWalletModalOpen) return null;
   if (typeof document === 'undefined') return null;
+
+  const handleCloseModal = () => {
+    resetAllModalState();
+    closeWalletModal();
+  };
 
   const handleCopy = (id: string, text: string) => {
     navigator.clipboard.writeText(text);
@@ -55,26 +94,31 @@ export const TravelWalletModal: React.FC = () => {
     setTimeout(() => setCopiedId(null), 2000);
   };
 
-  const handleAddSubmit = (e: React.FormEvent) => {
+  const handleAddSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!formProgram.trim() || !formNumber.trim()) return;
-
-    addAccount({
-      category: formCategory,
-      programOrProvider: formProgram.trim(),
-      accountNumberOrCode: formNumber.trim(),
-      tierOrNotes: formTierNotes.trim() ? formTierNotes.trim() : undefined,
-      expiryDate: formExpiryDate.trim() ? formExpiryDate.trim() : undefined,
-      travelerName: formTraveler.trim() ? formTraveler.trim() : undefined
-    });
-
-    // Reset Form
-    setFormProgram('');
-    setFormNumber('');
-    setFormTierNotes('');
-    setFormTraveler('');
-    setFormExpiryDate('');
-    setIsAdding(false);
+    if (!formProgram.trim() || !formNumber.trim() || isSaving) return;
+    setWalletError(null);
+    setIsSaving(true);
+    try {
+      await addAccount({
+        category: formCategory,
+        programOrProvider: formProgram.trim(),
+        accountNumberOrCode: formNumber.trim(),
+        tierOrNotes: formTierNotes.trim() ? formTierNotes.trim() : undefined,
+        expiryDate: formExpiryDate.trim() ? formExpiryDate.trim() : undefined,
+        travelerName: formTraveler.trim() ? formTraveler.trim() : undefined
+      });
+      resetFormFields();
+      setIsAdding(false);
+    } catch {
+      setWalletError(
+        isFr
+          ? 'Impossible d’enregistrer cette entrée dans votre portefeuille infonuagique. Veuillez réessayer.'
+          : 'Unable to save this entry to your cloud Travel Wallet. Please try again.'
+      );
+    } finally {
+      setIsSaving(false);
+    }
   };
 
   const getCategoryIcon = (category: LoyaltyCategory) => {
@@ -141,7 +185,8 @@ export const TravelWalletModal: React.FC = () => {
           </div>
 
           <button
-            onClick={closeWalletModal}
+            type="button"
+            onClick={handleCloseModal}
             className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             aria-label={isFr ? 'Fermer la fenêtre' : 'Close dialog'}
           >
@@ -175,7 +220,16 @@ export const TravelWalletModal: React.FC = () => {
           </div>
 
           <button
-            onClick={() => setIsAdding(!isAdding)}
+            type="button"
+            onClick={() => {
+              if (isAdding) {
+                resetFormFields();
+                setIsAdding(false);
+              } else {
+                setWalletError(null);
+                setIsAdding(true);
+              }
+            }}
             className="h-8.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1.5 shrink-0 transition-all shadow-xs cursor-pointer active:scale-95"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
@@ -266,6 +320,13 @@ export const TravelWalletModal: React.FC = () => {
               </div>
             </div>
 
+            {walletError && (
+              <div className="p-2.5 rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{walletError}</span>
+              </div>
+            )}
+
             <div className="flex items-center justify-between pt-1">
               <input
                 type="text"
@@ -278,16 +339,21 @@ export const TravelWalletModal: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   type="button"
-                  onClick={() => setIsAdding(false)}
-                  className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-500 hover:bg-white dark:hover:bg-slate-800"
+                  disabled={isSaving}
+                  onClick={() => {
+                    resetFormFields();
+                    setIsAdding(false);
+                  }}
+                  className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-500 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-50"
                 >
                   {isFr ? 'Annuler' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
-                  className="h-8 px-4 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs cursor-pointer"
+                  disabled={isSaving}
+                  className="h-8 px-4 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold text-xs shadow-xs cursor-pointer"
                 >
-                  {isFr ? 'Enregistrer' : 'Save to Wallet'}
+                  {isSaving ? (isFr ? 'Enregistrement…' : 'Saving…') : (isFr ? 'Enregistrer' : 'Save to Wallet')}
                 </button>
               </div>
             </div>
@@ -378,7 +444,17 @@ export const TravelWalletModal: React.FC = () => {
                     </button>
 
                     <button
-                      onClick={() => deleteAccount(account.id)}
+                      type="button"
+                      onClick={() => {
+                        setWalletError(null);
+                        void deleteAccount(account.id).catch(() => {
+                          setWalletError(
+                            isFr
+                              ? 'Impossible de supprimer cette entrée du nuage. Veuillez réessayer.'
+                              : 'Unable to delete this entry from your cloud wallet. Please try again.'
+                          );
+                        });
+                      }}
                       className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center transition-colors cursor-pointer"
                       title={isFr ? 'Supprimer l’entrée' : 'Delete entry'}
                     >

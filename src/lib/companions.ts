@@ -489,6 +489,24 @@ export async function inviteCompanion(params: {
     : `comp_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
   const inviteId = `${ownerUid}_${slotId}_${Date.now()}`;
   const nowIso = new Date().toISOString();
+  const desiredCap: 'PLATINUM' | 'GOLD' = hasPlatinum ? 'PLATINUM' : 'GOLD';
+
+  // Ensure users/{ownerUid}.companionCap is committed on the server before Firestore rules inspect it
+  try {
+    await setDoc(
+      doc(db, 'users', ownerUid),
+      {
+        userId: ownerUid,
+        ...(cleanOwner ? { email: cleanOwner, emailLower: cleanOwner } : {}),
+        companionCap: desiredCap,
+        updatedAt: nowIso
+      },
+      { merge: true }
+    );
+  } catch (capErr) {
+    handleFirestoreError(capErr, OperationType.WRITE, `users/${ownerUid}`);
+    throw capErr;
+  }
 
   const existingSlot = existingCompanions.find((c) => c.slotId === slotId);
   const slotCreatedAt = existingSlot?.createdAt || nowIso;

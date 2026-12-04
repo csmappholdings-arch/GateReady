@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo } from 'react';
 import { AirlineGuideItem, getAirlineGuideBySlug, getAirlineGuideByAnySlug, buildAirlineDirectSummary } from '../data/airlineGuidesData';
-import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/airlineFareFamilies';
 import {
   Plane,
   ArrowLeft,
@@ -110,6 +110,10 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
 
   const { firstBagNote, secondBagNote } = getLocalizedSplitBagUsdNotes(rawGuide.fees, lang);
   const fareFamilies = getAirlineFareFamilies(guide.id).map((fam) => localizeFareFamily(fam, guide.id, lang));
+  const regionalSections = getRegionalComparisonSections(guide.id, lang).map((sec) => ({
+    ...sec,
+    families: sec.families.map((fam) => localizeFareFamily(fam, guide.id, lang))
+  }));
   const carryOnWeightSection = isFr
     ? CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR[guide.id] || CARRY_ON_WEIGHT_LIMIT_SECTIONS[guide.id]
     : CARRY_ON_WEIGHT_LIMIT_SECTIONS[guide.id];
@@ -612,88 +616,114 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                     : `${guide.name} Fare Family Baggage Comparison`}
                 </h2>
                 <p className="text-xs text-slate-500">
-                  {isFr
-                    ? 'Les franchises varient selon la catégorie de billet. Voici les différences publiées entre les familles tarifaires :'
-                    : 'Allowances vary by ticket tier. Here is how carry-on and checked luggage differ across published fare families:'}
+                  {regionalSections.length > 1
+                    ? isFr
+                      ? 'Les franchises varient selon la catégorie de billet et la région de liaison. Voici les différences publiées entre les familles tarifaires par région :'
+                      : 'Allowances vary by ticket tier and route region. Here is how carry-on and checked luggage differ across published fare families by region:'
+                    : isFr
+                      ? 'Les franchises varient selon la catégorie de billet. Voici les différences publiées entre les familles tarifaires :'
+                      : 'Allowances vary by ticket tier. Here is how carry-on and checked luggage differ across published fare families:'}
                 </p>
               </div>
             </div>
 
-            <div className="overflow-x-auto rounded-2xl border border-slate-200">
-              <table className="w-full text-left text-xs">
-                <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-black tracking-wider text-[10px]">
-                  <tr>
-                    <th className="py-3 px-4">{isFr ? 'Famille tarifaire' : 'Fare Family'}</th>
-                    <th className="py-3 px-4">{isFr ? 'Franchise cabine' : 'Carry-On Allowance'}</th>
-                    <th className="py-3 px-4">{isFr ? '1er bagage enregistré' : '1st Checked Bag'}</th>
-                    <th className="py-3 px-4">{isFr ? '2e bagage enregistré' : '2nd Checked Bag'}</th>
-                    <th className="py-3 px-4">{isFr ? 'Notes tarifaires' : 'Fare Notes'}</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-slate-700">
-                  {fareFamilies.map((fam) => (
-                    <tr key={fam.id} className={fam.isDefault ? 'bg-purple-50/40' : ''}>
-                      <td className="py-3.5 px-4 font-bold text-slate-900">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span>{fam.name}</span>
-                          {fam.isDefault && (
-                            <span className="text-[9px] font-black uppercase tracking-wider bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded">
-                              Standard
-                            </span>
-                          )}
-                        </div>
-                      </td>
-                      <td className="py-3.5 px-4">
-                        {fam.carryOnAllowed ? (
-                          <span className="font-semibold text-emerald-700 flex items-center gap-1">
-                            <CheckCircle2 className="w-3.5 h-3.5" />
-                            <span>
-                              {isFr
-                                ? fam.carryOnFee > 0
-                                  ? `Inclus (${formatFeeText(fam.carryOnFee)})`
-                                  : 'Inclus gratuitement'
-                                : `Included ${fam.carryOnFee > 0 ? `(${guide.fees.currencySymbol}${fam.carryOnFee})` : 'Free'}`}
-                            </span>
-                          </span>
-                        ) : (
-                          <span className="font-semibold text-rose-600">
-                            {fam.carryOnRestrictionNotice || (isFr ? 'Article personnel seulement' : 'Personal Item Only')}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        {fam.includedCheckedBags >= 1 ? (
-                          <span className="font-bold text-emerald-700">
-                            {isFr ? 'Inclus gratuitement (1er)' : 'Included Free (1st)'}
-                          </span>
-                        ) : (
-                          <span className="font-semibold text-slate-700">
-                            {fam.firstCheckedFee === 0
-                              ? (isFr ? 'Inclus' : 'Included')
-                              : formatFeeText(fam.firstCheckedFee)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4">
-                        {fam.includedCheckedBags >= 2 ? (
-                          <span className="font-bold text-emerald-700">
-                            {isFr ? 'Inclus gratuitement (2e)' : 'Included Free (2nd)'}
-                          </span>
-                        ) : (
-                          <span className="font-semibold text-slate-700">
-                            {fam.secondCheckedFee === 0
-                              ? (isFr ? 'Inclus' : 'Included')
-                              : formatFeeText(fam.secondCheckedFee)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-3.5 px-4 text-slate-500 text-[11px] max-w-xs leading-relaxed">
-                        {fam.fareNote}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
+            <div className="space-y-6">
+              {(regionalSections.length > 1
+                ? regionalSections
+                : [{ region: null, regionLabel: '', families: fareFamilies }]
+              ).map((section, idx) => (
+                <div key={section.region || `base-${idx}`} className="space-y-2.5">
+                  {section.regionLabel && (
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-xs sm:text-sm font-black uppercase tracking-wider text-purple-900 bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-xl inline-flex items-center gap-2">
+                        <span>{section.regionLabel}</span>
+                      </h3>
+                    </div>
+                  )}
+
+                  <div className="overflow-x-auto rounded-2xl border border-slate-200">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-black tracking-wider text-[10px]">
+                        <tr>
+                          <th className="py-3 px-4">{isFr ? 'Famille tarifaire' : 'Fare Family'}</th>
+                          <th className="py-3 px-4">{isFr ? 'Franchise cabine' : 'Carry-On Allowance'}</th>
+                          <th className="py-3 px-4">{isFr ? '1er bagage enregistré' : '1st Checked Bag'}</th>
+                          <th className="py-3 px-4">{isFr ? '2e bagage enregistré' : '2nd Checked Bag'}</th>
+                          <th className="py-3 px-4">{isFr ? 'Notes tarifaires' : 'Fare Notes'}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100 text-slate-700">
+                        {section.families.map((fam) => (
+                          <tr key={fam.id} className={fam.isDefault ? 'bg-purple-50/40' : ''}>
+                            <td className="py-3.5 px-4 font-bold text-slate-900">
+                              <div className="flex items-center gap-1.5 flex-wrap">
+                                <span>{fam.name}</span>
+                                {fam.isDefault && (
+                                  <span className="text-[9px] font-black uppercase tracking-wider bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded">
+                                    Standard
+                                  </span>
+                                )}
+                                {fam.checkedWeightCapLbs === 70 && (
+                                  <span className="text-[9px] font-bold bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded">
+                                    {isFr ? '70 lb / 32 kg' : '70 lbs / 32 kg'}
+                                  </span>
+                                )}
+                              </div>
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {fam.carryOnAllowed ? (
+                                <span className="font-semibold text-emerald-700 flex items-center gap-1">
+                                  <CheckCircle2 className="w-3.5 h-3.5" />
+                                  <span>
+                                    {isFr
+                                      ? fam.carryOnFee > 0
+                                        ? `Inclus (${formatFeeText(fam.carryOnFee)})`
+                                        : 'Inclus gratuitement'
+                                      : `Included ${fam.carryOnFee > 0 ? `(${guide.fees.currencySymbol}${fam.carryOnFee})` : 'Free'}`}
+                                  </span>
+                                </span>
+                              ) : (
+                                <span className="font-semibold text-rose-600">
+                                  {fam.carryOnRestrictionNotice || (isFr ? 'Article personnel seulement' : 'Personal Item Only')}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {fam.includedCheckedBags >= 1 ? (
+                                <span className="font-bold text-emerald-700">
+                                  {isFr ? 'Inclus gratuitement (1er)' : 'Included Free (1st)'}
+                                </span>
+                              ) : (
+                                <span className="font-semibold text-slate-700">
+                                  {fam.firstCheckedFee === 0
+                                    ? (isFr ? 'Inclus' : 'Included')
+                                    : formatFeeText(fam.firstCheckedFee)}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4">
+                              {fam.includedCheckedBags >= 2 ? (
+                                <span className="font-bold text-emerald-700">
+                                  {isFr ? 'Inclus gratuitement (2e)' : 'Included Free (2nd)'}
+                                </span>
+                              ) : (
+                                <span className="font-semibold text-slate-700">
+                                  {fam.secondCheckedFee === 0
+                                    ? (isFr ? 'Inclus' : 'Included')
+                                    : formatFeeText(fam.secondCheckedFee)}
+                                </span>
+                              )}
+                            </td>
+                            <td className="py-3.5 px-4 text-slate-500 text-[11px] max-w-xs leading-relaxed">
+                              {fam.fareNote}
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ))}
             </div>
           </section>
         )}

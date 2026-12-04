@@ -281,36 +281,93 @@ export function getPageHtmlContent(
     `;
   } else if (normalizedPath === '/privacy') {
     innerContentHtml = `
-      <div class="text-xs text-slate-500 font-medium">Last updated: December 2, 2026</div>
-      <section class="space-y-3 mt-3">
-        <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Privacy Policy</h2>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 text-xs text-slate-500 font-medium">
+        <span>Last updated: December 4, 2026</span>
+        <span class="font-semibold text-purple-700">CSM App Holdings</span>
+      </div>
+      <section class="p-4 sm:p-5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2.5 mt-4">
+        <h2 class="text-sm sm:text-base font-black text-purple-950">Privacy at a Glance</h2>
+        <ul class="list-disc list-inside space-y-1 text-xs text-slate-700">
+          <li><strong>Guest mode:</strong> Without an account, your trips, bag weights, and checklists remain strictly in your browser&apos;s local storage.</li>
+          <li><strong>Accounts &amp; sharing:</strong> Signed-in accounts sync trips, Travel Wallet entries, and companion-shared trips via Google Firebase.</li>
+          <li><strong>No data selling:</strong> GateReady never sells, rents, or monetizes your personal information.</li>
+          <li><strong>Transactional emails only:</strong> When active, departure reminders are sent from alerts@gateready.ca via Resend — never marketing blasts.</li>
+          <li><strong>Your rights:</strong> Request access, correction, or a portable copy via csmappholdings@gmail.com (answered within 30 days), or permanently delete your account anytime in Settings.</li>
+        </ul>
+      </section>
+      <section class="space-y-3 mt-4">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Overview &amp; Data Philosophy</h2>
         <p class="text-slate-700 leading-relaxed">
-          At GateReady (gateready.ca), operated by <strong>CSM App Holdings</strong>, we believe in privacy by design. We build tools to help you travel stress-free, without selling or exploiting your personal data.
+          GateReady (<strong>gateready.ca</strong>), operated by <strong>CSM App Holdings</strong>, is built with a privacy-first approach. We believe travelers should be able to plan trips without handing over unnecessary personal details.
         </p>
+        <p class="text-xs font-semibold text-emerald-700">GateReady does not sell, rent, or monetize your personal data.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">1. Data We Collect and Where It Lives</h3>
-        <p class="text-xs text-slate-600"><strong>Guest Lists in Your Browser Only:</strong> If you use GateReady without creating an account, all your trip names, dates, luggage selections, tare weights, and packing checklists are stored strictly in your browser's local storage (localStorage). They never touch our servers.</p>
-        <p class="text-xs text-slate-600"><strong>Account Data via Firebase:</strong> When you voluntarily register for a free account, your account email and saved trip manifests are synchronized via Firebase so you can access them across your devices.</p>
-        <p class="text-xs text-slate-600"><strong>Payments via Lemon Squeezy:</strong> All subscription billing is processed by our Merchant of Record, Lemon Squeezy. GateReady never receives, handles, or stores your credit card number.</p>
+        <h3 class="text-xl font-bold text-slate-900">2. What Data We Collect &amp; Where It Lives</h3>
+        <p class="text-xs text-slate-600"><strong>Guest Visitors (Without an Account):</strong> When you use GateReady without creating an account, all of your trip data, baggage manifests, item weights, and departure schedules are stored exclusively in your own web browser using HTML5 <strong>localStorage</strong>. Guest trips are <strong>not</strong> backed up to the cloud or transmitted to any server.</p>
+        <p class="text-xs text-slate-600"><strong>Registered Account Holders:</strong> When you create a free GateReady account to sync across devices, we collect your email address and display name. Your saved trips and packing lists are securely synced via Google Firebase Cloud Firestore. We enforce email verification on password accounts to protect account integrity.</p>
+        <p class="text-xs text-slate-600"><strong>Travel Wallet Entries (Saved by You):</strong> If you use the Travel Wallet, the details you choose to save—such as loyalty program numbers, Known Traveller / TSA PreCheck / NEXUS numbers, hotel and car rental accounts, passport identifiers or expiry dates, and booking references (PNRs)—are stored in your Google Firebase Cloud Firestore account and account-scoped browser localStorage when signed in, or strictly in your browser&apos;s localStorage as a guest.</p>
+        <p class="text-xs text-slate-600"><strong>Family &amp; Companion Trip Sharing:</strong> When you invite a family member or travel companion by email and they accept, we store the invitation record (member emails and account IDs) and the shared trip record in Cloud Firestore so both you and your accepted companions can view and edit your shared trips. Removing a companion immediately revokes their shared access.</p>
+        <p class="text-xs text-slate-600"><strong>Paid Subscriptions &amp; Payment Information:</strong> All payment processing, plan subscriptions, and invoices are handled directly by our Merchant of Record, <strong>Lemon Squeezy</strong>. GateReady and CSM App Holdings never receive, process, or store your credit card numbers or banking credentials.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">2. Cookies and Storage</h3>
-        <p class="text-xs text-slate-600">We use essential local storage to remember your packed items, bag tare weights, and unit preferences (lbs/kg, °F/°C). If advertising or sponsored partner links are added in the future, this privacy policy will be promptly updated to disclose advertising cookies.</p>
+        <h3 class="text-xl font-bold text-slate-900">3. Local Storage &amp; Session State</h3>
+        <p class="text-xs text-slate-600">GateReady relies on local browser storage rather than advertising tracking cookies to remember your packed items, bag tare weights, weight/temperature units (lbs/kg, °F/°C), theme preference, and referral attribution code.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">3. User Rights & Data Deletion</h3>
-        <p class="text-xs text-slate-600">You may delete any trip list directly inside the app at any time. You can permanently delete your account and erase all associated cloud data directly within the app at any time via Settings &rarr; Preferences &rarr; &ldquo;Delete Account &amp; Erase Cloud Data&rdquo;, which permanently deletes your user profile, cloud trips, and checklists in Cloud Firestore, and permanently deletes your authentication record. Alternatively, you can email our support team at <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> from your registered email address as a fallback.</p>
+        <h3 class="text-xl font-bold text-slate-900">4. Third-Party Service Providers</h3>
+        <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600">
+          <li><strong>Google Firebase:</strong> User authentication, secure session token handling, and Cloud Firestore database storage for synced trips, Travel Wallet entries, and companion sharing.</li>
+          <li><strong>Lemon Squeezy:</strong> Merchant of Record, payment processing, subscription billing, and tax compliance.</li>
+          <li><strong>Cloudflare:</strong> Hosts the GateReady website and application routes and runs the scheduled departure-reminder service; processes technical request data (such as IP addresses and HTTP request metadata) needed to deliver the service securely and reliably.</li>
+          <li><strong>Resend:</strong> Sends transactional departure-reminder emails (and packing list emails you request); receives your recipient email address and the trip departure details needed to compose and deliver those emails.</li>
+        </ul>
+        <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-xs text-purple-900">
+          <strong>Notice on Future Advertising:</strong> If display advertising is introduced in the future, this policy will be updated prior to deployment to disclose third-party advertising cookies, network tracking, and opt-out options.
+        </div>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">4. Children's Privacy & Contact</h3>
-        <p class="text-xs text-slate-600">GateReady is not directed at children under the age of 13. For any privacy questions, contact <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+        <h3 class="text-xl font-bold text-slate-900">5. Transactional &amp; Departure-Reminder Emails</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">When email departure reminders are active for a signed-in account with dated trips, GateReady sends strictly <strong>transactional</strong> emails from <strong>alerts@gateready.ca</strong> via <strong>Resend</strong> at scheduled milestones before departure (<strong>14 days, 7 days, 3 days, and 24 hours</strong> before departure). These messages contain only your trip readiness and baggage reminders—we never send marketing blasts or promotional newsletters through departure reminders.</p>
+        <p class="text-xs text-slate-600 leading-relaxed"><strong>How to stop them:</strong> You can stop departure-reminder emails at any time by turning off email reminders in <strong>Travel Departure Reminders &rarr; Preferences</strong> (the bell icon in the app header), by archiving or deleting the trip, or by deleting your account. If you write to <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, we use your email address to respond to and resolve your support, refund, or privacy request.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">6. Your Rights &amp; Data Deletion</h3>
+        <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600">
+          <li><strong>Access, Correction &amp; Portable Copy:</strong> You may request access to, correction of, or a portable copy of the personal information we hold about you by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline font-bold">csmappholdings@gmail.com</a> from your registered account email. We answer privacy requests within <strong>30 days</strong>.</li>
+          <li><strong>Deleting Trips:</strong> You can delete any trip at any time directly inside the app (&ldquo;Delete Trip&rdquo;), which removes it locally and from Cloud Firestore.</li>
+          <li><strong>Account Deletion:</strong> You can permanently delete your account and erase all associated cloud data directly within the app at any time via <strong>Settings &rarr; Preferences &rarr; &ldquo;Delete Account &amp; Erase Cloud Data&rdquo;</strong>, which immediately and permanently deletes your user profile, cloud trips, Travel Wallet entries, and checklists in Cloud Firestore, and permanently deletes your authentication record. Alternatively, email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> from your registered email address as a fallback.</li>
+        </ul>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">7. Retention</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">We keep account data only for as long as your account exists or as needed to provide the GateReady service and respond to your requests. Guest data lives exclusively in your own browser and is never stored on GateReady servers. Deleting a trip or deleting your account removes that data from active systems immediately and permanently.</p>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">8. Location</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady does not track, collect, or store your device&apos;s geographic location.</p>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">9. Cross-Border Processing</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Our named service providers (Google Firebase, Lemon Squeezy, Cloudflare, and Resend) process and store personal information in Canada and/or the United States (and across their global network infrastructure where required to route requests). When personal information is processed outside your home province, territory, or country, it may be subject to the laws of that jurisdiction, including lawful access by courts or authorities there.</p>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">10. Children&apos;s Privacy</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady is a general-audience travel utility and is not directed at or intended for children under the age of 13. In Quebec, a user under the age of 14 must have a parent or guardian&apos;s consent before providing personal information or creating an account. We do not knowingly collect personal information from children below these thresholds without required consent; if we learn that we have inadvertently collected personal information from a child without required consent, we will promptly delete it upon notice to <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">11. Privacy Officer &amp; Contact</h3>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <div class="font-bold text-slate-900">Privacy Officer — the person responsible for personal information at CSM App Holdings</div>
+          <div>Owner: CSM App Holdings</div>
+          <div class="font-mono">Privacy &amp; Support Email: <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline font-bold">csmappholdings@gmail.com</a></div>
+        </div>
       </section>
     `;
   } else if (normalizedPath === '/terms') {
     innerContentHtml = `
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
-        <span>Last updated: November 29, 2026</span>
+        <span>Last updated: December 4, 2026</span>
         <span class="font-semibold text-purple-700">CSM App Holdings</span>
       </div>
       <section class="space-y-3 mt-3">
@@ -326,6 +383,7 @@ export function getPageHtmlContent(
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
         <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed by <strong>Lemon Squeezy</strong> as Merchant of Record, renew automatically until canceled via account settings or your Lemon Squeezy receipt, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds" class="text-purple-600 underline">Refund Policy</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed"><strong>Account Suspension &amp; Termination:</strong> CSM App Holdings may suspend or terminate an account that breaches these Terms or abuses the service (such as automated scraping, fraud, or circumventing security or plan safeguards). Your right to delete your own account at any time remains unchanged under Section 4 and our Privacy Policy.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">4. Guest Local Storage vs. Cloud Account Sync</h3>
@@ -348,13 +406,18 @@ export function getPageHtmlContent(
         <p class="text-xs text-slate-600 leading-relaxed">GateReady is provided on an &ldquo;as is&rdquo; and &ldquo;as available&rdquo; basis without warranties of any kind, express or implied, including merchantability, fitness for a particular purpose, or non-infringement. To the maximum extent permitted by applicable law, CSM App Holdings shall not be liable for any direct, indirect, incidental, special, consequential, or punitive damages—including airline baggage fees, overweight/oversize surcharges, denied boarding, lost or damaged luggage, confiscated items at security screening, missed connections, or loss of locally stored browser data.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">9. Changes to Terms &amp; Contact</h3>
+        <h3 class="text-xl font-bold text-slate-900">9. Governing Law</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">These Terms and any dispute arising out of or relating to GateReady or these Terms are governed by the laws of the Province of Ontario and the applicable federal laws of Canada, without regard to conflict-of-law principles. Any disputes are subject to the jurisdiction of the courts of Ontario, Canada.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">10. Changes to Terms &amp; Contact</h3>
         <p class="text-xs text-slate-600 leading-relaxed">We may update these Terms periodically and will revise the &ldquo;Last updated&rdquo; date above when changes take effect; continued use after posting constitutes acceptance. Questions regarding these Terms? Contact CSM App Holdings at our sole official support address: <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
   } else if (normalizedPath === '/contact') {
     innerContentHtml = `
-      <section class="space-y-3">
+      <div class="text-xs text-slate-500 font-medium">Last updated: December 4, 2026</div>
+      <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Contact GateReady Support</h2>
         <p class="text-slate-700 leading-relaxed">We are here to help with your trip lists, airline baggage calculations, and account support.</p>
       </section>
@@ -364,19 +427,32 @@ export function getPageHtmlContent(
         <div class="text-xs text-slate-600">Expected response: We aim to reply to all inquiries within a few business days. (We do not offer 24/7 support).</div>
       </section>
       <section class="space-y-2 pt-6 border-t border-slate-200 text-xs text-slate-600">
-        <h3 class="font-bold text-slate-900 text-sm">Operating Company:</h3>
-        <div>CSM App Holdings · gateready.ca</div>
+        <h3 class="font-bold text-slate-900 text-sm">Company Information:</h3>
+        <div><strong>Operating Company:</strong> CSM App Holdings · gateready.ca</div>
+        <div><strong>Support Email:</strong> csmappholdings@gmail.com</div>
+        <div><strong>Privacy Officer:</strong> Privacy Officer — the person responsible for personal information at CSM App Holdings (<a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline font-semibold">csmappholdings@gmail.com</a>)</div>
       </section>
     `;
   } else if (normalizedPath === '/faq') {
+    const formatFaqAnswerHtml = (raw: string): string =>
+      raw
+        .replace(
+          /csmappholdings@gmail\.com/g,
+          '<a href="mailto:csmappholdings@gmail.com" class="font-bold underline text-purple-600">csmappholdings@gmail.com</a>'
+        )
+        .replace(
+          /Privacy Policy \(\/privacy\)/g,
+          '<a href="/privacy" class="font-bold underline text-purple-600">Privacy Policy</a>'
+        );
     const faqCards = MAIN_FAQS.map((item) => `
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
         <h3 class="font-bold text-slate-900">${item.question}</h3>
-        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.answer}</p>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${formatFaqAnswerHtml(item.answer)}</p>
       </div>
     `).join('');
     innerContentHtml = `
-      <section class="space-y-3">
+      <div class="text-xs text-slate-500 font-medium">Last updated: December 4, 2026</div>
+      <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Frequently Asked Questions</h2>
         <div class="space-y-4 pt-3">
           ${faqCards}

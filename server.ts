@@ -110,15 +110,18 @@ async function dispatchTransactionalEmail(params: {
 
     const bodyText = await resendResp.text();
     if (!resendResp.ok) {
-      console.error(`[Resend API Error] status=${resendResp.status} body=${bodyText}`);
-      throw new Error(`Resend API error (${resendResp.status}): ${bodyText}`);
+      console.error(`[Resend API Error] status=${resendResp.status} to=${cleanEmail} body=${bodyText}`);
+      throw Object.assign(new Error(`Resend API error (${resendResp.status}): ${bodyText}`), {
+        statusCode: resendResp.status,
+        provider: 'resend'
+      });
     }
 
     let resendData: any = {};
     try {
       resendData = JSON.parse(bodyText);
     } catch {}
-    console.log(`[Resend] Dispatched email id=${resendData?.id || 'n/a'} to=${cleanEmail}`);
+    console.log(`[Resend] Response status=${resendResp.status} id=${resendData?.id || 'n/a'} to=${cleanEmail}`);
     return {
       success: true,
       provider: 'resend',
@@ -241,6 +244,13 @@ interface SentMarkRecord {
   previewUrl?: string;
 }
 
+interface FailedMarkRecord {
+  failedAt: string;
+  reason: string;
+  provider?: string;
+  statusCode?: number;
+}
+
 interface DepartureMarkState {
   markKey: string;
   tripId: string;
@@ -249,8 +259,10 @@ interface DepartureMarkState {
   trigger: DepartureTrigger;
   departureAt: string;
   scheduledAt: string;
-  status: 'SENT' | 'SCHEDULED' | 'DISABLED' | 'NO_EMAIL' | 'PAST';
+  status: 'SENT' | 'FAILED' | 'SCHEDULED' | 'MISSED' | 'DISABLED' | 'NO_EMAIL' | 'PAST';
   sentAt?: string;
+  failedAt?: string;
+  failureReason?: string;
 }
 
 interface SubscriberAlertRecord {
@@ -262,6 +274,7 @@ interface SubscriberAlertRecord {
   trips: ServerAlertTripInput[];
   marks: DepartureMarkState[];
   sentMarks: Record<string, SentMarkRecord>;
+  failedMarks?: Record<string, FailedMarkRecord>;
   updatedAt: string;
 }
 
@@ -339,8 +352,38 @@ function parseDepartureTimestampMs(
   return Number.isNaN(dt.getTime()) ? null : dt.getTime();
 }
 
+const MILESTONE_PREF_MAP: Record<DepartureTrigger, keyof ServerNotificationPrefs> = {
+  '14_DAYS': 'fourteenDaysNotice',
+  '7_DAYS': 'sevenDaysNotice',
+  '3_DAYS': 'threeDaysNotice',
+  '24_HOURS': 'twentyFourHoursNotice'
+};
+
+function toPlainLanguageFailureReason(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err || 'Unknown delivery error');
+  const lower = msg.toLowerCase();
+  if (lower.includes('missing resend_api_key') || lower.includes('no email provider') || lower.includes('not configured')) {
+    return 'Email delivery is not configured on the server (missing RESEND_API_KEY).';
+  }
+  if (lower.includes('(401)') || lower.includes('(403)') || lower.includes('unauthorized') || lower.includes('forbidden')) {
+    return 'Email provider rejected the server API key (unauthorized).';
+  }
+  if (lower.includes('(422)') || lower.includes('validation')) {
+    return 'Email provider rejected the sender or recipient address format.';
+  }
+  if (lower.includes('(429)') || lower.includes('rate limit')) {
+    return 'Email provider rate limit reached; delivery will retry automatically.';
+  }
+  if (/\(5\d\d\)/.test(lower)) {
+    return 'Email provider experienced a temporary server error; delivery will retry automatically.';
+  }
+  return msg.slice(0, 180);
+}
+
 function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.now()): DepartureMarkState[] {
   const hasEmail = Boolean(record.email && record.email.includes('@'));
+  const sentMarks = record.sentMarks || {};
+  const failedMarks = record.failedMarks || {};
   const marks: DepartureMarkState[] = [];
 
   for (const trip of record.trips) {
@@ -355,7 +398,8 @@ function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.n
     for (const milestone of MILESTONE_OFFSETS_MS) {
       const scheduledMs = departureMs - milestone.offsetMs;
       const markKey = `${trip.id}::${trip.departureDate}::${milestone.trigger}`;
-      const sentInfo = record.sentMarks[markKey];
+      const sentInfo = sentMarks[markKey];
+      const failedInfo = failedMarks[markKey];
       const toggleOn = Boolean(record.prefs.enabled && record.prefs[milestone.prefKey]);
 
       let status: DepartureMarkState['status'];
@@ -365,8 +409,12 @@ function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.n
         status = 'NO_EMAIL';
       } else if (!toggleOn) {
         status = 'DISABLED';
+      } else if (failedInfo) {
+        status = 'FAILED';
       } else if (departureMs <= nowMs) {
         status = 'PAST';
+      } else if (scheduledMs <= nowMs) {
+        status = 'MISSED';
       } else {
         status = 'SCHEDULED';
       }
@@ -380,7 +428,9 @@ function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.n
         departureAt: new Date(departureMs).toISOString(),
         scheduledAt: new Date(scheduledMs).toISOString(),
         status,
-        sentAt: sentInfo?.sentAt
+        sentAt: sentInfo?.sentAt,
+        failedAt: !sentInfo ? failedInfo?.failedAt : undefined,
+        failureReason: !sentInfo ? failedInfo?.reason : undefined
       });
     }
   }
@@ -539,62 +589,119 @@ function buildDepartureAlertEmailContent(params: {
 async function processDueDepartureAlerts(): Promise<number> {
   if (isProcessingAlerts) return 0;
   isProcessingAlerts = true;
+  let checkedSubscribers = 0;
+  let dueMarksCount = 0;
+  let attemptedCount = 0;
   let sentCount = 0;
+  let failedCount = 0;
 
   try {
     const nowMs = Date.now();
-    lastDepartureCheckAt = new Date(nowMs).toISOString();
+    const ranAt = new Date(nowMs).toISOString();
+    lastDepartureCheckAt = ranAt;
     nextDepartureCheckAt = new Date(nowMs + 60 * 1000).toISOString();
 
+    if (isProduction && !process.env.RESEND_API_KEY && !process.env.SENDGRID_API_KEY) {
+      console.error('[DepartureAlertsSweep] Missing RESEND_API_KEY (and SENDGRID_API_KEY) runtime environment variable.');
+    }
+
     const store = readDepartureAlertsStore();
+    const emailProviderConfigured = Boolean(process.env.RESEND_API_KEY || process.env.SENDGRID_API_KEY);
     let dirty = false;
 
     for (const subKey of Object.keys(store.subscribers)) {
       const record = store.subscribers[subKey];
-      if (!record || !record.email || !record.email.includes('@')) continue;
+      if (!record) continue;
+      record.sentMarks = record.sentMarks || {};
+      record.failedMarks = record.failedMarks || {};
+      checkedSubscribers += 1;
 
+      if (!record.email || !record.email.includes('@')) {
+        record.marks = computeMarksForSubscriber(record, nowMs);
+        continue;
+      }
+
+      let recordDirty = false;
       const marks = computeMarksForSubscriber(record, nowMs);
       for (const mark of marks) {
-        if (mark.status !== 'SCHEDULED') continue;
+        const toggleOn = Boolean(record.prefs?.enabled && record.prefs?.[MILESTONE_PREF_MAP[mark.trigger]]);
+        if (!toggleOn) continue;
+        if (record.sentMarks[mark.markKey]) continue;
+
         const scheduledMs = new Date(mark.scheduledAt).getTime();
         const departureMs = new Date(mark.departureAt).getTime();
-        if (scheduledMs <= nowMs && nowMs < departureMs && !record.sentMarks[mark.markKey]) {
-          const trip = record.trips.find((t) => t.id === mark.tripId);
-          if (!trip) continue;
-          try {
-            const emailPayload = buildDepartureAlertEmailContent({
-              lang: record.lang,
-              trip,
-              trigger: mark.trigger
-            });
-            const dispatched = await dispatchTransactionalEmail({
-              to: record.email,
-              subject: emailPayload.subject,
-              html: emailPayload.html,
-              text: emailPayload.text,
-              idempotencyKey: `gateready_${subKey}_${mark.markKey}`
-            });
-            record.sentMarks[mark.markKey] = {
-              sentAt: new Date().toISOString(),
-              provider: dispatched.provider,
-              previewUrl: dispatched.previewUrl
-            };
-            sentCount += 1;
-            dirty = true;
-          } catch (err) {
-            console.warn(`[DepartureAlerts] Failed sending ${mark.markKey} to ${record.email}:`, err);
+        if (!(scheduledMs <= nowMs && nowMs < departureMs)) continue;
+
+        dueMarksCount += 1;
+
+        const existingFailure = record.failedMarks[mark.markKey];
+        if (existingFailure?.failedAt) {
+          const msSinceFailure = nowMs - new Date(existingFailure.failedAt).getTime();
+          const wasMissingProviderNowConfigured =
+            emailProviderConfigured && existingFailure.reason.toLowerCase().includes('missing resend_api_key');
+          if (!wasMissingProviderNowConfigured && msSinceFailure < 2 * 60 * 1000) {
+            continue;
           }
+        }
+
+        const trip = record.trips.find((t) => t.id === mark.tripId);
+        if (!trip) continue;
+
+        attemptedCount += 1;
+        try {
+          const emailPayload = buildDepartureAlertEmailContent({
+            lang: record.lang,
+            trip,
+            trigger: mark.trigger
+          });
+          const dispatched = await dispatchTransactionalEmail({
+            to: record.email,
+            subject: emailPayload.subject,
+            html: emailPayload.html,
+            text: emailPayload.text,
+            idempotencyKey: `gateready_${subKey}_${mark.markKey}`
+          });
+          record.sentMarks[mark.markKey] = {
+            sentAt: new Date().toISOString(),
+            provider: dispatched.provider,
+            previewUrl: dispatched.previewUrl
+          };
+          if (record.failedMarks[mark.markKey]) {
+            delete record.failedMarks[mark.markKey];
+          }
+          sentCount += 1;
+          dirty = true;
+          recordDirty = true;
+        } catch (err: any) {
+          const reason = toPlainLanguageFailureReason(err);
+          record.failedMarks[mark.markKey] = {
+            failedAt: new Date().toISOString(),
+            reason,
+            ...(typeof err?.provider === 'string' ? { provider: err.provider } : {}),
+            ...(typeof err?.statusCode === 'number' ? { statusCode: err.statusCode } : {})
+          };
+          failedCount += 1;
+          dirty = true;
+          recordDirty = true;
+          console.error(`[DepartureAlertsSweep] Failed sending ${mark.markKey} to ${record.email}:`, err?.message || err);
         }
       }
 
       record.marks = computeMarksForSubscriber(record, Date.now());
-      if (dirty) {
+      if (recordDirty) {
         record.updatedAt = new Date().toISOString();
       }
     }
 
     if (dirty) {
       writeDepartureAlertsStore(store);
+    }
+
+    if (checkedSubscribers > 0 || dueMarksCount > 0 || failedCount > 0) {
+      console.log(
+        '[DepartureAlertsSweep]',
+        JSON.stringify({ ranAt, checkedSubscribers, dueMarksCount, attemptedCount, sentCount, failedCount })
+      );
     }
   } finally {
     isProcessingAlerts = false;
@@ -641,6 +748,16 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
 
     const store = readDepartureAlertsStore();
     const existing = store.subscribers[subscriberKey];
+    const existingSentMarks = existing?.sentMarks ? { ...existing.sentMarks } : {};
+    const existingFailedMarks: Record<string, FailedMarkRecord> = {};
+    if (existing?.failedMarks) {
+      for (const [k, v] of Object.entries(existing.failedMarks)) {
+        if (!existingSentMarks[k]) {
+          existingFailedMarks[k] = v;
+        }
+      }
+    }
+
     const record: SubscriberAlertRecord = {
       subscriberKey,
       email,
@@ -649,7 +766,8 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
       prefs,
       trips,
       marks: [],
-      sentMarks: existing?.sentMarks ? { ...existing.sentMarks } : {},
+      sentMarks: existingSentMarks,
+      failedMarks: existingFailedMarks,
       updatedAt: new Date().toISOString()
     };
     record.marks = computeMarksForSubscriber(record);
@@ -668,6 +786,7 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
       email: freshRecord.email,
       marks: freshRecord.marks,
       sentMarks: freshRecord.sentMarks,
+      failedMarks: freshRecord.failedMarks || {},
       updatedAt: freshRecord.updatedAt,
       lastCheckAt: lastDepartureCheckAt,
       nextCheckAt: nextDepartureCheckAt,
@@ -693,6 +812,7 @@ app.get('/api/departure-alerts/status', (req: Request, res: Response) => {
       email: record?.email || '',
       marks: record ? computeMarksForSubscriber(record) : [],
       sentMarks: record?.sentMarks || {},
+      failedMarks: record?.failedMarks || {},
       updatedAt: record?.updatedAt || null,
       lastCheckAt: lastDepartureCheckAt,
       nextCheckAt: nextDepartureCheckAt,

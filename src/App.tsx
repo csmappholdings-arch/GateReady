@@ -43,6 +43,7 @@ import {
   generateTripNotifications,
   getNotificationPreferences,
   SentDepartureMarkInfo,
+  FailedDepartureMarkInfo,
   syncDepartureAlertsToServer
 } from './utils/notifications';
 import { trackEvent } from './utils/analytics';
@@ -185,7 +186,7 @@ function PackingAppContent() {
     if (typeof window !== 'undefined') {
       try {
         const params = new URLSearchParams(window.location.search);
-        const tripId = params.get('trip');
+        const tripId = params.get('trip') || params.get('tripId');
         const ownerUid = params.get('owner');
         if (tripId && ownerUid) {
           return { tripId, ownerUid };
@@ -201,7 +202,7 @@ function PackingAppContent() {
     if (typeof window !== 'undefined') {
       const base = getCanonicalBasePath(window.location.pathname);
       const params = new URLSearchParams(window.location.search);
-      if (params.get('trip') && params.get('owner')) return 'workspace';
+      if ((params.get('trip') || params.get('tripId')) && params.get('owner')) return 'workspace';
       if (base === '/dashboard') return 'dashboard';
     }
     return 'home';
@@ -212,7 +213,7 @@ function PackingAppContent() {
     const syncViewFromLocation = () => {
       const base = getCanonicalBasePath(window.location.pathname);
       const params = new URLSearchParams(window.location.search);
-      const tripId = params.get('trip');
+      const tripId = params.get('trip') || params.get('tripId');
       const ownerUid = params.get('owner');
       if (tripId && ownerUid) {
         setSharedLinkTarget({ tripId, ownerUid });
@@ -278,7 +279,13 @@ function PackingAppContent() {
   const [softLimitNotice, setSoftLimitNotice] = useState<string | null>(null);
   const [notifications, setNotifications] = useState<InAppNotification[]>(() => generateTripNotifications(trips, lang));
   const [sentDepartureMarks, setSentDepartureMarks] = useState<Record<string, SentDepartureMarkInfo>>({});
+  const [failedDepartureMarks, setFailedDepartureMarks] = useState<Record<string, FailedDepartureMarkInfo>>({});
   const [notifPrefsTick, setNotifPrefsTick] = useState(0);
+
+  useEffect(() => {
+    setSentDepartureMarks({});
+    setFailedDepartureMarks({});
+  }, [user?.uid]);
 
   useEffect(() => {
     const handlePrefsChanged = () => setNotifPrefsTick((t) => t + 1);
@@ -302,8 +309,9 @@ function PackingAppContent() {
         prefs,
         trips: datedTrips
       }).then((res) => {
-        if (!cancelled && res?.sentMarks) {
-          setSentDepartureMarks(res.sentMarks);
+        if (!cancelled && res) {
+          setSentDepartureMarks(res.sentMarks || {});
+          setFailedDepartureMarks(res.failedMarks || {});
         }
       });
     };
@@ -1398,6 +1406,7 @@ function PackingAppContent() {
         trips={trips}
         userEmail={user?.email || ''}
         sentMarks={sentDepartureMarks}
+        failedMarks={failedDepartureMarks}
         onRefreshNotifications={() => setNotifications(generateTripNotifications(trips, lang))}
         onRefreshSchedule={() => setNotifPrefsTick((t) => t + 1)}
         onSelectNotificationAction={(notif) => {

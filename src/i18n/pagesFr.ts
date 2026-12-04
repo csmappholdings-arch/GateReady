@@ -369,30 +369,87 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
 
   if (normalizedPath === '/privacy') {
     return `
-      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 2 décembre 2026</div>
-      <section class="space-y-3 mt-3">
-        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique de confidentialité de GateReady</h2>
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100 text-xs text-slate-500 font-medium">
+        <span>Dernière mise à jour : 4 décembre 2026</span>
+        <span class="font-semibold text-purple-700">CSM App Holdings</span>
+      </div>
+      <section class="p-4 sm:p-5 rounded-2xl bg-purple-50/70 border border-purple-200 space-y-2.5 mt-4">
+        <h2 class="text-sm sm:text-base font-black text-purple-950">La confidentialité en un coup d’œil</h2>
+        <ul class="list-disc list-inside space-y-1 text-xs text-slate-700">
+          <li><strong>Mode invité :</strong> Sans compte, vos voyages, poids et listes restent uniquement dans le stockage local de votre navigateur.</li>
+          <li><strong>Comptes et partage :</strong> Les comptes inscrits synchronisent voyages, Portefeuille de voyage et listes partagées avec vos compagnons via Google Firebase.</li>
+          <li><strong>Aucune vente de données :</strong> GateReady ne vend, ne loue et ne monnaye jamais vos renseignements personnels.</li>
+          <li><strong>Courriels transactionnels seulement :</strong> Lorsqu’activés, les rappels de départ sont envoyés depuis alerts@gateready.ca via Resend — jamais de publipostage.</li>
+          <li><strong>Vos droits :</strong> Accédez à vos données, rectifiez-les ou demandez-en une copie transférable via csmappholdings@gmail.com (réponse sous 30 jours), ou supprimez votre compte immédiatement dans Paramètres.</li>
+        </ul>
+      </section>
+      <section class="space-y-3 mt-4">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">1. Aperçu et approche axée sur la vie privée</h2>
         <p class="text-slate-700 leading-relaxed">
-          Chez GateReady (gateready.ca), exploité par <strong>CSM App Holdings</strong>, la protection des renseignements personnels est intégrée dès la conception. Nous concevons des outils pour voyager sans tracas, sans jamais vendre ni monnayer vos données personnelles.
+          GateReady (<strong>gateready.ca</strong>), exploité par <strong>CSM App Holdings</strong>, est conçu dès la conception dans le respect de la vie privée. Nous croyons que les voyageurs doivent pouvoir préparer leurs bagages sans fournir de renseignements personnels inutiles.
         </p>
+        <p class="text-xs font-semibold text-emerald-700">GateReady ne vend, ne loue et ne monnaye jamais vos données personnelles.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">1. Données recueillies et lieu de stockage</h3>
-        <p class="text-xs text-slate-600"><strong>Listes invité dans votre navigateur uniquement :</strong> Si vous utilisez GateReady sans créer de compte, tous vos noms de voyage, dates, bagages, poids à vide (tare) et listes de vérification demeurent strictement dans le stockage local (localStorage) de votre navigateur.</p>
-        <p class="text-xs text-slate-600"><strong>Données de compte via Firebase :</strong> Lorsque vous créez volontairement un compte gratuit, votre adresse courriel et vos listes de voyage sont synchronisées via Google Firebase pour y accéder sur tous vos appareils.</p>
-        <p class="text-xs text-slate-600"><strong>Paiements via Lemon Squeezy :</strong> Toute facturation d’abonnement est traitée par notre marchand officiel Lemon Squeezy. GateReady ne reçoit ni ne conserve jamais votre numéro de carte de crédit.</p>
+        <h3 class="text-xl font-bold text-slate-900">2. Données recueillies et lieu de stockage</h3>
+        <p class="text-xs text-slate-600"><strong>Visiteurs invités (sans compte) :</strong> Si vous utilisez GateReady sans créer de compte, tous vos noms de voyage, dates, bagages, poids à vide (tare) et listes de vérification demeurent strictement dans le stockage local (localStorage) de votre navigateur.</p>
+        <p class="text-xs text-slate-600"><strong>Titulaires de compte inscrit :</strong> Lorsque vous créez un compte GateReady gratuit, nous recueillons votre adresse courriel et votre nom d’affichage. Vos voyages et listes sont synchronisés via Google Firebase Cloud Firestore avec vérification par courriel sur les comptes à mot de passe.</p>
+        <p class="text-xs text-slate-600"><strong>Portefeuille de voyage (renseignements saisis par vous) :</strong> Si vous utilisez le Portefeuille de voyage, les renseignements enregistrés — numéros de fidélité, numéros de voyageur connu (KTN / TSA PreCheck / NEXUS), comptes d’hôtels et de location d’auto, identifiants ou dates d’expiration de passeport et références de réservation (PNR) — sont conservés dans Google Firebase Cloud Firestore et le localStorage lié à votre compte lorsque vous êtes connecté, ou uniquement dans votre navigateur en mode invité.</p>
+        <p class="text-xs text-slate-600"><strong>Partage familial et entre compagnons :</strong> Lorsque vous invitez un compagnon par courriel et qu’il accepte l’invitation, nous conservons le lien d’invitation (courriels et identifiants des comptes) ainsi que le dossier partagé du voyage dans Cloud Firestore afin que vous et les compagnons acceptés puissiez consulter et modifier ces voyages partagés.</p>
+        <p class="text-xs text-slate-600"><strong>Abonnements payants via Lemon Squeezy :</strong> Toute facturation d’abonnement est traitée par notre marchand officiel Lemon Squeezy. GateReady ne reçoit ni ne conserve jamais votre numéro de carte de crédit.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">2. Témoins et stockage local</h3>
-        <p class="text-xs text-slate-600">Nous utilisons le stockage local essentiel pour mémoriser vos articles emballés, le poids à vide de vos valises et vos préférences d’unités (lb/kg, °F/°C) ainsi que votre préférence de langue.</p>
+        <h3 class="text-xl font-bold text-slate-900">3. Stockage local et état de session</h3>
+        <p class="text-xs text-slate-600">Nous utilisons le stockage local essentiel pour mémoriser vos articles emballés, le poids à vide de vos valises, vos préférences d’unités (lb/kg, °F/°C), votre thème visuel, votre langue et l’attribution de parrainage.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">3. Droits des utilisateurs et suppression des données</h3>
-        <p class="text-xs text-slate-600">Vous pouvez supprimer n’importe quel voyage à tout moment dans l’application, ou effacer définitivement votre compte et toutes vos données infonuagiques via Paramètres &rarr; Préférences &rarr; « Supprimer le compte et effacer les données infonuagiques », ou écrire à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+        <h3 class="text-xl font-bold text-slate-900">4. Fournisseurs de services tiers</h3>
+        <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600">
+          <li><strong>Google Firebase :</strong> Authentification des comptes, gestion sécurisée des jetons de session et base de données infonuagique Cloud Firestore (voyages synchronisés, Portefeuille de voyage et partage entre compagnons).</li>
+          <li><strong>Lemon Squeezy :</strong> Marchand officiel, traitement des paiements par carte, facturation des abonnements et conformité fiscale.</li>
+          <li><strong>Cloudflare :</strong> Héberge le site Web et les fonctions applicatives GateReady et exécute le service planifié des rappels de départ ; traite les données techniques de requête (adresses IP et métadonnées HTTP) nécessaires pour diffuser le service de façon sécuritaire et fiable.</li>
+          <li><strong>Resend :</strong> Achemine les courriels transactionnels de rappel de départ (et les listes de bagages envoyées par courriel à votre demande) ; reçoit votre adresse courriel et les renseignements de départ nécessaires pour rédiger et livrer ces messages.</li>
+        </ul>
+        <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 text-xs text-purple-900">
+          <strong>Avis concernant la publicité future :</strong> Si de la publicité est introduite ultérieurement, cette politique sera mise à jour avant le déploiement pour détailler les témoins publicitaires, les réseaux partenaires et les options de retrait.
+        </div>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">4. Confidentialité des enfants et contact</h3>
-        <p class="text-xs text-slate-600">GateReady ne s’adresse pas aux enfants de moins de 13 ans. Pour toute question relative à la vie privée, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+        <h3 class="text-xl font-bold text-slate-900">5. Courriels transactionnels et rappels de départ</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Lorsque les rappels de départ par courriel sont activés pour un compte inscrit comportant des voyages datés, GateReady envoie des courriels strictement <strong>transactionnels</strong> depuis <strong>alerts@gateready.ca</strong> via <strong>Resend</strong> aux jalons prévus avant le départ (<strong>14 jours, 7 jours, 3 jours et 24 heures</strong> avant le départ). Nous n’utilisons jamais les rappels de départ pour du marketing ou des infolettres promotionnelles.</p>
+        <p class="text-xs text-slate-600 leading-relaxed"><strong>Comment arrêter ces courriels :</strong> Désactivez les rappels par courriel à tout moment dans <strong>Rappels de départ &rarr; Préférences</strong> (l’icône de cloche dans l’en-tête), archivez ou supprimez le voyage, ou supprimez votre compte. Si vous écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, nous utilisons votre courriel pour répondre à votre demande de soutien, de remboursement ou d’accès à vos renseignements.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">6. Vos droits et suppression des données</h3>
+        <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600">
+          <li><strong>Accès, rectification et copie transférable :</strong> Demandez l’accès à vos renseignements personnels, leur rectification ou une copie transférable en écrivant à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline font-bold">csmappholdings@gmail.com</a> depuis votre adresse inscrite. Nous répondons dans un délai de <strong>30 jours</strong>.</li>
+          <li><strong>Suppression des voyages :</strong> Supprimez n’importe quel voyage à tout moment dans l’application (« Supprimer le voyage ») pour l’effacer localement et dans Cloud Firestore.</li>
+          <li><strong>Suppression du compte :</strong> Supprimez définitivement votre compte et toutes vos données infonuagiques à tout moment via <strong>Paramètres &rarr; Préférences &rarr; « Supprimer le compte et effacer les données infonuagiques »</strong> (effacement immédiat et permanent du profil, des voyages, du Portefeuille de voyage et du dossier d’authentification), ou écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</li>
+        </ul>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">7. Conservation des données</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Nous conservons les renseignements associés à votre compte uniquement tant que votre compte existe ou dans la mesure nécessaire pour fournir le service et répondre à vos demandes. Les données en mode invité demeurent exclusivement dans votre navigateur et ne sont jamais conservées sur nos serveurs. La suppression d’un voyage ou de votre compte efface ces données des systèmes actifs de manière immédiate et définitive.</p>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">8. Localisation</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady ne suit, ne recueille et ne conserve jamais la position géographique de votre appareil.</p>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">9. Traitement transfrontalier</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Nos fournisseurs désignés (Google Firebase, Lemon Squeezy, Cloudflare et Resend) traitent et conservent les renseignements personnels au Canada et/ou aux États-Unis (ainsi que sur leur infrastructure réseau mondiale requise pour acheminer les requêtes). Lorsque des renseignements personnels sont traités à l’extérieur de votre province, territoire ou pays de résidence, ils peuvent être assujettis aux lois de ce territoire, y compris aux demandes d’accès légitimes des tribunaux ou autorités qui s’y trouvent.</p>
+      </section>
+      <section class="space-y-2.5 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">10. Protection des enfants</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady ne s’adresse pas aux enfants de moins de 13 ans. Au Québec, tout utilisateur âgé de moins de 14 ans doit obtenir le consentement d’un parent ou d’un titulaire de l’autorité parentale avant de fournir des renseignements personnels ou de créer un compte. Si nous apprenons que des renseignements d’un enfant ont été recueillis sans le consentement requis, nous les supprimerons rapidement sur demande à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">11. Responsable de la vie privée et contact</h3>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+          <div class="font-bold text-slate-900">Responsable de la protection des renseignements personnels — la personne responsable des renseignements personnels chez CSM App Holdings</div>
+          <div>Exploitant : CSM App Holdings</div>
+          <div class="font-mono">Courriel vie privée et soutien : <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline font-bold">csmappholdings@gmail.com</a></div>
+        </div>
       </section>
     `;
   }
@@ -400,7 +457,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
   if (normalizedPath === '/terms') {
     return `
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
-        <span>Dernière mise à jour : 29 novembre 2026</span>
+        <span>Dernière mise à jour : 4 décembre 2026</span>
         <span class="font-semibold text-purple-700">CSM App Holdings</span>
       </div>
       <section class="space-y-3 mt-3">
@@ -416,6 +473,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Forfaits, abonnements, essai gratuit de 7 jours et remboursements</h3>
         <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $) ; Silver (1,99 $/mois ou 19,99 $/an) ; Gold (3,99 $/mois ou 29,99 $/an) ; Platinum (4,99 $/mois ou 39,99 $/an). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités par <strong>Lemon Squeezy</strong> à titre de marchand officiel, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (dans votre menu Compte ou via votre reçu Lemon Squeezy), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds" class="text-purple-600 underline">Politique de remboursement</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed"><strong>Suspension et résiliation du compte :</strong> CSM App Holdings peut suspendre ou résilier un compte qui enfreint les présentes Conditions ou fait un usage abusif du service (tel que l’extraction automatisée, la fraude ou le contournement des mesures de sécurité ou limites de forfait). Votre droit de supprimer votre propre compte à tout moment demeure inchangé conformément à la section 4 et à notre Politique de confidentialité.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">4. Stockage local invité vs synchronisation infonuagique</h3>
@@ -438,7 +496,11 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <p class="text-xs text-slate-600 leading-relaxed">GateReady est fourni &laquo; tel quel &raquo; et &laquo; selon disponibilité &raquo;, sans garantie expresse ou implicite. Dans toute la mesure permise par la loi applicable, CSM App Holdings ne saurait être tenu responsable de dommages directs, indirects, accessoires, spéciaux, consécutifs ou punitifs — incluant les frais de bagages aériens, suppléments pour excédent de poids ou de format, refus d’embarquement, bagages perdus ou endommagés, articles confisqués au contrôle de sûreté, correspondances manquées ou perte de données locales du navigateur.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
-        <h3 class="text-xl font-bold text-slate-900">9. Modifications des conditions et contact</h3>
+        <h3 class="text-xl font-bold text-slate-900">9. Droit applicable</h3>
+        <p class="text-xs text-slate-600 leading-relaxed">Les présentes Conditions ainsi que tout litige découlant de GateReady ou des présentes Conditions sont régis par les lois de la province de l’Ontario et les lois fédérales du Canada qui s’y appliquent, sans égard aux principes de conflits de lois. Tout litige relève de la compétence des tribunaux de la province de l’Ontario, au Canada.</p>
+      </section>
+      <section class="space-y-3 pt-4 border-t border-slate-200">
+        <h3 class="text-xl font-bold text-slate-900">10. Modifications des conditions et contact</h3>
         <p class="text-xs text-slate-600 leading-relaxed">Nous pouvons mettre à jour ces Conditions périodiquement en révisant la date de &laquo; Dernière mise à jour &raquo; ci-dessus ; la poursuite de l’utilisation après publication vaut acceptation. Questions ? Écrivez à CSM App Holdings à notre unique adresse officielle : <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
@@ -446,7 +508,8 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
 
   if (normalizedPath === '/contact') {
     return `
-      <section class="space-y-3">
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 4 décembre 2026</div>
+      <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Contacter le soutien GateReady</h2>
         <p class="text-slate-700 leading-relaxed">Nous sommes là pour vous aider avec vos listes de voyage, vos calculs de bagages aériens et la gestion de votre compte.</p>
       </section>
@@ -456,23 +519,36 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <div class="text-xs text-slate-600">Délai de réponse prévu : nous répondons habituellement dans un délai de quelques jours ouvrables. (Nous n’offrons pas de soutien 24/7).</div>
       </section>
       <section class="space-y-2 pt-6 border-t border-slate-200 text-xs text-slate-600">
-        <h3 class="font-bold text-slate-900 text-sm">Entreprise exploitante :</h3>
-        <div>CSM App Holdings · gateready.ca</div>
+        <h3 class="font-bold text-slate-900 text-sm">Renseignements sur l’entreprise :</h3>
+        <div><strong>Entreprise exploitante :</strong> CSM App Holdings · gateready.ca</div>
+        <div><strong>Courriel de soutien :</strong> csmappholdings@gmail.com</div>
+        <div><strong>Responsable de la vie privée :</strong> Responsable de la protection des renseignements personnels — la personne responsable des renseignements personnels chez CSM App Holdings (<a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline font-semibold">csmappholdings@gmail.com</a>)</div>
       </section>
     `;
   }
 
   if (normalizedPath === '/faq') {
+    const formatFaqAnswerHtmlFr = (raw: string): string =>
+      raw
+        .replace(
+          /csmappholdings@gmail\.com/g,
+          '<a href="mailto:csmappholdings@gmail.com" class="font-bold underline text-purple-600">csmappholdings@gmail.com</a>'
+        )
+        .replace(
+          /Politique de confidentialité \(\/fr\/privacy\)/g,
+          '<a href="/fr/privacy" class="font-bold underline text-purple-600">Politique de confidentialité</a>'
+        );
     const faqCards = MAIN_FAQS_FR.map(
       (item) => `
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
         <h3 class="font-bold text-slate-900">${item.question}</h3>
-        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${item.answer}</p>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${formatFaqAnswerHtmlFr(item.answer)}</p>
       </div>
     `
     ).join('');
     return `
-      <section class="space-y-3">
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 4 décembre 2026</div>
+      <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Foire aux questions</h2>
         <div class="space-y-4 pt-3">
           ${faqCards}

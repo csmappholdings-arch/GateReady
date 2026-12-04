@@ -1,5 +1,5 @@
 import { AIRLINE_GUIDES, AirlineGuideItem, buildAirlineDirectSummary, formatAirlineFee } from '../data/airlineGuidesData';
-import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/airlineFareFamilies';
 import { PLAN_DEFINITIONS, TRIAL_TERMS_EXACT, FEE_MATH_STATEMENT } from '../data/planEntitlements';
 import {
   TSA_LIQUIDS_TABLE,
@@ -62,6 +62,10 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
   const guide = getLocalizedAirlineGuide(rawGuide, lang);
   const { firstBagNote, secondBagNote } = getLocalizedSplitBagUsdNotes(guide.fees, lang);
   const fareFamilies = getAirlineFareFamilies(guide.id).map((f) => localizeFareFamily(f, guide.id, lang));
+  const regionalSections = getRegionalComparisonSections(guide.id, lang).map((sec) => ({
+    ...sec,
+    families: sec.families.map((f) => localizeFareFamily(f, guide.id, lang))
+  }));
   const carryOnWeightSection = isFr
     ? CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR[guide.id]
     : CARRY_ON_WEIGHT_LIMIT_SECTIONS[guide.id];
@@ -362,55 +366,71 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
 
       <!-- Section 3: Fare Family Baggage Comparison Table -->
       ${fareFamilies.length > 0 ? `
-        <section class="space-y-3 pt-4 border-t border-slate-100">
+        <section class="space-y-4 pt-4 border-t border-slate-100">
           <h2 class="text-xl font-black text-slate-900 tracking-tight">${
             isFr ? `3. Comparatif des familles tarifaires ${guide.name}` : `3. ${guide.name} Fare Family Baggage Comparison`
           }</h2>
           <p class="text-xs text-slate-600">${
-            isFr
-              ? 'Les franchises varient selon la catégorie de billet. Voici comment diffèrent les bagages de cabine et enregistrés :'
-              : 'Allowances vary by ticket tier. Here is how carry-on and checked luggage differ across published fare families:'
+            regionalSections.length > 1
+              ? isFr
+                ? 'Les franchises varient selon la catégorie de billet et la région de liaison. Voici les différences publiées entre les familles tarifaires par région :'
+                : 'Allowances vary by ticket tier and route region. Here is how carry-on and checked luggage differ across published fare families by region:'
+              : isFr
+                ? 'Les franchises varient selon la catégorie de billet. Voici comment diffèrent les bagages de cabine et enregistrés :'
+                : 'Allowances vary by ticket tier. Here is how carry-on and checked luggage differ across published fare families:'
           }</p>
 
-          <div class="overflow-x-auto rounded-2xl border border-slate-200">
-            <table class="w-full text-left text-xs">
-              <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-black tracking-wider text-[10px]">
-                <tr>
-                  <th class="py-3 px-4">${isFr ? 'Famille tarifaire' : 'Fare Family'}</th>
-                  <th class="py-3 px-4">${isFr ? 'Bagage de cabine' : 'Carry-On Allowance'}</th>
-                  <th class="py-3 px-4">${isFr ? '1er bagage enregistré' : '1st Checked Bag'}</th>
-                  <th class="py-3 px-4">${isFr ? '2e bagage enregistré' : '2nd Checked Bag'}</th>
-                  <th class="py-3 px-4">${isFr ? 'Notes tarifaires' : 'Fare Notes'}</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 text-slate-700">
-                ${fareFamilies.map(fam => `
-                  <tr class="${fam.isDefault ? 'bg-purple-50/40' : ''}">
-                    <td class="py-3.5 px-4 font-bold text-slate-900">
-                      ${fam.name} ${fam.isDefault ? `<span class="text-[9px] font-black uppercase bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded">${isFr ? 'Standard' : 'Standard'}</span>` : ''}
-                    </td>
-                    <td class="py-3.5 px-4">
-                      ${fam.carryOnAllowed
-                        ? `<span class="font-semibold text-emerald-700">${isFr ? 'Inclus' : 'Included'} ${fam.carryOnFee > 0 ? `(${fmtFee(fam.carryOnFee, guide.fees.currencySymbol, guide.fees.currency, lang)})` : (isFr ? 'Gratuit' : 'Free')}</span>`
-                        : `<span class="font-semibold text-rose-600">${fam.carryOnRestrictionNotice || (isFr ? 'Article personnel seulement' : 'Personal Item Only')}</span>`}
-                    </td>
-                    <td class="py-3.5 px-4">
-                      ${fam.includedCheckedBags >= 1
-                        ? `<span class="font-bold text-emerald-700">${isFr ? 'Inclus gratuit (1er)' : 'Included Free (1st)'}</span>`
-                        : `<span class="font-semibold text-slate-700">${fam.firstCheckedFee === 0 ? (isFr ? 'Inclus' : 'Included') : fmtFee(fam.firstCheckedFee, guide.fees.currencySymbol, guide.fees.currency, lang)}</span>`}
-                    </td>
-                    <td class="py-3.5 px-4">
-                      ${fam.includedCheckedBags >= 2
-                        ? `<span class="font-bold text-emerald-700">${isFr ? 'Inclus gratuit (2e)' : 'Included Free (2nd)'}</span>`
-                        : `<span class="font-semibold text-slate-700">${fam.secondCheckedFee === 0 ? (isFr ? 'Inclus' : 'Included') : fmtFee(fam.secondCheckedFee, guide.fees.currencySymbol, guide.fees.currency, lang)}</span>`}
-                    </td>
-                    <td class="py-3.5 px-4 text-slate-500 text-[11px] max-w-xs leading-relaxed">
-                      ${fam.fareNote}
-                    </td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
+          <div class="space-y-5">
+            ${(regionalSections.length > 1
+              ? regionalSections
+              : [{ region: null, regionLabel: '', families: fareFamilies }]
+            ).map(section => `
+              <div class="space-y-2">
+                ${section.regionLabel ? `
+                  <h3 class="text-xs sm:text-sm font-black uppercase tracking-wider text-purple-900 bg-purple-50 border border-purple-200 px-3 py-1.5 rounded-xl inline-block">${section.regionLabel}</h3>
+                ` : ''}
+                <div class="overflow-x-auto rounded-2xl border border-slate-200">
+                  <table class="w-full text-left text-xs">
+                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-black tracking-wider text-[10px]">
+                      <tr>
+                        <th class="py-3 px-4">${isFr ? 'Famille tarifaire' : 'Fare Family'}</th>
+                        <th class="py-3 px-4">${isFr ? 'Bagage de cabine' : 'Carry-On Allowance'}</th>
+                        <th class="py-3 px-4">${isFr ? '1er bagage enregistré' : '1st Checked Bag'}</th>
+                        <th class="py-3 px-4">${isFr ? '2e bagage enregistré' : '2nd Checked Bag'}</th>
+                        <th class="py-3 px-4">${isFr ? 'Notes tarifaires' : 'Fare Notes'}</th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                      ${section.families.map(fam => `
+                        <tr class="${fam.isDefault ? 'bg-purple-50/40' : ''}">
+                          <td class="py-3.5 px-4 font-bold text-slate-900">
+                            ${fam.name} ${fam.isDefault ? `<span class="text-[9px] font-black uppercase bg-purple-100 text-purple-800 px-1.5 py-0.5 rounded">${isFr ? 'Standard' : 'Standard'}</span>` : ''} ${fam.checkedWeightCapLbs === 70 ? `<span class="text-[9px] font-bold bg-indigo-100 text-indigo-800 px-1.5 py-0.5 rounded">${isFr ? '70 lb / 32 kg' : '70 lbs / 32 kg'}</span>` : ''}
+                          </td>
+                          <td class="py-3.5 px-4">
+                            ${fam.carryOnAllowed
+                              ? `<span class="font-semibold text-emerald-700">${isFr ? 'Inclus' : 'Included'} ${fam.carryOnFee > 0 ? `(${fmtFee(fam.carryOnFee, guide.fees.currencySymbol, guide.fees.currency, lang)})` : (isFr ? 'Gratuit' : 'Free')}</span>`
+                              : `<span class="font-semibold text-rose-600">${fam.carryOnRestrictionNotice || (isFr ? 'Article personnel seulement' : 'Personal Item Only')}</span>`}
+                          </td>
+                          <td class="py-3.5 px-4">
+                            ${fam.includedCheckedBags >= 1
+                              ? `<span class="font-bold text-emerald-700">${isFr ? 'Inclus gratuit (1er)' : 'Included Free (1st)'}</span>`
+                              : `<span class="font-semibold text-slate-700">${fam.firstCheckedFee === 0 ? (isFr ? 'Inclus' : 'Included') : fmtFee(fam.firstCheckedFee, guide.fees.currencySymbol, guide.fees.currency, lang)}</span>`}
+                          </td>
+                          <td class="py-3.5 px-4">
+                            ${fam.includedCheckedBags >= 2
+                              ? `<span class="font-bold text-emerald-700">${isFr ? 'Inclus gratuit (2e)' : 'Included Free (2nd)'}</span>`
+                              : `<span class="font-semibold text-slate-700">${fam.secondCheckedFee === 0 ? (isFr ? 'Inclus' : 'Included') : fmtFee(fam.secondCheckedFee, guide.fees.currencySymbol, guide.fees.currency, lang)}</span>`}
+                          </td>
+                          <td class="py-3.5 px-4 text-slate-500 text-[11px] max-w-xs leading-relaxed">
+                            ${fam.fareNote}
+                          </td>
+                        </tr>
+                      `).join('')}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            `).join('')}
           </div>
         </section>
       ` : ''}
@@ -714,6 +734,11 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
             </tbody>
           </table>
         </div>
+        <p class="text-xs text-slate-600 leading-relaxed bg-slate-50 border border-slate-200 rounded-xl p-3.5">${
+          isFr
+            ? '<strong>Note sur les régions et familles tarifaires :</strong> Ce tableau de référence présente les frais de base standards en classe Économie sur les liaisons principales (Amérique du Nord et Soleil ou Intra-Europe). Les frais réels varient selon la région d’itinéraire (p. ex. Transatlantique, Transpacifique, Amérique du Sud) et la famille tarifaire du billet — utilisez le <a href="#fee-calculator-airline-select" class="text-purple-700 font-bold underline hover:text-purple-900">calculateur interactif ci-dessus</a> pour sélectionner votre compagnie aérienne, famille tarifaire et région de liaison.'
+            : '<strong>Route Region &amp; Fare Family Note:</strong> This reference table lists baseline Economy rates on primary routes (North America &amp; Sun or Within Europe). Actual fees vary by route region (e.g., Transatlantic, Transpacific, South America) and ticket fare family — use the <a href="#fee-calculator-airline-select" class="text-purple-700 font-bold underline hover:text-purple-900">interactive calculator above</a> to select your exact Airline, Fare Family, and Route Region.'
+        }</p>
         <p class="text-[11px] text-slate-500">${
           isFr
             ? '*Air Canada Base (AN/Soleil) et WestJet UltraBasic (Canada/É.-U.) excluent le bagage de cabine en coffre supérieur. Estimations tirées de barèmes publiés — confirmez à la réservation.'

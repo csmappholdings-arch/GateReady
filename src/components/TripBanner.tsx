@@ -35,7 +35,8 @@ import { CarrierSearchInput } from './CarrierSearchInput';
 import { TripCountdownBanner } from './TripCountdownBanner';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { DatePickerInput } from './DatePickerInput';
-import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { getAirlineFareFamilies, deriveSeatClassFromFareFamily } from '../data/airlineFareFamilies';
+import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
 import { checkPassportValidity } from '../utils/passportValidity';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getDefaultChecklistForModeLocalized } from '../i18n/appFr';
@@ -191,10 +192,20 @@ export const TripBanner: React.FC<TripBannerProps> = ({
     }
   }, [currentTrip?.id, currentTrip?.fareFamily, currentTrip?.travelType, currentTrip?.companyName, currentTrip?.passportExpiryDate, isEditing]);
 
+  const currentTripRouteRegion = React.useMemo(() => {
+    if (!currentTrip || currentTrip.travelType !== 'PLANE') return undefined;
+    return deriveRouteRegionFromTrip(currentTrip.originCity, currentTrip.destinationCity, currentTrip.destinationCountry);
+  }, [currentTrip?.travelType, currentTrip?.originCity, currentTrip?.destinationCity, currentTrip?.destinationCountry]);
+
+  const editRouteRegion = React.useMemo(() => {
+    if (editTravelType !== 'PLANE') return undefined;
+    return deriveRouteRegionFromTrip(editOriginCity, editDestinationCity, currentTrip?.destinationCountry);
+  }, [editTravelType, editOriginCity, editDestinationCity, currentTrip?.destinationCountry]);
+
   const editAirlineFareFamilies = React.useMemo(() => {
     if (editTravelType !== 'PLANE' || !editCarrier) return [];
-    return getAirlineFareFamilies(editCarrier);
-  }, [editTravelType, editCarrier]);
+    return getAirlineFareFamilies(editCarrier, editRouteRegion);
+  }, [editTravelType, editCarrier, editRouteRegion]);
 
   useEffect(() => {
     if (isEditing && editTravelType === 'PLANE' && editAirlineFareFamilies.length > 0) {
@@ -207,10 +218,10 @@ export const TripBanner: React.FC<TripBannerProps> = ({
 
   const currentFareFamilyObj = React.useMemo(() => {
     if (!currentTrip || currentTrip.travelType !== 'PLANE' || !currentTrip.companyName || !currentTrip.fareFamily) return null;
-    const families = getAirlineFareFamilies(currentTrip.companyName);
+    const families = getAirlineFareFamilies(currentTrip.companyName, currentTripRouteRegion);
     const found = families.find((f) => f.id === currentTrip.fareFamily) || null;
     return found ? localizeFareFamily(found, currentTrip.companyName, lang) : null;
-  }, [currentTrip?.travelType, currentTrip?.companyName, currentTrip?.fareFamily, lang]);
+  }, [currentTrip?.travelType, currentTrip?.companyName, currentTrip?.fareFamily, currentTripRouteRegion, lang]);
 
   const passportWarning = React.useMemo(() => {
     if (!currentTrip?.passportExpiryDate) return null;
@@ -308,7 +319,14 @@ export const TripBanner: React.FC<TripBannerProps> = ({
 
     const modeChanged = editTravelType !== currentTrip.travelType;
     const resolvedCarrier = editCarrier.trim();
-    const resolvedSeatClass = getValidSeatClassForMode(editTravelType, editSeatClass.trim());
+    const matchedEditFam =
+      editTravelType === 'PLANE'
+        ? editAirlineFareFamilies.find((f) => f.id === editFareFamily)
+        : undefined;
+    const resolvedSeatClass =
+      editTravelType === 'PLANE'
+        ? deriveSeatClassFromFareFamily(editFareFamily, matchedEditFam?.name)
+        : getValidSeatClassForMode(editTravelType, editSeatClass.trim());
     const resolvedOriginCity = editOriginCity.trim();
     const resolvedDestinationCity = editDestinationCity.trim();
     const resolvedAircraft = editTravelType === 'PLANE' ? editAircraft.trim() : '';
@@ -509,7 +527,31 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                                 <strong>{isFr ? 'Transporteur :' : 'Carrier:'}</strong> {t.companyName || (isFr ? 'Non précisé' : 'Not specified')}
                               </p>
                               <p className="truncate">
-                                <strong>{isFr ? 'Siège :' : 'Seat:'}</strong> {t.seatClassOrCarSize ? getLocalizedSeatClassLabel(t.seatClassOrCarSize, isFr) : (isFr ? 'Non précisé' : 'Not specified')}
+                                {(() => {
+                                  const isTripFlight = !t.travelType || t.travelType === 'PLANE';
+                                  if (isTripFlight && t.companyName && t.fareFamily) {
+                                    const tRegion = deriveRouteRegionFromTrip(t.originCity, t.destinationCity, t.destinationCountry);
+                                    const tFam = getAirlineFareFamilies(t.companyName, tRegion).find((f) => f.id === t.fareFamily);
+                                    const lFam = tFam ? localizeFareFamily(tFam, t.companyName, lang) : null;
+                                    if (lFam) {
+                                      return (
+                                        <>
+                                          <strong>{isFr ? 'Tarif :' : 'Fare:'}</strong> {lFam.name}
+                                        </>
+                                      );
+                                    }
+                                  }
+                                  return (
+                                    <>
+                                      <strong>{isFr ? 'Siège :' : 'Seat:'}</strong>{' '}
+                                      {t.seatClassOrCarSize
+                                        ? getLocalizedSeatClassLabel(t.seatClassOrCarSize, isFr)
+                                        : isFr
+                                          ? 'Non précisé'
+                                          : 'Not specified'}
+                                    </>
+                                  );
+                                })()}
                               </p>
                               <p className="text-[10px] text-purple-600 dark:text-purple-400">
                                 {isFr
@@ -777,112 +819,108 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                 />
               </div>
 
-              <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                  {isFr
-                    ? (editTravelType === 'CAR' ? 'Gabarit / coffre du véhicule' :
-                       editTravelType === 'TRAIN' ? 'Classe de train' :
-                       editTravelType === 'CRUISE' ? 'Cabine / suite' :
-                       editTravelType === 'BUS' ? 'Type de siège' :
-                       'Classe de siège / cabine')
-                    : (editTravelType === 'CAR' ? 'Vehicle Size / Trunk' :
-                       editTravelType === 'TRAIN' ? 'Train Coach Class' :
-                       editTravelType === 'CRUISE' ? 'Stateroom / Cabin' :
-                       editTravelType === 'BUS' ? 'Bus Seat Type' :
-                       'Seat / Cabin Class')}
-                </label>
-                {editTravelType === 'PLANE' ? (
-                  <select
-                    value={editSeatClass}
-                    onChange={(e) => setEditSeatClass(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
-                  >
-                    <option value="Main Cabin">{isFr ? 'Cabine principale / Économie standard' : 'Main Cabin / Standard Economy'}</option>
-                    <option value="Basic Economy">{isFr ? 'Économie de base (coffre restreint)' : 'Basic Economy (Restricted Bin)'}</option>
-                    <option value="Comfort+ / Extra Legroom">{isFr ? 'Confort+ / Économie Privilège' : 'Comfort+ / Premium Economy'}</option>
-                    <option value="Business / First Class">{isFr ? 'Classe Affaires / Première' : 'First / Business Class'}</option>
-                  </select>
-                ) : editTravelType === 'CAR' ? (
-                  <select
-                    value={editSeatClass}
-                    onChange={(e) => setEditSeatClass(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
-                  >
-                    <option value="Mid-Size SUV / Car">{isFr ? 'VUS intermédiaire / Multisegment' : 'Mid-Size SUV / Crossover'}</option>
-                    <option value="Large SUV / Suburban">{isFr ? 'Grand VUS 3 rangées / Fourgonnette' : 'Large 3-Row SUV / Minivan'}</option>
-                    <option value="Compact Sedan">{isFr ? 'Berline compacte' : 'Compact Sedan'}</option>
-                    <option value="Truck / Pickup">{isFr ? 'Camionnette / Pickup' : 'Pickup Truck'}</option>
-                    <option value="RV / Campervan">{isFr ? 'VR / Campeur' : 'RV / Campervan'}</option>
-                  </select>
-                ) : editTravelType === 'CRUISE' ? (
-                  <select
-                    value={editSeatClass}
-                    onChange={(e) => setEditSeatClass(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
-                  >
-                    <option value="Balcony Stateroom">{isFr ? 'Cabine avec balcon vue mer' : 'Balcony Ocean View Stateroom'}</option>
-                    <option value="Interior Cabin">{isFr ? 'Cabine intérieure' : 'Interior Stateroom'}</option>
-                    <option value="Ocean View Porthole">{isFr ? 'Cabine fenêtre / hublot vue mer' : 'Ocean View Window / Porthole'}</option>
-                    <option value="Suite / Concierge">{isFr ? 'Suite / Niveau Concierge' : 'Suite / Concierge Level'}</option>
-                  </select>
-                ) : editTravelType === 'TRAIN' ? (
-                  <select
-                    value={editSeatClass}
-                    onChange={(e) => setEditSeatClass(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
-                  >
-                    <option value="Standard Coach">{isFr ? 'Voiture standard / Économie' : 'Standard Coach / Economy'}</option>
-                    <option value="Business Class">{isFr ? 'Classe Affaires / Voiture silencieuse' : 'Business Class / Quiet Car'}</option>
-                    <option value="First Class">{isFr ? 'Première classe' : 'First Class'}</option>
-                    <option value="Sleeper Roomette">{isFr ? 'Voiture-lits / Couchette' : 'Sleeper Cabin / Roomette'}</option>
-                  </select>
-                ) : editTravelType === 'BUS' ? (
-                  <select
-                    value={editSeatClass}
-                    onChange={(e) => setEditSeatClass(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
-                  >
-                    <option value="Standard Reserved Seat">{isFr ? 'Siège réservé standard' : 'Standard Reserved Seat'}</option>
-                    <option value="Front Row / Extra Legroom">{isFr ? 'Première rangée / Dégagement accru' : 'Front Row / Extra Legroom'}</option>
-                    <option value="Panoramic View (Upper Deck)">{isFr ? 'Pont supérieur panoramique' : 'Upper Deck Panoramic'}</option>
-                  </select>
-                ) : (
-                  <input
-                    type="text"
-                    value={editSeatClass}
-                    onChange={(e) => setEditSeatClass(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-purple-50/30 dark:bg-slate-900 text-slate-900 dark:text-white"
-                  />
-                )}
-              </div>
-
-              {/* Published Fare Family for flight mode */}
-              {editTravelType === 'PLANE' && editAirlineFareFamilies.length > 0 && (
-                <div className="sm:col-span-2">
-                  <div className="flex items-center justify-between mb-1">
+              {editTravelType !== 'PLANE' ? (
+                <div>
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
+                    {isFr
+                      ? (editTravelType === 'CAR' ? 'Gabarit / coffre du véhicule' :
+                         editTravelType === 'TRAIN' ? 'Classe de train' :
+                         editTravelType === 'CRUISE' ? 'Cabine / suite' :
+                         'Type de siège')
+                      : (editTravelType === 'CAR' ? 'Vehicle Size / Trunk' :
+                         editTravelType === 'TRAIN' ? 'Train Coach Class' :
+                         editTravelType === 'CRUISE' ? 'Stateroom / Cabin' :
+                         'Bus Seat Type')}
+                  </label>
+                  {editTravelType === 'CAR' ? (
+                    <select
+                      value={editSeatClass}
+                      onChange={(e) => setEditSeatClass(e.target.value)}
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
+                    >
+                      <option value="Mid-Size SUV / Car">{isFr ? 'VUS intermédiaire / Multisegment' : 'Mid-Size SUV / Crossover'}</option>
+                      <option value="Large SUV / Suburban">{isFr ? 'Grand VUS 3 rangées / Fourgonnette' : 'Large 3-Row SUV / Minivan'}</option>
+                      <option value="Compact Sedan">{isFr ? 'Berline compacte' : 'Compact Sedan'}</option>
+                      <option value="Truck / Pickup">{isFr ? 'Camionnette / Pickup' : 'Pickup Truck'}</option>
+                      <option value="RV / Campervan">{isFr ? 'VR / Campeur' : 'RV / Campervan'}</option>
+                    </select>
+                  ) : editTravelType === 'CRUISE' ? (
+                    <select
+                      value={editSeatClass}
+                      onChange={(e) => setEditSeatClass(e.target.value)}
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
+                    >
+                      <option value="Balcony Stateroom">{isFr ? 'Cabine avec balcon vue mer' : 'Balcony Ocean View Stateroom'}</option>
+                      <option value="Interior Cabin">{isFr ? 'Cabine intérieure' : 'Interior Stateroom'}</option>
+                      <option value="Ocean View Porthole">{isFr ? 'Cabine fenêtre / hublot vue mer' : 'Ocean View Window / Porthole'}</option>
+                      <option value="Suite / Concierge">{isFr ? 'Suite / Niveau Concierge' : 'Suite / Concierge Level'}</option>
+                    </select>
+                  ) : editTravelType === 'TRAIN' ? (
+                    <select
+                      value={editSeatClass}
+                      onChange={(e) => setEditSeatClass(e.target.value)}
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
+                    >
+                      <option value="Standard Coach">{isFr ? 'Voiture standard / Économie' : 'Standard Coach / Economy'}</option>
+                      <option value="Business Class">{isFr ? 'Classe Affaires / Voiture silencieuse' : 'Business Class / Quiet Car'}</option>
+                      <option value="First Class">{isFr ? 'Première classe' : 'First Class'}</option>
+                      <option value="Sleeper Roomette">{isFr ? 'Voiture-lits / Couchette' : 'Sleeper Cabin / Roomette'}</option>
+                    </select>
+                  ) : editTravelType === 'BUS' ? (
+                    <select
+                      value={editSeatClass}
+                      onChange={(e) => setEditSeatClass(e.target.value)}
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
+                    >
+                      <option value="Standard Reserved Seat">{isFr ? 'Siège réservé standard' : 'Standard Reserved Seat'}</option>
+                      <option value="Front Row / Extra Legroom">{isFr ? 'Première rangée / Dégagement accru' : 'Front Row / Extra Legroom'}</option>
+                      <option value="Panoramic View (Upper Deck)">{isFr ? 'Pont supérieur panoramique' : 'Upper Deck Panoramic'}</option>
+                    </select>
+                  ) : (
+                    <input
+                      type="text"
+                      value={editSeatClass}
+                      onChange={(e) => setEditSeatClass(e.target.value)}
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-purple-50/30 dark:bg-slate-900 text-slate-900 dark:text-white"
+                    />
+                  )}
+                </div>
+              ) : (
+                <div>
+                  <div className="flex items-center justify-between gap-2 mb-1">
                     <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300">
-                      {isFr ? 'Famille tarifaire publiée / type de billet' : 'Published Fare Family / Ticket Tier'}
+                      {isFr ? 'Famille tarifaire publiée / billet' : 'Published Fare Family / Ticket Tier'}
                     </label>
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
-                      {isFr ? 'Définit les franchises enregistrées et les règles de cabine' : 'Sets checked bag allowances & carry-on rules'}
-                    </span>
+                    {editRouteRegion && (
+                      <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded-md truncate">
+                        {getRouteRegionShortLabel(editRouteRegion, lang)}
+                      </span>
+                    )}
                   </div>
-                  <select
-                    value={editFareFamily}
-                    onChange={(e) => setEditFareFamily(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
-                  >
-                    {editAirlineFareFamilies.map((fam) => {
-                      const lFam = localizeFareFamily(fam, editCarrier, lang);
-                      return (
-                        <option key={fam.id} value={fam.id}>
-                          {lFam.name} {fam.isDefault ? '(Standard)' : ''} — {isFr
-                            ? (fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} enregistré(s) inclus` : '0 enregistré inclus')
-                            : (fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} checked included` : '0 checked included')}
-                        </option>
-                      );
-                    })}
-                  </select>
+                  {editAirlineFareFamilies.length > 0 ? (
+                    <select
+                      value={editFareFamily}
+                      onChange={(e) => setEditFareFamily(e.target.value)}
+                      className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-purple-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-hidden"
+                    >
+                      {editAirlineFareFamilies.map((fam) => {
+                        const lFam = localizeFareFamily(fam, editCarrier, lang);
+                        return (
+                          <option key={fam.id} value={fam.id}>
+                            {lFam.name} {fam.isDefault ? '(Standard)' : ''} — {isFr
+                              ? (fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} enregistré(s) inclus` : '0 enregistré inclus')
+                              : (fam.includedCheckedBags > 0 ? `${fam.includedCheckedBags} checked included` : '0 checked included')}
+                          </option>
+                        );
+                      })}
+                    </select>
+                  ) : (
+                    <div className="w-full h-10 px-3 text-xs rounded-xl border border-dashed border-purple-200 dark:border-purple-700 bg-purple-50/40 dark:bg-slate-900/60 text-slate-500 dark:text-slate-400 flex items-center">
+                      {isFr
+                        ? 'Sélectionnez une compagnie pour choisir votre tarif'
+                        : 'Select an airline to choose your published fare tier'}
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -1122,7 +1160,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
             </div>
           </div>
 
-          {/* 3. Level of Seat / Cabin Class Card */}
+          {/* 3. Level of Seat / Fare Family Card */}
           <div className="p-2.5 sm:p-3 rounded-2xl bg-white dark:bg-slate-800/90 border border-purple-100 dark:border-purple-900/60 shadow-2xs flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-600 dark:text-fuchsia-300 flex items-center justify-center shrink-0">
               <Armchair className="w-4 h-4" />
@@ -1134,32 +1172,48 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                      isCruise ? 'Cabine / Suite' :
                      isTrain ? 'Classe de service' :
                      isBus ? 'Type de siège' :
-                     'Cabine')
+                     'Famille tarifaire')
                   : (isCar ? 'Vehicle Size / Cargo' :
                      isCruise ? 'Stateroom / Cabin' :
                      isTrain ? 'Class of Service' :
                      isBus ? 'Seat Type' :
-                     'Cabin')}
+                     'Fare Family')}
               </span>
               <div className="flex items-center gap-1.5 flex-wrap mt-0.5">
-                <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
-                  {(isFlight ? getValidSeatClassForMode('PLANE', currentTrip.seatClassOrCarSize) : currentTrip.seatClassOrCarSize) ? (
-                    getLocalizedSeatClassLabel(
-                      isFlight ? getValidSeatClassForMode('PLANE', currentTrip.seatClassOrCarSize) : (currentTrip.seatClassOrCarSize || ''),
-                      isFr
-                    )
-                  ) : (
-                    <span className="text-slate-400 dark:text-slate-500 font-normal italic text-xs">
-                      {isFr
-                        ? `Ajouter ${isCruise ? 'la cabine' : isCar ? 'le gabarit' : isTrain ? 'la classe' : isBus ? 'le type de siège' : 'la classe de cabine'}`
-                        : `Add ${isCruise ? 'stateroom' : isCar ? 'vehicle size' : isTrain ? 'class of service' : isBus ? 'seat type' : 'cabin class'}`}
-                    </span>
-                  )}
-                </p>
-                {isFlight && currentFareFamilyObj && (
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
-                    {currentFareFamilyObj.name}
-                  </span>
+                {isFlight ? (
+                  <>
+                    <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
+                      {currentFareFamilyObj ? (
+                        currentFareFamilyObj.name
+                      ) : currentTrip.seatClassOrCarSize ? (
+                        getLocalizedSeatClassLabel(
+                          getValidSeatClassForMode('PLANE', currentTrip.seatClassOrCarSize),
+                          isFr
+                        )
+                      ) : (
+                        <span className="text-slate-400 dark:text-slate-500 font-normal italic text-xs">
+                          {isFr ? 'Ajouter le tarif aérien' : 'Add fare tier'}
+                        </span>
+                      )}
+                    </p>
+                    {currentTripRouteRegion && (
+                      <span className="text-[10px] font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 px-2 py-0.5 rounded-full border border-purple-200 dark:border-purple-800">
+                        {getRouteRegionShortLabel(currentTripRouteRegion, lang)}
+                      </span>
+                    )}
+                  </>
+                ) : (
+                  <p className="text-xs sm:text-sm font-extrabold text-slate-900 dark:text-white leading-tight">
+                    {currentTrip.seatClassOrCarSize ? (
+                      getLocalizedSeatClassLabel(currentTrip.seatClassOrCarSize, isFr)
+                    ) : (
+                      <span className="text-slate-400 dark:text-slate-500 font-normal italic text-xs">
+                        {isFr
+                          ? `Ajouter ${isCruise ? 'la cabine' : isCar ? 'le gabarit' : isTrain ? 'la classe' : 'le type de siège'}`
+                          : `Add ${isCruise ? 'stateroom' : isCar ? 'vehicle size' : isTrain ? 'class of service' : 'seat type'}`}
+                      </span>
+                    )}
+                  </p>
                 )}
               </div>
               <p className="text-[11px] text-fuchsia-600 dark:text-fuchsia-300 font-semibold leading-tight mt-0.5">

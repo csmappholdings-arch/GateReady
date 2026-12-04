@@ -29,7 +29,7 @@ export const TermsPage: React.FC = () => {
       <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-purple-600" />
-          <span>{isFr ? 'Dernière mise à jour : 29 novembre 2026' : 'Last updated: November 29, 2026'}</span>
+          <span>{isFr ? 'Dernière mise à jour : 4 décembre 2026' : 'Last updated: December 4, 2026'}</span>
         </div>
         <span className="font-semibold text-purple-600 dark:text-purple-400">CSM App Holdings</span>
       </div>
@@ -202,6 +202,12 @@ export const TermsPage: React.FC = () => {
               ? 'Vous pouvez annuler le renouvellement automatique à tout moment depuis le menu Compte dans GateReady ou via le lien de gestion figurant dans votre reçu courriel Lemon Squeezy. Dès l’annulation, les renouvellements cessent immédiatement et vos avantages demeurent actifs jusqu’à la fin de la période déjà payée.'
               : 'You may cancel recurring renewals at any time from your Account menu inside GateReady or via the subscription management link in your Lemon Squeezy email receipt. Upon cancellation, renewals stop immediately and your paid plan benefits remain active through the end of your current paid billing period.'}
           </p>
+          <p>
+            <strong>{isFr ? 'Suspension et résiliation du compte : ' : 'Account Suspension & Termination: '}</strong>
+            {isFr
+              ? 'CSM App Holdings peut suspendre ou résilier un compte qui enfreint les présentes Conditions ou fait un usage abusif du service (tel que l’extraction automatisée, la fraude ou le contournement des mesures de sécurité ou limites de forfait). Votre droit de supprimer votre propre compte à tout moment demeure inchangé conformément à la section 4 et à notre Politique de confidentialité.'
+              : 'CSM App Holdings may suspend or terminate an account that breaches these Terms or abuses the service (such as automated scraping, fraud, or circumventing security or plan safeguards). Your right to delete your own account at any time remains unchanged under Section 4 and our Privacy Policy.'}
+          </p>
         </div>
       </section>
 
@@ -362,10 +368,22 @@ export const TermsPage: React.FC = () => {
         </p>
       </section>
 
-      {/* 9. Changes & Contact */}
+      {/* 9. Governing Law */}
       <section className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-          {isFr ? '9. Modifications des conditions et contact' : '9. Changes to Terms & Contact'}
+          {isFr ? '9. Droit applicable' : '9. Governing Law'}
+        </h2>
+        <p className="text-xs leading-relaxed">
+          {isFr
+            ? 'Les présentes Conditions ainsi que tout litige découlant de GateReady ou des présentes Conditions sont régis par les lois de la province de l’Ontario et les lois fédérales du Canada qui s’y appliquent, sans égard aux principes de conflits de lois. Tout litige relève de la compétence des tribunaux de la province de l’Ontario, au Canada.'
+            : 'These Terms and any dispute arising out of or relating to GateReady or these Terms are governed by the laws of the Province of Ontario and the applicable federal laws of Canada, without regard to conflict-of-law principles. Any disputes are subject to the jurisdiction of the courts of Ontario, Canada.'}
+        </p>
+      </section>
+
+      {/* 10. Changes & Contact */}
+      <section className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          {isFr ? '10. Modifications des conditions et contact' : '10. Changes to Terms & Contact'}
         </h2>
         <p className="text-xs leading-relaxed">
           {isFr

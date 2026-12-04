@@ -28,7 +28,10 @@ import { BaggageFeeEstimatorCard } from './BaggageFeeEstimatorCard';
 import { inferDepartureLiquidRegion } from '../utils/liquidScanner';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit, localizeCarCapacities, getModeLabelFr } from '../i18n/appFr';
+import { localizeFareFamily } from '../i18n/airlinesFr';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
 
 interface AllowancesScreenProps {
   trip: Trip;
@@ -579,10 +582,31 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
               </p>
             </div>
           </div>
-          {trip.seatClassOrCarSize && (
-            <span className="text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg">
-              {trip.seatClassOrCarSize}
-            </span>
+          {isFlight ? (
+            (() => {
+              const tripRegion = deriveRouteRegionFromTrip(trip.originCity, trip.destinationCity, trip.destinationCountry);
+              const matchedFamily = trip.companyName && trip.fareFamily
+                ? getAirlineFareFamilies(trip.companyName, tripRegion).find((f) => f.id === trip.fareFamily)
+                : null;
+              const localizedFamName = matchedFamily
+                ? localizeFareFamily(matchedFamily, trip.companyName || '', lang).name
+                : trip.seatClassOrCarSize;
+              const pillText = [
+                localizedFamName,
+                tripRegion ? getRouteRegionShortLabel(tripRegion, lang) : null
+              ].filter(Boolean).join(' · ');
+              return pillText ? (
+                <span className="text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg">
+                  {pillText}
+                </span>
+              ) : null;
+            })()
+          ) : (
+            trip.seatClassOrCarSize && (
+              <span className="text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg">
+                {trip.seatClassOrCarSize}
+              </span>
+            )
           )}
         </div>
         

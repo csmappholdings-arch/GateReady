@@ -8,6 +8,12 @@ export const ContactPage: React.FC = () => {
 
   return (
     <PageLayout pathname="/contact">
+      {/* Last updated */}
+      <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+        <Clock className="w-4 h-4 text-purple-600" />
+        <span>{isFr ? 'Dernière mise à jour : 4 décembre 2026' : 'Last updated: December 4, 2026'}</span>
+      </div>
+
       {/* Intro */}
       <section className="space-y-3">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
@@ -137,6 +143,16 @@ export const ContactPage: React.FC = () => {
           </div>
           <div>
             <strong>{isFr ? 'Courriel de soutien :' : 'Support Email:'}</strong> csmappholdings@gmail.com
+          </div>
+          <div>
+            <strong>{isFr ? 'Responsable de la vie privée :' : 'Privacy Officer:'}</strong>{' '}
+            {isFr
+              ? 'Responsable de la protection des renseignements personnels — la personne responsable des renseignements personnels chez CSM App Holdings ('
+              : 'Privacy Officer — the person responsible for personal information at CSM App Holdings ('}
+            <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 underline font-semibold">
+              csmappholdings@gmail.com
+            </a>
+            {')'}
           </div>
         </div>
       </section>

@@ -363,6 +363,7 @@
         "prefs": { "type": "object" },
         "trips": { "type": "array" },
         "sentMarks": { "type": "object" },
+        "failedMarks": { "type": "object" },
         "updatedAt": { "type": "string" }
       },
       "required": ["subscriberKey", "updatedAt"]

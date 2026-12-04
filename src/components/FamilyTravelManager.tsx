@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Trip, TravelerCategory } from '../types/travel';
+import React, { useEffect, useState } from 'react';
+import { CompanionRecord, Trip, TravelerCategory } from '../types/travel';
 import { 
   Users, 
   UserPlus, 
@@ -12,11 +12,22 @@ import {
   Crown, 
   X,
   Mail,
-  ArrowRight
+  ArrowRight,
+  AlertCircle,
+  Trash2,
+  Clock
 } from 'lucide-react';
+import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { usePacking } from '../context/PackingContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../utils/analytics';
+import {
+  inviteCompanion,
+  revokeCompanion,
+  subscribeToOwnerCompanions,
+  normalizeCompanionEmail
+} from '../lib/companions';
 
 interface FamilyTravelManagerProps {
   trip: Trip;
@@ -34,7 +45,9 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   onUpdateTripDetails,
   onFilterByTraveler
 }) => {
-  const { tier, isPro, canAddTraveler, openPaywall } = useSubscription();
+  const { user } = useAuth();
+  const { tier, isPro, isMasterKey, isTrialActive, isReferralPlatinumActive, canAddTraveler, openPaywall } = useSubscription();
+  const { trips } = usePacking();
   const { isFr, lPath } = useLanguage();
   const [newTravelerName, setNewTravelerName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TravelerCategory>('ADULT');
@@ -43,7 +56,27 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   const [inviteRole, setInviteRole] = useState<'VIEWER' | 'EDITOR'>('EDITOR');
   const [copiedLink, setCopiedLink] = useState(false);
   const [invitedNotice, setInvitedNotice] = useState(false);
+  const [inviteError, setInviteError] = useState<string | null>(null);
+  const [inviteSubmitting, setInviteSubmitting] = useState(false);
+  const [revokingSlotId, setRevokingSlotId] = useState<string | null>(null);
+  const [companions, setCompanions] = useState<CompanionRecord[]>([]);
   const [travelerLimitError, setTravelerLimitError] = useState<string | null>(null);
+
+  const hasPlatinum = Boolean(
+    tier === 'PLATINUM' || isMasterKey || isTrialActive || isReferralPlatinumActive
+  );
+  const hasGold = Boolean(!hasPlatinum && tier === 'GOLD');
+  const canInviteCompanions = hasPlatinum || hasGold;
+  const isSharedMemberViewing = Boolean(trip.ownerUid && user && trip.ownerUid !== user.uid);
+
+  useEffect(() => {
+    if (!user || isSharedMemberViewing) {
+      setCompanions([]);
+      return;
+    }
+    const unsub = subscribeToOwnerCompanions(user.uid, setCompanions);
+    return () => unsub();
+  }, [user, isSharedMemberViewing]);
 
   const primaryTravelerFallback = isFr ? 'Voyageur principal (Vous)' : 'Primary Traveler (You)';
 
@@ -131,41 +164,147 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
     trackEvent('traveler_category_set', { category: selectedCategory });
   };
 
-  const handleCreateShareInvite = (e: React.FormEvent) => {
+  const handleCreateShareInvite = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!inviteEmail.trim()) return;
+    const cleanEmail = normalizeCompanionEmail(inviteEmail);
+    if (!cleanEmail) return;
+    setInviteError(null);
+    setInvitedNotice(false);
 
-    if (tier === 'FREE') {
-      if (openPaywall) {
-        openPaywall(
-          isFr
-            ? 'La collaboration familiale et avec vos compagnons de voyage est débloquée avec Gold (3,99 $/mois) et Platinum.'
-            : 'Family & companion trip collaboration is unlocked with Gold ($3.99/mo) and Platinum.'
+    if (!user) {
+      setInviteError(
+        isFr
+          ? 'Connectez-vous à votre compte GateReady pour envoyer une invitation synchronisée.'
+          : 'Please sign in to your GateReady account to send a cloud-synced collaboration invite.'
+      );
+      if (typeof window !== 'undefined') {
+        window.dispatchEvent(
+          new CustomEvent('gateready:open-account-sync', {
+            detail: { mode: 'signin', origin: 'workspace_banner' }
+          })
         );
       }
       return;
     }
 
-    const existingShares = trip.sharedWith || [];
-    const updated = [
-      ...existingShares,
-      {
-        email: inviteEmail.trim(),
-        role: inviteRole,
-        invitedAt: new Date().toISOString()
-      }
-    ];
+    if (isSharedMemberViewing) {
+      setInviteError(
+        isFr
+          ? 'Seul le propriétaire du voyage peut inviter ou gérer les compagnons.'
+          : 'Only the trip owner can invite or manage collaborators.'
+      );
+      return;
+    }
 
-    onUpdateTripDetails(trip.id, { sharedWith: updated });
-    setInviteEmail('');
-    setInvitedNotice(true);
-    setTimeout(() => setInvitedNotice(false), 4000);
-    trackEvent('trip_share_invite_create', { role: inviteRole });
+    if (!canInviteCompanions) {
+      if (openPaywall) {
+        openPaywall(
+          isFr
+            ? 'La collaboration familiale et avec vos compagnons de voyage est débloquée avec Gold (3,99 $/mois) et Platinum.'
+            : 'Family & companion trip collaboration is unlocked with Gold ($3.99/mo) and Platinum.',
+          { bypassValueMoment: true, context: 'traveler_limit', defaultShowPlans: true }
+        );
+      }
+      return;
+    }
+
+    setInviteSubmitting(true);
+    try {
+      const ownerTripIds = Array.from(
+        new Set(
+          [
+            trip.id,
+            ...trips
+              .filter((t) => !t.isDemo && !t.id.startsWith('trip-demo-') && (!t.ownerUid || t.ownerUid === user.uid))
+              .map((t) => t.id)
+          ].filter(Boolean)
+        )
+      );
+
+      await inviteCompanion({
+        ownerUid: user.uid,
+        ownerEmail: user.email || '',
+        ownerName: user.displayName || user.email || 'Traveler',
+        inviteeEmail: cleanEmail,
+        hasPlatinum,
+        hasGold,
+        existingCompanions: companions,
+        ownerTripIds
+      });
+
+      const existingShares = (trip.sharedWith || []).filter(
+        (s) => normalizeCompanionEmail(s.email) !== cleanEmail
+      );
+      const updatedShares = [
+        ...existingShares,
+        {
+          email: cleanEmail,
+          role: inviteRole,
+          invitedAt: new Date().toISOString()
+        }
+      ];
+
+      await onUpdateTripDetails(trip.id, { sharedWith: updatedShares });
+      setInviteEmail('');
+      setInvitedNotice(true);
+      setTimeout(() => setInvitedNotice(false), 5000);
+      trackEvent('trip_share_invite_create', { role: inviteRole });
+    } catch (err: any) {
+      const code = err?.message || '';
+      let msg = isFr
+        ? 'Impossible d’enregistrer l’invitation sur le serveur. Veuillez réessayer.'
+        : 'Unable to save the collaboration invite to the server. Please try again.';
+      if (code === 'INVALID_EMAIL') {
+        msg = isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.';
+      } else if (code === 'SELF_INVITE') {
+        msg = isFr ? 'Vous ne pouvez pas vous inviter vous-même.' : 'You cannot invite your own email address.';
+      } else if (code === 'ALREADY_INVITED') {
+        msg = isFr
+          ? 'Cette adresse courriel possède déjà une invitation active.'
+          : 'This email address already has an active invitation.';
+      } else if (code === 'GOLD_LIMIT_REACHED') {
+        msg = isFr
+          ? 'Votre forfait Gold comprend 1 place de compagnon. Passez à Platinum pour en ajouter davantage.'
+          : 'Your Gold plan includes 1 companion slot. Upgrade to Platinum for unlimited companions.';
+      } else if (code === 'PLAN_REQUIRED') {
+        msg = isFr
+          ? 'Passez à Gold ou Platinum pour inviter des compagnons.'
+          : 'Upgrade to Gold or Platinum to invite companions.';
+      }
+      setInviteError(msg);
+    } finally {
+      setInviteSubmitting(false);
+    }
+  };
+
+  const handleRevokeCollaborator = async (companion: CompanionRecord) => {
+    if (!user) return;
+    setRevokingSlotId(companion.slotId);
+    setInviteError(null);
+    try {
+      await revokeCompanion({ ownerUid: user.uid, companion });
+      const cleanEmail = normalizeCompanionEmail(companion.inviteeEmail);
+      const remainingShares = (trip.sharedWith || []).filter(
+        (s) => normalizeCompanionEmail(s.email) !== cleanEmail
+      );
+      await onUpdateTripDetails(trip.id, { sharedWith: remainingShares });
+    } catch {
+      setInviteError(
+        isFr
+          ? 'Erreur lors de la révocation de l’accès du compagnon.'
+          : 'Failed to revoke companion access.'
+      );
+    } finally {
+      setRevokingSlotId(null);
+    }
   };
 
   const handleCopyShareLink = () => {
     if (typeof window !== 'undefined') {
-      const shareUrl = `${window.location.origin}${lPath('/')}?tripId=${trip.id}&share=family`;
+      const targetOwnerUid = trip.ownerUid || user?.uid || '';
+      const shareUrl = targetOwnerUid
+        ? `${window.location.origin}${lPath('/dashboard')}?trip=${encodeURIComponent(trip.id)}&owner=${encodeURIComponent(targetOwnerUid)}`
+        : `${window.location.origin}${lPath('/dashboard')}?tripId=${encodeURIComponent(trip.id)}&share=family`;
       navigator.clipboard.writeText(shareUrl);
       setCopiedLink(true);
       setTimeout(() => setCopiedLink(false), 3000);
@@ -198,7 +337,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
         <div className="flex items-center gap-2 shrink-0">
           <button
             type="button"
-            onClick={() => setShowShareModal(true)}
+            onClick={() => {
+              setInviteError(null);
+              setInvitedNotice(false);
+              setShowShareModal(true);
+            }}
             className="h-10 px-4 rounded-xl bg-white hover:bg-purple-50 text-purple-950 font-black text-xs flex items-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
           >
             <Share2 className="w-4 h-4 text-purple-600" />
@@ -466,25 +609,84 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
 
               <button
                 type="submit"
-                className="w-full h-10 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
+                disabled={inviteSubmitting}
+                className="w-full h-10 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <Mail className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Envoyer l’invitation de collaboration' : 'Send Collaboration Invite'}</span>
+                <span>
+                  {inviteSubmitting
+                    ? (isFr ? 'Enregistrement de l’invitation…' : 'Sending invitation…')
+                    : (isFr ? 'Envoyer l’invitation de collaboration' : 'Send Collaboration Invite')}
+                </span>
               </button>
             </form>
 
+            {inviteError && (
+              <div role="alert" className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-800 dark:text-rose-200 border border-rose-200 dark:border-rose-800 text-xs flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
+                <span>{inviteError}</span>
+              </div>
+            )}
+
             {invitedNotice && (
-              <div className="p-3 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-600" />
+              <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>
-                  {isFr ? 'Invitation de collaboration enregistrée avec succès !' : 'Collaboration invite recorded successfully!'}
+                  {isFr
+                    ? 'Invitation enregistrée ! Votre compagnon verra ce voyage dès sa connexion.'
+                    : 'Invitation saved! Your companion will see this shared trip when they sign in.'}
                 </span>
+              </div>
+            )}
+
+            {!isSharedMemberViewing && companions.filter((c) => c.status === 'PENDING' || c.status === 'ACCEPTED').length > 0 && (
+              <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  {isFr ? 'Compagnons actifs et en attente' : 'Active & Pending Collaborators'}
+                </p>
+                <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                  {companions
+                    .filter((c) => c.status === 'PENDING' || c.status === 'ACCEPTED')
+                    .map((c) => {
+                      const isAccepted = c.status === 'ACCEPTED';
+                      const isBusy = revokingSlotId === c.slotId;
+                      return (
+                        <div
+                          key={c.slotId}
+                          className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2 text-xs"
+                        >
+                          <div className="min-w-0">
+                            <p className="font-bold text-slate-800 dark:text-slate-100 truncate">
+                              {c.inviteeName ? `${c.inviteeName} (${c.inviteeEmail})` : c.inviteeEmail}
+                            </p>
+                            <span
+                              className={`inline-flex items-center gap-1 text-[10px] font-bold mt-0.5 ${
+                                isAccepted ? 'text-emerald-600 dark:text-emerald-400' : 'text-amber-600 dark:text-amber-400'
+                              }`}
+                            >
+                              {isAccepted ? <Check className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                              <span>{isAccepted ? (isFr ? 'Acceptée' : 'Accepted') : (isFr ? 'En attente' : 'Pending')}</span>
+                            </span>
+                          </div>
+                          <button
+                            type="button"
+                            disabled={isBusy}
+                            onClick={() => handleRevokeCollaborator(c)}
+                            className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold text-[11px] flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>{isBusy ? (isFr ? 'Révocation…' : 'Revoking…') : (isFr ? 'Révoquer' : 'Revoke')}</span>
+                          </button>
+                        </div>
+                      );
+                    })}
+                </div>
               </div>
             )}
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="text-[11px] text-slate-400">
-                {isFr ? 'Ou partager un lien de lecture :' : 'Or share instant read link:'}
+                {isFr ? 'Ou partager un lien direct :' : 'Or share direct trip link:'}
               </span>
               <button
                 type="button"

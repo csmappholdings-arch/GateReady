@@ -620,6 +620,12 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     setCloudSyncStatus('syncing');
     saveTripToCloud(targetOwnerUid, updatedTrip)
       .then(() => {
+        setTimeout(() => {
+          const cur = recentLocalUpdatesRef.current.get(updatedTrip.id);
+          if (cur && cur.trip === updatedTrip) {
+            recentLocalUpdatesRef.current.delete(updatedTrip.id);
+          }
+        }, 500);
         setCloudSyncStatus('synced');
         setLastSyncedAt(new Date());
       })
@@ -1505,6 +1511,12 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setCloudSyncStatus('syncing');
       try {
         await saveTripToCloud(targetOwnerUid, updated);
+        setTimeout(() => {
+          const cur = recentLocalUpdatesRef.current.get(tripId);
+          if (cur && cur.trip === updated) {
+            recentLocalUpdatesRef.current.delete(tripId);
+          }
+        }, 500);
         setCloudSyncStatus('synced');
         setLastSyncedAt(new Date());
       } catch (err: any) {

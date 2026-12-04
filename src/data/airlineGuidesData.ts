@@ -41,7 +41,7 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   }
 
   if (id === 'finnair') {
-    return `Finnair Economy Classic and Flex fares include 1 free checked bag up to ${limits.checkedLimit} (${limits.checkedWeightLimit}), while Business Class includes 2 bags up to 70 lbs (32 kg) each. Carry-on allowance is ${limits.carryOnLimit} plus an under-seat personal item (${limits.personalLimit.replace(' under seat', '')}) with a combined 17.6 lbs (8 kg) weight limit on Superlight and Classic fares (Superlight includes an under-seat personal bag only unless an overhead bag is added). When a checked bag is not included in your ticket (Superlight or Light), the 1st checked bag costs €30 online (€60 for a 2nd bag; +€60 overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
+    return `Finnair Economy Classic and Flex fares include 1 free checked bag up to ${limits.checkedLimit} (${limits.checkedWeightLimit}), while Business Class includes 2 bags up to 70 lbs (32 kg) each. Carry-on allowance is ${limits.carryOnLimit} plus an under-seat personal item (${limits.personalLimit.replace(' under seat', '')}) with a combined 17.6 lbs (8 kg) weight limit on Superlight and Classic fares (Superlight includes an under-seat personal bag only unless an overhead bag is added). When a checked bag is not included in your ticket (Superlight or Light), the 1st checked bag starts at €30 online within Europe (€90 on North America transatlantic routes; €60 within Europe / €100 transatlantic for a 2nd bag; +€60 overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
   }
 
   if (id === 'singapore') {
@@ -49,7 +49,7 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   }
 
   if (id === 'porter') {
-    return `Porter Airlines carry-on size is ${limits.carryOnLimit} (personal item: 17 x 13 x 6 in / 43 x 33 x 16 cm free on all fares). Under Porter Airlines' baggage policy, PorterClassic Standard and PorterReserve include a free overhead carry-on (approx 20 lbs / 9 kg, liftable unassisted), whereas PorterClassic Basic allows a personal item only (no overhead carry-on included). Checked bags up to 50 lbs (23 kg) are CAD $35 for the 1st bag online and CAD $50 for the 2nd bag (PorterReserve includes 2 checked bags). Verified ${fees.lastVerified}.`;
+    return `Porter Airlines carry-on size is ${limits.carryOnLimit} (personal item: 17 x 13 x 6 in / 43 x 33 x 16 cm free on all fares). Under Porter Airlines' baggage policy, PorterClassic Standard and PorterReserve include a free overhead carry-on (approx 20 lbs / 9 kg, liftable unassisted), whereas PorterClassic Basic allows a personal item only on Canada, US & Sun flights (an overhead carry-on is included on transatlantic Canada–Europe Basic fares). On Canada/US routes, checked bags up to 50 lbs (23 kg) are CAD $35 for the 1st bag online and CAD $50 for the 2nd bag; on transatlantic flights, PorterClassic Standard includes 1 free checked bag (Basic 1st bag CAD $85 / €60; PorterReserve includes 2 checked bags). Verified ${fees.lastVerified}.`;
   }
 
   if (id === 'turkish') {

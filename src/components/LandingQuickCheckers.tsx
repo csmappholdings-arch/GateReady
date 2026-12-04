@@ -10,6 +10,8 @@ import {
 } from 'lucide-react';
 import { AdPlacement } from './AdPlacement';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useAuthOptional } from '../context/AuthContext';
+import { useSubscriptionOptional } from '../context/SubscriptionContext';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
@@ -25,6 +27,10 @@ interface LandingQuickCheckersProps {
 
 const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () => {
   const { isFr, lPath } = useLanguage();
+  const auth = useAuthOptional();
+  const sub = useSubscriptionOptional();
+  const isPro = sub?.isPro ?? false;
+  const isAccountResolving = Boolean(auth?.loading || sub?.isResolvingTier);
 
   return (
     <section className="w-full max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-6 sm:py-8" id="travel-requirements-hub">
@@ -148,9 +154,17 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
               </h3>
               <p className="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-0.5">
-                {isFr
-                  ? `Boeing 737 gratuit · ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+`
-                  : `Boeing 737 Free Preview · ${CABIN_INTEL_FAMILY_COUNT} on Silver+`}
+                {isAccountResolving
+                  ? (isFr
+                      ? 'Capacité des coffres, sièges et prises'
+                      : 'Overhead Bins, Seat Dimensions & Power')
+                  : isPro
+                    ? (isFr
+                        ? `Les ${CABIN_INTEL_FAMILY_COUNT} familles incluses`
+                        : `All ${CABIN_INTEL_FAMILY_COUNT} families included`)
+                    : (isFr
+                        ? `Boeing 737 gratuit · ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+`
+                        : `Boeing 737 Free Preview · ${CABIN_INTEL_FAMILY_COUNT} on Silver+`)}
               </p>
             </div>
 

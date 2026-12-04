@@ -1,23 +1,45 @@
 import React, { useState } from 'react';
 import { PageLayout } from './PageLayout';
-import { ChevronDown, Mail } from 'lucide-react';
+import { ChevronDown, Mail, Clock } from 'lucide-react';
 import { MAIN_FAQS } from '../data/faqData';
 import { MAIN_FAQS_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
 
-function renderAnswerText(answer: string): React.ReactNode {
+function renderAnswerText(answer: string, privacyHref: string): React.ReactNode {
   const email = 'csmappholdings@gmail.com';
-  if (!answer.includes(email)) {
-    return <p>{answer}</p>;
-  }
-  const parts = answer.split(email);
+  const privacyEn = 'Privacy Policy (/privacy)';
+  const privacyFr = 'Politique de confidentialité (/fr/privacy)';
+  const tokenRegex = new RegExp(
+    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy\\)|Politique de confidentialité \\(/fr/privacy\\))`,
+    'g'
+  );
+  const parts = answer.split(tokenRegex);
   return (
     <p>
-      {parts[0]}
-      <a href={`mailto:${email}`} className="font-bold underline text-purple-600 dark:text-purple-400">
-        {email}
-      </a>
-      {parts.slice(1).join(email)}
+      {parts.map((part, idx) => {
+        if (part === email) {
+          return (
+            <a key={idx} href={`mailto:${email}`} className="font-bold underline text-purple-600 dark:text-purple-400">
+              {email}
+            </a>
+          );
+        }
+        if (part === privacyEn) {
+          return (
+            <a key={idx} href={privacyHref} className="font-bold underline text-purple-600 dark:text-purple-400">
+              Privacy Policy
+            </a>
+          );
+        }
+        if (part === privacyFr) {
+          return (
+            <a key={idx} href={privacyHref} className="font-bold underline text-purple-600 dark:text-purple-400">
+              Politique de confidentialité
+            </a>
+          );
+        }
+        return <React.Fragment key={idx}>{part}</React.Fragment>;
+      })}
     </p>
   );
 }
@@ -26,6 +48,7 @@ export const FaqPage: React.FC = () => {
   const [openIndices, setOpenIndices] = useState<Set<number>>(() => new Set([0]));
   const { isFr, lPath } = useLanguage();
   const faqs = isFr ? MAIN_FAQS_FR : MAIN_FAQS;
+  const privacyHref = lPath('/privacy');
 
   const toggle = (idx: number) => {
     setOpenIndices((prev) => {
@@ -41,6 +64,11 @@ export const FaqPage: React.FC = () => {
 
   return (
     <PageLayout pathname="/faq">
+      <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
+        <Clock className="w-4 h-4 text-purple-600" />
+        <span>{isFr ? 'Dernière mise à jour : 4 décembre 2026' : 'Last updated: December 4, 2026'}</span>
+      </div>
+
       <section className="space-y-3">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
           {isFr ? 'Des réponses claires à vos questions de voyage' : 'Clear Answers to Traveler Questions'}
@@ -75,7 +103,7 @@ export const FaqPage: React.FC = () => {
               </button>
               {isOpen && (
                 <div className="px-5 pb-5 pt-1 text-slate-700 dark:text-slate-300 text-xs sm:text-sm leading-relaxed border-t border-purple-100/60 dark:border-purple-900/40">
-                  {renderAnswerText(faq.answer)}
+                  {renderAnswerText(faq.answer, privacyHref)}
                 </div>
               )}
             </div>

@@ -4,6 +4,7 @@ import { calculateTripBaggageFees, BagFeeCalculationResult } from '../data/bagga
 import { getBagWeightBreakdown } from '../utils/bagWeightAnalysis';
 import { useLanguage } from '../i18n/LanguageContext';
 import { translateBagFeeResult, formatFeeAmountFr } from '../i18n/airlinesFr';
+import { deriveRouteRegionFromTrip } from '../data/routeRegions';
 import { 
   Receipt, 
   ChevronDown, 
@@ -48,11 +49,16 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
     });
   }, [trip.bags, lang]);
 
+  const derivedRouteRegion = useMemo(() => {
+    if (!isFlight) return undefined;
+    return deriveRouteRegionFromTrip(trip.originCity, trip.destinationCity, trip.destinationCountry);
+  }, [isFlight, trip.originCity, trip.destinationCity, trip.destinationCountry]);
+
   // Fee calculation from static published fee table
   const rawFeeResult: BagFeeCalculationResult | null = useMemo(() => {
     if (!isFlight || !hasAirline) return null;
-    return calculateTripBaggageFees(airlineName, bagsWithWeights, trip.seatClassOrCarSize, trip.fareFamily);
-  }, [isFlight, hasAirline, airlineName, bagsWithWeights, trip.seatClassOrCarSize, trip.fareFamily]);
+    return calculateTripBaggageFees(airlineName, bagsWithWeights, trip.seatClassOrCarSize, trip.fareFamily, derivedRouteRegion);
+  }, [isFlight, hasAirline, airlineName, bagsWithWeights, trip.seatClassOrCarSize, trip.fareFamily, derivedRouteRegion]);
 
   const feeResult: BagFeeCalculationResult | null = useMemo(() => {
     return translateBagFeeResult(rawFeeResult, lang);
@@ -200,6 +206,14 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                     <span className="text-slate-300 dark:text-slate-700">·</span>
                     <span className="text-[11px] font-semibold text-purple-700 dark:text-purple-300">
                       {feeResult.fareFamilyName}
+                    </span>
+                  </>
+                )}
+                {feeResult.routeRegionLabel && (
+                  <>
+                    <span className="text-slate-300 dark:text-slate-700">·</span>
+                    <span className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300">
+                      {feeResult.routeRegionLabel}
                     </span>
                   </>
                 )}

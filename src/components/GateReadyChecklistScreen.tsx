@@ -9,6 +9,9 @@ import { airlineLimits } from '../data/allowances';
 import { markValueMomentReached } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getBagTypeLabelFr, getModeLabelFr } from '../i18n/appFr';
+import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
+import { localizeFareFamily } from '../i18n/airlinesFr';
 import { 
   CheckCircle2, 
   AlertCircle, 
@@ -128,9 +131,19 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
     let summary = isFr
       ? `${isFlight ? '✈️ PRÊT POUR L’EMBARQUEMENT' : 'PRÊT POUR LE DÉPART'} — RÉSUMÉ : ${trip.name}\n`
       : `${isFlight ? '✈️ GATE READY' : 'DEPARTURE READY'} PACKING SUMMARY: ${trip.name}\n`;
+    const flightRouteRegion = isFlight
+      ? deriveRouteRegionFromTrip(trip.originCity, trip.destinationCity, trip.destinationCountry)
+      : undefined;
+    const matchedFare =
+      isFlight && trip.companyName && trip.fareFamily
+        ? getAirlineFareFamilies(trip.companyName, flightRouteRegion).find((f) => f.id === trip.fareFamily)
+        : undefined;
+    const tierLabel = matchedFare
+      ? `${localizeFareFamily(matchedFare, trip.companyName || '', lang).name}${flightRouteRegion ? ` · ${getRouteRegionShortLabel(flightRouteRegion, lang)}` : ''}`
+      : trip.seatClassOrCarSize || 'Standard';
     summary += isFr
-      ? `Transporteur : ${trip.companyName || trip.travelType} (${trip.seatClassOrCarSize || 'Standard'})\n`
-      : `Carrier: ${trip.companyName || trip.travelType} (${trip.seatClassOrCarSize || 'Standard'})\n`;
+      ? `Transporteur : ${trip.companyName || trip.travelType} (${tierLabel})\n`
+      : `Carrier: ${trip.companyName || trip.travelType} (${tierLabel})\n`;
     summary += `${isFr ? 'Voyageurs :' : 'Travelers:'} ${familyMembers.join(', ')}\n`;
     summary += `${isFr ? 'Poids total :' : 'Total Weight:'} ${displayTotalWeight}\n`;
     summary += isFr

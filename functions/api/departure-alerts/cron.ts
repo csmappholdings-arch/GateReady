@@ -15,6 +15,7 @@ async function handleCron(context: { request: Request; env: DepartureAlertsEnv }
     context.request.headers.get('X-Cron-Secret') || extractBearerToken(context.request) || '';
 
   if (!secret) {
+    console.error('[Pages /api/departure-alerts/cron] Missing DEPARTURE_ALERTS_CRON_SECRET runtime secret.');
     return new Response(
       JSON.stringify({
         ok: false,
@@ -25,6 +26,7 @@ async function handleCron(context: { request: Request; env: DepartureAlertsEnv }
   }
 
   if (providedHeader !== secret) {
+    console.error('[Pages /api/departure-alerts/cron] Rejected unauthorized cron request.');
     return new Response(
       JSON.stringify({ ok: false, error: 'Unauthorized cron request.' }),
       { status: 401, headers: CORS_HEADERS }
@@ -34,9 +36,8 @@ async function handleCron(context: { request: Request; env: DepartureAlertsEnv }
   const summary = await processAllDueSubscribers(context.env);
   return new Response(
     JSON.stringify({
-      ok: true,
-      ...summary,
-      ranAt: new Date().toISOString()
+      ok: summary.errors.length === 0 || summary.sentCount > 0,
+      ...summary
     }),
     { status: 200, headers: CORS_HEADERS }
   );

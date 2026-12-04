@@ -683,9 +683,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                   : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? `Capacité des coffres, dimensions des sièges et prises USB/CA. Boeing 737 gratuit ; ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+.`
-                  : `Overhead bin space, seat pitch/width, and USB/AC outlets. Boeing 737 free preview; all ${CABIN_INTEL_FAMILY_COUNT} on Silver+.`}
+                {isAccountResolving
+                  ? (isFr
+                      ? 'Capacité des coffres à bagages, dimensions des sièges et prises USB/CA.'
+                      : 'Overhead bin space, seat pitch/width, and USB/AC outlets.')
+                  : isPro
+                    ? (isFr
+                        ? `Les ${CABIN_INTEL_FAMILY_COUNT} familles incluses — capacité des coffres, dimensions des sièges et prises USB/CA.`
+                        : `All ${CABIN_INTEL_FAMILY_COUNT} families included — overhead bin space, seat pitch/width, and USB/AC outlets.`)
+                    : (isFr
+                        ? `Capacité des coffres, dimensions des sièges et prises USB/CA. Boeing 737 gratuit ; ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+.`
+                        : `Overhead bin space, seat pitch/width, and USB/AC outlets. Boeing 737 free preview; all ${CABIN_INTEL_FAMILY_COUNT} on Silver+.`)}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">

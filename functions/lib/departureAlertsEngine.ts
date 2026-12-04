@@ -27,6 +27,13 @@ export interface SentMarkRecord {
   previewUrl?: string;
 }
 
+export interface FailedMarkRecord {
+  failedAt: string;
+  reason: string;
+  provider?: string;
+  statusCode?: number;
+}
+
 export interface DepartureMarkState {
   markKey: string;
   tripId: string;
@@ -35,8 +42,10 @@ export interface DepartureMarkState {
   trigger: DepartureTrigger;
   departureAt: string;
   scheduledAt: string;
-  status: 'SENT' | 'SCHEDULED' | 'DISABLED' | 'NO_EMAIL' | 'PAST';
+  status: 'SENT' | 'FAILED' | 'SCHEDULED' | 'MISSED' | 'DISABLED' | 'NO_EMAIL' | 'PAST';
   sentAt?: string;
+  failedAt?: string;
+  failureReason?: string;
 }
 
 export interface SubscriberAlertRecord {
@@ -48,6 +57,7 @@ export interface SubscriberAlertRecord {
   trips: ServerAlertTripInput[];
   marks: DepartureMarkState[];
   sentMarks: Record<string, SentMarkRecord>;
+  failedMarks?: Record<string, FailedMarkRecord>;
   updatedAt: string;
 }
 
@@ -126,11 +136,41 @@ export function parseDepartureTimestampMs(
   return Number.isNaN(utcMs) ? null : utcMs;
 }
 
+const MILESTONE_PREF_MAP: Record<DepartureTrigger, keyof ServerNotificationPrefs> = {
+  '14_DAYS': 'fourteenDaysNotice',
+  '7_DAYS': 'sevenDaysNotice',
+  '3_DAYS': 'threeDaysNotice',
+  '24_HOURS': 'twentyFourHoursNotice'
+};
+
+export function toPlainLanguageFailureReason(err: unknown): string {
+  const msg = err instanceof Error ? err.message : String(err || 'Unknown delivery error');
+  const lower = msg.toLowerCase();
+  if (lower.includes('missing resend_api_key') || lower.includes('not configured')) {
+    return 'Email delivery is not configured on the server (missing RESEND_API_KEY).';
+  }
+  if (lower.includes('(401)') || lower.includes('(403)') || lower.includes('unauthorized') || lower.includes('forbidden')) {
+    return 'Email provider rejected the server API key (unauthorized).';
+  }
+  if (lower.includes('(422)') || lower.includes('validation')) {
+    return 'Email provider rejected the sender or recipient address format.';
+  }
+  if (lower.includes('(429)') || lower.includes('rate limit')) {
+    return 'Email provider rate limit reached; delivery will retry automatically.';
+  }
+  if (/\(5\d\d\)/.test(lower)) {
+    return 'Email provider experienced a temporary server error; delivery will retry automatically.';
+  }
+  return msg.slice(0, 180);
+}
+
 export function computeMarksForSubscriber(
   record: SubscriberAlertRecord,
   nowMs = Date.now()
 ): DepartureMarkState[] {
   const hasEmail = Boolean(record.email && record.email.includes('@'));
+  const sentMarks = record.sentMarks || {};
+  const failedMarks = record.failedMarks || {};
   const marks: DepartureMarkState[] = [];
 
   for (const trip of record.trips) {
@@ -145,7 +185,8 @@ export function computeMarksForSubscriber(
     for (const milestone of MILESTONE_OFFSETS_MS) {
       const scheduledMs = departureMs - milestone.offsetMs;
       const markKey = `${trip.id}::${trip.departureDate}::${milestone.trigger}`;
-      const sentInfo = record.sentMarks[markKey];
+      const sentInfo = sentMarks[markKey];
+      const failedInfo = failedMarks[markKey];
       const toggleOn = Boolean(record.prefs.enabled && record.prefs[milestone.prefKey]);
 
       let status: DepartureMarkState['status'];
@@ -155,8 +196,12 @@ export function computeMarksForSubscriber(
         status = 'NO_EMAIL';
       } else if (!toggleOn) {
         status = 'DISABLED';
+      } else if (failedInfo) {
+        status = 'FAILED';
       } else if (departureMs <= nowMs) {
         status = 'PAST';
+      } else if (scheduledMs <= nowMs) {
+        status = 'MISSED';
       } else {
         status = 'SCHEDULED';
       }
@@ -170,7 +215,9 @@ export function computeMarksForSubscriber(
         departureAt: new Date(departureMs).toISOString(),
         scheduledAt: new Date(scheduledMs).toISOString(),
         status,
-        sentAt: sentInfo?.sentAt
+        sentAt: sentInfo?.sentAt,
+        failedAt: !sentInfo ? failedInfo?.failedAt : undefined,
+        failureReason: !sentInfo ? failedInfo?.reason : undefined
       });
     }
   }
@@ -363,8 +410,11 @@ export async function sendEmailViaConfiguredProvider(
 
     const respText = await resp.text();
     if (!resp.ok) {
-      console.error(`[DepartureAlerts] Resend API error status=${resp.status} body=${respText}`);
-      throw new Error(`Resend API error (${resp.status}): ${respText}`);
+      console.error(`[DepartureAlerts] Resend API error status=${resp.status} to=${cleanEmail} body=${respText}`);
+      throw Object.assign(new Error(`Resend API error (${resp.status}): ${respText}`), {
+        statusCode: resp.status,
+        provider: 'resend'
+      });
     }
 
     let parsedId: string | undefined;
@@ -373,7 +423,7 @@ export async function sendEmailViaConfiguredProvider(
       parsedId = parsed?.id;
     } catch {}
 
-    console.log(`[DepartureAlerts] Sent email via Resend id=${parsedId || 'n/a'} to=${cleanEmail}`);
+    console.log(`[DepartureAlerts] Resend response status=${resp.status} id=${parsedId || 'n/a'} to=${cleanEmail}`);
     return { provider: 'resend', id: parsedId };
   }
 
@@ -396,17 +446,22 @@ export async function sendEmailViaConfiguredProvider(
     });
 
     if (resp.status === 202 || resp.ok) {
-      console.log(`[DepartureAlerts] Sent email via SendGrid to=${cleanEmail}`);
+      console.log(`[DepartureAlerts] SendGrid response status=${resp.status} to=${cleanEmail}`);
       return { provider: 'sendgrid' };
     }
 
     const errText = await resp.text();
-    console.error(`[DepartureAlerts] SendGrid API error status=${resp.status} body=${errText}`);
-    throw new Error(`SendGrid API error (${resp.status}): ${errText}`);
+    console.error(`[DepartureAlerts] SendGrid API error status=${resp.status} to=${cleanEmail} body=${errText}`);
+    throw Object.assign(new Error(`SendGrid API error (${resp.status}): ${errText}`), {
+      statusCode: resp.status,
+      provider: 'sendgrid'
+    });
   }
 
-  console.error('[DepartureAlerts] Missing RESEND_API_KEY / SENDGRID_API_KEY in environment');
-  throw new Error('Email provider is not configured on the server (missing RESEND_API_KEY).');
+  console.error('[DepartureAlerts] Missing RESEND_API_KEY / SENDGRID_API_KEY in runtime environment');
+  throw Object.assign(new Error('Email provider is not configured on the server (missing RESEND_API_KEY).'), {
+    provider: 'none'
+  });
 }
 
 // --- Firestore REST helpers (zero-dependency Web Crypto RS256 service account + ID token) ---
@@ -438,7 +493,10 @@ let cachedServiceToken: { token: string; expiresAtMs: number; projectId: string 
 async function getServiceAccountAccessToken(
   env: DepartureAlertsEnv
 ): Promise<{ token: string; projectId: string } | null> {
-  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) return null;
+  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    console.error('[DepartureAlerts] FIREBASE_SERVICE_ACCOUNT_JSON secret is missing from runtime environment.');
+    return null;
+  }
   const nowMs = Date.now();
   if (cachedServiceToken && cachedServiceToken.expiresAtMs - 120_000 > nowMs) {
     return { token: cachedServiceToken.token, projectId: cachedServiceToken.projectId };
@@ -452,7 +510,10 @@ async function getServiceAccountAccessToken(
     return null;
   }
 
-  if (!sa.client_email || !sa.private_key) return null;
+  if (!sa.client_email || !sa.private_key) {
+    console.error('[DepartureAlerts] FIREBASE_SERVICE_ACCOUNT_JSON is missing client_email or private_key.');
+    return null;
+  }
   const projectId = env.FIREBASE_PROJECT_ID || sa.project_id || DEFAULT_FIREBASE_PROJECT;
   const iat = Math.floor(nowMs / 1000);
   const exp = iat + 3600;
@@ -571,6 +632,7 @@ function firestoreDocToRecord(docJson: any): SubscriberAlertRecord | null {
     trips: Array.isArray(plain.trips) ? plain.trips : [],
     marks: [],
     sentMarks: plain.sentMarks && typeof plain.sentMarks === 'object' ? plain.sentMarks : {},
+    failedMarks: plain.failedMarks && typeof plain.failedMarks === 'object' ? plain.failedMarks : {},
     updatedAt: typeof plain.updatedAt === 'string' ? plain.updatedAt : new Date().toISOString()
   };
   record.marks = computeMarksForSubscriber(record);
@@ -592,10 +654,16 @@ async function readFromFirestore(
     const resp = await fetch(url, {
       headers: { Authorization: `Bearer ${authToken}` }
     });
-    if (!resp.ok) return null;
+    if (!resp.ok) {
+      if (resp.status !== 404) {
+        console.error(`[DepartureAlerts] Firestore REST read failed status=${resp.status} key=${subscriberKey}`);
+      }
+      return null;
+    }
     const data = await resp.json();
     return firestoreDocToRecord(data);
-  } catch {
+  } catch (err) {
+    console.error(`[DepartureAlerts] Firestore REST read exception key=${subscriberKey}:`, err);
     return null;
   }
 }
@@ -620,6 +688,7 @@ async function writeToFirestore(
     prefs: toFirestoreValue(record.prefs),
     trips: toFirestoreValue(record.trips),
     sentMarks: toFirestoreValue(record.sentMarks),
+    failedMarks: toFirestoreValue(record.failedMarks || {}),
     updatedAt: toFirestoreValue(record.updatedAt)
   };
 
@@ -724,22 +793,42 @@ export async function processDueMarksForRecord(
   record: SubscriberAlertRecord,
   userBearerToken?: string,
   nowMs = Date.now()
-): Promise<{ sentCount: number; errors: string[]; updatedRecord: SubscriberAlertRecord }> {
+): Promise<{
+  dueMarksCount: number;
+  attemptedCount: number;
+  sentCount: number;
+  failedCount: number;
+  errors: string[];
+  updatedRecord: SubscriberAlertRecord;
+}> {
   const errors: string[] = [];
+  let dueMarksCount = 0;
+  let attemptedCount = 0;
   let sentCount = 0;
+  let failedCount = 0;
+  let dirty = false;
+
+  record.sentMarks = record.sentMarks || {};
+  record.failedMarks = record.failedMarks || {};
 
   if (!record.email || !record.email.includes('@')) {
     record.marks = computeMarksForSubscriber(record, nowMs);
-    return { sentCount: 0, errors, updatedRecord: record };
+    return { dueMarksCount: 0, attemptedCount: 0, sentCount: 0, failedCount: 0, errors, updatedRecord: record };
   }
 
+  const emailProviderConfigured = Boolean(env.RESEND_API_KEY || env.SENDGRID_API_KEY);
   const marks = computeMarksForSubscriber(record, nowMs);
+
   for (const mark of marks) {
-    if (mark.status !== 'SCHEDULED') continue;
+    const toggleOn = Boolean(record.prefs?.enabled && record.prefs?.[MILESTONE_PREF_MAP[mark.trigger]]);
+    if (!toggleOn) continue;
+    if (record.sentMarks[mark.markKey]) continue;
+
     const scheduledMs = new Date(mark.scheduledAt).getTime();
     const departureMs = new Date(mark.departureAt).getTime();
     if (!(scheduledMs <= nowMs && nowMs < departureMs)) continue;
-    if (record.sentMarks[mark.markKey]) continue;
+
+    dueMarksCount += 1;
 
     // Cross-worker KV duplicate guard
     if (env.DEPARTURE_ALERTS_KV) {
@@ -747,14 +836,29 @@ export async function processDueMarksForRecord(
       if (kvSent) {
         try {
           record.sentMarks[mark.markKey] = JSON.parse(kvSent);
+          if (record.failedMarks[mark.markKey]) {
+            delete record.failedMarks[mark.markKey];
+          }
+          dirty = true;
           continue;
         } catch {}
+      }
+    }
+
+    const existingFailure = record.failedMarks[mark.markKey];
+    if (existingFailure?.failedAt) {
+      const msSinceFailure = nowMs - new Date(existingFailure.failedAt).getTime();
+      const wasMissingProviderNowConfigured =
+        emailProviderConfigured && existingFailure.reason.toLowerCase().includes('missing resend_api_key');
+      if (!wasMissingProviderNowConfigured && msSinceFailure < 2 * 60 * 1000) {
+        continue;
       }
     }
 
     const trip = record.trips.find((t) => t.id === mark.tripId);
     if (!trip) continue;
 
+    attemptedCount += 1;
     try {
       const payload = buildDepartureAlertEmailContent({
         lang: record.lang,
@@ -775,8 +879,12 @@ export async function processDueMarksForRecord(
         id: dispatched.id
       };
       record.sentMarks[mark.markKey] = sentEntry;
+      if (record.failedMarks[mark.markKey]) {
+        delete record.failedMarks[mark.markKey];
+      }
       record.updatedAt = sentEntry.sentAt;
       sentCount += 1;
+      dirty = true;
 
       if (env.DEPARTURE_ALERTS_KV) {
         await env.DEPARTURE_ALERTS_KV.put(
@@ -785,17 +893,30 @@ export async function processDueMarksForRecord(
         );
       }
     } catch (err: any) {
-      const msg = err?.message || String(err);
-      errors.push(`${mark.markKey}: ${msg}`);
+      const reason = toPlainLanguageFailureReason(err);
+      const statusCode = typeof err?.statusCode === 'number' ? err.statusCode : undefined;
+      const provider = typeof err?.provider === 'string' ? err.provider : undefined;
+      const failedAt = new Date().toISOString();
+
+      record.failedMarks[mark.markKey] = {
+        failedAt,
+        reason,
+        ...(provider ? { provider } : {}),
+        ...(statusCode ? { statusCode } : {})
+      };
+      record.updatedAt = failedAt;
+      failedCount += 1;
+      dirty = true;
+      errors.push(`${mark.markKey}: ${err?.message || reason}`);
     }
   }
 
   record.marks = computeMarksForSubscriber(record, Date.now());
-  if (sentCount > 0) {
+  if (dirty) {
     await persistSubscriberRecord(env, record, userBearerToken);
   }
 
-  return { sentCount, errors, updatedRecord: record };
+  return { dueMarksCount, attemptedCount, sentCount, failedCount, errors, updatedRecord: record };
 }
 
 export function normalizeSyncPayload(body: any): {
@@ -852,6 +973,14 @@ export async function handleSyncAlertsRequest(
   const mergedSentMarks: Record<string, SentMarkRecord> = {
     ...(existing?.sentMarks || {})
   };
+  const mergedFailedMarks: Record<string, FailedMarkRecord> = {};
+  if (existing?.failedMarks) {
+    for (const [k, v] of Object.entries(existing.failedMarks)) {
+      if (!mergedSentMarks[k]) {
+        mergedFailedMarks[k] = v;
+      }
+    }
+  }
 
   const record: SubscriberAlertRecord = {
     subscriberKey: normalized.subscriberKey,
@@ -862,25 +991,44 @@ export async function handleSyncAlertsRequest(
     trips: normalized.trips,
     marks: [],
     sentMarks: mergedSentMarks,
+    failedMarks: mergedFailedMarks,
     updatedAt: new Date().toISOString()
   };
   record.marks = computeMarksForSubscriber(record);
 
   const { storageMode } = await persistSubscriberRecord(env, record, userBearerToken);
-  const { sentCount, errors, updatedRecord } = await processDueMarksForRecord(
+  const { dueMarksCount, attemptedCount, sentCount, failedCount, errors, updatedRecord } = await processDueMarksForRecord(
     env,
     record,
     userBearerToken
   );
 
   const nowIso = new Date().toISOString();
+  console.log(
+    '[DepartureAlertsSync]',
+    JSON.stringify({
+      ranAt: nowIso,
+      subscriberKey: updatedRecord.subscriberKey,
+      storageMode,
+      dueMarksCount,
+      attemptedCount,
+      sentCount,
+      failedCount,
+      emailProviderConfigured: Boolean(env.RESEND_API_KEY || env.SENDGRID_API_KEY)
+    })
+  );
+
   return {
     ok: true,
     subscriberKey: updatedRecord.subscriberKey,
     email: updatedRecord.email,
     marks: updatedRecord.marks,
     sentMarks: updatedRecord.sentMarks,
+    failedMarks: updatedRecord.failedMarks || {},
+    dueMarksCount,
+    attemptedCount,
     sentNow: sentCount,
+    failedNow: failedCount,
     deliveryErrors: errors.length > 0 ? errors : undefined,
     emailProviderConfigured: Boolean(env.RESEND_API_KEY || env.SENDGRID_API_KEY),
     storageMode,
@@ -913,6 +1061,7 @@ export async function handleStatusAlertsRequest(
     email: record?.email || '',
     marks: record ? computeMarksForSubscriber(record) : [],
     sentMarks: record?.sentMarks || {},
+    failedMarks: record?.failedMarks || {},
     deliveryErrors: errors.length > 0 ? errors : undefined,
     emailProviderConfigured: Boolean(env.RESEND_API_KEY || env.SENDGRID_API_KEY),
     persistentStoreConfigured: Boolean(env.DEPARTURE_ALERTS_KV || env.FIREBASE_SERVICE_ACCOUNT_JSON),
@@ -925,11 +1074,35 @@ export async function handleStatusAlertsRequest(
 
 export async function processAllDueSubscribers(
   env: DepartureAlertsEnv
-): Promise<{ checkedSubscribers: number; sentCount: number; errors: string[] }> {
+): Promise<{
+  ranAt: string;
+  checkedSubscribers: number;
+  dueMarksCount: number;
+  attemptedCount: number;
+  sentCount: number;
+  failedCount: number;
+  errors: string[];
+}> {
+  const ranAt = new Date().toISOString();
   let checkedSubscribers = 0;
+  let dueMarksCount = 0;
+  let attemptedCount = 0;
   let sentCount = 0;
+  let failedCount = 0;
   const errors: string[] = [];
   const processedKeys = new Set<string>();
+
+  if (!env.RESEND_API_KEY && !env.SENDGRID_API_KEY) {
+    const msg = 'Missing RESEND_API_KEY (and SENDGRID_API_KEY) runtime secret — email alerts cannot be delivered.';
+    console.error(`[DepartureAlertsSweep] ${msg}`);
+    errors.push(msg);
+  }
+
+  if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    const msg = 'Missing FIREBASE_SERVICE_ACCOUNT_JSON runtime secret — Firestore departure_alerts sweep is unavailable.';
+    console.error(`[DepartureAlertsSweep] ${msg}`);
+    errors.push(msg);
+  }
 
   // 1. Scan Cloudflare KV index if bound
   if (env.DEPARTURE_ALERTS_KV) {
@@ -945,57 +1118,94 @@ export async function processAllDueSubscribers(
           const rec = JSON.parse(raw) as SubscriberAlertRecord;
           checkedSubscribers += 1;
           const res = await processDueMarksForRecord(env, rec);
+          dueMarksCount += res.dueMarksCount;
+          attemptedCount += res.attemptedCount;
           sentCount += res.sentCount;
+          failedCount += res.failedCount;
           errors.push(...res.errors);
         } catch (err: any) {
-          errors.push(`kv:${key}: ${err?.message || String(err)}`);
+          const msg = `kv:${key}: ${err?.message || String(err)}`;
+          console.error(`[DepartureAlertsSweep] ${msg}`);
+          errors.push(msg);
         }
       }
     } catch (err: any) {
-      errors.push(`kv_index: ${err?.message || String(err)}`);
+      const msg = `kv_index: ${err?.message || String(err)}`;
+      console.error(`[DepartureAlertsSweep] ${msg}`);
+      errors.push(msg);
     }
   }
 
   // 2. Scan Firestore departure_alerts collectionGroup via service account if configured
-  const sa = await getServiceAccountAccessToken(env);
-  if (sa) {
-    try {
-      const queryUrl = `https://firestore.googleapis.com/v1/projects/${sa.projectId}/databases/(default)/documents:runQuery`;
-      const resp = await fetch(queryUrl, {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${sa.token}`,
-          'Content-Type': 'application/json'
-        },
-        body: JSON.stringify({
-          structuredQuery: {
-            from: [{ collectionId: 'departure_alerts', allDescendants: true }],
-            limit: 500
-          }
-        })
-      });
+  if (env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    const sa = await getServiceAccountAccessToken(env);
+    if (!sa) {
+      const msg = 'Failed to obtain Google OAuth access token from FIREBASE_SERVICE_ACCOUNT_JSON.';
+      console.error(`[DepartureAlertsSweep] ${msg}`);
+      errors.push(msg);
+    } else {
+      try {
+        const queryUrl = `https://firestore.googleapis.com/v1/projects/${sa.projectId}/databases/(default)/documents:runQuery`;
+        const resp = await fetch(queryUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: `Bearer ${sa.token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            structuredQuery: {
+              from: [{ collectionId: 'departure_alerts', allDescendants: true }],
+              limit: 500
+            }
+          })
+        });
 
-      if (resp.ok) {
-        const rows = (await resp.json()) as Array<{ document?: any }>;
-        for (const row of rows) {
-          if (!row?.document) continue;
-          const rec = firestoreDocToRecord(row.document);
-          if (!rec || processedKeys.has(rec.subscriberKey)) continue;
-          processedKeys.add(rec.subscriberKey);
-          checkedSubscribers += 1;
-          const res = await processDueMarksForRecord(env, rec);
-          sentCount += res.sentCount;
-          errors.push(...res.errors);
+        if (resp.ok) {
+          const rows = (await resp.json()) as Array<{ document?: any }>;
+          for (const row of rows) {
+            if (!row?.document) continue;
+            const rec = firestoreDocToRecord(row.document);
+            if (!rec || processedKeys.has(rec.subscriberKey)) continue;
+            processedKeys.add(rec.subscriberKey);
+            checkedSubscribers += 1;
+            const res = await processDueMarksForRecord(env, rec);
+            dueMarksCount += res.dueMarksCount;
+            attemptedCount += res.attemptedCount;
+            sentCount += res.sentCount;
+            failedCount += res.failedCount;
+            errors.push(...res.errors);
+          }
+        } else {
+          const bodyText = await resp.text();
+          const msg = `firestore_query (${resp.status}): ${bodyText}`;
+          console.error(`[DepartureAlertsSweep] ${msg}`);
+          errors.push(msg);
         }
-      } else {
-        errors.push(`firestore_query: ${resp.status} ${await resp.text()}`);
+      } catch (err: any) {
+        const msg = `firestore_scan: ${err?.message || String(err)}`;
+        console.error(`[DepartureAlertsSweep] ${msg}`);
+        errors.push(msg);
       }
-    } catch (err: any) {
-      errors.push(`firestore_scan: ${err?.message || String(err)}`);
     }
   }
 
-  return { checkedSubscribers, sentCount, errors };
+  console.log(
+    '[DepartureAlertsSweep] Complete:',
+    JSON.stringify({
+      ranAt,
+      checkedSubscribers,
+      dueMarksCount,
+      attemptedCount,
+      sentCount,
+      failedCount,
+      errorCount: errors.length
+    })
+  );
+  if (errors.length > 0) {
+    console.error('[DepartureAlertsSweep] Errors:', errors.join(' | '));
+  }
+
+  return { ranAt, checkedSubscribers, dueMarksCount, attemptedCount, sentCount, failedCount, errors };
 }
 
 export function extractBearerToken(request: Request): string | undefined {

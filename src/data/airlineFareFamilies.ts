@@ -2,6 +2,21 @@
 // Brand rule: Static reference from published airline tables. Never claim live pricing or live availability.
 // Default family is each carrier's standard / main cabin fare (not unbundled basic).
 
+import { BaggageRouteRegion, getRouteRegionShortLabel } from './routeRegions';
+import { AppLang } from '../i18n/config';
+
+export interface AirlineFareFamilyVariant {
+  name?: string;
+  includedCheckedBags?: number;
+  firstCheckedFee?: number;
+  secondCheckedFee?: number;
+  carryOnAllowed?: boolean;
+  carryOnFee?: number;
+  carryOnRestrictionNotice?: string | undefined;
+  fareNote?: string;
+  checkedWeightCapLbs?: number;
+}
+
 export interface AirlineFareFamily {
   id: string; // e.g. 'standard', 'basic', 'flex', 'business'
   name: string; // User-facing label: e.g. "Main Cabin / Standard Economy", "UltraBasic / Basic Economy", "SAS Go Light", "SAS Go"
@@ -14,6 +29,8 @@ export interface AirlineFareFamily {
   carryOnRestrictionNotice?: string; // e.g. "No overhead carry-on allowed (under-seat personal item only)"
   fareNote: string; // Explanatory note matching this specific family
   variesByFare?: boolean;
+  checkedWeightCapLbs?: number; // Explicit per-bag checked weight cap (defaults to 50 lbs / 23 kg; Business or AC Premium Economy = 70 lbs / 32 kg)
+  regionalVariants?: Partial<Record<BaggageRouteRegion, AirlineFareFamilyVariant>>;
 }
 
 export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
@@ -28,7 +45,27 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'North America & Sun flights: 1st checked bag is $45 CAD, 2nd bag is $60 CAD. Includes 1 free overhead carry-on roller + personal item.'
+      fareNote: 'North America & Sun flights: 1st checked bag is $45 CAD, 2nd bag is $60 CAD. Includes 1 free overhead carry-on roller + personal item.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 120,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Standard Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $120 CAD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 120,
+          fareNote: 'Canada / US ↔ Asia & Pacific: Standard Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $120 CAD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 120,
+          fareNote: 'Canada / US ↔ South America: Standard Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $120 CAD.'
+        }
+      }
     },
     {
       id: 'basic',
@@ -39,7 +76,36 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       carryOnAllowed: false,
       carryOnFee: 65,
       carryOnRestrictionNotice: 'No overhead carry-on on North America/Sun flights (personal item only). $65 CAD gate-check fee.',
-      fareNote: 'Basic Economy on North America & Sun routes includes personal item only (no overhead carry-on). 1st checked bag $45 CAD, 2nd $60 CAD.'
+      fareNote: 'Basic Economy on North America & Sun routes includes personal item only (no overhead carry-on). 1st checked bag $45 CAD, 2nd $60 CAD.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 90,
+          secondCheckedFee: 120,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Basic Economy includes a free overhead carry-on + personal item. 1st checked bag is $90 CAD, 2nd bag is $120 CAD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 90,
+          secondCheckedFee: 120,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ Asia & Pacific: Basic Economy includes a free overhead carry-on + personal item. 1st checked bag is $90 CAD, 2nd bag is $120 CAD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 90,
+          secondCheckedFee: 120,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ South America: Basic Economy includes a free overhead carry-on + personal item. 1st checked bag is $90 CAD, 2nd bag is $120 CAD.'
+        }
+      }
     },
     {
       id: 'flex',
@@ -49,7 +115,27 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Flex includes 1 free checked bag (up to 50 lbs / 23 kg) + free overhead carry-on. 2nd checked bag is $60 CAD.'
+      fareNote: 'North America & Sun flights: Economy Flex includes 1 free checked bag (50 lbs / 23 kg) + free overhead carry-on. 2nd checked bag is $60 CAD.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 120,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Economy Flex includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $120 CAD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 120,
+          fareNote: 'Canada / US ↔ Asia & Pacific: Economy Flex includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $120 CAD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 120,
+          fareNote: 'Canada / US ↔ South America: Economy Flex includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $120 CAD.'
+        }
+      }
     },
     {
       id: 'latitude',
@@ -59,7 +145,18 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Comfort and Latitude fares include 2 free checked bags (up to 50 lbs each) + free carry-on.'
+      fareNote: 'Comfort and Latitude fares include 2 free checked bags (up to 50 lbs / 23 kg each) + free carry-on across all route regions.'
+    },
+    {
+      id: 'premium_economy',
+      name: 'Premium Economy',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Air Canada Premium Economy includes 2 free checked bags up to 70 lbs (32 kg) each + free carry-on across North America & international routes.'
     },
     {
       id: 'business',
@@ -69,7 +166,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Business Class includes 2 free checked bags up to 70 lbs (32 kg) each + priority baggage.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class / Signature Class includes 2 free checked bags up to 70 lbs (32 kg) each + priority baggage across all routes.'
     }
   ],
 
@@ -83,7 +181,21 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Econo includes free overhead carry-on + personal item. 1st checked bag starts around $40 CAD prepaid ($35–$45 prepaid / $50–$59 check-in), 2nd bag ~$60 CAD prepaid.'
+      fareNote: 'North America & Sun flights: Econo includes free overhead carry-on + personal item. 1st checked bag starts around $40 CAD prepaid ($35–$45 prepaid / $50–$59 check-in), 2nd bag ~$60 CAD prepaid.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 45,
+          secondCheckedFee: 110,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Econo charges ~$45 CAD prepaid for 1st checked bag ($60 check-in / $70 airport) and $110 CAD prepaid for 2nd bag. Free carry-on included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 110,
+          fareNote: 'Canada / US ↔ Asia (Transpacific): Econo includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $110 CAD prepaid.'
+        }
+      }
     },
     {
       id: 'econoflex',
@@ -93,7 +205,21 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'EconoFlex includes 1 free checked bag (up to 50 lbs / 23 kg) + free overhead carry-on. 2nd checked bag is ~$60 CAD prepaid.'
+      fareNote: 'North America & Sun flights: EconoFlex includes 1 free checked bag (50 lbs / 23 kg) + free overhead carry-on. 2nd checked bag is ~$60 CAD prepaid.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 110,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): EconoFlex includes 1 free checked bag + free carry-on. 2nd checked bag is $110 CAD prepaid.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 110,
+          fareNote: 'Canada / US ↔ Asia (Transpacific): EconoFlex includes 1 free checked bag + free carry-on. 2nd checked bag is $110 CAD prepaid.'
+        }
+      }
     },
     {
       id: 'ultrabasic',
@@ -103,8 +229,28 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 75,
       carryOnAllowed: false,
       carryOnFee: 65,
-      carryOnRestrictionNotice: 'No overhead carry-on allowed on Canada/US flights (under-seat personal item only).',
-      fareNote: 'UltraBasic fares do NOT include an overhead carry-on on Canada/US flights. Under-seat personal item only. Checked bags $45–$55+ prepaid 1st, $70–$83 2nd.'
+      carryOnRestrictionNotice: 'No overhead carry-on allowed on Canada/US/Sun flights (under-seat personal item only).',
+      fareNote: 'North America & Sun flights: UltraBasic does NOT include an overhead carry-on (under-seat personal item only). Checked bags $45–$55+ prepaid 1st, $70–$83 2nd.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 80,
+          secondCheckedFee: 110,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): UltraBasic includes 1 free overhead carry-on + personal item on transatlantic flights. 1st checked bag is $80 CAD prepaid, 2nd is $110 CAD prepaid.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 80,
+          secondCheckedFee: 110,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ Asia (Transpacific): UltraBasic includes 1 free overhead carry-on + personal item on transpacific flights. 1st checked bag is $80 CAD prepaid, 2nd is $110 CAD prepaid.'
+        }
+      }
     },
     {
       id: 'premium',
@@ -114,7 +260,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Premium and Business fares include 2 free checked bags (up to 50 lbs / 70 lbs) + free carry-on.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Premium and Business fares include 2 free checked bags (50 lbs Premium / 70 lbs Business) + free carry-on across all routes.'
     }
   ],
 
@@ -128,7 +275,15 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 50,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'PorterClassic Standard includes free overhead carry-on. 1st checked bag $35 CAD online, 2nd $50 CAD.'
+      fareNote: 'North America & Sun flights: PorterClassic Standard includes free overhead carry-on. 1st checked bag $35 CAD online, 2nd $50 CAD.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 50,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): PorterClassic Standard includes 1 free checked bag (50 lbs / 23 kg) + free carry-on.'
+        }
+      }
     },
     {
       id: 'basic',
@@ -139,7 +294,28 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       carryOnAllowed: false,
       carryOnFee: 0,
       carryOnRestrictionNotice: 'Overhead carry-on bag is not included (personal under-seat item only). $35 CAD fee to check at gate.',
-      fareNote: 'PorterClassic Basic excludes overhead carry-on (personal item only). 1st checked bag $35 CAD online.'
+      fareNote: 'North America & Sun flights: PorterClassic Basic excludes overhead carry-on (personal item only). 1st checked bag $35 CAD online.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 35,
+          secondCheckedFee: 50,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): PorterClassic Basic includes 1 overhead carry-on + personal item on transatlantic routes; checked bags cost extra (varies by route/purchase channel).'
+        }
+      }
+    },
+    {
+      id: 'flexible',
+      name: 'PorterClassic Flexible / Freedom',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 50,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'PorterClassic Flexible & Freedom include 1 free checked bag (50 lbs / 23 kg) + free carry-on across North America & Transatlantic routes. 2nd bag ~$50 CAD+.'
     },
     {
       id: 'reserve',
@@ -149,21 +325,90 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'PorterReserve all-inclusive fare includes 2 checked bags (Included) + free carry-on.'
+      fareNote: 'PorterReserve all-inclusive fare includes 2 checked bags (Included) + free carry-on across all routes.'
     }
   ],
 
   airtransat: [
     {
       id: 'standard',
-      name: 'Standard / Eco Budget',
+      name: 'Eco Standard',
       isDefault: true,
       includedCheckedBags: 0,
       firstCheckedFee: 40,
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Eco Budget / Standard: ~$30–$40+ CAD online 1st checked bag ($40 representative), ~$55 CAD 2nd bag ($62–$78+ at airport). Free carry-on (51 x 40 x 23 cm) included.'
+      fareNote: 'Canada / US & Sun flights: Eco Standard includes 1 free carry-on (51 x 40 x 23 cm) + personal item. Checked bags ~$40 CAD prepaid online ($62.50 Canada/US / $55 South airport 1st, $78.25–$95 2nd).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 145,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Eco Standard includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $145 CAD (airport / <24h; lower if prepaid >24h).'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 145,
+          fareNote: 'Canada / US ↔ Peru & Brazil (South America): Eco Standard includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $145 CAD.'
+        }
+      }
+    },
+    {
+      id: 'ecobudget',
+      name: 'Eco Budget',
+      includedCheckedBags: 0,
+      firstCheckedFee: 40,
+      secondCheckedFee: 55,
+      carryOnAllowed: false,
+      carryOnFee: 0,
+      carryOnRestrictionNotice: 'Eco Budget excludes overhead carry-on on Canada, US & Sun flights (personal under-seat item only).',
+      fareNote: 'Canada / US & Sun flights: Eco Budget includes personal item only (no overhead carry-on) and 0 checked bags (~$40 CAD prepaid online; $62.50 Canada/US / $55 South at airport).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 100,
+          secondCheckedFee: 145,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Eco Budget includes 1 free overhead carry-on + personal item; 0 checked bags included ($100 CAD 1st / $145 CAD 2nd within 24h/airport; cheaper prepaid >24h).'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 100,
+          secondCheckedFee: 145,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Canada / US ↔ Peru & Brazil (South America): Eco Budget includes 1 free overhead carry-on; 0 checked bags included ($100 CAD 1st / $145 CAD 2nd within 24h/airport).'
+        }
+      }
+    },
+    {
+      id: 'ecoflex',
+      name: 'Eco Flex',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 55,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Eco Flex includes 1 free checked bag (50 lbs / 23 kg) + free carry-on on all Air Transat routes. 2nd bag ~$55 CAD prepaid North America/Sun ($145 CAD Europe/Peru/Brazil).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 145,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Eco Flex includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $145 CAD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 145,
+          fareNote: 'Canada / US ↔ Peru & Brazil (South America): Eco Flex includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $145 CAD.'
+        }
+      }
     },
     {
       id: 'club',
@@ -173,7 +418,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Club Class includes 2 free checked bags (up to 70 lbs / 32 kg) + priority boarding.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Club Class includes 2 free checked bags up to 70 lbs (32 kg) each + free carry-on + priority boarding across all routes.'
     }
   ],
 
@@ -213,7 +459,27 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Main Cabin (domestic US): $45 USD 1st checked bag, $55 USD 2nd checked bag. Free carry-on included.'
+      fareNote: 'North America & Sun flights: Main Cabin charges $45 USD 1st checked bag, $55 USD 2nd checked bag. Free carry-on included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Europe (Transatlantic): Main Cabin includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Asia & Pacific: Main Cabin includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ South America: Main Cabin includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        }
+      }
     },
     {
       id: 'basic',
@@ -223,7 +489,68 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Delta Basic Economy includes a free overhead carry-on roller + personal item. Domestic checked bags: $45 USD 1st, $55 USD 2nd.'
+      fareNote: 'North America & Sun flights: Delta Basic Economy includes free overhead carry-on + personal item. Checked bags: $45 USD 1st, $55 USD 2nd.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 75,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Europe (Transatlantic): Basic Economy charges $75 USD for 1st checked bag and $100 USD for 2nd checked bag. Free carry-on included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Asia & Pacific: Basic Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 60,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ South America: Basic Economy charges $60 USD for 1st checked bag and $100 USD for 2nd bag. Free carry-on included.'
+        }
+      }
+    },
+    {
+      id: 'comfort_plus',
+      name: 'Delta Comfort+',
+      includedCheckedBags: 0,
+      firstCheckedFee: 45,
+      secondCheckedFee: 55,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'North America & Sun flights: Delta Comfort+ charges $45 USD 1st checked bag, $55 USD 2nd checked bag. Free carry-on + dedicated bin space.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Europe (Transatlantic): Delta Comfort+ includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Asia & Pacific: Delta Comfort+ includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ South America: Delta Comfort+ includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        }
+      }
+    },
+    {
+      id: 'premium_select',
+      name: 'Delta Premium Select',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 50,
+      fareNote: 'Delta Premium Select includes 2 free checked bags up to 50 lbs (23 kg) each + free carry-on on international long-haul routes.'
     },
     {
       id: 'first',
@@ -233,7 +560,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'First Class & Delta One include 2 free checked bags up to 70 lbs (32 kg) each.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'First Class & Delta One include 2 free checked bags up to 70 lbs (32 kg) each across all routes.'
     }
   ],
 
@@ -247,7 +575,27 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Main Cabin: $45 USD 1st bag online ($50 airport), $55 USD 2nd bag online ($60 airport). Free carry-on included.'
+      fareNote: 'North America & Sun flights: Main Cabin charges $45 USD 1st bag online ($50 airport), $55 USD 2nd bag online ($60 airport). Free carry-on included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Europe (Transatlantic): Main Cabin includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Asia & Pacific: Main Cabin includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ South America: Main Cabin includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        }
+      }
     },
     {
       id: 'basic',
@@ -257,7 +605,38 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'American Airlines Basic Economy includes 1 free carry-on bag plus personal item. Domestic checked bags: $50 USD 1st online ($55 airport), $60 USD 2nd.'
+      fareNote: 'North America & Sun flights: Basic Economy includes 1 free carry-on + personal item. Checked bags: $50 USD 1st online ($55 airport), $60 USD 2nd.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 85,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Europe (Transatlantic): Basic Economy charges $85 USD for 1st checked bag and $100 USD for 2nd bag. Free carry-on included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Asia & Pacific: Basic Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 70,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ South America: Basic Economy charges $70 USD for 1st checked bag and $100 USD for 2nd bag. Free carry-on included.'
+        }
+      }
+    },
+    {
+      id: 'premium_economy',
+      name: 'Premium Economy',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 50,
+      fareNote: 'American Airlines Premium Economy includes 2 free checked bags up to 50 lbs (23 kg) each + free carry-on.'
     },
     {
       id: 'business_first',
@@ -267,7 +646,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Business and First Class include 2-3 free checked bags up to 70 lbs (32 kg) each.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business and First Class include 2–3 free checked bags up to 70 lbs (32 kg) each across all routes.'
     }
   ],
 
@@ -281,7 +661,27 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy / Main Cabin: $45 USD 1st bag prepaid ($50 airport), $55 USD 2nd bag prepaid ($60 airport). Free overhead carry-on included.'
+      fareNote: 'North America & Sun flights: Economy charges $45 USD 1st bag prepaid ($50 airport), $55 USD 2nd bag prepaid ($60 airport). Free overhead carry-on included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Europe (Transatlantic): Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ Asia & Pacific: Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'US / Canada ↔ South America: Economy includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $100 USD.'
+        }
+      }
     },
     {
       id: 'basic',
@@ -291,8 +691,48 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: false,
       carryOnFee: 75,
-      carryOnRestrictionNotice: 'Overhead carry-on roller NOT permitted on domestic US flights (personal under-seat item only; $75 gate-handling fee if brought).',
-      fareNote: 'United Basic Economy: NO overhead carry-on permitted on domestic US flights (under-seat item only, unless Premier/cardholder). $45 USD 1st checked bag prepaid ($50 airport).'
+      carryOnRestrictionNotice: 'Overhead carry-on roller NOT permitted on domestic US & North America flights (personal under-seat item only; $75 gate-handling fee if brought).',
+      fareNote: 'North America & Sun flights: United Basic Economy allows personal item only (no overhead carry-on unless Premier/cardholder). $45 USD 1st checked bag prepaid ($50 airport).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 75,
+          secondCheckedFee: 100,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'US / Canada ↔ Europe (Transatlantic): Basic Economy includes a free overhead carry-on + personal item. 1st checked bag is $75 USD, 2nd bag is $100 USD.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'US / Canada ↔ Asia & Pacific: Basic Economy includes 1 free carry-on and 1 free checked bag on most transpacific routes (exceptions apply to China/Tahiti). 2nd checked bag is $100 USD.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 75,
+          secondCheckedFee: 100,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'US / Canada ↔ South America: Basic Economy includes a free overhead carry-on + personal item. 1st checked bag is $75 USD, 2nd bag is $100 USD.'
+        }
+      }
+    },
+    {
+      id: 'premium_plus',
+      name: 'United Premium Plus',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 50,
+      fareNote: 'United Premium Plus includes 2 free checked bags up to 50 lbs (23 kg) each + free carry-on.'
     },
     {
       id: 'polaris',
@@ -302,7 +742,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'United Polaris and First Class include 2 free checked bags up to 70 lbs (32 kg) each.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'United Polaris and First Class include 2 free checked bags up to 70 lbs (32 kg) each across all routes.'
     }
   ],
 
@@ -340,7 +781,15 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 70,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Blue (dynamic off-peak/peak pricing): ~$50–$55 USD 1st bag prepaid ($60–$70 within 24h), ~$70–$85 USD 2nd bag. Free carry-on roller included.'
+      fareNote: 'North America, Caribbean & Latin America: Blue dynamic pricing ~$50–$55 USD 1st bag prepaid, ~$70–$85 2nd bag. Free carry-on roller included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 109,
+          fareNote: 'US ↔ Europe (Transatlantic): Blue includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag is $109 USD off-peak ($119 peak).'
+        }
+      }
     },
     {
       id: 'basic',
@@ -350,17 +799,62 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 70,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Blue Basic includes a free carry-on roller + personal item. Dynamic checked bag pricing: ~$50–$55 1st bag prepaid, ~$70–$85 2nd bag.'
+      fareNote: 'North America, Caribbean & Latin America: Blue Basic includes free carry-on + personal item; dynamic checked bag pricing ~$50–$55 1st bag prepaid, ~$70–$85 2nd bag.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 109,
+          fareNote: 'US ↔ Europe (Transatlantic): All JetBlue fares including Blue Basic include 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd bag is $109 USD off-peak.'
+        }
+      }
+    },
+    {
+      id: 'blue_extra',
+      name: 'Blue Extra',
+      includedCheckedBags: 0,
+      firstCheckedFee: 50,
+      secondCheckedFee: 70,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'North America, Caribbean & Latin America: Blue Extra adds priority boarding & EvenMore perks; checked bags ~$50–$55 1st prepaid, ~$70–$85 2nd.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 109,
+          fareNote: 'US ↔ Europe (Transatlantic): Blue Extra includes 1 free checked bag + free carry-on. 2nd bag is $109 USD off-peak.'
+        }
+      }
+    },
+    {
+      id: 'blue_plus',
+      name: 'Blue Plus',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 70,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Blue Plus includes 1 free checked bag (50 lbs / 23 kg) + free carry-on across all routes. 2nd bag ~$70 USD off-peak North America ($109 Transatlantic).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 109,
+          fareNote: 'US ↔ Europe (Transatlantic): Blue Plus includes 1 free checked bag + free carry-on. 2nd bag is $109 USD off-peak.'
+        }
+      }
     },
     {
       id: 'mint',
-      name: 'Blue Plus / Mint',
+      name: 'Mint',
       includedCheckedBags: 2,
       firstCheckedFee: 0,
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Blue Plus includes 1 checked bag ($0); Mint includes 2 free checked bags up to 70 lbs.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'JetBlue Mint includes 2 free checked bags up to 70 lbs (32 kg) each + free carry-on across all routes.'
     }
   ],
 
@@ -394,6 +888,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
+      checkedWeightCapLbs: 70,
       fareNote: 'First Class includes 2 free checked bags up to 70 lbs (32 kg) each.'
     }
   ],
@@ -408,7 +903,21 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Main Cabin (North America): $45 USD 1st checked bag ($30 neighbor island), $55 USD 2nd bag ($40 neighbor island). Free carry-on (max 25 lbs) included.'
+      fareNote: 'North America Mainland flights: Main Cabin charges $45 USD 1st checked bag, $55 USD 2nd bag. Free carry-on (max 25 lbs) included.',
+      regionalVariants: {
+        DOMESTIC_OTHER: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 30,
+          secondCheckedFee: 40,
+          fareNote: 'Neighbor Island Hawaii flights: Main Cabin charges $30 USD 1st checked bag, $40 USD 2nd bag. Free carry-on (max 25 lbs) included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'International Asia / Oceania (Transpacific): Main Cabin includes 2 free checked bags (50 lbs / 23 kg each) + free carry-on.'
+        }
+      }
     },
     {
       id: 'first',
@@ -418,7 +927,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'First and Business Class include 2 free checked bags up to 70 lbs (32 kg) each.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'First and Business Class include 2 free checked bags up to 70 lbs (32 kg) each across all routes.'
     }
   ],
 
@@ -533,7 +1043,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 65,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Standard includes 1 free checked bag (23 kg / 50 lbs) + free carry-on + personal item.'
+      fareNote: 'Economy Standard includes 1 free checked bag (50 lbs / 23 kg) + free carry-on + personal item across Europe and long-haul routes. 2nd checked bag is £65.'
     },
     {
       id: 'basic',
@@ -543,17 +1053,49 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 65,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Basic: unbundled hand-baggage-only fare. 1st checked bag starts around £35 online (£65 2nd bag). Free carry-on included.'
+      fareNote: 'Within Europe (Short-Haul): Economy Basic (Hand Baggage Only) starts around £35 online for 1st checked bag (£65 2nd bag). Free carry-on included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 60,
+          secondCheckedFee: 65,
+          fareNote: 'Transatlantic (Canada / US ↔ UK/Europe): Economy Basic starts around £60 (~$75 USD) online for 1st checked bag (£65+ 2nd bag). Free carry-on included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 60,
+          secondCheckedFee: 65,
+          fareNote: 'Long-Haul Asia & Pacific: Economy Basic starts around £60 (~$75 USD) online for 1st checked bag. Free carry-on included.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 60,
+          secondCheckedFee: 65,
+          fareNote: 'Long-Haul South America: Economy Basic starts around £60 (~$75 USD) online for 1st checked bag. Free carry-on included.'
+        }
+      }
     },
     {
-      id: 'premium',
-      name: 'World Traveller Plus / Club',
+      id: 'world_traveller_plus',
+      name: 'World Traveller Plus (Premium Economy)',
       includedCheckedBags: 2,
       firstCheckedFee: 0,
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'World Traveller Plus and Club Europe/World include 2 free checked bags (23 kg / 32 kg each).'
+      checkedWeightCapLbs: 50,
+      fareNote: 'World Traveller Plus (Premium Economy) includes 2 free checked bags up to 50 lbs (23 kg) each + free carry-on.'
+    },
+    {
+      id: 'premium',
+      name: 'Club Europe / Club World (Business)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Club Europe & Club World (Business Class) include 2 free checked bags up to 70 lbs (32 kg) each + free carry-on.'
     }
   ],
 
@@ -567,7 +1109,27 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 75,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Standard Economy includes 1 free checked bag (23 kg) + free carry-on. Additional bag €75.'
+      fareNote: 'Within Europe: Standard Economy includes 1 free checked bag (23 kg) + free carry-on. Additional bag €75.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Standard Economy includes 1 free checked bag (23 kg) + free carry-on. 2nd checked bag is €100.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'Long-Haul Asia & Pacific: Standard Economy includes 1 free checked bag (23 kg) + free carry-on. 2nd checked bag is €100.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'Long-Haul South America: Standard Economy includes 1 free checked bag (23 kg) + free carry-on. 2nd checked bag is €100.'
+        }
+      }
     },
     {
       id: 'light',
@@ -577,17 +1139,49 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 75,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Light: 1st checked bag €30–€35 online (€70 airport). Free carry-on (12 kg) included.'
+      fareNote: 'Within Europe: Economy Light charges €30–€35 online for 1st checked bag (€70 airport). Free carry-on (12 kg) included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 70,
+          secondCheckedFee: 100,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Economy Light charges €70 (~$75 USD / $90 CAD) for 1st checked bag and €100 for 2nd bag. Free carry-on (12 kg) included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 70,
+          secondCheckedFee: 100,
+          fareNote: 'Long-Haul Asia & Pacific: Economy Light charges €70 (~$75 USD) for 1st checked bag and €100 for 2nd bag. Free carry-on (12 kg) included.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 70,
+          secondCheckedFee: 100,
+          fareNote: 'Long-Haul South America: Economy Light charges €70 (~$75 USD) for 1st checked bag and €100 for 2nd bag. Free carry-on (12 kg) included.'
+        }
+      }
     },
     {
-      id: 'business',
-      name: 'Premium / Business',
+      id: 'premium_economy',
+      name: 'Premium Economy',
       includedCheckedBags: 2,
       firstCheckedFee: 0,
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Premium Economy and Business Class include 2 free checked bags (23 kg / 32 kg each).'
+      checkedWeightCapLbs: 50,
+      fareNote: 'Air France & KLM Premium Economy includes 2 free checked bags up to 50 lbs (23 kg) each + free carry-on.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags up to 70 lbs (32 kg) each + priority baggage across all routes.'
     }
   ],
 
@@ -601,7 +1195,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 80,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Classic & Flex include 1 free checked bag (23 kg) + free carry-on (8 kg).'
+      fareNote: 'Economy Classic & Flex include 1 free checked bag (50 lbs / 23 kg) + free carry-on (8 kg) across Europe and long-haul routes. 2nd bag €80.'
     },
     {
       id: 'light',
@@ -611,7 +1205,38 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 80,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Light unbundled fare charges €30–€35 for the 1st checked bag (€65 at gate). Free carry-on included.'
+      fareNote: 'Within Europe: Economy Light unbundled fare charges €30–€35 for 1st checked bag (€65 at gate). Free carry-on included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 65,
+          secondCheckedFee: 80,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Economy Light charges €65 (~$75 USD) for 1st checked bag online and €80 for 2nd bag. Free carry-on (8 kg) included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 65,
+          secondCheckedFee: 80,
+          fareNote: 'Long-Haul Asia & Pacific: Economy Light charges €65 (~$75 USD) for 1st checked bag online. Free carry-on (8 kg) included.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 65,
+          secondCheckedFee: 80,
+          fareNote: 'Long-Haul South America: Economy Light charges €65 (~$75 USD) for 1st checked bag online. Free carry-on (8 kg) included.'
+        }
+      }
+    },
+    {
+      id: 'premium_economy',
+      name: 'Premium Economy',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 50,
+      fareNote: 'Lufthansa Group Premium Economy (Standard/Basic/Flex) includes 2 free checked bags up to 50 lbs (23 kg) each (PE Light includes 1 free bag).'
     },
     {
       id: 'business',
@@ -621,7 +1246,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Business Class includes 2 checked bags (32 kg each); First Class includes 3 checked bags (Included).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 checked bags (70 lbs / 32 kg each); First Class includes 3 checked bags (Included).'
     }
   ],
 
@@ -729,7 +1355,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 45,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Standard fares include 1 free checked bag (23 kg) + free carry-on. Additional bag €45.'
+      fareNote: 'Standard fares include 1 free checked bag (50 lbs / 23 kg) + free carry-on. Additional bag €45 Europe / higher long-haul.'
     },
     {
       id: 'basic',
@@ -739,7 +1365,38 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 45,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Iberia Basic unbundled fare: 1st checked bag €25 online (€40 airport). Free carry-on included.'
+      fareNote: 'Within Europe: Iberia Basic unbundled fare charges €25 online for 1st checked bag (€40 airport). Free carry-on included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 105,
+          secondCheckedFee: 105,
+          fareNote: 'Long-Haul Americas (Transatlantic): Iberia Basic excludes checked luggage (starts around €105 online / €170+ at airport). Free carry-on included.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 105,
+          secondCheckedFee: 105,
+          fareNote: 'Long-Haul South America: Iberia Basic excludes checked luggage (starts around €105 online / €170+ at airport). Free carry-on included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 105,
+          secondCheckedFee: 105,
+          fareNote: 'Long-Haul Asia / Qatar: Iberia Basic excludes checked luggage (starts around €105 online). Free carry-on included.'
+        }
+      }
+    },
+    {
+      id: 'premium_economy',
+      name: 'Premium Economy',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 50,
+      fareNote: 'Iberia Premium Economy includes 2 free checked bags up to 50 lbs (23 kg) each + free carry-on.'
     },
     {
       id: 'business',
@@ -749,7 +1406,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Business Class includes 2 free checked bags (up to 32 kg each).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2–3 free checked bags up to 70 lbs (32 kg) each.'
     }
   ],
 
@@ -763,7 +1421,21 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'SAS Go / Standard includes 1 free checked bag (23 kg) + free overhead carry-on (8 kg). Additional bag €60.'
+      fareNote: 'Within Europe: SAS Go / Smart includes 1 free checked bag (23 kg) + free overhead carry-on (8 kg). Additional bag €60.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 109,
+          fareNote: 'North America ↔ Europe (Transatlantic): SAS Go Smart includes 1 free checked bag (23 kg) + 8 kg carry-on. 2nd bag is €109 ($125 USD).'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 109,
+          fareNote: 'Europe ↔ Asia: SAS Go Smart includes 1 free checked bag (23 kg) + 8 kg carry-on. 2nd bag is €109 ($125 USD).'
+        }
+      }
     },
     {
       id: 'light',
@@ -773,8 +1445,28 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: false,
       carryOnFee: 20,
-      carryOnRestrictionNotice: 'Under-seat personal item only (40 x 30 x 15 cm). Overhead cabin bag requires paid add-on (~€12–€35+) or SAS Go Standard+.',
-      fareNote: 'SAS Go Light: unbundled personal-item-only fare. Overhead cabin bag add-on ~€12–€35+ online; 1st checked bag €30+ online (€60 at gate).'
+      carryOnRestrictionNotice: 'Within Europe: Under-seat personal item only (40 x 30 x 15 cm). Overhead cabin bag requires paid add-on (~€12–€35+) or SAS Go Smart.',
+      fareNote: 'Within Europe: SAS Go Light is under-seat personal item only (~€12–€35+ for overhead bag); 1st checked bag €30+ online.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 109,
+          secondCheckedFee: 109,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'North America ↔ Europe (Transatlantic): SAS Go Light includes 1 overhead carry-on (8 kg) on US/Canada routes; checked bag costs €109 ($125 USD) each.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 109,
+          secondCheckedFee: 109,
+          carryOnAllowed: true,
+          carryOnFee: 0,
+          carryOnRestrictionNotice: undefined,
+          fareNote: 'Europe ↔ Asia: SAS Go Light includes 1 overhead carry-on (8 kg); checked bag costs €109 ($125 USD) each.'
+        }
+      }
     },
     {
       id: 'plus',
@@ -784,7 +1476,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'SAS Plus and Business include 2 free checked bags (up to 32 kg each).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'SAS Plus and Business include 2 free checked bags (23 kg Plus / 32 kg Business).'
     }
   ],
 
@@ -798,17 +1491,17 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 65,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Classic & Delight include 1 free checked bag (23 kg / 50 lbs) + free carry-on.'
+      fareNote: 'Economy Classic & Delight include 1 free checked bag (50 lbs / 23 kg) + free carry-on. Additional bag £80 ex-UK / $100 USD ex-US / $110 CAD ex-Canada / €85 ex-EU.'
     },
     {
       id: 'light',
       name: 'Economy Light',
       includedCheckedBags: 0,
       firstCheckedFee: 80,
-      secondCheckedFee: 65,
+      secondCheckedFee: 80,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Light: hand-baggage-only fare (~£80 / $100 USD for adding a 1st checked bag, route dependent). Free carry-on (10 kg) included.'
+      fareNote: 'Economy Light: hand-baggage-only fare (£80 ex-UK / $100 USD ex-US / $110 CAD ex-CA / €85 ex-EU for 1st checked bag). Free carry-on (10 kg) included.'
     },
     {
       id: 'upper',
@@ -818,7 +1511,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Premium includes 2 checked bags (23 kg); Upper Class includes 2 bags up to 32 kg (Included).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Premium includes 2 checked bags (23 kg); Upper Class includes 2 bags up to 70 lbs / 32 kg (Included).'
     }
   ],
 
@@ -832,7 +1526,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Classic Economy includes 1 free checked bag (23 kg) + 8 kg carry-on.'
+      fareNote: 'Classic Economy includes 1 free checked bag (50 lbs / 23 kg) + 8 kg carry-on across Europe & intercontinental routes.'
     },
     {
       id: 'light',
@@ -842,7 +1536,38 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Light unbundled fare charges €30 online for the 1st checked bag (€60 airport). Free carry-on included.'
+      fareNote: 'Within Europe: Economy Light charges €30 online for 1st checked bag (€60 airport). Free carry-on (8 kg) included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 100,
+          secondCheckedFee: 100,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): Economy Light charges ~€100 ($120 USD) online for 1st checked bag (higher at airport). Free carry-on (8 kg) included.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 100,
+          secondCheckedFee: 100,
+          fareNote: 'Long-Haul Asia: Economy Light charges ~€100 ($120 USD) online for checked baggage. Free carry-on (8 kg) included.'
+        },
+        LATIN_AMERICA: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 100,
+          secondCheckedFee: 100,
+          fareNote: 'Long-Haul South America: Economy Light charges ~€100 ($120 USD) online for checked baggage. Free carry-on (8 kg) included.'
+        }
+      }
+    },
+    {
+      id: 'premium_economy',
+      name: 'Premium Economy',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 50,
+      fareNote: 'ITA Airways Premium Economy includes 2 free checked bags up to 50 lbs (23 kg) each + 8 kg carry-on.'
     },
     {
       id: 'business',
@@ -852,7 +1577,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Superior & Business Class include 2 free checked bags (up to 32 kg each).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Superior & Business Class include 2 free checked bags up to 70 lbs (32 kg) each.'
     }
   ],
 
@@ -866,7 +1592,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Classic & Plus fares include 1 free checked bag (23 kg) + free carry-on.'
+      fareNote: 'Classic & Plus fares include 1 free checked bag (23 kg) + free carry-on (10 kg).'
     },
     {
       id: 'discount',
@@ -876,7 +1602,15 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 55,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Discount fare: 1st checked bag €30 online (€60 at airport). Free carry-on included.'
+      fareNote: 'Within Europe: Discount fare charges €30+ online for 1st checked bag (€60 at airport). Free carry-on (10 kg) included.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 130,
+          secondCheckedFee: 130,
+          fareNote: 'North America ↔ Europe (Transatlantic): Discount fare excludes checked bags (prepaid rates start lower online; airport/overweight ~€130 / $160 USD). Free carry-on (10 kg) included.'
+        }
+      }
     },
     {
       id: 'business',
@@ -886,7 +1620,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Executive & Business include 2 free checked bags (up to 32 kg each).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Executive & Business include 2 free checked bags up to 70 lbs (32 kg) each.'
     }
   ],
 
@@ -900,7 +1635,21 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Classic and Flex fares include 1 free checked bag (23 kg) + free carry-on (8 kg).'
+      fareNote: 'Classic and Flex fares include 1 free checked bag (50 lbs / 23 kg; 2 bags on Japan routes) + free carry-on (8 kg).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 105,
+          fareNote: 'North America ↔ Europe (Transatlantic): Classic & Flex include 1 free checked bag (23 kg) + 8 kg carry-on. 2nd bag is €105 ($110 USD).'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 105,
+          fareNote: 'Europe ↔ Asia: Classic & Flex include 1 free checked bag (23 kg; 2 bags to/from Japan) + 8 kg carry-on.'
+        }
+      }
     },
     {
       id: 'superlight',
@@ -911,7 +1660,21 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       carryOnAllowed: false,
       carryOnFee: 15,
       carryOnRestrictionNotice: 'Under-seat personal bag only (40 x 30 x 15 cm). Overhead roller requires Classic fare or extra fee.',
-      fareNote: 'Superlight hand-baggage fare: 1 underseat bag included. 1st checked bag €30 online (€60 airport).'
+      fareNote: 'Within Europe: Superlight hand-baggage fare includes 1 underseat bag only; 1st checked bag €30 online (€60 airport).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 90,
+          secondCheckedFee: 105,
+          fareNote: 'North America ↔ Europe (Transatlantic): Checked bags on unbundled Superlight cost €90 ($90 USD) 1st / €105 ($110 USD) 2nd.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 120,
+          secondCheckedFee: 120,
+          fareNote: 'Europe ↔ Asia: Checked bags on unbundled Superlight cost €120 at airport (prepaid online cheaper).'
+        }
+      }
     },
     {
       id: 'light',
@@ -921,7 +1684,21 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 60,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Light unbundled fare: 1st checked bag €30 online. Overhead carry-on roller included.'
+      fareNote: 'Within Europe: Economy Light includes overhead carry-on (8 kg); 1st checked bag €30 online, 2nd €60.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 90,
+          secondCheckedFee: 105,
+          fareNote: 'North America ↔ Europe (Transatlantic): Economy Light includes 8 kg carry-on; checked bags cost €90 ($90 USD) 1st / €105 ($110 USD) 2nd.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 120,
+          secondCheckedFee: 120,
+          fareNote: 'Europe ↔ Asia: Economy Light includes 8 kg carry-on; 1st checked bag starts at €120 airport (lower prepaid online).'
+        }
+      }
     },
     {
       id: 'business',
@@ -931,7 +1708,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Business Class includes 2 free checked bags (up to 32 kg each).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags up to 70 lbs (32 kg) each across all routes.'
     }
   ],
 
@@ -1169,7 +1947,16 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Transpacific flights to/from USA & Canada include 2 FREE checked bags (23 kg each) + 7 kg carry-on.'
+      fareNote: 'Transpacific flights to/from USA & Canada include 2 FREE checked bags (50 lbs / 23 kg each) + 7 kg carry-on.',
+      regionalVariants: {
+        DOMESTIC_OTHER: {
+          name: 'Economy (Domestic Australia / Trans-Tasman)',
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 70,
+          fareNote: 'Domestic Australia & Trans-Tasman: Economy includes 1 free checked bag (23 kg); 2nd bag ~$70 AUD.'
+        }
+      }
     },
     {
       id: 'domestic',
@@ -1189,7 +1976,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Premium Economy and Business include 2-3 free checked bags (up to 32 kg each) (Included).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Premium Economy and Business include 2–3 free checked bags up to 70 lbs (32 kg) each (Included).'
     }
   ],
 
@@ -1367,7 +2155,16 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 75,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Transatlantic Smart & Flex include 1 free checked bag (23 kg) + free 10 kg carry-on. 2nd bag €75.'
+      fareNote: 'Transatlantic (Canada / US ↔ Ireland/Europe): Smart & Flex include 1 free checked bag (23 kg) + free 10 kg carry-on. 2nd bag €75.',
+      regionalVariants: {
+        WITHIN_EUROPE: {
+          name: 'Plus / Advantage (Within Europe)',
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 75,
+          fareNote: 'Within Europe: Aer Lingus Plus & Advantage include 1 free checked bag (20 kg) + free 10 kg cabin bag.'
+        }
+      }
     },
     {
       id: 'saver',
@@ -1377,7 +2174,18 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 75,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Transatlantic Saver excludes free checked baggage (€75 1st bag). Europe Saver charges €9.99 online / €35 gate for overhead carry-on.'
+      fareNote: 'Transatlantic (Canada / US ↔ Europe): Saver includes free 10 kg carry-on bag; 1st checked bag is €75 (~$82 USD).',
+      regionalVariants: {
+        WITHIN_EUROPE: {
+          includedCheckedBags: 0,
+          firstCheckedFee: 75,
+          secondCheckedFee: 75,
+          carryOnAllowed: false,
+          carryOnFee: 10,
+          carryOnRestrictionNotice: 'Intra-Europe Saver allows under-seat personal item free; 10 kg overhead cabin bag costs €9.99 online (€35 at gate).',
+          fareNote: 'Within Europe: Saver includes personal item only (€9.99 online / €35 gate to bring 10 kg overhead bag); checked baggage costs extra.'
+        }
+      }
     },
     {
       id: 'business',
@@ -1387,7 +2195,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Business Class includes up to 3 checked bags (32 kg each) ($0).'
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes up to 3 checked bags up to 70 lbs (32 kg) each ($0).'
     }
   ],
 
@@ -1401,17 +2210,31 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 70,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Long-haul Economy Standard & Flex include 1 free checked bag (23 kg) + 8 kg carry-on. 2nd bag €70.'
+      fareNote: 'Economy Standard & Flex include 1 free checked bag (50 lbs / 23 kg) + 8 kg carry-on across Europe & long-haul routes. 2nd bag €70.'
     },
     {
       id: 'saver',
       name: 'Economy Saver',
       includedCheckedBags: 0,
-      firstCheckedFee: 70,
+      firstCheckedFee: 20,
       secondCheckedFee: 70,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'Economy Saver includes 8 kg carry-on + 2 kg personal item only; 1st checked bag €70 online.'
+      fareNote: 'Within Europe (Short-Haul): Economy Saver includes 8 kg carry-on + 2 kg personal item only; 1st checked bag starts around €20+ online.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 70,
+          fareNote: 'North America ↔ Europe (Transatlantic Long-Haul): LOT includes 1 free checked bag (23 kg) on long-haul Economy Saver + 8 kg carry-on.'
+        },
+        TRANSPACIFIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 70,
+          fareNote: 'Long-Haul Asia: LOT includes 1 free checked bag (23 kg) on long-haul Economy Saver + 8 kg carry-on.'
+        }
+      }
     },
     {
       id: 'business',
@@ -1421,7 +2244,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 0,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'LOT Business Class includes 2 free checked bags (32 kg each) + 2 x 9 kg carry-on.'
+      checkedWeightCapLbs: 70,
+      fareNote: 'LOT Business Class includes 2 free checked bags up to 70 lbs (32 kg) each + 2 x 9 kg carry-on.'
     }
   ],
 
@@ -1792,35 +2616,43 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
   ]
 };
 
-export function getAirlineFareFamilies(airlineKeyOrName: string): AirlineFareFamily[] {
-  if (!airlineKeyOrName || !airlineKeyOrName.trim()) {
-    return [
-      {
-        id: 'standard',
-        name: 'Standard / Published Policy',
-        isDefault: true,
-        includedCheckedBags: 0,
-        firstCheckedFee: 35,
-        secondCheckedFee: 50,
-        carryOnAllowed: true,
-        carryOnFee: 0,
-        fareNote: 'Estimate from published airline fee tables. Airlines change fees — confirm at booking.'
-      }
-    ];
-  }
+export const AIRLINE_BASE_REGION: Record<string, BaggageRouteRegion> = {
+  britishairways: 'WITHIN_EUROPE',
+  airfrance_klm: 'WITHIN_EUROPE',
+  lufthansa: 'WITHIN_EUROPE',
+  iberia: 'WITHIN_EUROPE',
+  sas: 'WITHIN_EUROPE',
+  ita: 'WITHIN_EUROPE',
+  tap: 'WITHIN_EUROPE',
+  finnair: 'WITHIN_EUROPE',
+  lot: 'WITHIN_EUROPE',
+  aerlingus: 'TRANSATLANTIC',
+  qantas: 'TRANSPACIFIC'
+};
+
+export function getAirlineBaseRegion(airlineId: string): BaggageRouteRegion {
+  return AIRLINE_BASE_REGION[airlineId] || 'NORTH_AMERICA_SUN';
+}
+
+export function resolveAirlineKey(airlineKeyOrName: string): string | null {
+  if (!airlineKeyOrName || !airlineKeyOrName.trim()) return null;
 
   const clean = airlineKeyOrName
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .toLowerCase()
+    .replace(/[-_]+/g, ' ')
+    .replace(/\s+/g, ' ')
     .trim();
 
-  // 1. Direct ID match
+  const compactClean = clean.replace(/\s+/g, '');
+  if (AIRLINE_FARE_FAMILIES_DATA[compactClean]) {
+    return compactClean;
+  }
   if (AIRLINE_FARE_FAMILIES_DATA[clean]) {
-    return AIRLINE_FARE_FAMILIES_DATA[clean];
+    return clean;
   }
 
-  // 2. Lookup by airline key mapping
   const keyMap: Record<string, string> = {
     'air canada': 'aircanada',
     'ac': 'aircanada',
@@ -1875,7 +2707,7 @@ export function getAirlineFareFamilies(airlineKeyOrName: string): AirlineFareFam
     'airfrance': 'airfrance_klm',
     'air france': 'airfrance_klm',
     'klm': 'airfrance_klm',
-    'air france-klm': 'airfrance_klm',
+    'air france klm': 'airfrance_klm',
     'air france / klm': 'airfrance_klm',
     'af': 'airfrance_klm',
     'lufthansa': 'lufthansa',
@@ -1999,32 +2831,134 @@ export function getAirlineFareFamilies(airlineKeyOrName: string): AirlineFareFam
     '6e': 'indigo'
   };
 
-  const matchedId = keyMap[clean];
+  const matchedId = keyMap[clean] || keyMap[compactClean];
   if (matchedId && AIRLINE_FARE_FAMILIES_DATA[matchedId]) {
-    return AIRLINE_FARE_FAMILIES_DATA[matchedId];
+    return matchedId;
   }
 
-  // Substring match
+  const cleanWords = clean.split(' ');
   for (const [key, id] of Object.entries(keyMap)) {
-    if (key.length > 2 && (clean.includes(key) || key.includes(clean))) {
+    if (key.length <= 3) {
+      if (cleanWords.includes(key) && AIRLINE_FARE_FAMILIES_DATA[id]) {
+        return id;
+      }
+    } else if (clean.includes(key) || key.includes(clean)) {
       if (AIRLINE_FARE_FAMILIES_DATA[id]) {
-        return AIRLINE_FARE_FAMILIES_DATA[id];
+        return id;
       }
     }
   }
 
-  // Fallback for custom / unlisted carriers
-  return [
-    {
-      id: 'standard',
-      name: 'Standard / Published Policy',
-      isDefault: true,
-      includedCheckedBags: 0,
-      firstCheckedFee: 35,
-      secondCheckedFee: 50,
-      carryOnAllowed: true,
-      carryOnFee: 0,
-      fareNote: 'Estimate from published airline fee tables. Airlines change fees — confirm at booking.'
-    }
-  ];
+  return null;
 }
+
+export function applyRegionalVariant(
+  fam: AirlineFareFamily,
+  routeRegion?: BaggageRouteRegion
+): AirlineFareFamily {
+  if (!routeRegion || !fam.regionalVariants || !fam.regionalVariants[routeRegion]) {
+    return fam;
+  }
+  const variant = fam.regionalVariants[routeRegion]!;
+  return {
+    ...fam,
+    ...variant,
+    carryOnRestrictionNotice:
+      'carryOnRestrictionNotice' in variant
+        ? variant.carryOnRestrictionNotice
+        : fam.carryOnRestrictionNotice
+  };
+}
+
+export function airlineHasRegionalVariants(airlineKeyOrName: string): boolean {
+  const id = resolveAirlineKey(airlineKeyOrName);
+  if (!id) return false;
+  const fams = AIRLINE_FARE_FAMILIES_DATA[id] || [];
+  return fams.some((f) => f.regionalVariants && Object.keys(f.regionalVariants).length > 0);
+}
+
+export function getAirlineDefinedRegions(airlineKeyOrName: string): BaggageRouteRegion[] {
+  const id = resolveAirlineKey(airlineKeyOrName);
+  if (!id) return [];
+  const fams = AIRLINE_FARE_FAMILIES_DATA[id] || [];
+  const regions = new Set<BaggageRouteRegion>();
+  if (fams.some((f) => f.regionalVariants && Object.keys(f.regionalVariants).length > 0)) {
+    regions.add(getAirlineBaseRegion(id));
+  }
+  fams.forEach((f) => {
+    if (f.regionalVariants) {
+      (Object.keys(f.regionalVariants) as BaggageRouteRegion[]).forEach((r) => regions.add(r));
+    }
+  });
+  const order: BaggageRouteRegion[] = [
+    'NORTH_AMERICA_SUN',
+    'WITHIN_EUROPE',
+    'TRANSATLANTIC',
+    'TRANSPACIFIC',
+    'LATIN_AMERICA',
+    'DOMESTIC_OTHER'
+  ];
+  return order.filter((r) => regions.has(r));
+}
+
+export function getAirlineFareFamilies(
+  airlineKeyOrName: string,
+  routeRegion?: BaggageRouteRegion
+): AirlineFareFamily[] {
+  const id = resolveAirlineKey(airlineKeyOrName);
+  if (!id) {
+    return [
+      {
+        id: 'standard',
+        name: 'Standard / Published Policy',
+        isDefault: true,
+        includedCheckedBags: 0,
+        firstCheckedFee: 35,
+        secondCheckedFee: 50,
+        carryOnAllowed: true,
+        carryOnFee: 0,
+        fareNote: 'Estimate from published airline fee tables. Airlines change fees — confirm at booking.'
+      }
+    ];
+  }
+
+  const baseFamilies = AIRLINE_FARE_FAMILIES_DATA[id];
+  if (!routeRegion) return baseFamilies;
+  return baseFamilies.map((f) => applyRegionalVariant(f, routeRegion));
+}
+
+export function getRegionalComparisonSections(
+  airlineKeyOrName: string,
+  lang: AppLang = 'en-CA'
+): Array<{
+  region: BaggageRouteRegion;
+  regionLabel: string;
+  families: AirlineFareFamily[];
+}> {
+  const id = resolveAirlineKey(airlineKeyOrName);
+  if (!id) return [];
+  const regions = getAirlineDefinedRegions(id);
+  if (regions.length <= 1) {
+    return [];
+  }
+  return regions.map((region) => ({
+    region,
+    regionLabel: getRouteRegionShortLabel(region, lang),
+    families: getAirlineFareFamilies(id, region)
+  }));
+}
+
+export function deriveSeatClassFromFareFamily(fareFamilyId?: string, fareFamilyName?: string): string {
+  const combined = `${fareFamilyId || ''} ${fareFamilyName || ''}`.toLowerCase();
+  if (/business|first|polaris|mint|club|upper|royal|prestige|executive|stretch|saga|signature|mabuhay|cloud[_ ]?nine/.test(combined)) {
+    return 'Business / First Class';
+  }
+  if (/premium|world[_ ]?traveller[_ ]?plus|comfort|extra[_ ]?legroom/.test(combined)) {
+    return 'Comfort+ / Extra Legroom';
+  }
+  if (/basic|ultrabasic|eco[_ ]?budget|\blight\b|_light\b|superlight|\bsaver\b|\bdiscount\b|\blite\b|ecofly|\bbare\b/.test(combined)) {
+    return 'Basic Economy';
+  }
+  return 'Main Cabin';
+}
+

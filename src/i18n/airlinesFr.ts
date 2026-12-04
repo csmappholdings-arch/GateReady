@@ -2,6 +2,7 @@ import { AppLang } from './config';
 import { AirlineGuideItem } from '../data/airlineGuidesData';
 import { AirlineFeeData, BagFeeCalculationResult, getSplitBagUsdNotes, AIRLINE_BAGGAGE_FEES } from '../data/baggageFeeData';
 import { AirlineFareFamily } from '../data/airlineFareFamilies';
+import { getRouteRegionShortLabel } from '../data/routeRegions';
 import { BaggageLimitInfo } from '../types/travel';
 import { PlainFaqItem } from '../data/faqData';
 import { FLAIR_BAGGAGE_FAQS_FR } from './faqFr';
@@ -17,6 +18,7 @@ import {
 export function formatVerifiedDateFr(dateStr: string): string {
   if (!dateStr) return dateStr;
   const map: Record<string, string> = {
+    'December 4, 2026': '4 décembre 2026',
     'November 30, 2026': '30 novembre 2026',
     'November 27, 2026': '27 novembre 2026',
     'November 26, 2026': '26 novembre 2026',
@@ -87,23 +89,23 @@ export const PORTER_BASIC_VS_STANDARD_ROWS_FR: PorterFareComparisonRow[] = [
   {
     fareName: 'PorterClassic Basic',
     personalItem: '1 article personnel gratuit (17 x 13 x 6 po / 43 x 33 x 16 cm, sous le siège)',
-    carryOn: 'Non inclus (frais d’enregistrement à la porte de 35 $ CAD si apporté à l’embarquement)',
-    checkedBags: '35 $ CAD 1er bagage en ligne · 50 $ CAD 2e bagage (max 50 lb / 23 kg)',
-    notes: 'Article personnel uniquement. Le bagage de cabine dans le coffre supérieur est exclu sauf surclassement.'
+    carryOn: 'Non inclus sur vols Canada/É.-U./Soleil (frais à la porte de 35 $ CAD) ; inclus en transatlantique',
+    checkedBags: 'Canada/É.-U. : 35 $ CAD 1er · 50 $ CAD 2e | Transatlantique : 85 $ CAD (60 €) 1er · 100 $ CAD 2e (max 50 lb / 23 kg)',
+    notes: 'Article personnel uniquement en Amérique du Nord et Soleil ; bagage de cabine en coffre inclus sur les vols transatlantiques Canada–Europe.'
   },
   {
     fareName: 'PorterClassic Standard',
     personalItem: '1 article personnel gratuit (17 x 13 x 6 po / 43 x 33 x 16 cm, sous le siège)',
     carryOn: 'Inclus gratuitement (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, env. 20 lb / 9 kg)',
-    checkedBags: '35 $ CAD 1er bagage en ligne · 50 $ CAD 2e bagage (max 50 lb / 23 kg)',
-    notes: 'Comprend un article personnel et un bagage de cabine standard dans le coffre supérieur.'
+    checkedBags: 'Canada/É.-U. : 35 $ CAD 1er · 50 $ CAD 2e | Transatlantique : 1er bagage inclus gratuitement · 100 $ CAD 2e (max 50 lb / 23 kg)',
+    notes: 'Comprend l’article personnel et le bagage de cabine sur toutes les liaisons, plus 1er bagage enregistré gratuit en transatlantique.'
   },
   {
     fareName: 'PorterReserve',
     personalItem: '1 article personnel gratuit (17 x 13 x 6 po / 43 x 33 x 16 cm, sous le siège)',
     carryOn: 'Inclus gratuitement (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, env. 20 lb / 9 kg)',
     checkedBags: '2 bagages enregistrés inclus gratuitement (max 50 lb / 23 kg chacun)',
-    notes: 'Tarif tout compris incluant le bagage de cabine et 2 bagages enregistrés gratuits.'
+    notes: 'Tarif tout compris incluant le bagage de cabine et 2 bagages enregistrés gratuits sur toutes les liaisons.'
   }
 ];
 
@@ -1140,25 +1142,25 @@ interface FrFeeText {
 
 const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
   delta: {
-    feeNotes: 'Tarifs intérieurs américains Main Cabin et Basic Economy (45 $ 1er, 55 $ 2e). Première / Delta One inclut 2 bagages enregistrés gratuits jusqu’à 70 lb. Confirmez les exemptions liées au statut Medallion ou à la liaison lors de la réservation.'
+    feeNotes: 'Tarifs intérieurs É.-U. Main Cabin et Basic Economy (45 $ 1er, 55 $ 2e) ; Main Cabin Europe/Asie/Amérique du Sud inclut le 1er bagage gratuit. Première / Delta One inclut 2 bagages gratuits jusqu’à 70 lb.'
   },
   american: {
-    feeNotes: 'Main Cabin intérieur : 45 $ en ligne (50 $ aéroport) pour le 1er bagage, 55 $ en ligne (60 $ aéroport) pour le 2e ; Basic Economy coûte 50 $ en ligne / 55 $ à l’aéroport pour le 1er. Affaires et Première incluent 2–3 bagages gratuits jusqu’à 70 lb.'
+    feeNotes: 'Main Cabin intérieur : 45 $ en ligne (50 $ aéroport) 1er bagage, 55 $ 2e ; Main Cabin Transatlantique/Transpacifique/Amérique du Sud inclut le 1er bagage gratuit. Affaires et Première incluent 2–3 bagages gratuits jusqu’à 70 lb.'
   },
   united: {
-    feeNotes: '45 $ 1er bagage prépayé (50 $ aéroport), 55 $ 2e bagage prépayé (60 $ aéroport) en Main Cabin intérieur. Basic Economy exclut le bagage de cabine sur les vols intérieurs américains (article personnel seulement ; frais de 75 $ à la porte si apporté).'
+    feeNotes: '45 $ 1er bagage prépayé (50 $ aéroport), 55 $ 2e bagage en Main Cabin intérieur ; Économie long-courrier Europe/Asie/Amérique du Sud inclut le 1er bagage gratuit. Basic Economy exclut le bagage de cabine en Amérique du Nord/Soleil (75 $ à la porte), mais l’inclut sur les liaisons long-courriers.'
   },
   southwest: {
     feeNotes: 'Les tarifs Basic/Choice/Choice Preferred facturent 45 $ pour le 1er bagage et 55 $ pour le 2e (3e+ : 150 $). Choice Extra, A-List Preferred, titulaires de carte Rapid Rewards et militaires actifs bénéficient d’exemptions. Le bagage de cabine et l’article personnel demeurent gratuits.'
   },
   jetblue: {
-    feeNotes: 'Tarification dynamique hors pointe / pointe sur Blue et Blue Basic : env. 50–55 $ 1er bagage prépayé en ligne (60–70 $ à moins de 24 h / aéroport) ; 2e bagage env. 70–85 $. Blue Plus inclut 1 bagage gratuit ; Mint inclut 2 bagages gratuits (70 lb). Tous les tarifs incluent bagage de cabine et article personnel.'
+    feeNotes: 'Tarification dynamique hors pointe / pointe sur Amériques Blue, Blue Extra et Blue Basic (env. 50–55 $ 1er bagage prépayé, env. 70–85 $ 2e). Les vols transatlantiques incluent le 1er bagage enregistré gratuit sur tous les tarifs (109 $ 2e hors pointe). Blue Plus inclut 1 bagage gratuit ; Mint inclut 2 bagages gratuits (70 lb).'
   },
   alaska: {
     feeNotes: 'Amérique du Nord Saver/Main Cabin : généralement 35 $ 1er bagage, 45 $ 2e bagage (les tarifs peuvent varier de 35–45 $ / 45–55 $ selon la liaison et la saison). Garantie de livraison des bagages en 20 minutes ; Première Classe inclut 2 bagages gratuits jusqu’à 70 lb.'
   },
   hawaiian: {
-    feeNotes: 'Amérique du Nord continental Main Cabin : 45 $ 1er bagage, 55 $ 2e bagage (vols inter-îles Hawaï 30 $ 1er / 40 $ 2e ; rabais HawaiianMiles offerts). Bagage de cabine plafonné à 25 lb (11,5 kg). Première Classe inclut 2 bagages gratuits (70 lb).'
+    feeNotes: 'Amérique du Nord continental Main Cabin : 45 $ 1er bagage, 55 $ 2e bagage (vols inter-îles Hawaï 30 $ 1er / 40 $ 2e ; Transpacifique Asie/Océanie inclut 2 bagages gratuits). Bagage de cabine plafonné à 25 lb (11,5 kg). Première Classe inclut 2 bagages gratuits (70 lb).'
   },
   spirit: {
     feeNotes: 'POLITIQUE ARCHIVÉE — Spirit Airlines a cessé ses vols le 2 mai 2026. Conservée comme référence historique : bagage de cabine standard env. 45–60 $ ; la limite enregistrée était strictement de 40 lb (41–50 lb +79 $ ; 51–70 lb +125 $).'
@@ -1176,21 +1178,21 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
     usdEquivalentNote: 'env. ~33 $ USD (1er bagage Standard/Base) / ~44 $ USD (2e bagage)',
     firstCheckedUsdNote: 'env. ~33 $ USD (45 $ CAD Base/Standard ; 0 $ Flex+)',
     secondCheckedUsdNote: 'env. ~44 $ USD (60 $ CAD)',
-    feeNotes: 'Liaisons Amérique du Nord et Soleil : Base et Standard facturent typiquement 35–55 $ CAD (~45 $ CAD représentatif) pour le 1er bagage / 50–72 $ CAD (~60 $ CAD) pour le 2e ; Flex inclut le 1er bagage gratuit ; Confort/Latitude/Affaires en incluent 2. Le tarif Base AN/Soleil autorise l’article personnel seulement (65 $ CAD à la porte).'
+    feeNotes: 'Liaisons Amérique du Nord et Soleil : Économie Base et Standard facturent 45 $ CAD 1er bagage / 60 $ CAD 2e (0 $ Flex+ ; Base AN/Soleil article personnel seulement, 65 $ à la porte). Transatlantique, Transpacifique et Amérique du Sud : Standard inclut le 1er bagage gratuit (120 $ 2e), Base inclut le bagage de cabine gratuit (90 $ 1er / 120 $ 2e). Économie Privilège et Affaires incluent 2 bagages jusqu’à 70 lb (32 kg).'
   },
   westjet: {
     usdEquivalentNote: 'env. ~30 $ USD (1er bagage Écono prépayé) / ~44 $ USD (2e bagage)',
-    firstCheckedUsdNote: 'env. ~30 $ USD (40 $ CAD Écono prépayé ; 0 $ ÉconoFlex)',
-    secondCheckedUsdNote: 'env. ~44 $ USD (60 $ CAD prépayé)',
-    feeNotes: 'Le 1er bagage prépayé Écono débute vers 35–45 $ CAD (40 $ représentatif ; 50–65 $+ à l’enregistrement), 2e bagage env. 60 $ CAD ; ÉconoFlex inclut le 1er bagage gratuit. UltraBasic exclut le bagage de cabine sur les liaisons Canada/É.-U./Soleil (45–65 $+ prépayé 1er enregistré).'
+    firstCheckedUsdNote: 'env. ~30 $ USD (40 $ CAD Écono prépayé AN ; 0 $ ÉconoFlex et Écono Asie)',
+    secondCheckedUsdNote: 'env. ~44 $ USD (60 $ CAD AN / 110 $ CAD Europe et Asie)',
+    feeNotes: 'Canada/É.-U./Soleil : Écono env. 40 $ CAD prépayé 1er / 60 $ 2e ; UltraBasic exclut le bagage de cabine (50 $ / 75 $ enregistré). Transatlantique Europe : UltraBasic inclut le bagage de cabine (80 $ / 110 $ enregistré), Écono 45 $ prépayé 1er. Transpacifique Asie : Écono inclut le 1er bagage gratuit (110 $ 2e).'
   },
   porter: {
     usdEquivalentNote: 'env. ~26 $ USD (1er bagage) / ~37 $ USD (2e bagage)',
-    feeNotes: 'PorterClassic Standard inclut le bagage de cabine gratuit (env. 20 lb / 9 kg à hisser seul). PorterClassic Basic exclut le bagage de cabine en coffre (article personnel uniquement). 1er bagage enregistré env. 35 $ CAD en ligne (50 $ 2e).'
+    feeNotes: 'Amérique du Nord et Soleil : PorterClassic Standard inclut le bagage de cabine + 35 $ / 50 $ enregistré ; Basic exclut le bagage de cabine (article personnel seulement) ; Flexible/Freedom inclut 1 bagage gratuit ; PorterReserve en inclut 2. Les liaisons transatlantiques incluent le bagage de cabine sur Basic et 1 bagage gratuit sur Standard.'
   },
   airtransat: {
     usdEquivalentNote: 'env. ~30 $ USD (1er bagage) / ~41 $ USD (2e bagage)',
-    feeNotes: 'Les tarifs Éco Budget excluent les bagages enregistrés (env. 30–40 $+ CAD en ligne, 62–78 $+ CAD à l’aéroport). Le bagage de cabine standard (51 x 40 x 23 cm ; à hisser seul) est inclus.'
+    feeNotes: 'Canada/É.-U./Soleil : Éco Budget exclut bagage de cabine et enregistrés (env. 40 $ / 55 $ en ligne ; 62,50 $ Can/É.-U. / 55 $ Sud à l’aéroport) ; Éco Standard inclut le bagage de cabine (40 $ / 55 $ enregistré) ; Éco Flex inclut 1 bagage gratuit. Europe, Pérou et Brésil : Éco Standard/Flex incluent 1 bagage gratuit + cabine ; Éco Budget inclut le bagage de cabine (100 $ 1er / 145 $ 2e <24 h/aéroport).'
   },
   flair: {
     usdEquivalentNote: 'env. ~29 $ USD bagage de cabine / ~36 $ USD 1er bagage',
@@ -1199,17 +1201,17 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
   britishairways: {
     firstCheckedUsdNote: 'Inclus en Économie Standard (Basic sans bagage facture 35 £ / ~45 $ USD)',
     secondCheckedUsdNote: 'env. ~85 $ USD (2e bagage)',
-    feeNotes: 'Économie Standard / Club Europe inclut 1–2 bagages enregistrés gratuits (51 lb / 23 kg). Les tarifs Hand Baggage Only (Basic) facturent 35 £ pour le 1er bagage enregistré.'
+    feeNotes: 'Économie Standard et World Traveller Plus incluent 1–2 bagages enregistrés gratuits (50 lb / 23 kg). Hand Baggage Only (Basic) facture env. 35 £ en Europe ou env. 60 £ (~75 $ USD) en ligne sur les liaisons long-courriers.'
   },
   airfrance_klm: {
-    firstCheckedUsdNote: 'Inclus en Standard / Classic (Light sans bagage facture 30 € / ~33 $ USD)',
-    secondCheckedUsdNote: 'env. ~82 $ USD (2e bagage)',
-    feeNotes: 'L’économie Standard inclut 1 bagage enregistré gratuit (23 kg). Les tarifs « Light » sans bagage facturent 30 € en ligne pour le 1er bagage enregistré (70 € à l’aéroport).'
+    firstCheckedUsdNote: 'Inclus en Standard / Classic (Light facture 30 € Europe / 70 € transatlantique)',
+    secondCheckedUsdNote: 'env. ~82 $ USD (75 € Europe / 100 € long-courrier)',
+    feeNotes: 'L’économie Standard inclut 1 bagage enregistré gratuit (23 kg). Les tarifs « Light » sans bagage facturent 30 € en ligne en Europe ou 70 € (~75 $ USD) sur les liaisons transatlantiques/long-courriers.'
   },
   lufthansa: {
-    firstCheckedUsdNote: 'Inclus en Classic / Flex (Economy Light facture 30 € / ~33 $ USD)',
+    firstCheckedUsdNote: 'Inclus en Classic / Flex (Light facture 30 € Europe / 65 € transatlantique)',
     secondCheckedUsdNote: 'env. ~87 $ USD (2e bagage)',
-    feeNotes: 'Economy Classic et Flex incluent 1 bagage enregistré gratuit (23 kg). Economy Light facture 30 € en ligne pour le 1er bagage (60 € à l’aéroport). Excédent jusqu’à 32 kg : 65 €.'
+    feeNotes: 'Economy Classic et Flex incluent 1 bagage enregistré gratuit (23 kg). Economy Light facture 30 € en ligne en Europe ou 65 € (~75 $ USD) sur les liaisons transatlantiques/long-courriers.'
   },
   ryanair: {
     usdEquivalentNote: 'env. ~16 $ USD bagage de cabine / ~27 $ USD 1er bagage',
@@ -1223,14 +1225,14 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
     feeNotes: 'Les vols internationaux vers/depuis les Amériques incluent 2 bagages enregistrés gratuits jusqu’à 23 kg chacun. Les tarifs régionaux EcoFly facturent env. 30–50 $ selon la liaison.'
   },
   iberia: {
-    firstCheckedUsdNote: 'Inclus en Standard / Optimal (Basic facture 25 € / ~27 $ USD)',
+    firstCheckedUsdNote: 'Inclus en Standard / Optimal (Basic sans options facture 25 € / ~27 $ USD)',
     secondCheckedUsdNote: 'env. ~49 $ USD (2e bagage)',
-    feeNotes: 'Les tarifs Standard incluent 1 bagage enregistré gratuit (23 kg). Les tarifs « Basic » facturent 25–35 € en ligne pour le 1er bagage. Bagage de cabine + article personnel gratuits.'
+    feeNotes: 'Les tarifs Standard incluent 1 bagage enregistré gratuit (23 kg). Les tarifs « Basic » sans options facturent 25–35 € en ligne en Europe ou 105 €+ sur les liaisons long-courriers Amériques/Asie. Bagage de cabine + article personnel gratuits.'
   },
   sas: {
-    firstCheckedUsdNote: 'Inclus en SAS Go / Standard (SAS Go Light facture 30 €+ / ~33 $ USD)',
-    secondCheckedUsdNote: 'env. ~65 $ USD (2e bagage)',
-    feeNotes: 'SAS Go / Standard inclut 1 bagage enregistré gratuit (23 kg) + bagage de cabine 8 kg. Les billets SAS Go Light n’incluent qu’un sac sous le siège sauf ajout payant (~12–35 €+ cabine / 30 €+ soute).'
+    firstCheckedUsdNote: 'Inclus en SAS Go / Standard (Light 30 €+ Europe / 109 € transatlantique)',
+    secondCheckedUsdNote: 'env. ~65 $ USD (60 € Europe / 109 € transatlantique)',
+    feeNotes: 'SAS Go / Smart inclut 1 bagage enregistré gratuit (23 kg) + bagage de cabine 8 kg. SAS Go Light en Europe autorise seulement l’article sous le siège (30 €+ enregistré) ; sur les liaisons É.-U./Canada/Asie, SAS Go Light inclut le bagage de cabine 8 kg et facture 109 € (125 $ USD) par bagage enregistré.'
   },
   virgin: {
     firstCheckedUsdNote: 'Inclus en Economy Classic / Delight (Economy Light facture ~80 £ / ~100 $ USD)',
@@ -1240,17 +1242,17 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
   ita: {
     firstCheckedUsdNote: 'Inclus en Classic Economy (tarif Light facture 30–60 €+ selon la liaison)',
     secondCheckedUsdNote: 'env. ~65 $ USD (2e bagage)',
-    feeNotes: 'Classic Economy inclut 1 bagage de 23 kg gratuit. Les tarifs Light excluent les bagages enregistrés (30–60 €+ court/long courrier en ligne, plus cher à l’aéroport). Affaires inclut 2 bagages (32 kg).'
+    feeNotes: 'Classic Economy inclut 1 bagage de 23 kg gratuit. Les tarifs Light excluent les bagages enregistrés (30 € en ligne en Europe ; ~100 € / 120 $ USD en Amérique du Nord/long-courrier). Économie Privilège inclut 2 x 23 kg ; Affaires inclut 2 x 32 kg.'
   },
   tap: {
-    firstCheckedUsdNote: 'Inclus en Classic / Plus (Discount facture 30 €+ / ~33 $ USD)',
+    firstCheckedUsdNote: 'Inclus en Classic / Plus (Discount 30 €+ Europe / 130 €+ Amérique du Nord)',
     secondCheckedUsdNote: 'env. ~60 $ USD (2e bagage)',
-    feeNotes: 'Basic/Classic inclut 1 bagage enregistré gratuit ; le tarif Discount facture 30 €+ en ligne pour le 1er bagage. Cabine Économie jusqu’à 10 kg (22 lb) + article personnel 2 kg. Executive inclut 2 bagages (32 kg).'
+    feeNotes: 'Basic/Classic inclut 1 bagage enregistré gratuit ; le tarif Discount facture 30 €+ en ligne en Europe (plus élevé sur les vols transatlantiques, jusqu’à ~130 € / 160 $ USD à l’aéroport/surpoids). Cabine Économie jusqu’à 10 kg (22 lb) + article personnel 2 kg.'
   },
   finnair: {
-    firstCheckedUsdNote: 'Inclus en Classic / Flex (Superlight / Light facture 30 € / ~33 $ USD)',
-    secondCheckedUsdNote: 'env. ~65 $ USD (2e bagage)',
-    feeNotes: 'Classic/Flex inclut 1 bagage enregistré (23 kg). « Superlight » / « Light » facture 30 € pour le bagage enregistré et 9–14 € pour la valise en coffre supérieur. Affaires inclut 1–2 bagages.'
+    firstCheckedUsdNote: 'Inclus en Classic / Flex (Light 30 € Europe / 90 € transatlantique)',
+    secondCheckedUsdNote: 'env. ~65 $ USD (60 € Europe / 105 € transatlantique)',
+    feeNotes: 'Classic/Flex inclut 1 bagage enregistré (23 kg ; 2 sur les liaisons Japon). Superlight/Light facture 30 € en ligne en Europe ou 90 € (90 $ USD) 1er / 105 € (110 $ USD) 2e vers l’Amérique du Nord.'
   },
   wizzair: {
     usdEquivalentNote: 'env. ~20 $ USD bagage de cabine / ~27 $ USD 1er bagage',
@@ -1279,7 +1281,7 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
   },
   qantas: {
     usdEquivalentNote: 'Liaisons Amériques incluent 2 bagages gratuits',
-    feeNotes: 'Les vols transpacifiques vers les É.-U. et le Canada incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Vols intérieurs australiens : 1 bagage gratuit (23 kg).'
+    feeNotes: 'Les vols transpacifiques vers les É.-U. et le Canada incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Vols intérieurs australiens et Trans-Tasman : 1 bagage gratuit (23 kg).'
   },
   qatar: {
     feeNotes: 'Les vols vers/depuis les Amériques incluent 2 bagages enregistrés GRATUITS jusqu’à 23 kg (50 lb) chacun. Autres liaisons : concept au poids généreux de 25–35 kg.'
@@ -1303,13 +1305,13 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
     usdEquivalentNote: 'Transatlantique Smart/Flex 1er bagage GRATUIT / env. ~75 € (~82 $ USD) 2e ou Saver',
     firstCheckedUsdNote: '1er bagage GRATUIT sur Transatlantique Smart/Flex (75 € sur Saver)',
     secondCheckedUsdNote: 'env. ~82 $ USD (2e bagage enregistré 75 €)',
-    feeNotes: 'Transatlantique Smart et Flex incluent 1 bagage gratuit de 23 kg et un bagage de cabine gratuit de 10 kg. Transatlantique Saver facture 75 € (~82 $ USD) pour le 1er bagage ; Europe Saver facture 9,99 € en ligne (35 € à la porte) pour le bagage cabine 10 kg.'
+    feeNotes: 'Transatlantique Smart et Flex incluent 1 bagage gratuit de 23 kg et un bagage de cabine gratuit de 10 kg. Transatlantique Saver facture 75 € (~82 $ USD) pour le 1er bagage (cabine 10 kg gratuit) ; Intra-Europe Saver facture 9,99 € en ligne (35 € à la porte) pour le bagage cabine 10 kg.'
   },
   lot: {
-    usdEquivalentNote: 'Long-courrier Standard/Flex 1er bagage GRATUIT / env. ~70 € (~76 $ USD) 2e ou Saver',
-    firstCheckedUsdNote: '1er bagage GRATUIT sur long-courrier Standard/Flex (70 € sur Saver)',
+    usdEquivalentNote: 'Long-courrier inclut 1er bagage GRATUIT / env. ~70 € (~76 $ USD) 2e bagage',
+    firstCheckedUsdNote: '1er bagage GRATUIT sur long-courrier (incl. Saver) et Europe Standard (dès 20 € Europe Saver)',
     secondCheckedUsdNote: 'env. ~76 $ USD (2e bagage enregistré 70 €)',
-    feeNotes: 'Les vols long-courriers Économie Standard et Flex incluent 1 bagage enregistré gratuit (23 kg) et un bagage cabine 8 kg. Economy Saver exclut les bagages enregistrés (70 € / ~76 $ USD en ligne). Affaires inclut 2 x 32 kg.'
+    feeNotes: 'Les vols long-courriers (Amérique du Nord / Asie) incluent 1 bagage enregistré gratuit (23 kg) sur Standard, Flex et Saver + bagage cabine 8 kg. En Europe, Economy Saver exclut le bagage enregistré (à partir d’env. 20 €+ en ligne). Affaires inclut 2 x 32 kg.'
   },
   icelandair: {
     feeNotes: 'Economy Standard et Flex incluent 1 bagage enregistré gratuit (23 kg). Economy Light exclut les bagages enregistrés (60 $ en ligne / 70 $ standard), mais TOUS les tarifs incluent gratuitement un bagage de cabine de 10 kg (22 lb).'
@@ -1419,7 +1421,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   }
 
   if (id === 'finnair') {
-    return `Les tarifs Economy Classic et Flex de Finnair incluent 1 bagage enregistré gratuit jusqu’à ${limits.checkedLimit} (${limits.checkedWeightLimit}), tandis que la Classe Affaires inclut 2 bagages jusqu’à 70 lb (32 kg) chacun. La franchise cabine est de ${limits.carryOnLimit} plus un article personnel sous le siège (15,7 x 11,8 x 5,9 po / 40 x 30 x 15 cm) avec une limite de poids combinée de 17,6 lb (8 kg) en Superlight et Classic (Superlight n’inclut que le sac sous le siège sauf ajout payant). Sans bagage enregistré inclus (Superlight ou Light), le 1er bagage coûte 30 € en ligne (60 € pour un 2e ; +60 € excédent 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+    return `Les tarifs Economy Classic et Flex de Finnair incluent 1 bagage enregistré gratuit jusqu’à ${limits.checkedLimit} (${limits.checkedWeightLimit}), tandis que la Classe Affaires inclut 2 bagages jusqu’à 70 lb (32 kg) chacun. La franchise cabine est de ${limits.carryOnLimit} plus un article personnel sous le siège (15,7 x 11,8 x 5,9 po / 40 x 30 x 15 cm) avec une limite de poids combinée de 17,6 lb (8 kg) en Superlight et Classic (Superlight n’inclut que le sac sous le siège sauf ajout payant). Sans bagage enregistré inclus (Superlight ou Light), le 1er bagage commence à 30 € en ligne en Europe (90 € sur les vols transatlantiques vers l’Amérique du Nord ; 60 € en Europe / 100 € transatlantique pour un 2e ; +60 € excédent 51–70 lb). Vérifié le ${fees.lastVerified}.`;
   }
 
   if (id === 'singapore') {
@@ -1427,7 +1429,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   }
 
   if (id === 'porter') {
-    return `Le format du bagage de cabine Porter Airlines est de ${limits.carryOnLimit} (article personnel : 17 x 13 x 6 po / 43 x 33 x 16 cm gratuit sur tous les tarifs). Selon la politique Porter Airlines, PorterClassic Standard et PorterReserve incluent un bagage de cabine gratuit en coffre supérieur (env. 20 lb / 9 kg, à soulever seul), alors que PorterClassic Basic n’autorise qu’un article personnel (aucun bagage en coffre inclus). Les bagages enregistrés jusqu’à 50 lb (23 kg) coûtent 35 $ CAD pour le 1er en ligne et 50 $ CAD pour le 2e (PorterReserve inclut 2 bagages enregistrés). Vérifié le ${fees.lastVerified}.`;
+    return `Le format du bagage de cabine Porter Airlines est de ${limits.carryOnLimit} (article personnel : 17 x 13 x 6 po / 43 x 33 x 16 cm gratuit sur tous les tarifs). Selon la politique Porter Airlines, PorterClassic Standard et PorterReserve incluent un bagage de cabine gratuit en coffre supérieur (env. 20 lb / 9 kg, à soulever seul), alors que PorterClassic Basic n’autorise qu’un article personnel sur les vols Canada, É.-U. et Soleil (un bagage de cabine est inclus sur les vols transatlantiques Canada–Europe). Au Canada/É.-U., les bagages enregistrés jusqu’à 50 lb (23 kg) coûtent 35 $ CAD pour le 1er en ligne et 50 $ CAD pour le 2e ; en transatlantique, PorterClassic Standard inclut 1 bagage enregistré gratuit (Basic : 1er bagage 85 $ CAD / 60 € ; PorterReserve inclut 2 bagages enregistrés). Vérifié le ${fees.lastVerified}.`;
   }
 
   if (id === 'turkish') {
@@ -1470,9 +1472,12 @@ export function translateCarryOnRestrictionNotice(s?: string): string | undefine
   if (!s) return s;
   return s
     .replace(/No overhead carry-on on North America\/Sun flights \(personal item only\)\. \$65 CAD gate-check fee\./i, 'Aucun bagage de cabine sur les vols Amérique du Nord/Soleil (article personnel seulement). Frais de 65 $ CAD à la porte.')
+    .replace(/No overhead carry-on allowed on Canada\/US\/Sun flights \(under-seat personal item only\)\./i, 'Aucun bagage de cabine autorisé sur les vols Canada/É.-U./Soleil (article personnel sous le siège seulement).')
     .replace(/No overhead carry-on allowed on Canada\/US flights \(under-seat personal item only\)\./i, 'Aucun bagage de cabine autorisé sur les vols Canada/É.-U. (article personnel sous le siège seulement).')
     .replace(/Overhead carry-on bag is not included \(personal under-seat item only\)\. \$35 CAD fee to check at gate\./i, 'Bagage de cabine en coffre non inclus (article personnel sous le siège seulement). Frais de 35 $ CAD à la porte.')
+    .replace(/Eco Budget excludes overhead carry-on on Canada, US & Sun flights \(personal under-seat item only\)\./i, 'Éco Budget exclut le bagage de cabine en coffre sur les vols Canada, É.-U. et Soleil (article personnel sous le siège seulement).')
     .replace(/ULCC unbundled: Carry-on roller costs ~\$39 CAD\. Only a small personal item \(17 x 13 x 6 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 39 $ CAD. Seul un petit article personnel (17 x 13 x 6 po) est gratuit.')
+    .replace(/Overhead carry-on roller NOT permitted on domestic US & North America flights \(personal under-seat item only; \$75 gate-handling fee if brought\)\./i, 'Bagage de cabine NON permis sur les vols intérieurs É.-U. et Amérique du Nord (article personnel sous le siège seulement ; frais de 75 $ à la porte).')
     .replace(/Overhead carry-on roller NOT permitted on domestic US flights \(personal under-seat item only; \$75 gate-handling fee if brought\)\./i, 'Bagage de cabine NON permis sur les vols intérieurs É.-U. (article personnel sous le siège seulement ; frais de 75 $ à la porte).')
     .replace(/ULCC unbundled: Carry-on roller requires a fee \(~\$45 USD\)\. Only a personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : frais requis pour le bagage de cabine (env. 45 $ USD). Seul un article personnel (18 x 14 x 8 po) est gratuit.')
     .replace(/ULCC unbundled: Carry-on roller costs ~\$49 USD\. Only personal item \(18 x 14 x 8 in\) is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 49 $ USD. Seul l’article personnel (18 x 14 x 8 po) est gratuit.')
@@ -1480,9 +1485,11 @@ export function translateCarryOnRestrictionNotice(s?: string): string | undefine
     .replace(/ULCC unbundled: Carry-on roller costs ~\$30 USD online\. Only 1 personal under-seat item is free\./i, 'Tarif sans options : le bagage de cabine coûte env. 30 $ USD en ligne. Seul 1 article personnel sous le siège est gratuit.')
     .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead wheelie bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). Le bagage en coffre exige l’option Priorité (15–25 €).')
     .replace(/Small under-seat bag only \(45 x 36 x 20 cm\)\. Large overhead cabin bag requires a fee \(£15–£30\)\./i, 'Petit sac sous le siège uniquement (45 x 36 x 20 cm). Le grand bagage de cabine est payant (15–30 £).')
+    .replace(/Within Europe: Under-seat personal item only \(40 x 30 x 15 cm\)\. Overhead cabin bag requires paid add-on \(~€12–€35\+\) or SAS Go Smart\./i, 'Intra-Europe : article personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage de cabine exige une option payante (~12–35 €+) ou SAS Go Smart.')
     .replace(/Under-seat personal item only \(40 x 30 x 15 cm\)\. Overhead cabin bag requires paid add-on \(~€12–€35\+\) or SAS Go Standard\+\./i, 'Article personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage de cabine exige une option payante (~12–35 €+) ou SAS Go Standard+.')
     .replace(/Under-seat personal bag only \(40 x 30 x 15 cm\)\. Overhead roller requires Classic fare or extra fee\./i, 'Sac personnel sous le siège uniquement (40 x 30 x 15 cm). Le bagage en coffre requiert le tarif Classic ou un supplément.')
     .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead trolley bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). La valise en coffre exige l’option Priority (15–25 €).')
+    .replace(/Intra-Europe Saver allows under-seat personal item free; 10 kg overhead cabin bag costs €9\.99 online \(€35 at gate\)\./i, 'Intra-Europe Saver autorise l’article personnel sous le siège gratuitement ; le bagage de cabine 10 kg coûte 9,99 € en ligne (35 € à la porte).')
     .replace(/LATAM Basic fares permit a free under-seat personal item only \(no overhead carry-on\)\./i, 'Les tarifs LATAM Basic n’autorisent qu’un article personnel gratuit sous le siège (aucun bagage en coffre).')
     .replace(/Avianca Basic & Light fares include an under-seat personal item only \(overhead carry-on requires fee or Classic\+\)\./i, 'Les tarifs Avianca Basic et Light n’incluent qu’un article personnel sous le siège (le bagage en coffre exige un supplément ou Classic+).');
 }
@@ -1492,18 +1499,31 @@ export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
   'Basic Economy': 'Économie Base',
   'Economy Flex': 'Économie Flex',
   'Comfort / Latitude': 'Confort / Latitude',
+  'Premium Economy': 'Économie Privilège',
   'Business Class / Signature': 'Classe Affaires / Signature',
   'Premium / Business': 'Privilège / Affaires',
+  'PorterClassic Flexible / Freedom': 'PorterClassic Flexible / Freedom',
   'Standard / Eco Budget': 'Standard / Éco Budget',
+  'Eco Standard': 'Éco Standard',
+  'Eco Budget': 'Éco Budget',
+  'Eco Flex': 'Éco Flex',
   'Club Class': 'Classe Club',
   'Bare Fare (Unbundled)': 'Tarif Bare (sans options)',
   'Bundle / Big Forward Seat': 'Forfait Bundle / Siège avant',
   'Main Cabin': 'Cabine Principale',
+  'Delta Comfort+': 'Delta Comfort+',
+  'Delta Premium Select': 'Delta Premium Select',
   'First Class / Delta One': 'Première Classe / Delta One',
   'Business / First Class': 'Classe Affaires / Première',
   'Economy / Main Cabin': 'Économie / Cabine Principale',
+  'United Premium Plus': 'United Premium Plus',
+  'United Polaris / First': 'United Polaris / Première',
   'Choice / Basic / Choice Preferred': 'Choice / Basic / Choice Preferred',
   'Blue / Standard': 'Blue / Standard',
+  'Blue Basic': 'Blue Basic',
+  'Blue Extra': 'Blue Extra',
+  'Blue Plus': 'Blue Plus',
+  'Mint': 'Mint',
   'Blue Plus / Mint': 'Blue Plus / Mint',
   'Saver (Basic)': 'Saver (Base)',
   'First Class': 'Première Classe',
@@ -1515,6 +1535,8 @@ export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
   'Bundle / Best Fare': 'Forfait Bundle / Best Fare',
   'Economy Standard': 'Économie Standard',
   'Economy Basic': 'Économie Base',
+  'World Traveller Plus (Premium Economy)': 'World Traveller Plus (Économie Privilège)',
+  'Club Europe / Club World (Business)': 'Club Europe / Club World (Affaires)',
   'Standard / Classic': 'Standard / Classic',
   'Light (Hand Baggage Only)': 'Light (bagage à main seulement)',
   'Economy Light': 'Économie Light',
@@ -1541,6 +1563,7 @@ export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
   'Economy Flex / Standard': 'Économie Flex / Standard',
   'Economy Special': 'Économie Special',
   'Economy Standard (Americas / Transpacific)': 'Économie Standard (Amériques / Transpacifique)',
+  'Economy (Domestic Australia / Trans-Tasman)': 'Économie (Intérieur Australie / Trans-Tasman)',
   'Domestic Australia / Trans-Tasman': 'Intérieur Australie / Trans-Tasman',
   'Premium Economy / Business': 'Économie Privilège / Affaires',
   'Economy Classic / Convenience': 'Économie Classic / Convenience',
@@ -1551,6 +1574,9 @@ export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
   'Cloud Nine Business Class': 'Cloud Nine Classe Affaires',
   'Transatlantic Smart / Flex': 'Transatlantique Smart / Flex',
   'Transatlantic Saver (No Bag)': 'Transatlantique Saver (sans bagage)',
+  'Smart / Flex (Transatlantic)': 'Smart / Flex (Transatlantique)',
+  'Plus / Advantage (Within Europe)': 'Plus / Advantage (Intra-Europe)',
+  'Saver Fare': 'Tarif Saver',
   'Intra-Europe Saver / AerSpace': 'Intra-Europe Saver / AerSpace',
   'Long-Haul Standard / Flex': 'Long-courrier Standard / Flex',
   'Economy Saver': 'Économie Saver',
@@ -1574,25 +1600,57 @@ export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
 };
 
 function translateFareNoteFr(fareNote: string, airlineId: string, fareFamilyId?: string): string {
-  if (airlineId === 'aircanada' && fareFamilyId === 'basic') {
-    return 'Tarif Économie Base Amérique du Nord et Soleil : article personnel uniquement (aucun bagage de cabine). 1er bagage enregistré 45 $ CAD, 2e 60 $ CAD.';
-  }
-  if (airlineId === 'westjet' && fareFamilyId === 'ultrabasic') {
-    return 'Les tarifs UltraBasic n’incluent PAS le bagage de cabine sur les vols Canada/É.-U. Article personnel sous le siège seulement. Bagages enregistrés 45–55 $+ prépayés 1er, 70–83 $ 2e.';
-  }
-  if (airlineId === 'porter' && fareFamilyId === 'basic') {
-    return 'PorterClassic Basic exclut le bagage de cabine en coffre (article personnel seulement). 1er bagage enregistré 35 $ CAD en ligne.';
-  }
-  if (airlineId === 'flair' && fareFamilyId === 'basic') {
+  const isRegionalNote = /Transatlantic|Transpacific|Within Europe|Long-Haul|Europe|Asia|South America|Peru|Brazil|Neighbor Island/i.test(fareNote);
+  if (airlineId === 'flair' && fareFamilyId === 'basic' && !isRegionalNote) {
     return 'Tarif Bare Flair sans options : bagage de cabine dès 39 $ CAD en ligne ; 1er bagage enregistré env. 49 $ CAD, 2e env. 69 $ CAD.';
   }
 
   return fareNote
+    .replace(/Canada\s*\/\s*US\s*↔\s*Europe\s*\(Transatlantic\):/gi, 'Canada / É.-U. ↔ Europe (Transatlantique) :')
+    .replace(/Canada\s*\/\s*US\s*↔\s*Asia\s*&\s*Pacific:/gi, 'Canada / É.-U. ↔ Asie et Pacifique :')
+    .replace(/Canada\s*\/\s*US\s*↔\s*Asia\s*\(Transpacific\):/gi, 'Canada / É.-U. ↔ Asie (Transpacifique) :')
+    .replace(/Canada\s*\/\s*US\s*↔\s*South America:/gi, 'Canada / É.-U. ↔ Amérique du Sud :')
+    .replace(/Canada\s*\/\s*US\s*↔\s*Peru\s*&\s*Brazil\s*\(South America\):/gi, 'Canada / É.-U. ↔ Pérou et Brésil (Amérique du Sud) :')
+    .replace(/US\s*\/\s*Canada\s*↔\s*Europe\s*\(Transatlantic\):/gi, 'É.-U. / Canada ↔ Europe (Transatlantique) :')
+    .replace(/US\s*\/\s*Canada\s*↔\s*Asia\s*&\s*Pacific:/gi, 'É.-U. / Canada ↔ Asie et Pacifique :')
+    .replace(/US\s*\/\s*Canada\s*↔\s*South America:/gi, 'É.-U. / Canada ↔ Amérique du Sud :')
+    .replace(/US\s*↔\s*Europe\s*\(Transatlantic\):/gi, 'É.-U. ↔ Europe (Transatlantique) :')
+    .replace(/North America\s*↔\s*Europe\s*\(Transatlantic Long-Haul\):/gi, 'Amérique du Nord ↔ Europe (Transatlantique long-courrier) :')
+    .replace(/North America\s*↔\s*Europe\s*\(Transatlantic\):/gi, 'Amérique du Nord ↔ Europe (Transatlantique) :')
+    .replace(/Transatlantic\s*\(Canada\s*\/\s*US\s*↔\s*UK\/Europe\):/gi, 'Transatlantique (Canada / É.-U. ↔ R.-U./Europe) :')
+    .replace(/Transatlantic\s*\(Canada\s*\/\s*US\s*↔\s*Ireland\/Europe\):/gi, 'Transatlantique (Canada / É.-U. ↔ Irlande/Europe) :')
+    .replace(/Transatlantic\s*\(Canada\s*\/\s*US\s*↔\s*Europe\):/gi, 'Transatlantique (Canada / É.-U. ↔ Europe) :')
+    .replace(/Europe\s*↔\s*Asia:/gi, 'Europe ↔ Asie :')
+    .replace(/Within Europe\s*\(Short-Haul\):/gi, 'Intra-Europe (court-courrier) :')
+    .replace(/Within Europe:/gi, 'Intra-Europe :')
+    .replace(/Long-Haul Americas\s*\(Transatlantic\):/gi, 'Long-courrier Amériques (Transatlantique) :')
+    .replace(/Long-Haul Asia\s*&\s*Pacific:/gi, 'Long-courrier Asie et Pacifique :')
+    .replace(/Long-Haul Asia\s*\/\s*Qatar:/gi, 'Long-courrier Asie / Qatar :')
+    .replace(/Long-Haul Asia:/gi, 'Long-courrier Asie :')
+    .replace(/Long-Haul South America:/gi, 'Long-courrier Amérique du Sud :')
+    .replace(/North America Mainland flights:/gi, 'Vols continentaux Amérique du Nord :')
+    .replace(/Neighbor Island Hawaii flights:/gi, 'Vols inter-îles Hawaï :')
+    .replace(/International Asia\s*\/\s*Oceania\s*\(Transpacific\):/gi, 'Asie / Océanie international (Transpacifique) :')
+    .replace(/Domestic Australia\s*&\s*Trans-Tasman:/gi, 'Intérieur Australie et Trans-Tasman :')
+    .replace(/North America,\s*Caribbean\s*&\s*Latin America:/gi, 'Amérique du Nord, Caraïbes et Amérique latine :')
+    .replace(/Canada\s*\/\s*US\s*&\s*Sun flights:/gi, 'Vols Canada / É.-U. et Soleil :')
     .replace(/\bNorth America & Sun flights:/gi, 'Vols Amérique du Nord et Soleil :')
     .replace(/\bNorth America\/Sun flights:/gi, 'Vols Amérique du Nord/Soleil :')
     .replace(/\bCanada\/US routes:/gi, 'Liaisons Canada/É.-U. :')
+    .replace(/\bdoes NOT include an overhead carry-on \(under-seat personal item only\)\./gi, 'n’inclut PAS le bagage de cabine en coffre (article personnel sous le siège seulement).')
+    .replace(/\bBasic Economy does NOT allow overhead carry-on on North America\/Sun routes \(under-seat personal item only; \$65 CAD gate-check fee if brought\)\./gi, 'Économie Base n’autorise PAS le bagage de cabine sur les vols Amérique du Nord/Soleil (article personnel sous le siège seulement ; frais de 65 $ CAD à la porte).')
+    .replace(/\ballows personal item only \(no overhead carry-on unless Premier\/cardholder\)\./gi, 'autorise l’article personnel seulement (aucun bagage de cabine sauf membre Premier/titulaire de carte).')
     .replace(/\bIncludes 1 free overhead carry-on roller \+ personal item\./gi, 'Inclut 1 bagage de cabine gratuit + article personnel.')
     .replace(/\bIncludes free overhead carry-on \+ personal item\./gi, 'Inclut bagage de cabine gratuit + article personnel.')
+    .replace(/\bincludes 1 free overhead carry-on \+ personal item/gi, 'inclut 1 bagage de cabine gratuit + article personnel')
+    .replace(/\bincludes 1 overhead carry-on \+ personal item/gi, 'inclut 1 bagage de cabine + article personnel')
+    .replace(/\bincludes 1 overhead carry-on/gi, 'inclut 1 bagage de cabine')
+    .replace(/\bincludes a free overhead carry-on \+ personal item/gi, 'inclut un bagage de cabine gratuit + article personnel')
+    .replace(/\bincludes 1 free carry-on and 1 free checked bag/gi, 'inclut 1 bagage de cabine gratuit et 1 bagage enregistré gratuit')
+    .replace(/\bincludes free overhead carry-on \+ personal item/gi, 'inclut bagage de cabine gratuit + article personnel')
+    .replace(/\bexcludes overhead carry-on/gi, 'exclut le bagage de cabine en coffre')
+    .replace(/\bexcludes checked luggage/gi, 'exclut les bagages enregistrés')
+    .replace(/\bexcludes checked bags/gi, 'exclut les bagages enregistrés')
     .replace(/\bfree overhead carry-on\b/gi, 'bagage de cabine gratuit')
     .replace(/\boverhead carry-on\b/gi, 'bagage de cabine')
     .replace(/\bpersonal item only\b/gi, 'article personnel seulement')
@@ -1610,6 +1668,12 @@ function translateFareNoteFr(fareNote: string, airlineId: string, fareFamilyId?:
     .replace(/\bfree checked bag\b/gi, 'bagage enregistré gratuit')
     .replace(/\bfree carry-on included\./gi, 'Bagage de cabine gratuit inclus.')
     .replace(/\bfree carry-on\b/gi, 'bagage de cabine gratuit')
+    .replace(/\boff-peak\b/gi, 'hors pointe')
+    .replace(/\bpeak\b/gi, 'période de pointe')
+    .replace(/\bwithin 24h\/airport\b/gi, 'à moins de 24 h / aéroport')
+    .replace(/\bwithin 24h\b/gi, 'à moins de 24 h')
+    .replace(/\bcheaper prepaid >24h\b/gi, 'moins cher prépayé >24 h')
+    .replace(/\blower if prepaid >24h\b/gi, 'moins cher si prépayé >24 h')
     .replace(/\bunder seat only\b/gi, 'sous le siège uniquement')
     .replace(/\bunder-seat bag\b/gi, 'sac sous le siège')
     .replace(/\bprepaid\b/gi, 'prépayé')
@@ -1617,14 +1681,22 @@ function translateFareNoteFr(fareNote: string, airlineId: string, fareFamilyId?:
     .replace(/\bat airport\b/gi, 'à l’aéroport')
     .replace(/\bat gate\b/gi, 'à la porte')
     .replace(/\bincluded\b/gi, 'inclus')
+    .replace(/\bincludes\b/gi, 'inclut')
+    .replace(/\binclude\b/gi, 'incluent')
+    .replace(/\bcharges\b/gi, 'facture')
     .replace(/\beach\b/gi, 'chacun')
     .replace(/\bup to\b/gi, 'jusqu’à')
     .replace(/\blbs\b/g, 'lb')
     .replace(/\bapprox\s+/gi, 'env. ')
+    .replace(/\bacross all routes\b/gi, 'sur toutes les liaisons')
+    .replace(/\bacross all route regions\b/gi, 'sur toutes les régions')
+    .replace(/\bon transatlantic flights\b/gi, 'sur les vols transatlantiques')
+    .replace(/\bon transatlantic routes\b/gi, 'sur les liaisons transatlantiques')
+    .replace(/\bon transpacific flights\b/gi, 'sur les vols transpacifiques')
     .replace(/\bSouth America\b/g, 'Amérique du Sud')
     .replace(/\bNorth America\b/g, 'Amérique du Nord')
-    .replace(/\bLong-haul\b/gi, 'Long-courrier')
-    .replace(/\blong-haul\b/gi, 'long-courrier')
+    .replace(/\bLong-haul\b/g, 'Long-courrier')
+    .replace(/\blong-haul\b/g, 'long-courrier')
     .replace(/\bchecked baggage\b/gi, 'bagages enregistrés')
     .replace(/\bchecked bags\b/gi, 'bagages enregistrés')
     .replace(/\bchecked bag\b/gi, 'bagage enregistré')
@@ -1657,6 +1729,7 @@ export function translateBagFeeResult(res: BagFeeCalculationResult | null, lang:
   if (!res.hasFeeData) {
     return {
       ...res,
+      routeRegionLabel: res.routeRegion ? getRouteRegionShortLabel(res.routeRegion, lang) : res.routeRegionLabel,
       feeNotes: 'Estimation non disponible — vérifiez la politique de la compagnie aérienne',
       disclaimer: 'Estimation non disponible — vérifiez la politique de la compagnie aérienne. Confirmez toujours les frais de bagages directement auprès du transporteur avant le départ.'
     };
@@ -1685,6 +1758,7 @@ export function translateBagFeeResult(res: BagFeeCalculationResult | null, lang:
     usdEquivalentNote: localizedUsdNote,
     totalEstimatedFeeFormatted: formatFeeAmountFr(res.totalEstimatedFee, res.currencySymbol, res.currency),
     fareFamilyName: res.fareFamilyName ? (FARE_FAMILY_NAME_MAP_FR[res.fareFamilyName] || res.fareFamilyName) : undefined,
+    routeRegionLabel: res.routeRegion ? getRouteRegionShortLabel(res.routeRegion, lang) : res.routeRegionLabel,
     carryOnRestrictionNotice: translateCarryOnRestrictionNotice(res.carryOnRestrictionNotice),
     feeNotes: localizedFeeNotes,
     breakdown: res.breakdown.map((b) => ({

@@ -127,9 +127,17 @@ export const CabinIntelTool: React.FC = () => {
             {isFr ? 'Infos cabine par modèle d’avion' : 'Aircraft Cabin Intel & Seat Dimensions'}
           </h2>
           <p className="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
-            {isFr
-              ? `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques. La famille Boeing 737 est en aperçu gratuit; Silver+ débloque les ${CABIN_INTEL_FAMILY_COUNT} familles.`
-              : `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs. Boeing 737 is open free; Silver+ unlocks all ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`}
+            {isAuthResolving
+              ? (isFr
+                  ? `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques sur ${CABIN_INTEL_FAMILY_COUNT} familles d’avions.`
+                  : `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs across ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`)
+              : isPro
+                ? (isFr
+                    ? `Les ${CABIN_INTEL_FAMILY_COUNT} familles incluses — consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques.`
+                    : `All ${CABIN_INTEL_FAMILY_COUNT} families included — check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs.`)
+                : (isFr
+                    ? `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques. La famille Boeing 737 est en aperçu gratuit; Silver+ débloque les ${CABIN_INTEL_FAMILY_COUNT} familles.`
+                    : `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs. Boeing 737 is open free; Silver+ unlocks all ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`)}
           </p>
         </div>
 
@@ -179,14 +187,16 @@ export const CabinIntelTool: React.FC = () => {
                 <span className={`text-[10px] font-black uppercase tracking-wider ${isSelected ? 'text-purple-100' : 'text-purple-600 dark:text-purple-400'}`}>
                   {ac.manufacturer} · {getAircraftCategoryFr(ac.category, lang)}
                 </span>
-                {isFree ? (
+                {isAuthResolving ? (
+                  <span className="h-4 w-12 rounded-md bg-slate-200 dark:bg-slate-800 animate-pulse" aria-hidden="true" />
+                ) : isFree ? (
                   <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
                     isSelected ? 'bg-emerald-400/25 text-emerald-100' : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                   }`}>
-                    {isFr ? 'Aperçu gratuit' : 'Free Preview'}
+                    {isPro
+                      ? (isFr ? 'Inclus' : 'Included')
+                      : (isFr ? 'Aperçu gratuit' : 'Free Preview')}
                   </span>
-                ) : isAuthResolving ? (
-                  <span className="h-4 w-12 rounded-md bg-slate-200 dark:bg-slate-800 animate-pulse" aria-hidden="true" />
                 ) : !cardUnlocked ? (
                   <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
                     isSelected ? 'bg-white/20 text-white' : 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300'

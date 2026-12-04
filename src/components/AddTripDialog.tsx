@@ -40,7 +40,8 @@ import {
 import { UniversalLocationSearchInput } from './UniversalLocationSearchInput';
 import { CarrierSearchInput } from './CarrierSearchInput';
 import { DatePickerInput } from './DatePickerInput';
-import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { getAirlineFareFamilies, deriveSeatClassFromFareFamily } from '../data/airlineFareFamilies';
+import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
 import { checkPassportValidity } from '../utils/passportValidity';
 import { trackEvent } from '../utils/analytics';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
@@ -156,10 +157,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
     return res.hasWarning ? res.message : null;
   }, [passportExpiryDate, returnTripDate, departureDate, lang]);
 
+  const derivedRouteRegion = React.useMemo(() => {
+    if (travelType !== 'PLANE') return undefined;
+    return deriveRouteRegionFromTrip(originCity, destinationCity);
+  }, [travelType, originCity, destinationCity]);
+
   const airlineFareFamilies = React.useMemo(() => {
     if (travelType !== 'PLANE' || !companyName) return [];
-    return getAirlineFareFamilies(companyName);
-  }, [travelType, companyName]);
+    return getAirlineFareFamilies(companyName, derivedRouteRegion);
+  }, [travelType, companyName, derivedRouteRegion]);
 
   useEffect(() => {
     if (airlineFareFamilies.length > 0) {
@@ -634,6 +640,11 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       : [{ type: 'CARRY_ON' as BagType, label: isFr ? 'Valise cabine à roulettes' : 'Carry-On Roller', assignedTo: finalFamily[0] }];
     const cleanAircraft = travelType === 'PLANE' ? aircraftType : '';
     const cleanFare = travelType === 'PLANE' ? fareFamily : '';
+    const matchedFareObj = travelType === 'PLANE' ? airlineFareFamilies.find((f) => f.id === cleanFare) : undefined;
+    const resolvedSeatOrSize =
+      travelType === 'PLANE'
+        ? deriveSeatClassFromFareFamily(cleanFare, matchedFareObj?.name)
+        : seatOrSize;
 
     // Hard limit enforcement: Free plan cannot hold > 2 bags or > 1 checked bag
     if (!isPro) {
@@ -673,7 +684,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
         name: tripTitle,
         travelType,
         companyName,
-        seatClassOrCarSize: seatOrSize,
+        seatClassOrCarSize: resolvedSeatOrSize,
         originCity: originCity.trim(),
         destinationCity: destinationCity.trim(),
         departureDate,
@@ -702,7 +713,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       tripTitle,
       travelType,
       companyName,
-      seatOrSize,
+      resolvedSeatOrSize,
       finalBags,
       finalFamily,
       {
@@ -1225,7 +1236,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
           {/* ======================================================== */}
           {activeTab === 'carrier' && (
             <div className={`animate-in fade-in duration-150 ${isExpanded ? 'space-y-6' : 'space-y-4'}`}>
-              {/* Carrier / Operator & Seat Class */}
+              {/* Carrier / Operator & Mode-Specific Class OR Flight Fare Family */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider mb-1 ${
@@ -1241,119 +1252,117 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   />
                 </div>
 
-                <div>
-                  <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider mb-1 ${
-                    isExpanded ? 'text-xs' : 'text-[11px]'
-                  }`}>
-                    {getSeatOrSizeLabel()}
-                  </label>
-                  {travelType === 'CAR' ? (
-                    <select
-                      value={seatOrSize}
-                      onChange={(e) => setSeatOrSize(e.target.value)}
-                      className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
-                        isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
-                      }`}
-                    >
-                      <option value="Mid-Size SUV / Car">{isFr ? 'VUS intermédiaire / Multisegment (4-5 passagers)' : 'Mid-Size SUV / Crossover (4-5 passengers)'}</option>
-                      <option value="Large SUV / Suburban">{isFr ? 'Grand VUS / Fourgonnette (6-8 passagers)' : 'Large 3-Row SUV / Minivan (6-8 passengers)'}</option>
-                      <option value="Compact Sedan">{isFr ? 'Berline compacte (1-4 passagers, coffre limité)' : 'Compact Sedan (1-4 passengers, limited trunk)'}</option>
-                      <option value="Truck / Pickup">{isFr ? 'Camionnette / Plateau' : 'Pickup Truck / Cargo Bed'}</option>
-                      <option value="RV / Campervan">{isFr ? 'VR / Fourgon aménagé' : 'RV / Campervan'}</option>
-                    </select>
-                  ) : travelType === 'CRUISE' ? (
-                    <select
-                      value={seatOrSize}
-                      onChange={(e) => setSeatOrSize(e.target.value)}
-                      className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
-                        isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
-                      }`}
-                    >
-                      <option value="Balcony Stateroom">{isFr ? 'Cabine avec balcon vue mer' : 'Balcony Ocean View Stateroom'}</option>
-                      <option value="Interior Cabin">{isFr ? 'Cabine intérieure (standard)' : 'Interior Stateroom (Standard)'}</option>
-                      <option value="Ocean View Porthole">{isFr ? 'Cabine vue mer (hublot)' : 'Ocean View (Window / Porthole)'}</option>
-                      <option value="Suite / Concierge">{isFr ? 'Suite / Concierge' : 'Suite / Concierge Level'}</option>
-                    </select>
-                  ) : travelType === 'TRAIN' ? (
-                    <select
-                      value={seatOrSize}
-                      onChange={(e) => setSeatOrSize(e.target.value)}
-                      className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
-                        isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
-                      }`}
-                    >
-                      <option value="Standard Coach">{isFr ? 'Classe Économie / Standard' : 'Standard Coach / Economy'}</option>
-                      <option value="Business Class">{isFr ? 'Classe Affaires / Voiture calme' : 'Business Class / Quiet Car'}</option>
-                      <option value="First Class">{isFr ? 'Première classe' : 'First Class (Eurostar / Shinkansen Green)'}</option>
-                      <option value="Sleeper Roomette">{isFr ? 'Voiture-lits / Couchette' : 'Sleeper Cabin / Roomette'}</option>
-                    </select>
-                  ) : travelType === 'BUS' ? (
-                    <select
-                      value={seatOrSize}
-                      onChange={(e) => setSeatOrSize(e.target.value)}
-                      className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
-                        isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
-                      }`}
-                    >
-                      <option value="Standard Reserved Seat">{isFr ? 'Siège réservé standard' : 'Standard Reserved Seat'}</option>
-                      <option value="Front Row / Extra Legroom">{isFr ? 'Première rangée / Plus d’espace' : 'Front Row / Extra Legroom'}</option>
-                      <option value="Panoramic View (Upper Deck)">{isFr ? 'Pont supérieur panoramique' : 'Upper Deck Front Panoramic'}</option>
-                    </select>
-                  ) : (
-                    <select
-                      value={seatOrSize}
-                      onChange={(e) => setSeatOrSize(e.target.value)}
-                      className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
-                        isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
-                      }`}
-                    >
-                      <option value="Main Cabin">{isFr ? 'Cabine principale / Économie standard' : 'Main Cabin / Standard Economy'}</option>
-                      <option value="Basic Economy">{isFr ? 'Économie de base (coffre restreint)' : 'Basic Economy (Restricted Bin)'}</option>
-                      <option value="Comfort+ / Extra Legroom">{isFr ? 'Économie Privilège / Confort+' : 'Comfort+ / Premium Economy'}</option>
-                      <option value="Business / First Class">{isFr ? 'Classe Affaires / Première classe' : 'First / Business Class'}</option>
-                    </select>
-                  )}
-                </div>
-              </div>
-
-              {/* Published Airline Fare Family (for flights) */}
-              {travelType === 'PLANE' && airlineFareFamilies.length > 0 && (
-                <div>
-                  <div className="flex items-center justify-between mb-1">
-                    <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider ${
+                {travelType !== 'PLANE' ? (
+                  <div>
+                    <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider mb-1 ${
                       isExpanded ? 'text-xs' : 'text-[11px]'
                     }`}>
-                      {isFr ? 'Famille tarifaire publiée' : 'Published Fare Family / Ticket Tier'}
+                      {getSeatOrSizeLabel()}
                     </label>
-                    <span className="text-[10px] text-purple-600 dark:text-purple-400 font-medium">
-                      {isFr ? 'Définit les bagages inclus et règles de cabine' : 'Sets checked bag allowances & carry-on rules'}
-                    </span>
+                    {travelType === 'CAR' ? (
+                      <select
+                        value={seatOrSize}
+                        onChange={(e) => setSeatOrSize(e.target.value)}
+                        className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
+                          isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
+                        }`}
+                      >
+                        <option value="Mid-Size SUV / Car">{isFr ? 'VUS intermédiaire / Multisegment (4-5 passagers)' : 'Mid-Size SUV / Crossover (4-5 passengers)'}</option>
+                        <option value="Large SUV / Suburban">{isFr ? 'Grand VUS / Fourgonnette (6-8 passagers)' : 'Large 3-Row SUV / Minivan (6-8 passengers)'}</option>
+                        <option value="Compact Sedan">{isFr ? 'Berline compacte (1-4 passagers, coffre limité)' : 'Compact Sedan (1-4 passengers, limited trunk)'}</option>
+                        <option value="Truck / Pickup">{isFr ? 'Camionnette / Plateau' : 'Pickup Truck / Cargo Bed'}</option>
+                        <option value="RV / Campervan">{isFr ? 'VR / Fourgon aménagé' : 'RV / Campervan'}</option>
+                      </select>
+                    ) : travelType === 'CRUISE' ? (
+                      <select
+                        value={seatOrSize}
+                        onChange={(e) => setSeatOrSize(e.target.value)}
+                        className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
+                          isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
+                        }`}
+                      >
+                        <option value="Balcony Stateroom">{isFr ? 'Cabine avec balcon vue mer' : 'Balcony Ocean View Stateroom'}</option>
+                        <option value="Interior Cabin">{isFr ? 'Cabine intérieure (standard)' : 'Interior Stateroom (Standard)'}</option>
+                        <option value="Ocean View Porthole">{isFr ? 'Cabine vue mer (hublot)' : 'Ocean View (Window / Porthole)'}</option>
+                        <option value="Suite / Concierge">{isFr ? 'Suite / Concierge' : 'Suite / Concierge Level'}</option>
+                      </select>
+                    ) : travelType === 'TRAIN' ? (
+                      <select
+                        value={seatOrSize}
+                        onChange={(e) => setSeatOrSize(e.target.value)}
+                        className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
+                          isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
+                        }`}
+                      >
+                        <option value="Standard Coach">{isFr ? 'Classe Économie / Standard' : 'Standard Coach / Economy'}</option>
+                        <option value="Business Class">{isFr ? 'Classe Affaires / Voiture calme' : 'Business Class / Quiet Car'}</option>
+                        <option value="First Class">{isFr ? 'Première classe' : 'First Class (Eurostar / Shinkansen Green)'}</option>
+                        <option value="Sleeper Roomette">{isFr ? 'Voiture-lits / Couchette' : 'Sleeper Cabin / Roomette'}</option>
+                      </select>
+                    ) : (
+                      <select
+                        value={seatOrSize}
+                        onChange={(e) => setSeatOrSize(e.target.value)}
+                        className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
+                          isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
+                        }`}
+                      >
+                        <option value="Standard Reserved Seat">{isFr ? 'Siège réservé standard' : 'Standard Reserved Seat'}</option>
+                        <option value="Front Row / Extra Legroom">{isFr ? 'Première rangée / Plus d’espace' : 'Front Row / Extra Legroom'}</option>
+                        <option value="Panoramic View (Upper Deck)">{isFr ? 'Pont supérieur panoramique' : 'Upper Deck Front Panoramic'}</option>
+                      </select>
+                    )}
                   </div>
-                  <select
-                    value={fareFamily}
-                    onChange={(e) => setFareFamily(e.target.value)}
-                    className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
-                      isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
-                    }`}
-                  >
-                    {airlineFareFamilies.map((rawFam) => {
-                      const fam = localizeFareFamily(rawFam, companyName, lang);
-                      return (
-                        <option key={fam.id} value={fam.id}>
-                          {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
-                          {isFr
-                            ? fam.includedCheckedBags > 0
-                              ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
-                              : '0 enregistré inclus'
-                            : fam.includedCheckedBags > 0
-                              ? `${fam.includedCheckedBags} checked included`
-                              : '0 checked included'}
-                        </option>
-                      );
-                    })}
-                  </select>
-                </div>
-              )}
+                ) : (
+                  <div>
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <label className={`block font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider ${
+                        isExpanded ? 'text-xs' : 'text-[11px]'
+                      }`}>
+                        {isFr ? 'Famille tarifaire publiée' : 'Published Fare Family / Ticket Tier'}
+                      </label>
+                      {derivedRouteRegion && (
+                        <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded-md truncate">
+                          {getRouteRegionShortLabel(derivedRouteRegion, lang)}
+                        </span>
+                      )}
+                    </div>
+                    {airlineFareFamilies.length > 0 ? (
+                      <select
+                        value={fareFamily}
+                        onChange={(e) => setFareFamily(e.target.value)}
+                        className={`w-full rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden ${
+                          isExpanded ? 'h-10 px-3.5 text-sm' : 'h-10 px-3 text-xs'
+                        }`}
+                      >
+                        {airlineFareFamilies.map((rawFam) => {
+                          const fam = localizeFareFamily(rawFam, companyName, lang);
+                          return (
+                            <option key={fam.id} value={fam.id}>
+                              {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
+                              {isFr
+                                ? fam.includedCheckedBags > 0
+                                  ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
+                                  : '0 enregistré inclus'
+                                : fam.includedCheckedBags > 0
+                                  ? `${fam.includedCheckedBags} checked included`
+                                  : '0 checked included'}
+                            </option>
+                          );
+                        })}
+                      </select>
+                    ) : (
+                      <div className={`w-full rounded-xl border border-dashed border-purple-200 dark:border-purple-900/60 bg-purple-50/40 dark:bg-slate-800/40 text-slate-500 dark:text-slate-400 flex items-center px-3 text-xs ${
+                        isExpanded ? 'h-10' : 'h-10'
+                      }`}>
+                        {isFr
+                          ? 'Sélectionnez d’abord une compagnie pour choisir votre tarif'
+                          : 'Select an airline to choose your published fare tier'}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
 
               {/* Popular Carrier Suggestions */}
               <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
