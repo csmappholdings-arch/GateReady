@@ -711,14 +711,14 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                   <p><strong>Votre confidentialité est priorité no 1 :</strong> GateReady.ca ne vend, ne loue et ne monétise jamais vos manifestes de voyage ou listes de bagages.</p>
                   <p><strong>Étiquettes QR d’urgence :</strong> Lorsque vous générez une étiquette QR pour vos bagages, elle contient les coordonnées directes du voyageur (p. ex. téléphone/WhatsApp) et omet volontairement votre adresse civique afin de protéger votre domicile pendant votre absence.</p>
                   <p><strong>Stockage local et infonuagique :</strong> Vos voyages et listes d’emballage sont enregistrés dans le stockage local de votre navigateur et synchronisés via Google Firebase Firestore lorsque vous êtes connecté.</p>
-                  <p><strong>Paiements :</strong> Tous les abonnements sont traités de façon sécurisée par Lemon Squeezy (notre marchand officiel) avec chiffrement SSL 256 bits. Nous ne voyons ni ne conservons jamais votre numéro de carte complet.</p>
+                  <p><strong>Paiements :</strong> Tous les abonnements sont traités de façon sécurisée par Stripe avec chiffrement SSL 256 bits. Nous ne voyons ni ne conservons jamais votre numéro de carte complet.</p>
                 </>
               ) : (
                 <>
                   <p><strong>Your Privacy is Priority #1:</strong> GateReady.ca does not sell, rent, or monetize your personal travel manifests or baggage lists.</p>
                   <p><strong>Emergency QR Tags:</strong> When you generate a QR tag for your luggage, it contains direct traveler contact information (e.g. phone/WhatsApp) and purposefully omits your home street address to protect your vacant residence while traveling.</p>
                   <p><strong>Local &amp; Cloud Storage:</strong> Trips and packing lists are stored securely in your browser&apos;s local storage and synced via Google Firebase Firestore when signed in.</p>
-                  <p><strong>Payments:</strong> All subscriptions are processed securely by Lemon Squeezy (our merchant of record) with 256-bit SSL encryption. We never see or store your full credit card number.</p>
+                  <p><strong>Payments:</strong> All subscriptions are processed securely by Stripe with 256-bit SSL encryption. We never see or store your full credit card number.</p>
                 </>
               )}
             </div>

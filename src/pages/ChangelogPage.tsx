@@ -120,10 +120,10 @@ export const ChangelogPage: React.FC = () => {
             <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
               <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                <span>Navigation publique unifiée, règles TSA vs ACSTA et paiement Lemon Squeezy</span>
+                <span>Navigation publique unifiée, règles TSA vs ACSTA et paiement Stripe</span>
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
-                En-tête public unifié où le logo GateReady ramène toujours à la page d’accueil publique, captures d’écran authentiques de l’interface, distinction claire entre TSA (É.-U.) et ACSTA (Canada, 100 mL dans un sac refermable de 1 L), mise à jour des 42 transporteurs (dont Spirit archivé au 2 mai 2026), rééquilibrage partiel exact sur la démo d’accueil et accès complet aux 6 variantes d’abonnement Lemon Squeezy.
+                En-tête public unifié où le logo GateReady ramène toujours à la page d’accueil publique, captures d’écran authentiques de l’interface, distinction claire entre TSA (É.-U.) et ACSTA (Canada, 100 mL dans un sac refermable de 1 L), mise à jour des 42 transporteurs (dont Spirit archivé au 2 mai 2026), rééquilibrage partiel exact sur la démo d’accueil et accès complet aux 6 variantes d’abonnement Stripe.
               </p>
             </div>
           </div>
@@ -330,10 +330,10 @@ export const ChangelogPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
             <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
               <Tag className="w-4 h-4 text-amber-500" />
-              <span>6 Lemon Squeezy Checkout Variants, Direct Signup Flow &amp; Value-Moment Gating</span>
+              <span>6 Stripe Checkout Variants, Direct Signup Flow &amp; Value-Moment Gating</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Wired dedicated monthly and annual Lemon Squeezy checkout variants for Silver ($1.99/mo, $19.99/yr), Gold ($3.99/mo, $29.99/yr), and Platinum ($4.99/mo, $39.99/yr) with 14-day money-back guarantee notes, added factual trial/refund/cancellation details on /pricing, and routed post-signup straight into trip creation with a sample trip option. Before a user packs an item, applies Rebalance, or views readiness, clicking Add Trip shows a brief neutral note rather than an upgrade modal and trip creation Step 2 omits the locked SILVER+ return-tracking panel; after that first value moment, Add Trip opens a contextual second-trip unlock prompt.
+              Wired dedicated monthly and annual Stripe Checkout variants for Silver ($1.99/mo, $19.99/yr), Gold ($3.99/mo, $29.99/yr), and Platinum ($4.99/mo, $39.99/yr) with 14-day money-back guarantee notes, added factual trial/refund/cancellation details on /pricing, and routed post-signup straight into trip creation with a sample trip option. Before a user packs an item, applies Rebalance, or views readiness, clicking Add Trip shows a brief neutral note rather than an upgrade modal and trip creation Step 2 omits the locked SILVER+ return-tracking panel; after that first value moment, Add Trip opens a contextual second-trip unlock prompt.
             </p>
           </div>
         </div>
@@ -533,7 +533,7 @@ export const ChangelogPage: React.FC = () => {
               <span>Dedicated /pricing Route Reliability Fix</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Resolved a client-side error boundary failure when navigating to or loading /pricing directly. Provided resilient authentication context resolution with safe fallbacks across guest and authenticated sessions, ensuring all four subscription tiers, the full feature comparison table, and Lemon Squeezy checkout load instantly without runtime exceptions.
+              Resolved a client-side error boundary failure when navigating to or loading /pricing directly. Provided resilient authentication context resolution with safe fallbacks across guest and authenticated sessions, ensuring all four subscription tiers, the full feature comparison table, and Stripe checkout load instantly without runtime exceptions.
             </p>
           </div>
         </div>

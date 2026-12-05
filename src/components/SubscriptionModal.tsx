@@ -4,7 +4,7 @@ import { useSubscription, BillingCycle, PaidTier } from '../context/Subscription
 import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getPlanDefinitionsForLang } from '../i18n/appFr';
-import { openLemonCheckout, buildLemonCheckoutUrl } from '../lib/lemonSqueezy';
+import { StripeCheckoutModal } from './StripeCheckoutModal';
 import { trackEvent } from '../utils/analytics';
 import {
   TRIAL_CTA_LABEL,
@@ -58,8 +58,7 @@ export const SubscriptionModal: React.FC = () => {
   const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
   const feeMathStmt = isFr ? FEE_MATH_STATEMENT_FR : FEE_MATH_STATEMENT;
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('yearly');
-  const [processingTier, setProcessingTier] = useState<PaidTier | null>(null);
-  const [paymentSuccess, setPaymentSuccess] = useState(false);
+  const [checkoutTarget, setCheckoutTarget] = useState<{ tier: PaidTier; cycle: BillingCycle } | null>(null);
   const [showPlansGrid, setShowPlansGrid] = useState<boolean>(true);
   const [trialUsedNotice, setTrialUsedNotice] = useState(false);
 
@@ -73,9 +72,6 @@ export const SubscriptionModal: React.FC = () => {
       setShowPlansGrid(tier !== 'FREE' || paywallDefaultShowPlans);
       setTrialUsedNotice(false);
       trackEvent('upgrade_page_viewed', { reason: paywallReason || undefined, current_tier: tier });
-      if (typeof window !== 'undefined' && window.createLemonSqueezy) {
-        window.createLemonSqueezy();
-      }
     }
   }, [isPaywallOpen, paywallReason, paywallDefaultShowPlans, tier]);
 
@@ -112,39 +108,11 @@ export const SubscriptionModal: React.FC = () => {
   const handleChooseTier = (chosenTier: PaidTier, cycleOverride?: BillingCycle) => {
     const effectiveCycle = cycleOverride ?? selectedCycle;
     trackEvent('upgrade_button_clicked', { tier: chosenTier, billing_cycle: effectiveCycle, source: 'modal' });
-    trackEvent('subscription_started', { tier: chosenTier, billing_cycle: effectiveCycle, gateway: 'lemonsqueezy' });
-    setProcessingTier(chosenTier);
-
-    openLemonCheckout({
-      tier: chosenTier,
-      cycle: effectiveCycle,
-      user: user,
-      onSuccess: async (purchasedTier, cycle) => {
-        await upgradeToTier(purchasedTier, cycle);
-        setProcessingTier(null);
-        setPaymentSuccess(true);
-        setTimeout(() => {
-          setPaymentSuccess(false);
-          closePaywall();
-        }, 1500);
-      },
-      onClose: () => {
-        setProcessingTier(null);
-      }
-    });
-
-    setTimeout(() => {
-      setProcessingTier(null);
-    }, 4000);
+    trackEvent('subscription_started', { tier: chosenTier, billing_cycle: effectiveCycle, gateway: 'stripe' });
+    setCheckoutTarget({ tier: chosenTier, cycle: effectiveCycle });
   };
 
   const alternateCycle: BillingCycle = selectedCycle === 'monthly' ? 'yearly' : 'monthly';
-  const silverCheckoutUrl = buildLemonCheckoutUrl('SILVER', selectedCycle, user);
-  const silverAltUrl = buildLemonCheckoutUrl('SILVER', alternateCycle, user);
-  const goldCheckoutUrl = buildLemonCheckoutUrl('GOLD', selectedCycle, user);
-  const goldAltUrl = buildLemonCheckoutUrl('GOLD', alternateCycle, user);
-  const platinumCheckoutUrl = buildLemonCheckoutUrl('PLATINUM', selectedCycle, user);
-  const platinumAltUrl = buildLemonCheckoutUrl('PLATINUM', alternateCycle, user);
 
   const contextualCopy = (() => {
     switch (paywallContext) {
@@ -568,42 +536,28 @@ export const SubscriptionModal: React.FC = () => {
               </div>
 
               <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
-                <a
-                  href={silverCheckoutUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleChooseTier('SILVER', selectedCycle);
-                  }}
-                  className="lemonsqueezy-button w-full h-10 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-purple-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-center no-underline"
+                <button
+                  type="button"
+                  onClick={() => handleChooseTier('SILVER', selectedCycle)}
+                  className="w-full h-10 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-purple-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-center"
                 >
-                  {processingTier === 'SILVER' ? (
-                    <span className="animate-pulse">{isFr ? 'Ouverture du paiement...' : 'Opening Checkout...'}</span>
-                  ) : (
-                    <span>
-                      {isFr
-                        ? selectedCycle === 'yearly' ? 'Choisir Silver (19,99 $/an)' : 'Choisir Silver (1,99 $/mois)'
-                        : selectedCycle === 'yearly' ? 'Choose Silver ($19.99/yr)' : 'Choose Silver ($1.99/mo)'}
-                    </span>
-                  )}
-                </a>
-                <a
-                  href={silverAltUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleChooseTier('SILVER', alternateCycle);
-                  }}
-                  className="w-full py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-[10px] flex items-center justify-center no-underline"
+                  <span>
+                    {isFr
+                      ? selectedCycle === 'yearly' ? 'Choisir Silver (19,99 $/an)' : 'Choisir Silver (1,99 $/mois)'
+                      : selectedCycle === 'yearly' ? 'Choose Silver ($19.99/yr)' : 'Choose Silver ($1.99/mo)'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChooseTier('SILVER', alternateCycle)}
+                  className="w-full py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
                   {isFr
                     ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (19,99 $/an)' : 'Ou opter pour le mensuel (1,99 $/mois)'
                     : alternateCycle === 'yearly' ? 'Or buy Annual ($19.99/yr)' : 'Or buy Monthly ($1.99/mo)'}
-                </a>
+                </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Garantie de remboursement de 14 jours via Lemon Squeezy.' : '14-day money-back guarantee via Lemon Squeezy.'}
+                  {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
                 </p>
               </div>
             </div>
@@ -683,45 +637,29 @@ export const SubscriptionModal: React.FC = () => {
               </div>
 
               <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
-                <a
-                  href={goldCheckoutUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleChooseTier('GOLD', selectedCycle);
-                  }}
-                  className="lemonsqueezy-button w-full h-10 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/25 transition-all cursor-pointer text-center no-underline active:scale-95"
+                <button
+                  type="button"
+                  onClick={() => handleChooseTier('GOLD', selectedCycle)}
+                  className="w-full h-10 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-amber-500/25 transition-all cursor-pointer text-center active:scale-95"
                 >
-                  {processingTier === 'GOLD' ? (
-                    <span className="animate-pulse">{isFr ? 'Ouverture du paiement...' : 'Opening Checkout...'}</span>
-                  ) : (
-                    <>
-                      <Crown className="w-3.5 h-3.5 fill-white" />
-                      <span>
-                        {isFr
-                          ? selectedCycle === 'yearly' ? 'Choisir Gold (29,99 $/an)' : 'Choisir Gold (3,99 $/mois)'
-                          : selectedCycle === 'yearly' ? 'Choose Gold ($29.99/yr)' : 'Choose Gold ($3.99/mo)'}
-                      </span>
-                    </>
-                  )}
-                </a>
-                <a
-                  href={goldAltUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleChooseTier('GOLD', alternateCycle);
-                  }}
-                  className="w-full py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-semibold text-[10px] flex items-center justify-center no-underline"
+                  <Crown className="w-3.5 h-3.5 fill-white" />
+                  <span>
+                    {isFr
+                      ? selectedCycle === 'yearly' ? 'Choisir Gold (29,99 $/an)' : 'Choisir Gold (3,99 $/mois)'
+                      : selectedCycle === 'yearly' ? 'Choose Gold ($29.99/yr)' : 'Choose Gold ($3.99/mo)'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChooseTier('GOLD', alternateCycle)}
+                  className="w-full py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
                   {isFr
                     ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (29,99 $/an)' : 'Ou opter pour le mensuel (3,99 $/mois)'
                     : alternateCycle === 'yearly' ? 'Or buy Annual ($29.99/yr)' : 'Or buy Monthly ($3.99/mo)'}
-                </a>
+                </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Garantie de remboursement de 14 jours via Lemon Squeezy.' : '14-day money-back guarantee via Lemon Squeezy.'}
+                  {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
                 </p>
               </div>
             </div>
@@ -794,54 +732,32 @@ export const SubscriptionModal: React.FC = () => {
               </div>
 
               <div className="pt-4 mt-4 border-t border-slate-200/80 dark:border-slate-800 space-y-1.5">
-                <a
-                  href={platinumCheckoutUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleChooseTier('PLATINUM', selectedCycle);
-                  }}
-                  className="lemonsqueezy-button w-full h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-center no-underline"
+                <button
+                  type="button"
+                  onClick={() => handleChooseTier('PLATINUM', selectedCycle)}
+                  className="w-full h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-center"
                 >
-                  {processingTier === 'PLATINUM' ? (
-                    <span className="animate-pulse">{isFr ? 'Ouverture du paiement...' : 'Opening Checkout...'}</span>
-                  ) : (
-                    <span>
-                      {isFr
-                        ? selectedCycle === 'yearly' ? 'Choisir Platinum (39,99 $/an)' : 'Choisir Platinum (4,99 $/mois)'
-                        : selectedCycle === 'yearly' ? 'Choose Platinum ($39.99/yr)' : 'Choose Platinum ($4.99/mo)'}
-                    </span>
-                  )}
-                </a>
-                <a
-                  href={platinumAltUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={(e) => {
-                    e.preventDefault();
-                    handleChooseTier('PLATINUM', alternateCycle);
-                  }}
-                  className="w-full py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-semibold text-[10px] flex items-center justify-center no-underline"
+                  <span>
+                    {isFr
+                      ? selectedCycle === 'yearly' ? 'Choisir Platinum (39,99 $/an)' : 'Choisir Platinum (4,99 $/mois)'
+                      : selectedCycle === 'yearly' ? 'Choose Platinum ($39.99/yr)' : 'Choose Platinum ($4.99/mo)'}
+                  </span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => handleChooseTier('PLATINUM', alternateCycle)}
+                  className="w-full py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
                   {isFr
                     ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (39,99 $/an)' : 'Ou opter pour le mensuel (4,99 $/mois)'
                     : alternateCycle === 'yearly' ? 'Or buy Annual ($39.99/yr)' : 'Or buy Monthly ($4.99/mo)'}
-                </a>
+                </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Garantie de remboursement de 14 jours via Lemon Squeezy.' : '14-day money-back guarantee via Lemon Squeezy.'}
+                  {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
                 </p>
               </div>
             </div>
           </div>
-          )}
-
-          {/* Payment Success state */}
-          {paymentSuccess && (
-            <div className="p-3.5 rounded-2xl bg-emerald-600 text-white font-bold text-center flex items-center justify-center gap-2 animate-in zoom-in-90 duration-200">
-              <Check className="w-5 h-5 stroke-[3]" />
-              <span>{isFr ? 'Abonnement activé ! Bienvenue dans GateReady' : 'Subscription Activated! Welcome to GateReady'}</span>
-            </div>
           )}
 
           {/* Trust and 14-day Guarantee badges */}
@@ -864,9 +780,9 @@ export const SubscriptionModal: React.FC = () => {
             </div>
             <p className="text-[11px] text-slate-400">
               {isFr ? (
-                <>Paiement sécurisé via <strong>Lemon Squeezy</strong></>
+                <>Paiement sécurisé via <strong>Stripe</strong></>
               ) : (
-                <>Processed securely via <strong>Lemon Squeezy</strong></>
+                <>Processed securely via <strong>Stripe</strong></>
               )}
             </p>
           </div>
@@ -941,6 +857,14 @@ export const SubscriptionModal: React.FC = () => {
           )}
         </div>
       </div>
+      {checkoutTarget && (
+        <StripeCheckoutModal
+          isOpen={true}
+          tier={checkoutTarget.tier}
+          cycle={checkoutTarget.cycle}
+          onClose={() => setCheckoutTarget(null)}
+        />
+      )}
     </div>,
     document.body
   );

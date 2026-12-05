@@ -4,6 +4,7 @@ import { fileURLToPath } from 'url';
 import fs from 'fs';
 import nodemailer from 'nodemailer';
 import dotenv from 'dotenv';
+import Stripe from 'stripe';
 import firebaseConfig from './firebase-applet-config.json';
 import { getPageHtmlContent, getNotFoundPageHtml } from './src/pages/serverPagesHtml';
 import { getAirlineGuideByAnySlug } from './src/data/airlineGuidesData';
@@ -26,6 +27,181 @@ const app = express();
 // Runtime Environment requires dev server on port 3000 (nginx listens on 8080 and proxies to 3000)
 const PORT = 3000;
 const isProduction = process.env.NODE_ENV === 'production';
+
+const STRIPE_API_VERSION = '2026-03-25.dahlia' as Stripe.LatestApiVersion;
+
+function getStripeClient(): Stripe | null {
+  const secretKey = String(process.env.STRIPE_SECRET_KEY || '').trim();
+  if (!secretKey || secretKey === 'sk_test_...' || secretKey === 'sk_live_...') {
+    return null;
+  }
+  return new Stripe(secretKey, {
+    apiVersion: STRIPE_API_VERSION
+  });
+}
+
+const DEFAULT_STRIPE_PRICE_IDS: Record<'SILVER' | 'GOLD' | 'PLATINUM', Record<'monthly' | 'yearly', string>> = {
+  SILVER: {
+    monthly: 'price_1UjLPnIV450MGegNeYFBbu4r',
+    yearly: 'price_1UjLLpIV450MGegNqcDFoz4j'
+  },
+  GOLD: {
+    monthly: 'price_1UjLPIIV450MGegNwNWXZIsX',
+    yearly: 'price_1UjLMUIV450MGegNneah8a0C'
+  },
+  PLATINUM: {
+    monthly: 'price_1UjLNjIV450MGegNYRKtsw1A',
+    yearly: 'price_1UjLKxIV450MGegNe1e4yZnT'
+  }
+};
+
+function resolveStripePriceId(tier: 'SILVER' | 'GOLD' | 'PLATINUM', cycle: 'monthly' | 'yearly'): string {
+  const envKey = `STRIPE_PRICE_${tier}_${cycle.toUpperCase()}`;
+  const specific = String(process.env[envKey] || '').trim();
+  if (specific && specific !== 'price_...' && specific.startsWith('price_')) {
+    return specific;
+  }
+  const configuredDefault = DEFAULT_STRIPE_PRICE_IDS[tier]?.[cycle];
+  if (configuredDefault) {
+    return configuredDefault;
+  }
+  const fallback = String(process.env.STRIPE_PRICE_ID || '').trim();
+  return fallback && fallback.startsWith('price_') ? fallback : 'price_...';
+}
+
+function resolveAppDomain(req: Request): string {
+  const configured = String(process.env.DOMAIN || process.env.APP_URL || '').trim().replace(/\/+$/, '');
+  if (configured && configured !== 'MY_APP_URL') {
+    return configured;
+  }
+  const forwardedProto = String(req.headers['x-forwarded-proto'] || '').split(',')[0].trim();
+  const protocol = forwardedProto || req.protocol || 'http';
+  const host = req.get('host') || `localhost:${PORT}`;
+  return `${protocol}://${host}`;
+}
+
+function resolveMatchingPublishableKey(sessionIsLive: boolean): string | undefined {
+  const expectedPrefix = sessionIsLive ? 'pk_live_' : 'pk_test_';
+  const candidates: string[] = [];
+
+  const envPub = String(process.env.VITE_STRIPE_PUBLISHABLE_KEY || '').trim();
+  if (envPub) candidates.push(envPub);
+
+  try {
+    const dotEnvPath = path.resolve(__dirname, '.env');
+    if (fs.existsSync(dotEnvPath)) {
+      const parsed = dotenv.parse(fs.readFileSync(dotEnvPath, 'utf8'));
+      const dotEnvPub = String(parsed.VITE_STRIPE_PUBLISHABLE_KEY || '').trim();
+      if (dotEnvPub) candidates.push(dotEnvPub);
+    }
+  } catch {
+    // Ignore .env parse errors
+  }
+
+  return candidates.find(
+    (k) => k.startsWith(expectedPrefix) && k !== 'pk_live_...' && k !== 'pk_test_...'
+  );
+}
+
+async function verifyOptionalFirebaseUser(req: Request): Promise<{ uid: string; email?: string } | null> {
+  const authHeader = String(req.headers.authorization || '');
+  const idToken = authHeader.toLowerCase().startsWith('bearer ') ? authHeader.slice(7).trim() : '';
+  if (!idToken) return null;
+
+  const apiKey = process.env.FIREBASE_WEB_API_KEY || firebaseConfig.apiKey || '';
+  if (!apiKey) return null;
+
+  try {
+    const lookupResp = await fetch(
+      `https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(apiKey)}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ idToken })
+      }
+    );
+    if (!lookupResp.ok) return null;
+    const lookupData = (await lookupResp.json().catch(() => null)) as {
+      users?: Array<{ localId?: string; email?: string }>;
+    } | null;
+    const verifiedUser = lookupData?.users?.[0];
+    if (!verifiedUser?.localId) return null;
+    return {
+      uid: verifiedUser.localId,
+      email: verifiedUser.email
+    };
+  } catch {
+    return null;
+  }
+}
+
+// Stripe Webhook MUST be registered before express.json() so signature verification receives the raw request body
+app.post('/api/webhook', express.raw({ type: 'application/json' }), async (req: Request, res: Response) => {
+  const stripe = getStripeClient();
+  if (!stripe) {
+    return res.status(503).json({ error: 'Stripe secret key is not configured.' });
+  }
+
+  const sig = req.headers['stripe-signature'];
+  const webhookSecret = String(process.env.STRIPE_WEBHOOK_SECRET || '').trim();
+  if (!webhookSecret || webhookSecret === 'whsec_...') {
+    return res.status(503).json({ error: 'Stripe webhook secret is not configured.' });
+  }
+  if (!sig || typeof sig !== 'string') {
+    return res.status(400).send('Missing stripe-signature header.');
+  }
+
+  let event: Stripe.Event;
+  try {
+    event = stripe.webhooks.constructEvent(req.body, sig, webhookSecret);
+  } catch (err: any) {
+    console.error('[StripeWebhook] Signature verification failed:', err?.message || err);
+    return res.status(400).send(`Webhook Error: ${err?.message || 'Invalid signature'}`);
+  }
+
+  try {
+    switch (event.type) {
+      case 'checkout.session.completed': {
+        const session = event.data.object as Stripe.Checkout.Session;
+        const consent = (session as unknown as {
+          consent?: { terms_of_service?: string; promotions?: string };
+        }).consent;
+        console.log('[StripeWebhook] checkout.session.completed', {
+          sessionId: session.id,
+          paymentStatus: session.payment_status,
+          tier: session.metadata?.tier || null,
+          cycle: session.metadata?.cycle || null,
+          uid: session.client_reference_id || session.metadata?.uid || null,
+          termsConsent: consent?.terms_of_service || null,
+          promotionsConsent: consent?.promotions || null
+        });
+        break;
+      }
+      case 'customer.subscription.updated': {
+        const subscription = event.data.object as Stripe.Subscription;
+        console.log('[StripeWebhook] customer.subscription.updated', {
+          subscriptionId: subscription.id,
+          status: subscription.status
+        });
+        break;
+      }
+      case 'customer.subscription.deleted': {
+        const subscription = event.data.object as Stripe.Subscription;
+        console.log('[StripeWebhook] customer.subscription.deleted', {
+          subscriptionId: subscription.id,
+          status: subscription.status
+        });
+        break;
+      }
+      default:
+        break;
+    }
+    return res.json({ received: true });
+  } catch (err: any) {
+    console.error('[StripeWebhook] Event processing failed:', err);
+    return res.status(500).json({ error: 'Webhook handler failed.' });
+  }
+});
 
 app.use(express.json({ limit: '10mb' }));
 
@@ -1002,6 +1178,161 @@ app.post('/api/companion-invite-email', async (req: Request, res: Response) => {
   }
 });
 
+// Stripe Checkout Embedded Form: Create Checkout Session
+app.post('/api/create-checkout-session', async (req: Request, res: Response) => {
+  try {
+    const stripe = getStripeClient();
+    if (!stripe) {
+      return res.status(503).json({
+        error: 'Stripe is not configured on the server. Set STRIPE_SECRET_KEY in your environment variables.'
+      });
+    }
+
+    const body = req.body || {};
+    const rawTier = typeof body.tier === 'string' ? body.tier.trim().toUpperCase() : 'GOLD';
+    const tier: 'SILVER' | 'GOLD' | 'PLATINUM' =
+      rawTier === 'SILVER' || rawTier === 'GOLD' || rawTier === 'PLATINUM' ? rawTier : 'GOLD';
+    const cycle: 'monthly' | 'yearly' = body.cycle === 'monthly' ? 'monthly' : 'yearly';
+    const lang: AppLang = body.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
+
+    const priceId = resolveStripePriceId(tier, cycle);
+    if (!priceId || priceId === 'price_...') {
+      return res.status(400).json({
+        error: `Missing Stripe Price ID for ${tier} (${cycle}). Set STRIPE_PRICE_${tier}_${cycle.toUpperCase()} or STRIPE_PRICE_ID.`
+      });
+    }
+
+    const verifiedUser = await verifyOptionalFirebaseUser(req);
+    const domain = resolveAppDomain(req);
+    const mode = 'subscription' as const;
+    const returnPrefix = lang === 'fr-CA' ? '/fr' : '';
+    const returnUrl = `${domain}${returnPrefix}/return?session_id={CHECKOUT_SESSION_ID}&tier=${tier}&cycle=${cycle}`;
+
+    const sessionParams: Stripe.Checkout.SessionCreateParams = {
+      ui_mode: 'form',
+      mode,
+      line_items: [
+        {
+          price: priceId,
+          quantity: 1
+        }
+      ],
+      return_url: returnUrl,
+      billing_address_collection: 'auto',
+      phone_number_collection: { enabled: false },
+      automatic_tax: { enabled: true },
+      ...(mode === 'subscription' ? { payment_method_collection: 'always' as const } : {}),
+      submit_type: 'auto',
+      name_collection: {
+        individual: { enabled: true },
+        business: { enabled: true, optional: true }
+      },
+      saved_payment_method_options: {
+        payment_method_save: 'enabled'
+      },
+      integration_identifier: 'custom_embedded_web_0001',
+      metadata: {
+        tier,
+        cycle,
+        lang,
+        ...(verifiedUser?.uid ? { uid: verifiedUser.uid } : {})
+      },
+      ...(verifiedUser?.uid ? { client_reference_id: verifiedUser.uid } : {}),
+      ...(verifiedUser?.email ? { customer_email: verifiedUser.email } : {})
+    };
+
+    let session: Stripe.Checkout.Session;
+    try {
+      session = await stripe.checkout.sessions.create(sessionParams);
+    } catch (createErr: any) {
+      const msg = String(createErr?.message || '');
+      if (
+        createErr?.type === 'StripeInvalidRequestError' &&
+        (/managed\s+payments/i.test(msg) || /managed_payments/i.test(msg))
+      ) {
+        session = await stripe.checkout.sessions.create({
+          ...sessionParams,
+          managed_payments: { enabled: false }
+        });
+      } else {
+        throw createErr;
+      }
+    }
+    const sessionIsLive =
+      String(session.client_secret || '').startsWith('cs_live_') ||
+      String(process.env.STRIPE_SECRET_KEY || '').trim().startsWith('sk_live_');
+    const matchingPublishableKey = resolveMatchingPublishableKey(sessionIsLive);
+    return res.json({
+      client_secret: session.client_secret,
+      ...(matchingPublishableKey ? { publishable_key: matchingPublishableKey } : {})
+    });
+  } catch (err: any) {
+    const rawMsg = String(err?.message || 'Unable to create Stripe checkout session.');
+    const isResourceMissing = err?.code === 'resource_missing' || /no such price/i.test(rawMsg);
+    if (isResourceMissing) {
+      const secretKey = String(process.env.STRIPE_SECRET_KEY || '').trim();
+      const serverMode = secretKey.startsWith('sk_live_')
+        ? 'live'
+        : secretKey.startsWith('sk_test_')
+          ? 'test'
+          : 'configured';
+      console.warn(`[StripeCheckout] Price not found in ${serverMode} Stripe account:`, rawMsg);
+      return res.status(400).json({
+        error: `Configured Stripe Price ID was not found under your server STRIPE_SECRET_KEY (${serverMode} mode). Update STRIPE_SECRET_KEY in AI Studio Secrets to the secret key from the same Stripe account that owns your Price IDs.`
+      });
+    }
+    if (err?.type === 'StripeInvalidRequestError') {
+      console.warn('[StripeCheckout] Invalid Stripe request:', rawMsg);
+      return res.status(400).json({ error: rawMsg });
+    }
+    console.error('[StripeCheckout] Failed to create checkout session:', rawMsg);
+    return res.status(500).json({
+      error: rawMsg
+    });
+  }
+});
+
+// Stripe Checkout Return Verification: Retrieve session status safely server-side
+app.get('/api/checkout-session-status', async (req: Request, res: Response) => {
+  try {
+    const stripe = getStripeClient();
+    if (!stripe) {
+      return res.status(503).json({
+        error: 'Stripe is not configured on the server.'
+      });
+    }
+
+    const sessionId = typeof req.query.session_id === 'string' ? req.query.session_id.trim() : '';
+    if (!sessionId || !sessionId.startsWith('cs_') || sessionId.length > 200) {
+      return res.status(400).json({ error: 'A valid Stripe Checkout session_id is required.' });
+    }
+
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    const metaTier = String(session.metadata?.tier || 'GOLD').toUpperCase();
+    const tier: 'SILVER' | 'GOLD' | 'PLATINUM' =
+      metaTier === 'SILVER' || metaTier === 'GOLD' || metaTier === 'PLATINUM' ? metaTier : 'GOLD';
+    const cycle: 'monthly' | 'yearly' = session.metadata?.cycle === 'monthly' ? 'monthly' : 'yearly';
+
+    return res.json({
+      status: session.status,
+      payment_status: session.payment_status,
+      tier,
+      cycle,
+      customer_email: session.customer_details?.email || session.customer_email || null
+    });
+  } catch (err: any) {
+    const rawMsg = String(err?.message || 'Unable to verify Stripe checkout session.');
+    if (err?.type === 'StripeInvalidRequestError') {
+      console.warn('[StripeCheckout] Invalid session status lookup:', rawMsg);
+      return res.status(400).json({ error: rawMsg });
+    }
+    console.error('[StripeCheckout] Failed to retrieve session status:', rawMsg);
+    return res.status(500).json({
+      error: rawMsg
+    });
+  }
+});
+
 // 301 Permanent Redirects: deprecated/alias routes (EN & FR)
 app.get(['/feedback', '/feedback/'], (_req: Request, res: Response) => {
   return res.redirect(301, '/contact/');
@@ -1259,8 +1590,8 @@ async function startServer() {
     const lang = detectLangFromPath(pathname);
     const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
 
-    // Known app workspace route (/dashboard or /fr/dashboard): serve SPA shell cleanly (200 OK, noindex)
-    if (basePath === '/dashboard') {
+    // Known app workspace & checkout return routes (/dashboard, /return, /fr/dashboard, /fr/return): serve SPA shell cleanly (200 OK, noindex)
+    if (basePath === '/dashboard' || basePath === '/return') {
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
       return next();
     }
@@ -1319,15 +1650,16 @@ async function startServer() {
       const pathname = req.path.replace(/\/+$/, '') || '/';
       const lang = detectLangFromPath(pathname);
       const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
-      if (!pathname.includes('.') && (basePath === '/' || basePath === '/dashboard')) {
-        if (basePath === '/dashboard') {
+      if (!pathname.includes('.') && (basePath === '/' || basePath === '/dashboard' || basePath === '/return')) {
+        if (basePath === '/dashboard' || basePath === '/return') {
           res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-          const dashPath =
+          const subDir = basePath === '/return' ? 'return' : 'dashboard';
+          const shellPath =
             lang === 'fr-CA'
-              ? path.resolve(__dirname, 'dist', 'fr', 'dashboard', 'index.html')
-              : path.resolve(__dirname, 'dist', 'dashboard', 'index.html');
-          if (fs.existsSync(dashPath)) {
-            return res.sendFile(dashPath);
+              ? path.resolve(__dirname, 'dist', 'fr', subDir, 'index.html')
+              : path.resolve(__dirname, 'dist', subDir, 'index.html');
+          if (fs.existsSync(shellPath)) {
+            return res.sendFile(shellPath);
           }
         }
         const frIndex = path.resolve(__dirname, 'dist', 'fr', 'index.html');

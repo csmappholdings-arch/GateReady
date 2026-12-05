@@ -6,7 +6,7 @@
  * - Owner: CSM App Holdings
  * - Support Contact: csmappholdings@gmail.com (ONLY contact method)
  * - Plans: Free $0, Silver $1.99/mo or $19.99/yr, Gold $3.99/mo or $29.99/yr, Platinum $4.99/mo or $39.99/yr
- * - 14-day money-back guarantee, checkout via Lemon Squeezy
+ * - 14-day money-back guarantee, checkout via Stripe
  * - Free signup = 7-day full Platinum trial, no card, returns to Free at day 7
  * - Guest trips in localStorage, Firebase for accounts, no data sale
  * - Referrals: 1 free month of Platinum for friend & referrer
@@ -40,7 +40,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     path: '/pricing',
     title: 'Pricing & Plans – GateReady',
     description: 'Explore GateReady plans from Free ($0) to Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo). Includes 14-day money-back guarantee.',
-    keywords: 'GateReady pricing, packing app plans, baggage fee calculator subscription, Silver Gold Platinum travel plan, Lemon Squeezy, luggage checklist cost, free travel trial',
+    keywords: 'GateReady pricing, packing app plans, baggage fee calculator subscription, Silver Gold Platinum travel plan, Stripe, luggage checklist cost, free travel trial',
     heading: 'Simple, Transparent Pricing',
     subheading: 'Free for basic travel, with affordable upgrades for unlimited bags, family packing, and cabin intel.',
     schemaType: 'ItemPage'
@@ -102,8 +102,8 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/terms': {
     path: '/terms',
     title: 'Terms of Service – GateReady',
-    description: 'GateReady terms of service. Review our trip planning tool guidelines, plan billing terms via Lemon Squeezy, and 14-day money-back guarantee.',
-    keywords: 'GateReady terms of service, trip packing terms, Lemon Squeezy billing, 14-day refund policy, baggage allowance disclaimer, user agreement GateReady',
+    description: 'GateReady terms of service. Review our trip planning tool guidelines, plan billing terms via Stripe, and 14-day money-back guarantee.',
+    keywords: 'GateReady terms of service, trip packing terms, Stripe billing, 14-day refund policy, baggage allowance disclaimer, user agreement GateReady',
     heading: 'Terms of Service',
     subheading: 'Clear, straightforward terms for using GateReady.',
     schemaType: 'WebPage'
@@ -120,8 +120,8 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/refunds': {
     path: '/refunds',
     title: 'Refund Policy & 14-Day Guarantee – GateReady',
-    description: 'GateReady 14-day money-back guarantee on all paid plans. Learn how refunds are processed via Lemon Squeezy by CSM App Holdings.',
-    keywords: 'GateReady refund policy, 14-day money-back guarantee, Lemon Squeezy refund, subscription cancellation, risk-free trial refund, CSM App Holdings refunds',
+    description: 'GateReady 14-day money-back guarantee on all paid plans. Learn how refunds are processed via Stripe by CSM App Holdings.',
+    keywords: 'GateReady refund policy, 14-day money-back guarantee, Stripe refund, subscription cancellation, risk-free trial refund, CSM App Holdings refunds',
     heading: 'Refund Policy',
     subheading: '14-day money-back guarantee on all paid GateReady plans.',
     schemaType: 'WebPage'

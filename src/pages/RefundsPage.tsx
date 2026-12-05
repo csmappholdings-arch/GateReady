@@ -12,7 +12,7 @@ export const RefundsPage: React.FC = () => {
     <PageLayout pathname="/refunds">
       <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
         <Clock className="w-4 h-4 text-purple-600" />
-        <span>{isFr ? 'Dernière mise à jour : 24 octobre 2026' : 'Last updated: October 24, 2026'}</span>
+        <span>{isFr ? 'Dernière mise à jour : 5 décembre 2026' : 'Last updated: December 5, 2026'}</span>
       </div>
 
       <section className="space-y-3">
@@ -54,12 +54,12 @@ export const RefundsPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white text-xs">
               <CheckCircle2 className="w-4 h-4 text-purple-600" />
-              <span>{isFr ? 'Traité par Lemon Squeezy' : 'Processed by Lemon Squeezy'}</span>
+              <span>{isFr ? 'Traité par Stripe' : 'Processed by Stripe'}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr
-                ? 'Les remboursements sont remis sur votre carte d’origine via notre marchand officiel Lemon Squeezy, habituellement en 3 à 5 jours ouvrables.'
-                : 'Refunds are processed back to your original payment card via our secure Merchant of Record, Lemon Squeezy, typically arriving in 3 to 5 business days.'}
+                ? 'Les remboursements sont remis sur votre carte d’origine via Stripe, habituellement en 3 à 5 jours ouvrables.'
+                : 'Refunds are processed back to your original payment card via Stripe, typically arriving in 3 to 5 business days.'}
             </p>
           </div>
         </div>
@@ -82,11 +82,11 @@ export const RefundsPage: React.FC = () => {
         <p className="text-xs text-slate-500">
           {isFr ? (
             <>
-              Veuillez indiquer votre <strong>adresse courriel de compte</strong> ou le <strong>numéro de commande</strong> figurant sur votre reçu d’achat Lemon Squeezy.
+              Veuillez indiquer votre <strong>adresse courriel de compte</strong> ou le <strong>numéro de reçu</strong> figurant sur votre confirmation de paiement Stripe.
             </>
           ) : (
             <>
-              Please include your <strong>account email address</strong> or the <strong>order number</strong> found in your Lemon Squeezy purchase receipt.
+              Please include your <strong>account email address</strong> or the <strong>receipt number</strong> found in your Stripe payment confirmation.
             </>
           )}
         </p>

@@ -154,11 +154,11 @@ export const PrivacyPage: React.FC = () => {
               <p className="text-xs text-slate-600 dark:text-slate-400 mt-1">
                 {isFr ? (
                   <>
-                    Tous les paiements, abonnements et factures sont traités directement par notre marchand officiel, <strong>Lemon Squeezy</strong>. GateReady et CSM App Holdings ne reçoivent, ne traitent ni ne conservent jamais vos numéros de carte de crédit ou coordonnées bancaires.
+                    Tous les paiements, abonnements et factures sont traités directement par notre fournisseur de paiement, <strong>Stripe</strong>. GateReady et CSM App Holdings ne reçoivent, ne traitent ni ne conservent jamais vos numéros de carte de crédit ou coordonnées bancaires.
                   </>
                 ) : (
                   <>
-                    All payment processing, plan subscriptions, and invoices are handled directly by our Merchant of Record, <strong>Lemon Squeezy</strong>. GateReady and CSM App Holdings never receive, process, or store your credit card numbers or banking credentials.
+                    All payment processing, plan subscriptions, and invoices are handled directly by our payment processor, <strong>Stripe</strong>. GateReady and CSM App Holdings never receive, process, or store your credit card numbers or banking credentials.
                   </>
                 )}
               </p>
@@ -212,10 +212,10 @@ export const PrivacyPage: React.FC = () => {
                 : 'User authentication, secure session token handling, and Cloud Firestore database storage for synced trips, Travel Wallet entries, and companion sharing.'}
             </li>
             <li>
-              <strong>Lemon Squeezy:</strong>{' '}
+              <strong>Stripe:</strong>{' '}
               {isFr
-                ? 'Marchand officiel, traitement des paiements par carte, facturation des abonnements et conformité fiscale.'
-                : 'Merchant of Record, payment processing, subscription billing, and tax compliance.'}
+                ? 'Traitement sécurisé des paiements par carte, facturation des abonnements, gestion des reçus et conformité fiscale.'
+                : 'Secure payment card processing, subscription billing, receipts, and tax compliance.'}
             </li>
             <li>
               <strong>Cloudflare:</strong>{' '}
@@ -349,8 +349,8 @@ export const PrivacyPage: React.FC = () => {
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {isFr
-              ? 'Nos fournisseurs désignés (Google Firebase, Lemon Squeezy, Cloudflare et Resend) traitent et conservent les renseignements personnels au Canada et/ou aux États-Unis (ainsi que sur leur infrastructure réseau mondiale requise pour acheminer les requêtes). Lorsque des renseignements personnels sont traités à l’extérieur de votre province, territoire ou pays de résidence, ils peuvent être assujettis aux lois de ce territoire, y compris aux demandes d’accès légitimes des tribunaux ou autorités qui s’y trouvent.'
-              : 'Our named service providers (Google Firebase, Lemon Squeezy, Cloudflare, and Resend) process and store personal information in Canada and/or the United States (and across their global network infrastructure where required to route requests). When personal information is processed outside your home province, territory, or country, it may be subject to the laws of that jurisdiction, including lawful access by courts or authorities there.'}
+              ? 'Nos fournisseurs désignés (Google Firebase, Stripe, Cloudflare et Resend) traitent et conservent les renseignements personnels au Canada et/ou aux États-Unis (ainsi que sur leur infrastructure réseau mondiale requise pour acheminer les requêtes). Lorsque des renseignements personnels sont traités à l’extérieur de votre province, territoire ou pays de résidence, ils peuvent être assujettis aux lois de ce territoire, y compris aux demandes d’accès légitimes des tribunaux ou autorités qui s’y trouvent.'
+              : 'Our named service providers (Google Firebase, Stripe, Cloudflare, and Resend) process and store personal information in Canada and/or the United States (and across their global network infrastructure where required to route requests). When personal information is processed outside your home province, territory, or country, it may be subject to the laws of that jurisdiction, including lawful access by courts or authorities there.'}
           </p>
         </section>
 

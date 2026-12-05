@@ -17,7 +17,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   },
   {
     question: 'Que se passe-t-il au 7e jour à la fin de l’essai ?',
-    answer: `${TRIAL_TERMS_EXACT_FR} Vos listes demeurent enregistrées dans votre compte. Vous n’êtes jamais facturé ni débité automatiquement. Si vous souhaitez continuer à utiliser les fonctions Silver, Gold ou Platinum, vous pouvez passer à un forfait payant volontairement via Lemon Squeezy ; sinon, vos listes de vérification des bagages et votre accès Free se poursuivent indéfiniment.`
+    answer: `${TRIAL_TERMS_EXACT_FR} Vos listes demeurent enregistrées dans votre compte. Vous n’êtes jamais facturé ni débité automatiquement. Si vous souhaitez continuer à utiliser les fonctions Silver, Gold ou Platinum, vous pouvez passer à un forfait payant volontairement via Stripe ; sinon, vos listes de vérification des bagages et votre accès Free se poursuivent indéfiniment.`
   },
   {
     question: 'Les frais de bagages affichés sont-ils exacts ou estimatifs ?',
@@ -42,7 +42,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment annuler un abonnement et comment fonctionne la garantie de 14 jours ?',
     answer:
-      'Tous les forfaits payants (Silver, Gold, Platinum) incluent une garantie de remboursement de 14 jours. Si vous jugez que GateReady ne vous convient pas dans les 14 jours suivant votre abonnement, écrivez simplement à csmappholdings@gmail.com avec votre adresse courriel ou votre numéro de commande Lemon Squeezy, et nous émettrons un remboursement complet. Vous pouvez aussi annuler les renouvellements futurs en tout temps depuis les paramètres de votre compte ou directement via le lien de gestion dans votre reçu Lemon Squeezy.'
+      'Tous les forfaits payants (Silver, Gold, Platinum) incluent une garantie de remboursement de 14 jours. Si vous jugez que GateReady ne vous convient pas dans les 14 jours suivant votre abonnement, écrivez simplement à csmappholdings@gmail.com avec votre adresse courriel ou votre reçu Stripe, et nous émettrons un remboursement complet. Vous pouvez aussi annuler les renouvellements futurs en tout temps depuis les paramètres de votre compte ou via votre reçu Stripe.'
   },
   {
     question: 'Pourquoi le poids à vide (tare) de la valise est-il si important ?',

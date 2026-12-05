@@ -16,7 +16,6 @@ import {
   FEE_MATH_STATEMENT_FR,
   FEE_MATH_YEARLY_FRAME_FR
 } from './faqFr';
-import { buildLemonCheckoutUrl } from '../lib/lemonSqueezy';
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
@@ -39,7 +38,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     description:
       'Découvrez les forfaits GateReady : Free (0 $), Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois). Garantie de remboursement de 14 jours incluse.',
     keywords:
-      'tarifs GateReady, forfaits application bagages, calculateur frais bagages, forfait Silver Gold Platinum, Lemon Squeezy, essai gratuit 7 jours',
+      'tarifs GateReady, forfaits application bagages, calculateur frais bagages, forfait Silver Gold Platinum, Stripe, essai gratuit 7 jours',
     heading: 'Tarification simple et transparente',
     subheading: 'Gratuit pour les voyages de base, avec des forfaits abordables pour les bagages illimités, les voyages en famille et les infos cabine d’avion.',
     schemaType: 'ItemPage'
@@ -110,8 +109,8 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/terms',
     title: 'Conditions d’utilisation – GateReady',
     description:
-      'Conditions d’utilisation de GateReady. Consultez les règles de l’outil de planification, la facturation Lemon Squeezy et la garantie de remboursement de 14 jours.',
-    keywords: 'conditions utilisation GateReady, facturation Lemon Squeezy, garantie 14 jours, avis estimation franchises bagages',
+      'Conditions d’utilisation de GateReady. Consultez les règles de l’outil de planification, la facturation Stripe et la garantie de remboursement de 14 jours.',
+    keywords: 'conditions utilisation GateReady, facturation Stripe, garantie 14 jours, avis estimation franchises bagages',
     heading: 'Conditions d’utilisation',
     subheading: 'Des modalités claires et transparentes pour l’utilisation de GateReady.',
     schemaType: 'WebPage'
@@ -130,8 +129,8 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/refunds',
     title: 'Politique de remboursement et garantie de 14 jours – GateReady',
     description:
-      'Garantie de remboursement de 14 jours GateReady sur tous les forfaits payants. Découvrez le fonctionnement des remboursements via Lemon Squeezy par CSM App Holdings.',
-    keywords: 'politique remboursement GateReady, garantie remboursement 14 jours, remboursement Lemon Squeezy, annulation abonnement',
+      'Garantie de remboursement de 14 jours GateReady sur tous les forfaits payants. Découvrez le fonctionnement des remboursements via Stripe par CSM App Holdings.',
+    keywords: 'politique remboursement GateReady, garantie remboursement 14 jours, remboursement Stripe, annulation abonnement',
     heading: 'Politique de remboursement',
     subheading: 'Garantie de remboursement de 14 jours sur tous les forfaits payants GateReady.',
     schemaType: 'WebPage'
@@ -396,7 +395,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <p class="text-xs text-slate-600"><strong>Titulaires de compte inscrit :</strong> Lorsque vous créez un compte GateReady gratuit, nous recueillons votre adresse courriel et votre nom d’affichage. Vos voyages et listes sont synchronisés via Google Firebase Cloud Firestore avec vérification par courriel sur les comptes à mot de passe.</p>
         <p class="text-xs text-slate-600"><strong>Portefeuille de voyage (renseignements saisis par vous) :</strong> Si vous utilisez le Portefeuille de voyage, les renseignements enregistrés — numéros de fidélité, numéros de voyageur connu (KTN / TSA PreCheck / NEXUS), comptes d’hôtels et de location d’auto, identifiants ou dates d’expiration de passeport et références de réservation (PNR) — sont conservés dans Google Firebase Cloud Firestore et le localStorage lié à votre compte lorsque vous êtes connecté, ou uniquement dans votre navigateur en mode invité.</p>
         <p class="text-xs text-slate-600"><strong>Partage familial et entre compagnons :</strong> Lorsque vous invitez un compagnon par courriel et qu’il accepte l’invitation, nous conservons le lien d’invitation (courriels et identifiants des comptes) ainsi que le dossier partagé du voyage dans Cloud Firestore afin que vous et les compagnons acceptés puissiez consulter et modifier ces voyages partagés.</p>
-        <p class="text-xs text-slate-600"><strong>Abonnements payants via Lemon Squeezy :</strong> Toute facturation d’abonnement est traitée par notre marchand officiel Lemon Squeezy. GateReady ne reçoit ni ne conserve jamais votre numéro de carte de crédit.</p>
+        <p class="text-xs text-slate-600"><strong>Abonnements payants via Stripe :</strong> Toute facturation d’abonnement est traitée de façon sécuritaire par notre processeur de paiement Stripe. GateReady ne reçoit ni ne conserve jamais votre numéro de carte de crédit.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Stockage local et état de session</h3>
@@ -406,7 +405,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h3 class="text-xl font-bold text-slate-900">4. Fournisseurs de services tiers</h3>
         <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600">
           <li><strong>Google Firebase :</strong> Authentification des comptes, gestion sécurisée des jetons de session et base de données infonuagique Cloud Firestore (voyages synchronisés, Portefeuille de voyage et partage entre compagnons).</li>
-          <li><strong>Lemon Squeezy :</strong> Marchand officiel, traitement des paiements par carte, facturation des abonnements et conformité fiscale.</li>
+          <li><strong>Stripe :</strong> Traitement des paiements par carte, paiement intégré, facturation des abonnements et calcul des taxes.</li>
           <li><strong>Cloudflare :</strong> Héberge le site Web et les fonctions applicatives GateReady et exécute le service planifié des rappels de départ ; traite les données techniques de requête (adresses IP et métadonnées HTTP) nécessaires pour diffuser le service de façon sécuritaire et fiable.</li>
           <li><strong>Resend :</strong> Achemine les courriels transactionnels de rappel de départ (et les listes de bagages envoyées par courriel à votre demande) ; reçoit votre adresse courriel et les renseignements de départ nécessaires pour rédiger et livrer ces messages.</li>
         </ul>
@@ -437,7 +436,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-2.5 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">9. Traitement transfrontalier</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Nos fournisseurs désignés (Google Firebase, Lemon Squeezy, Cloudflare et Resend) traitent et conservent les renseignements personnels au Canada et/ou aux États-Unis (ainsi que sur leur infrastructure réseau mondiale requise pour acheminer les requêtes). Lorsque des renseignements personnels sont traités à l’extérieur de votre province, territoire ou pays de résidence, ils peuvent être assujettis aux lois de ce territoire, y compris aux demandes d’accès légitimes des tribunaux ou autorités qui s’y trouvent.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Nos fournisseurs désignés (Google Firebase, Stripe, Cloudflare et Resend) traitent et conservent les renseignements personnels au Canada et/ou aux États-Unis (ainsi que sur leur infrastructure réseau mondiale requise pour acheminer les requêtes). Lorsque des renseignements personnels sont traités à l’extérieur de votre province, territoire ou pays de résidence, ils peuvent être assujettis aux lois de ce territoire, y compris aux demandes d’accès légitimes des tribunaux ou autorités qui s’y trouvent.</p>
       </section>
       <section class="space-y-2.5 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">10. Protection des enfants</h3>
@@ -472,7 +471,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Forfaits, abonnements, essai gratuit de 7 jours et remboursements</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $) ; Silver (1,99 $/mois ou 19,99 $/an) ; Gold (3,99 $/mois ou 29,99 $/an) ; Platinum (4,99 $/mois ou 39,99 $/an). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités par <strong>Lemon Squeezy</strong> à titre de marchand officiel, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (dans votre menu Compte ou via votre reçu Lemon Squeezy), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds" class="text-purple-600 underline">Politique de remboursement</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $) ; Silver (1,99 $/mois ou 19,99 $/an) ; Gold (3,99 $/mois ou 29,99 $/an) ; Platinum (4,99 $/mois ou 39,99 $/an). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités de façon sécuritaire par <strong>Stripe</strong>, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (dans votre menu Compte ou en écrivant au soutien), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds" class="text-purple-600 underline">Politique de remboursement</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Suspension et résiliation du compte :</strong> CSM App Holdings peut suspendre ou résilier un compte qui enfreint les présentes Conditions ou fait un usage abusif du service (tel que l’extraction automatisée, la fraude ou le contournement des mesures de sécurité ou limites de forfait). Votre droit de supprimer votre propre compte à tout moment demeure inchangé conformément à la section 4 et à notre Politique de confidentialité.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
@@ -558,12 +557,6 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
   }
 
   if (normalizedPath === '/pricing') {
-    const silverMonthlyUrl = buildLemonCheckoutUrl('SILVER', 'monthly', null);
-    const silverYearlyUrl = buildLemonCheckoutUrl('SILVER', 'yearly', null);
-    const goldMonthlyUrl = buildLemonCheckoutUrl('GOLD', 'monthly', null);
-    const goldYearlyUrl = buildLemonCheckoutUrl('GOLD', 'yearly', null);
-    const platinumMonthlyUrl = buildLemonCheckoutUrl('PLATINUM', 'monthly', null);
-    const platinumYearlyUrl = buildLemonCheckoutUrl('PLATINUM', 'yearly', null);
     return `
       <section class="space-y-6">
         <div class="space-y-3 text-center max-w-3xl mx-auto">
@@ -590,9 +583,9 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
               <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, infos cabine d’avion, Portefeuille de voyage et listes PDF imprimables.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${silverMonthlyUrl}" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $/mois)</a>
-              <a href="${silverYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $/an)</a>
-              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
+              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $/mois)</a>
+              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $/an)</a>
+              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
@@ -603,9 +596,9 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
               <p class="text-xs text-slate-600 mt-1">2 voyageurs, voyages actifs illimités, bagages et balances illimités, synchronisation compagnon et tous les avantages Silver inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${goldMonthlyUrl}" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $/mois)</a>
-              <a href="${goldYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $/an)</a>
-              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
+              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $/mois)</a>
+              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $/an)</a>
+              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
@@ -615,9 +608,9 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
               <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils et tout Gold inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${platinumMonthlyUrl}" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $/mois)</a>
-              <a href="${platinumYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $/an)</a>
-              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Lemon Squeezy.</div>
+              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $/mois)</a>
+              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $/an)</a>
+              <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
         </div>
@@ -635,11 +628,11 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">Comment fonctionne le remboursement sous 14 jours ?</div>
-              <p>Écrivez à csmappholdings@gmail.com avec votre courriel ou reçu Lemon Squeezy dans les 14 jours pour un remboursement complet en 3 à 5 jours ouvrables.</p>
+              <p>Écrivez à csmappholdings@gmail.com avec votre courriel ou reçu Stripe dans les 14 jours pour un remboursement complet en 3 à 5 jours ouvrables.</p>
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">Comment annuler ?</div>
-              <p>Annulez en un clic depuis votre menu Compte dans GateReady ou depuis votre reçu Lemon Squeezy.</p>
+              <p>Annulez en un clic depuis votre menu Compte dans GateReady ou en écrivant au soutien.</p>
             </div>
           </div>
         </div>
@@ -713,7 +706,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 4 décembre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique sur les témoins et le stockage</h2>
-        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca), exploité par CSM App Holdings, utilise le stockage local du navigateur pour enregistrer vos voyages (gateready_trips_data_v2), votre langue (gateready_lang) et vos préférences d’unités (lb/kg, °C/°F). Les sessions d’authentification utilisent les jetons essentiels de Firebase et les paiements utilisent les témoins sécurisés de Lemon Squeezy. GateReady ne dépose aucun témoin analytique ni publicitaire aujourd’hui ; si de l’analytique ou de la publicité devait être ajoutée, cette politique serait mise à jour et un mécanisme de consentement serait en place avant le dépôt de tout témoin.</p>
+        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca), exploité par CSM App Holdings, utilise le stockage local du navigateur pour enregistrer vos voyages (gateready_trips_data_v2), votre langue (gateready_lang) et vos préférences d’unités (lb/kg, °C/°F). Les sessions d’authentification utilisent les jetons essentiels de Firebase et les paiements utilisent le stockage sécurisé et les témoins essentiels anti-fraude de Stripe. GateReady ne dépose aucun témoin analytique ni publicitaire aujourd’hui ; si de l’analytique ou de la publicité devait être ajoutée, cette politique serait mise à jour et un mécanisme de consentement serait en place avant le dépôt de tout témoin.</p>
         <p class="text-xs text-slate-600">Des questions ? Écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
@@ -721,10 +714,10 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
 
   if (normalizedPath === '/refunds') {
     return `
-      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 24 octobre 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 5 décembre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique de remboursement et garantie de 14 jours</h2>
-        <p class="text-slate-700 leading-relaxed">Tous les forfaits payants GateReady (Silver, Gold, Platinum) bénéficient d’une garantie de remboursement intégral de 14 jours. Si vous n’êtes pas satisfait, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> avec votre courriel ou numéro de commande Lemon Squeezy pour un remboursement complet en 3 à 5 jours ouvrables.</p>
+        <p class="text-slate-700 leading-relaxed">Tous les forfaits payants GateReady (Silver, Gold, Platinum) bénéficient d’une garantie de remboursement intégral de 14 jours. Si vous n’êtes pas satisfait, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> avec votre courriel ou référence de reçu Stripe pour un remboursement complet en 3 à 5 jours ouvrables.</p>
         <p class="text-xs text-slate-600">Annulez les renouvellements en tout temps depuis les paramètres de votre compte. ${TRIAL_TERMS_EXACT_FR}</p>
       </section>
     `;
@@ -754,7 +747,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <div class="font-bold text-slate-900 text-sm">26 novembre 2026 — Passe de cohérence production : en-tête unifié, captures réelles, règles TSA vs ACSTA et vérification de 42 compagnies</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Navigation publique unifiée :</strong> Le logo GateReady ramène toujours à la page d’accueil publique.</li>
-              <li><strong>Règles TSA É.-U. vs ACSTA Canada et vérification de 42 compagnies :</strong> Mise à jour de tous les barèmes (incluant Spirit archivé au 2 mai 2026) et intégration complète du paiement Lemon Squeezy.</li>
+              <li><strong>Règles TSA É.-U. vs ACSTA Canada et vérification de 42 compagnies :</strong> Mise à jour de tous les barèmes (incluant Spirit archivé au 2 mai 2026) et intégration complète du paiement sécurisé.</li>
             </ul>
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -782,7 +775,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <strong>Authentification Firebase :</strong> Sessions HTTPS/TLS chiffrées et vérification par courriel pour les comptes inscrits.
           </div>
           <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
-            <strong>Paiements Lemon Squeezy :</strong> Traitement conforme PCI-DSS ; GateReady ne stocke aucun renseignement de carte de crédit.
+            <strong>Paiements Stripe :</strong> Traitement conforme PCI-DSS ; GateReady ne stocke aucun renseignement de carte de crédit.
           </div>
           <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
             <strong>Aucune revente de données :</strong> Nous ne vendons ni ne louons jamais les données des voyageurs.

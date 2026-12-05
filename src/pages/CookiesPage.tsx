@@ -76,10 +76,10 @@ export const CookiesPage: React.FC = () => {
               : 'If you sign up or log in, Firebase stores a secure JSON Web Token (JWT) in browser session storage or essential local storage to maintain your authenticated session.'}
           </li>
           <li>
-            <strong>{isFr ? 'Paiement Lemon Squeezy :' : 'Lemon Squeezy Checkout:'}</strong>{' '}
+            <strong>{isFr ? 'Paiement Stripe :' : 'Stripe Checkout:'}</strong>{' '}
             {isFr
-              ? 'Lors de l’achat d’un abonnement, Lemon Squeezy dépose des témoins chiffrés indispensables au traitement du paiement, à la prévention de la fraude et au suivi de la commande.'
-              : 'When purchasing a subscription, Lemon Squeezy sets secure, encrypted cookies necessary to handle the payment transaction, verify fraud prevention, and complete order processing.'}
+              ? 'Lors de l’achat d’un abonnement, Stripe dépose des témoins chiffrés indispensables au traitement du paiement, à la prévention de la fraude et au suivi de la commande.'
+              : 'When purchasing a subscription, Stripe sets secure, encrypted cookies necessary to handle the payment transaction, verify fraud prevention, and complete order processing.'}
           </li>
         </ul>
       </section>

@@ -214,6 +214,27 @@ async function prerender() {
     const dashboardDir = lang === 'fr-CA' ? path.join(distDir, 'fr', 'dashboard') : path.join(distDir, 'dashboard');
     fs.mkdirSync(dashboardDir, { recursive: true });
     fs.writeFileSync(path.join(dashboardDir, 'index.html'), dashboardHtml, 'utf-8');
+
+    const returnMeta: StaticPageMeta = {
+      path: '/return',
+      title: lang === 'fr-CA' ? 'Confirmation de paiement – GateReady' : 'Checkout Confirmation – GateReady',
+      description:
+        lang === 'fr-CA'
+          ? 'Confirmation de votre abonnement GateReady.'
+          : 'Confirming your GateReady subscription.',
+      keywords: 'GateReady checkout confirmation',
+      heading: lang === 'fr-CA' ? 'Confirmation de paiement' : 'Checkout Confirmation',
+      subheading: '',
+      schemaType: 'WebPage'
+    };
+    const returnLoadingHtml =
+      lang === 'fr-CA'
+        ? '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Vérification de votre paiement GateReady…</p></main>'
+        : '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Confirming your GateReady checkout…</p></main>';
+    const returnHtml = renderTemplatedHtml(baseHtml, returnMeta, returnLoadingHtml, lang, 'noindex, nofollow');
+    const returnDir = lang === 'fr-CA' ? path.join(distDir, 'fr', 'return') : path.join(distDir, 'return');
+    fs.mkdirSync(returnDir, { recursive: true });
+    fs.writeFileSync(path.join(returnDir, 'index.html'), returnHtml, 'utf-8');
   }
 
   // Generate dist/404.html (Cloudflare Pages native 404 handler) and dist/fr/404.html

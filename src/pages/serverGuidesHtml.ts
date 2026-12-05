@@ -1094,8 +1094,8 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         }</h2>
         <p class="text-xs text-slate-600">${
           isFr
-            ? 'Forfait de départ gratuit pour toujours et options abordables. Garantie de remboursement de 14 jours via Lemon Squeezy.'
-            : 'Free forever starter tier with affordable upgrades. 14-day money-back guarantee on all paid plans via Lemon Squeezy.'
+            ? 'Forfait de départ gratuit pour toujours et options abordables. Garantie de remboursement de 14 jours via Stripe.'
+            : 'Free forever starter tier with affordable upgrades. 14-day money-back guarantee on all paid plans via Stripe.'
         }</p>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">

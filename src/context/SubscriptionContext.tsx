@@ -3,7 +3,6 @@ import { useAuth } from './AuthContext';
 import { doc, getDoc, setDoc, onSnapshot, updateDoc, increment } from 'firebase/firestore';
 import { db, getOrCreateAccountReferralCode } from '../lib/firebase';
 import { Bag, BagType } from '../types/travel';
-import { checkLemonRedirectSuccess } from '../lib/lemonSqueezy';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { clearAccountScopedStorage } from '../utils/accountStorage';
@@ -712,14 +711,6 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const timer = setInterval(checkExpiration, 60000);
     return () => clearInterval(timer);
   }, [subscriptionExpiresAt, isMasterKey]);
-
-  // Check for Lemon Squeezy checkout success upon page redirect
-  useEffect(() => {
-    const redirectInfo = checkLemonRedirectSuccess();
-    if (redirectInfo?.isSuccess) {
-      upgradeToTier(redirectInfo.tier, redirectInfo.cycle);
-    }
-  }, []);
 
   // Sync effective companionCap ('PLATINUM' | 'GOLD' | 'NONE') to /users/{uid} for Firestore Rules enforcement
   const lastSyncedCompanionCapRef = useRef<string | null>(null);

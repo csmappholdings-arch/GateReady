@@ -127,7 +127,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         },
         {
           q: 'Puis-je annuler ou modifier mon abonnement en tout temps ?',
-          a: 'Oui, vous pouvez changer de forfait ou annuler en tout temps en un clic depuis vos paramètres. Les abonnements payants sont traités de façon sécurisée par Lemon Squeezy et couverts par une garantie de remboursement de 14 jours.'
+          a: 'Oui, vous pouvez changer de forfait ou annuler en tout temps en un clic depuis vos paramètres. Les abonnements payants sont traités de façon sécurisée par Stripe et couverts par une garantie de remboursement de 14 jours.'
         }
       ]
     : [
@@ -153,7 +153,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         },
         {
           q: 'Can I cancel or upgrade my subscription anytime?',
-          a: 'Yes, you can upgrade, downgrade, or cancel anytime with one click directly in your settings. Paid subscriptions are processed securely by Lemon Squeezy and backed by an unconditional 14-day money-back guarantee.'
+          a: 'Yes, you can upgrade, downgrade, or cancel anytime with one click directly in your settings. Paid subscriptions are processed securely by Stripe and backed by an unconditional 14-day money-back guarantee.'
         }
       ];
 

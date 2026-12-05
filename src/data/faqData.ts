@@ -15,7 +15,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'What happens at day 7 when the trial ends?',
-    answer: `${TRIAL_TERMS_EXACT} Your lists remain saved in your account. You are never automatically charged or billed. If you wish to continue using Silver, Gold, or Platinum features, you can upgrade voluntarily via Lemon Squeezy; otherwise, your packing lists and Free tier access continue indefinitely.`
+    answer: `${TRIAL_TERMS_EXACT} Your lists remain saved in your account. You are never automatically charged or billed. If you wish to continue using Silver, Gold, or Platinum features, you can upgrade voluntarily via Stripe; otherwise, your packing lists and Free tier access continue indefinitely.`
   },
   {
     question: 'Are baggage fees exact or estimates?',
@@ -35,7 +35,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'How do I cancel a subscription, and how does the 14-day guarantee work?',
-    answer: `All paid plans (Silver, Gold, Platinum) come with a 14-day money-back guarantee. If you decide GateReady isn't right for you within 14 days of subscribing, simply email us at csmappholdings@gmail.com with your email or Lemon Squeezy order number, and we will issue a full refund. You can also cancel future renewals anytime from your account settings or directly via the manage subscription link in your Lemon Squeezy receipt.`
+    answer: `All paid plans (Silver, Gold, Platinum) come with a 14-day money-back guarantee. If you decide GateReady isn't right for you within 14 days of subscribing, simply email us at csmappholdings@gmail.com with your account email or Stripe receipt, and we will issue a full refund. You can also cancel future renewals anytime from your account settings or via your Stripe billing receipt.`
   },
   {
     question: 'Why does empty suitcase "tare weight" matter?',

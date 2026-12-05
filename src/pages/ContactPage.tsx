@@ -105,12 +105,12 @@ export const ContactPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-1.5">
             <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white text-xs">
               <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-              <span>{isFr ? 'Numéro de commande Lemon Squeezy' : 'Lemon Squeezy Order Number'}</span>
+              <span>{isFr ? 'Reçu Stripe ou numéro de facture' : 'Stripe Receipt or Invoice Number'}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr
-                ? 'Pour toute demande liée à la facturation ou à un remboursement sous 14 jours, incluez le numéro de commande figurant sur votre reçu par courriel.'
-                : 'If requesting billing assistance or a 14-day refund, include the order number from your email receipt.'}
+                ? 'Pour toute demande liée à la facturation ou à un remboursement sous 14 jours, incluez le numéro de reçu ou de facture figurant sur votre courriel Stripe.'
+                : 'If requesting billing assistance or a 14-day refund, include the receipt or invoice number from your Stripe email.'}
             </p>
           </div>
 

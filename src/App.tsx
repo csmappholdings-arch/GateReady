@@ -80,6 +80,7 @@ import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
 import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
+import { ReturnPage } from './pages/ReturnPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { getCanonicalBasePath, localizePath } from './i18n/config';
@@ -1515,6 +1516,15 @@ function AppRouter() {
     return (
       <AuthProvider>
         <PricingPage />
+      </AuthProvider>
+    );
+  }
+  if (normalized === '/return') {
+    return (
+      <AuthProvider>
+        <SubscriptionProvider>
+          <ReturnPage />
+        </SubscriptionProvider>
       </AuthProvider>
     );
   }

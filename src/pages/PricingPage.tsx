@@ -3,7 +3,8 @@ import { PageLayout } from './PageLayout';
 import { Check, Sparkles, Shield, Mail, Zap, Crown, ArrowRight } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
 import { useAuthOptional } from '../context/AuthContext';
-import { buildLemonCheckoutUrl, openLemonCheckout } from '../lib/lemonSqueezy';
+import { PaidTier, BillingCycle } from '../context/SubscriptionContext';
+import { StripeCheckoutModal } from '../components/StripeCheckoutModal';
 import {
   TRIAL_CTA_LABEL,
   TRIAL_DROP_NOTE,
@@ -27,6 +28,7 @@ import {
 
 export const PricingPage: React.FC = () => {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [checkoutTarget, setCheckoutTarget] = useState<{ tier: PaidTier; cycle: BillingCycle } | null>(null);
   const { lang, isFr, lPath } = useLanguage();
 
   useEffect(() => {
@@ -34,8 +36,7 @@ export const PricingPage: React.FC = () => {
     trackEvent('upgrade_page_viewed', { source: 'pricing_page' });
   }, []);
 
-  const auth = useAuthOptional();
-  const user = auth?.user ?? null;
+  useAuthOptional();
   const plans = getPlanDefinitionsForLang(lang);
 
   const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
@@ -56,21 +57,14 @@ export const PricingPage: React.FC = () => {
     const effectiveCycle = cycleOverride ?? billingCycle;
     trackEvent('subscription_plan_selected', { plan: tier, billing_cycle: effectiveCycle });
     trackEvent('upgrade_button_clicked', { tier, billing_cycle: effectiveCycle, source: 'pricing_page' });
-    trackEvent('subscription_started', { tier, billing_cycle: effectiveCycle, gateway: 'lemonsqueezy' });
-    openLemonCheckout({
-      tier,
-      cycle: effectiveCycle,
-      user,
-      onSuccess: () => {
-        window.location.href = lPath('/?lemon_status=success');
-      }
-    });
+    trackEvent('subscription_started', { tier, billing_cycle: effectiveCycle, gateway: 'stripe' });
+    setCheckoutTarget({ tier, cycle: effectiveCycle });
   };
 
   const alternateCycle = billingCycle === 'monthly' ? 'yearly' : 'monthly';
   const guaranteeNote = isFr
-    ? 'Garantie de remboursement de 14 jours via Lemon Squeezy.'
-    : '14-day money-back guarantee via Lemon Squeezy.';
+    ? 'Garantie de remboursement de 14 jours via Stripe.'
+    : '14-day money-back guarantee via Stripe.';
 
   return (
     <PageLayout pathname="/pricing">
@@ -211,14 +205,9 @@ export const PricingPage: React.FC = () => {
             </div>
           </div>
           <div className="space-y-2">
-            <a
-              href={buildLemonCheckoutUrl('SILVER', billingCycle, user)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePaidCheckout('SILVER', billingCycle);
-              }}
+            <button
+              type="button"
+              onClick={() => handlePaidCheckout('SILVER', billingCycle)}
               className="w-full py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs text-center block transition-colors cursor-pointer"
             >
               {isFr
@@ -228,15 +217,10 @@ export const PricingPage: React.FC = () => {
                 : billingCycle === 'monthly'
                   ? 'Choose Silver Monthly ($1.99/mo)'
                   : 'Choose Silver Annual ($19.99/yr)'}
-            </a>
-            <a
-              href={buildLemonCheckoutUrl('SILVER', alternateCycle, user)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePaidCheckout('SILVER', alternateCycle);
-              }}
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePaidCheckout('SILVER', alternateCycle)}
               className="w-full py-2 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/70 dark:bg-purple-950/30 hover:bg-purple-100 dark:hover:bg-purple-950/60 text-purple-800 dark:text-purple-200 font-semibold text-[11px] text-center block transition-colors cursor-pointer"
             >
               {isFr
@@ -246,7 +230,7 @@ export const PricingPage: React.FC = () => {
                 : alternateCycle === 'yearly'
                   ? 'Or buy Annual ($19.99/yr)'
                   : 'Or buy Monthly ($1.99/mo)'}
-            </a>
+            </button>
             <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
               {guaranteeNote}
             </p>
@@ -292,14 +276,9 @@ export const PricingPage: React.FC = () => {
             </div>
           </div>
           <div className="space-y-2">
-            <a
-              href={buildLemonCheckoutUrl('GOLD', billingCycle, user)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePaidCheckout('GOLD', billingCycle);
-              }}
+            <button
+              type="button"
+              onClick={() => handlePaidCheckout('GOLD', billingCycle)}
               className="w-full py-3 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-black text-xs text-center block shadow-md shadow-amber-500/25 transition-all cursor-pointer"
             >
               {isFr
@@ -309,15 +288,10 @@ export const PricingPage: React.FC = () => {
                 : billingCycle === 'monthly'
                   ? 'Choose Gold Monthly ($3.99/mo)'
                   : 'Choose Gold Annual ($29.99/yr)'}
-            </a>
-            <a
-              href={buildLemonCheckoutUrl('GOLD', alternateCycle, user)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePaidCheckout('GOLD', alternateCycle);
-              }}
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePaidCheckout('GOLD', alternateCycle)}
               className="w-full py-2 rounded-xl border border-amber-300 dark:border-amber-800 bg-amber-50/70 dark:bg-amber-950/30 hover:bg-amber-100 dark:hover:bg-amber-950/60 text-amber-800 dark:text-amber-200 font-semibold text-[11px] text-center block transition-colors cursor-pointer"
             >
               {isFr
@@ -327,7 +301,7 @@ export const PricingPage: React.FC = () => {
                 : alternateCycle === 'yearly'
                   ? 'Or buy Annual ($29.99/yr)'
                   : 'Or buy Monthly ($3.99/mo)'}
-            </a>
+            </button>
             <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
               {guaranteeNote}
             </p>
@@ -371,14 +345,9 @@ export const PricingPage: React.FC = () => {
             </div>
           </div>
           <div className="space-y-2">
-            <a
-              href={buildLemonCheckoutUrl('PLATINUM', billingCycle, user)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePaidCheckout('PLATINUM', billingCycle);
-              }}
+            <button
+              type="button"
+              onClick={() => handlePaidCheckout('PLATINUM', billingCycle)}
               className="w-full py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs text-center block shadow-md shadow-indigo-600/25 transition-all cursor-pointer"
             >
               {isFr
@@ -388,15 +357,10 @@ export const PricingPage: React.FC = () => {
                 : billingCycle === 'monthly'
                   ? 'Choose Platinum Monthly ($4.99/mo)'
                   : 'Choose Platinum Annual ($39.99/yr)'}
-            </a>
-            <a
-              href={buildLemonCheckoutUrl('PLATINUM', alternateCycle, user)}
-              target="_blank"
-              rel="noopener noreferrer"
-              onClick={(e) => {
-                e.preventDefault();
-                handlePaidCheckout('PLATINUM', alternateCycle);
-              }}
+            </button>
+            <button
+              type="button"
+              onClick={() => handlePaidCheckout('PLATINUM', alternateCycle)}
               className="w-full py-2 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/70 dark:bg-indigo-950/30 hover:bg-indigo-100 dark:hover:bg-indigo-950/60 text-indigo-800 dark:text-indigo-200 font-semibold text-[11px] text-center block transition-colors cursor-pointer"
             >
               {isFr
@@ -406,7 +370,7 @@ export const PricingPage: React.FC = () => {
                 : alternateCycle === 'yearly'
                   ? 'Or buy Annual ($39.99/yr)'
                   : 'Or buy Monthly ($4.99/mo)'}
-            </a>
+            </button>
             <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
               {guaranteeNote}
             </p>
@@ -625,7 +589,7 @@ export const PricingPage: React.FC = () => {
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
               {isFr ? (
                 <>
-                  Chaque achat Silver, Gold ou Platinum est couvert par une <strong>garantie de remboursement de 14 jours via Lemon Squeezy</strong>. Écrivez à{' '}
+                  Chaque achat Silver, Gold ou Platinum est couvert par une <strong>garantie de remboursement de 14 jours via Stripe</strong>. Écrivez à{' '}
                   <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                     csmappholdings@gmail.com
                   </a>{' '}
@@ -633,11 +597,11 @@ export const PricingPage: React.FC = () => {
                 </>
               ) : (
                 <>
-                  Every paid Silver, Gold, or Platinum checkout is covered by a <strong>14-day money-back guarantee via Lemon Squeezy</strong>. Email{' '}
+                  Every paid Silver, Gold, or Platinum checkout is covered by a <strong>14-day money-back guarantee via Stripe</strong>. Email{' '}
                   <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                     csmappholdings@gmail.com
                   </a>{' '}
-                  with your account email or Lemon Squeezy order number within 14 days for a 100% refund processed in 3–5 business days.
+                  with your account email or Stripe receipt within 14 days for a 100% refund processed in 3–5 business days.
                 </>
               )}
             </p>
@@ -649,8 +613,8 @@ export const PricingPage: React.FC = () => {
             </h3>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
               {isFr
-                ? 'Annulez en un clic depuis votre menu Compte dans GateReady ou via le lien de gestion de votre reçu Lemon Squeezy. Les renouvellements cessent immédiatement et vos listes restent intactes.'
-                : 'Cancel anytime in one click from your Account menu inside GateReady or via the management link on your Lemon Squeezy receipt. Renewals stop immediately, and your saved lists stay intact.'}
+                ? 'Annulez en un clic depuis votre menu Compte dans GateReady ou via votre reçu Stripe. Les renouvellements cessent immédiatement et vos listes restent intactes.'
+                : 'Cancel anytime in one click from your Account menu inside GateReady or via your Stripe billing receipt. Renewals stop immediately, and your saved lists stay intact.'}
             </p>
           </div>
         </div>
@@ -680,8 +644,8 @@ export const PricingPage: React.FC = () => {
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
               {isFr
-                ? 'Chaque paiement est couvert par notre garantie de remboursement de 14 jours via Lemon Squeezy. Écrivez à csmappholdings@gmail.com.'
-                : 'Every paid checkout is covered by our 14-day money-back guarantee via Lemon Squeezy. Email csmappholdings@gmail.com for a full refund.'}
+                ? 'Chaque paiement est couvert par notre garantie de remboursement de 14 jours via Stripe. Écrivez à csmappholdings@gmail.com.'
+                : 'Every paid checkout is covered by our 14-day money-back guarantee via Stripe. Email csmappholdings@gmail.com for a full refund.'}
             </p>
           </div>
         </div>
@@ -699,6 +663,15 @@ export const PricingPage: React.FC = () => {
           <span>{isFr ? 'Écrire à csmappholdings@gmail.com' : 'Email csmappholdings@gmail.com'}</span>
         </a>
       </section>
+
+      {checkoutTarget && (
+        <StripeCheckoutModal
+          isOpen={true}
+          tier={checkoutTarget.tier}
+          cycle={checkoutTarget.cycle}
+          onClose={() => setCheckoutTarget(null)}
+        />
+      )}
     </PageLayout>
   );
 };

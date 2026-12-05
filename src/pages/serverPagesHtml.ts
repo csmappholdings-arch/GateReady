@@ -23,7 +23,6 @@ import {
   FEE_MATH_STATEMENT,
   FEE_MATH_YEARLY_FRAME
 } from '../data/planEntitlements';
-import { buildLemonCheckoutUrl } from '../lib/lemonSqueezy';
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
 import { MAIN_FAQS } from '../data/faqData';
 import {
@@ -308,7 +307,7 @@ export function getPageHtmlContent(
         <p class="text-xs text-slate-600"><strong>Registered Account Holders:</strong> When you create a free GateReady account to sync across devices, we collect your email address and display name. Your saved trips and packing lists are securely synced via Google Firebase Cloud Firestore. We enforce email verification on password accounts to protect account integrity.</p>
         <p class="text-xs text-slate-600"><strong>Travel Wallet Entries (Saved by You):</strong> If you use the Travel Wallet, the details you choose to save—such as loyalty program numbers, Known Traveller / TSA PreCheck / NEXUS numbers, hotel and car rental accounts, passport identifiers or expiry dates, and booking references (PNRs)—are stored in your Google Firebase Cloud Firestore account and account-scoped browser localStorage when signed in, or strictly in your browser&apos;s localStorage as a guest.</p>
         <p class="text-xs text-slate-600"><strong>Family &amp; Companion Trip Sharing:</strong> When you invite a family member or travel companion by email and they accept, we store the invitation record (member emails and account IDs) and the shared trip record in Cloud Firestore so both you and your accepted companions can view and edit your shared trips. Removing a companion immediately revokes their shared access.</p>
-        <p class="text-xs text-slate-600"><strong>Paid Subscriptions &amp; Payment Information:</strong> All payment processing, plan subscriptions, and invoices are handled directly by our Merchant of Record, <strong>Lemon Squeezy</strong>. GateReady and CSM App Holdings never receive, process, or store your credit card numbers or banking credentials.</p>
+        <p class="text-xs text-slate-600"><strong>Paid Subscriptions &amp; Payment Information:</strong> All payment processing, plan subscriptions, and invoices are handled securely via <strong>Stripe</strong>. GateReady and CSM App Holdings never receive, process, or store your credit card numbers or banking credentials.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Local Storage &amp; Session State</h3>
@@ -318,7 +317,7 @@ export function getPageHtmlContent(
         <h3 class="text-xl font-bold text-slate-900">4. Third-Party Service Providers</h3>
         <ul class="list-disc list-inside space-y-1.5 text-xs text-slate-600">
           <li><strong>Google Firebase:</strong> User authentication, secure session token handling, and Cloud Firestore database storage for synced trips, Travel Wallet entries, and companion sharing.</li>
-          <li><strong>Lemon Squeezy:</strong> Merchant of Record, payment processing, subscription billing, and tax compliance.</li>
+          <li><strong>Stripe:</strong> Payment processing, embedded checkout, subscription billing, and tax calculation.</li>
           <li><strong>Cloudflare:</strong> Hosts the GateReady website and application routes and runs the scheduled departure-reminder service; processes technical request data (such as IP addresses and HTTP request metadata) needed to deliver the service securely and reliably.</li>
           <li><strong>Resend:</strong> Sends transactional departure-reminder emails (and packing list emails you request); receives your recipient email address and the trip departure details needed to compose and deliver those emails.</li>
         </ul>
@@ -349,7 +348,7 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-2.5 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">9. Cross-Border Processing</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Our named service providers (Google Firebase, Lemon Squeezy, Cloudflare, and Resend) process and store personal information in Canada and/or the United States (and across their global network infrastructure where required to route requests). When personal information is processed outside your home province, territory, or country, it may be subject to the laws of that jurisdiction, including lawful access by courts or authorities there.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Our named service providers (Google Firebase, Stripe, Cloudflare, and Resend) process and store personal information in Canada and/or the United States (and across their global network infrastructure where required to route requests). When personal information is processed outside your home province, territory, or country, it may be subject to the laws of that jurisdiction, including lawful access by courts or authorities there.</p>
       </section>
       <section class="space-y-2.5 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">10. Children&apos;s Privacy</h3>
@@ -382,7 +381,7 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed by <strong>Lemon Squeezy</strong> as Merchant of Record, renew automatically until canceled via account settings or your Lemon Squeezy receipt, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds" class="text-purple-600 underline">Refund Policy</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed securely via <strong>Stripe</strong>, renew automatically until canceled via account settings or by contacting support, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds" class="text-purple-600 underline">Refund Policy</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Account Suspension &amp; Termination:</strong> CSM App Holdings may suspend or terminate an account that breaches these Terms or abuses the service (such as automated scraping, fraud, or circumventing security or plan safeguards). Your right to delete your own account at any time remains unchanged under Section 4 and our Privacy Policy.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
@@ -460,12 +459,6 @@ export function getPageHtmlContent(
       </section>
     `;
   } else if (normalizedPath === '/pricing') {
-    const silverMonthlyUrl = buildLemonCheckoutUrl('SILVER', 'monthly', null);
-    const silverYearlyUrl = buildLemonCheckoutUrl('SILVER', 'yearly', null);
-    const goldMonthlyUrl = buildLemonCheckoutUrl('GOLD', 'monthly', null);
-    const goldYearlyUrl = buildLemonCheckoutUrl('GOLD', 'yearly', null);
-    const platinumMonthlyUrl = buildLemonCheckoutUrl('PLATINUM', 'monthly', null);
-    const platinumYearlyUrl = buildLemonCheckoutUrl('PLATINUM', 'yearly', null);
     innerContentHtml = `
       <section class="space-y-6">
         <div class="space-y-3 text-center max-w-3xl mx-auto">
@@ -492,9 +485,9 @@ export function getPageHtmlContent(
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.SILVER.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${silverMonthlyUrl}" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly ($1.99/mo)</a>
-              <a href="${silverYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual ($19.99/yr)</a>
-              <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Lemon Squeezy.</div>
+              <a href="/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly ($1.99/mo)</a>
+              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual ($19.99/yr)</a>
+              <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
@@ -505,9 +498,9 @@ export function getPageHtmlContent(
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.GOLD.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${goldMonthlyUrl}" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly ($3.99/mo)</a>
-              <a href="${goldYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual ($29.99/yr)</a>
-              <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Lemon Squeezy.</div>
+              <a href="/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly ($3.99/mo)</a>
+              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual ($29.99/yr)</a>
+              <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
@@ -517,9 +510,9 @@ export function getPageHtmlContent(
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.PLATINUM.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="${platinumMonthlyUrl}" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly ($4.99/mo)</a>
-              <a href="${platinumYearlyUrl}" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual ($39.99/yr)</a>
-              <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Lemon Squeezy.</div>
+              <a href="/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly ($4.99/mo)</a>
+              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual ($39.99/yr)</a>
+              <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
         </div>
@@ -537,11 +530,11 @@ export function getPageHtmlContent(
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">How do 14-day refunds work?</div>
-              <p>Email csmappholdings@gmail.com with your account email or Lemon Squeezy receipt within 14 days for a full refund in 3–5 business days.</p>
+              <p>Email csmappholdings@gmail.com with your account email or Stripe receipt within 14 days for a full refund in 3–5 business days.</p>
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">How does cancellation work?</div>
-              <p>Cancel anytime in one click from your Account menu inside GateReady or from your Lemon Squeezy receipt.</p>
+              <p>Cancel anytime in one click from your Account menu inside GateReady or by emailing support.</p>
             </div>
           </div>
         </div>
@@ -609,16 +602,16 @@ export function getPageHtmlContent(
       <div class="text-xs text-slate-500 font-medium">Last updated: December 4, 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Cookie & Storage Policy</h2>
-        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca) operated by CSM App Holdings uses browser localStorage for trips (gateready_trips_data_v2) and user preferences (lbs/kg, °C/°F). Authentication sessions are handled via essential Firebase tokens, and subscription payments are handled via Lemon Squeezy secure checkout cookies. GateReady sets no analytics or advertising cookies today; if analytics or advertising is ever introduced, this policy will be updated and a consent mechanism will be in place before any such cookie is set.</p>
+        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca) operated by CSM App Holdings uses browser localStorage for trips (gateready_trips_data_v2) and user preferences (lbs/kg, °C/°F). Authentication sessions are handled via essential Firebase tokens, and subscription payments are handled via Stripe secure checkout storage and essential fraud-prevention cookies. GateReady sets no analytics or advertising cookies today; if analytics or advertising is ever introduced, this policy will be updated and a consent mechanism will be in place before any such cookie is set.</p>
         <p class="text-xs text-slate-600">Questions? Contact <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
   } else if (normalizedPath === '/refunds') {
     innerContentHtml = `
-      <div class="text-xs text-slate-500 font-medium">Last updated: October 24, 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Last updated: December 5, 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Refund Policy & 14-Day Guarantee</h2>
-        <p class="text-slate-700 leading-relaxed">All paid GateReady plans (Silver, Gold, Platinum) carry a full 14-day money-back guarantee. If unsatisfied, email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> with your email or Lemon Squeezy order number for a 100% refund processed in 3 to 5 business days.</p>
+        <p class="text-slate-700 leading-relaxed">All paid GateReady plans (Silver, Gold, Platinum) carry a full 14-day money-back guarantee. If unsatisfied, email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> with your email or Stripe receipt reference for a 100% refund processed in 3 to 5 business days.</p>
         <p class="text-xs text-slate-600">Cancel renewals anytime via account settings. ${TRIAL_TERMS_EXACT} It will never bill automatically.</p>
       </section>
     `;
@@ -650,7 +643,7 @@ export function getPageHtmlContent(
               <li><strong>Unified Public Navigation &amp; Brand Home Routing:</strong> Replaced legacy "Back to App" public headers across all React and pre-rendered pages with unified navigation (Home, How It Works, Interactive Demo, Pricing, Help / FAQ, Log In / Open App), where clicking GateReady always returns to the public homepage (/).</li>
               <li><strong>Genuine UI Screenshots, TSA vs. CATSA Guidance &amp; Terms Update:</strong> Captured real GateReady interface screenshots for the Interactive Demo &amp; showcase, added explicit departure-aware US TSA 3-1-1 vs. Canadian CATSA 100 mL / 1 L resealable bag guidance with official agency links, and updated Terms of Service to November 26, 2026.</li>
               <li><strong>42-Airline Baggage Data &amp; Spirit Shutdown Verification:</strong> Updated all 42 carrier fee and allowance records to November 26, 2026 (including Delta/American/United $45/$55 bag tiers, Allegiant 50 lb cap, SAS Go Light carry-on restriction, and Spirit's archived May 2, 2026 shutdown status), and reinforced route, fare-family, and operating-carrier disclaimers.</li>
-              <li><strong>Interactive Real-UI Demo, 6 Checkout Variants &amp; Value-Moment Gating:</strong> Live homepage interactive demo with exact partial-quantity Rebalance Apply/Undo, all 6 Lemon Squeezy monthly/annual checkout URLs, direct post-signup trip creation, and value-moment Add Trip gating.</li>
+              <li><strong>Interactive Real-UI Demo, 6 Checkout Variants &amp; Value-Moment Gating:</strong> Live homepage interactive demo with exact partial-quantity Rebalance Apply/Undo, all 6 monthly/annual checkout variants, direct post-signup trip creation, and value-moment Add Trip gating.</li>
             </ul>
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -831,7 +824,7 @@ export function getPageHtmlContent(
             <strong>Firebase Authentication:</strong> Encrypted HTTPS/TLS sessions and email verification for user accounts.
           </div>
           <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
-            <strong>Lemon Squeezy Payments:</strong> PCI-DSS compliant checkout; GateReady never stores credit card details.
+            <strong>Stripe Payments:</strong> PCI-DSS compliant embedded checkout; GateReady never stores credit card details.
           </div>
           <div class="p-3.5 rounded-xl bg-purple-50 border border-purple-200">
             <strong>No Data Selling:</strong> We do not sell or rent traveler data to brokers or marketers.

@@ -157,14 +157,14 @@ export const TermsPage: React.FC = () => {
               : 'All trips, bags, and packing checklists you created remain stored in your account.'}
           </p>
           <p>
-            <strong>{isFr ? 'Marchand officiel et facturation récurrente : ' : 'Merchant of Record & Recurring Billing: '}</strong>
+            <strong>{isFr ? 'Fournisseur de paiement et facturation récurrente : ' : 'Payment Processing & Recurring Billing: '}</strong>
             {isFr ? (
               <>
-                Tous les abonnements payants (Silver, Gold et Platinum — mensuels ou annuels) sont traités par <strong>Lemon Squeezy</strong> à titre de marchand officiel. Les abonnements payants se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation. GateReady ne reçoit ni ne conserve jamais vos numéros complets de carte de paiement.
+                Tous les abonnements payants (Silver, Gold et Platinum — mensuels ou annuels) sont traités de façon sécurisée par <strong>Stripe</strong>. Les abonnements payants se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation. GateReady ne reçoit ni ne conserve jamais vos numéros complets de carte de paiement.
               </>
             ) : (
               <>
-                All paid subscriptions (Silver, Gold, and Platinum — monthly or annual) are processed by <strong>Lemon Squeezy</strong> as our Merchant of Record. Paid subscriptions renew automatically at the selected billing interval until canceled. GateReady does not receive or store your full payment card numbers.
+                All paid subscriptions (Silver, Gold, and Platinum — monthly or annual) are processed securely by <strong>Stripe</strong>. Paid subscriptions renew automatically at the selected billing interval until canceled. GateReady does not receive or store your full payment card numbers.
               </>
             )}
           </p>
@@ -176,7 +176,7 @@ export const TermsPage: React.FC = () => {
                 <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                   csmappholdings@gmail.com
                 </a>{' '}
-                en indiquant votre courriel de compte ou votre numéro de commande Lemon Squeezy pour recevoir un remboursement à 100 % via Lemon Squeezy (habituellement en 3 à 5 jours ouvrables). Consultez notre{' '}
+                en indiquant votre courriel de compte ou votre reçu Stripe pour recevoir un remboursement à 100 % via Stripe (habituellement en 3 à 5 jours ouvrables). Consultez notre{' '}
                 <a href={lPath('/refunds')} className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                   Politique de remboursement
                 </a>{' '}
@@ -188,7 +188,7 @@ export const TermsPage: React.FC = () => {
                 <a href="mailto:csmappholdings@gmail.com" className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                   csmappholdings@gmail.com
                 </a>{' '}
-                with your account email address or Lemon Squeezy order number for a 100% refund processed via Lemon Squeezy (typically within 3 to 5 business days). See our{' '}
+                with your account email address or Stripe receipt for a 100% refund processed via Stripe (typically within 3 to 5 business days). See our{' '}
                 <a href={lPath('/refunds')} className="text-purple-600 dark:text-purple-400 font-semibold hover:underline">
                   Refund Policy
                 </a>{' '}
@@ -199,8 +199,8 @@ export const TermsPage: React.FC = () => {
           <p>
             <strong>{isFr ? 'Annulation : ' : 'Cancellation: '}</strong>
             {isFr
-              ? 'Vous pouvez annuler le renouvellement automatique à tout moment depuis le menu Compte dans GateReady ou via le lien de gestion figurant dans votre reçu courriel Lemon Squeezy. Dès l’annulation, les renouvellements cessent immédiatement et vos avantages demeurent actifs jusqu’à la fin de la période déjà payée.'
-              : 'You may cancel recurring renewals at any time from your Account menu inside GateReady or via the subscription management link in your Lemon Squeezy email receipt. Upon cancellation, renewals stop immediately and your paid plan benefits remain active through the end of your current paid billing period.'}
+              ? 'Vous pouvez annuler le renouvellement automatique à tout moment depuis le menu Compte dans GateReady ou via votre reçu courriel Stripe. Dès l’annulation, les renouvellements cessent immédiatement et vos avantages demeurent actifs jusqu’à la fin de la période déjà payée.'
+              : 'You may cancel recurring renewals at any time from your Account menu inside GateReady or via your Stripe email receipt. Upon cancellation, renewals stop immediately and your paid plan benefits remain active through the end of your current paid billing period.'}
           </p>
           <p>
             <strong>{isFr ? 'Suspension et résiliation du compte : ' : 'Account Suspension & Termination: '}</strong>

@@ -64,11 +64,11 @@ export const SecurityPage: React.FC = () => {
           <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
             {isFr ? (
               <>
-                Tous les paiements d’abonnement sont traités par <strong>Lemon Squeezy</strong> à titre de marchand officiel. GateReady ne reçoit, n’enregistre et ne conserve jamais vos numéros de carte ou codes CVV.
+                Tous les paiements d’abonnement sont traités de façon sécurisée par <strong>Stripe</strong>. GateReady ne reçoit, n’enregistre et ne conserve jamais vos numéros de carte ou codes CVV.
               </>
             ) : (
               <>
-                All subscription payments are handled by <strong>Lemon Squeezy</strong> as our Merchant of Record. GateReady never receives, logs, or stores credit card numbers, CVVs, or bank details on our servers.
+                All subscription payments are handled securely by <strong>Stripe</strong>. GateReady never receives, logs, or stores credit card numbers, CVVs, or bank details on our servers.
               </>
             )}
           </p>
