@@ -1,6 +1,6 @@
 # Stripe Checkout Integration Guide
 
-GateReady uses **Stripe Hosted Checkout** (`ui_mode: "hosted_page"`, `managed_payments: { enabled: true }`) and **Stripe Customer Portal** served directly from the Cloudflare Pages Functions (`functions/api/*`) in production and mirrored in local Express (`server.ts`) for development, across both English (`/`) and French (`/fr/`) routes.
+GateReady uses **Stripe Hosted Checkout** (`ui_mode: "hosted_page"`, `managed_payments: { enabled: true }`) and **Stripe Customer Portal** served directly from the Cloudflare Worker entry (`src/worker.ts`, configured via `wrangler.toml` with Workers Static Assets `./dist`) in production and mirrored in local Express (`server.ts`) for development, across both English (`/`) and French (`/fr/`) routes.
 
 ---
 

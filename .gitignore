@@ -7,3 +7,4 @@ coverage/
 .env*
 !.env.example
 .gateready-departure-alerts.json
+.wrangler/
