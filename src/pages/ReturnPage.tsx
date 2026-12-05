@@ -38,7 +38,8 @@ export const ReturnPage: React.FC = () => {
         setCycle(statusRes.cycle);
         setCustomerEmail(statusRes.customer_email);
 
-        if (statusRes.status === 'complete') {
+        const paid = statusRes.payment_status === 'paid' || statusRes.payment_status === 'no_payment_required';
+        if (statusRes.status === 'complete' && paid) {
           if (subscription?.upgradeToTier) {
             await subscription.upgradeToTier(statusRes.tier, statusRes.cycle);
           }

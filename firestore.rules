@@ -321,6 +321,13 @@ service cloud.firestore {
           && incoming().updatedAt is string && incoming().updatedAt.size() <= 64;
         allow delete: if isOwner(userId) && isValidId(docId);
       }
+
+      // Server-managed Stripe billing doc (client read-only on single doc; writes reserved for Service Account)
+      match /billing/{docId} {
+        allow list: if false;
+        allow get: if isOwner(userId) && isValidId(docId) && docId == 'stripe';
+        allow create, update, delete: if false;
+      }
     }
 
     // Cross-account Companion Invitations
@@ -430,6 +437,15 @@ service cloud.firestore {
         && incoming().referrerUid is string && incoming().referrerUid.size() <= 128
         && incoming().createdAt is string && incoming().createdAt.size() <= 64;
       allow update, delete: if false;
+    }
+
+    // Server-only Stripe customer index & webhook idempotency ledger (Admin/Service Account REST only)
+    match /stripe_customers/{customerId} {
+      allow read, write: if false;
+    }
+
+    match /stripe_webhook_events/{eventId} {
+      allow read, write: if false;
     }
   }
 }

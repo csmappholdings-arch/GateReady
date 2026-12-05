@@ -1,60 +1,6 @@
 import { BillingCycle, PaidTier } from '../context/SubscriptionContext';
 import { AppLang } from '../i18n/config';
 
-export interface StripeCheckoutFormInstance {
-  mount: (selector: string | HTMLElement) => void;
-  unmount?: () => void;
-  destroy?: () => void;
-  on: (
-    eventName: 'confirm' | 'ready' | 'change' | 'loaderror',
-    handler: (event: unknown) => void | Promise<void>
-  ) => void;
-}
-
-export interface StripeLoadActionsResult {
-  type: 'success' | 'error';
-  actions?: {
-    confirm: (params: {
-      formConfirmEvent: unknown;
-      returnUrl?: string;
-    }) => Promise<{ type?: string; error?: { message?: string } } | void>;
-  };
-  error?: { message?: string };
-}
-
-export interface StripeCheckoutFormSdk {
-  createForm: (options?: { layout?: 'expanded' | 'compact' }) => StripeCheckoutFormInstance;
-  loadActions: () => Promise<StripeLoadActionsResult>;
-}
-
-export interface StripeDahliaClient {
-  initCheckoutFormSdk: (options: {
-    clientSecret: string | Promise<string>;
-    appearance?: typeof STRIPE_APPEARANCE;
-  }) => StripeCheckoutFormSdk;
-}
-
-declare global {
-  interface Window {
-    Stripe?: (publishableKey: string) => StripeDahliaClient;
-  }
-}
-
-export const STRIPE_APPEARANCE = {
-  theme: 'stripe' as const,
-  labels: 'auto' as const,
-  inputs: 'spaced' as const,
-  variables: {
-    colorPrimary: '#7c3aed',
-    colorBackground: '#ffffff',
-    colorText: '#0f172a',
-    colorDanger: '#e11d48',
-    fontFamily: '"Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-    spacingUnit: '4px',
-    borderRadius: '10px'
-  }
-};
-
 export const STRIPE_PLAN_METADATA: Record<
   PaidTier,
   {
@@ -100,51 +46,26 @@ export function getStripePublishableKey(): string {
   }
 }
 
-export async function ensureStripeLoaded(timeoutMs = 8000): Promise<NonNullable<Window['Stripe']>> {
-  if (typeof window === 'undefined') {
-    throw new Error('Stripe Checkout can only run in a browser.');
-  }
-  if (typeof window.Stripe === 'function') {
-    return window.Stripe;
-  }
-
-  const existingScript = document.querySelector<HTMLScriptElement>(
-    'script[src*="js.stripe.com/dahlia/stripe.js"]'
-  );
-  if (!existingScript) {
-    const script = document.createElement('script');
-    script.src = 'https://js.stripe.com/dahlia/stripe.js';
-    script.async = true;
-    document.head.appendChild(script);
-  }
-
-  const startedAt = Date.now();
-  while (Date.now() - startedAt < timeoutMs) {
-    if (typeof window.Stripe === 'function') {
-      return window.Stripe;
-    }
-    await new Promise((resolve) => setTimeout(resolve, 60));
-  }
-
-  throw new Error('Unable to load Stripe Checkout SDK.');
+export interface HostedCheckoutSessionResponse {
+  id: string;
+  url: string;
+  managed_payments?: {
+    enabled: boolean;
+  };
 }
 
 export async function requestCheckoutSessionInit(params: {
   tier: PaidTier;
   cycle: BillingCycle;
   lang: AppLang;
-  idToken?: string | null;
-}): Promise<{ clientSecret: string; publishableKey?: string }> {
-  const headers: Record<string, string> = {
-    'Content-Type': 'application/json'
-  };
-  if (params.idToken) {
-    headers.Authorization = `Bearer ${params.idToken}`;
-  }
-
+  idToken: string;
+}): Promise<HostedCheckoutSessionResponse> {
   const resp = await fetch('/api/create-checkout-session', {
     method: 'POST',
-    headers,
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${params.idToken}`
+    },
     body: JSON.stringify({
       tier: params.tier,
       cycle: params.cycle,
@@ -153,32 +74,66 @@ export async function requestCheckoutSessionInit(params: {
   });
 
   const data = (await resp.json().catch(() => null)) as {
-    client_secret?: string;
-    publishable_key?: string;
+    id?: string;
+    url?: string;
+    managed_payments?: { enabled: boolean };
     error?: string;
   } | null;
 
-  if (!resp.ok || !data?.client_secret) {
+  if (!resp.ok || !data?.url) {
     throw new Error(data?.error || 'Failed to initialize Stripe checkout session.');
   }
 
   return {
-    clientSecret: data.client_secret,
-    publishableKey:
-      typeof data.publishable_key === 'string' && data.publishable_key.startsWith('pk_')
-        ? data.publishable_key
-        : undefined
+    id: data.id || '',
+    url: data.url,
+    managed_payments: data.managed_payments
   };
 }
 
-export async function requestCheckoutClientSecret(params: {
-  tier: PaidTier;
-  cycle: BillingCycle;
+export interface CustomerPortalResponse {
+  id?: string;
+  url: string;
+}
+
+export async function requestCustomerPortalSession(params: {
   lang: AppLang;
-  idToken?: string | null;
-}): Promise<string> {
-  const res = await requestCheckoutSessionInit(params);
-  return res.clientSecret;
+  idToken: string;
+  returnPath?: string;
+}): Promise<CustomerPortalResponse> {
+  const resp = await fetch('/api/create-portal-session', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${params.idToken}`
+    },
+    body: JSON.stringify({
+      lang: params.lang,
+      returnPath: params.returnPath
+    })
+  });
+
+  const data = (await resp.json().catch(() => null)) as {
+    id?: string;
+    url?: string;
+    code?: string;
+    error?: string;
+  } | null;
+
+  if (!resp.ok || !data?.url) {
+    const err = new Error(data?.error || 'Unable to open Stripe billing portal.') as Error & {
+      code?: string;
+      status?: number;
+    };
+    err.code = data?.code;
+    err.status = resp.status;
+    throw err;
+  }
+
+  return {
+    id: data.id,
+    url: data.url
+  };
 }
 
 export interface StripeSessionStatusResponse {

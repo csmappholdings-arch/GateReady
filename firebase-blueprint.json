@@ -367,6 +367,55 @@
         "updatedAt": { "type": "string" }
       },
       "required": ["subscriberKey", "updatedAt"]
+    },
+    "UserBillingStripe": {
+      "title": "UserBillingStripe",
+      "description": "Server-managed Stripe customer, subscription, and billing status metadata for a user",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string" },
+        "stripeCustomerId": { "type": "string" },
+        "stripeSubscriptionId": { "type": "string" },
+        "stripePriceId": { "type": "string" },
+        "tier": { "type": "string", "enum": ["FREE", "SILVER", "GOLD", "PLATINUM"] },
+        "billingCycle": { "type": "string", "enum": ["monthly", "yearly"] },
+        "status": { "type": "string" },
+        "cancelAtPeriodEnd": { "type": "boolean" },
+        "currentPeriodEnd": { "type": "string" },
+        "lastInvoiceId": { "type": "string" },
+        "lastPaymentFailedAt": { "type": "string" },
+        "lastWebhookEventId": { "type": "string" },
+        "lastWebhookEventType": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["uid", "updatedAt"]
+    },
+    "StripeCustomerIndex": {
+      "title": "StripeCustomerIndex",
+      "description": "Server-only mapping between Stripe customer ID and Firebase Auth UID",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string" },
+        "uid": { "type": "string" },
+        "email": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["customerId", "uid", "updatedAt"]
+    },
+    "StripeWebhookEvent": {
+      "title": "StripeWebhookEvent",
+      "description": "Server-only idempotency ledger recording processed Stripe webhook event IDs and outcomes",
+      "type": "object",
+      "properties": {
+        "eventId": { "type": "string" },
+        "type": { "type": "string" },
+        "status": { "type": "string" },
+        "uid": { "type": "string" },
+        "outcome": { "type": "string" },
+        "receivedAt": { "type": "string" },
+        "processedAt": { "type": "string" }
+      },
+      "required": ["eventId", "type", "status", "receivedAt"]
     }
   },
   "firestore": {
@@ -398,6 +447,10 @@
       "schema": "DepartureAlertSchedule",
       "description": "Automated departure alert preferences, active dated trips, and sentMarks ledger"
     },
+    "/users/{userId}/billing/{docId}": {
+      "schema": "UserBillingStripe",
+      "description": "Server-managed Stripe billing record for owner visibility only"
+    },
     "/companion_invites/{inviteId}": {
       "schema": "CompanionInvite",
       "description": "Invitations between trip owners and companion email addresses"
@@ -413,6 +466,14 @@
     "/referrals/{referralId}": {
       "schema": "ReferralAttribution",
       "description": "Referral attribution events when invited users sign up"
+    },
+    "/stripe_customers/{customerId}": {
+      "schema": "StripeCustomerIndex",
+      "description": "Server-only index mapping Stripe Customer IDs to Firebase UIDs"
+    },
+    "/stripe_webhook_events/{eventId}": {
+      "schema": "StripeWebhookEvent",
+      "description": "Server-only Stripe webhook event idempotency records"
     }
   }
 }

@@ -61,6 +61,7 @@ import { hasReachedValueMoment } from '../utils/valueMoment';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { clearAccountScopedStorage } from '../utils/accountStorage';
+import { requestCustomerPortalSession } from '../lib/stripeCheckout';
 
 interface HeaderProps {
   onOpenAddTrip: () => void;
@@ -150,6 +151,47 @@ export const Header: React.FC<HeaderProps> = ({
   const [deleteRequiresReauth, setDeleteRequiresReauth] = useState(false);
   const [deleteReauthPassword, setDeleteReauthPassword] = useState('');
   const [showCancelSubConfirm, setShowCancelSubConfirm] = useState(false);
+  const [portalLoading, setPortalLoading] = useState(false);
+  const [portalError, setPortalError] = useState<string | null>(null);
+
+  const openManageSubscription = async () => {
+    if (!user) {
+      setAccountSyncModalMode('signin');
+      setAccountSyncModalOpen(true);
+      return;
+    }
+    setPortalError(null);
+    setPortalLoading(true);
+    try {
+      const idToken = await user.getIdToken();
+      const returnPath = typeof window !== 'undefined' ? window.location.pathname : lPath('/');
+      const session = await requestCustomerPortalSession({
+        lang: isFr ? 'fr-CA' : 'en-CA',
+        idToken,
+        returnPath
+      });
+      if (typeof window !== 'undefined' && session.url) {
+        window.location.assign(session.url);
+      }
+    } catch (err) {
+      const e = err as Error & { code?: string };
+      if (e.code === 'NO_STRIPE_CUSTOMER') {
+        setPortalError(
+          isFr
+            ? 'Aucun profil de facturation Stripe n’est associé à ce compte.'
+            : 'No Stripe billing profile was found for this account.'
+        );
+      } else {
+        setPortalError(
+          isFr
+            ? 'Impossible d’ouvrir le portail d’abonnement Stripe pour le moment.'
+            : 'Unable to open the Stripe billing portal right now.'
+        );
+      }
+    } finally {
+      setPortalLoading(false);
+    }
+  };
 
   // Manual Pro license input state
   const [licenseInput, setLicenseInput] = useState('');
@@ -944,8 +986,22 @@ export const Header: React.FC<HeaderProps> = ({
                             ? (billingCycle === 'yearly' ? (isFr ? '29,99 $/an' : '$29.99/year') : (isFr ? '3,99 $/mois' : '$3.99/month'))
                             : (billingCycle === 'yearly' ? (isFr ? '39,99 $/an' : '$39.99/year') : (isFr ? '4,99 $/mois' : '$4.99/month'))} · {isFr ? 'Renouvellement automatique' : 'Renews automatically'}
                       </p>
-                      <div className="mt-2 flex items-center justify-end">
-                        {showCancelSubConfirm ? (
+                      <div className="mt-2 flex items-center justify-end gap-2">
+                        {user && !isMasterKey && !manualLicenseKey ? (
+                          <button
+                            type="button"
+                            disabled={portalLoading}
+                            onClick={openManageSubscription}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white transition-colors cursor-pointer"
+                          >
+                            <CreditCard className="w-3 h-3" />
+                            <span>
+                              {portalLoading
+                                ? (isFr ? 'Ouverture...' : 'Opening...')
+                                : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                            </span>
+                          </button>
+                        ) : showCancelSubConfirm ? (
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
@@ -975,6 +1031,11 @@ export const Header: React.FC<HeaderProps> = ({
                           </button>
                         )}
                       </div>
+                      {portalError && (
+                        <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1.5 leading-snug">
+                          {portalError}
+                        </p>
+                      )}
                     </div>
                   ) : (
                     <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-xs space-y-2">
@@ -1290,56 +1351,74 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
 
                 {/* Subscription Row in Settings */}
-                <div className="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Crown className={`w-4 h-4 shrink-0 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-purple-600 dark:text-purple-400'}`} />
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 flex-wrap">
-                        {isPro ? (
-                          <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                            {isFr
-                              ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
-                              : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
-                          </p>
-                        ) : (
-                          <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
-                            {isFr ? 'Forfait Free' : 'Free Plan'}
-                          </span>
-                        )}
+                <div className="px-3.5 py-2.5 border-b border-slate-100 dark:border-slate-800 space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <Crown className={`w-4 h-4 shrink-0 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-purple-600 dark:text-purple-400'}`} />
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {isPro ? (
+                            <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                              {isFr
+                                ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
+                                : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
+                            </p>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
+                              {isFr ? 'Forfait Free' : 'Free Plan'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-[10px] text-slate-400 mt-0.5">
+                          {isFr
+                            ? (tier === 'PLATINUM' || isMasterKey
+                                ? 'Voyageurs, bagages et voyages illimités · Partage familial'
+                                : tier === 'GOLD'
+                                ? 'Jusqu’à 2 voyageurs · Bagages et voyages illimités · Synchro infonuagique'
+                                : tier === 'SILVER'
+                                ? '1 voyageur · Bagages illimités · 2 voyages actifs'
+                                : '1 voyageur · Max 2 bagages · 1 voyage actif')
+                            : (tier === 'PLATINUM' || isMasterKey
+                                ? 'Unlimited travelers, bags & trips · Family sharing'
+                                : tier === 'GOLD'
+                                ? 'Up to 2 travelers · Unlimited bags & trips · Cloud sync'
+                                : tier === 'SILVER'
+                                ? '1 traveler · Unlimited bags · 2 active trips'
+                                : '1 traveler · Up to 2 bags · 1 active trip')}
+                        </p>
                       </div>
-                      <p className="text-[10px] text-slate-400 mt-0.5">
-                        {isFr
-                          ? (tier === 'PLATINUM' || isMasterKey
-                              ? 'Voyageurs, bagages et voyages illimités · Partage familial'
-                              : tier === 'GOLD'
-                              ? 'Jusqu’à 2 voyageurs · Bagages et voyages illimités · Synchro infonuagique'
-                              : tier === 'SILVER'
-                              ? '1 voyageur · Bagages illimités · 2 voyages actifs'
-                              : '1 voyageur · Max 2 bagages · 1 voyage actif')
-                          : (tier === 'PLATINUM' || isMasterKey
-                              ? 'Unlimited travelers, bags & trips · Family sharing'
-                              : tier === 'GOLD'
-                              ? 'Up to 2 travelers · Unlimited bags & trips · Cloud sync'
-                              : tier === 'SILVER'
-                              ? '1 traveler · Unlimited bags · 2 active trips'
-                              : '1 traveler · Up to 2 bags · 1 active trip')}
-                      </p>
                     </div>
+                    {!isPro ? (
+                      <button
+                        onClick={() => {
+                          setSettingsOpen(false);
+                          if (!hasReachedValueMoment() && typeof window !== 'undefined') {
+                            window.location.href = lPath('/pricing');
+                            return;
+                          }
+                          openPaywall(undefined, { userInitiated: true, context: 'plans' });
+                        }}
+                        className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer bg-purple-600 hover:bg-purple-700 text-white shrink-0"
+                      >
+                        {isFr ? 'Forfaits' : 'Plans'}
+                      </button>
+                    ) : user && !isMasterKey && !manualLicenseKey && !isTrialActive && !isReferralPlatinumActive ? (
+                      <button
+                        type="button"
+                        disabled={portalLoading}
+                        onClick={openManageSubscription}
+                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white shrink-0"
+                      >
+                        {portalLoading
+                          ? (isFr ? 'Ouverture...' : 'Opening...')
+                          : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                      </button>
+                    ) : null}
                   </div>
-                  {!isPro && (
-                    <button
-                      onClick={() => {
-                        setSettingsOpen(false);
-                        if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                          window.location.href = lPath('/pricing');
-                          return;
-                        }
-                        openPaywall(undefined, { userInitiated: true, context: 'plans' });
-                      }}
-                      className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer bg-purple-600 hover:bg-purple-700 text-white shrink-0"
-                    >
-                      {isFr ? 'Forfaits' : 'Plans'}
-                    </button>
+                  {portalError && (
+                    <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+                      {portalError}
+                    </p>
                   )}
                 </div>
 
@@ -2719,43 +2798,61 @@ export const Header: React.FC<HeaderProps> = ({
                 {mobileSections.settings && (
                   <div className="p-3 space-y-3 text-xs">
                     {/* Subscription / Free Plan Row in Mobile Settings */}
-                    <div className="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-100 dark:border-slate-800">
-                      <div className="flex items-center gap-2 min-w-0">
-                        <Crown className={`w-4 h-4 shrink-0 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-purple-600 dark:text-purple-400'}`} />
-                        <div className="min-w-0">
-                          {isPro ? (
-                            <p className="font-bold text-slate-800 dark:text-slate-200">
+                    <div className="pb-2.5 border-b border-slate-100 dark:border-slate-800 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <Crown className={`w-4 h-4 shrink-0 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-purple-600 dark:text-purple-400'}`} />
+                          <div className="min-w-0">
+                            {isPro ? (
+                              <p className="font-bold text-slate-800 dark:text-slate-200">
+                                {isFr
+                                  ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
+                                  : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
+                              </p>
+                            ) : (
+                              <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
+                                {isFr ? 'Forfait Free' : 'Free Plan'}
+                              </span>
+                            )}
+                            <p className="text-[10px] text-slate-400 mt-0.5">
                               {isFr
-                                ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
-                                : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
+                                ? (isPro ? 'Forfait actif' : '1 voyageur · Max 2 bagages · 1 voyage actif')
+                                : (isPro ? 'Active plan' : '1 traveler · Up to 2 bags · 1 active trip')}
                             </p>
-                          ) : (
-                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
-                              {isFr ? 'Forfait Free' : 'Free Plan'}
-                            </span>
-                          )}
-                          <p className="text-[10px] text-slate-400 mt-0.5">
-                            {isFr
-                              ? (isPro ? 'Forfait actif' : '1 voyageur · Max 2 bagages · 1 voyage actif')
-                              : (isPro ? 'Active plan' : '1 traveler · Up to 2 bags · 1 active trip')}
-                          </p>
+                          </div>
                         </div>
+                        {!isPro ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setMobileMenuOpen(false);
+                              if (!hasReachedValueMoment() && typeof window !== 'undefined') {
+                                window.location.href = lPath('/pricing');
+                                return;
+                              }
+                              openPaywall(undefined, { userInitiated: true, context: 'plans' });
+                            }}
+                            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shrink-0"
+                          >
+                            {isFr ? 'Forfaits' : 'Plans'}
+                          </button>
+                        ) : user && !isMasterKey && !manualLicenseKey && !isTrialActive && !isReferralPlatinumActive ? (
+                          <button
+                            type="button"
+                            disabled={portalLoading}
+                            onClick={openManageSubscription}
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white cursor-pointer shrink-0"
+                          >
+                            {portalLoading
+                              ? (isFr ? 'Ouverture...' : 'Opening...')
+                              : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                          </button>
+                        ) : null}
                       </div>
-                      {!isPro && (
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setMobileMenuOpen(false);
-                            if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                              window.location.href = lPath('/pricing');
-                              return;
-                            }
-                            openPaywall(undefined, { userInitiated: true, context: 'plans' });
-                          }}
-                          className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shrink-0"
-                        >
-                          {isFr ? 'Forfaits' : 'Plans'}
-                        </button>
+                      {portalError && (
+                        <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+                          {portalError}
+                        </p>
                       )}
                     </div>
 

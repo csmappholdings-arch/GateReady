@@ -537,6 +537,73 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
           setReferralFreeMonthExpiresAt(null);
         }
 
+        // Real-time paid subscription sync from Firestore (including Stripe webhook grants and revocations)
+        const rawTier = data.subscriptionTier;
+        const isMaster = Boolean(
+          data.isMasterKey ||
+            (data.manualLicenseKey && isMasterLicense(String(data.manualLicenseKey)))
+        );
+        const expiresAt = typeof data.subscriptionExpiresAt === 'string' ? data.subscriptionExpiresAt : null;
+
+        if (
+          data.isSubscribed === true &&
+          (rawTier === 'SILVER' || rawTier === 'GOLD' || rawTier === 'PLATINUM' || rawTier === 'PRO')
+        ) {
+          const mappedTier: PaidTier =
+            rawTier === 'SILVER' ? 'SILVER' : rawTier === 'GOLD' ? 'GOLD' : 'PLATINUM';
+          if (expiresAt && !isMaster && new Date(expiresAt).getTime() <= Date.now()) {
+            setTier('FREE');
+            setManualLicenseKey(null);
+            setSubscriptionExpiresAt(null);
+            try {
+              localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'FREE');
+              localStorage.removeItem(LICENSE_STORAGE_KEY);
+              localStorage.removeItem(EXPIRY_STORAGE_KEY);
+              localStorage.removeItem('gateready_cached_user_tier');
+            } catch {}
+          } else {
+            setTier(mappedTier);
+            if (data.subscriptionBillingCycle === 'monthly' || data.subscriptionBillingCycle === 'yearly') {
+              setBillingCycle(data.subscriptionBillingCycle);
+              try {
+                localStorage.setItem(BILLING_STORAGE_KEY, data.subscriptionBillingCycle);
+              } catch {}
+            }
+            setSubscriptionExpiresAt(isMaster ? null : expiresAt);
+            if (data.manualLicenseKey) {
+              setManualLicenseKey(String(data.manualLicenseKey));
+              try {
+                localStorage.setItem(LICENSE_STORAGE_KEY, String(data.manualLicenseKey));
+              } catch {}
+            } else {
+              setManualLicenseKey(null);
+            }
+            if (expiresAt && !isMaster) {
+              try {
+                localStorage.setItem(EXPIRY_STORAGE_KEY, expiresAt);
+              } catch {}
+            } else {
+              try {
+                localStorage.removeItem(EXPIRY_STORAGE_KEY);
+              } catch {}
+            }
+            try {
+              localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, mappedTier);
+              localStorage.setItem('gateready_cached_user_tier', mappedTier);
+            } catch {}
+          }
+        } else if (data.isSubscribed === false || (rawTier === 'FREE' && !data.manualLicenseKey && !isMaster)) {
+          setManualLicenseKey(null);
+          setSubscriptionExpiresAt(null);
+          setTier('FREE');
+          try {
+            localStorage.removeItem(LICENSE_STORAGE_KEY);
+            localStorage.removeItem(EXPIRY_STORAGE_KEY);
+            localStorage.removeItem('gateready_cached_user_tier');
+            localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'FREE');
+          } catch {}
+        }
+
         // 7-day trial tracking (strictly linked to account creation)
         if (data.trialExpiresAt) {
           setTrialExpiresAt(data.trialExpiresAt);
