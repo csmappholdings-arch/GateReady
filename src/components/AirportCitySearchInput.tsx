@@ -81,18 +81,20 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
     setQuery(newVal);
     setIsOpen(true);
     setSelectedIndex(-1);
+    onChange(newVal, countryValue);
+  };
 
-    // If user types exactly a 3-letter uppercase airport code, auto-detect country
-    const directCode = newVal.trim().toUpperCase();
-    if (directCode.length === 3) {
-      const matched = findAirportByCode(directCode);
+  const handleBlur = () => {
+    const trimmed = query.trim();
+    if (/^[A-Z]{3}$/.test(trimmed)) {
+      const matched = findAirportByCode(trimmed);
       if (matched) {
-        onChange(formatLocalizedLocation(`${matched.city} (${matched.code})`, lang), matched.country, matched);
-        return;
+        const formattedCity = formatLocalizedLocation(`${matched.city} (${matched.code})`, lang);
+        setQuery(formattedCity);
+        setIsOpen(false);
+        onChange(formattedCity, matched.country, matched);
       }
     }
-
-    onChange(newVal, countryValue);
   };
 
   const handleSelect = (airport: AirportCity) => {
@@ -120,6 +122,12 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
       if (selectedIndex >= 0 && selectedIndex < suggestions.length) {
         e.preventDefault();
         handleSelect(suggestions[selectedIndex]);
+      } else if (suggestions.length > 0 && /^[A-Z]{3}$/i.test(query.trim())) {
+        const exactMatch = suggestions.find((s) => s.code.toUpperCase() === query.trim().toUpperCase());
+        if (exactMatch) {
+          e.preventDefault();
+          handleSelect(exactMatch);
+        }
       }
     } else if (e.key === 'Escape') {
       setIsOpen(false);
@@ -184,6 +192,7 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               onFocus={() => setIsOpen(true)}
+              onBlur={handleBlur}
               placeholder={effectivePlaceholder}
               required={required}
               autoFocus={autoFocus}

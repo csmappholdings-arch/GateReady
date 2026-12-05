@@ -1,44 +1,47 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Plane, 
   Luggage, 
   Calendar, 
   Users, 
   AlertTriangle, 
-  CheckCircle2, 
   ArrowRight, 
   ShieldCheck, 
   ExternalLink,
   Sparkles,
-  Info,
-  Clock,
   Briefcase,
-  Layers,
-  Scale
+  Globe,
+  Ticket
 } from 'lucide-react';
-import { AIRLINES_DATABASE, Airline } from '../data/airlinesData';
 import { airlineLimits } from '../data/allowances';
 import { 
   AIRLINE_BAGGAGE_FEES, 
   calculateTripBaggageFees,
   BagFeeCalculationResult 
 } from '../data/baggageFeeData';
-import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { getAirlineFareFamilies, getAirlineBaseRegion } from '../data/airlineFareFamilies';
+import {
+  BaggageRouteRegion,
+  ALL_CALCULATOR_REGIONS,
+  deriveRouteRegionFromTrip,
+  getRouteRegionLabel,
+  getRouteRegionShortLabel
+} from '../data/routeRegions';
 import { AirportCitySearchInput } from './AirportCitySearchInput';
-import { AirportCity } from '../data/airportsData';
 import { BagType } from '../types/travel';
 import { trackEvent } from '../utils/analytics';
 import { TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit } from '../i18n/appFr';
-import { formatFeeAmountFr } from '../i18n/airlinesFr';
+import { localizeFareFamily, translateBagFeeResult } from '../i18n/airlinesFr';
 import { TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 
 export interface TripPreviewConfig {
   originCity: string;
   destinationCity: string;
   airline: string;
+  fareFamilyId?: string;
   departureDate: string;
   travelersCount: number;
   checkedCount: number;
@@ -58,7 +61,12 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
   // Input fields
   const [originCity, setOriginCity] = useState('Toronto (YYZ)');
   const [destinationCity, setDestinationCity] = useState(isFr ? 'Londres (LHR)' : 'London (LHR)');
+  const [destinationCountry, setDestinationCountry] = useState<string | undefined>('United Kingdom');
   const [selectedAirline, setSelectedAirline] = useState('Air Canada');
+  const [selectedRouteRegion, setSelectedRouteRegion] = useState<BaggageRouteRegion>(() =>
+    deriveRouteRegionFromTrip('Toronto (YYZ)', isFr ? 'Londres (LHR)' : 'London (LHR)', 'United Kingdom')
+  );
+  const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>('');
   const [departureDate, setDepartureDate] = useState(() => {
     const d = new Date();
     d.setDate(d.getDate() + 14);
@@ -69,10 +77,15 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
   const [carryOnCount, setCarryOnCount] = useState<number>(1);
   const [hasCalculated, setHasCalculated] = useState<boolean>(true);
 
-  // Match airline data
+  const sortedAirlines = useMemo(() => {
+    return [...AIRLINE_BAGGAGE_FEES].sort((a, b) => a.airlineName.localeCompare(b.airlineName));
+  }, []);
+
+  // Match airline data against the same 56 audited fee records as /baggage-fee-calculator
   const airlineRecord = useMemo(() => {
     const match = AIRLINE_BAGGAGE_FEES.find(
       (a) => a.airlineName.toLowerCase() === selectedAirline.toLowerCase() ||
+             a.airlineId.toLowerCase() === selectedAirline.toLowerCase() ||
              a.aliases.some((alias) => alias.toLowerCase() === selectedAirline.toLowerCase())
     );
     return match || AIRLINE_BAGGAGE_FEES[0];
@@ -80,30 +93,46 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
 
   const rawAirlineLimit = useMemo(() => {
     const match = airlineLimits.find(
-      (l) => l.company.toLowerCase() === selectedAirline.toLowerCase() ||
-             selectedAirline.toLowerCase().includes(l.company.toLowerCase()) ||
-             l.company.toLowerCase().includes(selectedAirline.toLowerCase())
+      (l) => l.company.toLowerCase() === airlineRecord.airlineName.toLowerCase() ||
+             airlineRecord.airlineName.toLowerCase().includes(l.company.toLowerCase()) ||
+             l.company.toLowerCase().includes(airlineRecord.airlineName.toLowerCase())
     );
     return match || airlineLimits[0];
-  }, [selectedAirline]);
+  }, [airlineRecord.airlineName]);
 
   const airlineLimit = useMemo(() => localizeAllowanceLimit(rawAirlineLimit, lang), [rawAirlineLimit, lang]);
 
   const fareFamilies = useMemo(() => {
-    return getAirlineFareFamilies(airlineRecord.airlineId || airlineRecord.airlineName);
-  }, [airlineRecord]);
+    return getAirlineFareFamilies(airlineRecord.airlineId || airlineRecord.airlineName, selectedRouteRegion).map((fam) =>
+      localizeFareFamily(fam, airlineRecord.airlineId, lang)
+    );
+  }, [airlineRecord, selectedRouteRegion, lang]);
+
+  useEffect(() => {
+    if (!selectedFareFamilyId || !fareFamilies.some((f) => f.id === selectedFareFamilyId)) {
+      const defaultFam = fareFamilies.find((f) => f.isDefault) || fareFamilies[0];
+      setSelectedFareFamilyId(defaultFam ? defaultFam.id : '');
+    }
+  }, [fareFamilies, selectedFareFamilyId]);
+
+  const activeFareFamily = useMemo(() => {
+    return fareFamilies.find((f) => f.id === selectedFareFamilyId) || fareFamilies.find((f) => f.isDefault) || fareFamilies[0];
+  }, [fareFamilies, selectedFareFamilyId]);
 
   const checkedCapLbs = useMemo(() => {
+    if (activeFareFamily?.checkedWeightCapLbs) {
+      return activeFareFamily.checkedWeightCapLbs;
+    }
     const m = rawAirlineLimit.checkedWeightLimit?.match(/(\d+(?:\.\d+)?)\s*lbs/i);
     return m ? parseFloat(m[1]) : 50;
-  }, [rawAirlineLimit]);
+  }, [activeFareFamily, rawAirlineLimit]);
 
   const carryOnPolicy = useMemo(() => {
     return getCarrierCarryOnPolicy(rawAirlineLimit.company, 'PLANE', lang);
   }, [rawAirlineLimit, lang]);
 
-  // Compute fees
-  const feeResult: BagFeeCalculationResult = useMemo(() => {
+  // Compute fees using the exact region + fare family calculation engine as /baggage-fee-calculator
+  const rawFeeResult: BagFeeCalculationResult = useMemo(() => {
     const simulatedBags: Array<{
       id: string;
       label: string;
@@ -133,12 +162,13 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
       });
     }
 
-    const defaultFam = fareFamilies.find((f) => f.isDefault) || fareFamilies[0];
+    const famId = activeFareFamily ? activeFareFamily.id : selectedFareFamilyId || undefined;
     const computed = calculateTripBaggageFees(
       airlineRecord.airlineName,
       simulatedBags,
-      undefined,
-      defaultFam ? defaultFam.id : undefined
+      'Main Cabin / Economy',
+      famId,
+      selectedRouteRegion
     );
 
     const checkedFallbackFee = checkedCount > 0
@@ -146,8 +176,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
       : 0;
     const totalFee = checkedFallbackFee + (carryOnCount * airlineRecord.carryOnFee);
     const formattedFallback = airlineRecord.currencySymbol.includes(airlineRecord.currency)
-      ? `${airlineRecord.currencySymbol}${totalFee.toFixed(2)}`
-      : `${airlineRecord.currencySymbol}${totalFee.toFixed(2)} ${airlineRecord.currency}`;
+      ? `${airlineRecord.currencySymbol}${totalFee}`
+      : `${airlineRecord.currencySymbol}${totalFee} ${airlineRecord.currency}`;
     return computed || {
       hasFeeData: true,
       airlineName: airlineRecord.airlineName,
@@ -155,6 +185,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
       currencySymbol: airlineRecord.currencySymbol,
       totalEstimatedFee: totalFee,
       totalEstimatedFeeFormatted: formattedFallback,
+      routeRegion: selectedRouteRegion,
+      routeRegionLabel: getRouteRegionShortLabel(selectedRouteRegion, 'en-CA'),
       breakdown: [],
       overweightBagCount: 0,
       totalOverweightFee: 0,
@@ -163,12 +195,17 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
       officialBaggagePageUrl: airlineRecord.officialBaggagePageUrl,
       disclaimer: 'Estimate from published airline fee tables.'
     };
-  }, [airlineRecord, fareFamilies, checkedCount, carryOnCount, checkedCapLbs, carryOnPolicy]);
+  }, [airlineRecord, activeFareFamily, selectedFareFamilyId, selectedRouteRegion, checkedCount, carryOnCount, checkedCapLbs, carryOnPolicy]);
+
+  const feeResult = useMemo(() => {
+    return translateBagFeeResult(rawFeeResult, lang) || rawFeeResult;
+  }, [rawFeeResult, lang]);
 
   const previewConfig: TripPreviewConfig = {
     originCity,
     destinationCity,
-    airline: selectedAirline,
+    airline: airlineRecord.airlineName,
+    fareFamilyId: activeFareFamily?.id || selectedFareFamilyId || undefined,
     departureDate,
     travelersCount,
     checkedCount,
@@ -179,9 +216,11 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
     e.preventDefault();
     setHasCalculated(true);
     trackEvent('trip_preview_completed', {
-      airline: selectedAirline,
+      airline: airlineRecord.airlineName,
       origin: originCity,
       destination: destinationCity,
+      route_region: selectedRouteRegion,
+      fare_family: activeFareFamily?.id || '',
       travelers: travelersCount,
       checked_bags: checkedCount,
       carryon_bags: carryOnCount
@@ -228,7 +267,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
           onSubmit={handleCalculate}
           className="relative z-20 p-5 sm:p-7 rounded-3xl bg-slate-800/90 border border-purple-400/30 shadow-xl backdrop-blur-md space-y-5"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             
             {/* 1. Departure */}
             <div>
@@ -238,6 +277,9 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 value={originCity}
                 onChange={(city) => {
                   setOriginCity(city);
+                  if (city.trim() || destinationCity.trim()) {
+                    setSelectedRouteRegion(deriveRouteRegionFromTrip(city, destinationCity, destinationCountry));
+                  }
                   trackEvent('trip_preview_started', { field: 'origin' });
                 }}
                 iconType="origin"
@@ -251,8 +293,13 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 label={isFr ? 'Ville / aéroport de destination' : 'Destination City / Airport'}
                 placeholder={isFr ? 'ex. Londres (LHR)' : 'e.g. London (LHR)'}
                 value={destinationCity}
-                onChange={(city) => {
+                countryValue={destinationCountry}
+                onChange={(city, country) => {
                   setDestinationCity(city);
+                  setDestinationCountry(country);
+                  if (originCity.trim() || city.trim()) {
+                    setSelectedRouteRegion(deriveRouteRegionFromTrip(originCity, city, country));
+                  }
                   trackEvent('trip_preview_started', { field: 'destination' });
                 }}
                 iconType="destination"
@@ -260,35 +307,104 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               />
             </div>
 
-            {/* 3. Airline Selector */}
+            {/* 3. Airline Selector (exact 56 audited airlines) */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <label
+                htmlFor="preview-airline-select"
+                className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
+              >
                 <Plane className="w-3.5 h-3.5 text-purple-400" />
                 <span>{isFr ? 'Compagnie aérienne (56 vérifiées)' : 'Airline (56 Audited)'}</span>
               </label>
               <select
-                value={selectedAirline}
+                id="preview-airline-select"
+                value={airlineRecord.airlineName}
                 onChange={(e) => {
-                  setSelectedAirline(e.target.value);
-                  trackEvent('trip_preview_started', { field: 'airline', value: e.target.value });
+                  const nextName = e.target.value;
+                  setSelectedAirline(nextName);
+                  setSelectedFareFamilyId('');
+                  if (!originCity.trim() && !destinationCity.trim()) {
+                    const nextRec = AIRLINE_BAGGAGE_FEES.find((a) => a.airlineName === nextName);
+                    if (nextRec) {
+                      setSelectedRouteRegion(getAirlineBaseRegion(nextRec.airlineId));
+                    }
+                  }
+                  trackEvent('trip_preview_started', { field: 'airline', value: nextName });
                 }}
                 className="w-full h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
               >
-                {AIRLINES_DATABASE.map((a) => (
-                  <option key={a.code + a.name} value={a.name} className="bg-slate-900 text-white">
-                    {a.flag} {a.name} ({a.code})
+                {sortedAirlines.map((a) => (
+                  <option key={a.airlineId} value={a.airlineName} className="bg-slate-900 text-white">
+                    {a.airlineName} ({a.currency})
                   </option>
                 ))}
               </select>
             </div>
 
-            {/* 4. Departure Date */}
+            {/* 4. Fare Family Selector */}
             <div>
-              <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5">
+              <label
+                htmlFor="preview-fare-family-select"
+                className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
+              >
+                <Ticket className="w-3.5 h-3.5 text-purple-400" />
+                <span>{isFr ? 'Famille tarifaire / catégorie' : 'Fare Family / Ticket Tier'}</span>
+              </label>
+              <select
+                id="preview-fare-family-select"
+                value={activeFareFamily?.id || selectedFareFamilyId}
+                onChange={(e) => setSelectedFareFamilyId(e.target.value)}
+                className="w-full h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+              >
+                {fareFamilies.map((fam) => (
+                  <option key={fam.id} value={fam.id} className="bg-slate-900 text-white">
+                    {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
+                    {isFr
+                      ? fam.includedCheckedBags > 0
+                        ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
+                        : '0 enregistré inclus'
+                      : fam.includedCheckedBags > 0
+                        ? `${fam.includedCheckedBags} checked included`
+                        : '0 checked included'}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* 5. Route Region Selector */}
+            <div>
+              <label
+                htmlFor="preview-route-region-select"
+                className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
+              >
+                <Globe className="w-3.5 h-3.5 text-purple-400" />
+                <span>{isFr ? 'Région de la liaison' : 'Route Region'}</span>
+              </label>
+              <select
+                id="preview-route-region-select"
+                value={selectedRouteRegion}
+                onChange={(e) => setSelectedRouteRegion(e.target.value as BaggageRouteRegion)}
+                className="w-full h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+              >
+                {ALL_CALCULATOR_REGIONS.map((reg) => (
+                  <option key={reg} value={reg} className="bg-slate-900 text-white">
+                    {getRouteRegionLabel(reg, lang)}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* 6. Departure Date */}
+            <div>
+              <label
+                htmlFor="preview-departure-date"
+                className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
+              >
                 <Calendar className="w-3.5 h-3.5 text-purple-400" />
                 <span>{isFr ? 'Date de départ' : 'Departure Date'}</span>
               </label>
               <input
+                id="preview-departure-date"
                 type="date"
                 value={departureDate}
                 onChange={(e) => setDepartureDate(e.target.value)}
@@ -297,6 +413,13 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               />
             </div>
           </div>
+
+          {feeResult?.carryOnRestrictionNotice && (
+            <div className="p-3 rounded-xl bg-amber-950/60 border border-amber-500/40 flex items-start gap-2 text-xs text-amber-200">
+              <AlertTriangle className="w-4 h-4 text-amber-400 shrink-0 mt-0.5" />
+              <span>{feeResult.carryOnRestrictionNotice}</span>
+            </div>
+          )}
 
           {/* Row 2: Travelers & Bag Quantities */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-700/80">
@@ -315,7 +438,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                     key={num}
                     type="button"
                     onClick={() => setTravelersCount(num)}
-                    className={`h-9 rounded-lg text-xs font-bold transition-all ${
+                    className={`h-9 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       travelersCount === num
                         ? 'bg-purple-600 text-white shadow-xs'
                         : 'bg-slate-900 text-slate-300 hover:bg-slate-700'
@@ -342,7 +465,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                     key={num}
                     type="button"
                     onClick={() => setCheckedCount(num)}
-                    className={`h-9 rounded-lg text-xs font-bold transition-all ${
+                    className={`h-9 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       checkedCount === num
                         ? 'bg-purple-600 text-white shadow-xs'
                         : 'bg-slate-900 text-slate-300 hover:bg-slate-700'
@@ -369,7 +492,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                     key={num}
                     type="button"
                     onClick={() => setCarryOnCount(num)}
-                    className={`h-9 rounded-lg text-xs font-bold transition-all ${
+                    className={`h-9 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                       carryOnCount === num
                         ? 'bg-purple-600 text-white shadow-xs'
                         : 'bg-slate-900 text-slate-300 hover:bg-slate-700'
@@ -410,13 +533,21 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 </div>
                 <div>
                   <div className="flex items-center gap-2 flex-wrap">
-                    <span className="text-sm font-black text-white">{selectedAirline}</span>
-                    <span className="text-slate-400">·</span>
-                    <span className="text-xs font-semibold text-purple-300">
-                      {originCity || (isFr ? 'Départ' : 'Departure')} → {destinationCity || (isFr ? 'Destination' : 'Destination')}
+                    <span className="text-sm font-black text-white">{airlineRecord.airlineName}</span>
+                    {feeResult.fareFamilyName && (
+                      <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-950/90 text-purple-200 border border-purple-500/40">
+                        {feeResult.fareFamilyName}
+                      </span>
+                    )}
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-indigo-950/90 text-indigo-200 border border-indigo-500/40">
+                      {feeResult.routeRegionLabel || getRouteRegionShortLabel(selectedRouteRegion, lang)}
                     </span>
                   </div>
-                  <div className="flex items-center gap-2 text-xs text-slate-300 mt-0.5">
+                  <div className="flex items-center gap-2 text-xs text-slate-300 mt-1 flex-wrap">
+                    <span className="font-semibold text-purple-300">
+                      {originCity || (isFr ? 'Départ' : 'Departure')} → {destinationCity || (isFr ? 'Destination' : 'Destination')}
+                    </span>
+                    <span>·</span>
                     <span>{departureDate || (isFr ? 'À venir' : 'Upcoming')}</span>
                     <span>·</span>
                     <span>
@@ -440,20 +571,26 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 <div className="text-[10px] font-black uppercase tracking-wider text-purple-300">
                   {isFr ? 'Frais de bagages estimés' : 'Estimated Baggage Fees'}
                 </div>
-                <div className="text-2xl font-black text-white">
-                  {isFr
-                    ? formatFeeAmountFr(Number(feeResult.totalEstimatedFee.toFixed(2)), feeResult.currencySymbol, feeResult.currency).replace(/^(\d+)(?!,)\b/, '$1,00')
-                    : feeResult.currencySymbol.includes(feeResult.currency)
-                    ? `${feeResult.currencySymbol}${feeResult.totalEstimatedFee.toFixed(2)}`
-                    : `${feeResult.currencySymbol}${feeResult.totalEstimatedFee.toFixed(2)} ${feeResult.currency}`}
+                <div className="text-2xl font-black text-white tabular-nums">
+                  {feeResult.totalEstimatedFeeFormatted}
                 </div>
+                {feeResult.usdEquivalentNote && (
+                  <div className="text-[11px] text-slate-300">({feeResult.usdEquivalentNote})</div>
+                )}
                 <div className="text-[11px] text-slate-400">
                   {feeResult.totalEstimatedFee === 0
-                    ? (isFr ? '✓ Inclus dans les franchises gratuites' : '✓ Free allowances cover selection')
-                    : (isFr ? 'Selon les frais standards publiés' : 'Based on standard published fees')}
+                    ? (isFr ? '✓ Inclus dans la franchise du tarif' : '✓ Included in selected fare & route')
+                    : (isFr ? 'Selon les frais publiés par liaison et tarif' : 'Based on published fare & route fees')}
                 </div>
               </div>
             </div>
+
+            {feeResult.feeNotes && (
+              <div className="px-4 py-2.5 rounded-xl bg-slate-800/70 border border-slate-700/80 text-xs text-slate-300">
+                <strong className="text-purple-300">{isFr ? 'Règle tarifaire :' : 'Fare & route rule:'}</strong>{' '}
+                {feeResult.feeNotes}
+              </div>
+            )}
 
             {/* 3 Allowance Cards Grid */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -490,7 +627,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   </span>
                 </div>
                 <div className="text-base font-black text-white">
-                  {airlineLimit.checkedWeightLimit}
+                  {checkedCapLbs} {isFr ? 'lb' : 'lbs'} ({Math.round(checkedCapLbs * 0.453592)} kg)
                 </div>
                 <p className="text-xs text-slate-400">
                   <strong>{isFr ? 'Dimensions linéaires max. :' : 'Max Linear Size:'}</strong> {airlineLimit.checkedLimit}
@@ -559,8 +696,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 >
                   <span>
                     {isFr
-                      ? `Politique officielle des bagages — ${selectedAirline}`
-                      : `Official ${selectedAirline} baggage policy`}
+                      ? `Politique officielle des bagages — ${airlineRecord.airlineName}`
+                      : `Official ${airlineRecord.airlineName} baggage policy`}
                   </span>
                   <ExternalLink className="w-3 h-3" />
                 </a>

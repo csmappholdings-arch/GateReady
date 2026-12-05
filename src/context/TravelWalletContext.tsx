@@ -18,6 +18,48 @@ interface TravelWalletContextType {
 
 const TravelWalletContext = createContext<TravelWalletContextType | undefined>(undefined);
 
+function sanitizeLoyaltyAccount(raw: Partial<LoyaltyAccount> & { id: string; updatedAt: string }): LoyaltyAccount {
+  const clean: LoyaltyAccount = {
+    id: String(raw.id),
+    category: raw.category || 'AIRLINE',
+    programOrProvider: String(raw.programOrProvider || '').trim(),
+    accountNumberOrCode: String(raw.accountNumberOrCode || '').trim(),
+    updatedAt: String(raw.updatedAt || new Date().toISOString())
+  };
+  if (typeof raw.tierOrNotes === 'string' && raw.tierOrNotes.trim()) {
+    clean.tierOrNotes = raw.tierOrNotes.trim();
+  }
+  if (typeof raw.expiryDate === 'string' && raw.expiryDate.trim()) {
+    clean.expiryDate = raw.expiryDate.trim();
+  }
+  if (typeof raw.travelerName === 'string' && raw.travelerName.trim()) {
+    clean.travelerName = raw.travelerName.trim();
+  }
+  return clean;
+}
+
+function sanitizeWalletList(list: unknown): LoyaltyAccount[] {
+  if (!Array.isArray(list)) return [];
+  const seen = new Set<string>();
+  const out: LoyaltyAccount[] = [];
+  for (const item of list) {
+    if (!item || typeof item !== 'object') continue;
+    const raw = item as Partial<LoyaltyAccount>;
+    if (!raw.id || !raw.programOrProvider || !raw.accountNumberOrCode) continue;
+    const id = String(raw.id);
+    if (seen.has(id)) continue;
+    seen.add(id);
+    out.push(
+      sanitizeLoyaltyAccount({
+        ...raw,
+        id,
+        updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : new Date().toISOString()
+      })
+    );
+  }
+  return out;
+}
+
 function readScopedWallet(uid?: string | null): LoyaltyAccount[] {
   if (typeof window === 'undefined') return [];
   try {
@@ -26,7 +68,7 @@ function readScopedWallet(uid?: string | null): LoyaltyAccount[] {
     const saved = localStorage.getItem(getWalletStorageKey(uid));
     if (saved) {
       const parsed = JSON.parse(saved);
-      if (Array.isArray(parsed)) return parsed;
+      return sanitizeWalletList(parsed);
     }
   } catch {
     // Fallback
@@ -37,7 +79,7 @@ function readScopedWallet(uid?: string | null): LoyaltyAccount[] {
 function writeScopedWallet(uid: string | null | undefined, accounts: LoyaltyAccount[]): void {
   if (typeof window === 'undefined') return;
   try {
-    localStorage.setItem(getWalletStorageKey(uid), JSON.stringify(accounts));
+    localStorage.setItem(getWalletStorageKey(uid), JSON.stringify(sanitizeWalletList(accounts)));
   } catch {
     // Ignore storage quota errors
   }
@@ -51,6 +93,7 @@ export const TravelWalletProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const accountsRef = useRef<LoyaltyAccount[]>([]);
   const activeScopeUidRef = useRef<string | null | undefined>(undefined);
   const inFlightWritesRef = useRef<number>(0);
+  const writeQueueRef = useRef<Promise<void>>(Promise.resolve());
   const pendingDeletedIdsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
@@ -93,9 +136,9 @@ export const TravelWalletProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
         if (snapshot.exists()) {
           const data = snapshot.data();
-          const cloudWallet: LoyaltyAccount[] = Array.isArray(data.travelWallet)
-            ? data.travelWallet.filter((la: LoyaltyAccount) => !pendingDeletedIdsRef.current.has(la.id))
-            : [];
+          const cloudWallet: LoyaltyAccount[] = sanitizeWalletList(data.travelWallet).filter(
+            (la) => !pendingDeletedIdsRef.current.has(la.id)
+          );
 
           // Only check offline entries saved specifically under THIS user's scoped key
           const currentLocal = readScopedWallet(uidForListener).filter(
@@ -106,7 +149,7 @@ export const TravelWalletProvider: React.FC<{ children: React.ReactNode }> = ({ 
           );
 
           if (missingInCloud.length > 0) {
-            const merged = [...missingInCloud, ...cloudWallet];
+            const merged = sanitizeWalletList([...missingInCloud, ...cloudWallet]);
             accountsRef.current = merged;
             setAccounts(merged);
             writeScopedWallet(uidForListener, merged);
@@ -140,61 +183,77 @@ export const TravelWalletProvider: React.FC<{ children: React.ReactNode }> = ({ 
     return () => unsubscribe();
   }, [user, authLoading]);
 
-  // Persist strictly to current user's scoped local storage & Firestore (awaited when signed in)
-  const persistAccounts = async (nextAccounts: LoyaltyAccount[]): Promise<void> => {
+  // Enqueue serialized write-through so rapid add/update/delete never race and failures leave local state clean
+  const enqueueMutation = (buildNext: (current: LoyaltyAccount[]) => LoyaltyAccount[]): Promise<void> => {
     const scopeUid = user?.uid || null;
-    accountsRef.current = nextAccounts;
-    setAccounts(nextAccounts);
-    writeScopedWallet(scopeUid, nextAccounts);
+    const run = async () => {
+      const nextAccounts = sanitizeWalletList(buildNext(accountsRef.current));
 
-    if (user) {
-      inFlightWritesRef.current += 1;
-      setSyncStatus('syncing');
-      const userRef = doc(db, 'users', user.uid);
-      try {
-        await setDoc(
-          userRef,
-          { travelWallet: nextAccounts, updatedAt: new Date().toISOString() },
-          { merge: true }
-        );
-        setSyncStatus('synced');
-      } catch (err) {
-        console.warn('Failed to save travel wallet to cloud:', err);
-        setSyncStatus('local');
-        throw err;
-      } finally {
-        inFlightWritesRef.current = Math.max(0, inFlightWritesRef.current - 1);
+      if (user) {
+        inFlightWritesRef.current += 1;
+        setSyncStatus('syncing');
+        const userRef = doc(db, 'users', user.uid);
+        try {
+          await setDoc(
+            userRef,
+            { travelWallet: nextAccounts, updatedAt: new Date().toISOString() },
+            { merge: true }
+          );
+          if (activeScopeUidRef.current === scopeUid) {
+            accountsRef.current = nextAccounts;
+            setAccounts(nextAccounts);
+            writeScopedWallet(scopeUid, nextAccounts);
+            setSyncStatus('synced');
+          }
+        } catch (err) {
+          console.warn('Failed to save travel wallet to cloud:', err);
+          setSyncStatus('local');
+          throw err;
+        } finally {
+          inFlightWritesRef.current = Math.max(0, inFlightWritesRef.current - 1);
+        }
+      } else {
+        accountsRef.current = nextAccounts;
+        setAccounts(nextAccounts);
+        writeScopedWallet(null, nextAccounts);
       }
-    }
+    };
+
+    const nextTask = writeQueueRef.current.catch(() => undefined).then(run);
+    writeQueueRef.current = nextTask.catch(() => undefined);
+    return nextTask;
   };
 
   const addAccount = async (accountData: Omit<LoyaltyAccount, 'id' | 'updatedAt'>): Promise<void> => {
-    const newAccount: LoyaltyAccount = {
+    const newAccount = sanitizeLoyaltyAccount({
       ...accountData,
       id: `wallet-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
       updatedAt: new Date().toISOString()
-    };
-    const nextAccounts = [newAccount, ...accountsRef.current];
-    await persistAccounts(nextAccounts);
+    });
+    await enqueueMutation((current) => [newAccount, ...current]);
   };
 
   const updateAccount = async (id: string, updates: Partial<LoyaltyAccount>): Promise<void> => {
-    const nextAccounts = accountsRef.current.map((acc) =>
-      acc.id === id ? { ...acc, ...updates, updatedAt: new Date().toISOString() } : acc
+    await enqueueMutation((current) =>
+      current.map((acc) =>
+        acc.id === id
+          ? sanitizeLoyaltyAccount({ ...acc, ...updates, id: acc.id, updatedAt: new Date().toISOString() })
+          : acc
+      )
     );
-    await persistAccounts(nextAccounts);
   };
 
   const deleteAccount = async (id: string): Promise<void> => {
     pendingDeletedIdsRef.current.add(id);
-    const nextAccounts = accountsRef.current.filter((acc) => acc.id !== id);
     try {
-      await persistAccounts(nextAccounts);
-    } finally {
-      setTimeout(() => {
-        pendingDeletedIdsRef.current.delete(id);
-      }, 3000);
+      await enqueueMutation((current) => current.filter((acc) => acc.id !== id));
+    } catch (err) {
+      pendingDeletedIdsRef.current.delete(id);
+      throw err;
     }
+    setTimeout(() => {
+      pendingDeletedIdsRef.current.delete(id);
+    }, 3000);
   };
 
   const openWalletModal = () => setIsWalletModalOpen(true);

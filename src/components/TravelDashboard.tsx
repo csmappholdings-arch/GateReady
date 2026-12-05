@@ -154,6 +154,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   const primaryTripItem = upcomingTrips[0];
   const primaryTrip = primaryTripItem?.trip;
   const primaryScore = primaryTrip ? calculateTravelReadinessScore(primaryTrip, lang, weightUnit) : null;
+  const heroTrip = primaryTrip || (sharedTrips.length > 0 ? sharedTrips[0] : undefined);
+  const heroScore = heroTrip ? calculateTravelReadinessScore(heroTrip, lang, weightUnit) : null;
+  const heroIsShared = Boolean(!primaryTrip && heroTrip);
 
   // Single truth for weight compliance across the primary trip
   const primaryTripWeightStatus = useMemo(() => {
@@ -182,12 +185,15 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     };
   }, [primaryTrip, weightUnit, lang]);
 
-  // Smart greeting rule: decided strictly by created (non-demo) trips, never by visit count or sign-in state
+  // Smart greeting rule: decided strictly by created (non-demo) trips or active shared collaborations
   const hasCreatedTrips = useMemo(() => {
-    return trips.some(
-      (t) => !t.isDemo && !t.id.startsWith('trip-demo-') && !t.name.includes('Paris & London')
+    return (
+      sharedTrips.length > 0 ||
+      trips.some(
+        (t) => !t.isDemo && !t.id.startsWith('trip-demo-') && !t.name.includes('Paris & London')
+      )
     );
-  }, [trips]);
+  }, [trips, sharedTrips.length]);
 
   const handleClearDemo = () => {
     setClearingDemo(true);
@@ -323,26 +329,35 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           </div>
         </div>
 
-        {/* Highlight Widget: Next Flight Readiness or Empty State */}
-        {primaryTrip && primaryScore ? (
+        {/* Highlight Widget: Next Flight Readiness (owned or shared) or Empty State */}
+        {heroTrip && heroScore ? (
           <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shrink-0 w-full md:w-80 space-y-3 relative z-10">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-black uppercase tracking-wider text-purple-200 text-[10px] flex items-center gap-1">
-                <span>{isFr ? 'Prochain départ' : 'Next Departure'}</span>
-                {primaryTrip.isDemo && (
+              <span className="font-black uppercase tracking-wider text-purple-200 text-[10px] flex items-center gap-1.5">
+                <span>
+                  {heroIsShared
+                    ? (isFr ? 'Voyage partagé' : 'Shared Trip')
+                    : (isFr ? 'Prochain départ' : 'Next Departure')}
+                </span>
+                {heroTrip.isDemo && (
                   <span className="px-1.5 py-0.2 rounded bg-amber-400 text-purple-950 font-black text-[9px]">
                     {isFr ? 'DÉMO' : 'DEMO'}
                   </span>
                 )}
+                {heroIsShared && (
+                  <span className="px-1.5 py-0.2 rounded bg-emerald-400 text-emerald-950 font-black text-[9px]">
+                    {isFr ? 'PARTAGÉ' : 'SHARED'}
+                  </span>
+                )}
               </span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${primaryScore.statusColor}`}>
-                {primaryScore.statusLabel}
+              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${heroScore.statusColor}`}>
+                {heroScore.statusLabel}
               </span>
             </div>
 
             <div className="flex items-baseline gap-2">
               <span className="text-4xl font-black text-white">
-                {primaryScore.totalScore}
+                {heroScore.totalScore}
               </span>
               <span className="text-sm font-semibold text-purple-200">/ 100 PTS</span>
             </div>
@@ -350,17 +365,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
               <div 
                 className={`h-full transition-all duration-500 rounded-full ${
-                  primaryScore.totalScore >= 80 ? 'bg-emerald-400' : 'bg-amber-400'
+                  heroScore.totalScore >= 80 ? 'bg-emerald-400' : 'bg-amber-400'
                 }`}
-                style={{ width: `${primaryScore.totalScore}%` }}
+                style={{ width: `${heroScore.totalScore}%` }}
               />
             </div>
 
             <div className="text-[11px] text-purple-100 flex items-center justify-between">
-              <span className="truncate">{formatLocalizedLocation(cleanDuplicateCitySuffix(primaryTrip.originCity), lang) || (isFr ? 'Départ' : 'Origin')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(primaryTrip.destinationCity), lang) || primaryTrip.name}</span>
+              <span className="truncate">{formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.originCity), lang) || (isFr ? 'Départ' : 'Origin')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.destinationCity), lang) || heroTrip.name}</span>
               <button
                 type="button"
-                onClick={() => onOpenTripWorkspace(primaryTrip, 'Overview')}
+                onClick={() => onOpenTripWorkspace(heroTrip, 'Overview')}
                 className="font-bold text-amber-300 hover:underline flex items-center gap-1 shrink-0 ml-2 cursor-pointer"
               >
                 <span>{isFr ? 'Gérer' : 'Manage'}</span>
@@ -731,18 +746,188 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         </div>
       </section>
 
+      {/* ================= 4B (PRIORITIZED FOR COMPANIONS). SHARED TRIPS WHEN NO PERSONAL TRIPS ================= */}
+      {upcomingTrips.length === 0 && sharedTrips.length > 0 && (
+        <section className="space-y-4">
+          <div className="flex items-center justify-between flex-wrap gap-2">
+            <div>
+              <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
+                <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                <span>{isFr ? 'Voyages partagés' : 'Shared Trips'}</span>
+                <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
+                  {sharedTrips.length} {isFr ? (sharedTrips.length === 1 ? 'voyage' : 'voyages') : (sharedTrips.length === 1 ? 'Trip' : 'Trips')}
+                </span>
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                {isFr
+                  ? 'Voyages partagés avec vous par vos compagnons pour une préparation en direct.'
+                  : 'Collaborative trips shared with you by your companions.'}
+              </p>
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {sharedTrips.map((trip) => {
+              const score = calculateTravelReadinessScore(trip, lang, weightUnit);
+              const allItems = trip.bags.flatMap((b) => b.items || []);
+              const totalItems = allItems.length;
+              const packedItems = allItems.filter((i) => i.isPacked).length;
+              const packingPercent = totalItems > 0 ? Math.round((packedItems / totalItems) * 100) : 0;
+              const travelersCount = trip.familyMembers?.length || 1;
+              const bagsCount = trip.bags.length;
+              const originLabel = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity), lang);
+              const destLabel = formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity), lang);
+              const routeText =
+                originLabel && destLabel
+                  ? `${originLabel} → ${destLabel}`
+                  : destLabel || originLabel || '';
+              const cardTitle = trip.name?.trim() || routeText || (isFr ? 'Voyage partagé' : 'Shared Trip');
+              const ownerLabel = trip.ownerName || trip.ownerEmail || (isFr ? 'Compagnon' : 'Companion');
+
+              return (
+                <div
+                  key={`shared-top-${trip.ownerUid || 'owner'}-${trip.id}`}
+                  className="rounded-3xl border border-emerald-200 dark:border-emerald-900/60 bg-white dark:bg-slate-900 p-5 shadow-sm hover:shadow-md transition-all flex flex-col justify-between space-y-4 relative group"
+                >
+                  <div className="space-y-3.5">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <div className="w-10 h-10 rounded-2xl bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300 flex items-center justify-center shrink-0">
+                          {getModeIcon(trip.travelType)}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="font-black text-base text-slate-900 dark:text-white truncate">
+                              {cardTitle}
+                            </h3>
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] shrink-0">
+                              {isFr ? `Partagé par ${ownerLabel}` : `Shared by ${ownerLabel}`}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
+                            {routeText && trip.name?.trim() && (
+                              <span className="font-medium text-slate-600 dark:text-slate-300">{routeText}</span>
+                            )}
+                            {routeText && trip.name?.trim() && trip.companyName && <span>·</span>}
+                            <span className="font-semibold text-purple-700 dark:text-purple-400">{trip.companyName}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      {trip.departureDate && (
+                        <div className="text-right shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+                            <Calendar className="w-3 h-3" />
+                            <span>{trip.departureDate}</span>
+                          </span>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-800 space-y-2.5">
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                          <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                          <span>
+                            {isFr ? 'Avancement :' : 'Packing Progress:'}{' '}
+                            {totalItems > 0
+                              ? isFr
+                                ? `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`
+                                : `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`
+                              : isFr
+                                ? 'Aucun article ajouté'
+                                : 'No items added yet'}
+                          </span>
+                        </span>
+                        <span className="font-black text-slate-900 dark:text-white">
+                          {isFr ? 'Indice :' : 'Score:'} {score.totalScore}/100
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className="h-full transition-all duration-300 rounded-full bg-emerald-500"
+                          style={{ width: `${packingPercent}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Users className="w-3 h-3 text-emerald-600" />
+                          {travelersCount} {isFr ? (travelersCount === 1 ? 'voyageur' : 'voyageurs') : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
+                        </span>
+                        <span>·</span>
+                        <span className="inline-flex items-center gap-1 font-semibold">
+                          <Luggage className="w-3 h-3 text-emerald-600" />
+                          {bagsCount} {isFr ? (bagsCount === 1 ? 'valise' : 'valises') : (bagsCount === 1 ? 'Suitcase' : 'Suitcases')}
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => onOpenTripWorkspace(trip, 'Checklist')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
+                      >
+                        {isFr ? 'Liste' : 'Checklist'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenTripWorkspace(trip, 'Luggage')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
+                      >
+                        {isFr ? 'Bagages' : 'Luggage'} ({trip.bags.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onOpenTripWorkspace(trip, 'AirlineRules')}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
+                      >
+                        {isFr ? 'Franchises' : 'Allowances'}
+                      </button>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={() => onOpenTripWorkspace(trip, 'Overview')}
+                      className="h-8.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
+                    >
+                      <span>{isFr ? 'Ouvrir l’espace' : 'Open Workspace'}</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* ================= 4. UPCOMING TRIPS & TRAVEL READINESS ================= */}
       <section className="space-y-4">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-              <span>{isFr ? 'Vos prochains voyages' : 'Your Upcoming Travel'}</span>
-              <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-                {upcomingTrips.length} {isFr ? (upcomingTrips.length === 1 ? 'voyage' : 'voyages') : (upcomingTrips.length === 1 ? 'Trip' : 'Trips')}
+              <span>
+                {upcomingTrips.length === 0 && sharedTrips.length > 0
+                  ? (isFr ? 'Vos voyages personnels' : 'Your Personal Trips')
+                  : (isFr ? 'Vos prochains voyages' : 'Your Upcoming Travel')}
               </span>
+              {(upcomingTrips.length > 0 || sharedTrips.length === 0) && (
+                <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
+                  {upcomingTrips.length} {isFr ? (upcomingTrips.length === 1 ? 'voyage' : 'voyages') : (upcomingTrips.length === 1 ? 'Trip' : 'Trips')}
+                </span>
+              )}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              {isFr ? 'Sélectionnez un voyage pour ouvrir son espace de préparation dédié.' : 'Select a trip to enter the dedicated preparation workspace.'}
+              {upcomingTrips.length === 0 && sharedTrips.length > 0
+                ? (isFr
+                    ? 'Vous pouvez ouvrir vos voyages partagés ci-dessus ou créer votre propre voyage personnel.'
+                    : 'Open any shared trip above or create your own personal trip anytime.')
+                : (isFr
+                    ? 'Sélectionnez un voyage pour ouvrir son espace de préparation dédié.'
+                    : 'Select a trip to enter the dedicated preparation workspace.')}
             </p>
           </div>
 
@@ -756,42 +941,60 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           </button>
         </div>
 
-        {/* Empty State for No Trips (Section 7) */}
+        {/* Empty State for Personal Trips */}
         {upcomingTrips.length === 0 ? (
-          <div className="p-8 sm:p-12 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center space-y-4 bg-white dark:bg-slate-900">
-            <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center">
-              <Compass className="w-8 h-8" />
-            </div>
-            <div className="max-w-md mx-auto space-y-1.5">
-              <h3 className="font-black text-base sm:text-lg text-slate-900 dark:text-white">
-                {isFr ? 'Aucun voyage pour l’instant — prêt pour le départ ?' : 'No Trips Yet — Ready for Your Next Adventure?'}
-              </h3>
-              <p className="text-xs text-slate-500 leading-relaxed">
+          sharedTrips.length > 0 ? (
+            <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-4 flex-wrap">
+              <p className="text-xs text-slate-600 dark:text-slate-300">
                 {isFr
-                  ? 'Créez votre premier voyage pour organiser vos préparatifs, soustraire le poids à vide des valises et vérifier les franchises des transporteurs.'
-                  : 'Create your first trip to start organizing your travel plans, deducting empty suitcase tare, and checking published airline baggage limits.'}
+                  ? 'Aucun voyage personnel pour l’instant. Vous pouvez créer un voyage séparé pour vos propres déplacements.'
+                  : 'You have not created a separate personal trip yet. Create one whenever you plan solo travel.'}
               </p>
-            </div>
-            <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
               <button
                 type="button"
                 onClick={onOpenNewTripModal}
-                className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-md"
+                className="h-9 px-4 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
-                <Plus className="w-4 h-4" />
-                <span>{isFr ? 'Créer mon premier voyage' : 'Create My First Trip'}</span>
+                <Plus className="w-3.5 h-3.5" />
+                <span>{isFr ? 'Créer un voyage personnel' : 'Create My Own Trip'}</span>
               </button>
-              {onLoadDemoTrip && (
+            </div>
+          ) : (
+            <div className="p-8 sm:p-12 rounded-3xl border-2 border-dashed border-slate-200 dark:border-slate-800 text-center space-y-4 bg-white dark:bg-slate-900">
+              <div className="w-16 h-16 rounded-2xl bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center">
+                <Compass className="w-8 h-8" />
+              </div>
+              <div className="max-w-md mx-auto space-y-1.5">
+                <h3 className="font-black text-base sm:text-lg text-slate-900 dark:text-white">
+                  {isFr ? 'Aucun voyage pour l’instant — prêt pour le départ ?' : 'No Trips Yet — Ready for Your Next Adventure?'}
+                </h3>
+                <p className="text-xs text-slate-500 leading-relaxed">
+                  {isFr
+                    ? 'Créez votre premier voyage pour organiser vos préparatifs, soustraire le poids à vide des valises et vérifier les franchises des transporteurs.'
+                    : 'Create your first trip to start organizing your travel plans, deducting empty suitcase tare, and checking published airline baggage limits.'}
+                </p>
+              </div>
+              <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
                 <button
                   type="button"
-                  onClick={onLoadDemoTrip}
-                  className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs cursor-pointer"
+                  onClick={onOpenNewTripModal}
+                  className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-md"
                 >
-                  {isFr ? 'Commencer avec un voyage exemple' : 'Start with a sample trip'}
+                  <Plus className="w-4 h-4" />
+                  <span>{isFr ? 'Créer mon premier voyage' : 'Create My First Trip'}</span>
                 </button>
-              )}
+                {onLoadDemoTrip && (
+                  <button
+                    type="button"
+                    onClick={onLoadDemoTrip}
+                    className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs cursor-pointer"
+                  >
+                    {isFr ? 'Commencer avec un voyage exemple' : 'Start with a sample trip'}
+                  </button>
+                )}
+              </div>
             </div>
-          </div>
+          )
         ) : (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {upcomingTrips.map(({ trip, daysRemaining, isToday, isTomorrow, formattedCountdown }) => {
@@ -996,8 +1199,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         )}
       </section>
 
-      {/* ================= 4B. SHARED TRIPS FROM COMPANIONS ================= */}
-      {sharedTrips.length > 0 && (
+      {/* ================= 4B. SHARED TRIPS FROM COMPANIONS (BELOW OWN TRIPS WHEN USER HAS OWN TRIPS) ================= */}
+      {upcomingTrips.length > 0 && sharedTrips.length > 0 && (
         <section className="space-y-4">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div>

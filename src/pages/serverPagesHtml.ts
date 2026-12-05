@@ -606,10 +606,10 @@ export function getPageHtmlContent(
     `;
   } else if (normalizedPath === '/cookies') {
     innerContentHtml = `
-      <div class="text-xs text-slate-500 font-medium">Last updated: October 24, 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Last updated: December 4, 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Cookie & Storage Policy</h2>
-        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca) operated by CSM App Holdings uses browser localStorage for trips (gateready_trips_data_v2) and user preferences (lbs/kg, °C/°F). Authentication sessions are handled via Firebase tokens, and subscription payments are handled via Lemon Squeezy secure cookies. No third-party behavioral ad tracking is currently active; this policy will be updated if ad networks are added.</p>
+        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca) operated by CSM App Holdings uses browser localStorage for trips (gateready_trips_data_v2) and user preferences (lbs/kg, °C/°F). Authentication sessions are handled via essential Firebase tokens, and subscription payments are handled via Lemon Squeezy secure checkout cookies. GateReady sets no analytics or advertising cookies today; if analytics or advertising is ever introduced, this policy will be updated and a consent mechanism will be in place before any such cookie is set.</p>
         <p class="text-xs text-slate-600">Questions? Contact <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;

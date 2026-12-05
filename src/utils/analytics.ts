@@ -1,5 +1,5 @@
 import { getAnalytics, logEvent, isSupported } from 'firebase/analytics';
-import { app } from '../lib/firebase';
+import { app, hasAnalyticsConsent } from '../lib/firebase';
 
 // GA4 Conversion Funnel Events
 export type AnalyticsEventType =
@@ -51,10 +51,10 @@ export interface AnalyticsEventParams {
 
 let analyticsInstance: any = null;
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && hasAnalyticsConsent()) {
   isSupported()
     .then((supported) => {
-      if (supported) {
+      if (supported && hasAnalyticsConsent()) {
         analyticsInstance = getAnalytics(app);
       }
     })
@@ -72,8 +72,8 @@ export function trackEvent(eventName: AnalyticsEventType, params: AnalyticsEvent
       timestamp: new Date().toISOString()
     };
 
-    // 1. Firebase Analytics
-    if (analyticsInstance) {
+    // 1. Firebase Analytics (only when explicit consent has been granted)
+    if (analyticsInstance && hasAnalyticsConsent()) {
       logEvent(analyticsInstance, eventName, sanitizedParams);
     }
 

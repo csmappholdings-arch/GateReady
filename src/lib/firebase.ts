@@ -21,6 +21,7 @@ import {
 } from 'firebase/auth';
 import { 
   getFirestore, 
+  initializeFirestore,
   doc, 
   setDoc, 
   getDoc, 
@@ -62,10 +63,37 @@ googleProvider.setCustomParameters({
 
 export const githubProvider = new GithubAuthProvider();
 
-// Initialize Cloud Firestore (using default database for gate-ready-prod)
-export const db = (firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)')
-  ? getFirestore(app, firebaseConfig.firestoreDatabaseId)
-  : getFirestore(app);
+// Initialize Cloud Firestore (ignoreUndefinedProperties prevents transient nested undefined fields from aborting saves)
+export const db = (() => {
+  const dbId = (firebaseConfig.firestoreDatabaseId && firebaseConfig.firestoreDatabaseId !== '(default)')
+    ? firebaseConfig.firestoreDatabaseId
+    : undefined;
+  try {
+    return dbId
+      ? initializeFirestore(app, { ignoreUndefinedProperties: true }, dbId)
+      : initializeFirestore(app, { ignoreUndefinedProperties: true });
+  } catch {
+    return dbId ? getFirestore(app, dbId) : getFirestore(app);
+  }
+})();
+
+export function stripUndefinedDeep<T>(value: T): T {
+  if (value === null || value === undefined || typeof value !== 'object') {
+    return value;
+  }
+  if (Array.isArray(value)) {
+    return value
+      .filter((item) => item !== undefined)
+      .map((item) => stripUndefinedDeep(item)) as unknown as T;
+  }
+  const out: Record<string, any> = {};
+  for (const [k, v] of Object.entries(value as Record<string, any>)) {
+    if (v !== undefined) {
+      out[k] = stripUndefinedDeep(v);
+    }
+  }
+  return out as T;
+}
 
 export enum OperationType {
   CREATE = 'create',
@@ -322,11 +350,22 @@ export async function syncUserProfile(user: User): Promise<void> {
   }
 }
 
-// Analytics initialization and event helper
+export const ANALYTICS_CONSENT_STORAGE_KEY = 'gateready_analytics_consent';
+
+export function hasAnalyticsConsent(): boolean {
+  if (typeof window === 'undefined') return false;
+  try {
+    return localStorage.getItem(ANALYTICS_CONSENT_STORAGE_KEY) === 'granted';
+  } catch {
+    return false;
+  }
+}
+
+// Analytics initialization and event helper (gated strictly behind explicit consent; no analytics cookies without consent)
 let analyticsInstance: any = null;
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && hasAnalyticsConsent()) {
   isSupported().then((supported) => {
-    if (supported) {
+    if (supported && hasAnalyticsConsent()) {
       analyticsInstance = getAnalytics(app);
     }
   }).catch(() => null);
@@ -585,7 +624,7 @@ export function mapCloudTripData(
 }
 
 export function buildCloudTripPayload(userId: string, trip: Trip): Record<string, any> {
-  return {
+  return stripUndefinedDeep({
     id: trip.id,
     userId,
     memberUids: Array.isArray(trip.memberUids) ? trip.memberUids.slice(0, 20) : [],
@@ -619,7 +658,7 @@ export function buildCloudTripPayload(userId: string, trip: Trip): Record<string
     ...(typeof trip.isArchived === 'boolean' ? { isArchived: trip.isArchived } : {}),
     ...(Array.isArray(trip.sharedWith) ? { sharedWith: trip.sharedWith } : {}),
     updatedAt: new Date().toISOString()
-  };
+  });
 }
 
 // Cloud Data Sync Helpers for Trips

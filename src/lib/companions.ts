@@ -17,7 +17,7 @@ import {
   JoinedOwner,
   Trip
 } from '../types/travel';
-import { db, handleFirestoreError, mapCloudTripData, OperationType } from './firebase';
+import { auth, db, handleFirestoreError, mapCloudTripData, OperationType } from './firebase';
 
 export function normalizeCompanionEmail(email: string): string {
   return email.trim().toLowerCase();
@@ -303,31 +303,170 @@ export function subscribeToJoinedOwners(
 }
 
 /**
+ * Check directly against Firestore server whether a companion still has active shared membership under ownerUid.
+ */
+export async function checkSharedMembershipOnServer(
+  ownerUid: string,
+  memberUid?: string
+): Promise<'member' | 'revoked' | 'unknown'> {
+  const resolvedUid = memberUid || auth.currentUser?.uid || '';
+  if (!ownerUid || !resolvedUid) return 'unknown';
+  try {
+    const snap = await getDocFromServer(doc(db, 'users', ownerUid, 'shared_members', resolvedUid));
+    return snap.exists() ? 'member' : 'revoked';
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      return 'revoked';
+    }
+    return 'unknown';
+  }
+}
+
+/**
+ * Fetch all active shared trips for a joined owner directly from Firestore server.
+ */
+export async function fetchOwnerSharedTripsFromServer(
+  owner: JoinedOwner
+): Promise<{ status: 'ok'; trips: Trip[] } | { status: 'revoked' | 'offline' }> {
+  if (!owner.ownerUid) return { status: 'ok', trips: [] };
+  const indexPath = `users/${owner.ownerUid}/shared_index/trips`;
+  try {
+    const indexSnap = await getDocFromServer(doc(db, 'users', owner.ownerUid, 'shared_index', 'trips'));
+    if (!indexSnap.exists()) {
+      return { status: 'ok', trips: [] };
+    }
+    const indexData = indexSnap.data();
+    const tripIds = Array.isArray(indexData.tripIds)
+      ? Array.from(
+          new Set(
+            indexData.tripIds.filter(
+              (id: unknown): id is string => typeof id === 'string' && id.length > 0 && id.length <= 128
+            )
+          )
+        )
+      : [];
+
+    if (tripIds.length === 0) {
+      return { status: 'ok', trips: [] };
+    }
+
+    const tripSnaps = await Promise.all(
+      tripIds.map((tripId) =>
+        getDocFromServer(doc(db, 'users', owner.ownerUid, 'trips', tripId)).catch((err: any) => {
+          if (err?.code === 'permission-denied') {
+            throw err;
+          }
+          return null;
+        })
+      )
+    );
+
+    const trips: Trip[] = [];
+    tripSnaps.forEach((snap) => {
+      if (snap && snap.exists()) {
+        const data = snap.data();
+        const resolvedId = data.id || snap.id;
+        trips.push(
+          mapCloudTripData(resolvedId, owner.ownerUid, data, {
+            ownerName: indexData.ownerName || owner.ownerName,
+            ownerEmail: indexData.ownerEmail || owner.ownerEmail
+          })
+        );
+      }
+    });
+
+    return { status: 'ok', trips };
+  } catch (err: any) {
+    handleFirestoreError(err, OperationType.GET, indexPath, { rethrow: false });
+    if (err?.code === 'permission-denied') {
+      const membership = await checkSharedMembershipOnServer(owner.ownerUid);
+      if (membership === 'revoked') {
+        return { status: 'revoked' };
+      }
+      return { status: 'offline' };
+    }
+    return { status: 'offline' };
+  }
+}
+
+/**
  * Subscribe to a specific owner's shared trips via their shared_index/trips doc
- * and individual doc listeners (zero list queries on owner trips; instant revocation).
+ * and individual doc listeners, with immediate server hydration and transient permission-denied recovery.
  */
 export function subscribeToOwnerSharedTrips(
   owner: JoinedOwner,
   onTrips: (trips: Trip[]) => void,
-  onRevoked: (ownerUid: string) => void
+  onRevoked: (ownerUid: string) => void,
+  memberUid?: string
 ): () => void {
   const indexPath = `users/${owner.ownerUid}/shared_index/trips`;
   const indexRef = doc(db, 'users', owner.ownerUid, 'shared_index', 'trips');
+
+  let disposed = false;
+  let unsubIndex: (() => void) | null = null;
+  let retryTimer: ReturnType<typeof setTimeout> | null = null;
+  let permissionRetries = 0;
 
   const tripUnsubs = new Map<string, () => void>();
   const tripsMap = new Map<string, Trip>();
 
   const emitTrips = () => {
-    onTrips(Array.from(tripsMap.values()));
+    if (!disposed) {
+      onTrips(Array.from(tripsMap.values()));
+    }
+  };
+
+  const cleanupTripListeners = () => {
+    tripUnsubs.forEach((u) => u());
+    tripUnsubs.clear();
+  };
+
+  const handlePermissionDenied = async () => {
+    if (disposed) return;
+    // Brief pause so newly committed acceptCompanionInvite batch rules settle on Firestore backend
+    await new Promise((r) => setTimeout(r, 300));
+    if (disposed) return;
+
+    const status = await checkSharedMembershipOnServer(owner.ownerUid, memberUid);
+    if (disposed) return;
+
+    if (status === 'revoked') {
+      tripsMap.clear();
+      cleanupTripListeners();
+      if (unsubIndex) {
+        unsubIndex();
+        unsubIndex = null;
+      }
+      emitTrips();
+      onRevoked(owner.ownerUid);
+      return;
+    }
+
+    // Transient propagation race: re-hydrate from server & re-attach listener
+    if (permissionRetries < 3) {
+      permissionRetries += 1;
+      if (unsubIndex) {
+        unsubIndex();
+        unsubIndex = null;
+      }
+      cleanupTripListeners();
+      retryTimer = setTimeout(() => {
+        if (!disposed) {
+          hydrateFromServer();
+          attachIndexListener();
+        }
+      }, 350 * permissionRetries);
+    }
   };
 
   const attachTripListener = (tripId: string) => {
-    if (tripUnsubs.has(tripId)) return;
+    if (disposed || tripUnsubs.has(tripId)) return;
     const tripPath = `users/${owner.ownerUid}/trips/${tripId}`;
     const tripRef = doc(db, 'users', owner.ownerUid, 'trips', tripId);
     const unsub = onSnapshot(
       tripRef,
       (snap) => {
+        if (disposed) return;
         if (!snap.exists()) {
           tripsMap.delete(tripId);
           emitTrips();
@@ -347,64 +486,94 @@ export function subscribeToOwnerSharedTrips(
       (err: any) => {
         handleFirestoreError(err, OperationType.GET, tripPath, { rethrow: false });
         if (err?.code === 'permission-denied') {
-          tripsMap.clear();
-          emitTrips();
-          onRevoked(owner.ownerUid);
+          void handlePermissionDenied();
         }
       }
     );
     tripUnsubs.set(tripId, unsub);
   };
 
-  const unsubIndex = onSnapshot(
-    indexRef,
-    (snap) => {
-      if (!snap.exists()) {
-        tripsMap.clear();
-        tripUnsubs.forEach((u) => u());
-        tripUnsubs.clear();
+  const hydrateFromServer = () => {
+    fetchOwnerSharedTripsFromServer(owner).then((res) => {
+      if (disposed) return;
+      if (res.status === 'ok') {
+        res.trips.forEach((t) => {
+          tripsMap.set(t.id, t);
+          attachTripListener(t.id);
+        });
         emitTrips();
-        return;
-      }
-      const data = snap.data();
-      const nextIds = new Set<string>(
-        Array.isArray(data.tripIds)
-          ? data.tripIds.filter((id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 128)
-          : []
-      );
-
-      // Tear down listeners for removed trip IDs
-      for (const [existingId, unsub] of tripUnsubs.entries()) {
-        if (!nextIds.has(existingId)) {
-          unsub();
-          tripUnsubs.delete(existingId);
-          tripsMap.delete(existingId);
-        }
-      }
-
-      // Attach listeners for new trip IDs
-      for (const id of nextIds) {
-        attachTripListener(id);
-      }
-
-      emitTrips();
-    },
-    (err: any) => {
-      handleFirestoreError(err, OperationType.GET, indexPath, { rethrow: false });
-      if (err?.code === 'permission-denied') {
+      } else if (res.status === 'revoked') {
         tripsMap.clear();
-        tripUnsubs.forEach((u) => u());
-        tripUnsubs.clear();
+        cleanupTripListeners();
         emitTrips();
         onRevoked(owner.ownerUid);
       }
+    });
+  };
+
+  const attachIndexListener = () => {
+    if (disposed) return;
+    if (unsubIndex) {
+      unsubIndex();
+      unsubIndex = null;
     }
-  );
+    unsubIndex = onSnapshot(
+      indexRef,
+      (snap) => {
+        if (disposed) return;
+        permissionRetries = 0;
+        if (!snap.exists()) {
+          tripsMap.clear();
+          cleanupTripListeners();
+          emitTrips();
+          return;
+        }
+        const data = snap.data();
+        const nextIds = new Set<string>(
+          Array.isArray(data.tripIds)
+            ? data.tripIds.filter((id: unknown) => typeof id === 'string' && id.length > 0 && id.length <= 128)
+            : []
+        );
+
+        // Tear down listeners for removed trip IDs
+        for (const [existingId, unsub] of tripUnsubs.entries()) {
+          if (!nextIds.has(existingId)) {
+            unsub();
+            tripUnsubs.delete(existingId);
+            tripsMap.delete(existingId);
+          }
+        }
+
+        // Attach listeners for new trip IDs
+        for (const id of nextIds) {
+          attachTripListener(id);
+        }
+
+        emitTrips();
+      },
+      (err: any) => {
+        handleFirestoreError(err, OperationType.GET, indexPath, { rethrow: false });
+        if (err?.code === 'permission-denied') {
+          void handlePermissionDenied();
+        }
+      }
+    );
+  };
+
+  hydrateFromServer();
+  attachIndexListener();
 
   return () => {
-    unsubIndex();
-    tripUnsubs.forEach((u) => u());
-    tripUnsubs.clear();
+    disposed = true;
+    if (retryTimer) {
+      clearTimeout(retryTimer);
+      retryTimer = null;
+    }
+    if (unsubIndex) {
+      unsubIndex();
+      unsubIndex = null;
+    }
+    cleanupTripListeners();
   };
 }
 
@@ -554,6 +723,10 @@ export async function inviteCompanion(params: {
 
   try {
     await batch.commit();
+    const verified = await getDocFromServer(doc(db, 'companion_invites', inviteId));
+    if (!verified.exists()) {
+      throw new Error('INVITE_PERSISTENCE_FAILED');
+    }
     return inviteDoc;
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `users/${ownerUid}/companions/${slotId}`);
@@ -606,6 +779,13 @@ export async function acceptCompanionInvite(params: {
 
   try {
     await batch.commit();
+    const [memberVerified, joinedVerified] = await Promise.all([
+      getDocFromServer(doc(db, 'users', invite.ownerUid, 'shared_members', userUid)),
+      getDocFromServer(doc(db, 'users', userUid, 'joined_owners', invite.ownerUid))
+    ]);
+    if (!memberVerified.exists() || !joinedVerified.exists()) {
+      throw new Error('MEMBERSHIP_PERSISTENCE_FAILED');
+    }
   } catch (err) {
     handleFirestoreError(err, OperationType.WRITE, `companion_invites/${invite.id}`);
     throw err;

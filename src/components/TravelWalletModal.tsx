@@ -37,6 +37,7 @@ export const TravelWalletModal: React.FC = () => {
   const [isAdding, setIsAdding] = useState(false);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [walletError, setWalletError] = useState<string | null>(null);
 
   // Form State
@@ -104,9 +105,9 @@ export const TravelWalletModal: React.FC = () => {
         category: formCategory,
         programOrProvider: formProgram.trim(),
         accountNumberOrCode: formNumber.trim(),
-        tierOrNotes: formTierNotes.trim() ? formTierNotes.trim() : undefined,
-        expiryDate: formExpiryDate.trim() ? formExpiryDate.trim() : undefined,
-        travelerName: formTraveler.trim() ? formTraveler.trim() : undefined
+        ...(formTierNotes.trim() ? { tierOrNotes: formTierNotes.trim() } : {}),
+        ...(formExpiryDate.trim() ? { expiryDate: formExpiryDate.trim() } : {}),
+        ...(formTraveler.trim() ? { travelerName: formTraveler.trim() } : {})
       });
       resetFormFields();
       setIsAdding(false);
@@ -445,17 +446,24 @@ export const TravelWalletModal: React.FC = () => {
 
                     <button
                       type="button"
+                      disabled={deletingId === account.id}
                       onClick={() => {
+                        if (deletingId === account.id) return;
                         setWalletError(null);
-                        void deleteAccount(account.id).catch(() => {
-                          setWalletError(
-                            isFr
-                              ? 'Impossible de supprimer cette entrée du nuage. Veuillez réessayer.'
-                              : 'Unable to delete this entry from your cloud wallet. Please try again.'
-                          );
-                        });
+                        setDeletingId(account.id);
+                        void deleteAccount(account.id)
+                          .catch(() => {
+                            setWalletError(
+                              isFr
+                                ? 'Impossible de supprimer cette entrée du nuage. Veuillez réessayer.'
+                                : 'Unable to delete this entry from your cloud wallet. Please try again.'
+                            );
+                          })
+                          .finally(() => {
+                            setDeletingId((prev) => (prev === account.id ? null : prev));
+                          });
                       }}
-                      className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 flex items-center justify-center transition-colors cursor-pointer"
+                      className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-50 flex items-center justify-center transition-colors cursor-pointer"
                       title={isFr ? 'Supprimer l’entrée' : 'Delete entry'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />

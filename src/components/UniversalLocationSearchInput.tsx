@@ -217,20 +217,22 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
     setIsOpen(true);
     setSelectedIndex(-1);
     onSelectionChange?.(false);
+    onChange(newVal, countryValue);
+  };
 
-    // If user types exactly a 3-letter uppercase airport code while in PLANE mode
-    if (travelType === 'PLANE') {
-      const directCode = newVal.trim().toUpperCase();
-      if (directCode.length === 3) {
-        const matched = findAirportByCode(directCode);
-        if (matched) {
-          onChange(formatLocalizedLocation(`${matched.city} (${matched.code})`, lang), matched.country);
-          return;
-        }
+  const handleBlur = () => {
+    if (travelType !== 'PLANE') return;
+    const trimmed = query.trim();
+    if (/^[A-Z]{3}$/.test(trimmed)) {
+      const matched = findAirportByCode(trimmed);
+      if (matched) {
+        const formattedValue = formatLocalizedLocation(`${matched.city} (${matched.code})`, lang);
+        setQuery(formattedValue);
+        setIsOpen(false);
+        onSelectionChange?.(true);
+        onChange(formattedValue, matched.country);
       }
     }
-
-    onChange(newVal, countryValue);
   };
 
   const handleSelect = (item: LocationSearchResult) => {
@@ -312,6 +314,7 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
               onChange={handleInputChange}
               onKeyDown={handleKeyDown}
               onFocus={() => setIsOpen(true)}
+              onBlur={handleBlur}
               placeholder={dynamicPlaceholder}
               required={required}
               autoFocus={autoFocus}

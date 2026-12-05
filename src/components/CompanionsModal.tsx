@@ -56,9 +56,10 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
     sharedTrips,
     joinedOwners,
     selectTrip,
+    refreshSharedTrips,
     leaveSharedTripGroup
   } = usePacking();
-  const { isFr } = useLanguage();
+  const { lang, isFr } = useLanguage();
 
   const [companions, setCompanions] = useState<CompanionRecord[]>([]);
   const [incomingInvites, setIncomingInvites] = useState<CompanionInvite[]>([]);
@@ -120,7 +121,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
 
     setSubmitting(true);
     try {
-      await inviteCompanion({
+      const createdInvite = await inviteCompanion({
         ownerUid: user.uid,
         ownerEmail: user.email || '',
         ownerName: user.displayName || user.email || 'Traveler',
@@ -130,12 +131,56 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         existingCompanions: companions,
         ownerTripIds
       });
+
+      let emailErrorMsg = '';
+      try {
+        const idToken = await user.getIdToken();
+        const resp = await fetch('/api/companion-invite-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${idToken}`
+          },
+          body: JSON.stringify({
+            inviteId: createdInvite.id,
+            ownerUid: user.uid,
+            ownerName: createdInvite.ownerName,
+            ownerEmail: createdInvite.ownerEmail,
+            inviteeEmail: createdInvite.inviteeEmail,
+            lang
+          })
+        });
+        const respJson = await resp.json().catch(() => ({}));
+        if (!resp.ok || respJson?.ok === false) {
+          emailErrorMsg = respJson?.error || `HTTP ${resp.status}`;
+        }
+      } catch (emailErr: any) {
+        emailErrorMsg = emailErr?.message || 'Network error';
+      }
+
+      if (emailErrorMsg) {
+        // Roll back the companion slot so no orphaned pending slot blocks retries
+        await revokeCompanion({
+          ownerUid: user.uid,
+          companion: {
+            slotId: createdInvite.slotId,
+            inviteId: createdInvite.id,
+            ownerUid: user.uid,
+            inviteeEmail: createdInvite.inviteeEmail,
+            status: 'PENDING',
+            createdAt: createdInvite.createdAt,
+            updatedAt: createdInvite.updatedAt || createdInvite.createdAt
+          }
+        }).catch(() => {});
+        throw new Error(`EMAIL_DELIVERY_FAILED:${emailErrorMsg}`);
+      }
+
       setEmailInput('');
       setFeedback({
         type: 'success',
         message: isFr
-          ? 'Invitation envoyée ! Votre compagnon la verra dès sa connexion avec cette adresse courriel.'
-          : 'Invitation sent! Your companion will see it when they sign in with that email address.'
+          ? 'Invitation enregistrée et courriel envoyé ! Votre compagnon la verra dès sa connexion avec cette adresse courriel.'
+          : 'Invitation saved and email sent! Your companion will see it when they sign in with that email address.'
       });
     } catch (err: any) {
       const code = err?.message || '';
@@ -156,6 +201,14 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         msg = isFr
           ? 'Passez à Gold ou Platinum pour inviter des compagnons.'
           : 'Upgrade to Gold or Platinum to invite companions.';
+      } else if (code === 'INVITE_PERSISTENCE_FAILED') {
+        msg = isFr
+          ? 'La sauvegarde serveur de l’invitation a échoué. Veuillez réessayer.'
+          : 'Server confirmation for the invitation failed. Please try again.';
+      } else if (code.startsWith('EMAIL_DELIVERY_FAILED:')) {
+        msg = isFr
+          ? 'Le courriel d’invitation n’a pas pu être envoyé. L’invitation a été annulée — veuillez vérifier l’adresse ou réessayer.'
+          : 'The invitation email could not be delivered, so the invite was not kept. Please verify the address and try again.';
       }
       setFeedback({ type: 'error', message: msg });
     } finally {
@@ -174,6 +227,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         userEmail: user.email || '',
         userName: user.displayName || user.email || 'Companion'
       });
+      await refreshSharedTrips(invite.ownerUid).catch(() => []);
       setFeedback({
         type: 'success',
         message: isFr
@@ -225,30 +279,40 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
     }
   };
 
-  const handleOpenOwnerTrips = (owner: JoinedOwner) => {
-    const ownerTrip = sharedTrips.find((t) => t.ownerUid === owner.ownerUid);
-    if (ownerTrip) {
-      selectTrip(ownerTrip);
-      if (typeof window !== 'undefined') {
-        try {
-          window.dispatchEvent(
-            new CustomEvent('gateready:open-shared-trip', {
-              detail: { tripId: ownerTrip.id, ownerUid: owner.ownerUid }
-            })
-          );
-        } catch {}
+  const handleOpenOwnerTrips = async (owner: JoinedOwner) => {
+    setBusyActionId(owner.ownerUid);
+    setFeedback(null);
+    try {
+      let ownerTrip = sharedTrips.find((t) => t.ownerUid === owner.ownerUid);
+      if (!ownerTrip) {
+        const freshTrips = await refreshSharedTrips(owner.ownerUid).catch(() => []);
+        ownerTrip = freshTrips.find((t) => t.ownerUid === owner.ownerUid);
       }
-      if (onOpenSharedTrip) {
-        onOpenSharedTrip(ownerTrip.id);
+      if (ownerTrip) {
+        selectTrip(ownerTrip);
+        if (typeof window !== 'undefined') {
+          try {
+            window.dispatchEvent(
+              new CustomEvent('gateready:open-shared-trip', {
+                detail: { tripId: ownerTrip.id, ownerUid: owner.ownerUid }
+              })
+            );
+          } catch {}
+        }
+        if (onOpenSharedTrip) {
+          onOpenSharedTrip(ownerTrip.id);
+        }
+        onClose();
+      } else {
+        setFeedback({
+          type: 'error',
+          message: isFr
+            ? 'Ce voyageur n’a pas encore créé de voyage partagé actif.'
+            : 'This traveler does not have any active shared trips yet.'
+        });
       }
-      onClose();
-    } else {
-      setFeedback({
-        type: 'error',
-        message: isFr
-          ? 'Ce voyageur n’a pas encore créé de voyage partagé actif.'
-          : 'This traveler does not have any active shared trips yet.'
-      });
+    } finally {
+      setBusyActionId(null);
     }
   };
 
@@ -612,8 +676,9 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                             </button>
                             <button
                               type="button"
-                              onClick={() => handleOpenOwnerTrips(owner)}
-                              className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
+                              disabled={busyActionId === owner.ownerUid}
+                              onClick={() => void handleOpenOwnerTrips(owner)}
+                              className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                             >
                               <span>{isFr ? 'Ouvrir' : 'Open Shared Trips'}</span>
                               <ArrowRight className="w-3.5 h-3.5" />

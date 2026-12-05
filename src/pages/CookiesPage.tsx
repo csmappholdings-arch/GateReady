@@ -10,7 +10,7 @@ export const CookiesPage: React.FC = () => {
     <PageLayout pathname="/cookies">
       <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
         <Clock className="w-4 h-4 text-purple-600" />
-        <span>{isFr ? 'Dernière mise à jour : 24 octobre 2026' : 'Last updated: October 24, 2026'}</span>
+        <span>{isFr ? 'Dernière mise à jour : 4 décembre 2026' : 'Last updated: December 4, 2026'}</span>
       </div>
 
       <section className="space-y-3">
@@ -84,7 +84,7 @@ export const CookiesPage: React.FC = () => {
         </ul>
       </section>
 
-      {/* Advertising Notice */}
+      {/* Advertising & Analytics Notice */}
       <section className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
           <ShieldCheck className="w-5 h-5 text-purple-600" />
@@ -92,8 +92,8 @@ export const CookiesPage: React.FC = () => {
         </h2>
         <p className="text-xs">
           {isFr
-            ? 'GateReady ne déploie aucun réseau publicitaire de suivi comportemental. Si de la publicité ou des placements commandités de voyage étaient introduits ultérieurement pour soutenir l’offre gratuite, cette politique serait mise à jour pour préciser les témoins utilisés et les options de consentement.'
-            : 'GateReady does not currently deploy behavioral advertising tracking networks. If display advertising or sponsored travel partner placements are introduced in the future to support the free tier, this policy will be promptly updated to detail any advertising cookies, network partners, and consent options.'}
+            ? 'GateReady ne déploie aucun témoin analytique ni aucun témoin publicitaire aujourd’hui (aucun suivi comportemental ni témoin de mesure n’est actif sans votre consentement). Si des témoins analytiques ou publicitaires étaient un jour introduits, nous mettrions à jour cette politique et mettrions en place un mécanisme de consentement explicite avant qu’un tel témoin ne soit déposé.'
+            : 'GateReady sets no analytics or advertising cookies today (no behavioral ad networks or analytics tracking cookies are active without your consent). If analytics or advertising is ever introduced in the future, we will update this policy and have a consent mechanism in place before any such cookie is set.'}
         </p>
       </section>
 

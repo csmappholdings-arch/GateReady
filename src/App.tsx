@@ -146,6 +146,7 @@ function PackingAppContent() {
   const [addTripPreFill, setAddTripPreFill] = useState<{
     carrier?: string;
     seatClass?: string;
+    fareFamily?: string;
     originCity?: string;
     departureDate?: string;
     travelers?: string[];
@@ -741,6 +742,7 @@ function PackingAppContent() {
     setAddTripPreFill({
       originCity: config.originCity,
       carrier: config.airline,
+      fareFamily: config.fareFamilyId,
       departureDate: config.departureDate,
       travelers,
       bags: prefilledBags
@@ -1306,6 +1308,7 @@ function PackingAppContent() {
         initialOriginCity={addTripPreFill?.originCity}
         initialCarrier={addTripPreFill?.carrier}
         initialSeatClass={addTripPreFill?.seatClass}
+        initialFareFamily={addTripPreFill?.fareFamily || (editingTripId && currentTrip ? currentTrip.fareFamily : undefined)}
         initialDepartureDate={addTripPreFill?.departureDate}
         initialDepartureTime={editingTripId && currentTrip ? currentTrip.departureTime : undefined}
         initialReturnTripDate={editingTripId && currentTrip ? currentTrip.returnTripDate : undefined}

@@ -15,6 +15,7 @@ import {
   syncOwnerSharedIndex,
   leaveSharedOwner,
   fetchJoinedOwnersFromServer,
+  fetchOwnerSharedTripsFromServer,
   verifySharedTripAccessFromServer
 } from '../lib/companions';
 import { clearDemoLuggageProfiles } from '../utils/luggageLibrary';
@@ -40,6 +41,7 @@ interface PackingContextType {
   isVerifyingSharedTrip: boolean;
   clearSharedAccessRevoked: () => void;
   verifyAndOpenSharedTrip: (ownerUid: string, tripId: string) => Promise<boolean>;
+  refreshSharedTrips: (ownerUid?: string) => Promise<Trip[]>;
   leaveSharedTripGroup: (owner: JoinedOwner) => Promise<void>;
   currentTrip: Trip | null;
   selectedBagId: string | null;
@@ -587,7 +589,18 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     const tripsByOwner = new Map<string, Trip[]>();
     const emitAllShared = () => {
-      const merged = Array.from(tripsByOwner.values()).flat();
+      const merged = Array.from(tripsByOwner.values()).flat().map((st) => {
+        const local = recentLocalUpdatesRef.current.get(st.id);
+        if (local && Date.now() - local.updatedAt < 8000) {
+          return {
+            ...st,
+            ...local.trip,
+            fareFamily: local.trip.fareFamily,
+            modeProfiles: local.trip.modeProfiles || st.modeProfiles
+          };
+        }
+        return st;
+      });
       sharedTripsRef.current = merged;
       setSharedTrips(merged);
     };
@@ -604,7 +617,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           emitAllShared();
           const wasLeft = manualLeaveInProgressRef.current.has(revokedOwnerUid);
           handleOwnerRevocation(revokedOwnerUid, wasLeft ? 'left' : 'revoked');
-        }
+        },
+        user.uid
       )
     );
 
@@ -612,6 +626,75 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       unsubs.forEach((u) => u());
     };
   }, [user, joinedOwners, handleOwnerRevocation]);
+
+  const refreshSharedTrips = useCallback(async (targetOwnerUid?: string): Promise<Trip[]> => {
+    if (!user) return [];
+    const serverOwners = await fetchJoinedOwnersFromServer(user.uid);
+    const ownersList = serverOwners !== null ? serverOwners : joinedOwners;
+    if (serverOwners !== null) {
+      serverVerifiedOwnersRef.current = true;
+      setJoinedOwners(serverOwners);
+    }
+
+    const ownersToFetch = targetOwnerUid
+      ? ownersList.filter((o) => o.ownerUid === targetOwnerUid)
+      : ownersList;
+
+    if (ownersToFetch.length === 0) {
+      if (!targetOwnerUid) {
+        sharedTripsRef.current = [];
+        setSharedTrips([]);
+      }
+      return [];
+    }
+
+    const fetchedByOwner = new Map<string, Trip[]>();
+    for (const owner of ownersToFetch) {
+      const res = await fetchOwnerSharedTripsFromServer(owner);
+      if (res.status === 'ok') {
+        fetchedByOwner.set(owner.ownerUid, res.trips);
+      } else if (res.status === 'revoked') {
+        handleOwnerRevocation(owner.ownerUid, 'revoked');
+      }
+    }
+
+    const mergedFresh: Trip[] = [];
+    const validOwnerIds = new Set(ownersList.map((o) => o.ownerUid));
+    sharedTripsRef.current.forEach((existing) => {
+      if (existing.ownerUid && validOwnerIds.has(existing.ownerUid) && !fetchedByOwner.has(existing.ownerUid)) {
+        mergedFresh.push(existing);
+      }
+    });
+    fetchedByOwner.forEach((list) => {
+      list.forEach((st) => {
+        const local = recentLocalUpdatesRef.current.get(st.id);
+        if (local && Date.now() - local.updatedAt < 8000) {
+          mergedFresh.push({
+            ...st,
+            ...local.trip,
+            fareFamily: local.trip.fareFamily,
+            modeProfiles: local.trip.modeProfiles || st.modeProfiles
+          });
+        } else {
+          mergedFresh.push(st);
+        }
+      });
+    });
+
+    sharedTripsRef.current = mergedFresh;
+    setSharedTrips(mergedFresh);
+    return targetOwnerUid ? (fetchedByOwner.get(targetOwnerUid) || []) : mergedFresh;
+  }, [user, joinedOwners, handleOwnerRevocation]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const onRefreshShared = (evt: Event) => {
+      const detail = (evt as CustomEvent<{ ownerUid?: string }>).detail;
+      void refreshSharedTrips(detail?.ownerUid);
+    };
+    window.addEventListener('gateready:refresh-shared-trips', onRefreshShared);
+    return () => window.removeEventListener('gateready:refresh-shared-trips', onRefreshShared);
+  }, [refreshSharedTrips]);
 
   // Cloud helper to persist a trip mutation (supports both owned trips and companion-shared trips)
   const persistTripToCloud = useCallback((updatedTrip: Trip) => {
@@ -1718,6 +1801,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         isVerifyingSharedTrip,
         clearSharedAccessRevoked,
         verifyAndOpenSharedTrip,
+        refreshSharedTrips,
         leaveSharedTripGroup,
         currentTrip,
         selectedBagId,

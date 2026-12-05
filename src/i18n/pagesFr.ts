@@ -710,10 +710,10 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
 
   if (normalizedPath === '/cookies') {
     return `
-      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 24 octobre 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 4 décembre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique sur les témoins et le stockage</h2>
-        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca), exploité par CSM App Holdings, utilise le stockage local du navigateur pour enregistrer vos voyages (gateready_trips_data_v2), votre langue (gateready_lang) et vos préférences d’unités (lb/kg, °C/°F). Les sessions d’authentification utilisent Firebase et les paiements utilisent les témoins sécurisés de Lemon Squeezy.</p>
+        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca), exploité par CSM App Holdings, utilise le stockage local du navigateur pour enregistrer vos voyages (gateready_trips_data_v2), votre langue (gateready_lang) et vos préférences d’unités (lb/kg, °C/°F). Les sessions d’authentification utilisent les jetons essentiels de Firebase et les paiements utilisent les témoins sécurisés de Lemon Squeezy. GateReady ne dépose aucun témoin analytique ni publicitaire aujourd’hui ; si de l’analytique ou de la publicité devait être ajoutée, cette politique serait mise à jour et un mécanisme de consentement serait en place avant le dépôt de tout témoin.</p>
         <p class="text-xs text-slate-600">Des questions ? Écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
