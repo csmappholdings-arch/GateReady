@@ -1,6 +1,6 @@
 # Stripe Checkout Integration Guide
 
-GateReady uses **Stripe Hosted Checkout** (`ui_mode: "hosted_page"`, `managed_payments: { enabled: true }`) and **Stripe Customer Portal** served directly from the Cloudflare Worker entry (`src/worker.ts`, configured via `wrangler.toml` with Workers Static Assets `./dist`) in production and mirrored in local Express (`server.ts`) for development, across both English (`/`) and French (`/fr/`) routes.
+GateReady uses **Stripe Hosted Checkout** (`ui_mode: "hosted_page"`, `managed_payments: { enabled: true }`) and **Stripe Customer Portal** served directly from the Cloudflare Worker entry (`src/worker.ts`, configured via `wrangler.toml` with `keep_vars = true` and Workers Static Assets `./dist`) in production and mirrored in local Express (`server.ts`) for development, across both English (`/`) and French (`/fr/`) routes. Production deploys via `npm run deploy` (`scripts/deploy-worker.mjs`) bind all 10 required secrets with `wrangler secret put` prior to `npm run build && npx wrangler deploy`.
 
 ---
 
