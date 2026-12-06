@@ -230,7 +230,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
 
   return createPortal(
     <div 
-      className="fixed inset-0 z-[99999] overflow-y-auto p-4 sm:p-6 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200 flex items-center justify-center min-h-screen cursor-pointer"
+      className="fixed inset-0 z-[100020] overflow-y-auto p-4 sm:p-6 bg-slate-950/80 backdrop-blur-sm animate-in fade-in duration-200 flex items-center justify-center min-h-screen cursor-pointer"
       style={{ margin: 0 }}
       onClick={(e) => {
         if (e.target === e.currentTarget) {
@@ -239,7 +239,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
       }}
     >
       <div 
-        className="w-full max-w-md my-auto bg-white dark:bg-slate-900 rounded-3xl border border-purple-100 dark:border-purple-900/60 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] cursor-default relative z-[100000]"
+        className="w-full max-w-md my-auto bg-white dark:bg-slate-900 rounded-3xl border border-purple-100 dark:border-purple-900/60 shadow-2xl overflow-hidden flex flex-col max-h-[90vh] cursor-default relative z-[100021]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Compact, Clean Header */}

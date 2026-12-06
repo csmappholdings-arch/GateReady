@@ -21,6 +21,7 @@ import {
   handleCompanionInviteEmailRequest,
   handleSendPackingListRequest
 } from '../functions/lib/emailHandlers';
+import { handleDebugEnvRequest } from '../functions/lib/debugEnv';
 
 export interface AssetsFetcher {
   fetch(input: Request | string, init?: RequestInit): Promise<Response>;
@@ -290,6 +291,20 @@ async function handleApiRequest(request: Request, env: WorkerEnv, pathname: stri
           500
         );
       }
+      break;
+    }
+
+    case '/api/debug-env': {
+      if (method !== 'GET') {
+        response = methodNotAllowed(['GET', 'OPTIONS']);
+        break;
+      }
+      const result = handleDebugEnvRequest({
+        env,
+        cronSecretHeader: request.headers.get('X-Cron-Secret'),
+        bearerToken: extractBearerTokenFromHeaders((name) => request.headers.get(name))
+      });
+      response = apiJson(result.body, result.status, { 'Cache-Control': 'no-store' });
       break;
     }
 

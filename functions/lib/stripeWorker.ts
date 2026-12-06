@@ -79,7 +79,12 @@ export function normalizeAppLang(raw: unknown): AppLang {
 
 export function getStripeSecretKey(env: StripeWorkerEnv): string | null {
   const secret = String(env.STRIPE_SECRET_KEY || '').trim();
-  if (!secret || secret === 'sk_test_...' || secret === 'sk_live_...' || !secret.startsWith('sk_')) {
+  const isPlaceholder =
+    secret === 'sk_test_...' ||
+    secret === 'sk_live_...' ||
+    secret === 'rk_test_...' ||
+    secret === 'rk_live_...';
+  if (!secret || isPlaceholder || (!secret.startsWith('sk_') && !secret.startsWith('rk_'))) {
     return null;
   }
   return secret;
@@ -361,18 +366,18 @@ function pemToArrayBuffer(pem: string): ArrayBuffer {
   return bytes.buffer;
 }
 
-let cachedServiceToken: { token: string; expiresAtMs: number; projectId: string } | null = null;
+let cachedServiceToken: {
+  cacheKey: string;
+  token: string;
+  expiresAtMs: number;
+  projectId: string;
+} | null = null;
 
 export async function getFirestoreServiceAuth(
   env: StripeWorkerEnv
 ): Promise<{ token: string; projectId: string } | null> {
   if (!env.FIREBASE_SERVICE_ACCOUNT_JSON) {
     return null;
-  }
-
-  const nowMs = Date.now();
-  if (cachedServiceToken && cachedServiceToken.expiresAtMs - 120_000 > nowMs) {
-    return { token: cachedServiceToken.token, projectId: cachedServiceToken.projectId };
   }
 
   let sa: { client_email?: string; private_key?: string; project_id?: string };
@@ -389,6 +394,16 @@ export async function getFirestoreServiceAuth(
   }
 
   const projectId = String(env.FIREBASE_PROJECT_ID || sa.project_id || DEFAULT_FIREBASE_PROJECT).trim();
+  const cacheKey = `${sa.client_email}:${projectId}`;
+  const nowMs = Date.now();
+  if (
+    cachedServiceToken &&
+    cachedServiceToken.cacheKey === cacheKey &&
+    cachedServiceToken.expiresAtMs - 120_000 > nowMs
+  ) {
+    return { token: cachedServiceToken.token, projectId: cachedServiceToken.projectId };
+  }
+
   const iat = Math.floor(nowMs / 1000);
   const exp = iat + 3600;
 
@@ -432,6 +447,7 @@ export async function getFirestoreServiceAuth(
   if (!tokenData.access_token) return null;
 
   cachedServiceToken = {
+    cacheKey,
     token: tokenData.access_token,
     projectId,
     expiresAtMs: nowMs + (tokenData.expires_in || 3600) * 1000

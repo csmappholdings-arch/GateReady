@@ -833,7 +833,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       bypassValueMoment?: boolean;
     }
   ) => {
-    if (!hasReachedValueMoment() && !options?.bypassValueMoment) {
+    if (!hasReachedValueMoment() && !options?.bypassValueMoment && !options?.userInitiated) {
       if (typeof window !== 'undefined') {
         const neutralNotice =
           options?.preValueNotice ||

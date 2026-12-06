@@ -14,6 +14,7 @@ import {
   handleStripeWebhookRequest,
   resolveAppOrigin
 } from './functions/lib/stripeWorker';
+import { handleDebugEnvRequest } from './functions/lib/debugEnv';
 import { getPageHtmlContent, getNotFoundPageHtml } from './src/pages/serverPagesHtml';
 import { getAirlineGuideByAnySlug } from './src/data/airlineGuidesData';
 import { buildStructuredDataGraph, getCanonicalUrl } from './src/pages/structuredData';
@@ -1083,6 +1084,23 @@ app.get('/api/checkout-session-status', async (req: Request, res: Response) => {
     env: getProcessStripeEnv(),
     sessionId
   });
+  return res.status(result.status).json(result.body);
+});
+
+// Env Binding Presence Diagnostic (names & booleans only, never values)
+app.get('/api/debug-env', (req: Request, res: Response) => {
+  const env = getProcessStripeEnv();
+  const bearerToken = extractBearerTokenFromHeaders((name) => {
+    const val = req.headers[name.toLowerCase()];
+    return Array.isArray(val) ? val[0] : val || null;
+  });
+  const cronHeader = typeof req.headers['x-cron-secret'] === 'string' ? req.headers['x-cron-secret'] : null;
+  const result = handleDebugEnvRequest({
+    env,
+    cronSecretHeader: cronHeader,
+    bearerToken
+  });
+  res.setHeader('Cache-Control', 'no-store');
   return res.status(result.status).json(result.body);
 });
 

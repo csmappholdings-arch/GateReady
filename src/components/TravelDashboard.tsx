@@ -466,7 +466,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
 
-          {!isPro && (
+          {(!isPro || Boolean(planLimits.nextUpgrade)) && (
             <div className="flex items-center gap-2 shrink-0">
               {planLimits.nextUpgrade && (
                 <button
@@ -484,6 +484,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                           : `Upgrade to ${planLimits.nextUpgrade} for more active trips and companion luggage sharing.`,
                       {
                         context: 'plans',
+                        userInitiated: true,
+                        defaultShowPlans: true,
                         preValueNotice: isFr
                           ? 'Terminez d’abord de préparer ce voyage — ou consultez tous les forfaits sur la page Tarifs.'
                           : 'Finish packing this trip first — or view all plans on the Pricing page.'

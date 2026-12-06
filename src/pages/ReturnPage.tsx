@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, AlertCircle, Loader2, ArrowRight, Crown } from 'lucide-react';
 import { PageLayout } from './PageLayout';
 import { useLanguage } from '../i18n/LanguageContext';
+import { useAuthOptional } from '../context/AuthContext';
 import { useSubscriptionOptional, BillingCycle, PaidTier } from '../context/SubscriptionContext';
 import { fetchCheckoutSessionStatus, STRIPE_PLAN_METADATA } from '../lib/stripeCheckout';
 
 export const ReturnPage: React.FC = () => {
   const { isFr, lPath } = useLanguage();
+  const auth = useAuthOptional();
   const subscription = useSubscriptionOptional();
 
   const [state, setState] = useState<'loading' | 'complete' | 'open' | 'error'>('loading');
@@ -14,6 +16,8 @@ export const ReturnPage: React.FC = () => {
   const [cycle, setCycle] = useState<BillingCycle>('yearly');
   const [customerEmail, setCustomerEmail] = useState<string | null>(null);
   const [errorMessage, setErrorMessage] = useState<string>('');
+  const [verifiedCheckout, setVerifiedCheckout] = useState<{ tier: PaidTier; cycle: BillingCycle } | null>(null);
+  const syncedKeyRef = useRef<string | null>(null);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -32,7 +36,7 @@ export const ReturnPage: React.FC = () => {
 
     let cancelled = false;
     fetchCheckoutSessionStatus(sessionId)
-      .then(async (statusRes) => {
+      .then((statusRes) => {
         if (cancelled) return;
         setTier(statusRes.tier);
         setCycle(statusRes.cycle);
@@ -40,9 +44,7 @@ export const ReturnPage: React.FC = () => {
 
         const paid = statusRes.payment_status === 'paid' || statusRes.payment_status === 'no_payment_required';
         if (statusRes.status === 'complete' && paid) {
-          if (subscription?.upgradeToTier) {
-            await subscription.upgradeToTier(statusRes.tier, statusRes.cycle);
-          }
+          setVerifiedCheckout({ tier: statusRes.tier, cycle: statusRes.cycle });
           setState('complete');
         } else if (statusRes.status === 'open') {
           setState('open');
@@ -70,7 +72,15 @@ export const ReturnPage: React.FC = () => {
     return () => {
       cancelled = true;
     };
-  }, [isFr]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isFr]);
+
+  useEffect(() => {
+    if (!verifiedCheckout || !subscription?.upgradeToTier) return;
+    const uidKey = auth?.user?.uid ? `uid:${auth.user.uid}` : 'guest';
+    if (syncedKeyRef.current === uidKey) return;
+    syncedKeyRef.current = uidKey;
+    void subscription.upgradeToTier(verifiedCheckout.tier, verifiedCheckout.cycle);
+  }, [verifiedCheckout, auth?.user?.uid, subscription]);
 
   const planMeta = STRIPE_PLAN_METADATA[tier];
 
