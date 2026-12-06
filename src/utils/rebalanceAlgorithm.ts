@@ -4,8 +4,9 @@ import {
   LBS_TO_KG,
   round1,
   getBagWeightBreakdown,
-  getDisplayLimitNumber,
-  computeBagWeightStatus
+  computeBagWeightStatus,
+  computeCombinedCabinWeightStatus,
+  CombinedCabinWeightStatus
 } from './bagWeightAnalysis';
 import { scanItemForLiquids } from './liquidScanner';
 import { AppLang, detectLangFromPath } from '../i18n/config';
@@ -19,6 +20,7 @@ export interface BagWeightSnapshot {
   itemsLbs: number;
   totalLbs: number;
   limitLbs: number | null;
+  isCombinedCabinCap?: boolean;
   displayTare: number;
   displayContents: number;
   displayTotal: number;
@@ -63,6 +65,7 @@ export interface SuggestedMove {
 export interface RebalanceComputationResult {
   weightUnit: 'LBS' | 'KG';
   snapshots: BagWeightSnapshot[];
+  combinedCabinStatus: CombinedCabinWeightStatus | null;
   suggestedMoves: SuggestedMove[];
   allBagsBalanced: boolean;
   singleBagOnly: boolean;
@@ -234,6 +237,7 @@ export function computeBagSnapshot(
     itemsLbs: status.itemsLbs,
     totalLbs: status.displayedWeightLbs,
     limitLbs: status.limitLbs,
+    isCombinedCabinCap: status.isCombinedCabinCap,
     displayTare: status.displayTareNumber,
     displayContents: status.displayItemsNumber,
     displayTotal: status.displayWeightNumber,
@@ -259,6 +263,14 @@ export function computeRebalanceSuggestions(
   const isFr = effectiveLang === 'fr-CA';
   const bags = trip.bags || [];
 
+  const combinedCabinStatus = computeCombinedCabinWeightStatus(
+    bags,
+    weightUnit,
+    trip.companyName,
+    trip.travelType,
+    effectiveLang
+  );
+
   if (bags.length <= 1) {
     const singleSnapshot = bags.map((b) =>
       computeBagSnapshot(b, trip.companyName, trip.travelType, weightUnit, effectiveLang)
@@ -266,8 +278,9 @@ export function computeRebalanceSuggestions(
     return {
       weightUnit,
       snapshots: singleSnapshot,
+      combinedCabinStatus,
       suggestedMoves: [],
-      allBagsBalanced: !singleSnapshot.some((s) => s.isOverweight),
+      allBagsBalanced: !singleSnapshot.some((s) => s.isOverweight) && !combinedCabinStatus?.isOverweight,
       singleBagOnly: true,
       unweightedItemsCount: 0,
       noSafeMoveReason: isFr
@@ -282,12 +295,16 @@ export function computeRebalanceSuggestions(
   );
   const overweightBags = snapshots.filter((s) => s.isOverweight);
   const nearLimitBags = snapshots.filter((s) => s.isNearLimit && !s.isOverweight);
+  const combinedCabinTriggered = Boolean(
+    combinedCabinStatus && (combinedCabinStatus.isOverweight || combinedCabinStatus.isNearLimit)
+  );
 
-  // If no bag is overweight or near limit, bags are already balanced!
-  if (overweightBags.length === 0 && nearLimitBags.length === 0) {
+  // If no bag (nor combined cabin pool) is overweight or near limit, bags are already balanced!
+  if (overweightBags.length === 0 && nearLimitBags.length === 0 && !combinedCabinTriggered) {
     return {
       weightUnit,
       snapshots,
+      combinedCabinStatus,
       suggestedMoves: [],
       allBagsBalanced: true,
       singleBagOnly: false,
@@ -297,12 +314,36 @@ export function computeRebalanceSuggestions(
   }
 
   let unweightedItemsCount = 0;
-  const bagsToLighten = overweightBags.length > 0 ? overweightBags : nearLimitBags;
+  const bagsToLightenMap = new Map<string, BagWeightSnapshot>();
+  for (const s of overweightBags.length > 0 ? overweightBags : nearLimitBags) {
+    bagsToLightenMap.set(s.bagId, s);
+  }
+  if (combinedCabinStatus && (combinedCabinStatus.isOverweight || (overweightBags.length === 0 && combinedCabinStatus.isNearLimit))) {
+    const cabinSnaps = snapshots
+      .filter((s) => s.type === 'CARRY_ON' || s.type === 'PERSONAL')
+      .sort((a, b) => b.displayTotal - a.displayTotal);
+    for (const s of cabinSnaps) {
+      bagsToLightenMap.set(s.bagId, s);
+    }
+  }
+  const bagsToLighten = Array.from(bagsToLightenMap.values());
 
   // Track simulated items in each bag so predictions and post-apply displayed weights match 1:1
   const simulatedBagItems = new Map<string, PackingItem[]>(
     bags.map((b) => [b.id, [...(b.items || [])]])
   );
+  const getSimulatedCombinedCabinDisplay = (): number => {
+    if (!combinedCabinStatus) return 0;
+    return round1(
+      bags
+        .filter((b) => b.type === 'CARRY_ON' || b.type === 'PERSONAL')
+        .reduce((sum, b) => {
+          const items = simulatedBagItems.get(b.id) || b.items || [];
+          return sum + calculateBagTotalWeightInUnit({ ...b, items }, weightUnit);
+        }, 0)
+    );
+  };
+  const combinedLimitDisplay = combinedCabinStatus ? combinedCabinStatus.displayLimitNumber : null;
   const suggestedMoves: SuggestedMove[] = [];
 
   for (const sourceSnapshot of bagsToLighten) {
@@ -313,6 +354,7 @@ export function computeRebalanceSuggestions(
     const sourceLimitLbs = sourceSnapshot.limitLbs;
     if (sourceLimitDisplay === null || sourceLimitLbs === null) continue;
 
+    const isSourceCabin = sourceBag.type === 'CARRY_ON' || sourceBag.type === 'PERSONAL';
     let currentSourceItems = simulatedBagItems.get(sourceBag.id) || [...sourceBag.items];
     let currentSourceDisplay = calculateBagTotalWeightInUnit(
       { ...sourceBag, items: currentSourceItems },
@@ -320,7 +362,17 @@ export function computeRebalanceSuggestions(
     );
     let currentSourceLbs = calculateBagTotalWeightLbs({ ...sourceBag, items: currentSourceItems });
 
-    if (currentSourceDisplay <= sourceLimitDisplay) continue;
+    const needsLightening = () => {
+      const individualOver = currentSourceDisplay > sourceLimitDisplay;
+      const combinedOver =
+        Boolean(combinedCabinStatus) &&
+        combinedLimitDisplay !== null &&
+        isSourceCabin &&
+        getSimulatedCombinedCabinDisplay() > combinedLimitDisplay;
+      return individualOver || combinedOver;
+    };
+
+    if (!needsLightening()) continue;
 
     const candidateDestBags = snapshots.filter((d) => d.bagId !== sourceSnapshot.bagId);
 
@@ -360,13 +412,21 @@ export function computeRebalanceSuggestions(
     candidateItems.sort((a, b) => b.weightDisplay - a.weightDisplay);
 
     for (const cand of candidateItems) {
-      if (currentSourceDisplay <= sourceLimitDisplay) break;
+      if (!needsLightening()) break;
 
       for (const destSnapshot of candidateDestBags) {
-        if (currentSourceDisplay <= sourceLimitDisplay || cand.quantity <= 0) break;
+        if (!needsLightening() || cand.quantity <= 0) break;
 
         const destBag = bags.find((b) => b.id === destSnapshot.bagId);
         if (!destBag) continue;
+
+        const isDestCabin = destBag.type === 'CARRY_ON' || destBag.type === 'PERSONAL';
+
+        // Combined cabin cap (ANA/JAL 22 lb / 10 kg): shifting between Carry-On and Personal Item
+        // does not reduce combined cabin weight and cannot bypass the combined cabin ceiling.
+        if (combinedCabinStatus && isSourceCabin && isDestCabin) {
+          continue;
+        }
 
         const currentDestItems = simulatedBagItems.get(destBag.id) || [...destBag.items];
         const currentDestDisplay = calculateBagTotalWeightInUnit(
@@ -390,17 +450,33 @@ export function computeRebalanceSuggestions(
           continue;
         }
 
-        const excessDisplay = Math.max(0, round1(currentSourceDisplay - sourceLimitDisplay));
+        const currentCombinedDisplay = getSimulatedCombinedCabinDisplay();
+        const combinedExcess =
+          combinedCabinStatus && combinedLimitDisplay !== null && isSourceCabin
+            ? Math.max(0, round1(currentCombinedDisplay - combinedLimitDisplay))
+            : 0;
+        const individualExcess = Math.max(0, round1(currentSourceDisplay - sourceLimitDisplay));
+        const excessDisplay = Math.max(individualExcess, combinedExcess);
+
         const stepUnitDisplay = Math.max(
           0.1,
           round1(weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs)
         );
         const unitsNeeded =
           cand.quantity > 1 ? Math.max(1, Math.ceil(excessDisplay / stepUnitDisplay)) : 1;
-        const maxDestUnits =
+
+        let maxDestUnits =
           destLimitDisplay === null
             ? cand.quantity
             : Math.floor((destLimitDisplay - currentDestDisplay + 1e-6) / stepUnitDisplay);
+
+        // If moving from CHECKED into a cabin bag under ANA/JAL combined rule, enforce combined cabin headroom
+        if (combinedCabinStatus && combinedLimitDisplay !== null && !isSourceCabin && isDestCabin) {
+          const combinedHeadroomUnits = Math.floor(
+            (combinedLimitDisplay - currentCombinedDisplay + 1e-6) / stepUnitDisplay
+          );
+          maxDestUnits = Math.min(maxDestUnits, combinedHeadroomUnits);
+        }
 
         if (maxDestUnits < 1) {
           continue;
@@ -418,11 +494,20 @@ export function computeRebalanceSuggestions(
           weightUnit
         );
 
-        while (
-          destLimitDisplay !== null &&
-          prospectiveDestDisplay > destLimitDisplay &&
-          moveQty > 1
-        ) {
+        const exceedsDestOrCombined = () => {
+          if (destLimitDisplay !== null && prospectiveDestDisplay > destLimitDisplay) {
+            return true;
+          }
+          if (combinedCabinStatus && combinedLimitDisplay !== null && !isSourceCabin && isDestCabin) {
+            const deltaDisplay = round1(prospectiveDestDisplay - currentDestDisplay);
+            if (round1(currentCombinedDisplay + deltaDisplay) > combinedLimitDisplay) {
+              return true;
+            }
+          }
+          return false;
+        };
+
+        while (exceedsDestOrCombined() && moveQty > 1) {
           moveQty -= 1;
           movedItem = { ...cand.item, quantity: moveQty };
           prospectiveDestItems = [...currentDestItems, movedItem];
@@ -432,7 +517,7 @@ export function computeRebalanceSuggestions(
           );
         }
 
-        if (destLimitDisplay !== null && prospectiveDestDisplay > destLimitDisplay) {
+        if (exceedsDestOrCombined()) {
           continue;
         }
 
@@ -515,7 +600,7 @@ export function computeRebalanceSuggestions(
         simulatedBagItems.set(sourceBag.id, prospectiveSourceItems);
         simulatedBagItems.set(destBag.id, prospectiveDestItems);
 
-        if (currentSourceDisplay <= sourceLimitDisplay || cand.quantity <= 0) {
+        if (!needsLightening() || cand.quantity <= 0) {
           break;
         }
       }
@@ -528,8 +613,13 @@ export function computeRebalanceSuggestions(
       const b = bags.find((bag) => bag.id === s.bagId);
       return b && b.items.length > 0 && b.items.every((i) => isEssentialItem(i));
     });
+    const hasCheckedBag = bags.some((b) => b.type === 'CHECKED');
 
-    if (hasOnlyEssentialsLeft) {
+    if (combinedCabinStatus?.isOverweight && !hasCheckedBag) {
+      noSafeMoveReason = isFr
+        ? `${combinedCabinStatus.policy.airlineLabel} applique une limite combinée de 22 lb (10 kg) pour le bagage de cabine et l’article personnel réunis. Déplacer des articles entre ces deux sacs ne réduit pas le poids total en cabine — ajoutez un bagage enregistré ou retirez des articles.`
+        : `${combinedCabinStatus.policy.airlineLabel} enforces one combined 22 lbs (10 kg) cap across Carry-On + Personal Item. Moving items between cabin bags cannot lower the combined weight — add a Checked Bag or remove items.`;
+    } else if (hasOnlyEssentialsLeft) {
       noSafeMoveReason = isFr
         ? 'Aucun déplacement sûr trouvé — retirez un article ou réorganisez manuellement. Les articles restants en excédent incluent des documents essentiels ou des médicaments qui ne doivent pas être mis en bagage enregistré.'
         : 'No safe move found — remove an item or repack by hand. Remaining overweight items include essential documents or medications that cannot be placed into checked luggage.';
@@ -543,6 +633,7 @@ export function computeRebalanceSuggestions(
   return {
     weightUnit,
     snapshots,
+    combinedCabinStatus,
     suggestedMoves,
     allBagsBalanced: false,
     singleBagOnly: false,

@@ -194,27 +194,28 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     return feeResult.usdEquivalentNote || null;
   }, [feeResult]);
 
-  // Fee-bearing bag count
-  const feeBearingBags = useMemo(() => {
-    if (!feeResult) return [];
-    return feeResult.breakdown.filter((b) => b.subtotal > 0 || (b.bagType === 'CHECKED' && b.baseFee > 0));
-  }, [feeResult]);
-
+  // Selected bag count summary shown next to estimated total
   const feeSummaryBagCountText = useMemo(() => {
-    const count = feeBearingBags.length;
-    if (count === 0) return isFr ? 'aucun bagage payant' : 'no fee-bearing bags';
-    const allChecked = feeBearingBags.every((b) => b.bagType === 'CHECKED');
-    if (count === 1) {
-      return isFr ? (allChecked ? '1 bagage enregistré' : '1 bagage') : (allChecked ? '1 checked bag' : '1 bag');
+    const parts: string[] = [];
+    if (checkedCount > 0) {
+      parts.push(
+        isFr
+          ? `${checkedCount} ${checkedCount === 1 ? 'bagage enregistré' : 'bagages enregistrés'}`
+          : `${checkedCount} ${checkedCount === 1 ? 'checked bag' : 'checked bags'}`
+      );
     }
-    return isFr
-      ? allChecked
-        ? `${count} bagages enregistrés`
-        : `${count} bagages payants`
-      : allChecked
-        ? `${count} checked bags`
-        : `${count} fee-bearing bags`;
-  }, [feeBearingBags, isFr]);
+    if (carryOnCount > 0) {
+      parts.push(
+        isFr
+          ? `${carryOnCount} ${carryOnCount === 1 ? 'bagage de cabine' : 'bagages de cabine'}`
+          : `${carryOnCount} ${carryOnCount === 1 ? 'carry-on' : 'carry-ons'}`
+      );
+    }
+    if (parts.length === 0) {
+      return isFr ? 'aucun bagage sélectionné' : 'no bags selected';
+    }
+    return parts.join(' + ');
+  }, [checkedCount, carryOnCount, isFr]);
 
   useEffect(() => {
     const meta = getPageMetaForLang('/baggage-fee-calculator/', lang);

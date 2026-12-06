@@ -260,7 +260,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
           <div className="flex items-center gap-1.5 mb-1 pr-8">
             <Cloud className="w-4 h-4 text-purple-200" />
             <span className="text-[10px] font-black uppercase tracking-wider text-purple-200">
-              {isFr ? 'Synchronisation infonuagique multi-appareils' : 'Cross-Device Cloud Sync'}
+              {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}
             </span>
           </div>
 

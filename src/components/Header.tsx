@@ -112,6 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
   const [resentVerification, setResentVerification] = useState(false);
   const { 
     isPro, 
+    isStripeSubscribed,
     tier, 
     openPaywall, 
     cancelSubscription, 
@@ -154,6 +155,45 @@ export const Header: React.FC<HeaderProps> = ({
   const [portalLoading, setPortalLoading] = useState(false);
   const [portalError, setPortalError] = useState<string | null>(null);
 
+  const canManageStripePortal = Boolean(
+    user &&
+    !isMasterKey &&
+    !manualLicenseKey &&
+    (isStripeSubscribed || (isPro && !isTrialActive && !isReferralPlatinumActive))
+  );
+  const isPaidUpgradable = Boolean(
+    isPro &&
+    !isTrialActive &&
+    !isReferralPlatinumActive &&
+    (tier === 'SILVER' || tier === 'GOLD')
+  );
+  const canShowPlansOrUpgrade = Boolean(
+    !isPro || isTrialActive || isReferralPlatinumActive || tier === 'SILVER' || tier === 'GOLD'
+  );
+
+  const openReferralModal = () => {
+    if (onOpenReferral) {
+      onOpenReferral();
+    } else if (typeof window !== 'undefined') {
+      window.dispatchEvent(new CustomEvent('gateready:open-referral'));
+    }
+  };
+
+  const openPlansOrUpgrade = () => {
+    if (!isPro && !hasReachedValueMoment() && typeof window !== 'undefined') {
+      window.location.href = lPath('/pricing');
+      return;
+    }
+    openPaywall(
+      isPro && !isPaidUpgradable
+        ? isFr
+          ? `${trialCtaLabel} — ${trialTermsText} Comparez Silver, Gold et Platinum à tout moment.`
+          : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Compare Silver, Gold, and Platinum anytime.`
+        : undefined,
+      { defaultShowPlans: true, userInitiated: true, context: 'plans' }
+    );
+  };
+
   const openManageSubscription = async () => {
     if (!user) {
       setAccountSyncModalMode('signin');
@@ -172,6 +212,12 @@ export const Header: React.FC<HeaderProps> = ({
       });
       if (typeof window !== 'undefined' && session.url) {
         window.location.assign(session.url);
+      } else {
+        setPortalError(
+          isFr
+            ? 'Impossible d’ouvrir le portail d’abonnement Stripe pour le moment.'
+            : 'Unable to open the Stripe billing portal right now.'
+        );
       }
     } catch (err) {
       const e = err as Error & { code?: string };
@@ -755,27 +801,35 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
 
-          {/* Plans Button (only shown for Free / guest users) */}
-          {!isPro && (
+          {/* Free Month Referral Pill (Guest + Signed-In) */}
+          <button
+            type="button"
+            onClick={openReferralModal}
+            className="hidden sm:inline-flex h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-fuchsia-300/40 text-white text-xs font-bold items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
+            title={isFr ? 'Parrainer un ami · 1 mois gratuit de Platinum' : 'Refer a friend · 1 Free Month of Platinum'}
+          >
+            <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+            <span className="whitespace-nowrap">{isFr ? 'Mois gratuit' : 'Free Month'}</span>
+          </button>
+
+          {/* Plans / Upgrade Button (Free, guest, trial, referral, Silver, Gold) */}
+          {canShowPlansOrUpgrade && (
             <button
               type="button"
-              onClick={() => {
-                if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                  window.location.href = lPath('/pricing');
-                  return;
-                }
-                openPaywall(
-                  isFr
-                    ? `${trialCtaLabel} — ${trialTermsText} Débloquez les bagages illimités, les voyages multiples et les listes multi-voyageurs.`
-                    : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Unlock unlimited bags, active trips, and multi-traveler packing.`,
-                  { context: 'plans' }
-                );
-              }}
+              onClick={openPlansOrUpgrade}
               className="h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-xs font-bold flex items-center gap-1.5 shadow-md shadow-fuchsia-600/25 active:scale-95 transition-all cursor-pointer border border-fuchsia-400/40"
-              title={isFr ? 'Voir les forfaits GateReady' : 'View GateReady Plans'}
+              title={
+                isPaidUpgradable
+                  ? (isFr ? 'Mettre à niveau votre forfait GateReady' : 'Upgrade your GateReady plan')
+                  : (isFr ? 'Voir les forfaits GateReady' : 'View GateReady Plans')
+              }
             >
               <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-              <span>{isFr ? 'Forfaits' : 'Plans'}</span>
+              <span>
+                {isPaidUpgradable
+                  ? (isFr ? 'Mettre à niveau' : 'Upgrade')
+                  : (isFr ? 'Forfaits' : 'Plans')}
+              </span>
             </button>
           )}
 
@@ -803,6 +857,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => {
+                  setPortalError(null);
                   setUserMenuOpen(!userMenuOpen);
                   setSettingsOpen(false);
                   setPlanMenuOpen(false);
@@ -941,28 +996,54 @@ export const Header: React.FC<HeaderProps> = ({
                   </div>
 
                   {isTrialActive ? (
-                    <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 text-xs space-y-1">
-                      <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200 text-[11px]">
-                        <Crown className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                        <span>{isFr ? `Essai Platinum · ${trialTimeLeftText}` : `Platinum trial · ${trialTimeLeftText}`}</span>
+                    <div className="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/80 text-xs space-y-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200 text-[11px]">
+                          <Crown className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
+                          <span>{isFr ? `Essai Platinum · ${trialTimeLeftText}` : `Platinum trial · ${trialTimeLeftText}`}</span>
+                        </div>
+                        <p className="text-[10px] text-amber-800/90 dark:text-amber-300/90 leading-snug">
+                          {isFr
+                            ? 'Revient automatiquement au forfait Free le 7e jour. Sans carte, sans frais.'
+                            : 'Returns to Free automatically on day 7. No card, no charge.'}
+                        </p>
                       </div>
-                      <p className="text-[10px] text-amber-800/90 dark:text-amber-300/90 leading-snug">
-                        {isFr
-                          ? 'Revient automatiquement au forfait Free le 7e jour. Sans carte, sans frais.'
-                          : 'Returns to Free automatically on day 7. No card, no charge.'}
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          openPlansOrUpgrade();
+                        }}
+                        className="w-full h-7.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
+                        <span>{isFr ? 'Voir les forfaits' : 'Plans'}</span>
+                      </button>
                     </div>
                   ) : isReferralPlatinumActive ? (
-                    <div className="p-2.5 rounded-xl bg-fuchsia-50/70 dark:bg-fuchsia-950/40 border border-fuchsia-200 dark:border-fuchsia-800/80 text-xs space-y-1">
-                      <div className="flex items-center gap-1.5 font-bold text-fuchsia-900 dark:text-fuchsia-200 text-[11px]">
-                        <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                        <span>{isFr ? `Platinum parrainage · ${referralTimeLeftText}` : `Referral Platinum · ${referralTimeLeftText}`}</span>
+                    <div className="p-2.5 rounded-xl bg-fuchsia-50/70 dark:bg-fuchsia-950/40 border border-fuchsia-200 dark:border-fuchsia-800/80 text-xs space-y-2">
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 font-bold text-fuchsia-900 dark:text-fuchsia-200 text-[11px]">
+                          <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
+                          <span>{isFr ? `Platinum parrainage · ${referralTimeLeftText}` : `Referral Platinum · ${referralTimeLeftText}`}</span>
+                        </div>
+                        <p className="text-[10px] text-fuchsia-800/90 dark:text-fuchsia-300/90 leading-snug">
+                          {isFr
+                            ? '1 mois gratuit de Platinum débloqué par parrainage. Sans carte, sans frais.'
+                            : '1 Month Free Platinum unlocked via referral. No card, no charge.'}
+                        </p>
                       </div>
-                      <p className="text-[10px] text-fuchsia-800/90 dark:text-fuchsia-300/90 leading-snug">
-                        {isFr
-                          ? '1 mois gratuit de Platinum débloqué par parrainage. Sans carte, sans frais.'
-                          : '1 Month Free Platinum unlocked via referral. No card, no charge.'}
-                      </p>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUserMenuOpen(false);
+                          openPlansOrUpgrade();
+                        }}
+                        className="w-full h-7.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
+                        <span>{isFr ? 'Voir les forfaits' : 'Plans'}</span>
+                      </button>
                     </div>
                   ) : isPro ? (
                     <div className="p-2 rounded-xl bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs">
@@ -986,8 +1067,21 @@ export const Header: React.FC<HeaderProps> = ({
                             ? (billingCycle === 'yearly' ? (isFr ? '29,99 $/an' : '$29.99/year') : (isFr ? '3,99 $/mois' : '$3.99/month'))
                             : (billingCycle === 'yearly' ? (isFr ? '39,99 $/an' : '$39.99/year') : (isFr ? '4,99 $/mois' : '$4.99/month'))} · {isFr ? 'Renouvellement automatique' : 'Renews automatically'}
                       </p>
-                      <div className="mt-2 flex items-center justify-end gap-2">
-                        {user && !isMasterKey && !manualLicenseKey ? (
+                      <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
+                        {isPaidUpgradable && (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setUserMenuOpen(false);
+                              openPlansOrUpgrade();
+                            }}
+                            className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition-colors cursor-pointer"
+                          >
+                            <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
+                            <span>{isFr ? 'Mettre à niveau' : 'Upgrade'}</span>
+                          </button>
+                        )}
+                        {canManageStripePortal ? (
                           <button
                             type="button"
                             disabled={portalLoading}
@@ -1001,35 +1095,37 @@ export const Header: React.FC<HeaderProps> = ({
                                 : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
                             </span>
                           </button>
-                        ) : showCancelSubConfirm ? (
-                          <div className="flex items-center gap-1.5">
+                        ) : manualLicenseKey && !isMasterKey ? (
+                          showCancelSubConfirm ? (
+                            <div className="flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setShowCancelSubConfirm(false);
+                                  cancelSubscription();
+                                }}
+                                className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
+                              >
+                                {isFr ? 'Confirmer l’annulation' : 'Confirm Cancel'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => setShowCancelSubConfirm(false)}
+                                className="text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer"
+                              >
+                                {isFr ? 'Conserver' : 'Keep Plan'}
+                              </button>
+                            </div>
+                          ) : (
                             <button
                               type="button"
-                              onClick={() => {
-                                setShowCancelSubConfirm(false);
-                                cancelSubscription();
-                              }}
-                              className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
+                              onClick={() => setShowCancelSubConfirm(true)}
+                              className="text-[10px] text-rose-500 hover:underline cursor-pointer"
                             >
-                              {isFr ? 'Confirmer l’annulation' : 'Confirm Cancel'}
+                              {isFr ? 'Annuler l’abonnement' : 'Cancel Subscription'}
                             </button>
-                            <button
-                              type="button"
-                              onClick={() => setShowCancelSubConfirm(false)}
-                              className="text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer"
-                            >
-                              {isFr ? 'Conserver' : 'Keep Plan'}
-                            </button>
-                          </div>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => setShowCancelSubConfirm(true)}
-                            className="text-[10px] text-rose-500 hover:underline cursor-pointer"
-                          >
-                            {isFr ? 'Annuler l’abonnement' : 'Cancel Subscription'}
-                          </button>
-                        )}
+                          )
+                        ) : null}
                       </div>
                       {portalError && (
                         <p className="text-[10px] text-rose-600 dark:text-rose-400 mt-1.5 leading-snug">
@@ -1074,7 +1170,7 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                       <Cloud className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                      {isFr ? 'Synchronisation infonuagique' : 'Cloud Firestore Sync'}
+                      {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}
                     </span>
                     <span className={`text-[11px] font-bold ${
                       cloudSyncStatus === 'synced' ? 'text-emerald-600 dark:text-emerald-400' :
@@ -1135,6 +1231,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={() => {
+                setPortalError(null);
                 setSettingsOpen(!settingsOpen);
                 setUserMenuOpen(false);
                 setPlanMenuOpen(false);
@@ -1335,7 +1432,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <p className="text-[10px] text-slate-400">
                         {walletAccounts.length === 0 
                           ? (isFr ? 'Numéros de fidélité, KTN, codes PNR' : 'Frequent flyer, KTN, PNR codes')
-                          : (isFr ? `${walletAccounts.length} enregistré${walletAccounts.length > 1 ? 's' : ''} · Synchro nuage/locale` : `${walletAccounts.length} saved · Cloud / Local sync`)}
+                          : (isFr ? `${walletAccounts.length} enregistré${walletAccounts.length > 1 ? 's' : ''} · ${user ? 'Synchro infonuagique' : 'Local'}` : `${walletAccounts.length} saved · ${user ? 'Cloud Sync' : 'Local'}`)}
                       </p>
                     </div>
                   </div>
@@ -1381,39 +1478,39 @@ export const Header: React.FC<HeaderProps> = ({
                             : (tier === 'PLATINUM' || isMasterKey
                                 ? 'Unlimited travelers, bags & trips · Family sharing'
                                 : tier === 'GOLD'
-                                ? 'Up to 2 travelers · Unlimited bags & trips · Cloud sync'
+                                ? 'Up to 2 travelers · Unlimited bags & trips · Cloud Sync'
                                 : tier === 'SILVER'
                                 ? '1 traveler · Unlimited bags · 2 active trips'
                                 : '1 traveler · Up to 2 bags · 1 active trip')}
                         </p>
                       </div>
                     </div>
-                    {!isPro ? (
-                      <button
-                        onClick={() => {
-                          setSettingsOpen(false);
-                          if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                            window.location.href = lPath('/pricing');
-                            return;
-                          }
-                          openPaywall(undefined, { userInitiated: true, context: 'plans' });
-                        }}
-                        className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer bg-purple-600 hover:bg-purple-700 text-white shrink-0"
-                      >
-                        {isFr ? 'Forfaits' : 'Plans'}
-                      </button>
-                    ) : user && !isMasterKey && !manualLicenseKey && !isTrialActive && !isReferralPlatinumActive ? (
-                      <button
-                        type="button"
-                        disabled={portalLoading}
-                        onClick={openManageSubscription}
-                        className="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white shrink-0"
-                      >
-                        {portalLoading
-                          ? (isFr ? 'Ouverture...' : 'Opening...')
-                          : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
-                      </button>
-                    ) : null}
+                    <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                      {canShowPlansOrUpgrade && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSettingsOpen(false);
+                            openPlansOrUpgrade();
+                          }}
+                          className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer bg-purple-600 hover:bg-purple-700 text-white shrink-0"
+                        >
+                          {isPaidUpgradable ? (isFr ? 'Mettre à niveau' : 'Upgrade') : (isFr ? 'Forfaits' : 'Plans')}
+                        </button>
+                      )}
+                      {canManageStripePortal && (
+                        <button
+                          type="button"
+                          disabled={portalLoading}
+                          onClick={openManageSubscription}
+                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white shrink-0"
+                        >
+                          {portalLoading
+                            ? (isFr ? 'Ouverture...' : 'Opening...')
+                            : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                        </button>
+                      )}
+                    </div>
                   </div>
                   {portalError && (
                     <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
@@ -1725,7 +1822,7 @@ export const Header: React.FC<HeaderProps> = ({
                       </span>
                     </button>
                   )}
-                  {!isPro && (
+                  {canShowPlansOrUpgrade && (
                     <a
                       href={lPath('/pricing')}
                       onClick={() => setSettingsOpen(false)}
@@ -1733,7 +1830,9 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <span className="flex items-center gap-2">
                         <CreditCard className="w-3.5 h-3.5 text-emerald-500" />
-                        {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
+                        {isPaidUpgradable
+                          ? (isFr ? 'Mettre à niveau le forfait' : 'Upgrade Plan')
+                          : (isFr ? 'Tarifs et forfaits' : 'Pricing & Plans')}
                       </span>
                       <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
                         {isFr ? 'dès 1,99 $' : 'from $1.99'}
@@ -1907,6 +2006,7 @@ export const Header: React.FC<HeaderProps> = ({
           <button
             type="button"
             onClick={() => {
+              setPortalError(null);
               setMobileMenuOpen(!mobileMenuOpen);
               setSettingsOpen(false);
               setUserMenuOpen(false);
@@ -2351,26 +2451,21 @@ export const Header: React.FC<HeaderProps> = ({
                       </button>
                     </div>
 
-                    {!isPro && (
+                    {canShowPlansOrUpgrade && (
                       <button
                         type="button"
                         onClick={() => {
                           setMobileMenuOpen(false);
-                          if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                            window.location.href = lPath('/pricing');
-                            return;
-                          }
-                          openPaywall(
-                            isFr
-                              ? `${trialCtaLabel} — ${trialTermsText} Débloquez bagages, voyages actifs et voyageurs illimités.`
-                              : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Unlock unlimited bags, active trips, and multi-traveler packing.`,
-                            { context: 'plans' }
-                          );
+                          openPlansOrUpgrade();
                         }}
                         className="w-full h-8.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all cursor-pointer"
                       >
                         <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                        <span>{isFr ? 'Voir les forfaits (dès 1,99 $/mois)' : 'Plans (from $1.99/mo)'}</span>
+                        <span>
+                          {isPaidUpgradable
+                            ? (isFr ? 'Mettre à niveau le forfait' : 'Upgrade Plan')
+                            : (isFr ? 'Voir les forfaits (dès 1,99 $/mois)' : 'Plans (from $1.99/mo)')}
+                        </span>
                       </button>
                     )}
                   </>
@@ -2821,33 +2916,32 @@ export const Header: React.FC<HeaderProps> = ({
                             </p>
                           </div>
                         </div>
-                        {!isPro ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setMobileMenuOpen(false);
-                              if (!hasReachedValueMoment() && typeof window !== 'undefined') {
-                                window.location.href = lPath('/pricing');
-                                return;
-                              }
-                              openPaywall(undefined, { userInitiated: true, context: 'plans' });
-                            }}
-                            className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shrink-0"
-                          >
-                            {isFr ? 'Forfaits' : 'Plans'}
-                          </button>
-                        ) : user && !isMasterKey && !manualLicenseKey && !isTrialActive && !isReferralPlatinumActive ? (
-                          <button
-                            type="button"
-                            disabled={portalLoading}
-                            onClick={openManageSubscription}
-                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white cursor-pointer shrink-0"
-                          >
-                            {portalLoading
-                              ? (isFr ? 'Ouverture...' : 'Opening...')
-                              : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
-                          </button>
-                        ) : null}
+                        <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
+                          {canShowPlansOrUpgrade && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setMobileMenuOpen(false);
+                                openPlansOrUpgrade();
+                              }}
+                              className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shrink-0"
+                            >
+                              {isPaidUpgradable ? (isFr ? 'Mettre à niveau' : 'Upgrade') : (isFr ? 'Forfaits' : 'Plans')}
+                            </button>
+                          )}
+                          {canManageStripePortal && (
+                            <button
+                              type="button"
+                              disabled={portalLoading}
+                              onClick={openManageSubscription}
+                              className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white cursor-pointer shrink-0"
+                            >
+                              {portalLoading
+                                ? (isFr ? 'Ouverture...' : 'Opening...')
+                                : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                            </button>
+                          )}
+                        </div>
                       </div>
                       {portalError && (
                         <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">

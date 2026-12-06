@@ -11,7 +11,7 @@ import {
   setUserPresetWeightLbs,
   getUpdatedBagLabelForType
 } from '../types/travel';
-import { getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
+import { getCarrierCarryOnPolicy, getCombinedCabinWeightPolicy } from '../utils/bagWeightAnalysis';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -55,6 +55,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
 
   const activeTrip = trips.find((t) => t.id === tripId) || sharedTrips.find((t) => t.id === tripId);
   const carrierPolicy = getCarrierCarryOnPolicy(activeTrip?.companyName, activeTrip?.travelType, lang);
+  const combinedCabinPolicy = getCombinedCabinWeightPolicy(activeTrip?.companyName, activeTrip?.travelType, lang);
 
   const [label, setLabel] = useState('');
   const [type, setType] = useState<BagType>('CARRY_ON');
@@ -92,6 +93,8 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
       setAssignedTo(bag.assignedTo || '');
       if (isBagNoLimit) {
         setMaxWeight('');
+      } else if (combinedCabinPolicy && (bag.type === 'CARRY_ON' || bag.type === 'PERSONAL')) {
+        setMaxWeight(weightUnit === 'KG' ? String(combinedCabinPolicy.limitKg) : String(combinedCabinPolicy.limitLbs));
       } else if (bag.maxWeightLimitLbs) {
         setMaxWeight(
           weightUnit === 'KG'
@@ -102,11 +105,13 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
         setMaxWeight(
           bag.type === 'CHECKED'
             ? (weightUnit === 'KG' ? '23' : '50')
-            : (weightUnit === 'KG' ? '10' : '22')
+            : bag.type === 'PERSONAL'
+              ? (weightUnit === 'KG' ? '7' : '15')
+              : (weightUnit === 'KG' ? '10' : '22')
         );
       }
     }
-  }, [bag, weightUnit, activeTrip?.travelType, carrierPolicy.hasNoWeightLimit]);
+  }, [bag, weightUnit, activeTrip?.travelType, carrierPolicy.hasNoWeightLimit, combinedCabinPolicy]);
 
   if (!isOpen || !bag) return null;
   if (typeof document === 'undefined') return null;
@@ -149,6 +154,8 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
 
     if (isNewTypeNoLimit) {
       setMaxWeight('');
+    } else if (combinedCabinPolicy && (newType === 'CARRY_ON' || newType === 'PERSONAL')) {
+      setMaxWeight(weightUnit === 'KG' ? String(combinedCabinPolicy.limitKg) : String(combinedCabinPolicy.limitLbs));
     } else {
       const defaultWeight = newType === 'CHECKED' 
         ? (weightUnit === 'KG' ? '23' : '50') 
@@ -493,22 +500,31 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                 </p>
               </div>
             ) : (
-              <div className="relative">
-                <input
-                  type="number"
-                  step="0.5"
-                  min="1"
-                  max="200"
-                  placeholder={isFr
-                    ? `Limite standard (ex. ${weightUnit === 'KG' ? '10' : '22'})`
-                    : `Standard limit (e.g. ${weightUnit === 'KG' ? '10' : '22'})`}
-                  value={maxWeight}
-                  onChange={(e) => setMaxWeight(e.target.value)}
-                  className="w-full h-10 pl-3.5 pr-12 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
-                />
-                <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
-                  {unitHeading}
-                </span>
+              <div className="space-y-1.5">
+                <div className="relative">
+                  <input
+                    type="number"
+                    step="0.5"
+                    min="1"
+                    max="200"
+                    placeholder={isFr
+                      ? `Limite standard (ex. ${weightUnit === 'KG' ? '10' : '22'})`
+                      : `Standard limit (e.g. ${weightUnit === 'KG' ? '10' : '22'})`}
+                    value={maxWeight}
+                    onChange={(e) => setMaxWeight(e.target.value)}
+                    disabled={Boolean(combinedCabinPolicy && (type === 'CARRY_ON' || type === 'PERSONAL'))}
+                    className="w-full h-10 pl-3.5 pr-12 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden disabled:opacity-75"
+                  />
+                  <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">
+                    {unitHeading}
+                  </span>
+                </div>
+                {combinedCabinPolicy && (type === 'CARRY_ON' || type === 'PERSONAL') && (
+                  <p className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 flex items-center gap-1 leading-tight">
+                    <Info className="w-3 h-3 shrink-0" />
+                    <span>{combinedCabinPolicy.note}</span>
+                  </p>
+                )}
               </div>
             )}
           </div>

@@ -124,7 +124,7 @@ export const SaveGateModal: React.FC<SaveGateModalProps> = ({
             </div>
             <div className="flex items-center gap-1.5">
               <Cloud className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-              <span>{isFr ? 'Sauvegarde automatique dans le nuage' : 'Auto-saved to cloud'}</span>
+              <span>{isFr ? 'Synchro infonuagique' : 'Cloud Sync'}</span>
             </div>
           </div>
 

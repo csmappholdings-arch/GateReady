@@ -62,6 +62,7 @@ export function findMatchingLicense(key: string): { key: string; isMaster: boole
 interface SubscriptionContextType {
   tier: SubscriptionTier;
   isPro: boolean;
+  isStripeSubscribed: boolean;
   billingCycle: BillingCycle;
   subscriptionExpiresAt: string | null;
   manualLicenseKey: string | null;
@@ -137,6 +138,7 @@ const REFERRAL_CODE_KEY = 'gateready_referral_code_v1';
 const REFERRALS_COUNT_KEY = 'gateready_referrals_count_v1';
 const REFERRAL_CREDITS_KEY = 'gateready_referral_credits_months_v1';
 const REFERRAL_EXPIRES_KEY = 'gateready_referral_free_month_expires_at';
+const STRIPE_SUBSCRIBED_KEY = 'gateready_stripe_subscribed_v1';
 
 export const MAX_FREE_TRAVELERS = 1;
 export const MAX_FREE_BAGS_TOTAL = 2;
@@ -256,6 +258,14 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     }
   });
 
+  const [isStripeSubscribed, setIsStripeSubscribed] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem(STRIPE_SUBSCRIBED_KEY) === 'true';
+    } catch {
+      return false;
+    }
+  });
+
   const isMasterKey = manualLicenseKey ? isMasterLicense(manualLicenseKey) : false;
 
   const [tier, setTier] = useState<SubscriptionTier>(() => {
@@ -313,10 +323,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   });
 
   const hasPaidLicense = Boolean(
-    manualLicenseKey || 
-    subscriptionExpiresAt || 
-    tier === 'SILVER' || 
-    tier === 'GOLD' || 
+    isStripeSubscribed ||
+    manualLicenseKey ||
+    subscriptionExpiresAt ||
+    tier === 'SILVER' ||
+    tier === 'GOLD' ||
     (tier === 'PLATINUM' && isMasterKey)
   );
 
@@ -327,7 +338,13 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     ? Math.max(0, new Date(referralFreeMonthExpiresAt).getTime() - nowTick)
     : 0;
 
-  const isReferralPlatinumActive = Boolean(hasUserAuth && referralDiffMs > 0);
+  const isReferralPlatinumActive = Boolean(
+    hasUserAuth &&
+    !isStripeSubscribed &&
+    !manualLicenseKey &&
+    !isMasterKey &&
+    referralDiffMs > 0
+  );
   const referralDaysRemaining = Math.floor(referralDiffMs / (24 * 60 * 60 * 1000));
   const referralHoursRemaining = Math.floor((referralDiffMs % (24 * 60 * 60 * 1000)) / (60 * 60 * 1000));
   const referralMinutesRemaining = Math.floor((referralDiffMs % (60 * 60 * 1000)) / (60 * 1000));
@@ -401,6 +418,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (!authLoading && !cachedUser) {
         setCloudProfileLoaded(false);
         setTier('FREE');
+        setIsStripeSubscribed(false);
         setManualLicenseKey(null);
         setSubscriptionExpiresAt(null);
         setTrialExpiresAt(null);
@@ -408,6 +426,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         try {
           localStorage.removeItem('gateready_cached_user_tier');
           localStorage.removeItem(SUBSCRIPTION_STORAGE_KEY);
+          localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
           localStorage.removeItem(LICENSE_STORAGE_KEY);
           localStorage.removeItem(EXPIRY_STORAGE_KEY);
           localStorage.removeItem(TRIAL_EXPIRES_KEY);
@@ -462,6 +481,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (prevUid && prevUid !== nextUid) {
       setCloudProfileLoaded(false);
       setTier('FREE');
+      setIsStripeSubscribed(false);
       setManualLicenseKey(null);
       setSubscriptionExpiresAt(null);
       setTrialExpiresAt(null);
@@ -553,16 +573,20 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
             rawTier === 'SILVER' ? 'SILVER' : rawTier === 'GOLD' ? 'GOLD' : 'PLATINUM';
           if (expiresAt && !isMaster && new Date(expiresAt).getTime() <= Date.now()) {
             setTier('FREE');
+            setIsStripeSubscribed(false);
             setManualLicenseKey(null);
             setSubscriptionExpiresAt(null);
             try {
               localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'FREE');
+              localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
               localStorage.removeItem(LICENSE_STORAGE_KEY);
               localStorage.removeItem(EXPIRY_STORAGE_KEY);
               localStorage.removeItem('gateready_cached_user_tier');
             } catch {}
           } else {
+            const stripeSub = !isMaster && !data.manualLicenseKey;
             setTier(mappedTier);
+            setIsStripeSubscribed(stripeSub);
             if (data.subscriptionBillingCycle === 'monthly' || data.subscriptionBillingCycle === 'yearly') {
               setBillingCycle(data.subscriptionBillingCycle);
               try {
@@ -590,13 +614,20 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
             try {
               localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, mappedTier);
               localStorage.setItem('gateready_cached_user_tier', mappedTier);
+              if (stripeSub) {
+                localStorage.setItem(STRIPE_SUBSCRIBED_KEY, 'true');
+              } else {
+                localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
+              }
             } catch {}
           }
         } else if (data.isSubscribed === false || (rawTier === 'FREE' && !data.manualLicenseKey && !isMaster)) {
+          setIsStripeSubscribed(false);
           setManualLicenseKey(null);
           setSubscriptionExpiresAt(null);
           setTier('FREE');
           try {
+            localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
             localStorage.removeItem(LICENSE_STORAGE_KEY);
             localStorage.removeItem(EXPIRY_STORAGE_KEY);
             localStorage.removeItem('gateready_cached_user_tier');
@@ -652,17 +683,22 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     setReferralFreeMonthExpiresAt(newExp);
     try {
       localStorage.setItem(REFERRAL_EXPIRES_KEY, newExp);
-      localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'PLATINUM');
+      if (!isStripeSubscribed && !isMasterKey && !manualLicenseKey) {
+        localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'PLATINUM');
+      }
     } catch {}
 
     const userRef = doc(db, 'users', user.uid);
-    updateDoc(userRef, {
+    const referralPayload: Record<string, unknown> = {
       referralsCount: increment(1),
       referralCreditsMonths: increment(1),
       referralFreeMonthExpiresAt: newExp,
-      subscriptionTier: 'PLATINUM',
       updatedAt: new Date().toISOString()
-    }).catch((e) => console.warn('Failed to update live referral credit:', e));
+    };
+    if (!isStripeSubscribed && !isMasterKey && !manualLicenseKey) {
+      referralPayload.subscriptionTier = 'PLATINUM';
+    }
+    updateDoc(userRef, referralPayload).catch((e) => console.warn('Failed to update live referral credit:', e));
   };
 
   const [billingCycle, setBillingCycle] = useState<BillingCycle>(() => {
@@ -694,22 +730,27 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         if (snapshot.exists()) {
           const data = snapshot.data();
           const rawTier = data.subscriptionTier;
-          if (rawTier === 'SILVER' || rawTier === 'GOLD' || rawTier === 'PLATINUM' || rawTier === 'PRO') {
+          const isMaster = Boolean(
+            data.isMasterKey ||
+            (data.manualLicenseKey && isMasterLicense(String(data.manualLicenseKey)))
+          );
+          if (
+            (data.isSubscribed === true || Boolean(data.manualLicenseKey) || isMaster) &&
+            (rawTier === 'SILVER' || rawTier === 'GOLD' || rawTier === 'PLATINUM' || rawTier === 'PRO')
+          ) {
             const mappedTier: PaidTier = rawTier === 'SILVER' ? 'SILVER' : rawTier === 'GOLD' ? 'GOLD' : 'PLATINUM';
-            const isMaster = Boolean(
-              data.isMasterKey || 
-              (data.manualLicenseKey && isMasterLicense(data.manualLicenseKey))
-            );
-            const expiresAt = data.subscriptionExpiresAt;
+            const expiresAt = typeof data.subscriptionExpiresAt === 'string' ? data.subscriptionExpiresAt : null;
 
             // Check if standard key expired
             if (expiresAt && !isMaster && new Date(expiresAt).getTime() <= Date.now()) {
               if (isMounted) {
                 setTier('FREE');
+                setIsStripeSubscribed(false);
                 setManualLicenseKey(null);
                 setSubscriptionExpiresAt(null);
                 try {
                   localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'FREE');
+                  localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
                   localStorage.removeItem(LICENSE_STORAGE_KEY);
                   localStorage.removeItem(EXPIRY_STORAGE_KEY);
                 } catch {
@@ -717,7 +758,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
                 }
               }
             } else if (isMounted) {
+              const stripeSub = Boolean(data.isSubscribed === true && !isMaster && !data.manualLicenseKey);
               setTier(mappedTier);
+              setIsStripeSubscribed(stripeSub);
               setBillingCycle(data.subscriptionBillingCycle || 'yearly');
               setSubscriptionExpiresAt(isMaster ? null : (expiresAt || null));
               if (data.manualLicenseKey) {
@@ -737,10 +780,20 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
               }
               try {
                 localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, mappedTier);
+                if (stripeSub) {
+                  localStorage.setItem(STRIPE_SUBSCRIBED_KEY, 'true');
+                } else {
+                  localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
+                }
               } catch {
                 // Ignore
               }
             }
+          } else if (isMounted && data.isSubscribed === false) {
+            setIsStripeSubscribed(false);
+            try {
+              localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
+            } catch {}
           }
         }
       } catch (err) {
@@ -762,9 +815,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       const expiryTime = new Date(subscriptionExpiresAt).getTime();
       if (Number.isFinite(expiryTime) && expiryTime <= Date.now()) {
         setTier('FREE');
+        setIsStripeSubscribed(false);
         setManualLicenseKey(null);
         setSubscriptionExpiresAt(null);
         try {
+          localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
           localStorage.removeItem(LICENSE_STORAGE_KEY);
           localStorage.removeItem(EXPIRY_STORAGE_KEY);
           localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'FREE');
@@ -880,12 +935,14 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const expiryStr = nextPeriod.toISOString();
 
     setTier(newTier);
+    setIsStripeSubscribed(true);
     setBillingCycle(cycle);
     setSubscriptionExpiresAt(expiryStr);
     closePaywall();
 
     try {
       localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, newTier);
+      localStorage.setItem(STRIPE_SUBSCRIBED_KEY, 'true');
       localStorage.setItem(BILLING_STORAGE_KEY, cycle);
       localStorage.setItem(EXPIRY_STORAGE_KEY, expiryStr);
     } catch {
@@ -917,11 +974,13 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const cancelSubscription = async () => {
     setTier('FREE');
+    setIsStripeSubscribed(false);
     setSubscriptionExpiresAt(null);
     setManualLicenseKey(null);
 
     try {
       localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'FREE');
+      localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
       localStorage.removeItem(LICENSE_STORAGE_KEY);
       localStorage.removeItem(EXPIRY_STORAGE_KEY);
     } catch {
@@ -966,10 +1025,12 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     // MASTER LICENSE KEY: NEVER EXPIRES
     if (match.isMaster) {
       setManualLicenseKey(validKey);
+      setIsStripeSubscribed(false);
       setTier('PLATINUM');
       setSubscriptionExpiresAt(null);
 
       try {
+        localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
         localStorage.setItem(LICENSE_STORAGE_KEY, validKey);
         localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'PLATINUM');
         localStorage.removeItem(EXPIRY_STORAGE_KEY);
@@ -1010,11 +1071,13 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     const expiryStr = expiryDate.toISOString();
 
     setManualLicenseKey(validKey);
+    setIsStripeSubscribed(false);
     setTier('PLATINUM');
     setBillingCycle('monthly');
     setSubscriptionExpiresAt(expiryStr);
 
     try {
+      localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
       localStorage.setItem(LICENSE_STORAGE_KEY, validKey);
       localStorage.setItem(EXPIRY_STORAGE_KEY, expiryStr);
       localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'PLATINUM');
@@ -1059,10 +1122,12 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
   const removeLicenseKey = () => {
     setManualLicenseKey(null);
+    setIsStripeSubscribed(false);
     setTier('FREE');
     setSubscriptionExpiresAt(null);
 
     try {
+      localStorage.removeItem(STRIPE_SUBSCRIBED_KEY);
       localStorage.removeItem(LICENSE_STORAGE_KEY);
       localStorage.removeItem(EXPIRY_STORAGE_KEY);
       localStorage.setItem(SUBSCRIPTION_STORAGE_KEY, 'FREE');
@@ -1228,6 +1293,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       value={{
         tier,
         isPro,
+        isStripeSubscribed,
         billingCycle,
         subscriptionExpiresAt,
         manualLicenseKey,

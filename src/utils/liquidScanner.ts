@@ -208,16 +208,8 @@ export function scanItemForLiquids(
           ? `${capacityMl} mL`
           : '≤100 mL';
     const passLabel = isFr
-      ? region === 'CA'
-        ? `Conforme ACSTA (${sizeStr})`
-        : region === 'US'
-          ? `Conforme TSA (${sizeStr})`
-          : `Liquides conformes (${sizeStr})`
-      : region === 'CA'
-        ? `CATSA Pass (${sizeStr})`
-        : region === 'US'
-          ? `TSA Pass (${sizeStr})`
-          : `Liquids Pass (${sizeStr})`;
+      ? `Liquides conformes (${sizeStr})`
+      : `Liquids Pass (${sizeStr})`;
     return {
       isLiquid: true,
       status: 'COMPLIANT',

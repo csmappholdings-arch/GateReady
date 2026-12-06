@@ -215,6 +215,37 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
             )}
           </p>
 
+          {/* Combined Cabin Pool Card (ANA / JAL 22 lb / 10 kg rule) */}
+          {analysis.combinedCabinStatus && (
+            <div className={`p-3 rounded-2xl border text-xs flex items-center justify-between gap-2 ${
+              analysis.combinedCabinStatus.isOverweight
+                ? 'bg-rose-50/80 dark:bg-rose-950/30 border-rose-200 dark:border-rose-900/60 text-rose-900 dark:text-rose-200'
+                : analysis.combinedCabinStatus.isNearLimit
+                  ? 'bg-amber-50/80 dark:bg-amber-950/30 border-amber-200 dark:border-amber-900/60 text-amber-900 dark:text-amber-200'
+                  : 'bg-purple-50/80 dark:bg-purple-950/30 border-purple-200 dark:border-purple-900/60 text-purple-900 dark:text-purple-200'
+            }`}>
+              <div className="min-w-0">
+                <p className="font-extrabold">
+                  {isFr
+                    ? `Pool cabine combiné (${analysis.combinedCabinStatus.policy.airlineLabel}) : ${analysis.combinedCabinStatus.displayTotalWeight} / ${analysis.combinedCabinStatus.displayLimit}`
+                    : `Combined Cabin Pool (${analysis.combinedCabinStatus.policy.airlineLabel}): ${analysis.combinedCabinStatus.displayTotalWeight} / ${analysis.combinedCabinStatus.displayLimit}`}
+                </p>
+                <p className="text-[10px] opacity-85">
+                  {analysis.combinedCabinStatus.policy.note}
+                </p>
+              </div>
+              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md shrink-0 ${
+                analysis.combinedCabinStatus.isOverweight
+                  ? 'bg-rose-600 text-white'
+                  : analysis.combinedCabinStatus.isNearLimit
+                    ? 'bg-amber-500 text-white'
+                    : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+              }`}>
+                {analysis.combinedCabinStatus.formattedPct}
+              </span>
+            </div>
+          )}
+
           {/* Bag Weights Overview */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
@@ -272,7 +303,10 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                         {formatDisplayWeight(snap.displayTotal)}
                         {!snap.hasNoLimit && snap.displayLimit !== null && (
                           <span className="font-normal text-slate-500 dark:text-slate-400 ml-1">
-                            / {formatDisplayWeight(snap.displayLimit, true)} max
+                            / {formatDisplayWeight(snap.displayLimit, true)}{' '}
+                            {snap.isCombinedCabinCap
+                              ? (isFr ? 'combiné' : 'combined')
+                              : 'max'}
                           </span>
                         )}
                         {snap.hasNoLimit && (

@@ -80,6 +80,7 @@ export interface BagWeightStatus {
   totalWeightLbs: number;
   displayedWeightLbs: number;
   limitLbs: number | null;
+  isCombinedCabinCap?: boolean;
   displayTareNumber: number;
   displayItemsNumber: number;
   displayWeightNumber: number;
@@ -95,8 +96,36 @@ export interface BagWeightStatus {
   formattedPct: string;
 }
 
+export interface CombinedCabinWeightPolicy {
+  isCombined: boolean;
+  limitLbs: number;
+  limitKg: number;
+  airlineLabel: string;
+  note: string;
+}
+
+export interface CombinedCabinWeightStatus {
+  policy: CombinedCabinWeightPolicy;
+  weightUnit: 'LBS' | 'KG';
+  unitLabel: string;
+  cabinBags: Bag[];
+  combinedWeightLbs: number;
+  combinedDisplayWeight: number;
+  limitLbs: number;
+  displayLimitNumber: number;
+  pct: number;
+  formattedPct: string;
+  isOverweight: boolean;
+  isNearLimit: boolean;
+  overweightAmountLbs: number;
+  overweightAmountDisplay: number;
+  displayTotalWeight: string;
+  displayLimit: string;
+}
+
 export interface TripWeightSummary {
   bagStatuses: BagWeightStatus[];
+  combinedCabinStatus: CombinedCabinWeightStatus | null;
   weightUnit: 'LBS' | 'KG';
   hasOverweightBag: boolean;
   hasNearLimitBag: boolean;
@@ -105,6 +134,108 @@ export interface TripWeightSummary {
   totalTripWeightLbs: number;
   totalTripWeightDisplay: number;
   displayTotalTripWeight: string;
+}
+
+/**
+ * Detects carriers whose cabin baggage limit is a SINGLE combined ceiling across Carry-On + Personal Item
+ * (specifically All Nippon Airways (ANA) and Japan Airlines (JAL): 22 lbs / 10 kg combined).
+ */
+export function getCombinedCabinWeightPolicy(
+  companyName?: string,
+  travelType?: string,
+  lang?: AppLang
+): CombinedCabinWeightPolicy | null {
+  const activeLang = resolveLang(lang);
+  const isFr = activeLang === 'fr-CA';
+
+  if (travelType && travelType !== 'PLANE') {
+    return null;
+  }
+
+  const raw = (companyName || '').trim();
+  if (!raw) return null;
+  const lower = raw.toLowerCase();
+
+  const isAna = lower.includes('all nippon') || /\bana\b/i.test(lower);
+  const isJal = lower.includes('japan airlines') || /\bjal\b/i.test(lower);
+
+  if (!isAna && !isJal) {
+    return null;
+  }
+
+  const airlineLabel = isAna ? 'All Nippon Airways (ANA)' : 'Japan Airlines (JAL)';
+  return {
+    isCombined: true,
+    limitLbs: 22,
+    limitKg: 10,
+    airlineLabel,
+    note: isFr
+      ? `${airlineLabel} applique une limite combinée de 22 lb (10 kg) au total pour votre bagage de cabine + votre article personnel réunis.`
+      : `${airlineLabel} enforces one combined 22 lbs (10 kg) total cap across Carry-On + Personal Item together.`
+  };
+}
+
+/**
+ * Computes combined Carry-On + Personal Item weight against a combined cabin ceiling (ANA / JAL 22 lb / 10 kg).
+ */
+export function computeCombinedCabinWeightStatus(
+  bags: Bag[],
+  weightUnit: 'LBS' | 'KG' = 'LBS',
+  companyName?: string,
+  travelType: string = 'PLANE',
+  lang?: AppLang
+): CombinedCabinWeightStatus | null {
+  const activeLang = resolveLang(lang);
+  const isFr = activeLang === 'fr-CA';
+  const policy = getCombinedCabinWeightPolicy(companyName, travelType, activeLang);
+  if (!policy) return null;
+
+  const cabinBags = (bags || []).filter((b) => b.type === 'CARRY_ON' || b.type === 'PERSONAL');
+  if (cabinBags.length === 0) return null;
+
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
+  const displayLimitNumber = weightUnit === 'KG' ? policy.limitKg : policy.limitLbs;
+
+  let combinedWeightLbs = 0;
+  let combinedDisplayWeight = 0;
+  for (const bag of cabinBags) {
+    const lbs = getBagWeightBreakdown(bag, 'LBS', activeLang).total;
+    const disp = weightUnit === 'LBS' ? lbs : getBagWeightBreakdown(bag, 'KG', activeLang).total;
+    combinedWeightLbs = round1(combinedWeightLbs + lbs);
+    combinedDisplayWeight = round1(combinedDisplayWeight + disp);
+  }
+
+  const pct = displayLimitNumber > 0 ? round1((combinedDisplayWeight / displayLimitNumber) * 100) : 0;
+  const isOverweight = combinedDisplayWeight > displayLimitNumber;
+  const isNearLimit = !isOverweight && combinedDisplayWeight >= round1(displayLimitNumber * 0.85);
+  const overweightAmountDisplay = isOverweight
+    ? round1(Math.max(0, combinedDisplayWeight - displayLimitNumber))
+    : 0;
+  const overweightAmountLbs =
+    weightUnit === 'KG'
+      ? combinedWeightLbs > policy.limitLbs
+        ? round1(combinedWeightLbs - policy.limitLbs)
+        : round1(overweightAmountDisplay / LBS_TO_KG)
+      : overweightAmountDisplay;
+
+  return {
+    policy,
+    weightUnit,
+    unitLabel,
+    cabinBags,
+    combinedWeightLbs,
+    combinedDisplayWeight,
+    limitLbs: policy.limitLbs,
+    displayLimitNumber,
+    pct,
+    formattedPct: `${pct.toFixed(1)}%`,
+    isOverweight,
+    isNearLimit,
+    overweightAmountLbs,
+    overweightAmountDisplay,
+    displayTotalWeight: `${combinedDisplayWeight.toFixed(1)} ${unitLabel}`,
+    displayLimit: `${displayLimitNumber} ${unitLabel}`
+  };
 }
 
 /**
@@ -256,6 +387,9 @@ export function computeBagWeightStatus(
   const isFlight = !isCar && !isTrain && !isCruise && !isBus;
 
   const isCarryOn = bag.type === 'CARRY_ON';
+  const isPersonal = bag.type === 'PERSONAL';
+  const combinedPolicy = getCombinedCabinWeightPolicy(companyName, travelType, activeLang);
+  const isCombinedCabinCap = Boolean(combinedPolicy && (isCarryOn || isPersonal));
   const carryOnPolicy = isCarryOn ? getCarrierCarryOnPolicy(companyName, travelType, activeLang) : null;
   const hasNoWeightLimit =
     isCar ||
@@ -265,6 +399,8 @@ export function computeBagWeightStatus(
   let limitLbs: number | null = null;
   if (hasNoWeightLimit || isCar) {
     limitLbs = null;
+  } else if (isCombinedCabinCap && combinedPolicy) {
+    limitLbs = combinedPolicy.limitLbs;
   } else if (isCarryOn) {
     limitLbs =
       carryOnPolicy?.limitLbs ??
@@ -343,6 +479,7 @@ export function computeBagWeightStatus(
     totalWeightLbs,
     displayedWeightLbs,
     limitLbs,
+    isCombinedCabinCap,
     displayTareNumber,
     displayItemsNumber,
     displayWeightNumber,
@@ -375,11 +512,18 @@ export function computeTripWeightStatus(
   const bagStatuses = bags.map((b) =>
     computeBagWeightStatus(b, weightUnit, trip.companyName, trip.travelType, activeLang)
   );
+  const combinedCabinStatus = computeCombinedCabinWeightStatus(
+    bags,
+    weightUnit,
+    trip.companyName,
+    trip.travelType,
+    activeLang
+  );
 
   const overweightBags = bagStatuses.filter((b) => b.isOverweight);
   const nearLimitBags = bagStatuses.filter((b) => b.isNearLimit);
-  const hasOverweightBag = overweightBags.length > 0;
-  const hasNearLimitBag = nearLimitBags.length > 0;
+  const hasOverweightBag = overweightBags.length > 0 || Boolean(combinedCabinStatus?.isOverweight);
+  const hasNearLimitBag = nearLimitBags.length > 0 || Boolean(combinedCabinStatus?.isNearLimit);
 
   const totalTripWeightLbs = round1(
     bagStatuses.reduce((acc, b) => acc + b.displayedWeightLbs, 0)
@@ -391,6 +535,7 @@ export function computeTripWeightStatus(
 
   return {
     bagStatuses,
+    combinedCabinStatus,
     weightUnit,
     hasOverweightBag,
     hasNearLimitBag,

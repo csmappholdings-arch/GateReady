@@ -900,7 +900,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                       </span>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
-                      {isFr ? '✓ Conforme TSA / ACSTA' : '✓ TSA / CATSA Pass'}
+                      {isFr ? '✓ Liquides conformes' : '✓ Liquids Pass'}
                     </span>
                   </div>
 

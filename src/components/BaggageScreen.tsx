@@ -48,7 +48,7 @@ import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR, FEE_MATH_STATEMENT_FR } from 
 import { getBagTypeLabelFr } from '../i18n/appFr';
 import { useLanguage } from '../i18n/LanguageContext';
 import { SharePackingListModal } from './SharePackingListModal';
-import { getCarrierCarryOnPolicy, computeBagWeightStatus, getItemDisplayedWeight, round1, LBS_TO_KG } from '../utils/bagWeightAnalysis';
+import { getCarrierCarryOnPolicy, computeBagWeightStatus, computeCombinedCabinWeightStatus, getItemDisplayedWeight, round1, LBS_TO_KG } from '../utils/bagWeightAnalysis';
 import { RebalanceBagsModal } from './RebalanceBagsModal';
 import { RebalanceUpgradeModal } from './RebalanceUpgradeModal';
 
@@ -133,6 +133,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
         displayWeightNum: status.displayWeightNumber,
         capLbs: status.limitLbs ?? 0,
         capNum: status.displayLimitNumber ?? 0,
+        isCombinedCabinCap: Boolean(status.isCombinedCabinCap),
         pct: status.pct,
         formattedPct: status.formattedPct,
         formattedWeight: status.displayWeightNumber.toFixed(1),
@@ -143,11 +144,22 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
     });
   }, [trip.bags, weightUnit, trip.companyName, trip.travelType, lang]);
 
+  const combinedCabinStatus = useMemo(() => {
+    return computeCombinedCabinWeightStatus(trip.bags || [], weightUnit, trip.companyName, trip.travelType, lang);
+  }, [trip.bags, weightUnit, trip.companyName, trip.travelType, lang]);
+
   const overweightRiskBag = bagWeightAnalysis.find((b) => b.isOverweight || b.isNearLimit);
+  const hasCombinedCabinRisk = Boolean(combinedCabinStatus && (combinedCabinStatus.isOverweight || combinedCabinStatus.isNearLimit));
   const lightestBag = useMemo(() => {
     if (bagWeightAnalysis.length < 2) return null;
+    if (combinedCabinStatus) {
+      const checkedBags = bagWeightAnalysis.filter((b) => b.bag.type === 'CHECKED');
+      if (checkedBags.length > 0) {
+        return [...checkedBags].sort((a, b) => a.pct - b.pct)[0];
+      }
+    }
     return [...bagWeightAnalysis].sort((a, b) => a.pct - b.pct)[0];
-  }, [bagWeightAnalysis]);
+  }, [bagWeightAnalysis, combinedCabinStatus]);
 
   const [showRebalanceModal, setShowRebalanceModal] = useState(false);
   const [showRebalanceUpgradeModal, setShowRebalanceUpgradeModal] = useState(false);
@@ -532,50 +544,74 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       {isFlight && <BaggageFeeEstimatorCard trip={trip} />}
 
       {/* Airline Overweight Risk Radar & Bag Rebalancer Banner */}
-      {overweightRiskBag && (
+      {(overweightRiskBag || hasCombinedCabinRisk) && (
         <div className={`p-4 rounded-3xl border-2 transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md ${
-          overweightRiskBag.isOverweight
+          (overweightRiskBag?.isOverweight || combinedCabinStatus?.isOverweight)
             ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-300 dark:border-rose-800 text-rose-900 dark:text-rose-100'
             : 'bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800 text-amber-900 dark:text-amber-100'
         }`}>
           <div className="flex items-start gap-3">
-            <div className={`p-2 rounded-2xl shrink-0 ${overweightRiskBag.isOverweight ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}`}>
+            <div className={`p-2 rounded-2xl shrink-0 ${(overweightRiskBag?.isOverweight || combinedCabinStatus?.isOverweight) ? 'bg-rose-600 text-white' : 'bg-amber-500 text-white'}`}>
               <AlertTriangle className="w-5 h-5" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-black uppercase tracking-wider">
-                  {isFr
-                    ? overweightRiskBag.isOverweight
-                      ? (isFlight ? 'Risque élevé de surpoids (frais de bagage excédentaire élevés)' : 'Alerte limite de bagage (dépasse la franchise)')
-                      : (isFlight ? 'Avertissement surpoids aérien (85 %+ de la capacité)' : 'Avertissement poids bagage (85 %+ de la capacité)')
-                    : overweightRiskBag.isOverweight
-                      ? (isFlight ? 'High Overweight Risk (Steep Airline Overweight Penalty)' : 'Luggage Limit Warning (Exceeds Allowance)')
-                      : (isFlight ? 'Airline Overweight Warning (85%+ Capacity)' : 'Luggage Weight Warning (85%+ Capacity)')}
+                  {combinedCabinStatus && (combinedCabinStatus.isOverweight || combinedCabinStatus.isNearLimit) && !overweightRiskBag?.isOverweight
+                    ? isFr
+                      ? combinedCabinStatus.isOverweight
+                        ? `Limite cabine combinée dépassée (${combinedCabinStatus.policy.airlineLabel})`
+                        : `Avertissement poids cabine combiné (${combinedCabinStatus.formattedPct})`
+                      : combinedCabinStatus.isOverweight
+                        ? `Combined Cabin Cap Exceeded (${combinedCabinStatus.policy.airlineLabel})`
+                        : `Combined Cabin Cap Warning (${combinedCabinStatus.formattedPct})`
+                    : isFr
+                      ? overweightRiskBag?.isOverweight
+                        ? (isFlight ? 'Risque élevé de surpoids (frais de bagage excédentaire élevés)' : 'Alerte limite de bagage (dépasse la franchise)')
+                        : (isFlight ? 'Avertissement surpoids aérien (85 %+ de la capacité)' : 'Avertissement poids bagage (85 %+ de la capacité)')
+                      : overweightRiskBag?.isOverweight
+                        ? (isFlight ? 'High Overweight Risk (Steep Airline Overweight Penalty)' : 'Luggage Limit Warning (Exceeds Allowance)')
+                        : (isFlight ? 'Airline Overweight Warning (85%+ Capacity)' : 'Luggage Weight Warning (85%+ Capacity)')}
                 </span>
                 <span className="text-[10px] font-bold px-2 py-0.2 rounded-full bg-white/70 dark:bg-black/40">
-                  {isFr ? (
-                    <>
-                      {overweightRiskBag.bag.label} : {overweightRiskBag.formattedWeight} /{' '}
-                      {overweightRiskBag.capNum} {unitLabel} ({overweightRiskBag.formattedPct}) · incl.{' '}
-                      {overweightRiskBag.displayTareNum.toFixed(1)} {unitLabel} tare (
-                      {overweightRiskBag.bag.material === 'FABRIC' ? 'tissu' : 'coque rigide'})
-                    </>
-                  ) : (
-                    <>
-                      {overweightRiskBag.bag.label}: {overweightRiskBag.formattedWeight} / {overweightRiskBag.capNum} {unitLabel} ({overweightRiskBag.formattedPct}) · incl. {overweightRiskBag.displayTareNum.toFixed(1)} {unitLabel} {overweightRiskBag.bag.material === 'FABRIC' ? 'fabric' : 'hard shell'} bag tare
-                    </>
-                  )}
+                  {combinedCabinStatus && (combinedCabinStatus.isOverweight || combinedCabinStatus.isNearLimit) && !overweightRiskBag?.isOverweight ? (
+                    isFr ? (
+                      <>
+                        Cabine + Personnel : {combinedCabinStatus.displayTotalWeight} / {combinedCabinStatus.displayLimit} combinés ({combinedCabinStatus.formattedPct})
+                      </>
+                    ) : (
+                      <>
+                        Carry-On + Personal: {combinedCabinStatus.displayTotalWeight} / {combinedCabinStatus.displayLimit} combined ({combinedCabinStatus.formattedPct})
+                      </>
+                    )
+                  ) : overweightRiskBag ? (
+                    isFr ? (
+                      <>
+                        {overweightRiskBag.bag.label} : {overweightRiskBag.formattedWeight} /{' '}
+                        {overweightRiskBag.capNum} {unitLabel} ({overweightRiskBag.formattedPct}) · incl.{' '}
+                        {overweightRiskBag.displayTareNum.toFixed(1)} {unitLabel} tare (
+                        {overweightRiskBag.bag.material === 'FABRIC' ? 'tissu' : 'coque rigide'})
+                      </>
+                    ) : (
+                      <>
+                        {overweightRiskBag.bag.label}: {overweightRiskBag.formattedWeight} / {overweightRiskBag.capNum} {unitLabel} ({overweightRiskBag.formattedPct}) · incl. {overweightRiskBag.displayTareNum.toFixed(1)} {unitLabel} {overweightRiskBag.bag.material === 'FABRIC' ? 'fabric' : 'hard shell'} bag tare
+                      </>
+                    )
+                  ) : null}
                 </span>
               </div>
               <p className="text-xs mt-0.5 opacity-90 leading-relaxed">
-                {isFr
-                  ? isFlight
-                    ? `Les grands transporteurs facturent de 100 $ à 150 $ pour les bagages en surpoids. Déplacez des articles denses vers ${lightestBag?.bag.label || 'un autre bagage'} pour éviter ces frais.`
-                    : `Déplacez des articles denses vers ${lightestBag?.bag.label || 'un autre bagage'} pour garder vos bagages légers et conformes aux limites.`
-                  : isFlight
-                    ? `Major airlines charge $100–$150 fees for bags over limits. Shift dense items into ${lightestBag?.bag.label || 'another bag'} to avoid overweight fees.`
-                    : `Shift dense items into ${lightestBag?.bag.label || 'another bag'} to keep your luggage easy to manage and within limits.`}
+                {combinedCabinStatus && (combinedCabinStatus.isOverweight || combinedCabinStatus.isNearLimit)
+                  ? isFr
+                    ? `${combinedCabinStatus.policy.note} Déplacez des articles vers un bagage enregistré${lightestBag && lightestBag.bag.type === 'CHECKED' ? ` (${lightestBag.bag.label})` : ''} ou allégez vos sacs de cabine.`
+                    : `${combinedCabinStatus.policy.note} Shift items to a checked bag${lightestBag && lightestBag.bag.type === 'CHECKED' ? ` (${lightestBag.bag.label})` : ''} or lighten your cabin bags.`
+                  : isFr
+                    ? isFlight
+                      ? `Les grands transporteurs facturent de 100 $ à 150 $ pour les bagages en surpoids. Déplacez des articles denses vers ${lightestBag?.bag.label || 'un autre bagage'} pour éviter ces frais.`
+                      : `Déplacez des articles denses vers ${lightestBag?.bag.label || 'un autre bagage'} pour garder vos bagages légers et conformes aux limites.`
+                    : isFlight
+                      ? `Major airlines charge $100–$150 fees for bags over limits. Shift dense items into ${lightestBag?.bag.label || 'another bag'} to avoid overweight fees.`
+                      : `Shift dense items into ${lightestBag?.bag.label || 'another bag'} to keep your luggage easy to manage and within limits.`}
               </p>
             </div>
           </div>
@@ -598,6 +634,43 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
               </span>
             </button>
           </div>
+        </div>
+      )}
+
+      {/* ANA / JAL Combined Cabin Weight Pool Indicator */}
+      {combinedCabinStatus && (
+        <div className={`p-3.5 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs ${
+          combinedCabinStatus.isOverweight
+            ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800/70 text-rose-950 dark:text-rose-200'
+            : combinedCabinStatus.isNearLimit
+              ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800/70 text-amber-950 dark:text-amber-200'
+              : 'bg-purple-50/70 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800/70 text-purple-950 dark:text-purple-200'
+        }`}>
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
+            <div className="min-w-0">
+              <span className="font-extrabold">
+                {isFr
+                  ? `Pool cabine combiné (${combinedCabinStatus.policy.airlineLabel}) : `
+                  : `Combined Cabin Pool (${combinedCabinStatus.policy.airlineLabel}): `}
+                {combinedCabinStatus.displayTotalWeight} / {combinedCabinStatus.displayLimit} ({combinedCabinStatus.formattedPct})
+              </span>
+              <p className="text-[11px] opacity-85 leading-snug">
+                {combinedCabinStatus.policy.note}
+              </p>
+            </div>
+          </div>
+          <span className={`text-[10px] font-black uppercase px-2.5 py-1 rounded-full shrink-0 self-start sm:self-center ${
+            combinedCabinStatus.isOverweight
+              ? 'bg-rose-600 text-white'
+              : combinedCabinStatus.isNearLimit
+                ? 'bg-amber-500 text-white'
+                : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+          }`}>
+            {combinedCabinStatus.isOverweight
+              ? (isFr ? `+${combinedCabinStatus.overweightAmountDisplay.toFixed(1)} ${combinedCabinStatus.unitLabel} en excès` : `+${combinedCabinStatus.overweightAmountDisplay.toFixed(1)} ${combinedCabinStatus.unitLabel} over`)
+              : isFr ? 'Combiné conforme' : 'Combined OK'}
+          </span>
         </div>
       )}
 
@@ -716,7 +789,10 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                       </span>
                     ) : (
                       <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 block">
-                        {dispWeight.toFixed(1)} {unitLabel} / {limit} {unitLabel} {isFr ? 'max' : 'cap'}
+                        {dispWeight.toFixed(1)} {unitLabel} / {limit} {unitLabel}{' '}
+                        {bagStatus?.isCombinedCabinCap
+                          ? (isFr ? 'combiné' : 'combined')
+                          : (isFr ? 'max' : 'cap')}
                       </span>
                     )}
                     <span className="text-[9px] text-slate-400 font-medium">
@@ -895,7 +971,10 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                   <>
                     {activeDisplayWeight.toFixed(1)} {unitLabel}{' '}
                     <span className="font-normal text-slate-400">
-                      / {activeWeightCap} {unitLabel} {isFr ? 'max' : 'cap'} {activeBag?.type === 'CARRY_ON' ? `(${carrierCarryOnPolicy.label})` : ''}
+                      / {activeWeightCap} {unitLabel}{' '}
+                      {activeBagStatus?.isCombinedCabinCap
+                        ? (isFr ? 'max combiné (cabine + personnel)' : 'combined cabin cap (carry-on + personal)')
+                        : `${isFr ? 'max' : 'cap'} ${activeBag?.type === 'CARRY_ON' ? `(${carrierCarryOnPolicy.label})` : ''}`}
                     </span>
                   </>
                 )}
@@ -1233,7 +1312,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                             return (
                               <span className="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                <span>{lq.badgeLabel || (isFr ? '≤100 ml conforme' : '≤100 mL Pass')}</span>
+                                <span>{lq.badgeLabel || (isFr ? 'Liquides conformes' : 'Liquids Pass')}</span>
                               </span>
                             );
                           }

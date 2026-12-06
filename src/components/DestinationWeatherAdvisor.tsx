@@ -164,7 +164,10 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
     const lower = cityName.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
     const monthIdx = departureDateObj ? departureDateObj.getMonth() : 11; // default Dec
     const isWinter = [11, 0, 1].includes(monthIdx);
-    const isSummer = [5, 6, 7].includes(monthIdx);
+    const isEarlySpring = monthIdx === 2; // March
+    const isMidLateSpring = [3, 4].includes(monthIdx); // April–May
+    const isSummer = [5, 6, 7].includes(monthIdx); // June–August
+    const isEarlyAutumn = monthIdx === 8; // September
 
     const periodLabels = isFr
       ? [
@@ -187,115 +190,234 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
     const avgSummary = (hi: number, lo: number) =>
       isFr
         ? `Moyenne (${travelMonth}) : ${formatTemp(hi)} / ${formatTemp(lo)}`
-        : `Average ${travelMonth}: ${hi}°F / ${lo}°F`;
+        : `Average ${travelMonth}: ${formatTemp(hi)} / ${formatTemp(lo)}`;
 
-    if (lower.includes('tokyo') || lower.includes('japan') || lower.includes('seoul')) {
+    const buildStrip = (
+      hi: number,
+      lo: number,
+      rain: number,
+      uv: number,
+      c1: WeatherForecastDay['condition'],
+      s1En: string,
+      s1Fr: string,
+      s2En: string,
+      s2Fr: string,
+      s3En: string,
+      s3Fr: string,
+      pEn: string,
+      pFr: string
+    ): WeatherForecastDay[] => [
+      { dayName: periodLabels[0], date: histDate, condition: c1, tempHighF: hi - 1, tempLowF: lo - 1, rainChance: rain, uvIndex: uv, summary: isFr ? s1Fr : s1En },
+      { dayName: periodLabels[1], date: histDate, condition: rain >= 45 ? 'RAIN' : 'CLOUDY', tempHighF: hi, tempLowF: lo, rainChance: Math.min(85, rain + 5), uvIndex: uv, summary: isFr ? s2Fr : s2En },
+      { dayName: periodLabels[2], date: histDate, condition: hi >= 72 ? 'SUNNY' : c1, tempHighF: hi + 2, tempLowF: lo + 1, rainChance: Math.max(10, rain - 5), uvIndex: Math.min(11, uv + 1), summary: isFr ? s3Fr : s3En },
+      { dayName: periodLabels[3], date: meanDate, condition: c1, tempHighF: hi, tempLowF: lo, rainChance: rain, uvIndex: uv, summary: avgSummary(hi, lo) },
+      { dayName: periodLabels[4], date: histDate, condition: rain >= 45 ? 'RAIN' : c1, tempHighF: hi, tempLowF: lo, rainChance: rain, uvIndex: uv, summary: isFr ? pFr : pEn }
+    ];
+
+    if (lower.includes('tokyo') || lower.includes('japan') || lower.includes('japon') || lower.includes('osaka') || lower.includes('kyoto') || lower.includes('seoul')) {
       if (isWinter) {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'CHILLY', tempHighF: 54, tempLowF: 39, rainChance: 15, uvIndex: 4, summary: isFr ? 'Air hivernal frais et ensoleillé' : 'Crisp, sunny winter air' },
-          { dayName: periodLabels[1], date: histDate, condition: 'CHILLY', tempHighF: 52, tempLowF: 37, rainChance: 15, uvIndex: 4, summary: isFr ? 'Ciel dégagé et soirées fraîches' : 'Clear skies & cold evenings' },
-          { dayName: periodLabels[2], date: histDate, condition: 'CHILLY', tempHighF: 50, tempLowF: 35, rainChance: 20, uvIndex: 4, summary: isFr ? 'Froid sec et venteux' : 'Dry winter chill with wind' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'CHILLY', tempHighF: 52, tempLowF: 37, rainChance: 15, uvIndex: 4, summary: avgSummary(52, 37) },
-          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 53, tempLowF: 38, rainChance: 18, uvIndex: 4, summary: isFr ? 'Saison sèche, ~4 j de pluie/mois' : 'Dry season, ~4 rain days/mo' }
-        ];
-      } else if (isSummer) {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'RAIN', tempHighF: 84, tempLowF: 74, rainChance: 55, uvIndex: 9, summary: isFr ? 'Humidité estivale et pluie' : 'Summer humidity with rain' },
-          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 88, tempLowF: 77, rainChance: 35, uvIndex: 10, summary: isFr ? 'Chaleur et humidité urbaine' : 'Hot & humid city weather' },
-          { dayName: periodLabels[2], date: histDate, condition: 'THUNDERSTORM', tempHighF: 89, tempLowF: 78, rainChance: 60, uvIndex: 9, summary: isFr ? 'Averses tropicales chaudes' : 'Warm tropical downpours' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 87, tempLowF: 76, rainChance: 45, uvIndex: 10, summary: avgSummary(87, 76) },
-          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 86, tempLowF: 75, rainChance: 50, uvIndex: 8, summary: isFr ? 'Forte humidité et averses' : 'High humidity & showers' }
-        ];
-      } else {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'CLOUDY', tempHighF: 68, tempLowF: 54, rainChance: 30, uvIndex: 6, summary: isFr ? 'Températures douces de mi-saison' : 'Mild transition temperatures' },
-          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 71, tempLowF: 56, rainChance: 25, uvIndex: 6, summary: isFr ? 'Climat agréable pour marcher' : 'Pleasant sightseeing climate' },
-          { dayName: periodLabels[2], date: histDate, condition: 'CLOUDY', tempHighF: 69, tempLowF: 55, rainChance: 35, uvIndex: 5, summary: isFr ? 'Brise modérée et nuages' : 'Moderate breeze & clouds' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 70, tempLowF: 55, rainChance: 30, uvIndex: 6, summary: avgSummary(70, 55) },
-          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 67, tempLowF: 53, rainChance: 40, uvIndex: 5, summary: isFr ? 'Pluie saisonnière modérée' : 'Moderate seasonal rain' }
-        ];
+        return buildStrip(52, 37, 15, 4, 'CHILLY', 'Crisp, sunny winter air', 'Air hivernal frais et sec', 'Clear skies & cold nights', 'Ciel clair et nuits froides', 'Dry winter breeze', 'Brise hivernale sèche', 'Dry season, ~4 rain days/mo', 'Saison sèche, ~4 j de pluie/mois');
       }
-    } else if (lower.includes('london') || lower.includes('uk') || lower.includes('seattle') || lower.includes('ireland') || lower.includes('londres')) {
-      if (isWinter) {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'RAIN', tempHighF: 48, tempLowF: 39, rainChance: 65, uvIndex: 2, summary: isFr ? 'Bruine froide et ciel couvert' : 'Cold drizzle & overcast skies' },
-          { dayName: periodLabels[1], date: histDate, condition: 'CLOUDY', tempHighF: 46, tempLowF: 37, rainChance: 55, uvIndex: 2, summary: isFr ? 'Ciel gris et air humide' : 'Grey skies & damp breeze' },
-          { dayName: periodLabels[2], date: histDate, condition: 'RAIN', tempHighF: 45, tempLowF: 36, rainChance: 70, uvIndex: 2, summary: isFr ? 'Vent vif et pluie froide' : 'Brisk wind & cold rain' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'RAIN', tempHighF: 47, tempLowF: 38, rainChance: 65, uvIndex: 2, summary: avgSummary(47, 38) },
-          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 46, tempLowF: 37, rainChance: 65, uvIndex: 2, summary: isFr ? 'Pluies fines et brouillard' : 'Frequent light rain & fog' }
-        ];
-      } else {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'CLOUDY', tempHighF: 69, tempLowF: 54, rainChance: 35, uvIndex: 5, summary: isFr ? 'Partiellement ensoleillé et tempéré' : 'Partly sunny & temperate' },
-          { dayName: periodLabels[1], date: histDate, condition: 'RAIN', tempHighF: 66, tempLowF: 52, rainChance: 50, uvIndex: 4, summary: isFr ? 'Averses passagères et brise fraîche' : 'Passing showers & cool breeze' },
-          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 72, tempLowF: 55, rainChance: 25, uvIndex: 6, summary: isFr ? 'Confortable et lumineux' : 'Comfortable & bright' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'CLOUDY', tempHighF: 68, tempLowF: 53, rainChance: 35, uvIndex: 5, summary: avgSummary(68, 53) },
-          { dayName: periodLabels[4], date: histDate, condition: 'RAIN', tempHighF: 67, tempLowF: 53, rainChance: 40, uvIndex: 5, summary: isFr ? 'Pluies occasionnelles éparses' : 'Scattered occasional rain' }
-        ];
+      if (isEarlySpring) {
+        return buildStrip(56, 40, 35, 5, 'CHILLY', 'Cool early-spring mornings', 'Matins frais de début de printemps', 'Crisp cherry-blossom breeze', 'Brise fraîche de mars', 'Mild afternoons, chilly evenings', 'Après-midi doux, soirs frais', 'Moderate early-spring rain', 'Pluies printanières modérées');
       }
-    } else if (lower.includes('denver') || lower.includes('alps') || lower.includes('calgary') || lower.includes('tromso') || lower.includes('ski')) {
-      if (isWinter) {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'SNOW', tempHighF: 43, tempLowF: 19, rainChance: 45, uvIndex: 3, summary: isFr ? 'Nuits sous zéro et neige' : 'Sub-freezing nights & snow' },
-          { dayName: periodLabels[1], date: histDate, condition: 'CHILLY', tempHighF: 41, tempLowF: 17, rainChance: 35, uvIndex: 3, summary: isFr ? 'Froid sec ensoleillé et gel' : 'Sunny dry cold & frost' },
-          { dayName: periodLabels[2], date: histDate, condition: 'SNOW', tempHighF: 39, tempLowF: 16, rainChance: 55, uvIndex: 3, summary: isFr ? 'Averses de neige en montagne' : 'Mountain snow showers' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'CHILLY', tempHighF: 42, tempLowF: 18, rainChance: 45, uvIndex: 3, summary: avgSummary(42, 18) },
-          { dayName: periodLabels[4], date: histDate, condition: 'SNOW', tempHighF: 40, tempLowF: 17, rainChance: 50, uvIndex: 3, summary: isFr ? 'Faible humidité et neige périodique' : 'Low humidity, periodic snow' }
-        ];
-      } else {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 84, tempLowF: 57, rainChance: 20, uvIndex: 8, summary: isFr ? 'Soleil chaud et air sec' : 'Warm sun & dry air' },
-          { dayName: periodLabels[1], date: histDate, condition: 'THUNDERSTORM', tempHighF: 82, tempLowF: 56, rainChance: 45, uvIndex: 7, summary: isFr ? 'Orages d’après-midi en altitude' : 'Afternoon mountain thunder' },
-          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 86, tempLowF: 58, rainChance: 15, uvIndex: 8, summary: isFr ? 'Journées estivales claires' : 'Bright clear summer days' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 84, tempLowF: 57, rainChance: 25, uvIndex: 8, summary: avgSummary(84, 57) },
-          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 83, tempLowF: 56, rainChance: 20, uvIndex: 8, summary: isFr ? 'Air sec et nuits fraîches' : 'Low humidity & cool nights' }
-        ];
+      if (isMidLateSpring) {
+        return buildStrip(69, 54, 30, 6, 'SUNNY', 'Mild transition weather', 'Temps doux de mi-saison', 'Pleasant sightseeing climate', 'Climat agréable pour marcher', 'Warm spring afternoons', 'Après-midi printaniers doux', 'Moderate spring showers', 'Averses printanières modérées');
       }
-    } else if (lower.includes('miami') || lower.includes('cancun') || lower.includes('orlando') || lower.includes('hawaii') || lower.includes('bali')) {
+      if (isSummer) {
+        return buildStrip(87, 76, 45, 10, 'RAIN', 'Summer humidity & showers', 'Humidité estivale et pluie', 'Hot & humid city weather', 'Chaleur et humidité urbaine', 'Warm afternoon downpours', 'Averses chaudes en après-midi', 'High humidity & seasonal rain', 'Forte humidité et averses');
+      }
+      if (isEarlyAutumn) {
+        return buildStrip(80, 68, 45, 7, 'CLOUDY', 'Warm early-autumn air', 'Air chaud de début d’automne', 'Chance of autumn showers', 'Risque d’averses automnales', 'Comfortable evenings', 'Soirées plus fraîches', 'Peak autumn rain season', 'Saison des pluies d’automne');
+      }
+      return buildStrip(64, 49, 25, 5, 'CLOUDY', 'Crisp autumn sunshine', 'Soleil doux d’automne', 'Cooler evenings & breeze', 'Soirées fraîches et brise', 'Brisk late-autumn air', 'Air vif de fin d’automne', 'Moderate autumn rainfall', 'Pluies d’automne modérées');
+    } else if (
+      lower.includes('london') ||
+      lower.includes('londres') ||
+      lower.includes('uk') ||
+      lower.includes('united kingdom') ||
+      lower.includes('royaume-uni') ||
+      lower.includes('edinburgh') ||
+      lower.includes('edimbourg') ||
+      lower.includes('manchester') ||
+      lower.includes('belfast') ||
+      lower.includes('dublin') ||
+      lower.includes('ireland') ||
+      lower.includes('irlande')
+    ) {
       if (isWinter) {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 78, tempLowF: 65, rainChance: 20, uvIndex: 7, summary: isFr ? 'Soleil doux et agréable' : 'Mild warm sunshine' },
-          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 79, tempLowF: 66, rainChance: 15, uvIndex: 7, summary: isFr ? 'Brise côtière agréable' : 'Pleasant coastal breeze' },
-          { dayName: periodLabels[2], date: histDate, condition: 'CLOUDY', tempHighF: 77, tempLowF: 64, rainChance: 25, uvIndex: 6, summary: isFr ? 'Nuages épars et temps doux' : 'Scattered clouds & comfort' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 78, tempLowF: 65, rainChance: 20, uvIndex: 7, summary: avgSummary(78, 65) },
-          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 79, tempLowF: 66, rainChance: 15, uvIndex: 7, summary: isFr ? 'Saison hivernale sèche' : 'Dry winter season' }
-        ];
+        return buildStrip(47, 38, 65, 2, 'RAIN', 'Cold drizzle & grey skies', 'Bruine froide et ciel gris', 'Damp Atlantic breeze', 'Air humide et frais', 'Chilly misty evenings', 'Soirées fraîches et brume', 'Frequent light rain & fog', 'Pluies fines et brouillard');
+      }
+      if (isEarlySpring) {
+        return buildStrip(52, 39, 50, 3, 'RAIN', 'Cool early-spring chill & drizzle', 'Fraîcheur de mars et bruine', 'Brisk wind & passing showers', 'Vent vif et averses passagères', 'Chilly evenings near freezing dawn', 'Soirées fraîches et éclaircies', 'Mix of sunny spells & showers', 'Alternance d’éclaircies et d’averses');
+      }
+      if (isMidLateSpring) {
+        return buildStrip(59, 44, 40, 5, 'CLOUDY', 'Mild spring mornings', 'Matins printaniers doux', 'Scattered light showers', 'Averses légères éparses', 'Bright temperate afternoons', 'Après-midi doux et lumineux', 'Moderate Atlantic rainfall', 'Précipitations modérées');
+      }
+      if (isSummer) {
+        return buildStrip(71, 55, 35, 6, 'CLOUDY', 'Partly sunny & temperate', 'Partiellement ensoleillé', 'Occasional summer showers', 'Averses estivales passagères', 'Comfortable warm days', 'Journées douces et claires', 'Light scattered summer rain', 'Pluies d’été occasionnelles');
+      }
+      if (isEarlyAutumn) {
+        return buildStrip(66, 52, 40, 4, 'CLOUDY', 'Mild early-autumn breeze', 'Brise douce de septembre', 'Passing autumn clouds', 'Nuages d’automne passagers', 'Cool crisp evenings', 'Soirées fraîches', 'Moderate seasonal rain', 'Pluie saisonnière modérée');
+      }
+      return buildStrip(54, 43, 60, 2, 'RAIN', 'Cool damp autumn air', 'Air automnal frais et humide', 'Frequent brisk drizzle', 'Bruine fréquente et vent', 'Chilly misty afternoons', 'Après-midi frais et brumeux', 'Damp autumn season', 'Saison automnale humide');
+    } else if (lower.includes('seattle') || lower.includes('vancouver') || lower.includes('portland')) {
+      if (isWinter) {
+        return buildStrip(46, 36, 70, 2, 'RAIN', 'Cold Pacific drizzle', 'Bruine froide du Pacifique', 'Overcast damp days', 'Journées grises et humides', 'Chilly coastal mist', 'Brume côtière fraîche', 'Heavy winter rain frequency', 'Forte fréquence de pluie hivernale');
+      }
+      if (isEarlySpring) {
+        return buildStrip(53, 40, 55, 3, 'RAIN', 'Cool damp March mornings', 'Matins frais et humides de mars', 'Passing Pacific showers', 'Averses côtières passagères', 'Crisp breezy afternoons', 'Après-midi frais et venteux', 'Frequent light coastal rain', 'Pluie côtière fréquente');
+      }
+      if (isMidLateSpring) {
+        return buildStrip(62, 46, 40, 5, 'CLOUDY', 'Mild green spring air', 'Air doux du printemps', 'Light passing drizzle', 'Bruine légère passagère', 'Sunny afternoon breaks', 'Éclaircies en après-midi', 'Easing spring rainfall', 'Pluies printanières modérées');
+      }
+      if (isSummer) {
+        return buildStrip(75, 55, 15, 7, 'SUNNY', 'Dry sunny coastal summer', 'Été côtier sec et ensoleillé', 'Clear blue skies', 'Ciel bleu dégagé', 'Warm bright afternoons', 'Après-midi doux et clairs', 'Dry summer season', 'Saison estivale sèche');
+      }
+      if (isEarlyAutumn) {
+        return buildStrip(69, 51, 30, 4, 'SUNNY', 'Crisp early-fall sunshine', 'Soleil doux de septembre', 'Cool evening mist', 'Brume fraîche en soirée', 'Light late-Sep showers', 'Légères averses de fin de mois', 'Transition to autumn rain', 'Transition vers les pluies d’automne');
+      }
+      return buildStrip(54, 42, 65, 2, 'RAIN', 'Cool rainy autumn days', 'Journées automnales pluvieuses', 'Brisk wind & mist', 'Vent frais et bruine', 'Early dusk & chill', 'Fraîcheur et pluie régulière', 'Wet Pacific autumn norm', 'Norme humide d’automne');
+    } else if (
+      lower.includes('paris') ||
+      lower.includes('amsterdam') ||
+      lower.includes('brussels') ||
+      lower.includes('bruxelles') ||
+      lower.includes('berlin') ||
+      lower.includes('vienna') ||
+      lower.includes('vienne') ||
+      lower.includes('prague') ||
+      lower.includes('zurich') ||
+      lower.includes('bern') ||
+      lower.includes('berne') ||
+      lower.includes('geneva') ||
+      lower.includes('geneve') ||
+      lower.includes('munich') ||
+      lower.includes('frankfurt')
+    ) {
+      if (isWinter) {
+        return buildStrip(44, 34, 45, 2, 'CHILLY', 'Cold winter chill & cloud', 'Froid hivernal et nuages', 'Frosty mornings & light rain', 'Matins gélifs et pluie fine', 'Brisk continental chill', 'Air continental vif', 'Typical cold damp winter', 'Hiver frais et humide');
+      }
+      if (isEarlySpring) {
+        return buildStrip(53, 38, 40, 3, 'CLOUDY', 'Crisp March mornings', 'Matins frais de mars', 'Passing spring showers', 'Averses printanières passagères', 'Cool breeze & sunny spells', 'Brise fraîche et éclaircies', 'Changeable early-spring norm', 'Temps changeant de début de printemps');
+      }
+      if (isMidLateSpring) {
+        return buildStrip(64, 47, 35, 5, 'SUNNY', 'Mild European spring', 'Printemps européen doux', 'Light passing rain', 'Pluies légères passagères', 'Pleasant outdoor afternoons', 'Après-midi agréables', 'Moderate spring rainfall', 'Précipitations printanières modérées');
+      }
+      if (isSummer) {
+        return buildStrip(77, 59, 30, 7, 'SUNNY', 'Warm bright summer air', 'Air chaud et lumineux d’été', 'Occasional summer breeze', 'Brise estivale occasionnelle', 'Warm sunny afternoons', 'Après-midi chauds et clairs', 'Warm dry spells & light storms', 'Belles éclaircies et averses éparses');
+      }
+      if (isEarlyAutumn) {
+        return buildStrip(69, 52, 35, 4, 'CLOUDY', 'Mild September days', 'Journées douces de septembre', 'Cool golden evenings', 'Soirées fraîches d’automne', 'Crisp morning air', 'Air frais le matin', 'Moderate early-autumn rain', 'Pluies modérées de début d’automne');
+      }
+      return buildStrip(54, 41, 45, 2, 'RAIN', 'Cool autumn breeze', 'Brise fraîche d’automne', 'Passing grey rain clouds', 'Nuages gris et averses', 'Chilly crisp evenings', 'Soirées fraîches', 'Damp late-autumn norm', 'Norme automnale humide');
+    } else if (
+      lower.includes('oslo') ||
+      lower.includes('stockholm') ||
+      lower.includes('copenhagen') ||
+      lower.includes('copenhague') ||
+      lower.includes('helsinki') ||
+      lower.includes('reykjavik') ||
+      lower.includes('denver') ||
+      lower.includes('calgary') ||
+      lower.includes('alps') ||
+      lower.includes('alpes') ||
+      lower.includes('tromso') ||
+      lower.includes('banff') ||
+      lower.includes('ottawa') ||
+      lower.includes('montreal') ||
+      lower.includes('ski')
+    ) {
+      if (isWinter) {
+        return buildStrip(33, 18, 45, 2, 'SNOW', 'Sub-freezing snow & frost', 'Gel sous zéro et neige', 'Crisp sub-zero winter air', 'Froid sec sous zéro', 'Snow showers & cold wind', 'Averses de neige et vent froid', 'Winter snowpack norm', 'Neige hivernale fréquente');
+      }
+      if (isEarlySpring) {
+        return buildStrip(41, 25, 40, 3, 'CHILLY', 'Sub-freezing March nights', 'Nuits sous zéro en mars', 'Melting frost & snow flurries', 'Dégel et averses de neige', 'Brisk cold wind', 'Vent vif et froid', 'Cold early-spring transition', 'Transition froide de début de printemps');
+      }
+      if (isMidLateSpring) {
+        return buildStrip(57, 38, 35, 5, 'CLOUDY', 'Cool crisp spring days', 'Journées printanières fraîches', 'Chilly evenings near frost', 'Soirées fraîches', 'Bright cool sunshine', 'Soleil frais et lumineux', 'Moderate spring precipitation', 'Précipitations modérées');
+      }
+      if (isSummer) {
+        return buildStrip(74, 54, 30, 7, 'SUNNY', 'Pleasant bright summer', 'Été clair et agréable', 'Cool comfortable nights', 'Nuits fraîches et confortables', 'Long sunlit days', 'Longues journées ensoleillées', 'Low humidity & brief showers', 'Faible humidité et brèves averses');
+      }
+      if (isEarlyAutumn) {
+        return buildStrip(62, 45, 35, 4, 'CLOUDY', 'Crisp early-autumn air', 'Air vif de début d’automne', 'Cool mountain/Nordic breeze', 'Brise fraîche', 'Frosty late-month mornings', 'Matins frais ou gélifs', 'Moderate autumn showers', 'Averses automnales modérées');
+      }
+      return buildStrip(45, 32, 45, 2, 'CHILLY', 'Cold wind & early frost', 'Vent froid et gel matinal', 'Sleet or snow showers', 'Grésil ou averses de neige', 'Sub-freezing late nights', 'Nuits sous zéro', 'Cold late-autumn transition', 'Fin d’automne froide');
+    } else if (
+      lower.includes('rome') ||
+      lower.includes('roma') ||
+      lower.includes('madrid') ||
+      lower.includes('lisbon') ||
+      lower.includes('lisbonne') ||
+      lower.includes('athens') ||
+      lower.includes('athenes') ||
+      lower.includes('barcelona') ||
+      lower.includes('barcelone') ||
+      lower.includes('milan')
+    ) {
+      if (isWinter) {
+        return buildStrip(55, 41, 35, 3, 'CLOUDY', 'Mild Mediterranean winter', 'Hiver méditerranéen doux', 'Cool evenings & light rain', 'Soirées fraîches et pluie fine', 'Bright winter sunshine', 'Soleil d’hiver doux', 'Seasonal winter showers', 'Averses hivernales modérées');
+      }
+      if (isEarlySpring) {
+        return buildStrip(61, 45, 30, 5, 'SUNNY', 'Cool March mornings', 'Matins frais de mars', 'Mild sunny afternoons', 'Après-midi doux et ensoleillés', 'Light evening breeze', 'Brise fraîche en soirée', 'Light early-spring rain', 'Pluies légères de mars');
+      }
+      if (isMidLateSpring) {
+        return buildStrip(70, 52, 25, 7, 'SUNNY', 'Warm pleasant spring', 'Printemps doux et chaud', 'Clear sunny skies', 'Ciel clair et ensoleillé', 'Warm comfortable evenings', 'Soirées agréables', 'Low spring rainfall', 'Faibles précipitations printanières');
+      }
+      if (isSummer) {
+        return buildStrip(86, 66, 10, 9, 'SUNNY', 'Hot dry Mediterranean sun', 'Soleil chaud et sec d’été', 'Warm sunny evenings', 'Soirées chaudes et dégagées', 'High summer heat', 'Forte chaleur estivale', 'Very dry summer norm', 'Saison estivale très sèche');
+      }
+      if (isEarlyAutumn) {
+        return buildStrip(79, 61, 25, 6, 'SUNNY', 'Warm September sunshine', 'Soleil chaud de septembre', 'Mild evening breeze', 'Brise douce en soirée', 'Comfortable sightseeing heat', 'Chaleur agréable', 'Light early-autumn showers', 'Rares averses de septembre');
+      }
+      return buildStrip(66, 50, 40, 4, 'CLOUDY', 'Mild autumn warmth', 'Douceur automnale', 'Passing Mediterranean showers', 'Averses passagères', 'Cooler crisp nights', 'Nuits plus fraîches', 'Moderate autumn rain', 'Pluies d’automne modérées');
+    } else if (
+      lower.includes('washington') ||
+      lower.includes('new york') ||
+      lower.includes('nyc') ||
+      lower.includes('boston') ||
+      lower.includes('toronto') ||
+      lower.includes('chicago') ||
+      lower.includes('philadelphia')
+    ) {
+      if (isWinter) {
+        return buildStrip(42, 28, 35, 3, 'CHILLY', 'Cold winter wind & frost', 'Vent froid et gel hivernal', 'Chance of winter snow/rain', 'Risque de neige ou pluie froide', 'Freezing crisp nights', 'Nuits glaciales', 'Typical cold winter norm', 'Norme hivernale froide');
+      }
+      if (isEarlySpring) {
+        return buildStrip(53, 36, 40, 4, 'CHILLY', 'Chilly March mornings', 'Matins froids de mars', 'Passing early-spring showers', 'Averses de début de printemps', 'Mild sunny breaks', 'Éclaircies douces', 'Brisk changeable March weather', 'Temps changeant et frais en mars');
+      }
+      if (isMidLateSpring) {
+        return buildStrip(68, 49, 35, 6, 'SUNNY', 'Pleasant warming spring', 'Printemps doux et agréable', 'Passing spring showers', 'Averses printanières passagères', 'Warm comfortable afternoons', 'Après-midi confortables', 'Moderate spring showers', 'Averses printanières modérées');
+      }
+      if (isSummer) {
+        return buildStrip(84, 66, 35, 8, 'SUNNY', 'Warm humid summer sun', 'Été chaud et humide', 'Afternoon thunderstorm risk', 'Risque d’orages en après-midi', 'Warm muggy evenings', 'Soirées chaudes', 'Humid summer storm pattern', 'Orages d’été occasionnels');
+      }
+      if (isEarlyAutumn) {
+        return buildStrip(76, 58, 30, 5, 'SUNNY', 'Crisp sunny September', 'Septembre doux et ensoleillé', 'Mild evening breeze', 'Brise douce en soirée', 'Comfortable autumn warmth', 'Chaleur automnale modérée', 'Moderate September rainfall', 'Précipitations modérées');
+      }
+      return buildStrip(58, 42, 35, 3, 'CLOUDY', 'Cool autumn days', 'Journées fraîches d’automne', 'Brisk wind & falling leaves', 'Vent vif d’automne', 'Chilly crisp nights', 'Nuits froides', 'Moderate autumn rain', 'Pluies automnales modérées');
+    } else if (lower.includes('miami') || lower.includes('cancun') || lower.includes('orlando') || lower.includes('hawaii') || lower.includes('bali') || lower.includes('bangkok') || lower.includes('singapore') || lower.includes('singapour')) {
+      if (isWinter || isEarlySpring) {
+        return buildStrip(79, 65, 20, 7, 'SUNNY', 'Mild warm sunshine', 'Soleil doux et agréable', 'Pleasant coastal breeze', 'Brise côtière agréable', 'Scattered clouds & comfort', 'Nuages épars et temps doux', 'Dry warm season', 'Saison sèche et chaude');
       } else {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 89, tempLowF: 79, rainChance: 40, uvIndex: 11, summary: isFr ? 'Soleil tropical intense' : 'Intense tropical sun' },
-          { dayName: periodLabels[1], date: histDate, condition: 'THUNDERSTORM', tempHighF: 88, tempLowF: 78, rainChance: 65, uvIndex: 10, summary: isFr ? 'Orages côtiers en après-midi' : 'Afternoon coastal storm' },
-          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 90, tempLowF: 80, rainChance: 35, uvIndex: 11, summary: isFr ? 'Forte chaleur et humidité' : 'High heat & humidity' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'THUNDERSTORM', tempHighF: 89, tempLowF: 79, rainChance: 50, uvIndex: 11, summary: avgSummary(89, 79) },
-          { dayName: periodLabels[4], date: histDate, condition: 'THUNDERSTORM', tempHighF: 88, tempLowF: 78, rainChance: 60, uvIndex: 10, summary: isFr ? 'Averses quotidiennes (saison humide)' : 'Wet season daily showers' }
-        ];
+        return buildStrip(89, 78, 50, 11, 'THUNDERSTORM', 'Intense tropical sun', 'Soleil tropical intense', 'Afternoon coastal storm', 'Orages côtiers en après-midi', 'High heat & humidity', 'Forte chaleur et humidité', 'Wet season daily showers', 'Averses quotidiennes (saison humide)');
       }
     } else {
-      // Default global norms
+      // Default global northern norms with 4-season + March accuracy
       if (isWinter) {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'CHILLY', tempHighF: 49, tempLowF: 35, rainChance: 30, uvIndex: 3, summary: isFr ? 'Fraîcheur saisonnière vive' : 'Crisp seasonal chill' },
-          { dayName: periodLabels[1], date: histDate, condition: 'CLOUDY', tempHighF: 47, tempLowF: 34, rainChance: 35, uvIndex: 3, summary: isFr ? 'Ciel couvert et vent frais' : 'Overcast & cool breeze' },
-          { dayName: periodLabels[2], date: histDate, condition: 'CHILLY', tempHighF: 48, tempLowF: 33, rainChance: 25, uvIndex: 3, summary: isFr ? 'Matins froids et gel' : 'Cold mornings & frost' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'CHILLY', tempHighF: 48, tempLowF: 34, rainChance: 30, uvIndex: 3, summary: avgSummary(48, 34) },
-          { dayName: periodLabels[4], date: histDate, condition: 'CLOUDY', tempHighF: 49, tempLowF: 35, rainChance: 30, uvIndex: 3, summary: isFr ? 'Conditions hivernales typiques' : 'Typical winter conditions' }
-        ];
-      } else if (isSummer) {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'SUNNY', tempHighF: 82, tempLowF: 65, rainChance: 25, uvIndex: 8, summary: isFr ? 'Journées chaudes et ensoleillées' : 'Warm & sunny travel days' },
-          { dayName: periodLabels[1], date: histDate, condition: 'CLOUDY', tempHighF: 80, tempLowF: 64, rainChance: 35, uvIndex: 7, summary: isFr ? 'Ciel d’été agréable' : 'Pleasant summer skies' },
-          { dayName: periodLabels[2], date: histDate, condition: 'SUNNY', tempHighF: 84, tempLowF: 66, rainChance: 20, uvIndex: 8, summary: isFr ? 'Après-midi chauds' : 'Warm afternoon warmth' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 82, tempLowF: 65, rainChance: 25, uvIndex: 8, summary: avgSummary(82, 65) },
-          { dayName: periodLabels[4], date: histDate, condition: 'SUNNY', tempHighF: 81, tempLowF: 64, rainChance: 25, uvIndex: 8, summary: isFr ? 'Normes estivales typiques' : 'Typical summer norms' }
-        ];
-      } else {
-        return [
-          { dayName: periodLabels[0], date: histDate, condition: 'CLOUDY', tempHighF: 66, tempLowF: 50, rainChance: 30, uvIndex: 5, summary: isFr ? 'Températures saisonnières douces' : 'Mild seasonal temperatures' },
-          { dayName: periodLabels[1], date: histDate, condition: 'SUNNY', tempHighF: 69, tempLowF: 52, rainChance: 25, uvIndex: 6, summary: isFr ? 'Journées claires et tempérées' : 'Bright & temperate days' },
-          { dayName: periodLabels[2], date: histDate, condition: 'RAIN', tempHighF: 64, tempLowF: 48, rainChance: 45, uvIndex: 4, summary: isFr ? 'Averses légères occasionnelles' : 'Occasional light showers' },
-          { dayName: periodLabels[3], date: meanDate, condition: 'SUNNY', tempHighF: 66, tempLowF: 50, rainChance: 30, uvIndex: 5, summary: avgSummary(66, 50) },
-          { dayName: periodLabels[4], date: histDate, condition: 'CLOUDY', tempHighF: 67, tempLowF: 51, rainChance: 30, uvIndex: 5, summary: isFr ? 'Temps modéré typique' : 'Typical moderate weather' }
-        ];
+        return buildStrip(48, 34, 30, 3, 'CHILLY', 'Crisp seasonal chill', 'Fraîcheur saisonnière vive', 'Overcast & cool breeze', 'Ciel couvert et vent frais', 'Cold mornings & frost', 'Matins froids et gel', 'Typical winter conditions', 'Conditions hivernales typiques');
       }
+      if (isEarlySpring) {
+        return buildStrip(54, 39, 35, 4, 'CLOUDY', 'Cool early-spring mornings', 'Matins frais de début de printemps', 'Passing March showers', 'Averses passagères de mars', 'Mild sunny afternoon breaks', 'Éclaircies douces l’après-midi', 'Changeable March norm', 'Norme changeante de mars');
+      }
+      if (isMidLateSpring || isEarlyAutumn) {
+        return buildStrip(67, 50, 30, 5, 'SUNNY', 'Mild seasonal temperatures', 'Températures saisonnières douces', 'Bright & temperate days', 'Journées claires et tempérées', 'Occasional light showers', 'Averses légères occasionnelles', 'Typical moderate weather', 'Temps modéré typique');
+      }
+      if (isSummer) {
+        return buildStrip(82, 65, 25, 8, 'SUNNY', 'Warm & sunny travel days', 'Journées chaudes et ensoleillées', 'Pleasant summer skies', 'Ciel d’été agréable', 'Warm afternoon warmth', 'Après-midi chauds', 'Typical summer norms', 'Normes estivales typiques');
+      }
+      return buildStrip(56, 41, 35, 3, 'CLOUDY', 'Cool autumn days', 'Journées fraîches d’automne', 'Brisk breeze & showers', 'Brise fraîche et averses', 'Chilly crisp evenings', 'Soirées fraîches', 'Typical autumn conditions', 'Conditions automnales typiques');
     }
   };
 

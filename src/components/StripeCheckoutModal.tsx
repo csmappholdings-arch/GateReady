@@ -32,6 +32,7 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [showAuthModal, setShowAuthModal] = useState(false);
   const startedCheckoutRef = useRef(false);
+  const navigatedToStripeRef = useRef(false);
 
   const launchHostedCheckout = useCallback(async () => {
     if (!user) return;
@@ -46,8 +47,10 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
         lang,
         idToken
       });
+      navigatedToStripeRef.current = true;
       window.location.assign(session.url);
     } catch (err: unknown) {
+      navigatedToStripeRef.current = false;
       const message =
         err instanceof Error
           ? err.message
@@ -62,6 +65,8 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
   useEffect(() => {
     if (!isOpen) {
       startedCheckoutRef.current = false;
+      navigatedToStripeRef.current = false;
+      setLoading(false);
       setShowAuthModal(false);
       setErrorMsg(null);
       return;
@@ -84,6 +89,45 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
       void launchHostedCheckout();
     }
   }, [isOpen, authLoading, user, launchHostedCheckout]);
+
+  useEffect(() => {
+    if (!isOpen || typeof window === 'undefined') return;
+
+    const resetOnBrowserReturn = () => {
+      navigatedToStripeRef.current = false;
+      startedCheckoutRef.current = false;
+      setLoading(false);
+      setErrorMsg(null);
+      onClose();
+    };
+
+    const handlePageShow = (event: PageTransitionEvent) => {
+      if (event.persisted || navigatedToStripeRef.current) {
+        resetOnBrowserReturn();
+      }
+    };
+
+    const handlePopState = () => {
+      if (navigatedToStripeRef.current || startedCheckoutRef.current) {
+        resetOnBrowserReturn();
+      }
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible' && navigatedToStripeRef.current) {
+        resetOnBrowserReturn();
+      }
+    };
+
+    window.addEventListener('pageshow', handlePageShow);
+    window.addEventListener('popstate', handlePopState);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    return () => {
+      window.removeEventListener('pageshow', handlePageShow);
+      window.removeEventListener('popstate', handlePopState);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [isOpen, onClose]);
 
   if (!isOpen || typeof document === 'undefined') return null;
 

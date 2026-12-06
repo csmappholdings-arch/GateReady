@@ -21,7 +21,6 @@ import {
   handleCompanionInviteEmailRequest,
   handleSendPackingListRequest
 } from '../functions/lib/emailHandlers';
-import { handleDebugEnvRequest } from '../functions/lib/debugEnv';
 
 export interface AssetsFetcher {
   fetch(input: Request | string, init?: RequestInit): Promise<Response>;
@@ -294,20 +293,6 @@ async function handleApiRequest(request: Request, env: WorkerEnv, pathname: stri
       break;
     }
 
-    case '/api/debug-env': {
-      if (method !== 'GET') {
-        response = methodNotAllowed(['GET', 'OPTIONS']);
-        break;
-      }
-      const result = handleDebugEnvRequest({
-        env,
-        cronSecretHeader: request.headers.get('X-Cron-Secret'),
-        bearerToken: extractBearerTokenFromHeaders((name) => request.headers.get(name))
-      });
-      response = apiJson(result.body, result.status, { 'Cache-Control': 'no-store' });
-      break;
-    }
-
     default: {
       response = apiJson({ error: 'API endpoint not found.' }, 404);
       break;
@@ -326,6 +311,11 @@ async function handleApiRequest(request: Request, env: WorkerEnv, pathname: stri
   return response;
 }
 
+export interface ScheduledControllerLike {
+  cron?: string;
+  scheduledTime?: number;
+}
+
 export default {
   async fetch(request: Request, env: WorkerEnv, _ctx: ExecutionContextLike): Promise<Response> {
     const url = new URL(request.url);
@@ -340,5 +330,41 @@ export default {
     }
 
     return env.ASSETS.fetch(request);
+  },
+
+  async scheduled(
+    controller: ScheduledControllerLike,
+    env: WorkerEnv,
+    ctx: ExecutionContextLike
+  ): Promise<void> {
+    const runSweep = async () => {
+      try {
+        const summary = await processAllDueSubscribers(env);
+        console.log(
+          '[DepartureAlertsCron] Sweep complete:',
+          JSON.stringify({
+            cron: controller?.cron || '*/5 * * * *',
+            scheduledTime: controller?.scheduledTime || Date.now(),
+            ranAt: summary.ranAt,
+            checkedSubscribers: summary.checkedSubscribers,
+            dueMarksCount: summary.dueMarksCount,
+            attemptedCount: summary.attemptedCount,
+            sentCount: summary.sentCount,
+            failedCount: summary.failedCount,
+            errorsCount: summary.errors.length,
+            errors: summary.errors
+          })
+        );
+      } catch (err: unknown) {
+        const message = err instanceof Error ? err.message : String(err);
+        console.error('[DepartureAlertsCron] Unhandled sweep error:', message);
+      }
+    };
+
+    if (ctx && typeof ctx.waitUntil === 'function') {
+      ctx.waitUntil(runSweep());
+    } else {
+      await runSweep();
+    }
   }
 };

@@ -70,25 +70,48 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
     return feeResult.usdEquivalentNote || null;
   }, [feeResult]);
 
-  // Bags that actually carry a fee (base fee or overweight penalty)
-  const feeBearingBags = useMemo(() => {
-    if (!feeResult) return [];
-    return feeResult.breakdown.filter((b) => b.subtotal > 0 || (b.bagType === 'CHECKED' && b.baseFee > 0));
-  }, [feeResult]);
+  // Accurate bag-count breakdown across all bags configured for the trip
+  const checkedBagsCount = useMemo(
+    () => (feeResult ? feeResult.breakdown.filter((b) => b.bagType === 'CHECKED').length : 0),
+    [feeResult]
+  );
+  const carryOnBagsCount = useMemo(
+    () => (feeResult ? feeResult.breakdown.filter((b) => b.bagType === 'CARRY_ON').length : 0),
+    [feeResult]
+  );
+  const personalBagsCount = useMemo(
+    () => (feeResult ? feeResult.breakdown.filter((b) => b.bagType === 'PERSONAL').length : 0),
+    [feeResult]
+  );
 
   const feeSummaryBagCountText = useMemo(() => {
-    const count = feeBearingBags.length;
-    if (count === 0) return isFr ? 'aucun bagage payant' : 'no fee-bearing bags';
-    const allChecked = feeBearingBags.every((b) => b.bagType === 'CHECKED');
-    if (count === 1) {
-      return isFr
-        ? (allChecked ? '1 bagage enregistré' : '1 bagage')
-        : (allChecked ? '1 checked bag' : '1 bag');
+    const parts: string[] = [];
+    if (checkedBagsCount > 0) {
+      parts.push(
+        isFr
+          ? `${checkedBagsCount} ${checkedBagsCount === 1 ? 'bagage enregistré' : 'bagages enregistrés'}`
+          : `${checkedBagsCount} ${checkedBagsCount === 1 ? 'checked bag' : 'checked bags'}`
+      );
     }
-    return isFr
-      ? (allChecked ? `${count} bagages enregistrés` : `${count} bagages payants`)
-      : (allChecked ? `${count} checked bags` : `${count} fee-bearing bags`);
-  }, [feeBearingBags, isFr]);
+    if (carryOnBagsCount > 0) {
+      parts.push(
+        isFr
+          ? `${carryOnBagsCount} ${carryOnBagsCount === 1 ? 'bagage de cabine' : 'bagages de cabine'}`
+          : `${carryOnBagsCount} ${carryOnBagsCount === 1 ? 'carry-on' : 'carry-ons'}`
+      );
+    }
+    if (personalBagsCount > 0) {
+      parts.push(
+        isFr
+          ? `${personalBagsCount} ${personalBagsCount === 1 ? 'article personnel' : 'articles personnels'}`
+          : `${personalBagsCount} ${personalBagsCount === 1 ? 'personal item' : 'personal items'}`
+      );
+    }
+    if (parts.length === 0) {
+      return isFr ? 'aucun bagage configuré' : 'no bags configured';
+    }
+    return parts.join(' + ');
+  }, [checkedBagsCount, carryOnBagsCount, personalBagsCount, isFr]);
 
   // Non-flight trips (Train, Bus, Cruise, Car) do not have airline baggage fees
   if (!isFlight) {
@@ -182,6 +205,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
 
   const checkedBags = feeResult.breakdown.filter((b) => b.bagType === 'CHECKED');
   const carryOnBags = feeResult.breakdown.filter((b) => b.bagType === 'CARRY_ON');
+  const personalBags = feeResult.breakdown.filter((b) => b.bagType === 'PERSONAL');
 
   return (
     <div className={`rounded-2xl bg-white dark:bg-slate-900 border border-purple-200/90 dark:border-purple-900/60 shadow-sm overflow-hidden transition-all ${className}`}>
@@ -297,7 +321,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
         <div className="p-4 sm:p-5 bg-white dark:bg-slate-900 border-b border-purple-100 dark:border-purple-900/40 space-y-3 animate-in fade-in duration-150">
           <div className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
             {isFr
-              ? `Détail des coûts par bagage (${trip.bags.length} configurés) :`
+              ? `Détail des coûts par bagage (${trip.bags.length} ${trip.bags.length === 1 ? 'configuré' : 'configurés'}) :`
               : `Per-Bag Cost Breakdown (${trip.bags.length} configured):`}
           </div>
 
@@ -351,8 +375,8 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
             <span>
               {isFr
-                ? `Bagages enregistrés : ${checkedBags.length} · Cabine : ${carryOnBags.length} · Supplément surpoids : ${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
-                : `Checked bags: ${checkedBags.length} · Carry-ons: ${carryOnBags.length} · Overweight penalty: ${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
+                ? `Enregistrés : ${checkedBags.length} · Cabine : ${carryOnBags.length}${personalBags.length > 0 ? ` · Pers. : ${personalBags.length}` : ''} · Supplément surpoids : ${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
+                : `Checked: ${checkedBags.length} · Carry-ons: ${carryOnBags.length}${personalBags.length > 0 ? ` · Personal: ${personalBags.length}` : ''} · Overweight penalty: ${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
             </span>
             <span className="font-bold text-purple-700 dark:text-purple-300">
               {isFr ? 'Total estimé :' : 'Total estimated fee:'} {feeResult.totalEstimatedFeeFormatted}

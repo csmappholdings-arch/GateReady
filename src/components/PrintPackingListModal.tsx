@@ -937,7 +937,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                           return (
                                             <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
                                               <Check className="w-2.5 h-2.5" />
-                                              <span>{isFr ? 'Conforme 3-1-1' : 'TSA Pass'}</span>
+                                              <span>{lq.badgeLabel || (isFr ? 'Liquides conformes' : 'Liquids Pass')}</span>
                                             </span>
                                           );
                                         }

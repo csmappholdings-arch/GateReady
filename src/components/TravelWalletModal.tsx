@@ -172,15 +172,15 @@ export const TravelWalletModal: React.FC = () => {
                   {user ? <Cloud className="w-3 h-3 text-emerald-500" /> : <Sparkles className="w-3 h-3 text-amber-500" />}
                   <span>
                     {user
-                      ? (isFr ? 'Synchro infonuagique Google' : 'Google Cloud Synced')
+                      ? (isFr ? 'Synchro infonuagique' : 'Cloud Sync')
                       : (isFr ? 'Stockage navigateur' : 'Browser Storage')}
                   </span>
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isFr
-                  ? 'Gardez vos numéros de grand voyageur, TSA PreCheck, hôtels et codes PNR prêts pour l’enregistrement en 1 clic.'
-                  : 'Keep Frequent Flyer IDs, TSA PreCheck, Hotel accounts & PNR codes ready for 1-tap check-in.'}
+                  ? 'Accédez à vos numéros de grand voyageur, TSA PreCheck, hôtels et codes PNR et copiez-les en un toucher.'
+                  : 'Store Frequent Flyer IDs, TSA PreCheck, Hotel accounts & PNR codes in one place and copy them in a tap.'}
               </p>
             </div>
           </div>

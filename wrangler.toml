@@ -8,3 +8,20 @@ directory = "./dist"
 binding = "ASSETS"
 run_worker_first = ["/api/*"]
 not_found_handling = "404-page"
+
+[secrets]
+required = [
+  "STRIPE_SECRET_KEY",
+  "STRIPE_WEBHOOK_SECRET",
+  "STRIPE_PRICE_SILVER_MONTHLY",
+  "STRIPE_PRICE_SILVER_YEARLY",
+  "STRIPE_PRICE_GOLD_MONTHLY",
+  "STRIPE_PRICE_GOLD_YEARLY",
+  "STRIPE_PRICE_PLATINUM_MONTHLY",
+  "STRIPE_PRICE_PLATINUM_YEARLY",
+  "RESEND_API_KEY",
+  "FIREBASE_SERVICE_ACCOUNT_JSON",
+]
+
+[triggers]
+crons = ["*/5 * * * *"]

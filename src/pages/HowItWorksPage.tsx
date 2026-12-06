@@ -194,7 +194,7 @@ export const HowItWorksPage: React.FC = () => {
                 {isFr ? 'Shampooing format voyage (3,0 oz liq.)' : 'Travel Shampoo (3.0 fl oz)'}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
-                {isFr ? '✓ Conforme règle 3-1-1' : '✓ TSA 3-1-1 Pass'}
+                {isFr ? '✓ Liquides conformes' : '✓ Liquids Pass'}
               </span>
             </div>
           </div>

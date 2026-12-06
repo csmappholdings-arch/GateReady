@@ -361,7 +361,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
               </div>
             </div>
             <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">
-              {isFr ? 'TSA / ACSTA Conforme' : 'TSA / CATSA Pass'}
+              {isFr ? 'Liquides conformes' : 'Liquids Pass'}
             </span>
           </div>
 

@@ -1378,7 +1378,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                             return (
                               <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                <span>{lq.badgeLabel || (isFr ? '≤100 ml conforme' : '≤100 mL Pass')}</span>
+                                <span>{lq.badgeLabel || (isFr ? 'Liquides conformes' : 'Liquids Pass')}</span>
                               </span>
                             );
                           }

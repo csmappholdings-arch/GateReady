@@ -34,6 +34,38 @@ export const PricingPage: React.FC = () => {
   useEffect(() => {
     trackEvent('pricing_page_viewed');
     trackEvent('upgrade_page_viewed', { source: 'pricing_page' });
+
+    if (typeof window === 'undefined') return;
+    try {
+      const currentUrl = new URL(window.location.href);
+      let cleaned = false;
+      for (const param of ['checkout', 'canceled', 'session_id', 'plan', 'tier']) {
+        if (currentUrl.searchParams.has(param)) {
+          currentUrl.searchParams.delete(param);
+          cleaned = true;
+        }
+      }
+      if (cleaned) {
+        const cleanTarget = `${currentUrl.pathname}${currentUrl.search}${currentUrl.hash}`;
+        window.history.replaceState(null, '', cleanTarget);
+      }
+    } catch {}
+
+    const handleReturnFromCheckout = (event?: PageTransitionEvent) => {
+      if (!event || event.persisted) {
+        setCheckoutTarget(null);
+      }
+    };
+    const handlePopState = () => {
+      setCheckoutTarget(null);
+    };
+
+    window.addEventListener('pageshow', handleReturnFromCheckout);
+    window.addEventListener('popstate', handlePopState);
+    return () => {
+      window.removeEventListener('pageshow', handleReturnFromCheckout);
+      window.removeEventListener('popstate', handlePopState);
+    };
   }, []);
 
   useAuthOptional();

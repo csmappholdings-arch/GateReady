@@ -656,14 +656,14 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         3-1-1
                       </div>
                       <div>
-                        <p className="text-xs font-bold text-white">{isFr ? 'Liquides 3-1-1 vérifiés' : 'TSA Liquids Pass Verified'}</p>
+                        <p className="text-xs font-bold text-white">{isFr ? 'Vérification liquides 3-1-1' : '3-1-1 Liquids Check'}</p>
                         <p className="text-[10px] text-slate-400">
                           {isFr ? 'Tous les flacons de cabine ≤ 100 mL / 3,4 oz dans 1 sac 1 L' : 'All carry-on bottles ≤ 3.4 oz in 1 clear quart bag'}
                         </p>
                       </div>
                     </div>
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
-                      {isFr ? 'Conforme' : 'Compliant'}
+                      {isFr ? 'Liquides conformes' : 'Liquids Pass'}
                     </span>
                   </div>
                 </div>
@@ -811,7 +811,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? '2 voyageurs' : '2 travelers'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Voyages illimités' : 'Unlimited trips'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Synchro nuage' : 'Cloud sync'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Tous les outils' : 'All core tools'}</li>
                       </ul>
                     </div>
@@ -826,7 +826,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Partage familial' : 'Family sharing'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Voyages illimités' : 'Unlimited trips'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Synchro nuage' : 'Cloud sync'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}</li>
                       </ul>
                     </div>
                   </div>
