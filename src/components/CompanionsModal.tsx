@@ -133,6 +133,8 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
       });
 
       let emailErrorMsg = '';
+      let emailProvider = '';
+      let emailMessageId = '';
       try {
         const idToken = await user.getIdToken();
         const resp = await fetch('/api/companion-invite-email', {
@@ -150,15 +152,24 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
             lang
           })
         });
-        const respJson = await resp.json().catch(() => ({}));
+        const respJson = (await resp.json().catch(() => ({}))) as {
+          ok?: boolean;
+          provider?: string;
+          id?: string;
+          error?: string;
+        };
         if (!resp.ok || respJson?.ok === false) {
           emailErrorMsg = respJson?.error || `HTTP ${resp.status}`;
+        } else {
+          emailProvider = respJson?.provider || 'resend';
+          emailMessageId = respJson?.id || '';
         }
       } catch (emailErr: any) {
         emailErrorMsg = emailErr?.message || 'Network error';
       }
 
       if (emailErrorMsg) {
+        console.error('[CompanionsModal] Companion invite email failed:', emailErrorMsg);
         // Roll back the companion slot so no orphaned pending slot blocks retries
         await revokeCompanion({
           ownerUid: user.uid,
@@ -174,6 +185,12 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         }).catch(() => {});
         throw new Error(`EMAIL_DELIVERY_FAILED:${emailErrorMsg}`);
       }
+
+      console.log('[CompanionsModal] Companion invite email dispatched:', {
+        inviteId: createdInvite.id,
+        provider: emailProvider,
+        id: emailMessageId
+      });
 
       setEmailInput('');
       setFeedback({

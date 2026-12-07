@@ -48,7 +48,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   const { user } = useAuth();
   const { tier, isPro, isMasterKey, isTrialActive, isReferralPlatinumActive, canAddTraveler, openPaywall } = useSubscription();
   const { trips } = usePacking();
-  const { isFr, lPath } = useLanguage();
+  const { lang, isFr, lPath } = useLanguage();
   const [newTravelerName, setNewTravelerName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TravelerCategory>('ADULT');
   const [showShareModal, setShowShareModal] = useState(false);
@@ -221,7 +221,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
         )
       );
 
-      await inviteCompanion({
+      const createdInvite = await inviteCompanion({
         ownerUid: user.uid,
         ownerEmail: user.email || '',
         ownerName: user.displayName || user.email || 'Traveler',
@@ -230,6 +230,66 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
         hasGold,
         existingCompanions: companions,
         ownerTripIds
+      });
+
+      let emailErrorMsg = '';
+      let emailProvider = '';
+      let emailMessageId = '';
+      try {
+        const idToken = await user.getIdToken();
+        const resp = await fetch('/api/companion-invite-email', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${idToken}`
+          },
+          body: JSON.stringify({
+            inviteId: createdInvite.id,
+            ownerUid: user.uid,
+            ownerName: createdInvite.ownerName,
+            ownerEmail: createdInvite.ownerEmail,
+            inviteeEmail: createdInvite.inviteeEmail,
+            lang
+          })
+        });
+        const respJson = (await resp.json().catch(() => ({}))) as {
+          ok?: boolean;
+          provider?: string;
+          id?: string;
+          error?: string;
+        };
+        if (!resp.ok || respJson?.ok === false) {
+          emailErrorMsg = respJson?.error || `HTTP ${resp.status}`;
+        } else {
+          emailProvider = respJson?.provider || 'resend';
+          emailMessageId = respJson?.id || '';
+        }
+      } catch (emailErr: any) {
+        emailErrorMsg = emailErr?.message || 'Network error';
+      }
+
+      if (emailErrorMsg) {
+        console.error('[FamilyTravelManager] Companion invite email failed:', emailErrorMsg);
+        // Roll back pending companion slot so no un-emailed Pending invite remains
+        await revokeCompanion({
+          ownerUid: user.uid,
+          companion: {
+            slotId: createdInvite.slotId,
+            inviteId: createdInvite.id,
+            ownerUid: user.uid,
+            inviteeEmail: createdInvite.inviteeEmail,
+            status: 'PENDING',
+            createdAt: createdInvite.createdAt,
+            updatedAt: createdInvite.updatedAt || createdInvite.createdAt
+          }
+        }).catch(() => {});
+        throw new Error(`EMAIL_DELIVERY_FAILED:${emailErrorMsg}`);
+      }
+
+      console.log('[FamilyTravelManager] Companion invite email dispatched:', {
+        inviteId: createdInvite.id,
+        provider: emailProvider,
+        id: emailMessageId
       });
 
       const existingShares = (trip.sharedWith || []).filter(
@@ -270,6 +330,14 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
         msg = isFr
           ? 'Passez à Gold ou Platinum pour inviter des compagnons.'
           : 'Upgrade to Gold or Platinum to invite companions.';
+      } else if (code === 'INVITE_PERSISTENCE_FAILED') {
+        msg = isFr
+          ? 'La sauvegarde serveur de l’invitation a échoué. Veuillez réessayer.'
+          : 'Server confirmation for the invitation failed. Please try again.';
+      } else if (code.startsWith('EMAIL_DELIVERY_FAILED:')) {
+        msg = isFr
+          ? 'Le courriel d’invitation n’a pas pu être envoyé. L’invitation n’a pas été conservée — veuillez vérifier l’adresse ou réessayer.'
+          : 'The invitation email could not be delivered, so the invitation was not saved. Please verify the email address and try again.';
       }
       setInviteError(msg);
     } finally {
@@ -633,8 +701,8 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>
                   {isFr
-                    ? 'Invitation enregistrée ! Votre compagnon verra ce voyage dès sa connexion.'
-                    : 'Invitation saved! Your companion will see this shared trip when they sign in.'}
+                    ? 'Invitation enregistrée et courriel envoyé ! Votre compagnon verra ce voyage dès sa connexion.'
+                    : 'Invitation saved and email sent! Your companion will see this shared trip when they sign in.'}
                 </span>
               </div>
             )}

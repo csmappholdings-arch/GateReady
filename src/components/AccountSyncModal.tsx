@@ -320,7 +320,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               </svg>
               <span>{isFr ? 'Continuer avec Google' : 'Continue with Google'}</span>
               <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full ml-auto">
-                {isFr ? 'Synchro rapide' : 'Fast Sync'}
+                {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}
               </span>
             </button>
 

@@ -306,6 +306,7 @@ export async function handleCompanionInviteEmailRequest(params: {
       try {
         parsed = JSON.parse(bodyText);
       } catch {}
+      console.log(`[CompanionInviteEmail] Delivered via resend inviteId=${inviteId} id=${parsed?.id || 'unknown'}`);
       return {
         status: 200,
         body: { ok: true, provider: 'resend', id: parsed?.id }
@@ -338,6 +339,7 @@ export async function handleCompanionInviteEmailRequest(params: {
     });
 
     if (sgResp.status === 202 || sgResp.ok) {
+      console.log(`[CompanionInviteEmail] Delivered via sendgrid inviteId=${inviteId}`);
       return { status: 200, body: { ok: true, provider: 'sendgrid' } };
     }
 

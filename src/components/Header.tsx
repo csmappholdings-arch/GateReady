@@ -171,14 +171,6 @@ export const Header: React.FC<HeaderProps> = ({
     !isPro || isTrialActive || isReferralPlatinumActive || tier === 'SILVER' || tier === 'GOLD'
   );
 
-  const openReferralModal = () => {
-    if (onOpenReferral) {
-      onOpenReferral();
-    } else if (typeof window !== 'undefined') {
-      window.dispatchEvent(new CustomEvent('gateready:open-referral'));
-    }
-  };
-
   const openPlansOrUpgrade = () => {
     if (!isPro && !hasReachedValueMoment() && typeof window !== 'undefined') {
       window.location.href = lPath('/pricing');
@@ -801,17 +793,6 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
 
-          {/* Free Month Referral Pill (Guest + Signed-In) */}
-          <button
-            type="button"
-            onClick={openReferralModal}
-            className="hidden sm:inline-flex h-8.5 sm:h-9 px-2.5 sm:px-3 rounded-xl bg-white/15 hover:bg-white/25 border border-fuchsia-300/40 text-white text-xs font-bold items-center gap-1.5 shadow-xs active:scale-95 transition-all cursor-pointer"
-            title={isFr ? 'Parrainer un ami · 1 mois gratuit de Platinum' : 'Refer a friend · 1 Free Month of Platinum'}
-          >
-            <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-            <span className="whitespace-nowrap">{isFr ? 'Mois gratuit' : 'Free Month'}</span>
-          </button>
-
           {/* Plans / Upgrade Button (Free, guest, trial, referral, Silver, Gold) */}
           {canShowPlansOrUpgrade && (
             <button
@@ -858,7 +839,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => {
                   setPortalError(null);
-                  setUserMenuOpen(!userMenuOpen);
+                  setUserMenuOpen((prev) => !prev);
                   setSettingsOpen(false);
                   setPlanMenuOpen(false);
                   setToolsMenuOpen(false);
@@ -2450,6 +2431,28 @@ export const Header: React.FC<HeaderProps> = ({
                         <span>{isFr ? 'Déconnexion' : 'Sign Out'}</span>
                       </button>
                     </div>
+
+                    {canManageStripePortal && (
+                      <button
+                        type="button"
+                        disabled={portalLoading}
+                        onClick={openManageSubscription}
+                        className="w-full h-8.5 rounded-xl bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all cursor-pointer"
+                      >
+                        <CreditCard className="w-3.5 h-3.5" />
+                        <span>
+                          {portalLoading
+                            ? (isFr ? 'Ouverture...' : 'Opening...')
+                            : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                        </span>
+                      </button>
+                    )}
+
+                    {portalError && (
+                      <p className="text-[10px] text-rose-600 dark:text-rose-400 leading-snug">
+                        {portalError}
+                      </p>
+                    )}
 
                     {canShowPlansOrUpgrade && (
                       <button

@@ -1015,6 +1015,8 @@ app.post('/api/companion-invite-email', async (req: Request, res: Response) => {
       idempotencyKey: `companion-invite-${inviteId}`
     });
 
+    console.log(`[CompanionInviteEmail] Delivered via ${result.provider} inviteId=${inviteId} id=${result.id || 'unknown'}`);
+
     return res.json({
       ok: true,
       provider: result.provider,

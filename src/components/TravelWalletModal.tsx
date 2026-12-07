@@ -196,8 +196,8 @@ export const TravelWalletModal: React.FC = () => {
         </div>
 
         {/* Categories Bar & Quick Add */}
-        <div className="flex items-center justify-between gap-2 pt-3 pb-2 overflow-x-auto shrink-0">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-3 pb-2 shrink-0">
+          <div className="flex flex-wrap items-center gap-1.5">
             {[
               { id: 'ALL', label: isFr ? 'Tous' : 'All Items' },
               { id: 'AIRLINE', label: isFr ? 'Compagnies' : 'Airlines' },
