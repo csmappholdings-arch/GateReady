@@ -1,5 +1,13 @@
 import React, { useEffect, useMemo } from 'react';
-import { AirlineGuideItem, getAirlineGuideBySlug, getAirlineGuideByAnySlug, buildAirlineDirectSummary } from '../data/airlineGuidesData';
+import {
+  AirlineGuideItem,
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  getAirlineGuideBySlug,
+  getAirlineGuideByAnySlug,
+  buildAirlineDirectSummary,
+  isArchivedAirlineGuide
+} from '../data/airlineGuidesData';
 import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/airlineFareFamilies';
 import {
   Plane,
@@ -155,7 +163,9 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
               href={lPath('/airlines/')}
               className="text-xs font-bold text-slate-600 hover:text-purple-700 px-2.5 py-1.5 rounded-xl hover:bg-purple-50 transition-colors"
             >
-              {isFr ? '← Les 56 compagnies' : '← All 56 Airlines'}
+              {isFr
+                ? `← ${ACTIVE_AIRLINE_COUNT} actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`
+                : `← All ${ACTIVE_AIRLINE_COUNT} Active (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
             </a>
             <button
               type="button"
@@ -204,6 +214,24 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
 
       {/* Main Content Area */}
       <main className="w-full max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-8 flex-1">
+        {isArchivedAirlineGuide(rawGuide) && (
+          <section className="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 text-amber-950 space-y-1.5 shadow-xs">
+            <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-amber-900">
+              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+              <span>
+                {isFr
+                  ? 'Guide historique archivé · Cessation des vols le 2 mai 2026'
+                  : 'Archived Historical Policy · Carrier Ceased Operations May 2, 2026'}
+              </span>
+            </div>
+            <p className="text-xs leading-relaxed">
+              {isFr
+                ? `${guide.name} a cessé ses opérations aériennes le 2 mai 2026 et n’est pas compté parmi les transporteurs actifs de GateReady. Cette page demeure archivée à titre de référence historique uniquement.`
+                : `${guide.name} ceased flight operations on May 2, 2026 and is not counted among GateReady’s active carriers. This page is retained solely as a historical reference guide.`}
+            </p>
+          </section>
+        )}
+
         {/* Direct-Answer Summary */}
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
@@ -830,7 +858,11 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
             className="text-purple-700 hover:text-purple-900 underline flex items-center gap-1.5"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isFr ? 'Parcourir les 56 guides de compagnies aériennes' : 'Browse All 56 Airline Baggage Guides'}</span>
+            <span>
+              {isFr
+                ? `Parcourir les ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé)`
+                : `Browse All ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide)`}
+            </span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">
             <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-700">

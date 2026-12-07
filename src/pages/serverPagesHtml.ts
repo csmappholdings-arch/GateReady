@@ -93,11 +93,11 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/airlines', 'fr-CA')!
       : {
           path: '/airlines/',
-          title: 'Airline Baggage Allowance Guides (56 Airlines) – GateReady',
-          description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for all 56 major airlines across Canada, the US, Europe, Asia, Latin America, and Africa.',
+          title: 'Airline Baggage Allowance Guides (55 Active + 1 Archived) – GateReady',
+          description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for 55 active airlines (+1 archived historical guide) across Canada, the US, Europe, Asia, Latin America, and Africa.',
           keywords: 'airline baggage allowance, carry on dimensions by airline, checked baggage fees by airline, airline baggage limits 2026, luggage scale',
           heading: 'Airline Baggage Allowance & Fee Directory',
-          subheading: 'Published carry-on sizers, weight caps, and baggage fees for 56 global airlines.',
+          subheading: 'Published carry-on sizers, weight caps, and baggage fees for 55 active global airlines (+1 archived guide).',
           schemaType: 'CollectionPage'
         };
 
@@ -112,11 +112,11 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/baggage-fee-calculator', 'fr-CA')!
       : {
           path: '/baggage-fee-calculator/',
-          title: 'Baggage Fee Calculator — Checked Bag Fees for 56 Airlines | GateReady',
-          description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 56 airlines including Turkish Airlines, Air Canada, WestJet, and Flair.',
+          title: 'Baggage Fee Calculator — Checked Bag Fees for 55 Active Airlines (+1 Archived) | GateReady',
+          description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 55 active airlines (+1 archived guide) including Turkish Airlines, Air Canada, WestJet, and Flair.',
           keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
           heading: 'Airline Baggage Fee Calculator',
-          subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 56 airlines before heading to the airport.',
+          subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 55 active airlines (+1 archived guide) before heading to the airport.',
           schemaType: 'WebApplication'
         };
 
@@ -171,7 +171,7 @@ export function getPageHtmlContent(
           path: '/requirements',
           title: 'Travel Requirements Hub — GateReady',
           description: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
-          keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 56 airlines baggage',
+          keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 55 airlines baggage',
           heading: 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements',
           subheading: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
           schemaType: 'CollectionPage'
@@ -235,8 +235,8 @@ export function getPageHtmlContent(
             <p class="text-xs text-slate-600 mt-1">Evaluates toiletry bottles and non-solid food sizes against departure-country limits (US TSA ≤ 3.4 fl oz / 100 mL in 1 quart zip bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag). Final clearance rests with checkpoint officers.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">56-Airline Baggage Allowance Reference</h3>
-            <p class="text-xs text-slate-600 mt-1">Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps for 56 major global carriers, including Air Canada, WestJet, Delta, United, and British Airways.</p>
+            <h3 class="font-bold text-slate-900">56-Entry Airline Baggage Reference (55 Active · 1 Archived)</h3>
+            <p class="text-xs text-slate-600 mt-1">Pre-calibrated carry-on sizer dimensions (inches &amp; cm) and checked weight caps for 55 active global carriers (including Air Canada, WestJet, Delta, United, and British Airways), plus 1 archived historical guide (Spirit Airlines, ceased operations May 2, 2026).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Departure Readiness Tracking</h3>
@@ -366,7 +366,7 @@ export function getPageHtmlContent(
   } else if (normalizedPath === '/terms') {
     innerContentHtml = `
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
-        <span>Last updated: December 4, 2026</span>
+        <span>Last updated: December 7, 2026</span>
         <span class="font-semibold text-purple-700">CSM App Holdings</span>
       </div>
       <section class="space-y-3 mt-3">
@@ -377,11 +377,11 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Planning Estimates &amp; Official Carrier Authority</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and US TSA / Canadian CATSA liquids rule checks displayed within GateReady are planning estimates derived from published airline fee tables and public airport security guidance. Airlines modify luggage allowances, fare-family fees, route/seasonal pricing, and codeshare operating-carrier rules without notice, and airport security screening officers exercise sole authority over screening clearance. GateReady does not guarantee carrier fee totals, airport check-in acceptance, or security screening clearance. You remain solely responsible for verifying current rules directly with your operating carrier and official screening authorities prior to departure.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and US TSA / Canadian CATSA liquids rule checks displayed within GateReady are planning estimates derived from published airline fee tables and public airport security guidance. Our airline reference directory covers <strong>56 airline policy entries spanning 55 active carriers plus 1 archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026)</strong>, preserved strictly for historical reference. Airlines modify luggage allowances, fare-family fees, route/seasonal pricing, and codeshare operating-carrier rules without notice, and airport security screening officers exercise sole authority over screening clearance. GateReady does not guarantee carrier fee totals, airport check-in acceptance, or security screening clearance. You remain solely responsible for verifying current rules directly with your operating carrier and official screening authorities prior to departure.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed securely via <strong>Stripe</strong>, renew automatically until canceled via account settings or by contacting support, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds" class="text-purple-600 underline">Refund Policy</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free Starter (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}, 63-country Cash-or-Card guides, Boeing 737 Cabin Intel preview, watermarked QR/PDF previews); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}, Return Trip Repack, Packing Presets, clean unwatermarked QR/PDF exports); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed securely via <strong>Stripe</strong>, renew automatically until canceled anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds" class="text-purple-600 underline">Refund Policy</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Account Suspension &amp; Termination:</strong> CSM App Holdings may suspend or terminate an account that breaches these Terms or abuses the service (such as automated scraping, fraud, or circumventing security or plan safeguards). Your right to delete your own account at any time remains unchanged under Section 4 and our Privacy Policy.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
@@ -534,7 +534,7 @@ export function getPageHtmlContent(
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">How does cancellation work?</div>
-              <p>Cancel anytime in one click from your Account menu inside GateReady or by emailing support.</p>
+              <p>Cancel anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), your Stripe email receipt, or by emailing csmappholdings@gmail.com.</p>
             </div>
           </div>
         </div>
@@ -551,7 +551,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">2. Select Travel Mode &amp; Operating Airline</h3>
-            <p class="text-xs text-slate-600 mt-1">Choose from 56 verified airlines and fare families to load published carry-on sizer dimensions and checked luggage weight limits.</p>
+            <p class="text-xs text-slate-600 mt-1">Choose from 55 active airlines (+1 archived guide) and fare families to load published carry-on sizer dimensions and checked luggage weight limits.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">3. Add Luggage &amp; Calibrate Suitcase Tare Weight</h3>
@@ -580,7 +580,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Know Your Bag Weight Before You Fly.</h3>
-            <p class="text-xs text-slate-600 mt-1">Safe, Caution, and Overweight headroom bars calibrated across 56 airline tables with empty suitcase tare deduction.</p>
+            <p class="text-xs text-slate-600 mt-1">Safe, Caution, and Overweight headroom bars calibrated across 55 active airline tables (+1 archived guide) with empty suitcase tare deduction.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Pack With Confidence. Forget Less.</h3>
@@ -608,11 +608,11 @@ export function getPageHtmlContent(
     `;
   } else if (normalizedPath === '/refunds') {
     innerContentHtml = `
-      <div class="text-xs text-slate-500 font-medium">Last updated: December 5, 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Last updated: December 7, 2026</div>
       <section class="space-y-3 mt-3">
-        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Refund Policy & 14-Day Guarantee</h2>
-        <p class="text-slate-700 leading-relaxed">All paid GateReady plans (Silver, Gold, Platinum) carry a full 14-day money-back guarantee. If unsatisfied, email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> with your email or Stripe receipt reference for a 100% refund processed in 3 to 5 business days.</p>
-        <p class="text-xs text-slate-600">Cancel renewals anytime via account settings. ${TRIAL_TERMS_EXACT} It will never bill automatically.</p>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Refund Policy &amp; 14-Day Guarantee</h2>
+        <p class="text-slate-700 leading-relaxed">All paid GateReady plans (Silver, Gold, Platinum) carry a full 14-day money-back guarantee. If unsatisfied, email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> with your email or Stripe receipt reference for a 100% refund processed via Stripe in 3 to 5 business days.</p>
+        <p class="text-xs text-slate-600">Cancel renewals anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing csmappholdings@gmail.com. ${TRIAL_TERMS_EXACT} It will never bill automatically.</p>
       </section>
     `;
   } else if (normalizedPath === '/changelog') {
@@ -1015,7 +1015,7 @@ export function getNotFoundPageHtml(
           ${isFr ? 'Retour à l’accueil GateReady' : 'Back to GateReady Home'}
         </a>
         <a href="${localizePath('/airlines/', lang)}" class="w-full sm:w-auto h-10 px-5 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-xs inline-flex items-center justify-center">
-          ${isFr ? 'Consulter les 56 guides aériens' : 'Browse 56 Airline Guides'}
+          ${isFr ? 'Parcourir 55 compagnies (+1 archivée)' : 'Browse 55 Active Airlines (+1 Archived)'}
         </a>
       </div>
     </section>

@@ -536,7 +536,7 @@ export const PricingPage: React.FC = () => {
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isFr ? 'Règles et frais de 56 compagnies aériennes' : '56 Airline Baggage Rules & Fees'}</td>
+                <td className="p-4 font-semibold">{isFr ? 'Règles et frais de 55 compagnies actives (+1 archivée)' : '55 Active Airline Rules & Fees (+1 Archived)'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isFr ? '✓ Inclus' : '✓ Included'}</td>
@@ -645,8 +645,8 @@ export const PricingPage: React.FC = () => {
             </h3>
             <p className="text-slate-600 dark:text-slate-400 leading-relaxed">
               {isFr
-                ? 'Annulez en un clic depuis votre menu Compte dans GateReady ou via votre reçu Stripe. Les renouvellements cessent immédiatement et vos listes restent intactes.'
-                : 'Cancel anytime in one click from your Account menu inside GateReady or via your Stripe billing receipt. Renewals stop immediately, and your saved lists stay intact.'}
+                ? 'Annulez en tout temps depuis votre menu Compte → Gérer l’abonnement (portail de facturation Stripe), votre reçu Stripe ou via csmappholdings@gmail.com. Les renouvellements cessent immédiatement et vos listes restent intactes.'
+                : 'Cancel anytime from your Account menu → Manage subscription (Stripe Billing Portal), your Stripe billing receipt, or by emailing csmappholdings@gmail.com. Renewals stop immediately, and your saved lists stay intact.'}
             </p>
           </div>
         </div>

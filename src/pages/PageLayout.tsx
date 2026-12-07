@@ -124,7 +124,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
       ? 'GateReady – Préparation intelligente des bagages et limites aériennes'
       : 'GateReady – Smart Trip Packing & Luggage Limit App',
     description: isFr
-      ? 'Liste de vérification des bagages, balance avec tare et guide des franchises de 56 compagnies aériennes.'
+      ? 'Liste de vérification des bagages, balance avec tare et guide des franchises de 55 compagnies aériennes actives (+1 fiche archivée).'
       : 'Smart trip packing checklist, calibrated luggage weight scale, and airline baggage allowance guide.',
     keywords: 'GateReady, baggage fees, travel packing',
     heading: isFr ? 'Renseignements GateReady' : 'GateReady Information',

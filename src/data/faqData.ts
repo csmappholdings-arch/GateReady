@@ -11,7 +11,7 @@ export interface PlainFaqItem {
 export const MAIN_FAQS: PlainFaqItem[] = [
   {
     question: 'How do the free account and 7-day Platinum trial work?',
-    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, 56 airline allowance lookup, and personal cloud sync) remains yours forever.`
+    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, baggage allowance lookup for 55 active airlines plus 1 archived guide, and personal cloud sync) remains yours forever.`
   },
   {
     question: 'What happens at day 7 when the trial ends?',
@@ -19,7 +19,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Are baggage fees exact or estimates?',
-    answer: `Baggage fees shown in GateReady are estimates calculated from published airline fee tables for 56 carriers. Airlines frequently adjust luggage fees based on ticket class (Basic Economy vs Main Cabin vs Premium), route type (domestic vs transoceanic), frequent flyer status, and whether fees are prepaid online or paid at the airport ticket counter. Always confirm your specific allowance and fees on your airline's official booking confirmation or website before heading to the airport.`
+    answer: `Baggage fees shown in GateReady are estimates calculated from published airline fee tables covering 56 airline policy entries (55 active carriers, plus 1 archived historical airline guide). Airlines frequently adjust luggage fees based on ticket class (Basic Economy vs Main Cabin vs Premium), route type (domestic vs transoceanic), frequent flyer status, and whether fees are prepaid online or paid at the airport ticket counter. Always confirm your specific allowance and fees on your airline's official booking confirmation or website before heading to the airport.`
   },
   {
     question: 'What happens to my packing list if I use GateReady without signing up?',
@@ -35,7 +35,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'How do I cancel a subscription, and how does the 14-day guarantee work?',
-    answer: `All paid plans (Silver, Gold, Platinum) come with a 14-day money-back guarantee. If you decide GateReady isn't right for you within 14 days of subscribing, simply email us at csmappholdings@gmail.com with your account email or Stripe receipt, and we will issue a full refund. You can also cancel future renewals anytime from your account settings or via your Stripe billing receipt.`
+    answer: `All paid plans (Silver, Gold, Platinum) come with a 14-day money-back guarantee. If you decide GateReady isn't right for you within 14 days of subscribing, simply email us at csmappholdings@gmail.com with your account email or Stripe receipt, and we will issue a full refund. You can also cancel future renewals anytime via your Account menu → Manage subscription (Stripe Billing Portal), through your Stripe billing email receipt, or by contacting support.`
   },
   {
     question: 'Why does empty suitcase "tare weight" matter?',
@@ -43,7 +43,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Which airlines are included in the allowance database?',
-    answer: `GateReady includes 56 major carriers across Canada, the US, Europe, Asia-Pacific, Latin America, and Africa including Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo, and many others.`
+    answer: `GateReady includes 56 airline policy entries covering 55 active carriers (plus one archived historical guide for Spirit Airlines, which ceased flight operations May 2, 2026) across Canada, the US, Europe, Asia-Pacific, Latin America, and Africa—including Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo, and many others.`
   },
   {
     question: 'How do I delete my account and my data?',
@@ -157,7 +157,7 @@ export const CARRY_ON_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Does GateReady use a phone camera to measure my suitcase?',
-    answer: 'No. GateReady compares your selected bag profile and airline against published carrier sizer dimensions and weight caps from our verified 56-airline reference database.'
+    answer: 'No. GateReady compares your selected bag profile and airline against published carrier sizer dimensions and weight caps from our verified reference database (55 active airlines plus 1 archived guide).'
   }
 ];
 

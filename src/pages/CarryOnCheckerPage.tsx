@@ -1,6 +1,13 @@
 import React, { useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
-import { AIRLINE_GUIDES, formatAirlineFee } from '../data/airlineGuidesData';
+import {
+  AIRLINE_GUIDES,
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  formatAirlineFee,
+  isArchivedAirlineGuide
+} from '../data/airlineGuidesData';
 import { CARRY_ON_FAQS } from '../data/faqData';
 import { CARRY_ON_FAQS_FR } from '../i18n/faqFr';
 import { formatAirlineFeeFr, getLocalizedAirlineGuide } from '../i18n/airlinesFr';
@@ -93,15 +100,15 @@ export const CarryOnCheckerPage: React.FC = () => {
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             {isFr
-              ? 'Choisissez n’importe quelle compagnie dans notre base publiée de 56 transporteurs et modélisez le poids brut grâce aux préréglages de tare GateReady (5,5 lb tissu ou 7,0 lb coque rigide).'
-              : 'Select any carrier from our 56-airline published database and model gross bag weight using GateReady’s 5.5 lb fabric or 7.0 lb hard-shell tare presets.'}
+              ? `Choisissez n’importe quelle compagnie dans nos ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives, plus ${ARCHIVED_AIRLINE_COUNT} guide archivé) et modélisez le poids brut grâce aux préréglages de tare GateReady (5,5 lb tissu ou 7,0 lb coque rigide).`
+              : `Select any carrier from our ${TOTAL_AIRLINE_POLICY_ENTRIES} policy entries (${ACTIVE_AIRLINE_COUNT} active airlines, plus ${ARCHIVED_AIRLINE_COUNT} archived guide) and model gross bag weight using GateReady’s 5.5 lb fabric or 7.0 lb hard-shell tare presets.`}
           </p>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
           <div>
             <label htmlFor="carry-on-airline-select" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
-              {isFr ? 'Compagnie aérienne (56 vérifiées)' : 'Airline (56 Verified)'}
+              {isFr ? `Compagnie (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)` : `Airline (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`}
             </label>
             <select
               id="carry-on-airline-select"
@@ -111,7 +118,7 @@ export const CarryOnCheckerPage: React.FC = () => {
             >
               {AIRLINE_GUIDES.map((g) => (
                 <option key={g.id} value={g.id}>
-                  {g.name}
+                  {g.name}{isArchivedAirlineGuide(g) ? (isFr ? ' — Archivée (2 mai 2026)' : ' — Archived (May 2, 2026)') : ''}
                 </option>
               ))}
             </select>
@@ -320,7 +327,7 @@ export const CarryOnCheckerPage: React.FC = () => {
       <section className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap gap-3 text-xs font-bold text-purple-600 dark:text-purple-400">
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isFr ? 'Les 56 guides de compagnies aériennes →' : 'All 56 Airline Guides →'}
+            {isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}
           </a>
           <a href={lPath('/tare-weight')} className="hover:underline">
             {isFr ? 'Guide du poids à vide (tare) →' : 'Tare Weight Guide →'}

@@ -44,7 +44,7 @@ export interface PorterFareComparisonRow {
 }
 
 export const CALCULATOR_INTRO_COPY =
-  'Calculate estimated checked bag fees, carry-on charges, and overweight surcharges across 56 airlines — completely free, with no account needed. Compare published baggage tables for Turkish Airlines, Air Canada, WestJet, Flair Airlines, and 52 more global carriers before you pack.';
+  'Calculate estimated checked bag fees, carry-on charges, and overweight surcharges across 55 active airlines (+1 archived guide, 56 policy entries total) — completely free, with no account needed. Compare published baggage tables for Turkish Airlines, Air Canada, WestJet, Flair Airlines, and 51 more active carriers before you pack.';
 
 export const SEARCH_STRENGTHENED_GUIDE_LINKS: GuideInternalLink[] = [
   {

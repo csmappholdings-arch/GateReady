@@ -835,8 +835,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr
-                  ? 'Calculez les frais de bagages de cabine et enregistrés pour 56 compagnies aériennes selon votre classe tarifaire.'
-                  : 'Calculate carry-on and checked luggage fees across 56 airlines by fare family (Basic Economy, Standard, Flex).'}
+                  ? 'Calculez les frais de bagages de cabine et enregistrés pour 55 compagnies aériennes actives (+1 fiche archivée) selon votre classe tarifaire.'
+                  : 'Calculate carry-on and checked luggage fees across 55 active airlines (+1 archived guide) by fare family (Basic Economy, Standard, Flex).'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
@@ -845,7 +845,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
 
-          {/* Card 2: 56 Airline Baggage Guides */}
+          {/* Card 2: Airline Baggage Guides (55 Active + 1 Archived) */}
           <div 
             onClick={() => handleQuickCardClick('airline_guides', lPath('/airlines'))}
             className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
@@ -855,7 +855,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Plane className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Guides de 56 compagnies aériennes' : '56 Airline Baggage Guides'}
+                {isFr ? 'Guides de 55 compagnies (+1 archivée)' : '55 Active Airline Guides (+1 Archived)'}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr

@@ -43,7 +43,7 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
       '2 bags max (1 checked + 1 carry-on)',
       'Smart Luggage Scales',
       'TSA 3-1-1 liquids checker',
-      '56-airline baggage allowance lookup',
+      '55 active airlines (+1 archived guide) baggage lookup',
       'Personal cloud sync (all your devices)'
     ]
   },

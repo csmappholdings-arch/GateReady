@@ -1,5 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { AIRLINE_GUIDES } from '../data/airlineGuidesData';
+import {
+  AIRLINE_GUIDES,
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  isArchivedAirlineGuide
+} from '../data/airlineGuidesData';
 import {
   Plane,
   Search,
@@ -49,11 +55,15 @@ export const AirlineIndexPage: React.FC = () => {
 
   const getRegionLabel = (r: 'ALL' | 'Canada' | 'USA' | 'Europe' | 'Asia' | 'Latin America' | 'Africa') => {
     if (!isFr) {
-      return r === 'ALL' ? 'All 56 Airlines' : r === 'Asia' ? 'Asia & Middle East' : r;
+      return r === 'ALL'
+        ? `All ${TOTAL_AIRLINE_POLICY_ENTRIES} (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`
+        : r === 'Asia'
+          ? 'Asia & Middle East'
+          : r;
     }
     switch (r) {
       case 'ALL':
-        return 'Les 56 compagnies';
+        return `Toutes (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`;
       case 'Canada':
         return 'Canada';
       case 'USA':
@@ -89,7 +99,9 @@ export const AirlineIndexPage: React.FC = () => {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-black uppercase tracking-wider">
             <Plane className="w-3.5 h-3.5 text-purple-600" />
             <span>
-              {isFr ? 'Base de données officielle · 56 transporteurs mondiaux' : 'Official Allowance Database · 56 Global Carriers'}
+              {isFr
+                ? `Base de données · ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé)`
+                : `Official Allowance Database · ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide)`}
             </span>
           </div>
 
@@ -146,21 +158,21 @@ export const AirlineIndexPage: React.FC = () => {
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs mb-8 space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
             {isFr
-              ? 'Aperçu des franchises de 56 compagnies · Vérifié le 30 novembre 2026'
-              : '56-Airline Allowance Overview · Verified November 30, 2026'}
+              ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Vérifié le 30 novembre 2026`
+              : `${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Verified November 30, 2026`}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isFr
-              ? 'GateReady indexe les gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour 56 politiques aériennes au Canada (5 transporteurs), aux États-Unis (11 transporteurs, incluant la politique archivée de Spirit à la suite de son arrêt des vols le 2 mai 2026), en Europe (16 transporteurs), en Asie-Pacifique et Moyen-Orient (19 transporteurs), en Amérique latine (4 transporteurs) et en Afrique (1 transporteur). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs d’Europe, d’Asie-Pacifique, d’Amérique latine et d’Afrique appliquent des plafonds de 11 à 26,4 lb (5–12 kg) et les tarifs Base / UltraBasic / Light se limitent souvent à un article personnel gratuit. Vérifié jusqu’au 30 novembre 2026 — les tarifs et règles varient selon la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant ; confirmez toujours auprès de votre compagnie avant le départ.'
-              : "GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for 56 airline policies across Canada (5 carriers), the United States (11 carriers, including Spirit's archived policy following its May 2, 2026 shutdown), Europe (16 carriers), Asia-Pacific & the Middle East (19 carriers), Latin America (4 carriers), and Africa (1 carrier). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) cabin caps and Basic, UltraBasic, or Light fares often restrict travelers to a free personal item only. Verified through November 30, 2026—fees and rules vary by route, fare family, loyalty status, and operating carrier; always confirm with your airline before departure."}
+              ? 'GateReady indexe 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026) : Canada (5), États-Unis (10 actifs + 1 archivé), Europe (16), Asie-Pacifique et Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs d’Europe, d’Asie-Pacifique, d’Amérique latine et d’Afrique appliquent des plafonds de 11 à 26,4 lb (5–12 kg) et les tarifs Base / UltraBasic / Light se limitent souvent à un article personnel gratuit. Vérifié jusqu’au 30 novembre 2026 — les tarifs et règles varient selon la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant ; confirmez toujours auprès de votre compagnie avant le départ.'
+              : "GateReady indexes 56 airline policy entries covering 55 active carriers, plus one archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026), across Canada (5), the United States (10 active + 1 archived), Europe (16), Asia-Pacific & the Middle East (19), Latin America (4), and Africa (1). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) cabin caps and Basic, UltraBasic, or Light fares often restrict travelers to a free personal item only. Verified through November 30, 2026—fees and rules vary by route, fare family, loyalty status, and operating carrier; always confirm with your airline before departure."}
           </p>
         </section>
 
         <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
           <h2 className="text-sm font-black uppercase tracking-wider text-slate-700">
             {isFr
-              ? `Affichage de ${filteredAirlines.length} sur 56 compagnies aériennes`
-              : `Showing ${filteredAirlines.length} of 56 Airlines`}
+              ? `Affichage de ${filteredAirlines.length} sur ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
+              : `Showing ${filteredAirlines.length} of ${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`}
           </h2>
           <div className="flex items-center gap-3 text-xs text-slate-500">
             <span className="flex items-center gap-1">
@@ -173,18 +185,28 @@ export const AirlineIndexPage: React.FC = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {filteredAirlines.map(({ raw, localized: item }) => {
             const hasNoCap = (raw.limits.carryOnWeightLimit || '').toLowerCase().includes('no');
+            const isArchived = isArchivedAirlineGuide(raw);
             return (
               <article
                 key={item.id}
-                className="p-5 rounded-3xl bg-white border border-purple-100 shadow-xs hover:shadow-md hover:border-purple-300 transition-all flex flex-col justify-between"
+                className={`p-5 rounded-3xl border shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
+                  isArchived
+                    ? 'bg-amber-50/40 border-amber-200 hover:border-amber-300'
+                    : 'bg-white border-purple-100 hover:border-purple-300'
+                }`}
               >
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2">
                       <span className="text-2xl">{item.flag}</span>
                       <div>
-                        <h3 className="text-base font-black text-slate-900 leading-tight">
-                          {item.name}
+                        <h3 className="text-base font-black text-slate-900 leading-tight flex flex-wrap items-center gap-1.5">
+                          <span>{item.name}</span>
+                          {isArchived && (
+                            <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                              {isFr ? 'Archivé' : 'Archived'}
+                            </span>
+                          )}
                         </h3>
                         <span className="text-[11px] font-semibold text-purple-700">
                           {item.countryLabel}
@@ -267,8 +289,8 @@ export const AirlineIndexPage: React.FC = () => {
         <section className="mt-12 p-6 sm:p-8 rounded-3xl bg-white border border-purple-100 text-xs text-slate-600 space-y-4">
           <h2 className="text-base font-black text-slate-900">
             {isFr
-              ? 'À propos du moteur de franchises aériennes GateReady (56 compagnies)'
-              : 'About the GateReady 56-Airline Allowance Engine'}
+              ? `À propos du répertoire GateReady (${ACTIVE_AIRLINE_COUNT} compagnies actives · ${ARCHIVED_AIRLINE_COUNT} guide archivé)`
+              : `About the GateReady Allowance Directory (${ACTIVE_AIRLINE_COUNT} Active Airlines · ${ARCHIVED_AIRLINE_COUNT} Archived Guide)`}
           </h2>
           <p className="leading-relaxed">
             {isFr

@@ -107,7 +107,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     ? [
         {
           q: 'GateReady est-il vraiment gratuit ?',
-          a: 'Oui ! GateReady propose un forfait Free 100 % gratuit pour toujours. Vous pouvez créer 1 voyage actif, suivre jusqu’à 2 bagages, consulter les limites de 56 compagnies aériennes, vérifier les liquides TSA 3-1-1 / ACSTA et synchroniser vos données sur vos appareils sans carte de crédit.'
+          a: 'Oui ! GateReady propose un forfait Free 100 % gratuit pour toujours. Vous pouvez créer 1 voyage actif, suivre jusqu’à 2 bagages, consulter les limites de 55 compagnies aériennes actives (+1 fiche archivée), vérifier les liquides TSA 3-1-1 / ACSTA et synchroniser vos données sur vos appareils sans carte de crédit.'
         },
         {
           q: 'Qu’est-ce qui est inclus dans l’essai Platinum de 7 jours ?',
@@ -123,17 +123,17 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         },
         {
           q: 'Vos données de bagages aériens sont-elles à jour ?',
-          a: 'Notre base couvre 56 transporteurs majeurs en Amérique du Nord, en Europe, en Asie, en Amérique latine et en Afrique (Air Canada, WestJet, Porter, Delta, United, American, British Airways, Lufthansa, etc.) avec des franchises vérifiées selon les tarifs publiés.'
+          a: 'Notre base couvre 55 transporteurs actifs (+1 fiche historique archivée) en Amérique du Nord, en Europe, en Asie, en Amérique latine et en Afrique (Air Canada, WestJet, Porter, Delta, United, American, British Airways, Lufthansa, etc.) avec des franchises vérifiées selon les tarifs publiés.'
         },
         {
           q: 'Puis-je annuler ou modifier mon abonnement en tout temps ?',
-          a: 'Oui, vous pouvez changer de forfait ou annuler en tout temps en un clic depuis vos paramètres. Les abonnements payants sont traités de façon sécurisée par Stripe et couverts par une garantie de remboursement de 14 jours.'
+          a: 'Oui, vous pouvez changer de forfait ou annuler en tout temps depuis le menu Compte → Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou en écrivant à csmappholdings@gmail.com. Les abonnements payants sont traités de façon sécurisée par Stripe et couverts par une garantie de remboursement de 14 jours.'
         }
       ]
     : [
         {
           q: 'Is GateReady really free to use?',
-          a: 'Yes! GateReady offers a 100% free starter plan forever. You can create 1 active trip, track up to 2 bags, look up baggage limits across 56 airlines, run US TSA 3-1-1 & Canadian CATSA liquids audits, and sync your data securely across all your personal devices with no credit card required.'
+          a: 'Yes! GateReady offers a 100% free starter plan forever. You can create 1 active trip, track up to 2 bags, look up baggage limits across 55 active airlines (+1 archived guide), run US TSA 3-1-1 & Canadian CATSA liquids audits, and sync your data securely across all your personal devices with no credit card required.'
         },
         {
           q: 'What is included in the 7-day Platinum trial?',
@@ -149,11 +149,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         },
         {
           q: 'How current is your airline baggage information?',
-          a: 'Our airline rule database covers 56 major carriers across North America, Europe, Asia, Latin America, and Africa (including Air Canada, WestJet, Porter, Delta, United, American, British Airways, and Lufthansa) with verified fare family allowances audited against published airline tariffs.'
+          a: 'Our airline rule database covers 55 active carriers (+1 archived historical entry) across North America, Europe, Asia, Latin America, and Africa (including Air Canada, WestJet, Porter, Delta, United, American, British Airways, and Lufthansa) with verified fare family allowances audited against published airline tariffs.'
         },
         {
           q: 'Can I cancel or upgrade my subscription anytime?',
-          a: 'Yes, you can upgrade, downgrade, or cancel anytime with one click directly in your settings. Paid subscriptions are processed securely by Stripe and backed by an unconditional 14-day money-back guarantee.'
+          a: 'Yes, you can upgrade, downgrade, or cancel anytime from your Account menu → Manage subscription (Stripe Billing Portal), your Stripe email receipt, or by emailing csmappholdings@gmail.com. Paid subscriptions are processed securely by Stripe and backed by an unconditional 14-day money-back guarantee.'
         }
       ];
 
@@ -164,7 +164,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       <section className="relative w-full pt-8 pb-12 sm:pt-14 sm:pb-18 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden bg-gradient-to-b from-purple-950/20 via-transparent to-transparent">
         <div className="w-full max-w-[1550px] mx-auto text-center space-y-6 sm:space-y-8">
           
-          {/* Top Corridor & 56-Airline Directory Ticker */}
+          {/* Top Corridor & Airline Directory Ticker (55 Active + 1 Archived) */}
           <div className="flex items-center justify-center gap-2 sm:gap-4 flex-wrap text-[11px] font-mono tracking-widest uppercase text-purple-700/90 dark:text-purple-300/90 bg-purple-100/70 dark:bg-purple-950/50 border border-purple-200/90 dark:border-purple-800/60 px-5 py-2 rounded-full w-full max-w-5xl mx-auto shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
             <span className="font-bold text-purple-900 dark:text-purple-200">
@@ -181,7 +181,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <span>BRITISH AIRWAYS</span>
             <span className="text-purple-300 dark:text-purple-600">·</span>
             <span className="font-bold text-purple-700 dark:text-purple-300">
-              {isFr ? '56 TRANSPORTEURS VÉRIFIÉS' : '56 CARRIERS AUDITED'}
+              {isFr ? '55 ACTIVES · 1 ARCHIVÉE' : '55 ACTIVE · 1 ARCHIVED'}
             </span>
           </div>
 
@@ -293,7 +293,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           <div className="pt-2 flex items-center justify-center gap-6 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>{isFr ? 'Barèmes et gabarits de 56 transporteurs' : '56 Airline Fee & Size Tables'}</span>
+              <span>{isFr ? 'Barèmes de 55 compagnies actives (+1 archivée)' : '55 Active Airline Tables (+1 Archived)'}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <Scale className="w-4 h-4 text-purple-500" />
@@ -311,7 +311,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
           {/* Direct Guide & Checker Links */}
           <nav aria-label={isFr ? 'Vérificateurs et guides de voyage' : 'Travel checkers and guides'} className="pt-1 flex items-center justify-center gap-x-4 gap-y-2 flex-wrap text-xs font-semibold text-purple-700 dark:text-purple-300">
-            <a href={lPath('/airlines/')} className="hover:underline">{isFr ? '56 guides de bagages aériens' : '56 Airline Baggage Guides'}</a>
+            <a href={lPath('/airlines/')} className="hover:underline">{isFr ? '55 compagnies actives (+1 archivée)' : '55 Active Airline Guides (+1 Archived)'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">{isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -366,8 +366,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 {isFr
-                  ? 'Dépliez pour découvrir comment GateReady évite les frais d’excédent de poids, compare 56 compagnies aériennes, déduit le poids à vide des valises et répond aux questions fréquentes.'
-                  : 'Expand to explore how GateReady helps avoid overweight bag fees, compare 56 airlines, deduct suitcase tare, and answer common questions.'}
+                  ? 'Dépliez pour découvrir comment GateReady évite les frais d’excédent de poids, compare 55 compagnies aériennes actives (+1 fiche archivée), déduit le poids à vide des valises et répond aux questions fréquentes.'
+                  : 'Expand to explore how GateReady helps avoid overweight bag fees, compare 55 active airlines (+1 archived guide), deduct suitcase tare, and answer common questions.'}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 dark:text-purple-300 shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-purple-200 dark:border-purple-800 shadow-2xs">
@@ -447,7 +447,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                       : 'United Basic Economy bans overhead roller bags entirely. WestJet charges if your bag is over 22 lbs. Ryanair and easyJet enforce strict sizer boxes with steep gate-check penalties.'}
                   </p>
                   <div className="pt-2 text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <span>{isFr ? 'Solution GateReady : guides tarifaires pour 56 compagnies' : 'GateReady Solution: 56 airline fare family guides'}</span>
+                    <span>{isFr ? 'Solution GateReady : guides tarifaires pour 55 compagnies (+1 archivée)' : 'GateReady Solution: 55 active airline (+1 archived) fare guides'}</span>
                   </div>
                 </div>
 
@@ -514,8 +514,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                     {isFr
-                      ? 'Sélectionnez votre vol parmi 56 transporteurs mondiaux. GateReady charge aussitôt les dimensions cabine, limites de poids et frais de bagages publiés pour votre tarif.'
-                      : 'Select your flight from 56 global airlines. GateReady immediately pulls published carry-on dimensions, weight caps, and baggage fees tailored to your ticket tier.'}
+                      ? 'Sélectionnez votre vol parmi 55 transporteurs actifs (+1 fiche archivée). GateReady charge aussitôt les dimensions cabine, limites de poids et frais de bagages publiés pour votre tarif.'
+                      : 'Select your flight from 55 active airlines (+1 archived guide). GateReady immediately pulls published carry-on dimensions, weight caps, and baggage fees tailored to your ticket tier.'}
                   </p>
                 </div>
 
@@ -1015,7 +1015,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <span>{isFr ? 'Info bagages gratuite' : 'Free Baggage Intelligence'}</span>
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              {isFr ? 'Comparez 56 compagnies et calculez vos frais totaux' : 'Compare 56 Airlines & Calculate Total Baggage Fees'}
+              {isFr ? 'Comparez 55 compagnies actives (+1 archivée) et calculez vos frais' : 'Compare 55 Active Airlines (+1 Archived) & Calculate Baggage Fees'}
             </h2>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-600 dark:text-purple-400 shrink-0 px-3 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/60">
@@ -1046,7 +1046,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     className="h-11 px-6 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all"
                   >
                     <Plane className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? 'Parcourir les 56 guides compagnies' : 'Browse All 56 Airline Guides'}</span>
+                    <span>{isFr ? 'Parcourir 55 compagnies (+1 archivée)' : 'Browse 55 Active Airlines (+1 Archived)'}</span>
                   </a>
                 </div>
               </div>

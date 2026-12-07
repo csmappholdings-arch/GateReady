@@ -13,7 +13,7 @@ export const FEE_MATH_YEARLY_FRAME_FR =
 export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment fonctionnent le compte gratuit et l’essai Platinum de 7 jours ?',
-    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 56 compagnies aériennes et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
+    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 55 compagnies actives et 1 guide archivé, et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
   },
   {
     question: 'Que se passe-t-il au 7e jour à la fin de l’essai ?',
@@ -22,7 +22,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Les frais de bagages affichés sont-ils exacts ou estimatifs ?',
     answer:
-      'Les frais de bagages présentés dans GateReady sont des estimations calculées à partir des barèmes publiés par 56 compagnies aériennes. Les transporteurs ajustent fréquemment leurs tarifs selon la classe tarifaire (Basic Economy vs Main Cabin vs Premium), le type d’itinéraire (intérieur vs transocéanique), le statut de fidélité et le mode de paiement (prépayé en ligne ou au comptoir de l’aéroport). Vérifiez toujours votre franchise exacte et vos frais sur votre confirmation de réservation ou le site officiel de votre transporteur avant le départ.'
+      'Les frais de bagages présentés dans GateReady sont des estimations calculées à partir des barèmes publiés pour 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé. Les transporteurs ajustent fréquemment leurs tarifs selon la classe tarifaire (Basic Economy vs Main Cabin vs Premium), le type d’itinéraire (intérieur vs transocéanique), le statut de fidélité et le mode de paiement (prépayé en ligne ou au comptoir de l’aéroport). Vérifiez toujours votre franchise exacte et vos frais sur votre confirmation de réservation ou le site officiel de votre transporteur avant le départ.'
   },
   {
     question: 'Qu’arrive-t-il à ma liste de vérification si j’utilise GateReady sans créer de compte ?',
@@ -42,7 +42,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment annuler un abonnement et comment fonctionne la garantie de 14 jours ?',
     answer:
-      'Tous les forfaits payants (Silver, Gold, Platinum) incluent une garantie de remboursement de 14 jours. Si vous jugez que GateReady ne vous convient pas dans les 14 jours suivant votre abonnement, écrivez simplement à csmappholdings@gmail.com avec votre adresse courriel ou votre reçu Stripe, et nous émettrons un remboursement complet. Vous pouvez aussi annuler les renouvellements futurs en tout temps depuis les paramètres de votre compte ou via votre reçu Stripe.'
+      'Tous les forfaits payants (Silver, Gold, Platinum) incluent une garantie de remboursement de 14 jours. Si vous jugez que GateReady ne vous convient pas dans les 14 jours suivant votre abonnement, écrivez simplement à csmappholdings@gmail.com avec votre adresse courriel ou votre reçu Stripe, et nous émettrons un remboursement complet. Vous pouvez aussi annuler les renouvellements futurs en tout temps via le menu Compte → Gérer l’abonnement (portail Stripe), via votre reçu Stripe par courriel ou en contactant le soutien.'
   },
   {
     question: 'Pourquoi le poids à vide (tare) de la valise est-il si important ?',
@@ -52,7 +52,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Quelles compagnies aériennes figurent dans la base de données des franchises ?',
     answer:
-      'GateReady répertorie 56 grands transporteurs au Canada, aux États-Unis, en Europe, en Asie-Pacifique, en Amérique latine et en Afrique dont Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo et bien d’autres.'
+      'GateReady répertorie 56 fiches de politiques aériennes couvrant 55 transporteurs actifs (plus un guide historique archivé pour Spirit Airlines, qui a cessé ses vols le 2 mai 2026) au Canada, aux États-Unis, en Europe, en Asie-Pacifique, en Amérique latine et en Afrique — dont Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo et bien d’autres.'
   },
   {
     question: 'Comment supprimer mon compte et mes données ?',
@@ -179,7 +179,7 @@ export const CARRY_ON_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'GateReady utilise-t-il la caméra du téléphone pour mesurer ma valise ?',
     answer:
-      'Non. GateReady compare le profil de votre bagage et la compagnie sélectionnée aux dimensions de gabarit et plafonds de poids publiés dans notre base de référence vérifiée de 56 compagnies aériennes.'
+      'Non. GateReady compare le profil de votre bagage et la compagnie sélectionnée aux dimensions de gabarit et plafonds de poids publiés dans notre base de référence vérifiée (55 compagnies actives et 1 guide archivé).'
   }
 ];
 

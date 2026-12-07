@@ -497,7 +497,7 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
             {isFr ? 'Calculateur de frais de bagages →' : 'Baggage Fee Calculator →'}
           </a>
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isFr ? 'Guides de 56 compagnies aériennes →' : '56 Airline Guides →'}
+            {isFr ? 'Guides de 55 compagnies actives (+1 archivé) →' : '55 Active Airlines (+1 Archived Guide) →'}
           </a>
         </div>
         <a

@@ -47,7 +47,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/how-it-works',
     title: 'Comment ça fonctionne – Visite de l’application GateReady',
     description:
-      'Visite étape par étape de GateReady : calcul du poids à vide (tare), règle 3-1-1 de la TSA / ACSTA, franchises de 56 compagnies aériennes et compte à rebours avant le départ.',
+      'Visite étape par étape de GateReady : calcul du poids à vide (tare), règle 3-1-1 de la TSA / ACSTA, franchises de 55 compagnies aériennes actives (+1 guide archivé) et compte à rebours avant le départ.',
     keywords:
       'comment fonctionne GateReady, guide préparation bagages, déduction poids à vide tare, gabarit bagage de cabine, règle TSA ACSTA, compte à rebours départ',
     heading: 'Comment fonctionne GateReady',
@@ -139,7 +139,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/changelog',
     title: 'Journal des modifications et mises à jour – GateReady',
     description:
-      'Nouveautés de GateReady. Suivez les récentes versions, correctifs, mises à jour de la base de 56 compagnies aériennes et améliorations de conformité.',
+      'Nouveautés de GateReady. Suivez les récentes versions, correctifs, mises à jour de la base de 55 compagnies aériennes actives (+1 archivée) et améliorations de conformité.',
     keywords: 'journal modifications GateReady, nouveautés, mises à jour base bagages, notes de version',
     heading: 'Nouveautés dans GateReady',
     subheading: 'Journal continu des mises à jour produit, améliorations et révisions des données aériennes.',
@@ -168,9 +168,9 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker',
-    title: 'Vérificateur de format et poids du bagage de cabine (56 compagnies) – GateReady',
+    title: 'Vérificateur de format et poids du bagage de cabine (55 actives · 1 archivée) – GateReady',
     description:
-      'Vérifiez les dimensions des gabarits en cabine, les plafonds de poids, les restrictions Base/UltraBasic et le poids à vide (tare) sur 56 transporteurs.',
+      'Vérifiez les dimensions des gabarits en cabine, les plafonds de poids, les restrictions Base/UltraBasic et le poids à vide (tare) sur 55 transporteurs actifs (+1 guide archivé).',
     keywords:
       'vérificateur format bagage de cabine, poids limite cabine par compagnie, gabarit bagage de cabine, article personnel vs bagage de cabine',
     heading: 'Vérificateur de format et poids du bagage de cabine',
@@ -217,7 +217,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/',
     title: 'GateReady.ca – Préparez vos bagages intelligemment. Évitez les frais surprises.',
     description:
-      'Comprenez vos franchises de bagages, estimez le poids réel avec tare et vérifiez les frais potentiels de 56 compagnies aériennes avant le départ.',
+      'Comprenez vos franchises de bagages, estimez le poids réel avec tare et vérifiez les frais potentiels de 55 compagnies aériennes actives (+1 fiche archivée) avant le départ.',
     keywords:
       'franchise de bagages, bagage de cabine dimensions, frais de bagages compagnie aérienne, calculateur poids valise, liste de vérification des bagages, éviter supplément excédent de poids',
     heading: 'Préparez vos bagages intelligemment. Voyagez prêt. Évitez les frais surprises.',
@@ -226,24 +226,24 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/airlines': {
     path: '/airlines/',
-    title: 'Guides des franchises de bagages (56 compagnies aériennes) – GateReady',
+    title: 'Guides des franchises de bagages (55 actives · 1 archivée) – GateReady',
     description:
-      'Dimensions officielles des gabarits de bagage de cabine, plafonds de poids et tableaux des frais de bagages enregistrés pour 56 grandes compagnies aériennes.',
+      'Dimensions officielles des gabarits de bagage de cabine, plafonds de poids et tableaux des frais de bagages enregistrés pour 55 compagnies aériennes actives (+1 fiche archivée).',
     keywords:
       'franchise bagages compagnies aériennes, format bagage cabine par compagnie, frais bagage enregistré, limites bagages 2026',
-    heading: 'Répertoire des franchises et frais de bagages (56 compagnies)',
-    subheading: 'Gabarits de cabine publiés, limites de poids et frais de bagages pour 56 transporteurs mondiaux.',
+    heading: 'Répertoire des franchises et frais de bagages (55 actives · 1 archivée)',
+    subheading: 'Gabarits de cabine publiés, limites de poids et frais de bagages pour 55 transporteurs actifs (+1 fiche archivée).',
     schemaType: 'CollectionPage'
   },
   '/baggage-fee-calculator': {
     path: '/baggage-fee-calculator/',
-    title: 'Calculateur de frais de bagages — Tarifs de 56 compagnies | GateReady',
+    title: 'Calculateur de frais de bagages — 55 compagnies actives (+1 archivée) | GateReady',
     description:
-      'Calculateur gratuit de frais de bagages — sans compte requis. Estimez les frais pour bagage enregistré sur 56 compagnies dont Turkish Airlines, Air Canada, WestJet et Flair.',
+      'Calculateur gratuit de frais de bagages — sans compte requis. Estimez les frais pour bagage enregistré sur 55 compagnies actives (+1 fiche archivée) dont Turkish Airlines, Air Canada, WestJet et Flair.',
     keywords:
       'calculateur frais de bagages, frais bagage compagnie aérienne, estimer frais bagage enregistré, supplément excédent de poids, familles tarifaires',
     heading: 'Calculateur de frais de bagages aériens',
-    subheading: 'Calculateur gratuit — estimez les frais de bagage enregistré et de cabine sur 56 compagnies avant d’arriver à l’aéroport.',
+    subheading: 'Calculateur gratuit — estimez les frais de bagage enregistré et de cabine sur 55 compagnies actives (+1 fiche archivée) avant d’arriver à l’aéroport.',
     schemaType: 'WebApplication'
   },
   '/tare-weight': {
@@ -271,7 +271,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     title: 'Carrefour des exigences de voyage — GateReady',
     description:
       'Consultez immédiatement les frais de bagages publiés par compagnie et les règles de validité du passeport avant de créer votre voyage.',
-    keywords: 'carrefour exigences voyage, calculateur frais bagages, validité passeport, 56 compagnies aériennes',
+    keywords: 'carrefour exigences voyage, calculateur frais bagages, validité passeport, 55 compagnies aériennes actives',
     heading: 'Frais de bagages par compagnie, franchises et exigences d’entrée',
     subheading: 'Consultez les barèmes de bagages publiés et les règles de passeport avant de créer votre voyage.',
     schemaType: 'CollectionPage'
@@ -321,8 +321,8 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <p class="text-xs text-slate-600 mt-1">Évalue les liquides et aliments non solides selon les règles du pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL dans 1 sac refermable de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g dans 1 sac refermable de 1 L). La décision finale appartient aux agents au point de contrôle.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">Base de référence de 56 compagnies aériennes</h3>
-            <p class="text-xs text-slate-600 mt-1">Dimensions des gabarits de cabine (po et cm) et plafonds enregistrés précalibrés pour 56 grands transporteurs dont Air Canada, WestJet, Porter, Delta, United et British Airways.</p>
+            <h3 class="font-bold text-slate-900">Base de référence de 56 fiches (55 actives · 1 archivée)</h3>
+            <p class="text-xs text-slate-600 mt-1">Dimensions des gabarits de cabine (po et cm) et plafonds enregistrés précalibrés pour 55 grands transporteurs actifs (Air Canada, WestJet, Porter, Delta, United, British Airways) plus 1 fiche historique archivée (Spirit Airlines, vols cessés le 2 mai 2026).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Suivi de l’indice de préparation avant le départ</h3>
@@ -456,7 +456,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
   if (normalizedPath === '/terms') {
     return `
       <div class="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
-        <span>Dernière mise à jour : 4 décembre 2026</span>
+        <span>Dernière mise à jour : 7 décembre 2026</span>
         <span class="font-semibold text-purple-700">CSM App Holdings</span>
       </div>
       <section class="space-y-3 mt-3">
@@ -467,11 +467,11 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Estimations de planification et autorité des transporteurs</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications TSA (É.-U.) / ACSTA (Canada) sont des estimations tirées de tableaux tarifaires publiés et de guides publics de sûreté. Les compagnies modifient fréquemment leurs franchises, frais tarifaires et règles de partage de code sans préavis, et les agents de sûreté aéroportuaire (TSA, ACSTA et autorités internationales) détiennent l’autorité exclusive au contrôle. GateReady ne garantit ni le montant final des frais, ni l’acceptation à l’enregistrement, ni le passage au contrôle de sûreté ; vous demeurez seul responsable de vérifier les règles en vigueur avant le départ.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications TSA (É.-U.) / ACSTA (Canada) sont des estimations tirées de tableaux tarifaires publiés et de guides publics de sûreté. Notre répertoire comprend <strong>56 fiches de politiques aériennes couvrant 55 transporteurs actifs ainsi que 1 guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026)</strong>, conservé à titre de référence uniquement. Les compagnies modifient fréquemment leurs franchises, frais tarifaires et règles de partage de code sans préavis, et les agents de sûreté aéroportuaire (TSA, ACSTA et autorités internationales) détiennent l’autorité exclusive au contrôle. GateReady ne garantit ni le montant final des frais, ni l’acceptation à l’enregistrement, ni le passage au contrôle de sûreté ; vous demeurez seul responsable de vérifier les règles en vigueur avant le départ.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Forfaits, abonnements, essai gratuit de 7 jours et remboursements</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $) ; Silver (1,99 $/mois ou 19,99 $/an) ; Gold (3,99 $/mois ou 29,99 $/an) ; Platinum (4,99 $/mois ou 39,99 $/an). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités de façon sécuritaire par <strong>Stripe</strong>, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (dans votre menu Compte ou en écrivant au soutien), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds" class="text-purple-600 underline">Politique de remboursement</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $ ; 1 voyageur, 1 voyage actif, max 2 bagages, jauges intelligentes, vérificateur 3-1-1, guides Argent comptant ou carte 63 pays, aperçu Infos cabine Boeing 737, aperçus QR/PDF filigranés) ; Silver (1,99 $/mois ou 19,99 $/an ; 1 voyageur, 2 voyages actifs, bagages illimités, tare, rééquilibrage sur suggestion, repaquetage retour, modèles d’emballage, 10 familles d’appareils, exports QR/PDF sans filigrane) ; Gold (3,99 $/mois ou 29,99 $/an ; 2 voyageurs, voyages illimités, synchro compagnon) ; Platinum (4,99 $/mois ou 39,99 $/an ; voyageurs illimités, partage familial multi-appareils). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités de façon sécuritaire par <strong>Stripe</strong>, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (menu Compte &rarr; Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou via <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds" class="text-purple-600 underline">Politique de remboursement</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Suspension et résiliation du compte :</strong> CSM App Holdings peut suspendre ou résilier un compte qui enfreint les présentes Conditions ou fait un usage abusif du service (tel que l’extraction automatisée, la fraude ou le contournement des mesures de sécurité ou limites de forfait). Votre droit de supprimer votre propre compte à tout moment demeure inchangé conformément à la section 4 et à notre Politique de confidentialité.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
@@ -572,7 +572,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <div class="space-y-1.5">
               <h3 class="font-bold text-slate-900">Free (0 $)</h3>
               <p class="text-[11px] font-semibold text-slate-500">Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois. ${TRIAL_DROP_NOTE_FR}</p>
-              <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 56 compagnies et synchronisation infonuagique personnelle.</p>
+              <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 55 compagnies actives (+1 fiche archivée) et synchronisation infonuagique personnelle.</p>
             </div>
             <a href="/fr/" class="block text-center py-2 rounded-xl border border-slate-300 text-slate-900 font-bold text-xs">${TRIAL_CTA_LABEL_FR}</a>
           </div>
@@ -632,7 +632,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             </div>
             <div class="p-3 rounded-xl bg-white border border-slate-200 space-y-1">
               <div class="font-bold text-slate-900">Comment annuler ?</div>
-              <p>Annulez en un clic depuis votre menu Compte dans GateReady ou en écrivant au soutien.</p>
+              <p>Annulez en tout temps depuis votre menu Compte &rarr; Gérer l’abonnement (portail de facturation Stripe), votre reçu Stripe ou en écrivant à csmappholdings@gmail.com.</p>
             </div>
           </div>
         </div>
@@ -651,7 +651,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">2. Choisissez votre mode de transport et votre compagnie</h3>
-            <p class="text-xs text-slate-600 mt-1">Sélectionnez parmi 56 compagnies aériennes et familles tarifaires vérifiées pour charger les gabarits de cabine et plafonds de poids publiés.</p>
+            <p class="text-xs text-slate-600 mt-1">Sélectionnez parmi 55 compagnies aériennes actives (+1 fiche archivée) et familles tarifaires pour charger les gabarits de cabine et plafonds de poids publiés.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">3. Ajoutez vos bagages et réglez le poids à vide (tare)</h3>
@@ -682,7 +682,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Connaissez le poids de vos valises avant de partir.</h3>
-            <p class="text-xs text-slate-600 mt-1">Jauges Sécuritaire, Attention et Surpoids calibrées sur 56 barèmes aériens avec déduction du poids à vide (tare).</p>
+            <p class="text-xs text-slate-600 mt-1">Jauges Sécuritaire, Attention et Surpoids calibrées sur 55 barèmes aériens actifs (+1 archivé) avec déduction du poids à vide (tare).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Préparez vos valises avec confiance.</h3>
@@ -714,11 +714,11 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
 
   if (normalizedPath === '/refunds') {
     return `
-      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 5 décembre 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 7 décembre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique de remboursement et garantie de 14 jours</h2>
-        <p class="text-slate-700 leading-relaxed">Tous les forfaits payants GateReady (Silver, Gold, Platinum) bénéficient d’une garantie de remboursement intégral de 14 jours. Si vous n’êtes pas satisfait, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> avec votre courriel ou référence de reçu Stripe pour un remboursement complet en 3 à 5 jours ouvrables.</p>
-        <p class="text-xs text-slate-600">Annulez les renouvellements en tout temps depuis les paramètres de votre compte. ${TRIAL_TERMS_EXACT_FR}</p>
+        <p class="text-slate-700 leading-relaxed">Tous les forfaits payants GateReady (Silver, Gold, Platinum) bénéficient d’une garantie de remboursement intégral de 14 jours. Si vous n’êtes pas satisfait, écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> avec votre courriel ou référence de reçu Stripe pour un remboursement complet via Stripe en 3 à 5 jours ouvrables.</p>
+        <p class="text-xs text-slate-600">Annulez les renouvellements en tout temps depuis votre menu Compte &rarr; Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou en écrivant à csmappholdings@gmail.com. ${TRIAL_TERMS_EXACT_FR}</p>
       </section>
     `;
   }

@@ -12,7 +12,7 @@ export const RefundsPage: React.FC = () => {
     <PageLayout pathname="/refunds">
       <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
         <Clock className="w-4 h-4 text-purple-600" />
-        <span>{isFr ? 'Dernière mise à jour : 5 décembre 2026' : 'Last updated: December 5, 2026'}</span>
+        <span>{isFr ? 'Dernière mise à jour : 7 décembre 2026' : 'Last updated: December 7, 2026'}</span>
       </div>
 
       <section className="space-y-3">
@@ -100,8 +100,8 @@ export const RefundsPage: React.FC = () => {
         </h2>
         <p className="text-xs text-slate-600 dark:text-slate-300">
           {isFr
-            ? 'Vous pouvez annuler votre renouvellement récurrent à tout moment. Une fois annulé, vous ne serez plus facturé pour les cycles suivants et vos avantages payants restent actifs jusqu’à la fin de la période déjà payée.'
-            : 'You may cancel your recurring subscription at any time. When you cancel, you will not be billed for subsequent billing cycles. Your paid tier features remain active through the final day of your already-paid billing period.'}
+            ? 'Vous pouvez annuler votre renouvellement récurrent à tout moment depuis votre menu Compte → Gérer l’abonnement (portail de facturation Stripe), via votre reçu courriel Stripe ou en écrivant à csmappholdings@gmail.com. Une fois annulé, vous ne serez plus facturé pour les cycles suivants et vos avantages payants restent actifs jusqu’à la fin de la période déjà payée.'
+            : 'You may cancel your recurring subscription at any time from your Account menu → Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing csmappholdings@gmail.com. When you cancel, you will not be billed for subsequent billing cycles. Your paid tier features remain active through the final day of your already-paid billing period.'}
         </p>
       </section>
 

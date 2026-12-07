@@ -55,7 +55,7 @@ export function formatFeeAmountFr(amount: number, currencySymbol: string, curren
 }
 
 export const CALCULATOR_INTRO_COPY_FR =
-  'Calculez les frais estimatifs pour bagage enregistré, bagage de cabine et supplément pour excédent de poids sur 56 compagnies aériennes — entièrement gratuit, sans compte requis. Comparez les barèmes publiés pour Turkish Airlines, Air Canada, WestJet, Flair Airlines et 52 autres transporteurs mondiaux avant de faire vos valises.';
+  'Calculez les frais estimatifs pour bagage enregistré, bagage de cabine et supplément pour excédent de poids sur 55 compagnies aériennes actives (+1 guide archivé, 56 fiches au total) — entièrement gratuit, sans compte requis. Comparez les barèmes publiés pour Turkish Airlines, Air Canada, WestJet, Flair Airlines et 51 autres transporteurs actifs avant de faire vos valises.';
 
 export const SEARCH_STRENGTHENED_GUIDE_LINKS_FR: GuideInternalLink[] = [
   {
@@ -1415,6 +1415,10 @@ export function getLocalizedAirlineGuide(guide: AirlineGuideItem, lang: AppLang)
 
 export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   const { id, name, limits, fees } = guide;
+
+  if (id === 'spirit') {
+    return `POLITIQUE HISTORIQUE ARCHIVÉE : Spirit Airlines a cessé ses opérations aériennes le 2 mai 2026. Fiche conservée à titre de référence historique uniquement : avant la cessation des vols, Spirit incluait un article personnel gratuit sous le siège (${limits.personalLimit.split(' — ')[0].trim()}), facturait env. 45–60 $ pour le bagage de cabine en coffre (${limits.carryOnLimit.split(' — ')[0].trim()}) et appliquait une limite stricte de 40 lb (18,1 kg) en soute (${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} 1er bagage / ${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2e bagage).`;
+  }
 
   if (id === 'flair') {
     return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets Bare Fare (inclus avec les forfaits Bundle). Les bagages enregistrés jusqu’à 50 lb (23 kg) et 62 po linéaires (158 cm) commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} pour le 1er bagage (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} pour excédent de 51–70 lb). Vérifié le ${fees.lastVerified}.`;

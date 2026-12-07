@@ -226,8 +226,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {isFr
-                    ? 'GateReady vous aide à organiser vos bagages, déduire le poids à vide de vos valises, vérifier les liquides selon la règle 3-1-1 de la TSA et consulter les franchises publiées de 56 compagnies aériennes avant de quitter la maison.'
-                    : 'GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across 56 airlines before you leave home.'}
+                    ? 'GateReady vous aide à organiser vos bagages, déduire le poids à vide de vos valises, vérifier les liquides selon la règle 3-1-1 de la TSA et consulter les franchises publiées de 55 compagnies actives (+1 guide archivé) avant de quitter la maison.'
+                    : 'GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across 55 active airlines (+1 archived guide) before you leave home.'}
                 </p>
               </div>
 
@@ -244,8 +244,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>
                     {isFr
-                      ? 'Comparez les classes tarifaires et gabarits de cabine de 56 transporteurs'
-                      : 'Compare 56 carrier fare families & overhead sizers'}
+                      ? 'Comparez les familles tarifaires et gabarits de 55 transporteurs actifs (+1 archivé)'
+                      : 'Compare 55 active carrier fare families & overhead sizers (+1 archived)'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2.5 text-xs text-slate-700 dark:text-slate-200">
@@ -442,8 +442,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
                       {isFr
-                        ? 'Calculez les frais de bagages enregistrés ou parcourez les gabarits de 56 compagnies aériennes.'
-                        : 'Calculate checked baggage fees or browse 56 airline sizer dimensions first.'}
+                        ? 'Calculez les frais de bagages enregistrés ou parcourez les gabarits de 55 compagnies actives (+1 archivée).'
+                        : 'Calculate checked baggage fees or browse 55 active airline sizer dimensions (+1 archived) first.'}
                     </p>
                   </div>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400 inline-flex items-center gap-1 pt-1">
@@ -485,7 +485,7 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Plane className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? 'Guides de 56 compagnies aériennes' : '56 Airline Guides'}</span>
+                    <span>{isFr ? '55 compagnies actives (+1 archivée)' : '55 Active Airlines (+1 Archived)'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     {isFr

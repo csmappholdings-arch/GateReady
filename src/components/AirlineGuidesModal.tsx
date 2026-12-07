@@ -1,6 +1,12 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { airlineLimits } from '../data/allowances';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  isArchivedAirlineGuide
+} from '../data/airlineGuidesData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR, localizeAllowanceLimit } from '../i18n/appFr';
 import { 
@@ -49,8 +55,8 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
   });
 
   const getRegionLabel = (region: 'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa') => {
-    if (!isFr) return region === 'ALL' ? 'All Airlines (56)' : region;
-    if (region === 'ALL') return 'Toutes (56)';
+    if (!isFr) return region === 'ALL' ? `All (${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT} Archived)` : region;
+    if (region === 'ALL') return `Toutes (${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT} archivée)`;
     return COUNTRY_NAME_FR[region] || region;
   };
 
@@ -86,7 +92,9 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
           </div>
 
           <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-            {isFr ? 'Franchises de 56 compagnies aériennes' : '56 Airline Baggage Allowance Guides'}
+            {isFr
+              ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé)`
+              : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide)`}
           </h3>
           <p className="text-xs text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
             {isFr
@@ -129,16 +137,27 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
         {/* Airline Cards Grid */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-3 flex-1 text-xs">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
-            {filteredAirlines.map((airline) => (
+            {filteredAirlines.map((airline) => {
+              const isArchived = isArchivedAirlineGuide(airline);
+              return (
               <div 
                 key={airline.company}
-                className="p-4 rounded-2xl bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 shadow-xs hover:shadow-md hover:border-purple-300 dark:hover:border-purple-600 transition-all flex flex-col justify-between"
+                className={`p-4 rounded-2xl border shadow-xs hover:shadow-md transition-all flex flex-col justify-between ${
+                  isArchived
+                    ? 'bg-amber-50/70 dark:bg-amber-950/25 border-amber-300 dark:border-amber-800/80'
+                    : 'bg-white dark:bg-slate-800/80 border-slate-200 dark:border-slate-700/80 hover:border-purple-300 dark:hover:border-purple-600'
+                }`}
               >
                 <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <h4 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-1.5">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <h4 className="font-black text-sm text-slate-900 dark:text-white flex items-center gap-1.5 flex-wrap">
                       <Plane className="w-3.5 h-3.5 text-purple-600" />
                       <span>{airline.company}</span>
+                      {isArchived && (
+                        <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
+                          {isFr ? 'Archivée' : 'Archived'}
+                        </span>
+                      )}
                     </h4>
                     {airline.region && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
@@ -201,7 +220,8 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                   )}
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           {filteredAirlines.length === 0 && (

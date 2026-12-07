@@ -81,7 +81,7 @@ export const NotFoundPage: React.FC = () => {
               className="w-full sm:w-auto h-11 px-6 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-2 transition-all"
             >
               <Plane className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span>{isFr ? 'Parcourir 56 guides de compagnies' : 'Browse 56 Airline Guides'}</span>
+              <span>{isFr ? 'Parcourir 55 compagnies (+1 archivée)' : 'Browse 55 Active Airlines (+1 Archived)'}</span>
             </a>
           </div>
 

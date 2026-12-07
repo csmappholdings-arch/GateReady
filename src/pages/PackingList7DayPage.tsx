@@ -233,7 +233,7 @@ export const PackingList7DayPage: React.FC = () => {
             {isFr ? 'Guide du poids à vide (tare) →' : 'Tare Weight Guide →'}
           </a>
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isFr ? 'Guides de 56 compagnies →' : '56 Airline Guides →'}
+            {isFr ? '55 compagnies actives (+1 archivé) →' : '55 Active Airlines (+1 Archived Guide) →'}
           </a>
         </div>
         <a

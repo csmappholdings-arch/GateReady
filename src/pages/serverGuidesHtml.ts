@@ -1,4 +1,13 @@
-import { AIRLINE_GUIDES, AirlineGuideItem, buildAirlineDirectSummary, formatAirlineFee } from '../data/airlineGuidesData';
+import {
+  AIRLINE_GUIDES,
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  AirlineGuideItem,
+  buildAirlineDirectSummary,
+  formatAirlineFee,
+  isArchivedAirlineGuide
+} from '../data/airlineGuidesData';
 import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/airlineFareFamilies';
 import { PLAN_DEFINITIONS, TRIAL_TERMS_EXACT, FEE_MATH_STATEMENT } from '../data/planEntitlements';
 import {
@@ -81,6 +90,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
       : null;
   const isFlair = guide.id === 'flair';
   const isTurkish = guide.id === 'turkish';
+  const isArchived = isArchivedAirlineGuide(rawGuide);
   const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
   const directSummary = isFr ? buildAirlineDirectSummaryFr(guide) : buildAirlineDirectSummary(rawGuide);
 
@@ -108,6 +118,21 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
           </a>
         </div>
       </div>
+
+      ${isArchived ? `
+        <section class="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
+          <div class="text-[11px] font-black uppercase tracking-wider text-amber-900">${
+            isFr
+              ? 'Politique historique archivée · Transporteur fermé le 2 mai 2026'
+              : 'Archived Historical Policy · Carrier Ceased Operations May 2, 2026'
+          }</div>
+          <p class="text-xs sm:text-sm text-amber-950 leading-relaxed">${
+            isFr
+              ? `Spirit Airlines a cessé ses vols le 2 mai 2026. Cette fiche reste archivée à titre de référence historique uniquement et n’est plus incluse dans les ${ACTIVE_AIRLINE_COUNT} transporteurs actifs de GateReady.`
+              : `Spirit Airlines ceased flight operations on May 2, 2026. This page is retained strictly as an archived historical reference and is excluded from GateReady’s ${ACTIVE_AIRLINE_COUNT} active airline count.`
+          }</p>
+        </section>
+      ` : ''}
 
       <!-- Direct Answer Summary -->
       <section class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-purple-200 space-y-1.5">
@@ -523,7 +548,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
             ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Checker'}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/60 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? 'Voir les 56 compagnies aériennes' : 'Browse All 56 Airlines'}
+            ${isFr ? `Voir les ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `Browse ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
           </a>
         </div>
       </section>
@@ -543,31 +568,34 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
   ];
   const regionTitles: Record<string, string> = isFr
     ? {
-        Canada: 'Compagnies aériennes canadiennes (5 transporteurs)',
-        USA: 'Compagnies aériennes américaines (11 transporteurs)',
-        Europe: 'Compagnies aériennes européennes (16 transporteurs)',
-        Asia: 'Compagnies d’Asie, Moyen-Orient et Pacifique (19 transporteurs)',
-        'Latin America': 'Compagnies d’Amérique latine (4 transporteurs)',
-        Africa: 'Compagnies d’Afrique (1 transporteur)'
+        Canada: 'Compagnies aériennes canadiennes (5 transporteurs actifs)',
+        USA: 'Compagnies aériennes américaines (10 actives · 1 archivée)',
+        Europe: 'Compagnies aériennes européennes (16 transporteurs actifs)',
+        Asia: 'Compagnies d’Asie, Moyen-Orient et Pacifique (19 transporteurs actifs)',
+        'Latin America': 'Compagnies d’Amérique latine (4 transporteurs actifs)',
+        Africa: 'Compagnies d’Afrique (1 transporteur actif)'
       }
     : {
-        Canada: 'Canadian Airlines (5 Carriers)',
-        USA: 'United States Airlines (11 Carriers)',
-        Europe: 'European Airlines (16 Carriers)',
-        Asia: 'Asia, Middle East & Pacific Airlines (19 Carriers)',
-        'Latin America': 'Latin American Airlines (4 Carriers)',
-        Africa: 'African Airlines (1 Carrier)'
+        Canada: 'Canadian Airlines (5 Active Carriers)',
+        USA: 'United States Airlines (10 Active · 1 Archived)',
+        Europe: 'European Airlines (16 Active Carriers)',
+        Asia: 'Asia, Middle East & Pacific Airlines (19 Active Carriers)',
+        'Latin America': 'Latin American Airlines (4 Active Carriers)',
+        Africa: 'African Airlines (1 Active Carrier)'
       };
 
   const localizedGuides = AIRLINE_GUIDES.map((g) => getLocalizedAirlineGuide(g, lang));
 
   const sectionsHtml = regionOrder.map((region) => {
     const airlines = localizedGuides.filter((a) => a.region === region);
-    const rows = airlines.map((a) => `
-      <tr class="hover:bg-purple-50/40 transition-colors">
-        <td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2">
+    const rows = airlines.map((a) => {
+      const isArchived = isArchivedAirlineGuide(a);
+      return `
+      <tr class="${isArchived ? 'bg-amber-50/70 hover:bg-amber-50' : 'hover:bg-purple-50/40'} transition-colors">
+        <td class="py-3 px-4 font-bold text-slate-900 flex items-center gap-2 flex-wrap">
           <span class="text-lg">${a.flag}</span>
           <a href="${localizePath(a.canonicalPath, lang)}" class="hover:text-purple-600 underline">${a.name}</a>
+          ${isArchived ? `<span class="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">${isFr ? 'Archivée' : 'Archived'}</span>` : ''}
         </td>
         <td class="py-3 px-4 text-slate-600">${a.limits.carryOnLimit.split('(')[0].trim()}</td>
         <td class="py-3 px-4 font-bold ${/no|aucune/i.test(a.limits.carryOnWeightLimit || '') ? 'text-emerald-700' : 'text-purple-900'}">
@@ -587,7 +615,8 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
           </a>
         </td>
       </tr>
-    `).join('');
+    `;
+    }).join('');
 
     return `
       <section class="space-y-3 pt-4">
@@ -617,12 +646,14 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
     <div class="space-y-6">
       <div class="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs sm:text-sm text-purple-950 leading-relaxed space-y-1">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isFr ? 'Vue d’ensemble de 56 compagnies aériennes · Vérifié le 30 novembre 2026' : '56-Airline Allowance Overview · Verified November 30, 2026'
+          isFr
+            ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Vérifié le 30 novembre 2026`
+            : `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Verified November 30, 2026`
         }</div>
         <p>${
           isFr
-            ? 'GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>56 compagnies mondiales</strong> : Canada (5), États-Unis (11 dont Spirit archivé au 2 mai 2026), Europe (16), Asie-Pacifique / Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe, l’Asie, l’Amérique latine et l’Afrique appliquent souvent 11 à 26,4 lb (5–12 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège. Vérifié le 30 novembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.'
-            : 'GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees for <strong>56 global entries</strong> across Canada (5 carriers), the United States (11 entries including Spirit archived May 2, 2026), Europe (16 carriers), Asia-Pacific &amp; the Middle East (19 carriers), Latin America (4 carriers), and Africa (1 carrier). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only. Verified November 30, 2026 — always confirm route, fare family, and operating carrier rules at booking.'
+            ? `GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé</strong> (Spirit Airlines, qui a cessé ses vols le 2 mai 2026) : Canada (5), États-Unis (10 actives + 1 archivée), Europe (16), Asie-Pacifique / Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe, l’Asie, l’Amérique latine et l’Afrique appliquent souvent 11 à 26,4 lb (5–12 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège. Vérifié le 30 novembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.`
+            : `GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees across <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers, plus one archived historical airline guide</strong> (Spirit Airlines, which ceased flight operations May 2, 2026): Canada (5), the United States (10 active + 1 archived), Europe (16), Asia-Pacific &amp; the Middle East (19), Latin America (4), and Africa (1). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only. Verified November 30, 2026 — always confirm route, fare family, and operating carrier rules at booking.`
         }</p>
       </div>
 
@@ -644,16 +675,22 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
   const isFr = lang === 'fr-CA';
   const localizedGuides = AIRLINE_GUIDES.map((g) => getLocalizedAirlineGuide(g, lang));
 
-  const all56Rows = localizedGuides.map((g) => `
-    <tr>
-      <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap"><a href="${localizePath(g.canonicalPath, lang)}" class="underline hover:text-purple-700">${g.name}</a></td>
+  const allPolicyRows = localizedGuides.map((g) => {
+    const isArchived = isArchivedAirlineGuide(g);
+    return `
+    <tr class="${isArchived ? 'bg-amber-50/70' : ''}">
+      <td class="py-3 px-4 font-bold text-slate-900 whitespace-nowrap">
+        <a href="${localizePath(g.canonicalPath, lang)}" class="underline hover:text-purple-700">${g.name}</a>
+        ${isArchived ? `<span class="ml-1.5 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">${isFr ? 'Archivée' : 'Archived'}</span>` : ''}
+      </td>
       <td class="py-3 px-4 ${g.fees.carryOnFee === 0 ? 'text-emerald-700' : 'text-amber-800'} font-bold whitespace-nowrap">${fmtFee(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency, lang)}</td>
       <td class="py-3 px-4 font-bold whitespace-nowrap">${fmtFee(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency, lang)}</td>
       <td class="py-3 px-4 whitespace-nowrap">${fmtFee(g.fees.secondCheckedFee, g.fees.currencySymbol, g.fees.currency, lang)}</td>
       <td class="py-3 px-4 text-rose-600 font-bold whitespace-nowrap">+${fmtFee(g.fees.overweightFee51to70lbs, g.fees.currencySymbol, g.fees.currency, lang)}</td>
       <td class="py-3 px-4 text-emerald-700 font-semibold whitespace-nowrap">${g.fees.lastVerified}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
   const guideLinks = isFr ? SEARCH_STRENGTHENED_GUIDE_LINKS_FR : SEARCH_STRENGTHENED_GUIDE_LINKS;
   const popularGuideLinksHtml = guideLinks.map((link) => `
@@ -667,7 +704,9 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
     <div class="space-y-6">
       <section class="p-5 rounded-2xl bg-white border border-purple-200 text-xs sm:text-sm text-slate-700 leading-relaxed space-y-2">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isFr ? 'Estimateur gratuit de frais de bagages · 56 compagnies aériennes' : 'Free Airline Baggage Fee Estimator · 56 Carriers'
+          isFr
+            ? `Estimateur gratuit de frais de bagages · ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`
+            : `Free Airline Baggage Fee Estimator · ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`
         }</div>
         <p>${isFr ? CALCULATOR_INTRO_COPY_FR : CALCULATOR_INTRO_COPY}</p>
       </section>
@@ -711,10 +750,14 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
 
       <section class="space-y-3 pt-4 border-t border-slate-100">
         <h2 class="text-xl font-black text-slate-900 tracking-tight">${
-          isFr ? 'Tableau de référence des frais de bagages — 56 compagnies' : 'All 56 Airlines Published Baggage Fee Reference Table'
+          isFr
+            ? `Tableau de référence des frais — ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
+            : `${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) Fee Table`
         }</h2>
         <p class="text-xs text-slate-600">${
-          isFr ? 'Tableau complet des frais standards Économie sur les 56 transporteurs suivis par GateReady (vérifié jusqu’au 30 novembre 2026) :' : 'Complete static published standard economy fee table across all 56 entries tracked by GateReady (verified through November 30, 2026):'
+          isFr
+            ? `Tableau complet des frais standards Économie sur les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches suivies par GateReady (${ACTIVE_AIRLINE_COUNT} transporteurs actifs, plus ${ARCHIVED_AIRLINE_COUNT} guide historique archivé — vérifié jusqu’au 30 novembre 2026) :`
+            : `Complete static published standard economy fee table across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide — verified through November 30, 2026):`
         }</p>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -730,7 +773,7 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
-              ${all56Rows}
+              ${allPolicyRows}
             </tbody>
           </table>
         </div>
@@ -769,7 +812,7 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
             ${isFr ? 'Créer un voyage gratuit' : 'Create Free Trip'}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-9 px-4 rounded-xl bg-purple-800 text-white font-bold text-xs inline-flex items-center justify-center hover:bg-purple-900">
-            ${isFr ? 'Explorer les 56 guides' : 'Explore All 56 Airline Guides'}
+            ${isFr ? `Explorer ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé)` : `Explore ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
           </a>
           <a href="${localizePath('/carry-on-checker', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
             ${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}
@@ -963,15 +1006,19 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
   const plans = getPlanDefinitionsForLang(lang);
   const guideLinks = isFr ? SEARCH_STRENGTHENED_GUIDE_LINKS_FR : SEARCH_STRENGTHENED_GUIDE_LINKS;
 
-  const airlineLinks = AIRLINE_GUIDES.map((g) => `
-    <a href="${localizePath(g.canonicalPath, lang)}" class="p-3 rounded-xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors flex items-center justify-between text-xs">
-      <div class="flex items-center gap-2">
-        <span class="text-lg">${g.flag}</span>
-        <span class="font-bold text-slate-900">${g.name}</span>
+  const airlineLinks = AIRLINE_GUIDES.map((g) => {
+    const isArchived = isArchivedAirlineGuide(g);
+    return `
+    <a href="${localizePath(g.canonicalPath, lang)}" class="p-3 rounded-xl ${isArchived ? 'bg-amber-50/70 hover:bg-amber-50 border-amber-200' : 'bg-slate-50 hover:bg-purple-50 border-slate-200 hover:border-purple-300'} border transition-colors flex items-center justify-between text-xs gap-2">
+      <div class="flex items-center gap-2 min-w-0">
+        <span class="text-lg shrink-0">${g.flag}</span>
+        <span class="font-bold text-slate-900 truncate">${g.name}</span>
+        ${isArchived ? `<span class="text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300 shrink-0">${isFr ? 'Archivée' : 'Archived'}</span>` : ''}
       </div>
-      <span class="text-purple-600 font-semibold text-[11px]">${isFr ? 'Voir règles →' : 'View Rules →'}</span>
+      <span class="text-purple-600 font-semibold text-[11px] shrink-0">${isFr ? 'Voir règles →' : 'View Rules →'}</span>
     </a>
-  `).join('');
+  `;
+  }).join('');
 
   return `
     <div class="space-y-8">
@@ -982,15 +1029,15 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         }</h2>
         <p class="text-base text-slate-700 leading-relaxed">
           ${isFr
-            ? 'Comprenez vos franchises de bagages, estimez le poids réel de vos valises et vérifiez les frais aériens avant le départ. GateReady calcule le poids à vide (tare), vérifie chaque liquide selon la règle 3-1-1 de la TSA / ACSTA et valide le format en cabine pour 56 compagnies aériennes.'
-            : 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home. GateReady calculates real empty-luggage tare weight, checks carry-on liquids against US TSA 3-1-1 &amp; Canadian CATSA rules, and validates carry-on sizer compliance across 56 worldwide airlines.'}
+            ? `Comprenez vos franchises de bagages, estimez le poids réel de vos valises et vérifiez les frais aériens avant le départ. GateReady calcule le poids à vide (tare), vérifie chaque liquide selon la règle 3-1-1 de la TSA / ACSTA et valide le format en cabine pour ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} transporteurs actifs, plus ${ARCHIVED_AIRLINE_COUNT} guide historique archivé).`
+            : `Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home. GateReady calculates real empty-luggage tare weight, checks carry-on liquids against US TSA 3-1-1 &amp; Canadian CATSA rules, and validates carry-on sizer compliance across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers, plus ${ARCHIVED_AIRLINE_COUNT} archived historical guide).`}
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs transition-colors">
             ${isFr ? 'Calculer les frais de bagages →' : 'Calculate Baggage Fees →'}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-10 px-4 rounded-xl bg-purple-50 hover:bg-purple-100 border border-purple-200 text-purple-900 font-bold text-xs inline-flex items-center gap-2 transition-colors">
-            ${isFr ? 'Consulter les 56 guides aériens' : 'Browse 56 Airline Guides'}
+            ${isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `Browse ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
           </a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}
@@ -1018,11 +1065,13 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         </div>
       </section>
 
-      <!-- 56 Airline Directory Links -->
+      <!-- Airline Directory Links -->
       <section class="space-y-4 pt-6 border-t border-slate-200">
         <div class="flex items-center justify-between">
           <h2 class="text-xl font-black text-slate-900 tracking-tight">${
-            isFr ? 'Répertoire des franchises de bagages — 56 compagnies aériennes' : '56 Major Airlines Baggage Policy Directory'
+            isFr
+              ? `Répertoire des franchises — ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
+              : `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`
           }</h2>
           <a href="${localizePath('/airlines/', lang)}" class="text-xs font-bold text-purple-600 hover:text-purple-800">${
             isFr ? 'Voir tout le répertoire →' : 'View Full Directory →'
@@ -1219,13 +1268,13 @@ export function getRequirementsHubHtml(lang: AppLang = 'en-CA'): string {
               <span class="text-xs font-bold text-purple-700 uppercase tracking-wider bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">${
                 isFr ? 'Info bagages' : 'Baggage Intel'
               }</span>
-              <span class="text-[11px] font-bold text-slate-400">${isFr ? '56 compagnies vérifiées' : '56 Airlines Audited'}</span>
+              <span class="text-[11px] font-bold text-slate-400">${isFr ? `${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée` : `${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived`}</span>
             </div>
             <h3 class="text-xl font-black text-slate-900">${isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</h3>
             <p class="text-xs text-slate-600 leading-relaxed">
               ${isFr
-                ? 'Estimez les frais de bagages enregistrés et de cabine sur 56 compagnies aériennes, comparez les familles tarifaires et anticipez votre budget.'
-                : 'Calculate checked and carry-on luggage fees across 56 airlines, compare fare-family inclusions, and estimate total costs.'}
+                ? `Estimez les frais de bagages enregistrés et de cabine sur ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} compagnies actives, plus ${ARCHIVED_AIRLINE_COUNT} guide archivé), comparez les familles tarifaires et anticipez votre budget.`
+                : `Calculate checked and carry-on luggage fees across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived guide), compare fare-family inclusions, and estimate total costs.`}
             </p>
             <p class="text-[11px] text-slate-400">${
               isFr ? 'Barèmes publiés par les transporteurs · Confirmer à la réservation' : 'Published Carrier Fare Tables · Confirm at booking'
@@ -1394,7 +1443,7 @@ export function getTsaLiquidsCheckerHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/carry-on-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur format cabine →' : 'Carry-On Size Checker →'}</a>
           <a href="${localizePath('/packing-list-7-day', lang)}" class="hover:underline">${isFr ? 'Liste cabine 7 jours →' : '7-Day Carry-On List →'}</a>
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:underline">${isFr ? 'Calculateur de frais →' : 'Baggage Fee Calculator →'}</a>
-          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? 'Guides de 56 compagnies →' : '56 Airline Guides →'}</a>
+          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}</a>
         </div>
         <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isFr ? 'Vérifier ma liste gratuitement →' : 'Audit My Packing List Free →'}
@@ -1504,7 +1553,7 @@ export function getCarryOnCheckerHtml(lang: AppLang = 'en-CA'): string {
 
       <section class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap gap-3 text-xs font-bold text-purple-600">
-          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? 'Tous les 56 guides →' : 'All 56 Airline Guides →'}</a>
+          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}</a>
           <a href="${localizePath('/tare-weight', lang)}" class="hover:underline">${isFr ? 'Guide poids à vide (tare) →' : 'Tare Weight Guide →'}</a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids Checker →'}</a>
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:underline">${isFr ? 'Calculateur de frais →' : 'Baggage Fee Calculator →'}</a>
@@ -1601,7 +1650,7 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/carry-on-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur format cabine →' : 'Carry-On Checker →'}</a>
           <a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:underline">${isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids Checker →'}</a>
           <a href="${localizePath('/tare-weight', lang)}" class="hover:underline">${isFr ? 'Guide poids à vide (tare) →' : 'Tare Weight Guide →'}</a>
-          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? '56 guides aériens →' : '56 Airline Guides →'}</a>
+          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}</a>
         </div>
         <a href="${localizePath('/?action=new_trip', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isFr ? 'Créer ma liste capsule 7 jours →' : 'Build My 7-Day Capsule Trip →'}

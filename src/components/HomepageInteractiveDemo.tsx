@@ -581,8 +581,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         <div className="px-5 sm:px-7 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">
             {isFr
-              ? 'Propulsé par les barèmes publiés de 56 compagnies aériennes, la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
-              : "Powered by GateReady's published 56-airline tables, suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
+              ? 'Propulsé par les barèmes publiés de 55 compagnies actives (+1 guide archivé), la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
+              : "Powered by GateReady's published tables across 55 active airlines (+1 archived guide), suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
           </p>
           <button
             type="button"

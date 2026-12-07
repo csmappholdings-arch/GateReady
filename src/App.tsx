@@ -583,8 +583,8 @@ function PackingAppContent() {
     ? (isTrain ? 'Voitures et prises au siège' : isBus ? 'Sièges et commodités' : isCruise ? 'Cabine et navire' : isCar ? 'Coffre et alimentation 12 V' : 'Cabine avion et prises')
     : (isTrain ? 'Train Coach & In-Seat Power' : isBus ? 'Bus Seating & Amenities' : isCruise ? 'Stateroom & Ship Amenities' : isCar ? 'Vehicle Cargo & 12V Power' : 'Aircraft Cabin & In-Seat Power');
   const tab4Title = isFr
-    ? (isTrain ? 'Règles bagages train' : isBus ? 'Règles bagages autocar' : isCruise ? 'Règles bagages croisière' : isCar ? 'Guide voiture' : 'Franchises 56 compagnies')
-    : (isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : '56 Airline Allowances');
+    ? (isTrain ? 'Règles bagages train' : isBus ? 'Règles bagages autocar' : isCruise ? 'Règles bagages croisière' : isCar ? 'Guide voiture' : 'Franchises (55 actives +1)')
+    : (isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : 'Airline Allowances (55+1)');
   const tab5Title = isFr
     ? (isTrain ? 'Liste départ train' : isBus ? 'Liste départ autocar' : isCruise ? 'Liste d’embarquement' : isCar ? 'Liste départ route' : 'Contrôle à la porte')
     : (isTrain ? 'Train Departure Checklist' : isBus ? 'Bus Departure Checklist' : isCruise ? 'Embarkation Checklist' : isCar ? 'Road Departure Checklist' : 'Gate Clearance Checklist');
@@ -1412,7 +1412,7 @@ function PackingAppContent() {
                   href={lPath('/airlines/')}
                   className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline shrink-0"
                 >
-                  {isFr ? 'Parcourir les 56 guides de compagnies aériennes →' : 'Browse 56 Airline Baggage Guides →'}
+                  {isFr ? 'Parcourir 55 compagnies actives (+1 guide archivé) →' : 'Browse 55 Active Airlines (+1 Archived Guide) →'}
                 </a>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">

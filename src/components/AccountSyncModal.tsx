@@ -696,13 +696,13 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                 isFr ? (
                   <>
                     <p><strong>Aperçu du service :</strong> GateReady fournit des estimations du poids des bagages, des listes d’emballage et des guides de franchises aériennes. Les dimensions et politiques de bagages peuvent varier selon la classe tarifaire, le transporteur partenaire ou la discrétion de l’agent à l’aéroport.</p>
-                    <p><strong>Abonnements et garantie :</strong> Les forfaits payants (Silver 1,99 $/mois, Gold 3,99 $/mois, Platinum 4,99 $/mois) peuvent être annulés en tout temps depuis le portail de facturation client. Tous les forfaits payants comprennent une garantie de remboursement de 14 jours.</p>
+                    <p><strong>Abonnements et garantie :</strong> Les forfaits payants (Silver 1,99 $/mois, Gold 3,99 $/mois, Platinum 4,99 $/mois) peuvent être annulés en tout temps depuis le menu Compte → Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou via csmappholdings@gmail.com. Tous les forfaits payants comprennent une garantie de remboursement de 14 jours.</p>
                     <p><strong>Limitation de responsabilité :</strong> Les voyageurs sont responsables de respecter toutes les limites de bagages des transporteurs ainsi que les directives de sûreté de la TSA et de l’ACSTA. Les estimations sont fournies à titre indicatif pour aider à éviter les frais d’excédent.</p>
                   </>
                 ) : (
                   <>
                     <p><strong>Service Overview:</strong> GateReady provides baggage weight estimations, packing checklists, and airline allowance guidance. Airline dimensions and baggage policies may vary by ticket class, codeshare carrier, or airport agent discretion.</p>
-                    <p><strong>Subscriptions &amp; Guarantee:</strong> Paid plans (Silver $1.99/mo, Gold $3.99/mo, Platinum $4.99/mo) can be cancelled at any time through the customer billing portal. All paid plans include a 14-day money-back guarantee.</p>
+                    <p><strong>Subscriptions &amp; Guarantee:</strong> Paid plans (Silver $1.99/mo, Gold $3.99/mo, Platinum $4.99/mo) can be cancelled at any time from your Account menu → Manage subscription (Stripe Billing Portal), your Stripe email receipt, or via csmappholdings@gmail.com. All paid plans include a 14-day money-back guarantee.</p>
                     <p><strong>Limitation of Liability:</strong> Travelers are responsible for adhering to all carrier baggage limits and TSA security directives. Estimations are provided as guidance to help prevent excess fees.</p>
                   </>
                 )

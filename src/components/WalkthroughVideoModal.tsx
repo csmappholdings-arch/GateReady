@@ -61,7 +61,7 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
         color: 'from-purple-600 to-indigo-600',
         features: [
           'Les 5 modes synchronisés : avion, train, croisière, autocar, voiture',
-          'Saisie semi-automatique des aéroports, gares et 56 compagnies aériennes',
+          'Saisie semi-automatique des aéroports, gares et 55 compagnies aériennes actives (+1 fiche archivée)',
           'Profils multi-voyageurs pour familles, solos et voyages de groupe'
         ],
         mockupType: 'TRIP_SETUP'
@@ -163,7 +163,7 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
     color: 'from-purple-600 to-indigo-600',
     features: [
       'All 5 major transit modes synced: Air, Rail, Cruise, Bus, Car',
-      'Global airport & station auto-complete across 56 international airlines',
+      'Global airport & station auto-complete across 55 active airlines (+1 archived guide)',
       'Multi-traveler profiles for families, solo explorers, and group trips'
     ],
     mockupType: 'TRIP_SETUP'

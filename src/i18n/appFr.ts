@@ -17,7 +17,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
       'Max 2 bagages (1 enregistré + 1 bagage de cabine)',
       'Balances à bagages intelligentes',
       'Vérificateur de liquides règle 3-1-1',
-      'Franchises de 56 compagnies aériennes',
+      'Franchises de 55 compagnies actives (+1 guide archivé)',
       'Synchronisation infonuagique personnelle (tous vos appareils)'
     ]
   },

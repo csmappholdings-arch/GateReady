@@ -32,6 +32,7 @@ import { BagType } from '../types/travel';
 import { trackEvent } from '../utils/analytics';
 import { TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
+import { isArchivedAirlineGuide } from '../data/airlineGuidesData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit } from '../i18n/appFr';
 import { localizeFareFamily, translateBagFeeResult } from '../i18n/airlinesFr';
@@ -307,14 +308,14 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               />
             </div>
 
-            {/* 3. Airline Selector (exact 56 audited airlines) */}
+            {/* 3. Airline Selector (55 active airlines + 1 archived) */}
             <div>
               <label
                 htmlFor="preview-airline-select"
                 className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
               >
                 <Plane className="w-3.5 h-3.5 text-purple-400" />
-                <span>{isFr ? 'Compagnie aérienne (56 vérifiées)' : 'Airline (56 Audited)'}</span>
+                <span>{isFr ? 'Compagnie aérienne (55 actives · 1 archivée)' : 'Airline (55 Active · 1 Archived)'}</span>
               </label>
               <select
                 id="preview-airline-select"
@@ -335,7 +336,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               >
                 {sortedAirlines.map((a) => (
                   <option key={a.airlineId} value={a.airlineName} className="bg-slate-900 text-white">
-                    {a.airlineName} ({a.currency})
+                    {a.airlineName} ({a.currency}){isArchivedAirlineGuide({ id: a.airlineId }) ? (isFr ? ' — Archivée (2 mai 2026)' : ' — Archived (May 2, 2026)') : ''}
                   </option>
                 ))}
               </select>

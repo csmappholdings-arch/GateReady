@@ -611,8 +611,8 @@ export const EntryRequirementsPage: React.FC = () => {
           <a href={lPath('/airlines/')} className="text-purple-700 hover:text-purple-900 underline flex items-center gap-1.5">
             <span>
               {isFr
-                ? '← Répertoire des 56 guides de franchises aériennes'
-                : '← Directory of all 56 Airline Allowance Guides'}
+                ? '← Répertoire de 55 compagnies actives (+1 guide archivé)'
+                : '← Directory of 55 Active Airlines (+1 Archived Guide)'}
             </span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">

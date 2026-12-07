@@ -70,7 +70,7 @@ export const RequirementsPage: React.FC = () => {
                   <Receipt className="w-6 h-6" />
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">
-                  {isFr ? '56 compagnies vérifiées' : '56 Airlines Audited'}
+                  {isFr ? '55 actives · 1 archivée' : '55 Active · 1 Archived'}
                 </span>
               </div>
 
@@ -87,8 +87,8 @@ export const RequirementsPage: React.FC = () => {
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 {isFr
-                  ? 'Calculez les frais de bagage enregistré et de bagage de cabine sur 56 compagnies aériennes, comparez les franchises des familles tarifaires et estimez le coût total.'
-                  : 'Calculate checked and carry-on luggage fees across 56 airlines, compare fare-family inclusions, and estimate total costs.'}
+                  ? 'Calculez les frais de bagage enregistré et de bagage de cabine sur 56 fiches de politiques aériennes (55 compagnies actives, plus 1 guide archivé), comparez les franchises des familles tarifaires et estimez le coût total.'
+                  : 'Calculate checked and carry-on luggage fees across 56 airline policy entries (55 active carriers plus 1 archived guide), compare fare-family inclusions, and estimate total costs.'}
               </p>
             </div>
 

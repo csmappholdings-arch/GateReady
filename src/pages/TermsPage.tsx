@@ -29,7 +29,7 @@ export const TermsPage: React.FC = () => {
       <div className="flex items-center justify-between flex-wrap gap-2 text-xs text-slate-500 font-medium">
         <div className="flex items-center gap-2">
           <Clock className="w-4 h-4 text-purple-600" />
-          <span>{isFr ? 'Dernière mise à jour : 4 décembre 2026' : 'Last updated: December 4, 2026'}</span>
+          <span>{isFr ? 'Dernière mise à jour : 7 décembre 2026' : 'Last updated: December 7, 2026'}</span>
         </div>
         <span className="font-semibold text-purple-600 dark:text-purple-400">CSM App Holdings</span>
       </div>
@@ -65,11 +65,11 @@ export const TermsPage: React.FC = () => {
         <p>
           {isFr ? (
             <>
-              GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications de la règle des liquides affichés dans GateReady sont <strong>des estimations de planification tirées de tableaux tarifaires publiés par les transporteurs et de guides publics de sûreté aéroportuaire</strong>.
+              GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications de la règle des liquides affichés dans GateReady sont <strong>des estimations de planification tirées de tableaux tarifaires publiés par les transporteurs et de guides publics de sûreté aéroportuaire</strong>. Notre répertoire de référence comprend <strong>56 fiches de politiques aériennes couvrant 55 transporteurs actifs ainsi que 1 guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026)</strong>, conservé à titre de référence uniquement.
             </>
           ) : (
             <>
-              GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and carry-on liquids rule checks displayed within GateReady are <strong>planning estimates derived from published airline fee tables and public airport security guidance</strong>.
+              GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and carry-on liquids rule checks displayed within GateReady are <strong>planning estimates derived from published airline fee tables and public airport security guidance</strong>. Our airline reference directory covers <strong>56 airline policy entries spanning 55 active carriers plus 1 archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026)</strong>, preserved strictly for historical reference.
             </>
           )}
         </p>
@@ -142,6 +142,11 @@ export const TermsPage: React.FC = () => {
 
         <div className="space-y-2.5 pt-2 text-xs leading-relaxed">
           <p>
+            {isFr
+              ? 'Les comptes gratuits comprennent les jauges de poids intelligentes, la vérification des liquides TSA 3-1-1 / ACSTA, les guides de paiement Argent comptant ou carte (63 pays), le Portefeuille de voyage, un aperçu Infos cabine (Boeing 737) et les aperçus filigranés des étiquettes QR et PDF. Silver débloque les bagages illimités, la déduction du poids à vide (tare), le rééquilibrage sur suggestion, le repaquetage retour, les modèles d’emballage, les 10 familles d’appareils et les exportations QR/PDF haute résolution sans filigrane ; Gold ajoute 2 voyageurs, les voyages illimités et la synchronisation compagnon ; Platinum ajoute le partage familial pour un nombre illimité de voyageurs sur tous vos appareils.'
+              : 'Free Starter accounts include Smart Luggage Scales, TSA 3-1-1 & CATSA liquids checks, 63-country Cash-or-Card guides, Travel Wallet, Boeing 737 Cabin Intel preview, and watermarked QR/PDF previews. Silver unlocks unlimited bags, suitcase tare deduction, suggest-first Rebalance Bags, Return Trip Repack, Packing Presets, all 10 aircraft families, and clean unwatermarked QR/PDF exports; Gold adds 2 travelers, unlimited active trips, and companion sync; Platinum adds unlimited family sharing across all your devices.'}
+          </p>
+          <p>
             <strong>
               {isFr
                 ? 'Essai Platinum gratuit de 7 jours et retour automatique au forfait Free : '
@@ -199,8 +204,8 @@ export const TermsPage: React.FC = () => {
           <p>
             <strong>{isFr ? 'Annulation : ' : 'Cancellation: '}</strong>
             {isFr
-              ? 'Vous pouvez annuler le renouvellement automatique à tout moment depuis le menu Compte dans GateReady ou via votre reçu courriel Stripe. Dès l’annulation, les renouvellements cessent immédiatement et vos avantages demeurent actifs jusqu’à la fin de la période déjà payée.'
-              : 'You may cancel recurring renewals at any time from your Account menu inside GateReady or via your Stripe email receipt. Upon cancellation, renewals stop immediately and your paid plan benefits remain active through the end of your current paid billing period.'}
+              ? 'Vous pouvez annuler le renouvellement automatique à tout moment depuis le menu Compte → Gérer l’abonnement (portail de facturation Stripe) dans GateReady, via votre reçu courriel Stripe ou en écrivant à csmappholdings@gmail.com. Dès l’annulation, les renouvellements cessent immédiatement et vos avantages demeurent actifs jusqu’à la fin de la période déjà payée.'
+              : 'You may cancel recurring renewals at any time from your Account menu → Manage subscription (Stripe Billing Portal) inside GateReady, via your Stripe email receipt, or by emailing csmappholdings@gmail.com. Upon cancellation, renewals stop immediately and your paid plan benefits remain active through the end of your current paid billing period.'}
           </p>
           <p>
             <strong>{isFr ? 'Suspension et résiliation du compte : ' : 'Account Suspension & Termination: '}</strong>

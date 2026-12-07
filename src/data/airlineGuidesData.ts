@@ -19,6 +19,12 @@ export interface AirlineGuideItem {
   h1: string;
 }
 
+export const ARCHIVED_AIRLINE_IDS = new Set<string>(['spirit']);
+
+export function isArchivedAirlineGuide(guide: Pick<AirlineGuideItem, 'id'>): boolean {
+  return ARCHIVED_AIRLINE_IDS.has(guide.id);
+}
+
 export function formatAirlineFee(amount: number, currencySymbol: string, currency: string): string {
   if (amount === 0) return 'Free ($0)';
   if (currencySymbol.includes(currency)) return `${currencySymbol}${amount}`;
@@ -35,6 +41,10 @@ function extractCarryOnDimSnippet(carryOnLimit: string): string {
 
 export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   const { id, name, limits, fees } = guide;
+
+  if (id === 'spirit') {
+    return `ARCHIVED HISTORICAL POLICY: Spirit Airlines ceased flight operations on May 2, 2026. Retained only as a historical baggage reference: prior to shutdown, Spirit permitted one free under-seat personal item (${limits.personalLimit.replace(' - ARCHIVED POLICY', '')}), charged approx. $45–$60 for overhead carry-on bags (${limits.carryOnLimit.replace(' - ARCHIVED POLICY', '')}), and enforced a strict 40 lb (18.1 kg) checked bag limit (${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} 1st bag / ${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag).`;
+  }
 
   if (id === 'flair') {
     return `Flair Airlines permits one free personal item (under-seat personal bag) up to ${limits.personalLimit.replace(' - FREE', '')}. An overhead carry-on bag (${limits.carryOnLimit.replace(' - FEE APPLIES', '')}) starts at ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} on Bare Fare tickets (included with Bundle fares). Checked bags up to 50 lbs (23 kg) and 62 linear in (158 cm) start at ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} for the 1st bag (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} for the 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
@@ -997,6 +1007,10 @@ export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide)
     metaDescription: `${guide.name} baggage allowance and fees — carry-on ${shortDim}, first checked bag ${firstBag}. Verified ${guide.fees.lastVerified}.`
   };
 });
+
+export const TOTAL_AIRLINE_POLICY_ENTRIES = AIRLINE_GUIDES.length;
+export const ARCHIVED_AIRLINE_COUNT = AIRLINE_GUIDES.filter((g) => isArchivedAirlineGuide(g)).length;
+export const ACTIVE_AIRLINE_COUNT = TOTAL_AIRLINE_POLICY_ENTRIES - ARCHIVED_AIRLINE_COUNT;
 
 export function getAirlineGuideBySlug(slug: string): AirlineGuideItem | undefined {
   const cleanSlug = slug.toLowerCase().trim().replace(/^\/airlines\//, '').replace(/\/$/, '');
