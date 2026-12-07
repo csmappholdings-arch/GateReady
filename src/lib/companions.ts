@@ -44,6 +44,7 @@ export function subscribeToOwnerCompanions(
   let invitesById = new Map<string, CompanionInvite>();
   let latestInviteBySlot = new Map<string, CompanionInvite>();
   let membersByUid = new Map<string, { uid: string; email: string; displayName: string }>();
+  let membersByEmail = new Map<string, { uid: string; email: string; displayName: string }>();
 
   const emitMerged = () => {
     const merged = slotsList
@@ -51,11 +52,17 @@ export function subscribeToOwnerCompanions(
         const inv =
           (slot.inviteId ? invitesById.get(slot.inviteId) : undefined) ||
           latestInviteBySlot.get(slot.slotId);
-        const member = inv?.inviteeUid ? membersByUid.get(inv.inviteeUid) : undefined;
+        const member =
+          (inv?.inviteeUid ? membersByUid.get(inv.inviteeUid) : undefined) ||
+          membersByEmail.get(normalizeCompanionEmail(slot.inviteeEmail));
+        const resolvedStatus: CompanionRecord['status'] =
+          member && (!inv || inv.status === 'PENDING' || inv.status === 'ACCEPTED')
+            ? 'ACCEPTED'
+            : inv?.status || slot.status;
         return {
           ...slot,
           inviteId: slot.inviteId || inv?.id || `${ownerUid}_${slot.slotId}`,
-          status: inv?.status || slot.status,
+          status: resolvedStatus,
           inviteeUid: member?.uid || inv?.inviteeUid || slot.inviteeUid,
           inviteeName: member?.displayName || inv?.inviteeName || slot.inviteeName
         };
@@ -135,16 +142,23 @@ export function subscribeToOwnerCompanions(
     collection(db, 'users', ownerUid, 'shared_members'),
     (snap) => {
       const nextMembers = new Map<string, { uid: string; email: string; displayName: string }>();
+      const nextMembersByEmail = new Map<string, { uid: string; email: string; displayName: string }>();
       snap.docs.forEach((d) => {
         const data = d.data();
         const uid = data.uid || d.id;
-        nextMembers.set(uid, {
+        const emailLower = normalizeCompanionEmail(String(data.email || ''));
+        const record = {
           uid,
-          email: String(data.email || '').toLowerCase(),
+          email: emailLower,
           displayName: data.displayName || data.email || 'Companion'
-        });
+        };
+        nextMembers.set(uid, record);
+        if (emailLower) {
+          nextMembersByEmail.set(emailLower, record);
+        }
       });
       membersByUid = nextMembers;
+      membersByEmail = nextMembersByEmail;
       emitMerged();
     },
     (err) => {
@@ -204,6 +218,69 @@ export function subscribeToIncomingInvites(
       handleFirestoreError(err, OperationType.LIST, 'companion_invites', { rethrow: false });
     }
   );
+}
+
+/**
+ * One-shot server check for pending incoming invitations matching userEmail.
+ */
+export async function hasPendingIncomingInvitesForEmail(userEmailLower: string): Promise<boolean> {
+  const cleanEmail = normalizeCompanionEmail(userEmailLower);
+  if (!cleanEmail) return false;
+  try {
+    const q = query(
+      collection(db, 'companion_invites'),
+      where('inviteeEmail', '==', cleanEmail)
+    );
+    const snap = await getDocsFromServer(q);
+    return snap.docs.some((d) => d.data()?.status === 'PENDING');
+  } catch {
+    return false;
+  }
+}
+
+export type PendingInviteInspectionResult =
+  | { state: 'pending_for_user' }
+  | { state: 'already_accepted' }
+  | { state: 'inactive'; status: string }
+  | { state: 'email_mismatch' }
+  | { state: 'not_found' }
+  | { state: 'unknown' };
+
+/**
+ * Inspect a specific deep-linked companion invite document for diagnostics
+ * (e.g., already accepted, revoked, or signed in under a different email).
+ */
+export async function inspectPendingInviteStatus(params: {
+  inviteId: string;
+  userEmail: string;
+}): Promise<PendingInviteInspectionResult> {
+  const cleanId = params.inviteId.trim();
+  const cleanEmail = normalizeCompanionEmail(params.userEmail);
+  if (!cleanId) return { state: 'not_found' };
+  try {
+    const snap = await getDocFromServer(doc(db, 'companion_invites', cleanId));
+    if (!snap.exists()) {
+      return { state: 'not_found' };
+    }
+    const data = snap.data();
+    const status = String(data?.status || '').toUpperCase();
+    const inviteeEmail = normalizeCompanionEmail(String(data?.inviteeEmail || ''));
+    if (status === 'PENDING') {
+      if (cleanEmail && inviteeEmail && cleanEmail === inviteeEmail) {
+        return { state: 'pending_for_user' };
+      }
+      return { state: 'email_mismatch' };
+    }
+    if (status === 'ACCEPTED') {
+      return { state: 'already_accepted' };
+    }
+    return { state: 'inactive', status };
+  } catch (err: any) {
+    if (err?.code === 'permission-denied') {
+      return { state: 'email_mismatch' };
+    }
+    return { state: 'unknown' };
+  }
 }
 
 /**

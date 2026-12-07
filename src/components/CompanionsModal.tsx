@@ -35,7 +35,7 @@ import {
 interface CompanionsModalProps {
   isOpen: boolean;
   onClose: () => void;
-  onOpenSharedTrip?: (tripId: string) => void;
+  onOpenSharedTrip?: (tripId: string, ownerUid: string) => void;
 }
 
 export const CompanionsModal: React.FC<CompanionsModalProps> = ({
@@ -158,11 +158,18 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
           id?: string;
           error?: string;
         };
-        if (!resp.ok || respJson?.ok === false) {
-          emailErrorMsg = respJson?.error || `HTTP ${resp.status}`;
+        const provider = typeof respJson?.provider === 'string' ? respJson.provider : '';
+        const messageId = typeof respJson?.id === 'string' ? respJson.id.trim() : '';
+        const hasVerifiedDelivery =
+          resp.ok &&
+          respJson?.ok === true &&
+          ((provider === 'resend' && Boolean(messageId)) || provider === 'sendgrid');
+
+        if (!hasVerifiedDelivery) {
+          emailErrorMsg = respJson?.error || `Unverified email delivery (HTTP ${resp.status})`;
         } else {
-          emailProvider = respJson?.provider || 'resend';
-          emailMessageId = respJson?.id || '';
+          emailProvider = provider;
+          emailMessageId = messageId;
         }
       } catch (emailErr: any) {
         emailErrorMsg = emailErr?.message || 'Network error';
@@ -317,7 +324,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
           } catch {}
         }
         if (onOpenSharedTrip) {
-          onOpenSharedTrip(ownerTrip.id);
+          onOpenSharedTrip(ownerTrip.id, owner.ownerUid);
         }
         onClose();
       } else {
@@ -354,7 +361,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
             <Check className="w-3 h-3" />
-            {isFr ? 'Accepté' : 'Accepted'}
+            {isFr ? 'Accepté · Synchronisé' : 'Accepted · Linked'}
           </span>
         );
       case 'PENDING':

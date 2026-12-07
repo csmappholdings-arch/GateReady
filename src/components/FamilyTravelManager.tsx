@@ -258,11 +258,18 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
           id?: string;
           error?: string;
         };
-        if (!resp.ok || respJson?.ok === false) {
-          emailErrorMsg = respJson?.error || `HTTP ${resp.status}`;
+        const provider = typeof respJson?.provider === 'string' ? respJson.provider : '';
+        const messageId = typeof respJson?.id === 'string' ? respJson.id.trim() : '';
+        const hasVerifiedDelivery =
+          resp.ok &&
+          respJson?.ok === true &&
+          ((provider === 'resend' && Boolean(messageId)) || provider === 'sendgrid');
+
+        if (!hasVerifiedDelivery) {
+          emailErrorMsg = respJson?.error || `Unverified email delivery (HTTP ${resp.status})`;
         } else {
-          emailProvider = respJson?.provider || 'resend';
-          emailMessageId = respJson?.id || '';
+          emailProvider = provider;
+          emailMessageId = messageId;
         }
       } catch (emailErr: any) {
         emailErrorMsg = emailErr?.message || 'Network error';
@@ -501,6 +508,105 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
         </form>
       </div>
 
+      {/* Live Collaborators & Companion Account Sync Status */}
+      {isSharedMemberViewing ? (
+        <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 flex items-center justify-between gap-3 flex-wrap">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center shrink-0">
+              <Check className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <p className="text-xs font-black text-emerald-900 dark:text-emerald-200">
+                {isFr ? 'Compte synchronisé avec le voyage partagé' : 'Account Linked to Shared Trip'}
+              </p>
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-300 truncate">
+                {isFr
+                  ? `Partagé en direct par ${trip.ownerName || trip.ownerEmail || 'le propriétaire du voyage'}`
+                  : `Live collaboration with ${trip.ownerName || trip.ownerEmail || 'trip owner'}`}
+              </p>
+            </div>
+          </div>
+          <span className="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-[10px] font-black uppercase">
+            {isFr ? 'Synchronisé' : 'Linked'}
+          </span>
+        </div>
+      ) : companions.filter((c) => c.status === 'PENDING' || c.status === 'ACCEPTED').length > 0 ? (
+        <div className="p-4 sm:p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm space-y-3">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <div className="flex items-center gap-2">
+              <Mail className="w-4 h-4 text-purple-600" />
+              <span className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
+                {isFr ? 'Compagnons et état de synchronisation' : 'Collaborators & Sync Status'}
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                setInviteError(null);
+                setInvitedNotice(false);
+                setShowShareModal(true);
+              }}
+              className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
+            >
+              {isFr ? '+ Inviter un compagnon' : '+ Invite Companion'}
+            </button>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            {companions
+              .filter((c) => c.status === 'PENDING' || c.status === 'ACCEPTED')
+              .map((c) => {
+                const isAccepted = c.status === 'ACCEPTED';
+                const isBusy = revokingSlotId === c.slotId;
+                return (
+                  <div
+                    key={`inline-${c.slotId}`}
+                    className={`p-3 rounded-2xl border flex items-center justify-between gap-2.5 ${
+                      isAccepted
+                        ? 'bg-emerald-50/50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-900/60'
+                        : 'bg-amber-50/50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-900/60'
+                    }`}
+                  >
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="text-xs font-bold text-slate-900 dark:text-white truncate">
+                          {c.inviteeName || c.inviteeEmail}
+                        </span>
+                        <span
+                          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            isAccepted
+                              ? 'bg-emerald-100 dark:bg-emerald-950/80 text-emerald-700 dark:text-emerald-300'
+                              : 'bg-amber-100 dark:bg-amber-950/80 text-amber-800 dark:text-amber-300'
+                          }`}
+                        >
+                          {isAccepted ? <Check className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
+                          <span>
+                            {isAccepted
+                              ? (isFr ? 'Accepté · Synchronisé' : 'Accepted · Linked')
+                              : (isFr ? 'En attente' : 'Pending')}
+                          </span>
+                        </span>
+                      </div>
+                      {c.inviteeName && (
+                        <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                          {c.inviteeEmail}
+                        </p>
+                      )}
+                    </div>
+                    <button
+                      type="button"
+                      disabled={isBusy}
+                      onClick={() => handleRevokeCollaborator(c)}
+                      className="px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-[11px] shrink-0 cursor-pointer disabled:opacity-50"
+                    >
+                      {isBusy ? (isFr ? 'Révocation…' : 'Revoking…') : (isFr ? 'Révoquer' : 'Revoke')}
+                    </button>
+                  </div>
+                );
+              })}
+          </div>
+        </div>
+      ) : null}
+
       {/* Traveler Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
         {travelerStats.map((stat) => (
@@ -733,7 +839,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                               }`}
                             >
                               {isAccepted ? <Check className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                              <span>{isAccepted ? (isFr ? 'Acceptée' : 'Accepted') : (isFr ? 'En attente' : 'Pending')}</span>
+                              <span>{isAccepted ? (isFr ? 'Accepté · Synchronisé' : 'Accepted · Linked') : (isFr ? 'En attente' : 'Pending')}</span>
                             </span>
                           </div>
                           <button

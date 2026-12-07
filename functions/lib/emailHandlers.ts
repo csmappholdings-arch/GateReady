@@ -55,6 +55,7 @@ async function verifyFirebaseIdToken(
 }
 
 function buildInviteEmailContent(params: {
+  inviteId: string;
   ownerName: string;
   ownerEmail: string;
   inviteeEmail: string;
@@ -64,7 +65,10 @@ function buildInviteEmailContent(params: {
   const safeOwnerName = escapeHtml(params.ownerName || (isFr ? 'Un voyageur GateReady' : 'A GateReady traveler'));
   const safeOwnerEmail = escapeHtml(params.ownerEmail || '');
   const safeInviteeEmail = escapeHtml(params.inviteeEmail);
-  const dashboardUrl = isFr ? 'https://gateready.ca/fr/dashboard' : 'https://gateready.ca/dashboard';
+  const inviteQuery = `?invite=${encodeURIComponent(params.inviteId)}`;
+  const dashboardUrl = isFr
+    ? `https://gateready.ca/fr/dashboard/${inviteQuery}`
+    : `https://gateready.ca/dashboard/${inviteQuery}`;
 
   const subject = isFr
     ? `${params.ownerName || 'Un voyageur'} vous invite à collaborer sur un voyage GateReady`
@@ -74,18 +78,18 @@ function buildInviteEmailContent(params: {
     ? [
         `${params.ownerName || 'Un voyageur'} (${params.ownerEmail || ''}) vous a invité(e) à synchroniser vos valises et listes de voyage sur GateReady.`,
         '',
-        `1. Ouvrez ${dashboardUrl}`,
-        `2. Connectez-vous ou créez votre compte gratuit avec cette adresse : ${params.inviteeEmail}`,
-        `3. Ouvrez Paramètres -> Compagnons et famille (ou l'icône Compagnons dans la barre du haut) et cliquez sur Accepter.`,
+        `1. Ouvrez votre lien d'invitation : ${dashboardUrl}`,
+        `2. Connectez-vous ou créez votre compte gratuit avec cette adresse exacte : ${params.inviteeEmail}`,
+        `3. Cliquez sur « Accepter l'invitation » (ou ouvrez Paramètres -> Compagnons et famille) pour voir le voyage partagé.`,
         '',
         'Vous pourrez ensuite voir le voyage partagé en direct et modifier les bagages et articles avec le groupe.'
       ].join('\n')
     : [
         `${params.ownerName || 'A traveler'} (${params.ownerEmail || ''}) invited you to collaborate on their trips and suitcases in GateReady.`,
         '',
-        `1. Visit ${dashboardUrl}`,
+        `1. Open your invitation link: ${dashboardUrl}`,
         `2. Sign in or create a free account using this exact email address: ${params.inviteeEmail}`,
-        `3. Open Settings -> Companions & Family (or the Companions button in the header) and click Accept.`,
+        `3. Click "Accept Invitation" (or open Settings -> Companions & Family) to open the shared trip.`,
         '',
         'Once accepted, shared trips appear on your dashboard immediately and changes sync live.'
       ].join('\n');
@@ -98,9 +102,9 @@ function buildInviteEmailContent(params: {
           <strong>${safeOwnerName}</strong>${safeOwnerEmail ? ` (${safeOwnerEmail})` : ''} vous invite à collaborer en temps réel sur ses voyages, valises et listes d’articles sur GateReady.
         </p>
         <ol style="font-size:14px;line-height:1.65;color:#334155;padding-left:20px;margin:0 0 18px 0;">
-          <li>Rendez-vous sur <a href="${dashboardUrl}" style="color:#6d28d9;font-weight:700;">gateready.ca/fr/dashboard</a>.</li>
+          <li>Ouvrez votre lien d’invitation sur <a href="${dashboardUrl}" style="color:#6d28d9;font-weight:700;">gateready.ca/fr/dashboard</a>.</li>
           <li>Connectez-vous (ou créez un compte gratuit) avec l’adresse <strong>${safeInviteeEmail}</strong>.</li>
-          <li>Ouvrez <strong>Paramètres → Compagnons et famille</strong> puis cliquez sur <strong>Accepter</strong>.</li>
+          <li>Cliquez sur <strong>Accepter</strong> sur votre tableau de bord pour synchroniser le voyage partagé.</li>
         </ol>
         <a href="${dashboardUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#6d28d9;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">Accepter l’invitation sur GateReady</a>
       </div>`
@@ -111,9 +115,9 @@ function buildInviteEmailContent(params: {
           <strong>${safeOwnerName}</strong>${safeOwnerEmail ? ` (${safeOwnerEmail})` : ''} invited you to collaborate live on their GateReady trips, suitcases, and packing checklists.
         </p>
         <ol style="font-size:14px;line-height:1.65;color:#334155;padding-left:20px;margin:0 0 18px 0;">
-          <li>Open <a href="${dashboardUrl}" style="color:#6d28d9;font-weight:700;">gateready.ca/dashboard</a>.</li>
+          <li>Open your invitation link on <a href="${dashboardUrl}" style="color:#6d28d9;font-weight:700;">gateready.ca/dashboard</a>.</li>
           <li>Sign in (or create a free account) with <strong>${safeInviteeEmail}</strong>.</li>
-          <li>Open <strong>Settings → Companions &amp; Family</strong> and click <strong>Accept</strong>.</li>
+          <li>Click <strong>Accept Invitation</strong> on your dashboard to open the shared trip.</li>
         </ol>
         <a href="${dashboardUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#6d28d9;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">Accept Invitation on GateReady</a>
       </div>`;
@@ -274,6 +278,7 @@ export async function handleCompanionInviteEmailRequest(params: {
   }
 
   const { subject, text, html } = buildInviteEmailContent({
+    inviteId,
     ownerName: ownerName || ownerEmail || 'GateReady Traveler',
     ownerEmail,
     inviteeEmail,
@@ -282,12 +287,14 @@ export async function handleCompanionInviteEmailRequest(params: {
 
   const sender = env.SENDER_EMAIL || 'GateReady <alerts@gateready.ca>';
   const sendgridFrom = env.SENDGRID_FROM_EMAIL || 'alerts@gateready.ca';
+  const resendKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
+  const sendgridKey = typeof env.SENDGRID_API_KEY === 'string' ? env.SENDGRID_API_KEY.trim() : '';
 
-  if (env.RESEND_API_KEY) {
+  if (resendKey) {
     const resendResp = await fetch('https://api.resend.com/emails', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.RESEND_API_KEY}`,
+        Authorization: `Bearer ${resendKey}`,
         'Content-Type': 'application/json',
         'Idempotency-Key': `companion-invite-${inviteId}`.replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 200)
       },
@@ -302,14 +309,22 @@ export async function handleCompanionInviteEmailRequest(params: {
 
     const bodyText = await resendResp.text();
     if (resendResp.ok) {
-      let parsed: { id?: string } = {};
+      let parsed: { id?: unknown } = {};
       try {
         parsed = JSON.parse(bodyText);
       } catch {}
-      console.log(`[CompanionInviteEmail] Delivered via resend inviteId=${inviteId} id=${parsed?.id || 'unknown'}`);
+      const messageId = typeof parsed?.id === 'string' ? parsed.id.trim() : '';
+      if (!messageId) {
+        console.error(`[CompanionInviteEmail] Resend 2xx missing message ID inviteId=${inviteId} body=${bodyText}`);
+        return {
+          status: 502,
+          body: { ok: false, error: 'Resend did not return a confirmed message ID.' }
+        };
+      }
+      console.log(`[CompanionInviteEmail] Delivered via resend inviteId=${inviteId} id=${messageId}`);
       return {
         status: 200,
-        body: { ok: true, provider: 'resend', id: parsed?.id }
+        body: { ok: true, provider: 'resend', id: messageId }
       };
     }
 
@@ -320,11 +335,11 @@ export async function handleCompanionInviteEmailRequest(params: {
     };
   }
 
-  if (env.SENDGRID_API_KEY) {
+  if (sendgridKey) {
     const sgResp = await fetch('https://api.sendgrid.com/v3/mail/send', {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${env.SENDGRID_API_KEY}`,
+        Authorization: `Bearer ${sendgridKey}`,
         'Content-Type': 'application/json'
       },
       body: JSON.stringify({

@@ -1,7 +1,9 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SubscriptionProvider, useSubscription } from './context/SubscriptionContext';
 import { PackingProvider, usePacking } from './context/PackingContext';
+import { auth } from './lib/firebase';
+import { hasPendingIncomingInvitesForEmail } from './lib/companions';
 import { Header } from './components/Header';
 import { SaveGateModal } from './components/SaveGateModal';
 import { MobileSyncBanner } from './components/MobileSyncBanner';
@@ -198,13 +200,53 @@ function PackingAppContent() {
     return null;
   });
 
+  const PENDING_INVITE_STORAGE_KEY = 'gateready_pending_invite_id';
+  const [pendingInviteId, setPendingInviteId] = useState<string | null>(() => {
+    if (typeof window === 'undefined') return null;
+    try {
+      const params = new URLSearchParams(window.location.search);
+      const urlInvite = params.get('invite')?.trim() || '';
+      if (urlInvite) {
+        try {
+          localStorage.setItem(PENDING_INVITE_STORAGE_KEY, urlInvite);
+        } catch {}
+        return urlInvite;
+      }
+      const base = getCanonicalBasePath(window.location.pathname);
+      if (base === '/dashboard') {
+        const saved = localStorage.getItem(PENDING_INVITE_STORAGE_KEY)?.trim() || '';
+        return saved || null;
+      }
+    } catch {}
+    return null;
+  });
+
+  const clearPendingInvite = useCallback(() => {
+    setPendingInviteId(null);
+    try {
+      localStorage.removeItem(PENDING_INVITE_STORAGE_KEY);
+    } catch {}
+    if (typeof window !== 'undefined' && window.location.search) {
+      try {
+        const url = new URL(window.location.href);
+        if (url.searchParams.has('invite')) {
+          url.searchParams.delete('invite');
+          const nextSearch = url.searchParams.toString();
+          window.history.replaceState({}, '', `${url.pathname}${nextSearch ? `?${nextSearch}` : ''}`);
+        }
+      } catch {}
+    }
+  }, []);
+
   // Phase 2: Personalized Travel Dashboard & Workspace State
-  // Root path (/) or (/fr/) MUST always render the public homepage, even for authenticated or returning users.
+  // Root path (/) or (/fr/) MUST always render the public homepage, even for authenticated or returning users,
+  // unless an invite link or shared trip deep-link is active.
   const [appView, setAppView] = useState<'dashboard' | 'workspace' | 'home'>(() => {
     if (typeof window !== 'undefined') {
       const base = getCanonicalBasePath(window.location.pathname);
       const params = new URLSearchParams(window.location.search);
       if ((params.get('trip') || params.get('tripId')) && params.get('owner')) return 'workspace';
+      if (params.get('invite')?.trim()) return 'dashboard';
       if (base === '/dashboard') return 'dashboard';
     }
     return 'home';
@@ -217,10 +259,17 @@ function PackingAppContent() {
       const params = new URLSearchParams(window.location.search);
       const tripId = params.get('trip') || params.get('tripId');
       const ownerUid = params.get('owner');
+      const urlInvite = params.get('invite')?.trim() || '';
+      if (urlInvite) {
+        try {
+          localStorage.setItem(PENDING_INVITE_STORAGE_KEY, urlInvite);
+        } catch {}
+        setPendingInviteId(urlInvite);
+      }
       if (tripId && ownerUid) {
         setSharedLinkTarget({ tripId, ownerUid });
         setAppView('workspace');
-      } else if (base === '/dashboard') {
+      } else if (urlInvite || base === '/dashboard') {
         setSharedLinkTarget(null);
         setAppView('dashboard');
       } else if (base === '/') {
@@ -268,9 +317,12 @@ function PackingAppContent() {
     setSharedLinkTarget(null);
     setAppView('dashboard');
     const targetDash = lPath('/dashboard');
-    if (typeof window !== 'undefined' && (window.location.pathname !== targetDash || window.location.search)) {
+    const nextUrl = pendingInviteId
+      ? `${lPath('/dashboard/')}?invite=${encodeURIComponent(pendingInviteId)}`
+      : targetDash;
+    if (typeof window !== 'undefined' && `${window.location.pathname}${window.location.search}` !== nextUrl) {
       try {
-        window.history.pushState({}, '', targetDash);
+        window.history.pushState({}, '', nextUrl);
       } catch {}
     }
   };
@@ -349,8 +401,11 @@ function PackingAppContent() {
     }
   }, [isPro]);
 
-  // Auto-launch guided onboarding for first-time visitors on home/dashboard
+  // Auto-launch guided onboarding for first-time visitors on home/dashboard (suppressed during companion invite flows)
   useEffect(() => {
+    if (pendingInviteId) {
+      return;
+    }
     if (typeof window !== 'undefined') {
       const base = getCanonicalBasePath(window.location.pathname);
       // Suppress if user already has trips created (returning user)
@@ -376,7 +431,7 @@ function PackingAppContent() {
         return () => clearTimeout(timer);
       }
     }
-  }, [trips.length]);
+  }, [trips.length, pendingInviteId]);
 
   useEffect(() => {
     setNotifications(generateTripNotifications(trips, lang));
@@ -613,7 +668,7 @@ function PackingAppContent() {
     setShowAccountModal(true);
   };
 
-  const handleRegistrationSuccess = () => {
+  const handleRegistrationSuccess = useCallback(async () => {
     setOnboardingCompleted(true);
     try {
       sessionStorage.setItem('gateready_onboarding_shown_session', 'true');
@@ -625,18 +680,54 @@ function PackingAppContent() {
     setSelectedTravelTypeForAdd(undefined);
     setSelectedDestinationForAdd(undefined);
     setAppView('dashboard');
+
+    let storedInviteId: string | null = null;
+    try {
+      storedInviteId = localStorage.getItem(PENDING_INVITE_STORAGE_KEY)?.trim() || null;
+    } catch {}
+    const urlInviteId =
+      typeof window !== 'undefined'
+        ? new URLSearchParams(window.location.search).get('invite')?.trim() || null
+        : null;
+    const activeInviteId = urlInviteId || pendingInviteId || storedInviteId;
+
     const targetDash = lPath('/dashboard');
-    if (typeof window !== 'undefined' && window.location.pathname !== targetDash) {
-      try {
-        window.history.pushState({}, '', targetDash);
-      } catch {}
+    if (typeof window !== 'undefined') {
+      const nextUrl = activeInviteId
+        ? `${lPath('/dashboard/')}?invite=${encodeURIComponent(activeInviteId)}`
+        : targetDash;
+      if (`${window.location.pathname}${window.location.search}` !== nextUrl) {
+        try {
+          window.history.pushState({}, '', nextUrl);
+        } catch {}
+      }
     }
+
+    if (activeInviteId) {
+      return;
+    }
+
+    const signedInEmail = auth.currentUser?.email || '';
+    if (signedInEmail) {
+      const hasIncoming = await hasPendingIncomingInvitesForEmail(signedInEmail).catch(() => false);
+      if (hasIncoming) {
+        return;
+      }
+    }
+
     setAddTripKey((prev) => prev + 1);
     setShowAddTripModal(true);
-  };
+  }, [lPath, pendingInviteId]);
+
+  const regSuccessRef = useRef(handleRegistrationSuccess);
+  useEffect(() => {
+    regSuccessRef.current = handleRegistrationSuccess;
+  }, [handleRegistrationSuccess]);
 
   useEffect(() => {
-    const onRegSuccessEvent = () => handleRegistrationSuccess();
+    const onRegSuccessEvent = () => {
+      void regSuccessRef.current();
+    };
     window.addEventListener('gateready:registration-success', onRegSuccessEvent);
     return () => window.removeEventListener('gateready:registration-success', onRegSuccessEvent);
   }, []);
@@ -1162,42 +1253,106 @@ function PackingAppContent() {
             onOpenReferral={() => setShowReferralModal(true)}
           />
         ) : appView === 'dashboard' ? (
-          <TravelDashboard
-            trips={trips}
-            onOpenTripWorkspace={(trip, initialTab) => {
-              selectTrip(trip);
-              if (initialTab) {
-                setWorkspaceInitialTab(initialTab as WorkspaceTab);
-              } else {
-                setWorkspaceInitialTab('Overview');
-              }
-              const isShared = Boolean(trip.ownerUid && user && trip.ownerUid !== user.uid);
-              if (isShared && trip.ownerUid) {
-                setSharedLinkTarget({ tripId: trip.id, ownerUid: trip.ownerUid });
-                if (typeof window !== 'undefined') {
-                  const targetUrl = `${lPath('/dashboard')}?trip=${encodeURIComponent(trip.id)}&owner=${encodeURIComponent(trip.ownerUid)}`;
-                  try {
-                    window.history.pushState({}, '', targetUrl);
-                  } catch {}
+          <>
+            {pendingInviteId && !authLoading && !user && (
+              <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 pt-6">
+                <div className="p-6 sm:p-7 rounded-3xl bg-gradient-to-r from-purple-700 via-indigo-700 to-purple-800 text-white shadow-xl border border-purple-500/40 flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+                  <div className="space-y-2 max-w-2xl">
+                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-black uppercase tracking-wider text-amber-200">
+                      <Users className="w-3.5 h-3.5" />
+                      <span>{isFr ? 'Invitation à un voyage partagé' : 'Shared Trip Invitation Ready'}</span>
+                    </div>
+                    <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
+                      {isFr
+                        ? 'Connectez-vous ou créez un compte gratuit pour accepter votre invitation'
+                        : 'Sign in or create a free account to accept your shared trip invitation'}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-purple-100 leading-relaxed">
+                      {isFr
+                        ? 'Utilisez l’adresse courriel exacte qui a reçu le courriel d’invitation. Dès votre connexion, vous pourrez accepter et ouvrir le voyage partagé en un clic.'
+                        : 'Use the exact email address your invitation was sent to. Once signed in, you can accept and open the shared trip in one click.'}
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-2.5 flex-wrap shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountModalOrigin('header');
+                        setAccountModalMode('signin');
+                        setShowAccountModal(true);
+                      }}
+                      className="h-10 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition-all cursor-pointer"
+                    >
+                      {isFr ? 'Se connecter pour accepter' : 'Log In to Accept'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setAccountModalOrigin('header');
+                        setAccountModalMode('signup');
+                        setShowAccountModal(true);
+                      }}
+                      className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/25 transition-colors cursor-pointer"
+                    >
+                      {isFr ? 'Créer un compte gratuit' : 'Create Free Account'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={clearPendingInvite}
+                      className="p-2 rounded-xl text-purple-200 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
+                      aria-label={isFr ? 'Ignorer l’invitation' : 'Dismiss invitation'}
+                      title={isFr ? 'Ignorer l’invitation' : 'Dismiss invitation'}
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+            <TravelDashboard
+              trips={trips}
+              pendingInviteId={pendingInviteId}
+              onClearPendingInvite={clearPendingInvite}
+              onOpenSwitchAccount={() => {
+                setAccountModalOrigin('header');
+                setAccountModalMode('signin');
+                setShowAccountModal(true);
+              }}
+              onOpenTripWorkspace={(trip, initialTab) => {
+                selectTrip(trip);
+                if (initialTab) {
+                  setWorkspaceInitialTab(initialTab as WorkspaceTab);
+                } else {
+                  setWorkspaceInitialTab('Overview');
                 }
-              } else {
-                setSharedLinkTarget(null);
-                if (typeof window !== 'undefined' && window.location.search) {
-                  try {
-                    window.history.replaceState({}, '', lPath('/dashboard'));
-                  } catch {}
+                const isShared = Boolean(trip.ownerUid && user && trip.ownerUid !== user.uid);
+                if (isShared && trip.ownerUid) {
+                  setSharedLinkTarget({ tripId: trip.id, ownerUid: trip.ownerUid });
+                  if (typeof window !== 'undefined') {
+                    const targetUrl = `${lPath('/dashboard')}?trip=${encodeURIComponent(trip.id)}&owner=${encodeURIComponent(trip.ownerUid)}`;
+                    try {
+                      window.history.pushState({}, '', targetUrl);
+                    } catch {}
+                  }
+                } else {
+                  setSharedLinkTarget(null);
+                  if (typeof window !== 'undefined' && window.location.search) {
+                    try {
+                      window.history.replaceState({}, '', lPath('/dashboard'));
+                    } catch {}
+                  }
                 }
-              }
-              setAppView('workspace');
-            }}
-            onOpenNewTripModal={() => handleOpenAddTrip()}
-            onDeleteTrip={deleteTrip}
-            onOpenLuggageLibrary={() => setShowLuggageLibraryModal(true)}
-            onOpenNotifications={() => setShowNotificationsModal(true)}
-            unreadNotificationsCount={unreadNotificationsCount}
-            onOpenOnboarding={() => setShowOnboardingModal(true)}
-            onLoadDemoTrip={handleLoadDemo}
-          />
+                setAppView('workspace');
+              }}
+              onOpenNewTripModal={() => handleOpenAddTrip()}
+              onDeleteTrip={deleteTrip}
+              onOpenLuggageLibrary={() => setShowLuggageLibraryModal(true)}
+              onOpenNotifications={() => setShowNotificationsModal(true)}
+              unreadNotificationsCount={unreadNotificationsCount}
+              onOpenOnboarding={() => setShowOnboardingModal(true)}
+              onLoadDemoTrip={handleLoadDemo}
+            />
+          </>
         ) : (
           <div className="flex flex-col">
             {/* Conversion Marketing Hero (Above interactive product showcase) */}

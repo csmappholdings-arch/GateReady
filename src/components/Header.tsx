@@ -1219,11 +1219,16 @@ export const Header: React.FC<HeaderProps> = ({
                 setToolsMenuOpen(false);
                 setWhyMenuOpen(false);
               }}
-              className="w-9 sm:w-10 h-9 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="relative w-9 sm:w-10 h-9 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
               aria-label={isFr ? 'Paramètres' : 'Settings'}
               title={isFr ? 'Paramètres et préférences' : 'Settings & Preferences'}
             >
               <Settings className="w-4 h-4 text-white" />
+              {incomingInvitesCount > 0 && (
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-400 text-emerald-950 text-[9px] font-black flex items-center justify-center shadow-xs">
+                  {incomingInvitesCount}
+                </span>
+              )}
             </button>
 
             {settingsOpen && (
@@ -1992,7 +1997,7 @@ export const Header: React.FC<HeaderProps> = ({
               setSettingsOpen(false);
               setUserMenuOpen(false);
             }}
-            className="xl:hidden w-9 sm:w-10 h-9 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-0.5"
+            className="relative xl:hidden w-9 sm:w-10 h-9 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-0.5"
             aria-label={mobileMenuOpen ? (isFr ? 'Fermer le menu' : 'Close navigation menu') : (isFr ? 'Ouvrir le menu' : 'Open navigation menu')}
             aria-expanded={mobileMenuOpen}
           >
@@ -2000,6 +2005,11 @@ export const Header: React.FC<HeaderProps> = ({
               <X className="w-5 h-5 text-white" />
             ) : (
               <Menu className="w-5 h-5 text-white" />
+            )}
+            {incomingInvitesCount > 0 && (
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-400 text-emerald-950 text-[9px] font-black flex items-center justify-center shadow-xs">
+                {incomingInvitesCount}
+              </span>
             )}
           </button>
         </div>
@@ -2053,11 +2063,11 @@ export const Header: React.FC<HeaderProps> = ({
       <CompanionsModal
         isOpen={companionsModalOpen}
         onClose={() => setCompanionsModalOpen(false)}
-        onOpenSharedTrip={(tripId) => {
-          if (onOpenDashboard) {
-            onOpenDashboard();
-          } else if (typeof window !== 'undefined') {
-            window.location.href = `${lPath('/dashboard')}?trip=${encodeURIComponent(tripId)}`;
+        onOpenSharedTrip={(tripId, ownerUid) => {
+          // On dashboard/app views, CompanionsModal dispatches gateready:open-shared-trip directly;
+          // only redirect when triggered from standalone marketing pages without PackingAppContent mounted.
+          if (!onOpenDashboard && typeof window !== 'undefined') {
+            window.location.href = `${lPath('/dashboard/')}?trip=${encodeURIComponent(tripId)}&owner=${encodeURIComponent(ownerUid)}`;
           }
         }}
       />

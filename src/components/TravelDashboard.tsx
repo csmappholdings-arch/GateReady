@@ -1,8 +1,9 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { 
   Trip, 
   Bag, 
-  TravelType 
+  TravelType,
+  CompanionInvite
 } from '../types/travel';
 import { 
   Plane, 
@@ -39,7 +40,11 @@ import {
   AlertTriangle,
   RotateCcw,
   Zap,
-  HelpCircle
+  HelpCircle,
+  Mail,
+  UserPlus,
+  LogOut,
+  X
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -55,9 +60,19 @@ import { trackEvent } from '../utils/analytics';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import {
+  subscribeToIncomingInvites,
+  acceptCompanionInvite,
+  declineCompanionInvite,
+  inspectPendingInviteStatus,
+  PendingInviteInspectionResult
+} from '../lib/companions';
 
 interface TravelDashboardProps {
   trips: Trip[];
+  pendingInviteId?: string | null;
+  onClearPendingInvite?: () => void;
+  onOpenSwitchAccount?: () => void;
   onOpenTripWorkspace: (trip: Trip, initialTab?: string) => void;
   onOpenNewTripModal: () => void;
   onDeleteTrip: (tripId: string) => Promise<void>;
@@ -70,6 +85,9 @@ interface TravelDashboardProps {
 
 export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   trips,
+  pendingInviteId,
+  onClearPendingInvite,
+  onOpenSwitchAccount,
   onOpenTripWorkspace,
   onOpenNewTripModal,
   onDeleteTrip,
@@ -79,7 +97,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   onOpenOnboarding,
   onLoadDemoTrip
 }) => {
-  const { user, loading: authLoading } = useAuth();
+  const { user, loading: authLoading, signOut } = useAuth();
   const { 
     tier, 
     isPro, 
@@ -91,7 +109,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     referralTimeLeftText
   } = useSubscription();
   const isAccountResolving = Boolean(authLoading || isResolvingTier);
-  const { clearDemoData, weightUnit, sharedTrips } = usePacking();
+  const { clearDemoData, weightUnit, sharedTrips, selectTrip, refreshSharedTrips } = usePacking();
   const { openWalletModal, accounts: walletAccounts } = useTravelWallet();
   const { lang, isFr, lPath } = useLanguage();
   const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
@@ -100,6 +118,104 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
   const [showPastTrips, setShowPastTrips] = useState(false);
   const [clearingDemo, setClearingDemo] = useState(false);
+
+  const [incomingInvites, setIncomingInvites] = useState<CompanionInvite[]>([]);
+  const [incomingLoadedForEmail, setIncomingLoadedForEmail] = useState<string | null>(null);
+  const [busyInviteId, setBusyInviteId] = useState<string | null>(null);
+  const [inviteBannerMsg, setInviteBannerMsg] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [pendingInspection, setPendingInspection] = useState<PendingInviteInspectionResult | null>(null);
+
+  useEffect(() => {
+    const email = user?.email || '';
+    if (!user || !email) {
+      setIncomingInvites([]);
+      setIncomingLoadedForEmail(null);
+      return;
+    }
+    const unsub = subscribeToIncomingInvites(email, (invites) => {
+      setIncomingInvites(invites);
+      setIncomingLoadedForEmail(email);
+    });
+    return () => unsub();
+  }, [user]);
+
+  useEffect(() => {
+    if (!pendingInviteId || !user?.email || incomingLoadedForEmail !== user.email) {
+      setPendingInspection(null);
+      return;
+    }
+    const matched = incomingInvites.some((inv) => inv.id === pendingInviteId);
+    if (matched) {
+      setPendingInspection(null);
+      return;
+    }
+    let cancelled = false;
+    inspectPendingInviteStatus({ inviteId: pendingInviteId, userEmail: user.email }).then((res) => {
+      if (!cancelled) {
+        setPendingInspection(res);
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [pendingInviteId, user?.email, incomingLoadedForEmail, incomingInvites]);
+
+  const handleAcceptIncomingInvite = async (invite: CompanionInvite) => {
+    if (!user) return;
+    setBusyInviteId(invite.id);
+    setInviteBannerMsg(null);
+    try {
+      await acceptCompanionInvite({
+        invite,
+        userUid: user.uid,
+        userEmail: user.email || '',
+        userName: user.displayName || user.email || 'Companion'
+      });
+      if (pendingInviteId === invite.id) {
+        onClearPendingInvite?.();
+      }
+      const freshTrips = await refreshSharedTrips(invite.ownerUid).catch(() => []);
+      const ownerTrip = freshTrips.find((t) => t.ownerUid === invite.ownerUid) || freshTrips[0];
+      if (ownerTrip) {
+        selectTrip(ownerTrip);
+        onOpenTripWorkspace(ownerTrip, 'Overview');
+      } else {
+        setInviteBannerMsg({
+          type: 'success',
+          message: isFr
+            ? `Invitation acceptée ! Vous êtes maintenant synchronisé(e) avec ${invite.ownerName || invite.ownerEmail}. Ses voyages partagés apparaîtront ci-dessous dès qu’il en créera un.`
+            : `Invitation accepted! You are now linked with ${invite.ownerName || invite.ownerEmail}. Their shared trips will appear under Shared Trips automatically.`
+        });
+      }
+    } catch {
+      setInviteBannerMsg({
+        type: 'error',
+        message: isFr
+          ? 'Impossible d’accepter l’invitation pour le moment. Veuillez réessayer.'
+          : 'Unable to accept this invitation right now. Please try again.'
+      });
+    } finally {
+      setBusyInviteId(null);
+    }
+  };
+
+  const handleDeclineIncomingInvite = async (invite: CompanionInvite) => {
+    setBusyInviteId(invite.id);
+    setInviteBannerMsg(null);
+    try {
+      await declineCompanionInvite(invite.id);
+      if (pendingInviteId === invite.id) {
+        onClearPendingInvite?.();
+      }
+    } catch {
+      setInviteBannerMsg({
+        type: 'error',
+        message: isFr ? 'Impossible de refuser l’invitation.' : 'Unable to decline this invitation.'
+      });
+    } finally {
+      setBusyInviteId(null);
+    }
+  };
 
   // Classify trips into upcoming vs past
   const now = new Date();
@@ -255,6 +371,184 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
   return (
     <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-8 animate-in fade-in duration-200">
+      {/* ================= 0. INCOMING COMPANION INVITATIONS & DEEP-LINK DIAGNOSTICS ================= */}
+      {user && (incomingInvites.length > 0 || inviteBannerMsg || (pendingInviteId && pendingInspection)) && (
+        <section className="space-y-3" aria-label={isFr ? 'Invitations de compagnons' : 'Companion invitations'}>
+          {inviteBannerMsg && (
+            <div
+              role="status"
+              className={`p-4 rounded-2xl border flex items-center justify-between gap-3 text-xs font-semibold ${
+                inviteBannerMsg.type === 'success'
+                  ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200'
+                  : 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-800 dark:text-rose-200'
+              }`}
+            >
+              <div className="flex items-center gap-2.5">
+                {inviteBannerMsg.type === 'success' ? (
+                  <CheckCircle2 className="w-4 h-4 shrink-0" />
+                ) : (
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                )}
+                <span>{inviteBannerMsg.message}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setInviteBannerMsg(null)}
+                className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
+                aria-label={isFr ? 'Fermer' : 'Dismiss'}
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+          )}
+
+          {incomingInvites.length > 0 && (
+            <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-amber-50 via-purple-50 to-indigo-50 dark:from-amber-950/30 dark:via-purple-950/40 dark:to-indigo-950/30 border-2 border-purple-300 dark:border-purple-700 shadow-md space-y-4">
+              <div className="flex items-center justify-between gap-3 flex-wrap">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
+                    <UserPlus className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
+                      <span>{isFr ? 'Invitations de voyage partagé en attente' : 'Pending Shared Trip Invitations'}</span>
+                      <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-purple-600 text-white">
+                        {incomingInvites.length}
+                      </span>
+                    </h2>
+                    <p className="text-xs text-slate-600 dark:text-slate-300">
+                      {isFr
+                        ? 'Acceptez l’invitation pour ouvrir et synchroniser les bagages du groupe en direct.'
+                        : 'Accept an invitation below to open and collaborate live on your companion’s trip.'}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3">
+                {incomingInvites.map((inv) => {
+                  const isHighlighted = pendingInviteId === inv.id;
+                  const isBusy = busyInviteId === inv.id;
+                  return (
+                    <div
+                      key={inv.id}
+                      className={`p-4 rounded-2xl bg-white dark:bg-slate-900 border shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                        isHighlighted
+                          ? 'border-purple-500 ring-2 ring-purple-400/30'
+                          : 'border-slate-200 dark:border-slate-700'
+                      }`}
+                    >
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <span className="text-sm font-black text-slate-900 dark:text-white">
+                            {inv.ownerName || inv.ownerEmail}
+                          </span>
+                          {inv.ownerEmail && (
+                            <span className="text-xs text-slate-500 dark:text-slate-400 truncate">
+                              ({inv.ownerEmail})
+                            </span>
+                          )}
+                          {isHighlighted && (
+                            <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-[10px] font-black uppercase">
+                              {isFr ? 'Lien ouvert' : 'From Your Link'}
+                            </span>
+                          )}
+                        </div>
+                        <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
+                          <Mail className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                          <span>
+                            {isFr
+                              ? `Invitation envoyée à ${inv.inviteeEmail}`
+                              : `Invited ${inv.inviteeEmail} to collaborate on shared trips`}
+                          </span>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                        <button
+                          type="button"
+                          onClick={() => handleAcceptIncomingInvite(inv)}
+                          disabled={isBusy}
+                          className="h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:text-sm flex items-center gap-1.5 shadow-sm active:scale-95 transition-all disabled:opacity-50 cursor-pointer"
+                        >
+                          <Check className="w-4 h-4 stroke-[2.5]" />
+                          <span>
+                            {isBusy
+                              ? (isFr ? 'Synchronisation…' : 'Linking…')
+                              : (isFr ? 'Accepter et ouvrir le voyage' : 'Accept & Open Shared Trip')}
+                          </span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDeclineIncomingInvite(inv)}
+                          disabled={isBusy}
+                          className="h-10 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                        >
+                          {isFr ? 'Refuser' : 'Decline'}
+                        </button>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {pendingInviteId && pendingInspection && !incomingInvites.some((i) => i.id === pendingInviteId) && (
+            <div className="p-4 sm:p-5 rounded-2xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 space-y-1">
+                  <p className="font-black">
+                    {pendingInspection.state === 'already_accepted'
+                      ? (isFr ? 'Invitation déjà acceptée' : 'Invitation already accepted')
+                      : pendingInspection.state === 'inactive'
+                        ? (isFr ? 'Cette invitation n’est plus active' : 'This invitation is no longer active')
+                        : (isFr
+                            ? 'Aucune invitation active trouvée pour ce compte'
+                            : 'This invitation link does not match your signed-in email')}
+                  </p>
+                  <p className="text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
+                    {pendingInspection.state === 'already_accepted'
+                      ? (isFr
+                          ? 'Vos voyages partagés sont déjà disponibles dans la section Voyages partagés ci-dessous.'
+                          : 'Your shared trips are already available in the Shared Trips section below.')
+                      : pendingInspection.state === 'inactive'
+                        ? (isFr
+                            ? 'Le propriétaire a annulé ou modifié cette invitation, ou celle-ci a déjà été refusée.'
+                            : 'The trip owner revoked this invite or it was already declined.')
+                        : (isFr
+                            ? `Vous êtes connecté(e) avec ${user.email}. Connectez-vous ou créez un compte avec l’adresse courriel exacte qui a reçu l’invitation.`
+                            : `You are signed in as ${user.email}. Please sign in or create an account with the exact email address that received the invitation.`)}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                {pendingInspection.state !== 'already_accepted' && pendingInspection.state !== 'inactive' && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await signOut().catch(() => {});
+                      onOpenSwitchAccount?.();
+                    }}
+                    className="h-9 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <LogOut className="w-3.5 h-3.5" />
+                    <span>{isFr ? 'Changer de compte' : 'Switch Account'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onClearPendingInvite?.()}
+                  className="h-9 px-3 rounded-xl border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer"
+                >
+                  {isFr ? 'Fermer' : 'Dismiss'}
+                </button>
+              </div>
+            </div>
+          )}
+        </section>
+      )}
       
       {/* ================= 1. WELCOME SECTION ================= */}
       <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6 border border-purple-800/40">
