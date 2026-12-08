@@ -13,7 +13,6 @@ import {
   sendPasswordResetEmail,
   updateProfile,
   getAdditionalUserInfo,
-  sendEmailVerification,
   reauthenticateWithCredential,
   reauthenticateWithPopup,
   ActionCodeSettings,
@@ -190,7 +189,34 @@ export async function signInWithGithub(): Promise<User> {
   return user;
 }
 
-export async function signUpWithEmail(email: string, pass: string, name?: string): Promise<User> {
+async function dispatchBrandedVerificationEmail(
+  user: User,
+  lang?: 'en-CA' | 'fr-CA'
+): Promise<void> {
+  const resolvedLang: 'en-CA' | 'fr-CA' =
+    lang ||
+    (typeof window !== 'undefined' && window.location.pathname.startsWith('/fr') ? 'fr-CA' : 'en-CA');
+  const idToken = await user.getIdToken();
+  const resp = await fetch('/api/send-verification-email', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${idToken}`
+    },
+    body: JSON.stringify({ lang: resolvedLang })
+  });
+  if (!resp.ok) {
+    const payload = (await resp.json().catch(() => null)) as { error?: string } | null;
+    throw new Error(payload?.error || 'Failed to send verification email.');
+  }
+}
+
+export async function signUpWithEmail(
+  email: string,
+  pass: string,
+  name?: string,
+  lang: 'en-CA' | 'fr-CA' = 'en-CA'
+): Promise<User> {
   const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
   const user = userCredential.user;
   if (name && name.trim()) {
@@ -201,9 +227,9 @@ export async function signUpWithEmail(email: string, pass: string, name?: string
     }
   }
   try {
-    await sendEmailVerification(user);
+    await dispatchBrandedVerificationEmail(user, lang);
   } catch (evErr) {
-    console.warn('sendEmailVerification failed to send:', evErr);
+    console.warn('Branded verification email failed to send:', evErr);
   }
   await syncUserProfile(user);
   await attributeReferralOnSignup(user.uid, user.email || undefined);
@@ -211,9 +237,12 @@ export async function signUpWithEmail(email: string, pass: string, name?: string
   return user;
 }
 
-export async function resendVerificationEmail(user: User): Promise<void> {
+export async function resendVerificationEmail(
+  user: User,
+  lang?: 'en-CA' | 'fr-CA'
+): Promise<void> {
   if (!user) throw new Error('No user is currently signed in.');
-  await sendEmailVerification(user);
+  await dispatchBrandedVerificationEmail(user, lang);
 }
 
 export async function signInWithEmail(email: string, pass: string): Promise<User> {

@@ -308,6 +308,23 @@ function parseTripDepartureMs(departureDate?: string, departureTime?: string): n
   return Number.isNaN(dt.getTime()) ? null : dt.getTime();
 }
 
+const CLIENT_TARGET_DAYS_BY_TRIGGER: Record<DepartureTrigger, number> = {
+  '14_DAYS': 14,
+  '7_DAYS': 7,
+  '3_DAYS': 3,
+  '24_HOURS': 1
+};
+
+function getClientCalendarDaysUntilDeparture(departureDate?: string, nowMs = Date.now()): number | null {
+  if (!departureDate) return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(departureDate.trim());
+  if (!match) return null;
+  const depUtc = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  const now = new Date(nowMs);
+  const localTodayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((depUtc - localTodayUtc) / (24 * 60 * 60 * 1000));
+}
+
 export function computeDepartureAlertSchedule(
   trips: Trip[],
   prefs: NotificationPreferences,
@@ -319,9 +336,10 @@ export function computeDepartureAlertSchedule(
   const rows: ScheduledDepartureAlert[] = [];
 
   for (const trip of trips) {
-    if (!trip || trip.isArchived || !trip.departureDate) continue;
+    if (!trip || trip.isArchived || trip.isDemo || trip.id.startsWith('demo-') || !trip.departureDate) continue;
     const departureMs = parseTripDepartureMs(trip.departureDate, trip.departureTime);
     if (departureMs === null) continue;
+    const calendarDays = getClientCalendarDaysUntilDeparture(trip.departureDate, nowMs);
 
     for (const milestone of MILESTONE_SCHEDULE_OFFSETS) {
       const scheduledMs = departureMs - milestone.offsetMs;
@@ -329,6 +347,7 @@ export function computeDepartureAlertSchedule(
       const sentInfo = sentMarks[markKey];
       const failedInfo = failedMarks[markKey];
       const toggleOn = Boolean(prefs.enabled && prefs[milestone.prefKey]);
+      const targetDays = CLIENT_TARGET_DAYS_BY_TRIGGER[milestone.trigger];
 
       let status: ScheduledDepartureAlertStatus;
       if (sentInfo) {
@@ -341,7 +360,7 @@ export function computeDepartureAlertSchedule(
         status = 'FAILED';
       } else if (departureMs <= nowMs) {
         status = 'PAST';
-      } else if (scheduledMs <= nowMs) {
+      } else if (calendarDays !== null ? calendarDays < targetDays : scheduledMs <= nowMs) {
         status = 'MISSED';
       } else {
         status = 'SCHEDULED';
@@ -399,7 +418,7 @@ export async function syncDepartureAlertsToServer(params: {
   if (typeof window === 'undefined' || typeof fetch === 'undefined') return null;
   try {
     const compactTrips = params.trips
-      .filter((t) => !t.isArchived && Boolean(t.departureDate))
+      .filter((t) => !t.isArchived && !t.isDemo && !t.id.startsWith('demo-') && Boolean(t.departureDate))
       .slice(0, 50)
       .map((t) => ({
         id: t.id,
@@ -409,7 +428,8 @@ export async function syncDepartureAlertsToServer(params: {
         travelType: t.travelType,
         departureDate: t.departureDate,
         departureTime: t.departureTime,
-        isArchived: Boolean(t.isArchived)
+        isArchived: Boolean(t.isArchived),
+        isDemo: Boolean(t.isDemo)
       }));
 
     const headers = await getOptionalAuthHeaders();

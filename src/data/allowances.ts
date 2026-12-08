@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 import { BaggageLimitInfo, TravelType, GateCheckItem } from '../types/travel';
 
 export const airlineLimits: BaggageLimitInfo[] = [
@@ -203,12 +204,12 @@ export const airlineLimits: BaggageLimitInfo[] = [
     company: 'British Airways',
     type: 'PLANE',
     region: 'Europe',
-    personalLimit: '16 x 12 x 6 in (40 x 30 x 15 cm) up to 51 lbs (23 kg)',
-    carryOnLimit: '22 x 18 x 10 in (56 x 45 x 25 cm) up to 51 lbs (23 kg)',
-    checkedLimit: '35.5 x 29.5 x 16 in (90 x 75 x 43 cm), 51 lbs (23 kg)',
-    carryOnWeightLimit: '51 lbs (23 kg) per bag - extremely generous!',
-    checkedWeightLimit: '51 lbs (23 kg) Economy; 70 lbs (32 kg) Club World/First',
-    notes: 'One of the most generous weight allowances in Europe: 23 kg (51 lbs) for both carry-on and personal item.'
+    personalLimit: '16 x 12 x 6 in (40 x 30 x 15 cm) up to 50 lbs (23 kg)',
+    carryOnLimit: '22 x 18 x 10 in (56 x 45 x 25 cm) up to 50 lbs (23 kg)',
+    checkedLimit: '35.5 x 29.5 x 16 in (90 x 75 x 43 cm), 50 lbs (23 kg)',
+    carryOnWeightLimit: '50 lbs (23 kg) per bag - extremely generous!',
+    checkedWeightLimit: '50 lbs (23 kg) Economy; 70 lbs (32 kg) Club World/First',
+    notes: 'One of the most generous weight allowances in Europe: 23 kg (50 lbs) for both carry-on and personal item.'
   },
   {
     id: 'airfrance',

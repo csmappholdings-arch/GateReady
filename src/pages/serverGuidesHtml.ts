@@ -274,8 +274,22 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
                 <td class="py-3 px-4 text-slate-500 text-[11px]">${secondBagNote}</td>
               </tr>
               <tr>
-                <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Supplément pour excédent de poids (51–70 lb)' : 'Overweight Surcharge (51–70 lbs)'}</td>
-                <td class="py-3 px-4">${isFr ? '51 à 70 lb (24–32 kg)' : '51 to 70 lbs (24–32 kg)'}</td>
+                <td class="py-3 px-4 font-bold text-slate-900">${
+                  (() => {
+                    const is40 = /^40\s*lbs?/i.test(guide.limits.checkedWeightLimit || '');
+                    return isFr
+                      ? `Supplément pour excédent de poids (${is40 ? '41–70 lb' : '51–70 lb'})`
+                      : `Overweight Surcharge (${is40 ? '41–70 lbs' : '51–70 lbs'})`;
+                  })()
+                }</td>
+                <td class="py-3 px-4">${
+                  (() => {
+                    const is40 = /^40\s*lbs?/i.test(guide.limits.checkedWeightLimit || '');
+                    return isFr
+                      ? (is40 ? '41 à 70 lb (19–32 kg)' : '51 à 70 lb (24–32 kg)')
+                      : (is40 ? '41 to 70 lbs (19–32 kg)' : '51 to 70 lbs (24–32 kg)');
+                  })()
+                }</td>
                 <td class="py-3 px-4 font-black text-rose-600">
                   +${fmtFee(guide.fees.overweightFee51to70lbs, guide.fees.currencySymbol, guide.fees.currency, lang)}
                 </td>

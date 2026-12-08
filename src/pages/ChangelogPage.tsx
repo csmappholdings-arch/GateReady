@@ -18,6 +18,40 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 7 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              7 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Courriels de vérification GateReady, précision des alertes de départ, cohérence de 56 compagnies et partage invité
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>Cohérence des 56 compagnies aériennes et pool cabine combiné ANA / JAL (22 lb / 10 kg)</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Harmonisation de la franchise enregistrée British Airways à 50 lb (23 kg) sur toutes les fiches et tableaux, correction des paliers de surpoids Frontier et Spirit à 41–70 lb au-dessus de 40 lb, alignement d’Allegiant (aucune limite numérique de poids en cabine) et uniformisation du libellé « pool cabine combiné (cabine + personnel) » de 22 lb (10 kg) sur ANA et Japan Airlines dans l’onglet Bagages, la liste de vérification et l’exportation imprimable.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <span>Alertes de départ exactes (14 j / 7 j / 3 j / 24 h), courriels GateReady et paiements CAD</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Déclenchement des alertes de départ uniquement dans la fenêtre calendaire exacte de chaque jalon (avec exclusion stricte des voyages démo), envoi des courriels d’invitation et de vérification directement sous la marque GateReady via alerts@gateready.ca, verrouillage du paiement Stripe Checkout en CAD sur les 6 variantes Silver/Gold/Platinum, correction des menus mobiles (&le; 600 px), redirections 301 /guides &rarr; /airlines/ et partage rapide des listes pour les invités sans connexion.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 30 novembre 2026 */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -179,6 +213,40 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Dec 7, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 7, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            GateReady Verification Emails, Exact Departure Alert Windows, 56-Airline Consistency &amp; Guest List Sharing
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>56-Airline Allowance Consistency &amp; ANA / JAL 22 lb (10 kg) Combined Cabin Pool</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Standardized British Airways checked allowance to 50 lbs (23 kg) across guide tables and direct summaries, corrected Frontier &amp; Spirit overweight tiers to 41–70 lbs above 40 lbs, aligned Allegiant’s no-limit carry-on summary copy, and unified ANA &amp; Japan Airlines (JAL) 22 lb (10 kg) combined cabin pool wording across Luggage meters, Packing Checklists, Trip Summaries, and Print Manifests.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <span>Exact Departure Alert Windows, Branded Verification Emails &amp; CAD Stripe Checkout</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Scoped departure alert triggers strictly to each milestone’s calendar-day window (14d, 7d, 3d, 24h) with full demo trip exclusion, launched GateReady-branded verification and companion invite emails from alerts@gateready.ca, locked Stripe Checkout to CAD across all 6 Silver/Gold/Platinum billing SKUs, fixed narrow-viewport (&le;600 px) account popovers, added 301 /guides &rarr; /airlines/ redirects, and exposed guest packing list sharing without login.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Nov 30, 2026 */}

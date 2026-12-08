@@ -26,6 +26,7 @@ import {
   HelpCircle,
   RefreshCw
 } from 'lucide-react';
+import { getLiquidsPassLabel } from '../constants/uiLabels';
 import { trackEvent } from '../utils/analytics';
 import {
   PLAN_DEFINITIONS,
@@ -900,7 +901,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                       </span>
                     </div>
                     <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
-                      {isFr ? '✓ Liquides conformes' : '✓ Liquids Pass'}
+                      {`✓ ${getLiquidsPassLabel(isFr)}`}
                     </span>
                   </div>
 

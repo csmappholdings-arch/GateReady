@@ -16,8 +16,14 @@ import {
 } from './functions/lib/stripeWorker';
 import {
   EmailHandlersEnv,
-  handleCompanionInviteEmailRequest
+  handleCompanionInviteEmailRequest,
+  handleSendVerificationEmailRequest
 } from './functions/lib/emailHandlers';
+import {
+  getCalendarDaysUntilDeparture,
+  isDemoAlertTrip,
+  isDepartureMarkDueInActiveWindow
+} from './functions/lib/departureAlertsEngine';
 import { getPageHtmlContent, getNotFoundPageHtml } from './src/pages/serverPagesHtml';
 import { getAirlineGuideByAnySlug } from './src/data/airlineGuidesData';
 import { buildStructuredDataGraph, getCanonicalUrl } from './src/pages/structuredData';
@@ -271,6 +277,7 @@ interface ServerAlertTripInput {
   departureDate: string;
   departureTime?: string;
   isArchived?: boolean;
+  isDemo?: boolean;
 }
 
 interface SentMarkRecord {
@@ -415,6 +422,13 @@ function toPlainLanguageFailureReason(err: unknown): string {
   return msg.slice(0, 180);
 }
 
+const TARGET_DAYS_BY_TRIGGER: Record<DepartureTrigger, number> = {
+  '14_DAYS': 14,
+  '7_DAYS': 7,
+  '3_DAYS': 3,
+  '24_HOURS': 1
+};
+
 function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.now()): DepartureMarkState[] {
   const hasEmail = Boolean(record.email && record.email.includes('@'));
   const sentMarks = record.sentMarks || {};
@@ -422,13 +436,18 @@ function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.n
   const marks: DepartureMarkState[] = [];
 
   for (const trip of record.trips) {
-    if (!trip || trip.isArchived || !trip.departureDate) continue;
+    if (!trip || trip.isArchived || isDemoAlertTrip(trip) || !trip.departureDate) continue;
     const departureMs = parseDepartureTimestampMs(
       trip.departureDate,
       trip.departureTime,
       record.tzOffsetMinutes
     );
     if (departureMs === null) continue;
+    const calendarDays = getCalendarDaysUntilDeparture(
+      trip.departureDate,
+      record.tzOffsetMinutes ?? 0,
+      nowMs
+    );
 
     for (const milestone of MILESTONE_OFFSETS_MS) {
       const scheduledMs = departureMs - milestone.offsetMs;
@@ -436,6 +455,7 @@ function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.n
       const sentInfo = sentMarks[markKey];
       const failedInfo = failedMarks[markKey];
       const toggleOn = Boolean(record.prefs.enabled && record.prefs[milestone.prefKey]);
+      const targetDays = TARGET_DAYS_BY_TRIGGER[milestone.trigger];
 
       let status: DepartureMarkState['status'];
       if (sentInfo) {
@@ -448,7 +468,7 @@ function computeMarksForSubscriber(record: SubscriberAlertRecord, nowMs = Date.n
         status = 'FAILED';
       } else if (departureMs <= nowMs) {
         status = 'PAST';
-      } else if (scheduledMs <= nowMs) {
+      } else if (calendarDays !== null ? calendarDays < targetDays : scheduledMs <= nowMs) {
         status = 'MISSED';
       } else {
         status = 'SCHEDULED';
@@ -663,9 +683,20 @@ async function processDueDepartureAlerts(): Promise<number> {
         if (!toggleOn) continue;
         if (record.sentMarks[mark.markKey]) continue;
 
-        const scheduledMs = new Date(mark.scheduledAt).getTime();
-        const departureMs = new Date(mark.departureAt).getTime();
-        if (!(scheduledMs <= nowMs && nowMs < departureMs)) continue;
+        const trip = record.trips.find((t) => t.id === mark.tripId);
+        if (!trip || isDemoAlertTrip(trip)) continue;
+
+        if (
+          !isDepartureMarkDueInActiveWindow({
+            departureDate: trip.departureDate,
+            departureTime: trip.departureTime,
+            trigger: mark.trigger,
+            tzOffsetMinutes: record.tzOffsetMinutes ?? 0,
+            nowMs
+          })
+        ) {
+          continue;
+        }
 
         dueMarksCount += 1;
 
@@ -678,9 +709,6 @@ async function processDueDepartureAlerts(): Promise<number> {
             continue;
           }
         }
-
-        const trip = record.trips.find((t) => t.id === mark.tripId);
-        if (!trip) continue;
 
         attemptedCount += 1;
         try {
@@ -769,7 +797,15 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
 
     const rawTrips = Array.isArray(body.trips) ? body.trips.slice(0, 50) : [];
     const trips: ServerAlertTripInput[] = rawTrips
-      .filter((t: any) => t && typeof t === 'object' && typeof t.id === 'string' && typeof t.departureDate === 'string')
+      .filter(
+        (t: any) =>
+          t &&
+          typeof t === 'object' &&
+          typeof t.id === 'string' &&
+          typeof t.departureDate === 'string' &&
+          !t.isDemo &&
+          !String(t.id).startsWith('demo-')
+      )
       .map((t: any) => ({
         id: String(t.id).slice(0, 128),
         name: String(t.name || 'Trip').slice(0, 140),
@@ -778,7 +814,8 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
         travelType: typeof t.travelType === 'string' ? t.travelType.slice(0, 32) : undefined,
         departureDate: String(t.departureDate).slice(0, 20),
         departureTime: typeof t.departureTime === 'string' ? t.departureTime.slice(0, 16) : undefined,
-        isArchived: Boolean(t.isArchived)
+        isArchived: Boolean(t.isArchived),
+        isDemo: Boolean(t.isDemo)
       }));
 
     const store = readDepartureAlertsStore();
@@ -926,6 +963,37 @@ app.post('/api/companion-invite-email', async (req: Request, res: Response) => {
   }
 });
 
+// API Route: Send Branded GateReady Verification Email (shared handler with Cloudflare Worker)
+app.post('/api/send-verification-email', async (req: Request, res: Response) => {
+  try {
+    const bearerToken = extractBearerTokenFromHeaders((name) => {
+      const val = req.headers[name.toLowerCase()];
+      return Array.isArray(val) ? val[0] : val || null;
+    });
+    const env: EmailHandlersEnv = {
+      RESEND_API_KEY: process.env.RESEND_API_KEY,
+      SENDGRID_API_KEY: process.env.SENDGRID_API_KEY,
+      SENDER_EMAIL: process.env.SENDER_EMAIL,
+      SENDGRID_FROM_EMAIL: process.env.SENDGRID_FROM_EMAIL,
+      FIREBASE_WEB_API_KEY: process.env.FIREBASE_WEB_API_KEY,
+      FIREBASE_SERVICE_ACCOUNT_JSON: process.env.FIREBASE_SERVICE_ACCOUNT_JSON,
+      FIREBASE_PROJECT_ID: process.env.FIREBASE_PROJECT_ID
+    };
+    const result = await handleSendVerificationEmailRequest({
+      env,
+      body: (req.body || {}) as Record<string, unknown>,
+      bearerToken
+    });
+    return res.status(result.status).json(result.body);
+  } catch (error: any) {
+    console.error('[VerificationEmail] Failed to dispatch verification email:', error);
+    return res.status(500).json({
+      ok: false,
+      error: error?.message || 'Failed to send verification email.'
+    });
+  }
+});
+
 // Stripe Hosted Checkout (Managed Payments enabled): Create Checkout Session
 app.post('/api/create-checkout-session', async (req: Request, res: Response) => {
   const env = getProcessStripeEnv();
@@ -995,10 +1063,10 @@ app.get(['/fr/fee-calculator', '/fr/fee-calculator/'], (_req: Request, res: Resp
   return res.redirect(301, '/fr/baggage-fee-calculator/');
 });
 
-app.get(['/airline-guides', '/airline-guides/'], (_req: Request, res: Response) => {
+app.get(['/airline-guides', '/airline-guides/', '/guides', '/guides/'], (_req: Request, res: Response) => {
   return res.redirect(301, '/airlines/');
 });
-app.get(['/fr/airline-guides', '/fr/airline-guides/'], (_req: Request, res: Response) => {
+app.get(['/fr/airline-guides', '/fr/airline-guides/', '/fr/guides', '/fr/guides/'], (_req: Request, res: Response) => {
   return res.redirect(301, '/fr/airlines/');
 });
 

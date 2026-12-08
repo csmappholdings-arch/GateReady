@@ -3,6 +3,7 @@ import { useAuth } from '../context/AuthContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { usePacking } from '../context/PackingContext';
 import { Smartphone, CloudCheck, X, Sparkles, Mail } from 'lucide-react';
+import { getCloudSyncLabel } from '../constants/uiLabels';
 
 interface MobileSyncBannerProps {
   onOpenAccountModal?: () => void;
@@ -59,7 +60,7 @@ export const MobileSyncBanner: React.FC<MobileSyncBannerProps> = ({ onOpenAccoun
             <p className="font-semibold text-white tracking-tight flex items-center gap-1.5">
               <span>{isFr ? 'Vous partez bientôt ? Synchronisez téléphone et ordinateur' : 'Traveling soon? Sync across phone & laptop'}</span>
               <span className="hidden md:inline-block bg-purple-500/40 text-purple-200 text-[10px] font-bold px-1.5 py-0.2 rounded">
-                {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}
+                {getCloudSyncLabel(isFr)}
               </span>
             </p>
             <p className="text-[11px] text-purple-200/90 leading-tight">

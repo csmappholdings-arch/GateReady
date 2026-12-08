@@ -54,7 +54,7 @@ export function stripLangPrefix(rawPath: string): string {
 export function getCanonicalBasePath(rawPath: string): string {
   const withoutLang = stripLangPrefix(rawPath);
   const normalized = withoutLang.replace(/\/+$/, '') || '/';
-  if (normalized === '/airlines' || normalized === '/airline-guides') return '/airlines/';
+  if (normalized === '/airlines' || normalized === '/airline-guides' || normalized === '/guides') return '/airlines/';
   if (normalized === '/baggage-fee-calculator' || normalized === '/fee-calculator') {
     return '/baggage-fee-calculator/';
   }

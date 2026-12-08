@@ -4,3 +4,11 @@
 /terminal-maps / 301
 /terminal-maps/ / 301
 /terminal-maps/* / 301
+/guides /airlines/ 301
+/guides/ /airlines/ 301
+/fr/guides /fr/airlines/ 301
+/fr/guides/ /fr/airlines/ 301
+/airline-guides /airlines/ 301
+/airline-guides/ /airlines/ 301
+/fr/airline-guides /fr/airlines/ 301
+/fr/airline-guides/ /fr/airlines/ 301

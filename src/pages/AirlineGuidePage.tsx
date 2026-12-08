@@ -485,20 +485,31 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                     {secondBagNote}
                   </td>
                 </tr>
-                <tr>
-                  <td className="py-3 px-4 font-bold text-slate-900">
-                    {isFr ? 'Supplément excédent de poids (51–70 lb)' : 'Overweight Surcharge (51–70 lbs)'}
-                  </td>
-                  <td className="py-3 px-4">{isFr ? '51 à 70 lb (24–32 kg)' : '51 to 70 lbs (24–32 kg)'}</td>
-                  <td className="py-3 px-4 font-black text-rose-600">
-                    +{formatFeeText(guide.fees.overweightFee51to70lbs)}
-                  </td>
-                  <td className="py-3 px-4 text-slate-500 text-[11px]">
-                    {isFr
-                      ? 'Facturé par pièce en surpoids au comptoir de l’aéroport'
-                      : 'Charged per overweight piece at the airport counter'}
-                  </td>
-                </tr>
+                {(() => {
+                  const is40LbCarrier = /^40\s*lbs?/i.test(guide.limits.checkedWeightLimit || '');
+                  return (
+                    <tr>
+                      <td className="py-3 px-4 font-bold text-slate-900">
+                        {isFr
+                          ? `Supplément excédent de poids (${is40LbCarrier ? '41–70 lb' : '51–70 lb'})`
+                          : `Overweight Surcharge (${is40LbCarrier ? '41–70 lbs' : '51–70 lbs'})`}
+                      </td>
+                      <td className="py-3 px-4">
+                        {isFr
+                          ? (is40LbCarrier ? '41 à 70 lb (19–32 kg)' : '51 à 70 lb (24–32 kg)')
+                          : (is40LbCarrier ? '41 to 70 lbs (19–32 kg)' : '51 to 70 lbs (24–32 kg)')}
+                      </td>
+                      <td className="py-3 px-4 font-black text-rose-600">
+                        +{formatFeeText(guide.fees.overweightFee51to70lbs)}
+                      </td>
+                      <td className="py-3 px-4 text-slate-500 text-[11px]">
+                        {isFr
+                          ? 'Facturé par pièce en surpoids au comptoir de l’aéroport'
+                          : 'Charged per overweight piece at the airport counter'}
+                      </td>
+                    </tr>
+                  );
+                })()}
                 {guide.fees.oversizeFee && (
                   <tr>
                     <td className="py-3 px-4 font-bold text-slate-900">

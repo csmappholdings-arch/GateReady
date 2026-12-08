@@ -621,6 +621,14 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 7, 2026 — 56-Airline Accuracy, Branded Verification Emails, Alert Windows &amp; CAD Checkout Lock</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>56-Airline Consistency &amp; ANA / JAL Combined Cabin Pool:</strong> Standardized British Airways checked baggage to 50 lbs (23 kg), corrected Frontier &amp; Spirit overweight tiers to 41–70 lbs, aligned Allegiant carry-on messaging, and unified ANA &amp; JAL 22 lb (10 kg) combined cabin pool labels across Luggage, Checklists, Summaries, and Print Manifests.</li>
+              <li><strong>Exact Departure Alert Windows &amp; Branded Verification Emails:</strong> Locked alert cron sweeps strictly to each milestone’s calendar-day window (14d, 7d, 3d, 24h) while excluding demo trips, and replaced default auth verification emails with GateReady-branded emails sent from alerts@gateready.ca.</li>
+              <li><strong>CAD Stripe Lock, Mobile Popover Fixes, /guides 301 &amp; Guest Sharing:</strong> Locked Stripe Checkout to CAD across all 6 Silver/Gold/Platinum SKUs, fixed narrow-viewport (&le;600 px) header popovers, added 301 /guides &rarr; /airlines/ redirects, and surfaced instant packing list sharing for guests without login.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">November 30, 2026 — Exact Displayed Weight Sums, French Diacritics &amp; 56-Airline Global Expansion</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>14 Global Airlines Added (42 → 56):</strong> Bilingual EN/FR baggage guides, fee tables, FAQPage JSON-LD, and fee calculator support for Ethiopian Airlines, Aer Lingus, LOT Polish Airlines, Icelandair, Philippine Airlines, Aeroméxico, Copa Airlines, LATAM Airlines, Avianca, Air China, China Southern Airlines, China Eastern Airlines, China Airlines, and IndiGo.</li>

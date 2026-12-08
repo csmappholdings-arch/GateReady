@@ -5,6 +5,7 @@ import {
   ArrowRight
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getLiquidsPassLabel } from '../constants/uiLabels';
 
 export const HowItWorksPage: React.FC = () => {
   const { isFr, lPath } = useLanguage();
@@ -194,7 +195,7 @@ export const HowItWorksPage: React.FC = () => {
                 {isFr ? 'Shampooing format voyage (3,0 oz liq.)' : 'Travel Shampoo (3.0 fl oz)'}
               </span>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800">
-                {isFr ? '✓ Liquides conformes' : '✓ Liquids Pass'}
+                {`✓ ${getLiquidsPassLabel(isFr)}`}
               </span>
             </div>
           </div>

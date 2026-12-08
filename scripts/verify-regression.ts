@@ -1,0 +1,379 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+import { airlineLimits } from '../src/data/allowances';
+import { AIRLINE_BAGGAGE_FEES } from '../src/data/baggageFeeData';
+import { AIRLINE_FARE_FAMILIES_DATA } from '../src/data/airlineFareFamilies';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  AIRLINE_GUIDES,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  buildAirlineDirectSummary,
+  getAirlineGuideById
+} from '../src/data/airlineGuidesData';
+import {
+  buildAirlineDirectSummaryFr,
+  getLocalizedAirlineGuide
+} from '../src/i18n/airlinesFr';
+import {
+  computeMarksForSubscriber,
+  isDepartureMarkDueInActiveWindow,
+  type DepartureTrigger,
+  type SubscriberAlertRecord
+} from '../functions/lib/departureAlertsEngine';
+import {
+  STRIPE_PRICE_ENV_NAMES
+} from '../functions/lib/stripeWorker';
+import {
+  CLOUD_SYNC_LABEL,
+  LIQUIDS_PASS_LABEL
+} from '../src/constants/uiLabels';
+import {
+  computeBagWeightStatus,
+  computeCombinedCabinWeightStatus,
+  getCarrierCarryOnPolicy
+} from '../src/utils/bagWeightAnalysis';
+import type { Bag } from '../src/types/travel';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+const ROOT = path.resolve(__dirname, '..');
+
+function readRepoFile(relPath: string): string {
+  return fs.readFileSync(path.join(ROOT, relPath), 'utf8');
+}
+
+function listAllSourceFiles(dirRel: string, exts: string[]): string[] {
+  const results: string[] = [];
+  const walk = (absDir: string, relBase: string) => {
+    for (const entry of fs.readdirSync(absDir, { withFileTypes: true })) {
+      if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.git') continue;
+      const abs = path.join(absDir, entry.name);
+      const rel = path.join(relBase, entry.name);
+      if (entry.isDirectory()) {
+        walk(abs, rel);
+      } else if (exts.some((ext) => entry.name.endsWith(ext))) {
+        results.push(rel);
+      }
+    }
+  };
+  walk(path.join(ROOT, dirRel), dirRel);
+  return results;
+}
+
+const checks: Array<{ name: string; fn: () => void }> = [];
+function check(name: string, fn: () => void) {
+  checks.push({ name, fn });
+}
+
+// 1. 56-Airline Consistency + BA 50 lbs + Frontier/Spirit 41-70 lbs + Allegiant no limit
+check('56-airline counts & allowance consistency (BA 50 lbs, Frontier/Spirit 41-70 lbs, Allegiant no-limit, EN+FR parity)', () => {
+  const planeAllowances = airlineLimits.filter((a) => a.type === 'PLANE');
+  assert.equal(planeAllowances.length, 56, `Expected 56 PLANE entries in allowances.ts, got ${planeAllowances.length}`);
+  assert.equal(AIRLINE_BAGGAGE_FEES.length, 56, `Expected 56 fee entries, got ${AIRLINE_BAGGAGE_FEES.length}`);
+  assert.equal(Object.keys(AIRLINE_FARE_FAMILIES_DATA).length, 56, 'Expected 56 fare family entries');
+  assert.equal(TOTAL_AIRLINE_POLICY_ENTRIES, 56, 'Expected 56 total airline guides');
+  assert.equal(ACTIVE_AIRLINE_COUNT, 55, 'Expected 55 active airlines');
+  assert.equal(ARCHIVED_AIRLINE_COUNT, 1, 'Expected 1 archived airline (Spirit)');
+
+  const baEn = getAirlineGuideById('britishairways');
+  assert.ok(baEn, 'British Airways guide missing');
+  assert.ok((baEn.limits.checkedWeightLimit ?? '').includes('50 lbs (23 kg)'), `BA checkedWeightLimit must use 50 lbs (23 kg), got ${baEn.limits.checkedWeightLimit}`);
+  assert.ok(baEn.limits.checkedLimit.includes('50 lbs (23 kg)'), `BA checkedLimit must use 50 lbs (23 kg), got ${baEn.limits.checkedLimit}`);
+  assert.ok(!baEn.metaDescription.includes('51 lb'), `BA EN metaDescription must not mention 51 lb`);
+  const baSummaryEn = buildAirlineDirectSummary(baEn);
+  assert.ok(baSummaryEn.includes('50 lbs (23 kg)'), 'BA EN direct summary must state 50 lbs (23 kg)');
+  assert.ok(!baSummaryEn.includes('51 lb'), 'BA EN direct summary must not mention 51 lb');
+
+  const baFr = getLocalizedAirlineGuide(baEn, 'fr-CA');
+  assert.ok((baFr.limits.checkedWeightLimit ?? '').includes('50 lb (23 kg)'), `BA FR checkedWeightLimit must use 50 lb (23 kg), got ${baFr.limits.checkedWeightLimit}`);
+  const baSummaryFr = buildAirlineDirectSummaryFr(baFr);
+  assert.ok(baSummaryFr.includes('50 lb (23 kg)'), 'BA FR direct summary must state 50 lb (23 kg)');
+  assert.ok(!baSummaryFr.includes('51 lb'), 'BA FR direct summary must not mention 51 lb');
+
+  const frontier = getAirlineGuideById('frontier');
+  assert.ok(frontier, 'Frontier guide missing');
+  const frontierSummaryEn = buildAirlineDirectSummary(frontier);
+  assert.ok(frontierSummaryEn.includes('41–70 lbs'), `Frontier EN summary must show 41–70 lbs tier, got: ${frontierSummaryEn}`);
+  const frontierSummaryFr = buildAirlineDirectSummaryFr(getLocalizedAirlineGuide(frontier, 'fr-CA'));
+  assert.ok(frontierSummaryFr.includes('41–70 lb'), `Frontier FR summary must show 41–70 lb tier, got: ${frontierSummaryFr}`);
+
+  const guidePageSrc = readRepoFile('src/pages/AirlineGuidePage.tsx');
+  const guideHtmlSrc = readRepoFile('src/pages/serverGuidesHtml.ts');
+  assert.ok(guidePageSrc.includes('41–70 lbs'), 'AirlineGuidePage must render dynamic 41–70 lbs overweight label for 40 lb airlines');
+  assert.ok(guideHtmlSrc.includes('41–70 lbs'), 'serverGuidesHtml must render dynamic 41–70 lbs overweight label for 40 lb airlines');
+
+  const allegiant = getAirlineGuideById('allegiant');
+  assert.ok(allegiant, 'Allegiant guide missing');
+  const allegiantSummaryEn = buildAirlineDirectSummary(allegiant);
+  assert.ok(/has no (?:fixed |strict |numeric )?carry-on weight limit/i.test(allegiantSummaryEn), `Allegiant EN direct summary must reflect no fixed carry-on weight limit, got: ${allegiantSummaryEn}`);
+  const allegiantSummaryFr = buildAirlineDirectSummaryFr(getLocalizedAirlineGuide(allegiant, 'fr-CA'));
+  assert.ok(/aucune limite de poids fixe/i.test(allegiantSummaryFr), `Allegiant FR direct summary must reflect no fixed carry-on weight limit, got: ${allegiantSummaryFr}`);
+  const allegiantPolicyEn = getCarrierCarryOnPolicy('Allegiant Air', 'PLANE', 'en-CA');
+  assert.equal(allegiantPolicyEn.hasNoWeightLimit, true, 'Allegiant carry-on policy must resolve to hasNoWeightLimit=true');
+  const allegiantPolicyFr = getCarrierCarryOnPolicy('Allegiant Air', 'PLANE', 'fr-CA');
+  assert.equal(allegiantPolicyFr.hasNoWeightLimit, true, 'Allegiant FR carry-on policy must resolve to hasNoWeightLimit=true');
+
+  // Verify no BA 51 lb divergence anywhere in airline data
+  const allowancesSrc = readRepoFile('src/data/allowances.ts');
+  const airlinesFrSrc = readRepoFile('src/i18n/airlinesFr.ts');
+  assert.ok(!/britishairways[\s\S]{0,600}51\s*lb/i.test(allowancesSrc), 'Found stale 51 lb in britishairways allowance');
+  assert.ok(!/britishairways[\s\S]{0,600}51\s*lb/i.test(airlinesFrSrc), 'Found stale 51 lb in french britishairways allowance');
+});
+
+// 2. Departure Alerts Exact Calendar-Day Timing & Demo Exclusion
+check('Departure alert active windows (98d/15d/13d silent, 14d/7d/3d/24h exact) & demo exclusion', () => {
+  const refNow = Date.UTC(2026, 11, 7, 15, 0, 0); // Dec 7, 2026 15:00 UTC
+  const allTriggers: DepartureTrigger[] = ['14_DAYS', '7_DAYS', '3_DAYS', '24_HOURS'];
+
+  const activeTriggersForDate = (depDate: string) =>
+    allTriggers.filter((trigger) =>
+      isDepartureMarkDueInActiveWindow({
+        departureDate: depDate,
+        departureTime: '18:00',
+        trigger,
+        tzOffsetMinutes: 0,
+        nowMs: refNow
+      })
+    );
+
+  // 98 days away (2027-03-15): 0 triggers
+  assert.deepEqual(activeTriggersForDate('2027-03-15'), [], '98d before departure must trigger nothing');
+  // 15 days away (2026-12-22): 0 triggers
+  assert.deepEqual(activeTriggersForDate('2026-12-22'), [], '15d before departure must trigger nothing');
+  // 13 days away (2026-12-20): 0 triggers
+  assert.deepEqual(activeTriggersForDate('2026-12-20'), [], '13d before departure must trigger nothing');
+  // Exact 14 days (2026-12-21): ONLY 14_DAYS
+  assert.deepEqual(activeTriggersForDate('2026-12-21'), ['14_DAYS'], '14d before departure must trigger only 14_DAYS');
+  // Exact 7 days (2026-12-14): ONLY 7_DAYS
+  assert.deepEqual(activeTriggersForDate('2026-12-14'), ['7_DAYS'], '7d before departure must trigger only 7_DAYS');
+  // Exact 3 days (2026-12-10): ONLY 3_DAYS
+  assert.deepEqual(activeTriggersForDate('2026-12-10'), ['3_DAYS'], '3d before departure must trigger only 3_DAYS');
+  // Exact 1 day / 24h (2026-12-08): ONLY 24_HOURS
+  assert.deepEqual(activeTriggersForDate('2026-12-08'), ['24_HOURS'], '1d before departure must trigger only 24_HOURS');
+  // Already departed (today earlier 09:00 vs now 15:00, or yesterday): 0 triggers
+  assert.equal(
+    isDepartureMarkDueInActiveWindow({
+      departureDate: '2026-12-07',
+      departureTime: '09:00',
+      trigger: '24_HOURS',
+      tzOffsetMinutes: 0,
+      nowMs: refNow
+    }),
+    false,
+    'Departed trip must not trigger alert'
+  );
+
+  // Demo trips excluded in computeMarksForSubscriber and client sync
+  const record: SubscriberAlertRecord = {
+    subscriberKey: 'verify-user',
+    email: 'traveler@example.com',
+    lang: 'en-CA',
+    tzOffsetMinutes: 0,
+    prefs: {
+      enabled: true,
+      fourteenDaysNotice: true,
+      sevenDaysNotice: true,
+      threeDaysNotice: true,
+      twentyFourHoursNotice: true
+    },
+    trips: [
+      { id: 'demo-paris-london', name: 'Paris & London', departureDate: '2026-12-08', isDemo: true },
+      { id: 'demo-2', name: 'Demo Id Only', departureDate: '2026-12-14' }
+    ],
+    marks: [],
+    sentMarks: {},
+    updatedAt: new Date(refNow).toISOString()
+  };
+  assert.equal(computeMarksForSubscriber(record, refNow).length, 0, 'Demo trips must generate 0 alert marks');
+
+  const appSrc = readRepoFile('src/App.tsx');
+  assert.ok(appSrc.includes('!t.isDemo'), 'src/App.tsx must exclude demo trips before syncing alerts');
+});
+
+// 3. Stripe CAD Checkout Lock & All 6 SKUs
+check('Stripe Checkout CAD lock and all 6 paid SKUs preserved', () => {
+  const stripeWorkerSrc = readRepoFile('functions/lib/stripeWorker.ts');
+  assert.ok(!stripeWorkerSrc.includes("managed_payments[enabled]"), 'stripeWorker.ts must not pass managed_payments[enabled]');
+  assert.ok(stripeWorkerSrc.includes("form.set('currency', 'cad')") || stripeWorkerSrc.includes("currency: 'cad'"), 'stripeWorker.ts must lock checkout currency to cad');
+
+  assert.equal(STRIPE_PRICE_ENV_NAMES.SILVER.monthly, 'STRIPE_PRICE_SILVER_MONTHLY');
+  assert.equal(STRIPE_PRICE_ENV_NAMES.SILVER.yearly, 'STRIPE_PRICE_SILVER_YEARLY');
+  assert.equal(STRIPE_PRICE_ENV_NAMES.GOLD.monthly, 'STRIPE_PRICE_GOLD_MONTHLY');
+  assert.equal(STRIPE_PRICE_ENV_NAMES.GOLD.yearly, 'STRIPE_PRICE_GOLD_YEARLY');
+  assert.equal(STRIPE_PRICE_ENV_NAMES.PLATINUM.monthly, 'STRIPE_PRICE_PLATINUM_MONTHLY');
+  assert.equal(STRIPE_PRICE_ENV_NAMES.PLATINUM.yearly, 'STRIPE_PRICE_PLATINUM_YEARLY');
+});
+
+// 4. Canonical UI Labels
+check('Canonical Liquids Pass and Cloud Sync labels across codebase', () => {
+  assert.equal(LIQUIDS_PASS_LABEL.en, 'Liquids Pass');
+  assert.equal(LIQUIDS_PASS_LABEL.fr, 'Liquides conformes');
+  assert.equal(CLOUD_SYNC_LABEL.en, 'Cloud Sync');
+  assert.equal(CLOUD_SYNC_LABEL.fr, 'Synchro infonuagique');
+
+  const srcFiles = listAllSourceFiles('src', ['.ts', '.tsx']);
+  for (const rel of srcFiles) {
+    const content = readRepoFile(rel);
+    assert.equal(
+      /Liquids certified/i.test(content),
+      false,
+      `Found banned label "Liquids certified" in ${rel}`
+    );
+  }
+});
+
+// 5. ANA / JAL Combined 22 lb / 10 kg Cabin Pool
+check('ANA / JAL 22 lb (10 kg) combined cabin pool behavior & UI copy parity', () => {
+  const sampleCarryOn: Bag = {
+    id: 'b-carryon',
+    type: 'CARRY_ON',
+    label: 'Carry-On',
+    emptyBagWeightLbs: 5.5,
+    items: [{ id: 'i1', name: 'Jackets', customWeightLbs: 4.0, quantity: 1, category: 'Clothing', location: 'Main', isPacked: true }]
+  };
+  const samplePersonal: Bag = {
+    id: 'b-personal',
+    type: 'PERSONAL',
+    label: 'Personal Backpack',
+    emptyBagWeightLbs: 1.5,
+    items: []
+  };
+
+  for (const carrier of ['All Nippon Airways (ANA)', 'Japan Airlines (JAL)']) {
+    const carryStatus = computeBagWeightStatus(sampleCarryOn, 'LBS', carrier, 'PLANE', 'en-CA');
+    const personalStatus = computeBagWeightStatus(samplePersonal, 'LBS', carrier, 'PLANE', 'en-CA');
+    assert.equal(carryStatus.isCombinedCabinCap, true, `${carrier} carry-on must flag isCombinedCabinCap=true`);
+    assert.equal(personalStatus.isCombinedCabinCap, true, `${carrier} personal item must flag isCombinedCabinCap=true`);
+    assert.equal(personalStatus.limitLbs, 22, `${carrier} combined cabin limit must be 22 lbs`);
+
+    const combined = computeCombinedCabinWeightStatus([sampleCarryOn, samplePersonal], 'LBS', carrier, 'PLANE', 'en-CA');
+    assert.ok(combined, `${carrier} must return combinedCabinStatus`);
+    assert.equal(combined.displayTotalWeight, '11.0 lbs');
+    assert.equal(combined.displayLimit, '22 lbs');
+  }
+
+  for (const uiFile of [
+    'src/components/BaggageScreen.tsx',
+    'src/components/GateReadyChecklistScreen.tsx',
+    'src/components/PackingChecklistScreen.tsx',
+    'src/components/PrintPackingListModal.tsx'
+  ]) {
+    const src = readRepoFile(uiFile);
+    assert.ok(src.includes('isCombinedCabinCap'), `${uiFile} must handle isCombinedCabinCap explicitly`);
+    assert.ok(src.includes('combined cabin pool'), `${uiFile} must render unified "combined cabin pool" wording`);
+  }
+});
+
+// 6. /guides 301 Redirect & /api/debug-env 404 Closure
+check('/guides 301 redirect in worker/server/_redirects and /api/debug-env closed (404)', () => {
+  const workerSrc = readRepoFile('src/worker.ts');
+  const serverSrc = readRepoFile('server.ts');
+  const redirectsSrc = readRepoFile('public/_redirects');
+  const appSrc = readRepoFile('src/App.tsx');
+  const configSrc = readRepoFile('src/i18n/config.ts');
+
+  const workerFetchIdx = workerSrc.indexOf('async fetch(');
+  const workerAssetsIdx = workerSrc.indexOf('env.ASSETS.fetch(request)');
+  const workerGuidesIdx = workerSrc.indexOf("pathname === '/guides'");
+  assert.ok(workerGuidesIdx > workerFetchIdx && workerGuidesIdx < workerAssetsIdx, 'worker.ts must 301 redirect /guides before env.ASSETS.fetch');
+  assert.ok(workerSrc.includes("pathname === '/fr/guides'"), 'worker.ts must 301 redirect /fr/guides before env.ASSETS.fetch');
+  assert.ok(!workerSrc.includes('/api/debug-env'), 'worker.ts must NOT expose /api/debug-env');
+
+  assert.ok(serverSrc.includes("'/guides'") && serverSrc.includes("res.redirect(301, '/airlines/')"), 'server.ts must 301 redirect /guides');
+  assert.ok(serverSrc.includes("'/fr/guides'") && serverSrc.includes("res.redirect(301, '/fr/airlines/')"), 'server.ts must 301 redirect /fr/guides');
+  assert.ok(redirectsSrc.includes('/guides /airlines/ 301') && redirectsSrc.includes('/fr/guides /fr/airlines/ 301'), 'public/_redirects must include /guides & /fr/guides 301 rules');
+  assert.ok(appSrc.includes("normalized === '/guides'"), 'App.tsx must normalize /guides client-side');
+  assert.ok(configSrc.includes("normalized === '/guides'"), 'i18n config must normalize /guides');
+});
+
+// 7. GateReady-Branded Verification Email Dispatch
+check('GateReady-branded verification emails wired via /api/send-verification-email (no project-552388040767 fallback)', () => {
+  const emailHandlersSrc = readRepoFile('functions/lib/emailHandlers.ts');
+  const firebaseSrc = readRepoFile('src/lib/firebase.ts');
+  const workerSrc = readRepoFile('src/worker.ts');
+  const serverSrc = readRepoFile('server.ts');
+
+  assert.ok(emailHandlersSrc.includes('handleSendVerificationEmailRequest'), 'emailHandlers.ts missing handleSendVerificationEmailRequest');
+  assert.ok(emailHandlersSrc.includes('Verify your email for GateReady'), 'emailHandlers.ts missing EN verification subject');
+  assert.ok(emailHandlersSrc.includes('Vérifiez votre courriel pour GateReady'), 'emailHandlers.ts missing FR verification subject');
+  assert.ok(emailHandlersSrc.includes('returnOobLink: true'), 'emailHandlers.ts must request returnOobLink from Identity Toolkit');
+  assert.ok(!emailHandlersSrc.includes('project-552388040767'), 'emailHandlers.ts must not reference project-552388040767');
+  assert.ok(workerSrc.includes("case '/api/send-verification-email'"), 'worker.ts must wire /api/send-verification-email');
+  assert.ok(serverSrc.includes("app.post('/api/send-verification-email'"), 'server.ts must wire /api/send-verification-email');
+  assert.ok(firebaseSrc.includes('/api/send-verification-email'), 'firebase.ts must call /api/send-verification-email');
+  assert.ok(!firebaseSrc.includes('sendEmailVerification('), 'firebase.ts must not call default Firebase sendEmailVerification()');
+});
+
+// 8. wrangler.toml 10 Secrets + PROTECTED.md + Protected Headers
+check('wrangler.toml 10 required secrets, keep_vars, PROTECTED.md & protected file headers', () => {
+  const wranglerSrc = readRepoFile('wrangler.toml');
+  assert.ok(wranglerSrc.includes('keep_vars = true'), 'wrangler.toml must set keep_vars = true');
+  assert.ok(wranglerSrc.includes('crons = ["*/5 * * * *"]'), 'wrangler.toml must retain departure alerts cron trigger');
+
+  const requiredSecrets = [
+    'STRIPE_SECRET_KEY',
+    'STRIPE_WEBHOOK_SECRET',
+    'STRIPE_PRICE_SILVER_MONTHLY',
+    'STRIPE_PRICE_SILVER_YEARLY',
+    'STRIPE_PRICE_GOLD_MONTHLY',
+    'STRIPE_PRICE_GOLD_YEARLY',
+    'STRIPE_PRICE_PLATINUM_MONTHLY',
+    'STRIPE_PRICE_PLATINUM_YEARLY',
+    'RESEND_API_KEY',
+    'FIREBASE_SERVICE_ACCOUNT_JSON'
+  ];
+  for (const secretName of requiredSecrets) {
+    assert.ok(wranglerSrc.includes(`"${secretName}"`), `wrangler.toml missing secret ${secretName} in [secrets].required`);
+  }
+
+  const protectedMd = readRepoFile('PROTECTED.md');
+  assert.ok(protectedMd.includes('Protected Code Rule'), 'PROTECTED.md must document the Protected Code Rule');
+
+  const protectedFiles = [
+    'wrangler.toml',
+    'src/worker.ts',
+    'functions/lib/departureAlertsEngine.ts',
+    'functions/lib/stripeWorker.ts',
+    'functions/lib/emailHandlers.ts',
+    'src/data/allowances.ts',
+    'src/data/baggageFeeData.ts',
+    'src/data/airlineFareFamilies.ts',
+    'src/data/planEntitlements.ts',
+    'src/components/Header.tsx',
+    'src/components/PublicHeader.tsx',
+    'src/components/TripBanner.tsx'
+  ];
+  for (const rel of protectedFiles) {
+    const firstLine = readRepoFile(rel).split('\n')[0];
+    assert.ok(
+      firstLine.includes('PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).'),
+      `${rel} is missing PROTECTED header comment on line 1`
+    );
+  }
+
+  // Owner-decided controls intact
+  const headerSrc = readRepoFile('src/components/Header.tsx');
+  assert.ok(!headerSrc.includes('Free Month pill'), 'Do not restore removed Free Month header pill');
+  assert.ok(headerSrc.includes('Log In / Create Account'), 'Header must preserve "Log In / Create Account" label');
+});
+
+let failed = 0;
+for (const c of checks) {
+  try {
+    c.fn();
+    console.log(`PASS: ${c.name}`);
+  } catch (err) {
+    failed++;
+    console.error(`FAIL: ${c.name}`);
+    console.error(err);
+  }
+}
+
+console.log(`\nVerification Summary: ${checks.length - failed}/${checks.length} checks passed.`);
+if (failed > 0) {
+  process.exit(1);
+}

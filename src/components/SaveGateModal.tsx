@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { ShieldCheck, X, Sparkles, CheckCircle2, Cloud, Smartphone } from 'lucide-react';
 import { Trip } from '../types/travel';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getCloudSyncLabel } from '../constants/uiLabels';
 
 interface SaveGateModalProps {
   isOpen: boolean;
@@ -124,7 +125,7 @@ export const SaveGateModal: React.FC<SaveGateModalProps> = ({
             </div>
             <div className="flex items-center gap-1.5">
               <Cloud className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-              <span>{isFr ? 'Synchro infonuagique' : 'Cloud Sync'}</span>
+              <span>{getCloudSyncLabel(isFr)}</span>
             </div>
           </div>
 

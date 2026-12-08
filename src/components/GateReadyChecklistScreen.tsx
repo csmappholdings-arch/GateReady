@@ -12,6 +12,7 @@ import { getBagTypeLabelFr, getModeLabelFr } from '../i18n/appFr';
 import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
 import { localizeFareFamily } from '../i18n/airlinesFr';
+import { getLiquidsPassLabel } from '../constants/uiLabels';
 import { 
   CheckCircle2, 
   AlertCircle, 
@@ -349,6 +350,19 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
           {isFr ? 'Poids estimé par bagage et attribution par voyageur' : 'Estimated individual bag weights and traveler attributions'}
         </p>
 
+        {tripWeightSummary.combinedCabinStatus && (
+          <div className="mb-3 rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/70 dark:bg-indigo-950/40 px-3.5 py-2.5 flex items-center justify-between gap-2 flex-wrap text-xs">
+            <span className="font-bold text-indigo-900 dark:text-indigo-200">
+              {isFr
+                ? `Pool cabine combiné (${tripWeightSummary.combinedCabinStatus.policy.airlineLabel} — cabine + article personnel)`
+                : `Combined Cabin Pool (${tripWeightSummary.combinedCabinStatus.policy.airlineLabel} — Carry-On + Personal Item)`}
+            </span>
+            <span className={`font-black tabular-nums ${tripWeightSummary.combinedCabinStatus.isOverweight ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-800 dark:text-indigo-200'}`}>
+              {tripWeightSummary.combinedCabinStatus.displayTotalWeight} / {tripWeightSummary.combinedCabinStatus.displayLimit}
+            </span>
+          </div>
+        )}
+
         <div className="space-y-3">
           {trip.bags.map((bag) => {
             const weightStatus = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang);
@@ -407,7 +421,10 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
                           {displayBagWeight}
                         </span>
                         <span className="text-[10px] text-slate-400 ml-1">
-                          / {displayLimit} {isFr ? 'max' : 'cap'}
+                          / {displayLimit}{' '}
+                          {weightStatus.isCombinedCabinCap
+                            ? (isFr ? 'pool cabine combiné (cabine + personnel)' : 'combined cabin pool (Carry-On + Personal Item)')
+                            : (isFr ? 'max' : 'cap')}
                         </span>
                       </>
                     )}
@@ -504,7 +521,7 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
                                     return (
                                       <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 inline-flex items-center gap-0.5 shrink-0">
                                         <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                        <span>{lq.badgeLabel || (isFr ? 'Liquides conformes' : 'Liquids Pass')}</span>
+                                        <span>{lq.badgeLabel || getLiquidsPassLabel(isFr)}</span>
                                       </span>
                                     );
                                   }

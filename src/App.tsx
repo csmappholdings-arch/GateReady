@@ -348,7 +348,9 @@ function PackingAppContent() {
   }, []);
 
   useEffect(() => {
-    const datedTrips = trips.filter((t) => !t.isArchived && Boolean(t.departureDate));
+    const datedTrips = trips.filter(
+      (t) => !t.isArchived && !t.isDemo && !t.id.startsWith('demo-') && Boolean(t.departureDate)
+    );
     if (datedTrips.length === 0 && !user?.email) {
       return;
     }
@@ -1690,7 +1692,7 @@ function AppRouter() {
   if (normalized === '/changelog') return <ChangelogPage />;
   if (normalized === '/security') return <SecurityPage />;
   if (normalized === '/reviews') return <ReviewsPage />;
-  if (normalized === '/airline-guides') {
+  if (normalized === '/airline-guides' || normalized === '/guides') {
     if (typeof window !== 'undefined') {
       window.history.replaceState({}, '', localizePath('/airlines/', lang));
     }

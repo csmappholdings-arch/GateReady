@@ -729,6 +729,14 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">7 décembre 2026 — Cohérence des 56 compagnies, courriels GateReady, fenêtres d’alertes et paiement CAD</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Cohérence des 56 compagnies et pool cabine ANA / JAL :</strong> Franchise enregistrée British Airways uniformisée à 50 lb (23 kg), paliers Frontier et Spirit corrigés à 41–70 lb, libellé Allegiant aligné et étiquetage « pool cabine combiné (cabine + personnel) » de 22 lb (10 kg) unifié sur ANA et JAL dans toute l’application et les manifestes PDF.</li>
+              <li><strong>Fenêtres d’alertes exactes et courriels GateReady :</strong> Déclenchement des alertes de départ limité à la journée calendaire exacte de chaque jalon (14 j, 7 j, 3 j, 24 h) avec exclusion des voyages démo, et envoi des courriels de vérification sous la marque GateReady via alerts@gateready.ca.</li>
+              <li><strong>Stripe verrouillé en CAD, menus mobiles (&le; 600 px), redirection 301 /fr/guides et partage invité :</strong> Paiement Stripe Checkout verrouillé en CAD sur les 6 variantes, menus mobiles corrigés, redirection 301 /fr/guides &rarr; /fr/airlines/ et partage de liste accessible sans connexion.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">30 novembre 2026 — Précision d’addition des poids, accents français (Montréal / Québec) et expansion à 56 compagnies aériennes</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Ajout de 14 compagnies aériennes mondiales (42 → 56) :</strong> Guides bilingues EN/FR, tableaux de frais, FAQ structurées JSON-LD et calculateur pour Ethiopian Airlines, Aer Lingus, LOT Polish Airlines, Icelandair, Philippine Airlines, Aeroméxico, Copa Airlines, LATAM Airlines, Avianca, Air China, China Southern Airlines, China Eastern Airlines, China Airlines et IndiGo.</li>

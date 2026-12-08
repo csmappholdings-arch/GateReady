@@ -26,6 +26,7 @@ import { trackEvent } from '../utils/analytics';
 import { TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getCloudSyncLabel } from '../constants/uiLabels';
 
 interface AccountSyncModalProps {
   isOpen: boolean;
@@ -260,7 +261,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
           <div className="flex items-center gap-1.5 mb-1 pr-8">
             <Cloud className="w-4 h-4 text-purple-200" />
             <span className="text-[10px] font-black uppercase tracking-wider text-purple-200">
-              {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}
+              {getCloudSyncLabel(isFr)}
             </span>
           </div>
 
@@ -320,7 +321,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               </svg>
               <span>{isFr ? 'Continuer avec Google' : 'Continue with Google'}</span>
               <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 bg-purple-100 dark:bg-purple-900/60 px-2 py-0.5 rounded-full ml-auto">
-                {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}
+                {getCloudSyncLabel(isFr)}
               </span>
             </button>
 

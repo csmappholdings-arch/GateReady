@@ -44,7 +44,8 @@ import {
   Mail,
   UserPlus,
   LogOut,
-  X
+  X,
+  Share2
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useSubscription } from '../context/SubscriptionContext';
@@ -67,6 +68,7 @@ import {
   inspectPendingInviteStatus,
   PendingInviteInspectionResult
 } from '../lib/companions';
+import { SharePackingListModal } from './SharePackingListModal';
 
 interface TravelDashboardProps {
   trips: Trip[];
@@ -116,6 +118,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   const trialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
 
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
+  const [shareModalTrip, setShareModalTrip] = useState<Trip | null>(null);
   const [showPastTrips, setShowPastTrips] = useState(false);
   const [clearingDemo, setClearingDemo] = useState(false);
 
@@ -1471,6 +1474,16 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     <div className="flex items-center gap-2">
                       <button
                         type="button"
+                        onClick={() => setShareModalTrip(trip)}
+                        data-testid="dashboard-share-trip-btn"
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 transition-colors cursor-pointer flex items-center gap-1"
+                        title={isFr ? 'Partager ou envoyer la liste sans connexion' : 'Share or email list without signing in'}
+                      >
+                        <Share2 className="w-3.5 h-3.5" />
+                        <span>{isFr ? 'Partager' : 'Share'}</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => setTripToDelete(trip)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
                         title={isFr ? 'Supprimer le voyage' : 'Delete Trip'}
@@ -1826,6 +1839,14 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
         </div>
+      )}
+
+      {shareModalTrip && (
+        <SharePackingListModal
+          isOpen={Boolean(shareModalTrip)}
+          onClose={() => setShareModalTrip(null)}
+          trip={shareModalTrip}
+        />
       )}
     </div>
   );

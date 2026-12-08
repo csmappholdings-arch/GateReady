@@ -30,6 +30,7 @@ import {
   ArrowRight,
   ExternalLink
 } from 'lucide-react';
+import { getCloudSyncLabel, getLiquidsPassLabel } from '../constants/uiLabels';
 import { useSubscription } from '../context/SubscriptionContext';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -663,7 +664,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                       </div>
                     </div>
                     <span className="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">
-                      {isFr ? 'Liquides conformes' : 'Liquids Pass'}
+                      {getLiquidsPassLabel(isFr)}
                     </span>
                   </div>
                 </div>
@@ -741,7 +742,9 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                       <div>
                         <h4 className="text-sm font-black text-white">{isFr ? 'Laissez-passer GateReady émis' : 'Gate Ready Pass Issued'}</h4>
                         <p className="text-[11px] text-emerald-300">
-                          {isFr ? 'Poids des sacs vérifiés • Liquides conformes • Passeport prêt' : 'Luggage weights verified • Liquids certified • Passport ready'}
+                          {isFr
+                            ? `Poids des sacs vérifiés • ${getLiquidsPassLabel(true)} • Passeport prêt`
+                            : `Luggage weights verified • ${getLiquidsPassLabel(false)} • Passport ready`}
                         </p>
                       </div>
                     </div>
@@ -811,7 +814,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? '2 voyageurs' : '2 travelers'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Voyages illimités' : 'Unlimited trips'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {getCloudSyncLabel(isFr)}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Tous les outils' : 'All core tools'}</li>
                       </ul>
                     </div>
@@ -826,7 +829,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Partage familial' : 'Family sharing'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Voyages illimités' : 'Unlimited trips'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Bagages illimités' : 'Unlimited bags'}</li>
-                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Synchro infonuagique' : 'Cloud Sync'}</li>
+                        <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {getCloudSyncLabel(isFr)}</li>
                       </ul>
                     </div>
                   </div>

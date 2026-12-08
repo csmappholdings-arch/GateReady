@@ -48,6 +48,7 @@ import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR, FEE_MATH_STATEMENT_FR } from 
 import { getBagTypeLabelFr } from '../i18n/appFr';
 import { useLanguage } from '../i18n/LanguageContext';
 import { SharePackingListModal } from './SharePackingListModal';
+import { getLiquidsPassLabel } from '../constants/uiLabels';
 import { getCarrierCarryOnPolicy, computeBagWeightStatus, computeCombinedCabinWeightStatus, getItemDisplayedWeight, round1, LBS_TO_KG } from '../utils/bagWeightAnalysis';
 import { RebalanceBagsModal } from './RebalanceBagsModal';
 import { RebalanceUpgradeModal } from './RebalanceUpgradeModal';
@@ -791,7 +792,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                       <span className="text-[11px] font-extrabold text-slate-700 dark:text-slate-300 block">
                         {dispWeight.toFixed(1)} {unitLabel} / {limit} {unitLabel}{' '}
                         {bagStatus?.isCombinedCabinCap
-                          ? (isFr ? 'combiné' : 'combined')
+                          ? (isFr ? 'pool cabine combiné' : 'combined cabin pool')
                           : (isFr ? 'max' : 'cap')}
                       </span>
                     )}
@@ -973,13 +974,25 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                     <span className="font-normal text-slate-400">
                       / {activeWeightCap} {unitLabel}{' '}
                       {activeBagStatus?.isCombinedCabinCap
-                        ? (isFr ? 'max combiné (cabine + personnel)' : 'combined cabin cap (carry-on + personal)')
+                        ? (isFr ? 'pool cabine combiné (cabine + personnel)' : 'combined cabin pool (Carry-On + Personal Item)')
                         : `${isFr ? 'max' : 'cap'} ${activeBag?.type === 'CARRY_ON' ? `(${carrierCarryOnPolicy.label})` : ''}`}
                     </span>
                   </>
                 )}
               </span>
             </div>
+            {activeBagStatus?.isCombinedCabinCap && combinedCabinStatus && (
+              <div className="flex items-center justify-between text-[11px] font-bold text-indigo-700 dark:text-indigo-300 bg-indigo-50/80 dark:bg-indigo-950/40 px-2.5 py-1 rounded-lg border border-indigo-200/70 dark:border-indigo-800/60">
+                <span>
+                  {isFr
+                    ? `Total combiné cabine + personnel (${combinedCabinStatus.policy.airlineLabel})`
+                    : `Combined Carry-On + Personal Pool (${combinedCabinStatus.policy.airlineLabel})`}
+                </span>
+                <span className={combinedCabinStatus.isOverweight ? 'text-rose-600 dark:text-rose-400 font-black tabular-nums' : 'tabular-nums'}>
+                  {combinedCabinStatus.displayTotalWeight} / {combinedCabinStatus.displayLimit}
+                </span>
+              </div>
+            )}
 
             <div className="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
               <div
@@ -1312,7 +1325,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
                             return (
                               <span className="px-1.5 py-0.5 rounded-md text-[9px] font-extrabold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
                                 <Check className="w-2.5 h-2.5 stroke-[3]" />
-                                <span>{lq.badgeLabel || (isFr ? 'Liquides conformes' : 'Liquids Pass')}</span>
+                                <span>{lq.badgeLabel || getLiquidsPassLabel(isFr)}</span>
                               </span>
                             );
                           }

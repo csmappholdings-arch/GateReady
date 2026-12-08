@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 // Static Airline Fare Family Definitions for the 56 Allowance Engine Airlines
 // Brand rule: Static reference from published airline tables. Never claim live pricing or live availability.
 // Default family is each carrier's standard / main cabin fare (not unbundled basic).

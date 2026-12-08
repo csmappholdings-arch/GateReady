@@ -324,8 +324,10 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
     weightNote.includes('no weight limit') ||
     weightNote.includes('no maximum weight limit') ||
     weightNote.includes('no strict weight limit') ||
+    weightNote.includes('no strict numeric limit') ||
     weightNote.includes('no official weight limit') ||
-    /no\s+(?:maximum\s+|strict\s+|official\s+)?weight\s+limit/i.test(weightNote);
+    /no\s+(?:maximum\s+|strict\s+|official\s+|numeric\s+|strict\s+numeric\s+)?weight\s+limit/i.test(weightNote) ||
+    /no\s+strict\s+numeric\s+limit/i.test(weightNote);
 
   if (hasNoLimit) {
     return {

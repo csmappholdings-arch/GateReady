@@ -43,6 +43,7 @@ import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scanItemForLiquids } from '../utils/liquidScanner';
 import { computeBagWeightStatus, computeTripWeightStatus, getItemDisplayedWeight } from '../utils/bagWeightAnalysis';
+import { getLiquidsPassLabel } from '../constants/uiLabels';
 import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
 import { localizeFareFamily } from '../i18n/airlinesFr';
@@ -94,7 +95,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
   const packingPct = totalItemsCount > 0 ? Math.round((packedItemsCount / totalItemsCount) * 100) : 0;
 
   // Total weight (sum of displayed bag weights)
-  const displayTotalWeight = computeTripWeightStatus(trip, weightUnit, lang).displayTotalTripWeight;
+  const tripWeightSummary = computeTripWeightStatus(trip, weightUnit, lang);
+  const displayTotalWeight = tripWeightSummary.displayTotalTripWeight;
 
   const getBagTypeLabel = (type: string) => {
     if (!isFr) return type.replace('_', ' ');
@@ -817,6 +819,19 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               </span>
             </div>
 
+            {tripWeightSummary.combinedCabinStatus && (
+              <div className="rounded-xl border border-indigo-200 dark:border-indigo-900/70 bg-indigo-50/70 dark:bg-indigo-950/40 px-4 py-2.5 flex items-center justify-between gap-2 flex-wrap text-xs">
+                <span className="font-bold text-indigo-900 dark:text-indigo-200">
+                  {isFr
+                    ? `Pool cabine combiné (${tripWeightSummary.combinedCabinStatus.policy.airlineLabel} — cabine + article personnel)`
+                    : `Combined Cabin Pool (${tripWeightSummary.combinedCabinStatus.policy.airlineLabel} — Carry-On + Personal Item)`}
+                </span>
+                <span className={`font-black tabular-nums ${tripWeightSummary.combinedCabinStatus.isOverweight ? 'text-rose-600 dark:text-rose-400' : 'text-indigo-800 dark:text-indigo-200'}`}>
+                  {tripWeightSummary.combinedCabinStatus.displayTotalWeight} / {tripWeightSummary.combinedCabinStatus.displayLimit}
+                </span>
+              </div>
+            )}
+
             {filteredBags.map((bag, bagIdx) => {
               const weightStatus = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang);
               const bagPackedCount = bag.items.filter(i => i.isPacked).length;
@@ -855,9 +870,13 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                           <span>{displayBagWeight} ({displayLimit} · {trip.companyName || (isFr ? 'Transporteur' : 'Carrier')})</span>
                         ) : (
                           <span>
-                            {isFr
-                              ? `${displayBagWeight} / max ${displayLimit}`
-                              : `${displayBagWeight} / ${displayLimit} cap`}
+                            {weightStatus.isCombinedCabinCap
+                              ? isFr
+                                ? `${displayBagWeight} / ${displayLimit} pool cabine combiné (cabine + personnel)`
+                                : `${displayBagWeight} / ${displayLimit} combined cabin pool (Carry-On + Personal Item)`
+                              : isFr
+                                ? `${displayBagWeight} / max ${displayLimit}`
+                                : `${displayBagWeight} / ${displayLimit} cap`}
                           </span>
                         )}
                       </span>
@@ -937,7 +956,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                           return (
                                             <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
                                               <Check className="w-2.5 h-2.5" />
-                                              <span>{lq.badgeLabel || (isFr ? 'Liquides conformes' : 'Liquids Pass')}</span>
+                                              <span>{lq.badgeLabel || getLiquidsPassLabel(isFr)}</span>
                                             </span>
                                           );
                                         }

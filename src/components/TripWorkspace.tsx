@@ -41,6 +41,7 @@ import { AllowancesScreen } from './AllowancesScreen';
 import { TravelDocumentsChecklistScreen } from './TravelDocumentsChecklist';
 import { GateReadyChecklistScreen } from './GateReadyChecklistScreen';
 import { LuggageLibraryModal } from './LuggageLibraryModal';
+import { SharePackingListModal } from './SharePackingListModal';
 import { generateSmartPackingSuggestions } from '../utils/smartRecommendations';
 import { trackEvent } from '../utils/analytics';
 
@@ -74,6 +75,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
 }) => {
   const [activeTab, setActiveTab] = useState<WorkspaceTab>(initialTab);
   const [showLuggageLibraryModal, setShowLuggageLibraryModal] = useState(false);
+  const [showShareModal, setShowShareModal] = useState(false);
   const [travelerFilter, setTravelerFilter] = useState<string | null>(null);
   const [saveToast, setSaveToast] = useState<string | null>(null);
 
@@ -233,7 +235,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
           <span>{isFr ? '← Retour au tableau de bord' : '← Back to Travel Dashboard'}</span>
         </button>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           {onOpenTripEdit && (
             <button
               type="button"
@@ -244,6 +246,17 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
               <span>{isFr ? 'Modifier les détails' : 'Edit Trip Details'}</span>
             </button>
           )}
+
+          <button
+            type="button"
+            onClick={() => setShowShareModal(true)}
+            data-testid="guest-share-list-btn"
+            className="h-8 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 hover:bg-purple-50 dark:hover:bg-purple-950/60 text-purple-700 dark:text-purple-300 text-xs font-bold flex items-center gap-1.5 cursor-pointer shadow-2xs"
+            title={isFr ? 'Partager ou envoyer votre liste par courriel sans connexion' : 'Share or email your packing list without signing in'}
+          >
+            <Share2 className="w-3.5 h-3.5" />
+            <span>{isFr ? 'Partager / Envoyer' : 'Share / Email List'}</span>
+          </button>
 
           <button
             type="button"
@@ -703,6 +716,16 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
           onClose={() => setShowLuggageLibraryModal(false)}
           currentTrip={trip}
           onAddBagToCurrentTrip={handleAddBagFromLibrary}
+        />
+      )}
+
+      {/* Guest-accessible Share & Email Packing List Modal (zero sign-in gate) */}
+      {showShareModal && (
+        <SharePackingListModal
+          isOpen={showShareModal}
+          onClose={() => setShowShareModal(false)}
+          trip={trip}
+          onOpenReferral={onOpenReferral}
         />
       )}
     </div>

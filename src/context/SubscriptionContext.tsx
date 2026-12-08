@@ -601,6 +601,9 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
               } catch {}
             } else {
               setManualLicenseKey(null);
+              try {
+                localStorage.removeItem(LICENSE_STORAGE_KEY);
+              } catch {}
             }
             if (expiresAt && !isMaster) {
               try {

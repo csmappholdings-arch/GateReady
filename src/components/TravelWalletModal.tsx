@@ -21,6 +21,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getCloudSyncLabel, getCloudSyncStatusLabel } from '../constants/uiLabels';
 
 export const TravelWalletModal: React.FC = () => {
   const { 
@@ -172,8 +173,8 @@ export const TravelWalletModal: React.FC = () => {
                   {user ? <Cloud className="w-3 h-3 text-emerald-500" /> : <Sparkles className="w-3 h-3 text-amber-500" />}
                   <span>
                     {user
-                      ? (isFr ? 'Synchro infonuagique' : 'Cloud Sync')
-                      : (isFr ? 'Stockage navigateur' : 'Browser Storage')}
+                      ? getCloudSyncLabel(isFr)
+                      : getCloudSyncStatusLabel('guest', isFr)}
                   </span>
                 </span>
               </div>

@@ -1,5 +1,6 @@
 import { BagType } from '../types/travel';
 import { AppLang, detectLangFromPath } from '../i18n/config';
+import { getLiquidsPassLabel } from '../constants/uiLabels';
 
 export type LiquidStatus = 'COMPLIANT' | 'NON_COMPLIANT' | 'LIQUID_UNSPECIFIED' | 'CHECKED_PERMITTED' | 'NOT_LIQUID';
 export type LiquidRuleRegion = 'US' | 'CA' | 'INTL';
@@ -207,9 +208,7 @@ export function scanItemForLiquids(
         : capacityMl
           ? `${capacityMl} mL`
           : '≤100 mL';
-    const passLabel = isFr
-      ? `Liquides conformes (${sizeStr})`
-      : `Liquids Pass (${sizeStr})`;
+    const passLabel = getLiquidsPassLabel(isFr, sizeStr);
     return {
       isLiquid: true,
       status: 'COMPLIANT',

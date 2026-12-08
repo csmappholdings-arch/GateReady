@@ -305,7 +305,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                           <span className="font-normal text-slate-500 dark:text-slate-400 ml-1">
                             / {formatDisplayWeight(snap.displayLimit, true)}{' '}
                             {snap.isCombinedCabinCap
-                              ? (isFr ? 'combiné' : 'combined')
+                              ? (isFr ? 'pool cabine combiné' : 'combined cabin pool')
                               : 'max'}
                           </span>
                         )}

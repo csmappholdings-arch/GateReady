@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 import React, { useState, useEffect } from 'react';
 import { Menu, X, ArrowRight, LogIn, LayoutDashboard, Luggage } from 'lucide-react';
 import { useAuthOptional } from '../context/AuthContext';
@@ -58,23 +59,23 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/95 dark:bg-slate-900/95 border-b border-purple-100 dark:border-purple-950/80 shadow-2xs transition-colors">
-      <div className="max-w-[1550px] mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <div className="max-w-[1550px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         {/* Left: GateReady Brand — ALWAYS navigates to public homepage (/ or /fr/) */}
-        <div className="flex items-center gap-6 min-w-0">
+        <div className="flex items-center gap-3 sm:gap-6 min-w-0">
           <a
             href={lPath('/')}
             aria-label={brandLabel}
             title={brandLabel}
-            className="flex items-center gap-2.5 shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
+            className="flex items-center gap-2 sm:gap-2.5 shrink-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-500"
           >
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-xs">
-              <Luggage className="w-4 h-4" />
+            <div className="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 flex items-center justify-center text-white shadow-xs">
+              <Luggage className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
             </div>
             <div className="flex items-baseline tracking-tight">
-              <span className="font-black text-base sm:text-lg text-slate-900 dark:text-white">
+              <span className="font-black text-sm sm:text-lg text-slate-900 dark:text-white">
                 Gate<span className="text-purple-600 dark:text-purple-400">Ready</span>
               </span>
-              <span className="font-extrabold text-xs text-purple-600 dark:text-purple-400 ml-0.5">.ca</span>
+              <span className="font-extrabold text-[11px] sm:text-xs text-purple-600 dark:text-purple-400 ml-0.5">.ca</span>
             </div>
           </a>
 
@@ -105,7 +106,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
         </div>
 
         {/* Right: Language Switcher, Auth / Open App Action & Mobile Menu Button */}
-        <div className="flex items-center gap-2.5 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {rightAction && <div className="hidden sm:flex items-center">{rightAction}</div>}
 
           <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
@@ -113,13 +114,13 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
           {isSignedIn ? (
             <a
               href={lPath('/dashboard')}
-              className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
+              className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
               <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
             </a>
           ) : (
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-1.5 sm:gap-2">
               <a
                 href={lPath('/?action=login')}
                 className="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-purple-300 dark:hover:border-purple-700 text-slate-700 dark:text-slate-200 hover:text-purple-700 font-bold text-xs items-center gap-1.5 transition-colors whitespace-nowrap"
@@ -129,7 +130,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
               </a>
               <a
                 href={lPath('/?action=new_trip&mode=PLANE')}
-                className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
+                className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
               >
                 <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />

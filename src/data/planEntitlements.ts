@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 export const TRIAL_CTA_LABEL = 'Start free — 7 days of Platinum, no card';
 export const TRIAL_SECONDARY_CTA_LABEL = 'See plans';
 export const TRIAL_DROP_NOTE = 'After day 7 you drop to Free — nothing is charged.';

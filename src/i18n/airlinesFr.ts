@@ -812,12 +812,12 @@ export const AIRLINE_LIMITS_FR: Record<string, FrAllowanceText> = {
     notes: 'Transporteur canadien à très bas prix. Gabarits de vérification strictement contrôlés à la porte.'
   },
   britishairways: {
-    personalLimit: '16 x 12 x 6 po (40 x 30 x 15 cm) jusqu’à 51 lb (23 kg)',
-    carryOnLimit: '22 x 18 x 10 po (56 x 45 x 25 cm) jusqu’à 51 lb (23 kg)',
-    checkedLimit: '35,5 x 29,5 x 16 po (90 x 75 x 43 cm), 51 lb (23 kg)',
-    carryOnWeightLimit: '51 lb (23 kg) par bagage — très généreux !',
-    checkedWeightLimit: '51 lb (23 kg) Économie ; 70 lb (32 kg) Club World / Première',
-    notes: 'L’une des franchises de poids en cabine les plus généreuses d’Europe : 23 kg (51 lb) pour le bagage de cabine et l’article personnel.'
+    personalLimit: '16 x 12 x 6 po (40 x 30 x 15 cm) jusqu’à 50 lb (23 kg)',
+    carryOnLimit: '22 x 18 x 10 po (56 x 45 x 25 cm) jusqu’à 50 lb (23 kg)',
+    checkedLimit: '35,5 x 29,5 x 16 po (90 x 75 x 43 cm), 50 lb (23 kg)',
+    carryOnWeightLimit: '50 lb (23 kg) par bagage — très généreux !',
+    checkedWeightLimit: '50 lb (23 kg) Économie ; 70 lb (32 kg) Club World / Première',
+    notes: 'L’une des franchises de poids en cabine les plus généreuses d’Europe : 23 kg (50 lb) pour le bagage de cabine et l’article personnel.'
   },
   airfrance: {
     personalLimit: '15,7 x 11,8 x 5,8 po (40 x 30 x 15 cm)',
@@ -1441,18 +1441,20 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   }
 
   const weightText = limits.carryOnWeightLimit
-    ? (limits.carryOnWeightLimit.toLowerCase().includes('aucune')
+    ? (/aucun(?:e)?\s+(?:limite|plafond)/i.test(limits.carryOnWeightLimit)
         ? 'n’impose aucune limite de poids fixe en cabine (le bagage doit pouvoir être hissé seul dans le coffre)'
         : `plafonne le poids en cabine à ${limits.carryOnWeightLimit.split(';')[0].trim()}`)
     : 'exige que le bagage entre seul dans le gabarit de porte';
   const personalText = limits.personalLimit.split(' — ')[0].trim();
   const firstChecked = formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency);
   const overweightText = formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency);
+  const is40LbCheckedCap = /^40\s*lbs?/i.test(limits.checkedWeightLimit || '');
+  const overweightRangeLabel = is40LbCheckedCap ? '41–70 lb (19–32 kg)' : '51–70 lb (24–32 kg)';
   const carryOnFeeNote = fees.carryOnFee > 0
     ? ` Les bagages de cabine en coffre entraînent des frais de ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets sans options.`
     : '';
 
-  return `${name} autorise un bagage de cabine jusqu’à ${limits.carryOnLimit} et ${weightText}.${carryOnFeeNote} Chaque passager peut aussi apporter un article personnel gratuit sous le siège (${personalText}). Les frais standards pour le 1er bagage enregistré sont de ${firstChecked}, et les bagages pesant 51–70 lb (24–32 kg) entraînent un supplément pour excédent de poids de ${overweightText}. Vérifié le ${fees.lastVerified}.`;
+  return `${name} autorise un bagage de cabine jusqu’à ${limits.carryOnLimit} et ${weightText}.${carryOnFeeNote} Chaque passager peut aussi apporter un article personnel gratuit sous le siège (${personalText}). Les frais standards pour le 1er bagage enregistré sont de ${firstChecked}, et les bagages pesant ${overweightRangeLabel} entraînent un supplément pour excédent de poids de ${overweightText}. Vérifié le ${fees.lastVerified}.`;
 }
 
 export function getLocalizedSplitBagUsdNotes(

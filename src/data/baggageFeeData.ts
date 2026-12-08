@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 // Static Airline Baggage Fee Reference Table for the 56 Allowance Engine Airlines
 // Brand rule: NEVER present static reference data as live.
 // Every estimate carries a last_verified date and official sources disclaimer.

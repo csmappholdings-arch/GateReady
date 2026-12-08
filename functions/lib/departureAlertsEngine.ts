@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 export type DepartureTrigger = '14_DAYS' | '7_DAYS' | '3_DAYS' | '24_HOURS';
 export type AlertLang = 'en-CA' | 'fr-CA';
 
@@ -18,6 +19,7 @@ export interface ServerAlertTripInput {
   departureDate: string;
   departureTime?: string;
   isArchived?: boolean;
+  isDemo?: boolean;
 }
 
 export interface SentMarkRecord {
@@ -136,6 +138,61 @@ export function parseDepartureTimestampMs(
   return Number.isNaN(utcMs) ? null : utcMs;
 }
 
+const TARGET_CALENDAR_DAYS_BY_TRIGGER: Record<DepartureTrigger, number> = {
+  '14_DAYS': 14,
+  '7_DAYS': 7,
+  '3_DAYS': 3,
+  '24_HOURS': 1
+};
+
+export function isDemoAlertTrip(trip?: { id?: string; isDemo?: boolean } | null): boolean {
+  if (!trip) return false;
+  if (trip.isDemo) return true;
+  return typeof trip.id === 'string' && trip.id.startsWith('demo-');
+}
+
+export function getCalendarDaysUntilDeparture(
+  departureDate?: string,
+  tzOffsetMinutes = 0,
+  nowMs = Date.now()
+): number | null {
+  if (!departureDate || typeof departureDate !== 'string') return null;
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(departureDate.trim());
+  if (!match) return null;
+  const depUtcMidnight = Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+  if (Number.isNaN(depUtcMidnight)) return null;
+  const safeOffset = Number.isFinite(tzOffsetMinutes)
+    ? Math.max(-840, Math.min(840, Math.round(tzOffsetMinutes)))
+    : 0;
+  const localNow = new Date(nowMs - safeOffset * 60 * 1000);
+  const localTodayUtcMidnight = Date.UTC(
+    localNow.getUTCFullYear(),
+    localNow.getUTCMonth(),
+    localNow.getUTCDate()
+  );
+  return Math.round((depUtcMidnight - localTodayUtcMidnight) / (24 * 60 * 60 * 1000));
+}
+
+export function isDepartureMarkDueInActiveWindow(params: {
+  departureDate: string;
+  departureTime?: string;
+  trigger: DepartureTrigger;
+  tzOffsetMinutes?: number;
+  nowMs?: number;
+}): boolean {
+  const nowMs = params.nowMs ?? Date.now();
+  const tzOffset = params.tzOffsetMinutes ?? 0;
+  const departureMs = parseDepartureTimestampMs(
+    params.departureDate,
+    params.departureTime,
+    tzOffset
+  );
+  if (departureMs === null || nowMs >= departureMs) return false;
+  const calendarDays = getCalendarDaysUntilDeparture(params.departureDate, tzOffset, nowMs);
+  if (calendarDays === null) return false;
+  return calendarDays === TARGET_CALENDAR_DAYS_BY_TRIGGER[params.trigger];
+}
+
 const MILESTONE_PREF_MAP: Record<DepartureTrigger, keyof ServerNotificationPrefs> = {
   '14_DAYS': 'fourteenDaysNotice',
   '7_DAYS': 'sevenDaysNotice',
@@ -174,13 +231,18 @@ export function computeMarksForSubscriber(
   const marks: DepartureMarkState[] = [];
 
   for (const trip of record.trips) {
-    if (!trip || trip.isArchived || !trip.departureDate) continue;
+    if (!trip || trip.isArchived || isDemoAlertTrip(trip) || !trip.departureDate) continue;
     const departureMs = parseDepartureTimestampMs(
       trip.departureDate,
       trip.departureTime,
       record.tzOffsetMinutes
     );
     if (departureMs === null) continue;
+    const calendarDays = getCalendarDaysUntilDeparture(
+      trip.departureDate,
+      record.tzOffsetMinutes,
+      nowMs
+    );
 
     for (const milestone of MILESTONE_OFFSETS_MS) {
       const scheduledMs = departureMs - milestone.offsetMs;
@@ -188,6 +250,7 @@ export function computeMarksForSubscriber(
       const sentInfo = sentMarks[markKey];
       const failedInfo = failedMarks[markKey];
       const toggleOn = Boolean(record.prefs.enabled && record.prefs[milestone.prefKey]);
+      const targetDays = TARGET_CALENDAR_DAYS_BY_TRIGGER[milestone.trigger];
 
       let status: DepartureMarkState['status'];
       if (sentInfo) {
@@ -200,7 +263,7 @@ export function computeMarksForSubscriber(
         status = 'FAILED';
       } else if (departureMs <= nowMs) {
         status = 'PAST';
-      } else if (scheduledMs <= nowMs) {
+      } else if (calendarDays !== null ? calendarDays < targetDays : scheduledMs <= nowMs) {
         status = 'MISSED';
       } else {
         status = 'SCHEDULED';
@@ -824,9 +887,20 @@ export async function processDueMarksForRecord(
     if (!toggleOn) continue;
     if (record.sentMarks[mark.markKey]) continue;
 
-    const scheduledMs = new Date(mark.scheduledAt).getTime();
-    const departureMs = new Date(mark.departureAt).getTime();
-    if (!(scheduledMs <= nowMs && nowMs < departureMs)) continue;
+    const trip = record.trips.find((t) => t.id === mark.tripId);
+    if (!trip || isDemoAlertTrip(trip)) continue;
+
+    if (
+      !isDepartureMarkDueInActiveWindow({
+        departureDate: trip.departureDate,
+        departureTime: trip.departureTime,
+        trigger: mark.trigger,
+        tzOffsetMinutes: record.tzOffsetMinutes,
+        nowMs
+      })
+    ) {
+      continue;
+    }
 
     dueMarksCount += 1;
 
@@ -854,9 +928,6 @@ export async function processDueMarksForRecord(
         continue;
       }
     }
-
-    const trip = record.trips.find((t) => t.id === mark.tripId);
-    if (!trip) continue;
 
     attemptedCount += 1;
     try {
@@ -947,7 +1018,15 @@ export function normalizeSyncPayload(body: any): {
 
   const rawTrips = Array.isArray(body?.trips) ? body.trips.slice(0, 50) : [];
   const trips: ServerAlertTripInput[] = rawTrips
-    .filter((t: any) => t && typeof t === 'object' && typeof t.id === 'string' && typeof t.departureDate === 'string')
+    .filter(
+      (t: any) =>
+        t &&
+        typeof t === 'object' &&
+        typeof t.id === 'string' &&
+        typeof t.departureDate === 'string' &&
+        !t.isDemo &&
+        !String(t.id).startsWith('demo-')
+    )
     .map((t: any) => ({
       id: String(t.id).slice(0, 128),
       name: String(t.name || 'Trip').slice(0, 140),
@@ -956,7 +1035,8 @@ export function normalizeSyncPayload(body: any): {
       travelType: typeof t.travelType === 'string' ? t.travelType.slice(0, 32) : undefined,
       departureDate: String(t.departureDate).slice(0, 20),
       departureTime: typeof t.departureTime === 'string' ? t.departureTime.slice(0, 16) : undefined,
-      isArchived: Boolean(t.isArchived)
+      isArchived: Boolean(t.isArchived),
+      isDemo: Boolean(t.isDemo)
     }));
 
   return { subscriberKey, email, lang, tzOffsetMinutes, prefs, trips };

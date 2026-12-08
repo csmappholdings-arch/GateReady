@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 import firebaseConfig from '../../firebase-applet-config.json';
 
 export type PaidTier = 'SILVER' | 'GOLD' | 'PLATINUM';
@@ -695,7 +696,6 @@ export async function handleCreateCheckoutSession(params: {
     const form = new URLSearchParams();
     form.set('mode', 'subscription');
     form.set('ui_mode', 'hosted_page');
-    form.set('managed_payments[enabled]', 'true');
     form.set('line_items[0][price]', priceId);
     form.set('line_items[0][quantity]', '1');
     form.set('success_url', successUrl);
@@ -754,7 +754,6 @@ export async function handleCreateCheckoutSession(params: {
       };
     }
 
-    const managedPaymentsActive = session?.managed_payments?.enabled !== false;
     console.log(
       JSON.stringify({
         event: 'checkout_session_created',
@@ -763,7 +762,7 @@ export async function handleCreateCheckoutSession(params: {
         tier,
         cycle,
         lang,
-        managedPaymentsEnabled: session?.managed_payments?.enabled ?? true
+        currency: 'cad'
       })
     );
 
@@ -772,7 +771,7 @@ export async function handleCreateCheckoutSession(params: {
       body: {
         id: session.id,
         url: session.url,
-        managed_payments: { enabled: managedPaymentsActive }
+        currency: 'cad'
       }
     };
   } catch (err: any) {
@@ -824,7 +823,7 @@ export async function handleCheckoutSessionStatus(params: {
         tier,
         cycle,
         customer_email: session.customer_details?.email || session.customer_email || null,
-        managed_payments: session.managed_payments ?? null
+        currency: session.currency || 'cad'
       }
     };
   } catch (err: any) {

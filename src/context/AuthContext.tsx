@@ -165,7 +165,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     setError(null);
     const fr = isFrenchEnv();
     try {
-      await fbSignUpWithEmail(email, pass, name);
+      await fbSignUpWithEmail(email, pass, name, fr ? 'fr-CA' : 'en-CA');
     } catch (err: any) {
       console.error('Email sign-up failed:', err);
       let msg = err.message || (fr ? 'Impossible de créer le compte' : 'Failed to create account');
@@ -273,7 +273,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     if (!user) throw new Error(fr ? 'Aucun utilisateur n’est actuellement connecté.' : 'No user is currently signed in.');
     setError(null);
     try {
-      await fbResendVerificationEmail(user);
+      await fbResendVerificationEmail(user, fr ? 'fr-CA' : 'en-CA');
     } catch (err: any) {
       console.error('Failed to resend verification email:', err);
       const msg = err.message || (fr ? 'Échec de l’envoi du courriel de vérification.' : 'Failed to send verification email.');

@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getLiquidsPassLabel } from '../constants/uiLabels';
 
 export type ShowcaseTabId = 'dashboard' | 'baggage' | 'packing' | 'qr-tags' | 'readiness';
 
@@ -361,7 +362,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
               </div>
             </div>
             <span className="px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 font-bold text-[10px]">
-              {isFr ? 'Liquides conformes' : 'Liquids Pass'}
+              {getLiquidsPassLabel(isFr)}
             </span>
           </div>
 

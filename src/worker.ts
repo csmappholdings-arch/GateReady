@@ -1,3 +1,4 @@
+// PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 import {
   StripeWorkerEnv,
   extractBearerTokenFromHeaders,
@@ -19,7 +20,8 @@ import {
 import {
   EmailHandlersEnv,
   handleCompanionInviteEmailRequest,
-  handleSendPackingListRequest
+  handleSendPackingListRequest,
+  handleSendVerificationEmailRequest
 } from '../functions/lib/emailHandlers';
 
 export interface AssetsFetcher {
@@ -293,6 +295,34 @@ async function handleApiRequest(request: Request, env: WorkerEnv, pathname: stri
       break;
     }
 
+    case '/api/send-verification-email': {
+      if (method !== 'POST') {
+        response = methodNotAllowed(['POST', 'OPTIONS']);
+        break;
+      }
+      const parsed = await parseJsonBody(request);
+      if (!parsed.ok) {
+        response = apiJson({ ok: false, error: 'Invalid JSON request body.' }, 400);
+        break;
+      }
+      try {
+        const bearerToken = extractBearerToken(request) || null;
+        const result = await handleSendVerificationEmailRequest({
+          env,
+          body: parsed.data,
+          bearerToken
+        });
+        response = apiJson(result.body, result.status);
+      } catch (err: any) {
+        console.error('[Worker /api/send-verification-email] Error:', err);
+        response = apiJson(
+          { ok: false, error: err?.message || 'Failed to dispatch verification email.' },
+          500
+        );
+      }
+      break;
+    }
+
     default: {
       response = apiJson({ error: 'API endpoint not found.' }, 404);
       break;
@@ -323,6 +353,13 @@ export default {
 
     if (pathname === '/api' || pathname.startsWith('/api/')) {
       return handleApiRequest(request, env, pathname);
+    }
+
+    if (pathname === '/guides' || pathname === '/guides/' || pathname === '/airline-guides' || pathname === '/airline-guides/') {
+      return Response.redirect(new URL(`/airlines/${url.search}`, url.origin).toString(), 301);
+    }
+    if (pathname === '/fr/guides' || pathname === '/fr/guides/' || pathname === '/fr/airline-guides' || pathname === '/fr/airline-guides/') {
+      return Response.redirect(new URL(`/fr/airlines/${url.search}`, url.origin).toString(), 301);
     }
 
     if (!env?.ASSETS || typeof env.ASSETS.fetch !== 'function') {

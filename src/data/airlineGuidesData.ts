@@ -67,7 +67,7 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   }
 
   const weightText = limits.carryOnWeightLimit
-    ? (limits.carryOnWeightLimit.toLowerCase().includes('no ')
+    ? (/no\s+(?:fixed\s+|strict\s+|numeric\s+)?(?:weight\s+|numeric\s+)?limit/i.test(limits.carryOnWeightLimit)
         ? 'has no fixed carry-on weight limit (bag must be lifted into the overhead bin unassisted)'
         : `caps carry-on weight at ${limits.carryOnWeightLimit.split(';')[0].trim()}`)
     : 'requires bags to fit gate sizers unassisted';
@@ -76,11 +76,13 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   const overweightText = fees.currencySymbol.includes(fees.currency)
     ? `${fees.currencySymbol}${fees.overweightFee51to70lbs}`
     : `${fees.currencySymbol}${fees.overweightFee51to70lbs} ${fees.currency}`;
+  const is40LbCheckedCap = /^40\s*lbs?/i.test(limits.checkedWeightLimit || '');
+  const overweightRangeLabel = is40LbCheckedCap ? '41–70 lbs (19–32 kg)' : '51–70 lbs (24–32 kg)';
   const carryOnFeeNote = fees.carryOnFee > 0
     ? ` Standard overhead carry-on bags incur a ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} fee on unbundled tickets.`
     : '';
 
-  return `${name} permits carry-on bags up to ${limits.carryOnLimit} and ${weightText}.${carryOnFeeNote} Each passenger may also bring a free under-seat personal item (${personalText}). The standard 1st checked bag fee is ${firstChecked}, and checked bags weighing 51–70 lbs (24–32 kg) incur a ${overweightText} overweight surcharge. Verified ${fees.lastVerified}.`;
+  return `${name} permits carry-on bags up to ${limits.carryOnLimit} and ${weightText}.${carryOnFeeNote} Each passenger may also bring a free under-seat personal item (${personalText}). The standard 1st checked bag fee is ${firstChecked}, and checked bags weighing ${overweightRangeLabel} incur a ${overweightText} overweight surcharge. Verified ${fees.lastVerified}.`;
 }
 
 const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
@@ -357,7 +359,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     limits: airlineLimits.find((l) => l.id === 'britishairways')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'britishairways')!,
     title: 'British Airways Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'British Airways baggage allowance: generous 51 lbs (23 kg) carry-on limit (22 x 18 x 10 in) plus 51 lbs personal item, checked baggage limits (23 kg / 32 kg), and fees.',
+    metaDescription: 'British Airways baggage allowance: generous 50 lbs (23 kg) carry-on limit (22 x 18 x 10 in) plus 50 lbs personal item, checked baggage limits (23 kg / 32 kg), and fees.',
     keywords: 'British Airways baggage allowance, BA carry on weight limit 23kg, British Airways baggage fees, British Airways checked bag dimensions, BA Hand Baggage Only',
     h1: 'British Airways Baggage Allowance & Fee Guide'
   },

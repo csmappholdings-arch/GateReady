@@ -49,9 +49,7 @@ export function getStripePublishableKey(): string {
 export interface HostedCheckoutSessionResponse {
   id: string;
   url: string;
-  managed_payments?: {
-    enabled: boolean;
-  };
+  currency?: string;
 }
 
 export async function requestCheckoutSessionInit(params: {
@@ -76,7 +74,7 @@ export async function requestCheckoutSessionInit(params: {
   const data = (await resp.json().catch(() => null)) as {
     id?: string;
     url?: string;
-    managed_payments?: { enabled: boolean };
+    currency?: string;
     error?: string;
   } | null;
 
@@ -87,7 +85,7 @@ export async function requestCheckoutSessionInit(params: {
   return {
     id: data.id || '',
     url: data.url,
-    managed_payments: data.managed_payments
+    currency: data.currency
   };
 }
 
