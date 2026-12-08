@@ -1,5 +1,5 @@
 import { AppLang } from './config';
-import { AirlineGuideItem } from '../data/airlineGuidesData';
+import { AirlineGuideItem, getBaselineFirstBagContext } from '../data/airlineGuidesData';
 import { AirlineFeeData, BagFeeCalculationResult, getSplitBagUsdNotes, AIRLINE_BAGGAGE_FEES } from '../data/baggageFeeData';
 import { AirlineFareFamily } from '../data/airlineFareFamilies';
 import { getRouteRegionShortLabel } from '../data/routeRegions';
@@ -1398,7 +1398,7 @@ export function getLocalizedAirlineGuide(guide: AirlineGuideItem, lang: AppLang)
     const dimMatch = localizedLimits.carryOnLimit.match(/\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*(?:po|in|cm)/i);
     const shortDim = dimMatch ? dimMatch[0].trim() : localizedLimits.carryOnLimit.split(',')[0].split('(')[0].trim();
     const firstBag = formatAirlineFeeFr(localizedFees.firstCheckedFee, localizedFees.currencySymbol, localizedFees.currency);
-    metaDescription = `Franchise et frais de bagages ${guide.name} — cabine ${shortDim}, 1er bagage enregistré ${firstBag}. Vérifié le ${localizedFees.lastVerified}.`;
+    metaDescription = `Franchise et frais de bagages ${guide.name} — cabine ${shortDim}, 1er bagage enregistré ${firstBag} (${getBaselineFirstBagContext(guide.id, 'fr-CA')}). Vérifié le ${localizedFees.lastVerified}.`;
   }
 
   return {
@@ -1421,7 +1421,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   }
 
   if (id === 'flair') {
-    return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets Bare Fare (inclus avec les forfaits Bundle). Les bagages enregistrés jusqu’à 50 lb (23 kg) et 62 po linéaires (158 cm) commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} pour le 1er bagage (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} pour excédent de 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+    return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets Bare Fare sur les vols Canada, É.-U. et Soleil (inclus avec les forfaits Bundle). Les bagages enregistrés jusqu’à 50 lb (23 kg) et 62 po linéaires (158 cm) commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne pour le 1er bagage sur Tarif Bare (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} pour excédent de 51–70 lb). Vérifié le ${fees.lastVerified}.`;
   }
 
   if (id === 'finnair') {
@@ -1447,6 +1447,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
     : 'exige que le bagage entre seul dans le gabarit de porte';
   const personalText = limits.personalLimit.split(' — ')[0].trim();
   const firstChecked = formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency);
+  const firstBagContext = getBaselineFirstBagContext(id, 'fr-CA');
   const overweightText = formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency);
   const is40LbCheckedCap = /^40\s*lbs?/i.test(limits.checkedWeightLimit || '');
   const overweightRangeLabel = is40LbCheckedCap ? '41–70 lb (19–32 kg)' : '51–70 lb (24–32 kg)';
@@ -1454,7 +1455,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
     ? ` Les bagages de cabine en coffre entraînent des frais de ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets sans options.`
     : '';
 
-  return `${name} autorise un bagage de cabine jusqu’à ${limits.carryOnLimit} et ${weightText}.${carryOnFeeNote} Chaque passager peut aussi apporter un article personnel gratuit sous le siège (${personalText}). Les frais standards pour le 1er bagage enregistré sont de ${firstChecked}, et les bagages pesant ${overweightRangeLabel} entraînent un supplément pour excédent de poids de ${overweightText}. Vérifié le ${fees.lastVerified}.`;
+  return `${name} autorise un bagage de cabine jusqu’à ${limits.carryOnLimit} et ${weightText}.${carryOnFeeNote} Chaque passager peut aussi apporter un article personnel gratuit sous le siège (${personalText}). Les frais de base pour le 1er bagage enregistré (${firstBagContext}) sont de ${firstChecked}, et les bagages pesant ${overweightRangeLabel} entraînent un supplément pour excédent de poids de ${overweightText}. Vérifié le ${fees.lastVerified}.`;
 }
 
 export function getLocalizedSplitBagUsdNotes(
@@ -1462,14 +1463,30 @@ export function getLocalizedSplitBagUsdNotes(
   lang: AppLang
 ): { firstBagNote: string; secondBagNote: string } {
   const split = getSplitBagUsdNotes(feeData);
-  if (lang === 'en-CA') return split;
+  const routeFareContext = getBaselineFirstBagContext(feeData.airlineId, lang);
+
+  if (lang === 'en-CA') {
+    const firstBagNote =
+      split.firstBagNote && split.firstBagNote !== 'Standard economy ticket'
+        ? `${routeFareContext} · ${split.firstBagNote}`
+        : routeFareContext;
+    return {
+      firstBagNote,
+      secondBagNote: split.secondBagNote
+    };
+  }
+
   const translateCommon = (txt: string) => {
     if (txt === 'Standard economy ticket') return 'Billet économique standard';
     if (txt === 'Online rate (airport desk fees may be higher)') return 'Tarif en ligne (plus élevé au comptoir de l’aéroport)';
     return txt.replace(/^approx /i, 'env. ');
   };
+  const firstBagNote =
+    split.firstBagNote && split.firstBagNote !== 'Standard economy ticket'
+      ? `${routeFareContext} · ${translateCommon(split.firstBagNote)}`
+      : routeFareContext;
   return {
-    firstBagNote: translateCommon(split.firstBagNote),
+    firstBagNote,
     secondBagNote: translateCommon(split.secondBagNote)
   };
 }
@@ -1814,7 +1831,7 @@ export function getAirlineGuideFaqs(rawGuide: AirlineGuideItem, lang: AppLang): 
       },
       {
         question: `Combien coûte un bagage enregistré chez ${guide.name} ?`,
-        answer: `Pour les passagers en classe Économie standard, le premier bagage enregistré est de ${formatCheckedFee(guide.fees.firstCheckedFee)}, et le deuxième bagage enregistré est de ${formatCheckedFee(guide.fees.secondCheckedFee)}. Les passagers des cabines supérieures bénéficient souvent de bagages gratuits supplémentaires.`
+        answer: `Tarif de base (${getBaselineFirstBagContext(rawGuide.id, lang)}) : le premier bagage enregistré est de ${formatCheckedFee(guide.fees.firstCheckedFee)}, et le deuxième bagage enregistré est de ${formatCheckedFee(guide.fees.secondCheckedFee)}. Les passagers des cabines supérieures bénéficient souvent de bagages gratuits supplémentaires.`
       },
       {
         question: `Comment GateReady aide-t-il à préparer ses bagages pour ${guide.name} ?`,
@@ -1834,7 +1851,7 @@ export function getAirlineGuideFaqs(rawGuide: AirlineGuideItem, lang: AppLang): 
     },
     {
       question: `How much does a checked bag cost on ${guide.name}?`,
-      answer: `For standard Economy passengers, the first checked bag is ${formatCheckedFee(guide.fees.firstCheckedFee)}, and the second checked bag is ${formatCheckedFee(guide.fees.secondCheckedFee)}. Premium cabin passengers often receive additional complimentary luggage.`
+      answer: `Baseline fare (${getBaselineFirstBagContext(rawGuide.id, lang)}): the first checked bag is ${formatCheckedFee(guide.fees.firstCheckedFee)}, and the second checked bag is ${formatCheckedFee(guide.fees.secondCheckedFee)}. Premium cabin passengers often receive additional complimentary luggage.`
     },
     {
       question: `How does GateReady help with ${guide.name} packing?`,

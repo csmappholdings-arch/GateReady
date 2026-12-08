@@ -234,9 +234,11 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     );
   }
 
+  const hasDisplayUtility = /(?:^|\s)(?:hidden|block|flex|inline-flex|grid|inline-block)\b/.test(className);
+
   return (
     <div
-      className={`inline-flex items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-extrabold shrink-0 ${className}`}
+      className={`${hasDisplayUtility ? '' : 'inline-flex '}items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-extrabold shrink-0 ${className}`.trim()}
       aria-label={lang === 'fr-CA' ? 'Changer de langue' : 'Switch language'}
     >
       <a

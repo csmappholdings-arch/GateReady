@@ -6,6 +6,7 @@ import {
   AirlineGuideItem,
   buildAirlineDirectSummary,
   formatAirlineFee,
+  getBaselineFirstBagContext,
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
 import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/airlineFareFamilies';
@@ -618,7 +619,8 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
             : (isFr ? 'Règle applicable' : 'Rule applies')}
         </td>
         <td class="py-3 px-4 font-black text-purple-700">
-          ${fmtFee(a.fees.firstCheckedFee, a.fees.currencySymbol, a.fees.currency, lang)}
+          <div>${fmtFee(a.fees.firstCheckedFee, a.fees.currencySymbol, a.fees.currency, lang)}</div>
+          <div class="text-[10px] font-normal text-slate-500 whitespace-normal max-w-[220px] leading-snug mt-0.5">${getBaselineFirstBagContext(a.id, lang)}</div>
         </td>
         <td class="py-3 px-4 text-emerald-700 font-semibold whitespace-nowrap">${
           isFr ? `Vérifié le ${a.fees.lastVerified}` : `Verified ${a.fees.lastVerified}`
@@ -698,7 +700,10 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
         ${isArchived ? `<span class="ml-1.5 text-[9px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">${isFr ? 'Archivée' : 'Archived'}</span>` : ''}
       </td>
       <td class="py-3 px-4 ${g.fees.carryOnFee === 0 ? 'text-emerald-700' : 'text-amber-800'} font-bold whitespace-nowrap">${fmtFee(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency, lang)}</td>
-      <td class="py-3 px-4 font-bold whitespace-nowrap">${fmtFee(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency, lang)}</td>
+      <td class="py-3 px-4 font-bold">
+        <div class="whitespace-nowrap">${fmtFee(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency, lang)}</div>
+        <div class="text-[10px] font-normal text-slate-500 whitespace-normal max-w-[220px] leading-snug mt-0.5">${getBaselineFirstBagContext(g.id, lang)}</div>
+      </td>
       <td class="py-3 px-4 whitespace-nowrap">${fmtFee(g.fees.secondCheckedFee, g.fees.currencySymbol, g.fees.currency, lang)}</td>
       <td class="py-3 px-4 text-rose-600 font-bold whitespace-nowrap">+${fmtFee(g.fees.overweightFee51to70lbs, g.fees.currencySymbol, g.fees.currency, lang)}</td>
       <td class="py-3 px-4 text-emerald-700 font-semibold whitespace-nowrap">${g.fees.lastVerified}</td>

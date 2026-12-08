@@ -4,6 +4,7 @@ import {
   ACTIVE_AIRLINE_COUNT,
   ARCHIVED_AIRLINE_COUNT,
   TOTAL_AIRLINE_POLICY_ENTRIES,
+  getBaselineFirstBagContext,
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
 import {
@@ -248,21 +249,26 @@ export const AirlineIndexPage: React.FC = () => {
                       </span>
                     </div>
 
-                    <div className="flex items-start justify-between gap-2">
-                      <span className="text-slate-500 shrink-0">
-                        {isFr ? '1er bagage enregistré :' : '1st Checked Bag:'}
-                      </span>
-                      <span className="font-black text-purple-700">
-                        {isFr
-                          ? item.fees.firstCheckedFee === 0
-                            ? 'GRATUIT (0 $)'
-                            : formatAirlineFeeFr(item.fees.firstCheckedFee, item.fees.currencySymbol, item.fees.currency)
-                          : item.fees.firstCheckedFee === 0
-                            ? 'FREE ($0)'
-                            : item.fees.currencySymbol.includes(item.fees.currency)
-                              ? `${item.fees.currencySymbol}${item.fees.firstCheckedFee}`
-                              : `${item.fees.currencySymbol}${item.fees.firstCheckedFee} ${item.fees.currency}`}
-                      </span>
+                    <div className="space-y-0.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="text-slate-500 shrink-0">
+                          {isFr ? '1er bagage enregistré :' : '1st Checked Bag:'}
+                        </span>
+                        <span className="font-black text-purple-700 text-right">
+                          {isFr
+                            ? item.fees.firstCheckedFee === 0
+                              ? 'GRATUIT (0 $)'
+                              : formatAirlineFeeFr(item.fees.firstCheckedFee, item.fees.currencySymbol, item.fees.currency)
+                            : item.fees.firstCheckedFee === 0
+                              ? 'FREE ($0)'
+                              : item.fees.currencySymbol.includes(item.fees.currency)
+                                ? `${item.fees.currencySymbol}${item.fees.firstCheckedFee}`
+                                : `${item.fees.currencySymbol}${item.fees.firstCheckedFee} ${item.fees.currency}`}
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-500 text-right leading-snug">
+                        {getBaselineFirstBagContext(item.id, lang)}
+                      </div>
                     </div>
                   </div>
                 </div>

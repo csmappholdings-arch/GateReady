@@ -1062,7 +1062,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     {isFr ? 'Cabine : Gratuit (Standard+) / Base AN article personnel seulement' : 'Carry-on: Free (Standard+) / Basic NA personal only'}
                   </div>
                   <div className="text-[11px] font-semibold text-purple-600">
-                    {isFr ? 'Enregistré : 45 $ CAD 1er sac · 60 $ CAD 2e sac' : 'Checked: $45 CAD 1st bag · $60 CAD 2nd bag'}
+                    {isFr
+                      ? 'Enregistré : 45 $ CAD 1er sac · 60 $ CAD 2e (Écono Base/Standard Amérique du Nord et Soleil ; Base Transatlantique : 90 $ CAD · Flex+ : 0 $)'
+                      : 'Checked: $45 CAD 1st bag · $60 CAD 2nd (Basic/Standard North America & Sun; Transatlantic Basic: $90 CAD · Flex+: $0)'}
                   </div>
                 </div>
 
@@ -1075,7 +1077,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     {isFr ? 'Cabine : Gratuit (Écono+) / UltraBase exclu' : 'Carry-on: Free (Econo+) / UltraBasic excluded'}
                   </div>
                   <div className="text-[11px] font-semibold text-purple-600">
-                    {isFr ? 'Enregistré : ~40 $ CAD prépayé 1er sac (ÉconoFlex 1er gratuit)' : 'Checked: ~$40 CAD prepaid 1st bag (EconoFlex 1st free)'}
+                    {isFr
+                      ? 'Enregistré : ~40 $ CAD prépayé 1er sac (Écono Canada, É.-U. et Soleil ; Écono Transatlantique : 45 $ CAD · ÉconoFlex et Asie : 0 $)'
+                      : 'Checked: ~$40 CAD prepaid 1st bag (Econo Canada, US & Sun; Transatlantic Econo: $45 CAD · EconoFlex & Asia: $0)'}
                   </div>
                 </div>
 
@@ -1088,7 +1092,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     {isFr ? 'Économie de base : pas de valise à roulettes en cabine' : 'Basic Economy: No overhead roller'}
                   </div>
                   <div className="text-[11px] font-semibold text-purple-600">
-                    {isFr ? 'Frais à la porte : 75 $ · Enregistré prépayé 45 $' : 'Gate-handling fee: $75 · Checked $45 prepaid'}
+                    {isFr
+                      ? 'Frais à la porte : 75 $ · Enregistré prépayé : 45 $ (Base/Économie É.-U. et Amérique du Nord ; Long-courrier Europe/Asie/Am. du Sud : 0 $)'
+                      : 'Gate-handling fee: $75 · Checked $45 prepaid (Basic/Economy US & North America; Long-haul Europe/Asia/SA: $0)'}
                   </div>
                 </div>
 
@@ -1101,7 +1107,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     {isFr ? 'Cabine : Gratuit (22 x 14 x 9 po, aucune limite de poids)' : 'Carry-on: Free (22 x 14 x 9 in, no weight limit)'}
                   </div>
                   <div className="text-[11px] font-semibold text-purple-600">
-                    {isFr ? 'Enregistré : 45 $ 1er sac · 55 $ 2e sac' : 'Checked: $45 1st bag · $55 2nd bag'}
+                    {isFr
+                      ? 'Enregistré : 45 $ 1er sac · 55 $ 2e (Base/Cabine Principale É.-U. et Amérique du Nord ; Transatlantique/Asie Cabine Principale : 0 $)'
+                      : 'Checked: $45 1st bag · $55 2nd (Basic/Main Cabin US & North America; Transatlantic/Asia Main Cabin: $0)'}
                   </div>
                 </div>
               </div>

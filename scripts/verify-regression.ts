@@ -12,11 +12,13 @@ import {
   ARCHIVED_AIRLINE_COUNT,
   TOTAL_AIRLINE_POLICY_ENTRIES,
   buildAirlineDirectSummary,
-  getAirlineGuideById
+  getAirlineGuideById,
+  getBaselineFirstBagContext
 } from '../src/data/airlineGuidesData';
 import {
   buildAirlineDirectSummaryFr,
-  getLocalizedAirlineGuide
+  getLocalizedAirlineGuide,
+  getLocalizedSplitBagUsdNotes
 } from '../src/i18n/airlinesFr';
 import {
   computeMarksForSubscriber,
@@ -29,7 +31,8 @@ import {
 } from '../functions/lib/stripeWorker';
 import {
   CLOUD_SYNC_LABEL,
-  LIQUIDS_PASS_LABEL
+  LIQUIDS_PASS_LABEL,
+  getLiquidsPassLabel
 } from '../src/constants/uiLabels';
 import {
   computeBagWeightStatus,
@@ -208,12 +211,14 @@ check('Stripe Checkout CAD lock and all 6 paid SKUs preserved', () => {
   assert.equal(STRIPE_PRICE_ENV_NAMES.PLATINUM.yearly, 'STRIPE_PRICE_PLATINUM_YEARLY');
 });
 
-// 4. Canonical UI Labels
-check('Canonical Liquids Pass and Cloud Sync labels across codebase', () => {
+// 4. Canonical UI Labels & Email Avatar Labeling
+check('Canonical Liquids Pass, Cloud Sync labels & non-Google avatar protection', () => {
   assert.equal(LIQUIDS_PASS_LABEL.en, 'Liquids Pass');
   assert.equal(LIQUIDS_PASS_LABEL.fr, 'Liquides conformes');
   assert.equal(CLOUD_SYNC_LABEL.en, 'Cloud Sync');
   assert.equal(CLOUD_SYNC_LABEL.fr, 'Synchro infonuagique');
+  assert.equal(getLiquidsPassLabel(false, '3.4 oz'), 'Liquids Pass');
+  assert.equal(getLiquidsPassLabel(true, '100 ml'), 'Liquides conformes');
 
   const srcFiles = listAllSourceFiles('src', ['.ts', '.tsx']);
   for (const rel of srcFiles) {
@@ -223,7 +228,15 @@ check('Canonical Liquids Pass and Cloud Sync labels across codebase', () => {
       false,
       `Found banned label "Liquids certified" in ${rel}`
     );
+    assert.equal(
+      /Multi-Device Cloud Sync Included/i.test(content),
+      false,
+      `Found drifted label "Multi-Device Cloud Sync Included" in ${rel}`
+    );
   }
+
+  const headerSrc = readRepoFile('src/components/Header.tsx');
+  assert.ok(headerSrc.includes("providerId === 'google.com'"), 'Header.tsx must gate "Google Account" strictly by google.com provider');
 });
 
 // 5. ANA / JAL Combined 22 lb / 10 kg Cabin Pool
@@ -359,6 +372,100 @@ check('wrangler.toml 10 required secrets, keep_vars, PROTECTED.md & protected fi
   const headerSrc = readRepoFile('src/components/Header.tsx');
   assert.ok(!headerSrc.includes('Free Month pill'), 'Do not restore removed Free Month header pill');
   assert.ok(headerSrc.includes('Log In / Create Account'), 'Header must preserve "Log In / Create Account" label');
+});
+
+// 9. Fee Route Region & Fare Family Context Across All 56 Airlines (EN + FR)
+check('Route region & fare family context on all 56 airlines across guides, index, calculator, homepage & SSR HTML', () => {
+  for (const guide of AIRLINE_GUIDES) {
+    const ctxEn = getBaselineFirstBagContext(guide.id, 'en-CA');
+    const ctxFr = getBaselineFirstBagContext(guide.id, 'fr-CA');
+    assert.ok(!/Standard Economy fare on primary routes/.test(ctxEn), `Airline ${guide.id} fell back to generic EN fee context`);
+    assert.ok(!/Tarif Économie standard sur liaisons principales/.test(ctxFr), `Airline ${guide.id} fell back to generic FR fee context`);
+
+    const splitEn = getLocalizedSplitBagUsdNotes(guide.fees, 'en-CA');
+    const splitFr = getLocalizedSplitBagUsdNotes(guide.fees, 'fr-CA');
+    assert.ok(splitEn.firstBagNote.includes(ctxEn), `${guide.id} EN checked table note missing route+fare context`);
+    assert.ok(splitFr.firstBagNote.includes(ctxFr), `${guide.id} FR checked table note missing route+fare context`);
+  }
+
+  const acCtx = getBaselineFirstBagContext('aircanada', 'en-CA');
+  assert.ok(acCtx.includes('North America & Sun') && acCtx.includes('Transatlantic Basic: CAD $90'), `Air Canada context incomplete: ${acCtx}`);
+  const wjCtx = getBaselineFirstBagContext('westjet', 'en-CA');
+  assert.ok(wjCtx.includes('Econo prepaid') && wjCtx.includes('Canada, US & Sun') && wjCtx.includes('Transatlantic'), `WestJet context incomplete: ${wjCtx}`);
+
+  const landingSrc = readRepoFile('src/components/LandingHero.tsx');
+  assert.ok(landingSrc.includes('Basic/Standard North America & Sun') && landingSrc.includes('Transatlantic Basic: $90 CAD'), 'LandingHero.tsx missing Air Canada route+fare comparison');
+  assert.ok(landingSrc.includes('Econo Canada, US & Sun') && landingSrc.includes('Transatlantic Econo: $45 CAD'), 'LandingHero.tsx missing WestJet route+fare comparison');
+
+  const indexSrc = readRepoFile('src/pages/AirlineIndexPage.tsx');
+  const calcSrc = readRepoFile('src/pages/BaggageFeeCalculatorPage.tsx');
+  const guideHtmlSrc = readRepoFile('src/pages/serverGuidesHtml.ts');
+  assert.ok(indexSrc.includes('getBaselineFirstBagContext('), 'AirlineIndexPage must render getBaselineFirstBagContext');
+  assert.ok(calcSrc.includes('getBaselineFirstBagContext('), 'BaggageFeeCalculatorPage must render getBaselineFirstBagContext');
+  assert.ok(guideHtmlSrc.includes('getBaselineFirstBagContext('), 'serverGuidesHtml must render getBaselineFirstBagContext');
+});
+
+// 10. Signed-In Banner Guard & Pricing Currency Clarity (CA$ / CAD)
+check('Signed-in MobileSyncBanner guard and CA$ / $ CA pricing currency clarity (EN + FR)', () => {
+  const bannerSrc = readRepoFile('src/components/MobileSyncBanner.tsx');
+  assert.ok(bannerSrc.includes('cachedUser') && bannerSrc.includes('hasCachedAuth'), 'MobileSyncBanner.tsx must hide on cachedUser / hasCachedAuth as well as user');
+
+  const pricingSrc = readRepoFile('src/pages/PricingPage.tsx');
+  const serverPagesSrc = readRepoFile('src/pages/serverPagesHtml.ts');
+  const pagesFrSrc = readRepoFile('src/i18n/pagesFr.ts');
+  assert.ok(pricingSrc.includes('billed in Canadian dollars (CA$ / CAD)') && pricingSrc.includes('CA$19.99'), 'PricingPage.tsx must clearly state CA$ / CAD billing');
+  assert.ok(pricingSrc.includes('facturés en dollars canadiens ($ CA / CAD)'), 'PricingPage.tsx FR must clearly state $ CA / CAD billing');
+  assert.ok(serverPagesSrc.includes('CA$19.99') && serverPagesSrc.includes('Canadian dollars (CA$ / CAD)'), 'SSR Pricing HTML must state CA$ / CAD');
+  assert.ok(pagesFrSrc.includes('19,99 $ CA') && pagesFrSrc.includes('dollars canadiens ($ CA / CAD)'), 'SSR FR Pricing HTML must state $ CA / CAD');
+});
+
+// 11. Homepage Scales/Tariff Wording Honesty & Dec 6 + Dec 8 Bilingual Changelog
+check('Homepage software scales & static 2026 table wording, plus Dec 6 & Dec 8 changelogs (EN + FR)', () => {
+  const showcasesSrc = readRepoFile('src/components/RealUiShowcases.tsx');
+  assert.ok(
+    showcasesSrc.includes('Software weight meters') && showcasesSrc.includes('no physical scale required'),
+    'RealUiShowcases.tsx must clarify Smart Luggage Scales are software meters with no physical scale required'
+  );
+  assert.ok(
+    showcasesSrc.includes('Jauges de poids logicielles') && showcasesSrc.includes('aucune balance physique requise'),
+    'RealUiShowcases.tsx FR must clarify software weight meters require no physical scale'
+  );
+
+  const previewSrc = readRepoFile('src/components/InteractiveTripPreview.tsx');
+  assert.equal(/Instant allowance lookup/i.test(previewSrc), false, 'InteractiveTripPreview.tsx must not claim Instant allowance lookup live tariff feeds');
+  assert.ok(previewSrc.includes('static published 2026 airline baggage tables'), 'InteractiveTripPreview.tsx must describe static published 2026 tables');
+
+  const changelogSrc = readRepoFile('src/pages/ChangelogPage.tsx');
+  const serverPagesSrc = readRepoFile('src/pages/serverPagesHtml.ts');
+  const pagesFrSrc = readRepoFile('src/i18n/pagesFr.ts');
+  for (const label of ['December 8, 2026', 'December 6, 2026']) {
+    assert.ok(changelogSrc.includes(label), `ChangelogPage.tsx missing EN entry "${label}"`);
+    assert.ok(serverPagesSrc.includes(label), `serverPagesHtml.ts missing EN entry "${label}"`);
+  }
+  for (const label of ['8 décembre 2026', '6 décembre 2026']) {
+    assert.ok(changelogSrc.includes(label), `ChangelogPage.tsx missing FR entry "${label}"`);
+    assert.ok(pagesFrSrc.includes(label), `pagesFr.ts missing FR entry "${label}"`);
+  }
+});
+
+// 12. Narrow Viewport Responsive Guards (540px / 390px / Desktop)
+check('Responsive header & trip-creator dialog guards for 540px and 390px viewports', () => {
+  const langCtxSrc = readRepoFile('src/i18n/LanguageContext.tsx');
+  assert.ok(langCtxSrc.includes('hasDisplayUtility'), 'LanguageSwitcher must not force inline-flex when caller passes responsive display class');
+
+  const headerSrc = readRepoFile('src/components/Header.tsx');
+  assert.ok(headerSrc.includes('min-[480px]:inline-flex') && headerSrc.includes('hidden lg:inline'), 'Header.tsx must prevent logo/FR collision at 540px and 390px');
+  assert.ok(headerSrc.includes('hidden md:inline') && headerSrc.includes('Log In / Create Account'), 'Header.tsx must keep desktop Log In / Create Account label while adapting compactly below md');
+
+  const dialogSrc = readRepoFile('src/components/AddTripDialog.tsx');
+  assert.ok(
+    dialogSrc.includes('shrink-0 bg-gradient-to-r') &&
+      dialogSrc.includes('shrink-0 bg-slate-50 dark:bg-slate-950/60 border-b') &&
+      dialogSrc.includes('shrink-0 bg-slate-50 dark:bg-slate-900/80 border-t') &&
+      dialogSrc.includes('min-h-[42px] h-auto py-2'),
+    'AddTripDialog.tsx header, tab row, and footer must use shrink-0 and auto height to prevent vertical text clipping'
+  );
+  assert.ok(!/truncate[\s\S]{0,80}(Existing|Flight|Car|Cruise|Destination|Carrier|Baggage)/i.test(dialogSrc), 'AddTripDialog.tsx tabs must not truncate button labels');
 });
 
 let failed = 0;

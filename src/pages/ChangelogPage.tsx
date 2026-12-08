@@ -1,6 +1,6 @@
 import React from 'react';
 import { PageLayout } from './PageLayout';
-import { Sparkles, CheckCircle2, Scale, Droplets, Tag, FileText } from 'lucide-react';
+import { Sparkles, CheckCircle2, Scale, Droplets, Tag, FileText, Mail } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const ChangelogPage: React.FC = () => {
@@ -16,6 +16,40 @@ export const ChangelogPage: React.FC = () => {
           <p className="text-base text-slate-600 dark:text-slate-300">
             Nous améliorons continuellement GateReady pour offrir des franchises de bagages exactes, des calculs fiables du poids à vide (tare) et une expérience de préparation fluide.
           </p>
+        </section>
+
+        {/* Version 8 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              8 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Contexte tarifaire par itinéraire, clarté $ CA, libellés unifiés, fenêtres étroites et libellés d’avatar
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>Contexte tarifaire explicite sur les 56 compagnies et affichage $ CA / CAD</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Ajout de la région d’itinéraire et de la famille tarifaire sur chaque montant de 1er bagage enregistré (répertoire, fiches aériennes, calculateur de frais, aperçu d’accueil et FAQ, incluant la distinction Base/Standard Amérique du Nord et Soleil 45 $ CA vs transatlantique 90 $ CA sur Air Canada et Écono prépayé ~40 $ CA sur WestJet), affichage explicite en dollars canadiens ($ CA / CAD) sur la page Tarifs, et précisions logicielles pour les balances à bagages intelligentes et barèmes statiques 2026.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <span>Libellés unifiés, bannière de synchronisation, avatars par courriel et fenêtres étroites (540 px / 390 px)</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Unification du badge « Liquides conformes » et de « Synchro infonuagique » partout dans l’application, retrait définitif de la mention « Google Account » sur les comptes inscrits par courriel, masquage strict de la bannière d’invite de connexion pour les comptes connectés, espacement propre de l’en-tête entre le logo GateReady et le sélecteur EN/FR à 540 px et suppression du découpage vertical dans le créateur de voyage à 390 px et 540 px.
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* Version 7 décembre 2026 */}
@@ -47,6 +81,30 @@ export const ChangelogPage: React.FC = () => {
               </div>
               <p className="text-xs text-slate-600 dark:text-slate-400">
                 Déclenchement des alertes de départ uniquement dans la fenêtre calendaire exacte de chaque jalon (avec exclusion stricte des voyages démo), envoi des courriels d’invitation et de vérification directement sous la marque GateReady via alerts@gateready.ca, verrouillage du paiement Stripe Checkout en CAD sur les 6 variantes Silver/Gold/Platinum, correction des menus mobiles (&le; 600 px), redirections 301 /guides &rarr; /airlines/ et partage rapide des listes pour les invités sans connexion.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 6 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              6 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Courriels d’invitation compagnon, liaison de compte et liaisons permanentes des secrets Worker
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <Mail className="w-4 h-4 text-purple-600" />
+                <span>Restauration des courriels d’invitation compagnon, liaison de compte et secrets Cloudflare permanents</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Rétablissement de l’envoi réel des courriels d’invitation compagnon via Resend, finalisation du flux de liaison de compte invité, activation des liaisons permanentes pour les 10 secrets de production sur le Worker Cloudflare (Stripe Checkout, webhooks, alertes de départ, Resend et Firestore), ajout du lien « Gérer l’abonnement » (portail Stripe) dans le menu Compte et déclenchement vérifié des premières alertes de départ automatisées.
               </p>
             </div>
           </div>
@@ -215,6 +273,40 @@ export const ChangelogPage: React.FC = () => {
         </p>
       </section>
 
+      {/* Release Dec 8, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 8, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Route/Fare Fee Context, CA$ Pricing Clarity, Unified Badges, Narrow Viewports &amp; Email Account Labels
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>Explicit Route &amp; Fare Context Across 56 Airlines + CA$ Billing Display</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Added explicit route-region and fare-family context to every 1st checked bag fee across Airline Index cards, individual guides, the Fee Calculator, FAQ answers, and homepage carrier previews (including Air Canada Basic/Standard North America &amp; Sun CAD $45 vs Transatlantic Basic $90 CAD, and WestJet Econo prepaid ~$40 CAD), clarified CA$ / Canadian-dollar billing across /pricing, and added honest copy clarifying software Smart Luggage Scales and static published 2026 tables.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <span>Unified Liquids &amp; Sync Labels, Sync Banner Guard &amp; 540 px / 390 px Layouts</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Standardized one canonical &ldquo;Liquids Pass&rdquo; badge and &ldquo;Cloud Sync&rdquo; label everywhere, removed misattributed &ldquo;Google Account&rdquo; tooltips from email/password accounts, suppressed the guest sync banner cleanly whenever signed in, prevented logo-to-language-switcher overlap at 540 px, and eliminated vertical clipping in the Trip Creator dialog across 540 px and 390 px viewports.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Release Dec 7, 2026 */}
       <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2 flex-wrap">
@@ -244,6 +336,30 @@ export const ChangelogPage: React.FC = () => {
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               Scoped departure alert triggers strictly to each milestone’s calendar-day window (14d, 7d, 3d, 24h) with full demo trip exclusion, launched GateReady-branded verification and companion invite emails from alerts@gateready.ca, locked Stripe Checkout to CAD across all 6 Silver/Gold/Platinum billing SKUs, fixed narrow-viewport (&le;600 px) account popovers, added 301 /guides &rarr; /airlines/ redirects, and exposed guest packing list sharing without login.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Release Dec 6, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 6, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Companion Invite Emails, Account Linking Flow &amp; Permanent Worker Secret Bindings
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <span>Companion Invite Email Delivery, Account Linking &amp; Production Secret Bindings</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Restored live Resend delivery for companion trip invitation emails and end-to-end invitee account linking, locked permanent Cloudflare Worker secret bindings across all 10 production credentials (Stripe Checkout, webhooks, Resend, and Firestore), added Manage Subscription (Stripe Billing Portal) inside Account settings, and verified live scheduled departure-alert delivery.
             </p>
           </div>
         </div>

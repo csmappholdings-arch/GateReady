@@ -123,18 +123,25 @@ export const SmartLuggageScalesPanel: React.FC<{
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-col justify-between gap-4 shadow-xs">
       <div className="space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 flex items-center justify-center">
-              <Scale className="w-4 h-4" />
+        <div className="space-y-1">
+          <div className="flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-purple-100 dark:bg-purple-950/70 text-purple-600 dark:text-purple-300 flex items-center justify-center">
+                <Scale className="w-4 h-4" />
+              </div>
+              <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
+                {isFr ? 'Balances à bagages intelligentes' : 'Smart Luggage Scales'}
+              </h3>
             </div>
-            <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
-              {isFr ? 'Balances à bagages intelligentes' : 'Smart Luggage Scales'}
-            </h3>
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+              {isFr ? 'Tare déduite' : 'Tare deducted'}
+            </span>
           </div>
-          <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-            {isFr ? 'Tare déduite' : 'Tare deducted'}
-          </span>
+          <p className="text-[11px] font-medium text-slate-600 dark:text-slate-300 leading-snug">
+            {isFr
+              ? 'Jauges de poids logicielles calculées selon le poids à vide de la valise et vos articles — aucune balance physique requise.'
+              : 'Software weight meters calculated from your bag tare + packed item weights — no physical scale required.'}
+          </p>
         </div>
 
         <div className="space-y-2.5">

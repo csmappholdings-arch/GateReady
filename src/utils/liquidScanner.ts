@@ -201,14 +201,7 @@ export function scanItemForLiquids(
   }
 
   if (hasExplicitNumericSize || isExplicitTravelSize) {
-    const sizeStr = capacityMl && region === 'CA'
-      ? `${capacityMl} mL`
-      : capacityOz
-        ? `${capacityOz} ${isFr ? 'oz' : 'oz'}`
-        : capacityMl
-          ? `${capacityMl} mL`
-          : '≤100 mL';
-    const passLabel = getLiquidsPassLabel(isFr, sizeStr);
+    const passLabel = getLiquidsPassLabel(isFr);
     return {
       isLiquid: true,
       status: 'COMPLIANT',

@@ -69,6 +69,7 @@ import {
   PendingInviteInspectionResult
 } from '../lib/companions';
 import { SharePackingListModal } from './SharePackingListModal';
+import { getCloudSyncLabel } from '../constants/uiLabels';
 
 interface TravelDashboardProps {
   trips: Trip[];
@@ -758,7 +759,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </span>
               <span>·</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                ✓ {isFr ? 'Synchronisation infonuagique multi-appareils incluse' : 'Multi-Device Cloud Sync Included'}
+                ✓ {getCloudSyncLabel(isFr)}
               </span>
             </div>
           </div>

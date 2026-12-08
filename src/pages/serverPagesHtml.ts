@@ -469,10 +469,13 @@ export function getPageHtmlContent(
             <div class="text-xs font-semibold text-slate-600">${TRIAL_DROP_NOTE}</div>
           </div>
         </div>
+        <div class="text-center">
+          <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe.</span>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-slate-900">Free (${PLAN_DEFINITIONS.FREE.formattedMonthly})</h3>
+              <h3 class="font-bold text-slate-900">Free (CA${PLAN_DEFINITIONS.FREE.formattedMonthly.replace(/^\$/, '')})</h3>
               <p class="text-[11px] font-semibold text-slate-500">${PLAN_DEFINITIONS.FREE.tagline} ${TRIAL_DROP_NOTE}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.FREE.features.join(', ')}.</p>
             </div>
@@ -480,38 +483,38 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-purple-900">Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo · ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr)</h3>
+              <h3 class="font-bold text-purple-900">Silver (CA${PLAN_DEFINITIONS.SILVER.formattedMonthly.replace(/^\$/, '')}/mo · CA${PLAN_DEFINITIONS.SILVER.formattedYearly.replace(/^\$/, '')}/yr)</h3>
               <p class="text-[11px] font-semibold text-purple-700">${PLAN_DEFINITIONS.SILVER.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.SILVER.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly ($1.99/mo)</a>
-              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual ($19.99/yr)</a>
+              <a href="/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly (CA$1.99/mo)</a>
+              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual (CA$19.99/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">MOST POPULAR</div>
-              <h3 class="font-bold text-slate-900 mt-0.5">Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo · ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr)</h3>
+              <h3 class="font-bold text-slate-900 mt-0.5">Gold (CA${PLAN_DEFINITIONS.GOLD.formattedMonthly.replace(/^\$/, '')}/mo · CA${PLAN_DEFINITIONS.GOLD.formattedYearly.replace(/^\$/, '')}/yr)</h3>
               <p class="text-[11px] font-semibold text-amber-800">${PLAN_DEFINITIONS.GOLD.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.GOLD.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly ($3.99/mo)</a>
-              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual ($29.99/yr)</a>
+              <a href="/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly (CA$3.99/mo)</a>
+              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual (CA$29.99/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-indigo-900">Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo · ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr)</h3>
+              <h3 class="font-bold text-indigo-900">Platinum (CA${PLAN_DEFINITIONS.PLATINUM.formattedMonthly.replace(/^\$/, '')}/mo · CA${PLAN_DEFINITIONS.PLATINUM.formattedYearly.replace(/^\$/, '')}/yr)</h3>
               <p class="text-[11px] font-semibold text-indigo-700">${PLAN_DEFINITIONS.PLATINUM.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.PLATINUM.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly ($4.99/mo)</a>
-              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual ($39.99/yr)</a>
+              <a href="/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly (CA$4.99/mo)</a>
+              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual (CA$39.99/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
@@ -621,11 +624,25 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 8, 2026 — Route/Fare Fee Context, CA$ Pricing Clarity, Unified Labels &amp; Narrow Viewports</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Route &amp; Fare Context + CA$ Display:</strong> Added explicit route region and fare-family context on all 56 airline fee summaries, index cards, calculator rows, FAQs, and homepage previews (including Air Canada NA/Sun $45 CAD vs Transatlantic Basic $90 CAD and WestJet Econo prepaid ~$40 CAD), plus clear CA$ / CAD billing labels on /pricing and honest software Smart Luggage Scale &amp; static 2026 table copy.</li>
+              <li><strong>Unified Labels, Signed-In Banner Guard &amp; 540 px / 390 px Layouts:</strong> Standardized &ldquo;Liquids Pass&rdquo; and &ldquo;Cloud Sync&rdquo; everywhere, stopped email/password avatars from showing &ldquo;Google Account&rdquo;, hid guest sync banners cleanly when signed in, and fixed 540 px / 390 px header and Add Trip dialog spacing.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 7, 2026 — 56-Airline Accuracy, Branded Verification Emails, Alert Windows &amp; CAD Checkout Lock</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>56-Airline Consistency &amp; ANA / JAL Combined Cabin Pool:</strong> Standardized British Airways checked baggage to 50 lbs (23 kg), corrected Frontier &amp; Spirit overweight tiers to 41–70 lbs, aligned Allegiant carry-on messaging, and unified ANA &amp; JAL 22 lb (10 kg) combined cabin pool labels across Luggage, Checklists, Summaries, and Print Manifests.</li>
               <li><strong>Exact Departure Alert Windows &amp; Branded Verification Emails:</strong> Locked alert cron sweeps strictly to each milestone’s calendar-day window (14d, 7d, 3d, 24h) while excluding demo trips, and replaced default auth verification emails with GateReady-branded emails sent from alerts@gateready.ca.</li>
               <li><strong>CAD Stripe Lock, Mobile Popover Fixes, /guides 301 &amp; Guest Sharing:</strong> Locked Stripe Checkout to CAD across all 6 Silver/Gold/Platinum SKUs, fixed narrow-viewport (&le;600 px) header popovers, added 301 /guides &rarr; /airlines/ redirects, and surfaced instant packing list sharing for guests without login.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">December 6, 2026 — Companion Invite Emails, Account Linking &amp; Permanent Secret Bindings</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Companion Invites &amp; Account Linking:</strong> Restored live Resend delivery for companion invitation emails and completed end-to-end invitee account linking plus Manage Subscription (Stripe Billing Portal) inside Account settings.</li>
+              <li><strong>Permanent Cloudflare Worker Secret Bindings &amp; Alert Delivery:</strong> Bound all 10 production secrets permanently via wrangler configuration and verified live scheduled departure alert emails.</li>
             </ul>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
@@ -937,14 +954,14 @@ export function renderPageShell(
   `;
 
   return `
-    <header class="sticky top-0 z-40 w-full bg-white/95 border-b border-purple-100 shadow-2xs px-4 sm:px-6 lg:px-8">
-      <div class="max-w-[1550px] mx-auto h-16 flex items-center justify-between gap-4">
-        <div class="flex items-center gap-6 min-w-0">
-          <a href="${localizePath('/', lang)}" aria-label="${isFr ? 'GateReady – Page d’accueil publique' : 'GateReady – Public homepage'}" class="flex items-center gap-2.5 shrink-0">
-            <span class="w-8 h-8 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 inline-flex items-center justify-center text-white font-black text-xs shadow-xs">GR</span>
+    <header class="sticky top-0 z-40 w-full bg-white/95 border-b border-purple-100 shadow-2xs px-3 sm:px-6 lg:px-8">
+      <div class="max-w-[1550px] mx-auto h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <div class="flex items-center gap-4 sm:gap-6 min-w-0">
+          <a href="${localizePath('/', lang)}" aria-label="${isFr ? 'GateReady – Page d’accueil publique' : 'GateReady – Public homepage'}" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 inline-flex items-center justify-center text-white font-black text-xs shadow-xs">GR</span>
             <span class="flex items-baseline tracking-tight">
-              <span class="font-black text-base sm:text-lg text-slate-900">Gate<span class="text-purple-600">Ready</span></span>
-              <span class="font-extrabold text-xs text-purple-600 ml-0.5">.ca</span>
+              <span class="font-black text-sm sm:text-lg text-slate-900">Gate<span class="text-purple-600">Ready</span></span>
+              <span class="font-extrabold text-[11px] sm:text-xs text-purple-600 ml-0.5">.ca</span>
             </span>
           </a>
           <nav class="hidden lg:flex items-center gap-1" aria-label="${isFr ? 'Navigation du site public' : 'Public site navigation'}">
@@ -955,13 +972,13 @@ export function renderPageShell(
             <a href="${localizePath('/faq', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'FAQ / Aide' : 'FAQ / Help'}</a>
           </nav>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
           <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-extrabold shrink-0" aria-label="${isFr ? 'Changer de langue' : 'Switch language'}">
             <a href="${enHref}" hreflang="en-CA" lang="en-CA" class="px-2 py-1 rounded-lg ${!isFr ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">EN</a>
             <a href="${frHref}" hreflang="fr-CA" lang="fr-CA" class="px-2 py-1 rounded-lg ${isFr ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">FR</a>
           </div>
           <a href="${localizePath('/?action=login', lang)}" class="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-purple-700 font-bold text-xs items-center whitespace-nowrap">${isFr ? 'Connexion' : 'Log In'}</a>
-          <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">${isFr ? 'Ouvrir l’appli' : 'Open App'}</a>
+          <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">${isFr ? 'Ouvrir l’appli' : 'Open App'}</a>
         </div>
       </div>
     </header>

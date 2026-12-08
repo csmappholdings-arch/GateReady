@@ -3,9 +3,8 @@ export const LIQUIDS_PASS_LABEL = {
   fr: 'Liquides conformes'
 } as const;
 
-export function getLiquidsPassLabel(isFr: boolean, sizeDetail?: string): string {
-  const base = isFr ? LIQUIDS_PASS_LABEL.fr : LIQUIDS_PASS_LABEL.en;
-  return sizeDetail ? `${base} (${sizeDetail})` : base;
+export function getLiquidsPassLabel(isFr: boolean, _sizeDetail?: string): string {
+  return isFr ? LIQUIDS_PASS_LABEL.fr : LIQUIDS_PASS_LABEL.en;
 }
 
 export const CLOUD_SYNC_LABEL = {

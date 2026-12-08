@@ -848,26 +848,26 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       }}
     >
       <div
-        className={`w-full my-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-purple-100 dark:border-purple-900/60 overflow-hidden flex flex-col cursor-default transition-all duration-200 relative z-[100000] ${
+        className={`w-full max-w-[calc(100vw-1rem)] my-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-purple-100 dark:border-purple-900/60 overflow-hidden flex flex-col cursor-default transition-all duration-200 relative z-[100000] ${
           isExpanded 
-            ? 'max-w-4xl h-[95vh] text-sm' 
-            : 'max-w-xl max-h-[92vh] text-xs'
+            ? 'max-w-4xl max-h-[94dvh] sm:h-[92dvh] text-sm' 
+            : 'max-w-xl max-h-[92dvh] text-xs'
         }`}
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with Title, Expand/Contract Toggle & Dismiss Button */}
-        <div className={`bg-gradient-to-r from-purple-800 via-indigo-800 to-purple-900 text-white flex items-center justify-between relative transition-all ${
-          isExpanded ? 'px-6 py-5' : 'px-5 sm:px-6 py-4'
+        <div className={`shrink-0 bg-gradient-to-r from-purple-800 via-indigo-800 to-purple-900 text-white flex items-center justify-between gap-2 relative transition-all ${
+          isExpanded ? 'px-5 sm:px-6 py-4 sm:py-5' : 'px-4 sm:px-6 py-3.5 sm:py-4'
         }`}>
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
             <div className={`rounded-2xl bg-white/20 backdrop-blur-xs flex items-center justify-center shrink-0 ${
-              isExpanded ? 'w-11 h-11' : 'w-9 h-9'
+              isExpanded ? 'w-10 h-10 sm:w-11 sm:h-11' : 'w-9 h-9'
             }`}>
-              <Luggage className={isExpanded ? 'w-6 h-6 text-purple-200' : 'w-5 h-5 text-purple-200'} />
+              <Luggage className={isExpanded ? 'w-5 h-5 sm:w-6 sm:h-6 text-purple-200' : 'w-5 h-5 text-purple-200'} />
             </div>
-            <div>
-              <h3 className={`font-black leading-tight flex items-center gap-2 ${
-                isExpanded ? 'text-xl' : 'text-base sm:text-lg'
+            <div className="min-w-0">
+              <h3 className={`font-black leading-tight flex flex-wrap items-center gap-1.5 sm:gap-2 ${
+                isExpanded ? 'text-lg sm:text-xl' : 'text-sm sm:text-lg'
               }`}>
                 <span>
                   {editingTripId
@@ -937,15 +937,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
         </div>
 
         {/* Tab Navigation Switcher */}
-        <div className={`bg-slate-50 dark:bg-slate-950/60 border-b border-purple-100 dark:border-purple-900/40 ${
-          isExpanded ? 'px-6 pt-4 pb-3' : 'px-5 sm:px-6 pt-3 pb-2'
+        <div className={`shrink-0 bg-slate-50 dark:bg-slate-950/60 border-b border-purple-100 dark:border-purple-900/40 ${
+          isExpanded ? 'px-4 sm:px-6 pt-3 sm:pt-4 pb-3' : 'px-3.5 sm:px-6 pt-3 pb-2.5'
         }`}>
-          <div className="grid grid-cols-3 p-1 bg-white dark:bg-slate-900 rounded-2xl border border-purple-200/80 dark:border-purple-900/60 shadow-xs">
+          <div className="grid grid-cols-3 gap-1 p-1 bg-white dark:bg-slate-900 rounded-2xl border border-purple-200/80 dark:border-purple-900/60 shadow-xs">
             <button
               type="button"
               onClick={() => setActiveTab('destination')}
-              className={`py-2 px-2 sm:px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                isExpanded ? 'text-xs sm:text-sm' : 'text-[11px] sm:text-xs'
+              className={`min-h-[42px] h-auto py-2 px-1.5 sm:px-3 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center transition-all cursor-pointer ${
+                isExpanded ? 'text-[11px] sm:text-sm' : 'text-[11px] sm:text-xs'
               } ${
                 activeTab === 'destination'
                   ? 'bg-purple-600 text-white shadow-xs'
@@ -953,7 +953,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               }`}
             >
               <MapPin className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">1. Destination</span>
+              <span className="break-words">1. Destination</span>
               {name.trim() && (
                 <Check className={`w-3 h-3 shrink-0 ${activeTab === 'destination' ? 'text-white' : 'text-emerald-500'}`} />
               )}
@@ -965,8 +965,8 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 if (activeTab === 'destination' && !validateStep1()) return;
                 setActiveTab('carrier');
               }}
-              className={`py-2 px-2 sm:px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                isExpanded ? 'text-xs sm:text-sm' : 'text-[11px] sm:text-xs'
+              className={`min-h-[42px] h-auto py-2 px-1.5 sm:px-3 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center transition-all cursor-pointer ${
+                isExpanded ? 'text-[11px] sm:text-sm' : 'text-[11px] sm:text-xs'
               } ${
                 activeTab === 'carrier'
                   ? 'bg-purple-600 text-white shadow-xs'
@@ -974,7 +974,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               }`}
             >
               <Plane className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{isFr ? '2. Transporteur et dates' : '2. Carrier & Dates'}</span>
+              <span className="break-words">{isFr ? '2. Transporteur et dates' : '2. Carrier & Dates'}</span>
               {(companyName.trim() || departureDate) && (
                 <Check className={`w-3 h-3 shrink-0 ${activeTab === 'carrier' ? 'text-white' : 'text-emerald-500'}`} />
               )}
@@ -986,8 +986,8 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 if (activeTab === 'destination' && !validateStep1()) return;
                 setActiveTab('baggage');
               }}
-              className={`py-2 px-2 sm:px-3 rounded-xl font-bold flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                isExpanded ? 'text-xs sm:text-sm' : 'text-[11px] sm:text-xs'
+              className={`min-h-[42px] h-auto py-2 px-1.5 sm:px-3 rounded-xl font-bold flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 leading-tight text-center transition-all cursor-pointer ${
+                isExpanded ? 'text-[11px] sm:text-sm' : 'text-[11px] sm:text-xs'
               } ${
                 activeTab === 'baggage'
                   ? 'bg-purple-600 text-white shadow-xs'
@@ -995,15 +995,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               }`}
             >
               <Briefcase className="w-3.5 h-3.5 shrink-0" />
-              <span className="truncate">{isFr ? `3. Bagages (${bags.length})` : `3. Luggage (${bags.length})`}</span>
+              <span className="break-words">{isFr ? `3. Bagages (${bags.length})` : `3. Luggage (${bags.length})`}</span>
             </button>
           </div>
 
           {/* Guidance Banner */}
-          <div className="mt-2.5 px-3 py-1.5 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/60 dark:border-purple-800/40 flex items-center justify-between text-[11px] text-purple-900 dark:text-purple-300">
-            <div className="flex items-center gap-1.5 truncate">
-              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-              <span className="truncate">
+          <div className="mt-2.5 px-3 py-2 rounded-xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200/60 dark:border-purple-800/40 flex flex-wrap items-center justify-between gap-2 text-[11px] leading-snug text-purple-900 dark:text-purple-300">
+            <div className="flex items-start sm:items-center gap-1.5 min-w-0 flex-1">
+              <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5 sm:mt-0" />
+              <span>
                 {isFr
                   ? 'Ignorez les détails que vous n’avez pas encore — modifiez-les en tout temps depuis la bannière !'
                   : "Skip any details you don't know yet — edit or re-enter anytime from your banner!"}
@@ -1012,7 +1012,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
             <button
               type="button"
               onClick={handleFinalSubmit}
-              className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:underline shrink-0 ml-2 cursor-pointer"
+              className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 hover:underline shrink-0 cursor-pointer py-0.5"
             >
               {isFr ? '⚡ Création rapide' : '⚡ Quick Create'}
             </button>
@@ -1955,27 +1955,27 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
         </div>
 
         {/* Footer Navigation & Actions */}
-        <div className={`bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between gap-2 ${
-          isExpanded ? 'p-5' : 'p-4'
+        <div className={`shrink-0 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 ${
+          isExpanded ? 'p-4 sm:p-5' : 'p-3.5 sm:p-4'
         }`}>
           {activeTab === 'destination' ? (
             <>
               <button
                 type="button"
                 onClick={onClose}
-                className={`rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer ${
-                  isExpanded ? 'h-11 px-5 text-xs' : 'h-10 px-4 text-xs'
+                className={`rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 leading-snug text-center transition-colors cursor-pointer ${
+                  isExpanded ? 'min-h-[44px] h-auto py-2 px-4 sm:px-5 text-xs' : 'min-h-[40px] h-auto py-2 px-3 sm:px-4 text-xs'
                 }`}
               >
                 {isFr ? 'Annuler' : 'Cancel'}
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={handleFinalSubmit}
-                  className={`rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 text-purple-700 dark:text-purple-300 font-bold transition-all cursor-pointer shadow-2xs ${
-                    isExpanded ? 'h-11 px-4 text-xs' : 'h-10 px-3.5 text-xs'
+                  className={`rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 text-purple-700 dark:text-purple-300 font-bold leading-snug text-center transition-all cursor-pointer shadow-2xs ${
+                    isExpanded ? 'min-h-[44px] h-auto py-2 px-3 sm:px-4 text-xs' : 'min-h-[40px] h-auto py-2 px-3 sm:px-3.5 text-xs'
                   }`}
                   title={isFr ? 'Création rapide avec les valeurs par défaut' : 'Quick create with defaults'}
                 >
@@ -1988,12 +1988,12 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     if (!validateStep1()) return;
                     setActiveTab('carrier');
                   }}
-                  className={`rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-98 cursor-pointer ${
-                    isExpanded ? 'h-11 px-6 text-sm' : 'h-10 px-5 text-xs'
+                  className={`rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center justify-center gap-1.5 leading-snug text-center transition-all shadow-md active:scale-98 cursor-pointer ${
+                    isExpanded ? 'min-h-[44px] h-auto py-2 px-4 sm:px-6 text-xs sm:text-sm' : 'min-h-[40px] h-auto py-2 px-3.5 sm:px-5 text-xs'
                   }`}
                 >
                   <span>{isFr ? 'Suivant : Transporteur et dates' : 'Next: Carrier & Dates'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </>
@@ -2002,20 +2002,20 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('destination')}
-                className={`rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  isExpanded ? 'h-11 px-5 text-xs' : 'h-10 px-4 text-xs'
+                className={`rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 leading-snug text-center transition-colors cursor-pointer ${
+                  isExpanded ? 'min-h-[44px] h-auto py-2 px-3.5 sm:px-5 text-xs' : 'min-h-[40px] h-auto py-2 px-3 sm:px-4 text-xs'
                 }`}
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                 <span>{isFr ? 'Retour à la destination' : 'Back to Destination'}</span>
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={handleFinalSubmit}
-                  className={`rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 text-purple-700 dark:text-purple-300 font-bold transition-all cursor-pointer shadow-2xs ${
-                    isExpanded ? 'h-11 px-4 text-xs' : 'h-10 px-3.5 text-xs'
+                  className={`rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:bg-purple-50 text-purple-700 dark:text-purple-300 font-bold leading-snug text-center transition-all cursor-pointer shadow-2xs ${
+                    isExpanded ? 'min-h-[44px] h-auto py-2 px-3 sm:px-4 text-xs' : 'min-h-[40px] h-auto py-2 px-3 sm:px-3.5 text-xs'
                   }`}
                   title={
                     editingTripId
@@ -2029,12 +2029,12 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('baggage')}
-                  className={`rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-98 cursor-pointer ${
-                    isExpanded ? 'h-11 px-6 text-sm' : 'h-10 px-5 text-xs'
+                  className={`rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center justify-center gap-1.5 leading-snug text-center transition-all shadow-md active:scale-98 cursor-pointer ${
+                    isExpanded ? 'min-h-[44px] h-auto py-2 px-4 sm:px-6 text-xs sm:text-sm' : 'min-h-[40px] h-auto py-2 px-3.5 sm:px-5 text-xs'
                   }`}
                 >
                   <span>{isFr ? 'Suivant : Bagages et voyageurs' : 'Next: Luggage & Travelers'}</span>
-                  <ArrowRight className="w-4 h-4" />
+                  <ArrowRight className="w-4 h-4 shrink-0" />
                 </button>
               </div>
             </>
@@ -2043,23 +2043,23 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveTab('carrier')}
-                className={`rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1.5 transition-colors cursor-pointer ${
-                  isExpanded ? 'h-11 px-5 text-xs' : 'h-10 px-4 text-xs'
+                className={`rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center gap-1.5 leading-snug text-center transition-colors cursor-pointer ${
+                  isExpanded ? 'min-h-[44px] h-auto py-2 px-3.5 sm:px-5 text-xs' : 'min-h-[40px] h-auto py-2 px-3 sm:px-4 text-xs'
                 }`}
               >
-                <ArrowLeft className="w-3.5 h-3.5" />
+                <ArrowLeft className="w-3.5 h-3.5 shrink-0" />
                 <span>{isFr ? 'Retour aux dates' : 'Back to Dates'}</span>
               </button>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={handleFinalSubmit}
-                  className={`rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center gap-1.5 transition-all shadow-md active:scale-98 cursor-pointer shadow-purple-600/20 ${
-                    isExpanded ? 'h-11 px-7 text-sm' : 'h-10 px-6 text-xs'
+                  className={`rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold flex items-center justify-center gap-1.5 leading-snug text-center transition-all shadow-md active:scale-98 cursor-pointer shadow-purple-600/20 ${
+                    isExpanded ? 'min-h-[44px] h-auto py-2 px-5 sm:px-7 text-xs sm:text-sm' : 'min-h-[40px] h-auto py-2 px-4 sm:px-6 text-xs'
                   }`}
                 >
-                  <Check className="w-4 h-4 stroke-[2.5]" />
+                  <Check className="w-4 h-4 stroke-[2.5] shrink-0" />
                   <span>
                     {editingTripId
                       ? (isFr ? 'Enregistrer les modifications' : 'Save Changes')

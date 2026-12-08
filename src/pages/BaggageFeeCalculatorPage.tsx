@@ -17,6 +17,7 @@ import {
   ARCHIVED_AIRLINE_COUNT,
   TOTAL_AIRLINE_POLICY_ENTRIES,
   formatAirlineFee,
+  getBaselineFirstBagContext,
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
 import { CALCULATOR_INTRO_COPY, SEARCH_STRENGTHENED_GUIDE_LINKS } from '../data/airlineGuideSections';
@@ -794,10 +795,15 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
                           ? formatAirlineFeeFr(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency)
                           : formatAirlineFee(g.fees.carryOnFee, g.fees.currencySymbol, g.fees.currency)}
                     </td>
-                    <td className="py-3 px-4 font-bold whitespace-nowrap">
-                      {isFr
-                        ? formatAirlineFeeFr(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency)
-                        : formatAirlineFee(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency)}
+                    <td className="py-3 px-4 font-bold">
+                      <div className="whitespace-nowrap">
+                        {isFr
+                          ? formatAirlineFeeFr(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency)
+                          : formatAirlineFee(g.fees.firstCheckedFee, g.fees.currencySymbol, g.fees.currency)}
+                      </div>
+                      <div className="text-[10px] font-normal text-slate-500 whitespace-normal max-w-[230px] leading-snug mt-0.5">
+                        {getBaselineFirstBagContext(g.id, lang)}
+                      </div>
                     </td>
                     <td className="py-3 px-4 whitespace-nowrap">
                       {isFr

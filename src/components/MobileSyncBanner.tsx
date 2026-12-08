@@ -10,7 +10,7 @@ interface MobileSyncBannerProps {
 }
 
 export const MobileSyncBanner: React.FC<MobileSyncBannerProps> = ({ onOpenAccountModal }) => {
-  const { user, signIn, loading } = useAuth();
+  const { user, cachedUser, hasCachedAuth, signIn, loading } = useAuth();
   const { isFr } = useLanguage();
   const SYNC_BANNER_STORAGE_KEY = 'gateready_sync_banner_dismissed_v1';
   const [dismissed, setDismissed] = useState<boolean>(() => {
@@ -31,7 +31,7 @@ export const MobileSyncBanner: React.FC<MobileSyncBannerProps> = ({ onOpenAccoun
     }
   };
 
-  if (dismissed || user) {
+  if (dismissed || user || cachedUser || hasCachedAuth) {
     return null;
   }
 

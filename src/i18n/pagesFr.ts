@@ -567,10 +567,13 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <div class="text-xs font-semibold text-slate-600">${TRIAL_DROP_NOTE_FR}</div>
           </div>
         </div>
+        <div class="text-center">
+          <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe.</span>
+        </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-slate-900">Free (0 $)</h3>
+              <h3 class="font-bold text-slate-900">Free (0 $ CA)</h3>
               <p class="text-[11px] font-semibold text-slate-500">Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois. ${TRIAL_DROP_NOTE_FR}</p>
               <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 55 compagnies actives (+1 fiche archivée) et synchronisation infonuagique personnelle.</p>
             </div>
@@ -578,38 +581,38 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-purple-900">Silver (1,99 $/mois · 19,99 $/an)</h3>
+              <h3 class="font-bold text-purple-900">Silver (1,99 $ CA/mois · 19,99 $ CA/an)</h3>
               <p class="text-[11px] font-semibold text-purple-700">Pour les voyageurs solos et d’affaires qui veulent bagages illimités, poids à vide (tare) et étiquettes QR.</p>
               <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, infos cabine d’avion, Portefeuille de voyage et listes PDF imprimables.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $/mois)</a>
-              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $/an)</a>
+              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $ CA/mois)</a>
+              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $ CA/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">LE PLUS POPULAIRE</div>
-              <h3 class="font-bold text-slate-900 mt-0.5">Gold (3,99 $/mois · 29,99 $/an)</h3>
+              <h3 class="font-bold text-slate-900 mt-0.5">Gold (3,99 $ CA/mois · 29,99 $ CA/an)</h3>
               <p class="text-[11px] font-semibold text-amber-800">Pour les couples et petites familles souhaitant des voyages illimités et la synchronisation pour 2 voyageurs.</p>
               <p class="text-xs text-slate-600 mt-1">2 voyageurs, voyages actifs illimités, bagages et balances illimités, synchronisation compagnon et tous les avantages Silver inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $/mois)</a>
-              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $/an)</a>
+              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $ CA/mois)</a>
+              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $ CA/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-indigo-900">Platinum (4,99 $/mois · 39,99 $/an)</h3>
+              <h3 class="font-bold text-indigo-900">Platinum (4,99 $ CA/mois · 39,99 $ CA/an)</h3>
               <p class="text-[11px] font-semibold text-indigo-700">Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.</p>
               <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils et tout Gold inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $/mois)</a>
-              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $/an)</a>
+              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $ CA/mois)</a>
+              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $ CA/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
@@ -729,11 +732,25 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">8 décembre 2026 — Contexte tarifaire, clarté $ CA, libellés unifiés et fenêtres étroites</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Contexte tarifaire des 56 compagnies et affichage $ CA / CAD :</strong> Région d’itinéraire et famille tarifaire précisées sur chaque 1er bagage enregistré (répertoire, guides, calculateur, FAQ et accueil), mention $ CA / CAD explicite sur la page Tarifs, et précisions logicielles pour les balances intelligentes et tables statiques 2026.</li>
+              <li><strong>Libellés unifiés, bannière d’invite et fenêtres 540 px / 390 px :</strong> Badge « Liquides conformes » et « Synchro infonuagique » uniformisés, retrait du libellé Google Account sur les comptes par courriel, bannière de connexion masquée pour les utilisateurs connectés, et correction de la mise en page à 540 px et 390 px.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">7 décembre 2026 — Cohérence des 56 compagnies, courriels GateReady, fenêtres d’alertes et paiement CAD</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Cohérence des 56 compagnies et pool cabine ANA / JAL :</strong> Franchise enregistrée British Airways uniformisée à 50 lb (23 kg), paliers Frontier et Spirit corrigés à 41–70 lb, libellé Allegiant aligné et étiquetage « pool cabine combiné (cabine + personnel) » de 22 lb (10 kg) unifié sur ANA et JAL dans toute l’application et les manifestes PDF.</li>
               <li><strong>Fenêtres d’alertes exactes et courriels GateReady :</strong> Déclenchement des alertes de départ limité à la journée calendaire exacte de chaque jalon (14 j, 7 j, 3 j, 24 h) avec exclusion des voyages démo, et envoi des courriels de vérification sous la marque GateReady via alerts@gateready.ca.</li>
               <li><strong>Stripe verrouillé en CAD, menus mobiles (&le; 600 px), redirection 301 /fr/guides et partage invité :</strong> Paiement Stripe Checkout verrouillé en CAD sur les 6 variantes, menus mobiles corrigés, redirection 301 /fr/guides &rarr; /fr/airlines/ et partage de liste accessible sans connexion.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">6 décembre 2026 — Invitations compagnon, liaison de compte et liaisons de secrets Worker</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Courriels d’invitation compagnon et liaison de compte :</strong> Rétablissement de l’envoi réel par Resend pour les invitations compagnon, liaison de compte invité de bout en bout et lien Gérer l’abonnement (portail Stripe).</li>
+              <li><strong>Secrets permanents Cloudflare Worker et alertes en production :</strong> Liaison permanente des 10 secrets de production sur le Worker Cloudflare et envoi vérifié des alertes de départ.</li>
             </ul>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">

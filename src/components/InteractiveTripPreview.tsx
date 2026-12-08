@@ -509,8 +509,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
           <div className="flex items-center justify-between flex-wrap gap-3 pt-2">
             <span className="text-xs text-slate-400">
               {isFr
-                ? '⚡ Consultation instantanée selon les grilles tarifaires publiées en 2026'
-                : '⚡ Instant allowance lookup using published 2026 airline tariff data'}
+                ? 'Barèmes publiés de 2026 (tables hors ligne statiques — aucun flux tarifaire en direct)'
+                : 'Built from static published 2026 airline baggage tables (offline reference — no live tariff feed)'}
             </span>
             <button
               type="submit"

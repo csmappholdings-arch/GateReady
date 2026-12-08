@@ -109,7 +109,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
         <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
           {rightAction && <div className="hidden sm:flex items-center">{rightAction}</div>}
 
-          <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
+          <LanguageSwitcher variant="header" className="hidden min-[480px]:inline-flex" />
 
           {isSignedIn ? (
             <a

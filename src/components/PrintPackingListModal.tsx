@@ -971,7 +971,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                         return (
                                           <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300">
                                             <Droplets className="w-2.5 h-2.5" />
-                                            <span>TSA 3-1-1 (≤100 ml)</span>
+                                            <span>{lq.badgeLabel || (isFr ? 'Règle 3-1-1 TSA / ACSTA (≤100 ml)' : 'TSA 3-1-1 / CATSA (≤100 mL)')}</span>
                                           </span>
                                         );
                                       })()}

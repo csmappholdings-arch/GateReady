@@ -387,7 +387,7 @@ export const Header: React.FC<HeaderProps> = ({
 
       <div className="w-full max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-1.5 sm:gap-6 relative z-30">
         {/* Left: GateReady.ca Stadium Neon Badge — Always returns to public homepage (/ or /fr/) */}
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
           <a
             href={lPath('/')}
             aria-label={isFr ? 'GateReady – Retour à la page d’accueil' : 'GateReady – Return to homepage'}
@@ -398,7 +398,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onGoHome();
               }
             }}
-            className="relative group select-none cursor-pointer active:scale-98 transition-transform rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 block"
+            className="relative group select-none cursor-pointer active:scale-98 transition-transform rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 block shrink-0"
           >
             {/* Outer neon magenta/violet glow blur aura */}
             <div className="absolute -inset-0.5 bg-gradient-to-r from-fuchsia-500 via-purple-600 to-indigo-500 rounded-2xl blur-[3px] opacity-75 group-hover:opacity-100 transition duration-300" />
@@ -419,15 +419,15 @@ export const Header: React.FC<HeaderProps> = ({
 
               {/* GateReady.ca Brand Typography */}
               <div className="flex flex-col">
-                <div className="flex items-baseline tracking-tight">
-                  <span className="font-black text-sm sm:text-lg text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
+                <div className="flex items-baseline tracking-tight whitespace-nowrap">
+                  <span className="font-black text-xs min-[420px]:text-sm sm:text-lg text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
                     Gate<span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-fuchsia-200 to-purple-200">Ready</span>
                   </span>
-                  <span className="font-extrabold text-[11px] sm:text-sm text-fuchsia-400 ml-0.5 drop-shadow-[0_0_8px_rgba(232,121,249,0.9)]">
+                  <span className="font-extrabold text-[10px] min-[420px]:text-[11px] sm:text-sm text-fuchsia-400 ml-0.5 drop-shadow-[0_0_8px_rgba(232,121,249,0.9)]">
                     .ca
                   </span>
                 </div>
-                <span className="hidden sm:inline text-[9px] font-bold text-purple-200/90 tracking-wider uppercase -mt-0.5">
+                <span className="hidden lg:inline text-[9px] font-bold text-purple-200/90 tracking-wider uppercase -mt-0.5">
                   {isFr ? 'Intel bagages et préparation' : 'Baggage & Packing Intel'}
                 </span>
               </div>
@@ -749,7 +749,7 @@ export const Header: React.FC<HeaderProps> = ({
 
           {/* Pro / Referral / Trial Badge (Desktop row) */}
           {(isReferralPlatinumActive || isTrialActive || hasPendingReferralCode || isPro) && (
-            <div className="hidden sm:flex items-center">
+            <div className="hidden lg:flex items-center">
               {isReferralPlatinumActive ? (
                 <span
                   className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-fuchsia-300/40"
@@ -796,15 +796,15 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Center / Right: Streamlined Action Buttons, Language Switcher, Sync Account & Settings */}
-        <div className="flex items-center gap-1 sm:gap-2.5 shrink-0">
-          <LanguageSwitcher variant="header" className="hidden sm:inline-flex" />
+        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+          <LanguageSwitcher variant="header" className="hidden min-[480px]:inline-flex" />
 
           {/* Plans / Upgrade Button (Free, guest, trial, referral, Silver, Gold) */}
           {canShowPlansOrUpgrade && (
             <button
               type="button"
               onClick={openPlansOrUpgrade}
-              className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-md shadow-fuchsia-600/25 active:scale-95 transition-all cursor-pointer border border-fuchsia-400/40"
+              className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[10px] min-[420px]:text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-md shadow-fuchsia-600/25 active:scale-95 transition-all cursor-pointer border border-fuchsia-400/40 whitespace-nowrap"
               title={
                 isPaidUpgradable
                   ? (isFr ? 'Mettre à niveau votre forfait GateReady' : 'Upgrade your GateReady plan')
@@ -838,9 +838,25 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Google Account & Cloud Sync Dropdown */}
+          {/* Account & Cloud Sync Dropdown */}
           <div className="relative z-50" ref={userRef}>
-            {user || (authLoading && cachedUser) ? (
+            {user || (authLoading && cachedUser) ? (() => {
+              const isGoogleProvider = Boolean(
+                user?.providerData?.some((p) => p.providerId === 'google.com')
+              );
+              const accountAlt =
+                user?.displayName ||
+                cachedUser?.displayName ||
+                user?.email ||
+                cachedUser?.email ||
+                (isGoogleProvider
+                  ? (isFr ? 'Compte Google' : 'Google Account')
+                  : (isFr ? 'Compte' : 'Account'));
+              const accountTitle = isGoogleProvider
+                ? (isFr ? `Compte Google et ${getCloudSyncLabel(true)}` : `Google Account & ${getCloudSyncLabel(false)}`)
+                : (isFr ? `Compte et ${getCloudSyncLabel(true)}` : `Account & ${getCloudSyncLabel(false)}`);
+
+              return (
               <button
                 type="button"
                 onClick={() => {
@@ -852,12 +868,12 @@ export const Header: React.FC<HeaderProps> = ({
                   setWhyMenuOpen(false);
                 }}
                 className="h-8 sm:h-10 px-1.5 sm:px-2.5 rounded-xl border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 flex items-center gap-1.5 sm:gap-2 hover:bg-emerald-900/60 transition-colors cursor-pointer"
-                title={isFr ? 'Compte et synchronisation infonuagique' : 'Google Account & Cloud Sync'}
+                title={accountTitle}
               >
                 {(user?.photoURL || cachedUser?.photoURL) ? (
                   <img
                     src={user?.photoURL || cachedUser?.photoURL || ''}
-                    alt={user?.displayName || cachedUser?.displayName || (isFr ? 'Compte' : 'Google Account')}
+                    alt={accountAlt}
                     className="w-6 h-6 rounded-full border border-emerald-400 shrink-0 object-cover"
                   />
                 ) : (
@@ -877,7 +893,8 @@ export const Header: React.FC<HeaderProps> = ({
                 </div>
                 <ChevronDown className="hidden sm:block w-3 h-3 text-emerald-400 shrink-0 ml-0.5" />
               </button>
-            ) : authLoading ? (
+              );
+            })() : authLoading ? (
               <div
                 className="h-8 sm:h-10 w-20 sm:w-36 rounded-xl bg-white/10 border border-white/15 animate-pulse"
                 aria-busy="true"
@@ -895,12 +912,12 @@ export const Header: React.FC<HeaderProps> = ({
                     setAccountSyncModalOpen(true);
                   }
                 }}
-                className="h-8 sm:h-9 px-2 sm:px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-95 text-purple-950 font-black text-[11px] sm:text-xs flex items-center gap-1.5 shadow-md shadow-amber-400/25 transition-all cursor-pointer shrink-0"
+                className="h-8 sm:h-9 px-2 md:px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-95 text-purple-950 font-black text-[11px] sm:text-xs flex items-center gap-1.5 shadow-md shadow-amber-400/25 transition-all cursor-pointer shrink-0"
                 title={isFr ? 'Se connecter ou créer un compte gratuit (inclut un essai Platinum de 7 jours)' : 'Log in or create your free account (includes 7-day Platinum trial)'}
               >
-                <Sparkles className="hidden sm:block w-3.5 h-3.5 text-purple-900 shrink-0" />
-                <span className="sm:hidden whitespace-nowrap">{isFr ? 'Connexion' : 'Log In'}</span>
-                <span className="hidden sm:inline whitespace-nowrap">{isFr ? 'Se connecter / Créer un compte' : 'Log In / Create Account'}</span>
+                <Sparkles className="hidden md:block w-3.5 h-3.5 text-purple-900 shrink-0" />
+                <span className="md:hidden whitespace-nowrap">{isFr ? 'Connexion' : 'Log In'}</span>
+                <span className="hidden md:inline whitespace-nowrap">{isFr ? 'Se connecter / Créer un compte' : 'Log In / Create Account'}</span>
               </button>
             )}
 
@@ -911,7 +928,15 @@ export const Header: React.FC<HeaderProps> = ({
                   {(user?.photoURL || cachedUser?.photoURL) ? (
                     <img
                       src={user?.photoURL || cachedUser?.photoURL || ''}
-                      alt={user?.displayName || cachedUser?.displayName || (isFr ? 'Compte' : 'Google Account')}
+                      alt={
+                        user?.displayName ||
+                        cachedUser?.displayName ||
+                        user?.email ||
+                        cachedUser?.email ||
+                        (user?.providerData?.some((p) => p.providerId === 'google.com')
+                          ? (isFr ? 'Compte Google' : 'Google Account')
+                          : (isFr ? 'Compte' : 'Account'))
+                      }
                       className="w-11 h-11 rounded-full border-2 border-emerald-400 object-cover"
                     />
                   ) : (
@@ -2066,9 +2091,9 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Sub-Header: Dedicated, uncrowded secondary badge row (~390px phone width) */}
+      {/* Mobile Sub-Header: Dedicated, uncrowded secondary badge row (<lg viewports) */}
       {(isTrialActive || isReferralPlatinumActive || hasPendingReferralCode) && (
-        <div className="sm:hidden w-full bg-purple-950/95 border-t border-purple-800/40 px-3 py-1.5 flex items-center justify-between gap-2 z-10 relative">
+        <div className="lg:hidden w-full bg-purple-950/95 border-t border-purple-800/40 px-3 py-1.5 flex items-center justify-between gap-2 z-10 relative">
           <div className="flex items-center gap-1.5 min-w-0">
             {isReferralPlatinumActive ? (
               <span
