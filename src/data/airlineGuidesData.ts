@@ -5,7 +5,7 @@ import { AIRLINE_BAGGAGE_FEES, AirlineFeeData } from './baggageFeeData';
 export interface AirlineGuideItem {
   id: string; // Internal id (e.g. 'aircanada', 'westjet', 'delta')
   slug: string; // Primary URL slug: '<slug>-baggage' (e.g. 'air-canada-baggage')
-  canonicalPath: string; // '/airlines/air-canada-baggage'
+  canonicalPath: string; // '/airlines/air-canada-baggage/'
   aliases: string[]; // Alternate slugs that redirect or resolve to this page
   name: string;
   region: 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa';
@@ -293,7 +293,19 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   }
 
   if (id === 'flair') {
-    return `Flair Airlines permits one free personal item (under-seat personal bag) up to ${limits.personalLimit.replace(' - FREE', '')}. An overhead carry-on bag (${limits.carryOnLimit.replace(' - FEE APPLIES', '')}) starts at ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} on Bare Fare tickets on Canada, US & Sun routes (included with Bundle fares). Checked bags up to 50 lbs (23 kg) and 62 linear in (158 cm) start at ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} for the 1st bag online on Bare Fare (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} for the 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
+    return `Flair Airlines baggage allowance starts with one free under-seat personal item (personal bag) up to ${limits.personalLimit.replace(' - FREE', '')}. A standard overhead carry-on bag (${limits.carryOnLimit.replace(' - FEE APPLIES', '')}) starts at ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} online on Bare Fare tickets on Canada, US & Sun routes (included with Flair Bundle fares). For the 1st checked bag (up to 50 lbs / 23 kg and 62 linear in / 158 cm), fees start at ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} online on Bare Fare (${getBaselineFirstBagContext('flair', 'en-CA')}; ${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
+  }
+
+  if (id === 'westjet') {
+    return `WestJet baggage allowance starts with one free under-seat personal item up to ${limits.personalLimit.split(' - ')[0].trim()} across all fares. Standard carry-on dimensions are ${limits.carryOnLimit} with no fixed carry-on weight limit (must lift overhead unassisted; included on Econo+, excluded on UltraBasic Canada, US & Sun flights, included on UltraBasic Transatlantic Europe). On ${getBaselineFirstBagContext('westjet', 'en-CA')}, the 1st checked bag (up to 50 lbs / 23 kg) is ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} prepaid online (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; CAD $45 Econo Transatlantic Europe; CAD $50 UltraBasic Canada/US/Sun; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
+  }
+
+  if (id === 'airtransat') {
+    return `Air Transat baggage allowance includes one free under-seat personal item up to ${limits.personalLimit.split(' - ')[0].trim()}. Carry-on dimensions are ${limits.carryOnLimit} with no strict numeric carry-on weight cap (must lift overhead unassisted; included on Eco Standard & Flex everywhere and Europe/Peru/Brazil Eco Budget — excluded on Canada, US & Sun Eco Budget). For a 50 lb (23 kg) 1st checked bag on ${getBaselineFirstBagContext('airtransat', 'en-CA')}, the online fee is ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs), while Eco Standard Europe/Peru/Brazil and Eco Flex include 1 free bag. Verified ${fees.lastVerified}.`;
+  }
+
+  if (id === 'suncountry') {
+    return `Sun Country Airlines baggage allowance includes one free under-seat personal item up to ${limits.personalLimit.split(' - ')[0].trim()}. Overhead carry-on bags (${limits.carryOnLimit.replace(' - FEE APPLIES', '')}) require an added fee starting around $30 USD online on unbundled tickets. On ${getBaselineFirstBagContext('suncountry', 'en-CA')}, the baseline 1st checked bag fee (up to 50 lbs / 23 kg) is ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} online (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} standard table overweight 51–70 lbs, ~ $60 USD 51–60 lbs online). Verified ${fees.lastVerified}.`;
   }
 
   if (id === 'finnair') {
@@ -353,7 +365,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
   {
     id: 'westjet',
     slug: 'westjet-baggage',
-    canonicalPath: '/airlines/westjet-baggage',
+    canonicalPath: '/airlines/westjet-baggage/',
     aliases: ['west-jet-baggage'],
     name: 'WestJet',
     region: 'Canada',
@@ -361,10 +373,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇦',
     limits: airlineLimits.find((l) => l.id === 'westjet')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'westjet')!,
-    title: 'WestJet Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Published WestJet baggage rules: carry-on dimensions (22 x 14 x 9 in / 56 x 36 x 23 cm), no carry-on weight limit (must lift unassisted), ~$40 CAD prepaid 1st bag on Econo (EconoFlex includes 1st free).',
-    keywords: 'WestJet baggage allowance, WestJet carry on size, WestJet baggage fees, WestJet carry on weight limit, WestJet checked bag cost, UltraBasic baggage',
-    h1: 'WestJet Baggage Allowance & Fee Guide'
+    title: 'WestJet Baggage Fees, Allowance & Personal Item Size | GateReady',
+    metaDescription: 'WestJet personal item size is 16 x 13 x 6 in (41 x 33 x 15 cm, free), carry-on size is 22 x 14 x 9 in (no numeric weight cap), and prepaid 1st checked bag (50 lbs) starts at CAD $40 on Econo Canada, US & Sun.',
+    keywords: 'WestJet baggage allowance, WestJet carry on size, WestJet baggage fees, WestJet personal item size, WestJet checked bag cost, UltraBasic baggage',
+    h1: 'WestJet Baggage Fees, Allowance & Personal Item Size'
   },
   {
     id: 'porter',
@@ -385,7 +397,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
   {
     id: 'airtransat',
     slug: 'air-transat-baggage',
-    canonicalPath: '/airlines/air-transat-baggage',
+    canonicalPath: '/airlines/air-transat-baggage/',
     aliases: ['airtransat-baggage', 'transat-baggage'],
     name: 'Air Transat',
     region: 'Canada',
@@ -393,15 +405,15 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇦',
     limits: airlineLimits.find((l) => l.id === 'airtransat')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'airtransat')!,
-    title: 'Air Transat Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Air Transat baggage limits: carry-on dimensions (51 x 40 x 23 cm / 20 x 15.7 x 9 in, lift unassisted), checked bag allowance (50 lbs / 23 kg, ~$40 CAD online), and Club Class baggage perks.',
-    keywords: 'Air Transat baggage allowance, Air Transat carry on weight, Air Transat baggage fees, Air Transat checked bag weight limit, Air Transat sizer',
-    h1: 'Air Transat Baggage Allowance & Fee Guide'
+    title: 'Air Transat Baggage Fees, Allowance & Personal Item Size | GateReady',
+    metaDescription: 'Air Transat personal item size is 17 x 12 x 5 in (43 x 31 x 13 cm, free), carry-on size is 20 x 15.7 x 9 in (51 x 40 x 23 cm, no numeric weight limit), and 1st checked bag (50 lbs) is CAD $40 online on Eco Budget/Standard Canada, US & Sun.',
+    keywords: 'Air Transat baggage allowance, Air Transat baggage fees, Air Transat personal item size, Air Transat carry on weight, Air Transat checked bag weight limit, Air Transat sizer',
+    h1: 'Air Transat Baggage Fees, Allowance & Personal Item Size'
   },
   {
     id: 'flair',
     slug: 'flair-airlines-baggage',
-    canonicalPath: '/airlines/flair-airlines-baggage',
+    canonicalPath: '/airlines/flair-airlines-baggage/',
     aliases: ['flair-baggage'],
     name: 'Flair Airlines',
     region: 'Canada',
@@ -409,10 +421,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇦',
     limits: airlineLimits.find((l) => l.id === 'flair')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'flair')!,
-    title: 'Flair Airlines Personal Item Size (17 x 13 x 6 in) | GateReady',
-    metaDescription: 'Flair Airlines personal item size is 17 x 13 x 6 in (43 x 33 x 15 cm, free), carry-on (21.5 x 15.5 x 9 in) starts at CAD $39, and 1st checked bag at CAD $49.',
-    keywords: 'Flair personal item size, Flair Airlines baggage fees, Flair personal bag size, Flair Airlines carry on size, Flair Airlines baggage allowance, Flair sizer at gate',
-    h1: 'Flair Airlines Baggage: Personal Item Size, Carry-On & Checked Bag Fees'
+    title: 'Flair Airlines Baggage Fees, Allowance & Personal Item Size | GateReady',
+    metaDescription: 'Flair Airlines personal item size is 17 x 13 x 6 in (43 x 33 x 15 cm, 15.5 lbs / 7 kg, free), carry-on (21.5 x 15.5 x 9 in, 22 lbs) starts at CAD $39 on Bare Fare, and 1st checked bag (50 lbs) at CAD $49 online on Canada, US & Sun routes.',
+    keywords: 'Flair personal item size, Flair Airlines baggage fees, Flair Airlines allowance, Flair personal bag size, Flair Airlines carry on size, Flair sizer at gate',
+    h1: 'Flair Airlines Baggage Fees, Allowance & Personal Item Size'
   },
 
   // ================= USA (11) =================
@@ -579,7 +591,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
   {
     id: 'suncountry',
     slug: 'sun-country-airlines-baggage',
-    canonicalPath: '/airlines/sun-country-airlines-baggage',
+    canonicalPath: '/airlines/sun-country-airlines-baggage/',
     aliases: ['suncountry-baggage', 'sun-country-baggage'],
     name: 'Sun Country Airlines',
     region: 'USA',
@@ -587,10 +599,10 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇺🇸',
     limits: airlineLimits.find((l) => l.id === 'suncountry')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'suncountry')!,
-    title: 'Sun Country Airlines Baggage Allowance & Fees – GateReady Guide',
-    metaDescription: 'Sun Country Airlines baggage rules: free personal item under seat (17 x 13 x 9 in), carry-on dimensions (24 x 16 x 11 in, 35 lbs max, fee applies), and checked bag fees ($35).',
-    keywords: 'Sun Country Airlines baggage allowance, Sun Country carry on fee, Sun Country baggage fees, Sun Country personal item, Sun Country checked bag weight',
-    h1: 'Sun Country Airlines Baggage Allowance & Fee Guide'
+    title: 'Sun Country Baggage Fees, Allowance & Personal Item Size | GateReady',
+    metaDescription: 'Sun Country Airlines personal item size is 17 x 13 x 9 in (43 x 33 x 23 cm, free), overhead carry-on is 24 x 16 x 11 in (35 lbs max, fee applies from $30 USD), and 1st checked bag (50 lbs) is $35 USD online on US & Sun routes.',
+    keywords: 'Sun Country Airlines baggage allowance, Sun Country baggage fees, Sun Country personal item size, Sun Country carry on fee, Sun Country checked bag weight',
+    h1: 'Sun Country Baggage Fees, Allowance & Personal Item Size'
   },
 
   // ================= EUROPE (13) =================
@@ -1239,11 +1251,24 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
   }
 ];
 
-const SEARCH_STRENGTHENED_META_IDS = new Set(['flair', 'finnair', 'singapore', 'porter', 'turkish']);
+const SEARCH_STRENGTHENED_META_IDS = new Set([
+  'flair',
+  'westjet',
+  'airtransat',
+  'suncountry',
+  'finnair',
+  'singapore',
+  'porter',
+  'turkish'
+]);
 
 export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide) => {
+  const canonicalPath = guide.canonicalPath.endsWith('/') ? guide.canonicalPath : `${guide.canonicalPath}/`;
   if (SEARCH_STRENGTHENED_META_IDS.has(guide.id)) {
-    return guide;
+    return {
+      ...guide,
+      canonicalPath
+    };
   }
   const shortDim = extractCarryOnDimSnippet(guide.limits.carryOnLimit);
   const firstBag = formatAirlineFee(
@@ -1253,6 +1278,7 @@ export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide)
   );
   return {
     ...guide,
+    canonicalPath,
     metaDescription: `${guide.name} baggage allowance and fees — carry-on ${shortDim}, first checked bag ${firstBag} (${getBaselineFirstBagContext(guide.id, 'en-CA')}). Verified ${guide.fees.lastVerified}.`
   };
 });
@@ -1261,9 +1287,48 @@ export const TOTAL_AIRLINE_POLICY_ENTRIES = AIRLINE_GUIDES.length;
 export const ARCHIVED_AIRLINE_COUNT = AIRLINE_GUIDES.filter((g) => isArchivedAirlineGuide(g)).length;
 export const ACTIVE_AIRLINE_COUNT = TOTAL_AIRLINE_POLICY_ENTRIES - ARCHIVED_AIRLINE_COUNT;
 
+export function getAirlineCalculatorBaseSlug(guide: Pick<AirlineGuideItem, 'slug'>): string {
+  return guide.slug.replace(/-baggage$/, '');
+}
+
+export function getAirlineCalculatorSlug(guide: Pick<AirlineGuideItem, 'slug'>): string {
+  return `${getAirlineCalculatorBaseSlug(guide)}-baggage-calculator`;
+}
+
+export function getAirlineCalculatorPath(guide: Pick<AirlineGuideItem, 'slug'>): string {
+  return `/airlines/${getAirlineCalculatorSlug(guide)}/`;
+}
+
 export function getAirlineGuideBySlug(slug: string): AirlineGuideItem | undefined {
   const cleanSlug = slug.toLowerCase().trim().replace(/^\/airlines\//, '').replace(/\/$/, '');
   return AIRLINE_GUIDES.find((a) => a.slug === cleanSlug);
+}
+
+export function getAirlineGuideByCalculatorSlug(
+  slug: string
+): { guide: AirlineGuideItem; isCanonical: boolean } | undefined {
+  const cleanSlug = slug.toLowerCase().trim().replace(/^\/airlines\//, '').replace(/\/$/, '');
+  const canonical = AIRLINE_GUIDES.find((a) => getAirlineCalculatorSlug(a) === cleanSlug);
+  if (canonical) {
+    return { guide: canonical, isCanonical: true };
+  }
+  const aliasMatch = AIRLINE_GUIDES.find((a) => {
+    const base = getAirlineCalculatorBaseSlug(a);
+    const aliasCalcs = a.aliases.flatMap((al) => [
+      `${al.replace(/-baggage$/, '')}-baggage-calculator`,
+      `${al}-calculator`
+    ]);
+    return (
+      `${a.id}-baggage-calculator` === cleanSlug ||
+      `${a.slug}-calculator` === cleanSlug ||
+      `${base}-calculator` === cleanSlug ||
+      aliasCalcs.includes(cleanSlug)
+    );
+  });
+  if (aliasMatch) {
+    return { guide: aliasMatch, isCanonical: false };
+  }
+  return undefined;
 }
 
 export function getAirlineGuideByAnySlug(slug: string): { guide: AirlineGuideItem; isCanonical: boolean } | undefined {
@@ -1283,4 +1348,19 @@ export function getAirlineGuideByAnySlug(slug: string): { guide: AirlineGuideIte
 
 export function getAirlineGuideById(id: string): AirlineGuideItem | undefined {
   return AIRLINE_GUIDES.find((a) => a.id === id);
+}
+
+export function getRelatedAirlineGuidesByRegion(guide: AirlineGuideItem, limit = 4): AirlineGuideItem[] {
+  const sameRegion = AIRLINE_GUIDES.filter(
+    (g) => g.id !== guide.id && !isArchivedAirlineGuide(g) && g.region === guide.region
+  );
+  if (sameRegion.length >= limit) {
+    return sameRegion.slice(0, limit);
+  }
+  const fallbackIds = ['aircanada', 'westjet', 'turkish', 'britishairways', 'airfrance_klm', 'emirates'];
+  const fallback = fallbackIds
+    .map((id) => AIRLINE_GUIDES.find((g) => g.id === id))
+    .filter((g): g is AirlineGuideItem => g !== undefined)
+    .filter((g) => g.id !== guide.id && !sameRegion.some((s) => s.id === g.id));
+  return [...sameRegion, ...fallback].slice(0, limit);
 }

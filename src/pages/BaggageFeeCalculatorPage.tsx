@@ -17,6 +17,7 @@ import {
   ARCHIVED_AIRLINE_COUNT,
   TOTAL_AIRLINE_POLICY_ENTRIES,
   formatAirlineFee,
+  getAirlineCalculatorPath,
   getBaselineFirstBagContext,
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
@@ -49,15 +50,26 @@ import {
 } from 'lucide-react';
 import { BagType } from '../types/travel';
 
-interface BaggageFeeCalculatorPageProps {
+export interface InteractiveBaggageCalculatorCardProps {
+  initialAirlineName?: string;
+  navigateOnAirlineChange?: boolean;
+  initialCheckedCount?: number;
+  initialCarryOnCount?: number;
   onOpenTripBuilder?: (carrier: string, checkedCount: number, carryOnCount: number) => void;
 }
 
-export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> = ({ onOpenTripBuilder }) => {
+export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalculatorCardProps> = ({
+  initialAirlineName,
+  navigateOnAirlineChange = false,
+  initialCheckedCount = 2,
+  initialCarryOnCount = 1,
+  onOpenTripBuilder
+}) => {
   const { lang, isFr, lPath } = useLanguage();
 
   // Query param support: ?airline=WestJet or ?airline=air-canada
   const [selectedAirlineName, setSelectedAirlineName] = useState(() => {
+    if (initialAirlineName) return initialAirlineName;
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const urlAirline = params.get('airline');
@@ -74,6 +86,12 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
   });
 
   const [selectedRouteRegion, setSelectedRouteRegion] = useState<BaggageRouteRegion>(() => {
+    if (initialAirlineName) {
+      const matched = AIRLINE_BAGGAGE_FEES.find(
+        (a) => a.airlineName.toLowerCase() === initialAirlineName.toLowerCase()
+      );
+      if (matched) return getAirlineBaseRegion(matched.airlineId);
+    }
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
       const urlRegion = params.get('region') as BaggageRouteRegion | null;
@@ -95,8 +113,21 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
   const [regionManuallySelected, setRegionManuallySelected] = useState(false);
 
   const [selectedCabin] = useState<string>('Main Cabin / Economy');
-  const [checkedCount, setCheckedCount] = useState<number>(2); // Default 2 checked bags
-  const [carryOnCount, setCarryOnCount] = useState<number>(1);
+  const [checkedCount, setCheckedCount] = useState<number>(initialCheckedCount);
+  const [carryOnCount, setCarryOnCount] = useState<number>(initialCarryOnCount);
+
+  useEffect(() => {
+    if (!initialAirlineName) return;
+    setSelectedAirlineName(initialAirlineName);
+    setSelectedFareFamilyId('');
+    setRegionManuallySelected(false);
+    const nextRec = AIRLINE_BAGGAGE_FEES.find(
+      (a) => a.airlineName.toLowerCase() === initialAirlineName.toLowerCase()
+    );
+    if (nextRec) {
+      setSelectedRouteRegion(getAirlineBaseRegion(nextRec.airlineId));
+    }
+  }, [initialAirlineName]);
 
   const activeRecord = useMemo(() => {
     return AIRLINE_BAGGAGE_FEES.find((a) => a.airlineName === selectedAirlineName) || AIRLINE_BAGGAGE_FEES[0];
@@ -225,6 +256,372 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     return parts.join(' + ');
   }, [checkedCount, carryOnCount, isFr]);
 
+  const sortedAirlines = useMemo(() => {
+    return [...AIRLINE_BAGGAGE_FEES].sort((a, b) => a.airlineName.localeCompare(b.airlineName));
+  }, []);
+
+  const handleStartTripWithBags = () => {
+    if (onOpenTripBuilder) {
+      onOpenTripBuilder(activeRecord.airlineName, checkedCount, carryOnCount);
+    } else {
+      window.location.href = lPath(`/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`);
+    }
+  };
+
+  return (
+    <div className="rounded-3xl bg-white border border-purple-200/90 shadow-lg overflow-hidden flex flex-col justify-between">
+      <div>
+        {/* Card Top Title Bar */}
+        <div className="p-4 sm:p-5 bg-gradient-to-r from-purple-50/90 via-white to-purple-50/40 border-b border-purple-100">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/25">
+                <Receipt className="w-5 h-5" />
+              </div>
+              <div>
+                <div className="flex items-center gap-2 flex-wrap">
+                  <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">
+                    {isFr ? 'Vérificateur de frais de bagages' : 'Baggage Fee Checker'}
+                  </span>
+                  <span className="text-slate-300">·</span>
+                  <span className="text-[10px] font-bold text-slate-500">
+                    {isFr
+                      ? `${ACTIVE_AIRLINE_COUNT} actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`
+                      : `${ACTIVE_AIRLINE_COUNT} Active (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
+                  </span>
+                </div>
+                <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">
+                  {isFr ? 'Estimer les frais de bagages aériens' : 'Estimate Airline Bag Fees'}
+                </h2>
+              </div>
+            </div>
+
+            {feeResult?.officialBaggagePageUrl && (
+              <a
+                href={feeResult.officialBaggagePageUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="h-8 px-2.5 rounded-xl border border-purple-200 hover:bg-purple-50 text-purple-700 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
+                title={isFr ? 'Consulter la page officielle des frais de la compagnie' : 'View official published airline fee page'}
+              >
+                <span>{isFr ? 'Politique officielle' : 'Official Policy'}</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            )}
+          </div>
+        </div>
+
+        {/* Inputs Panel */}
+        <div className="p-4 sm:p-5 space-y-4 border-b border-purple-100/70 bg-purple-50/20">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            {/* Airline Dropdown */}
+            <div>
+              <label
+                htmlFor="fee-calculator-airline-select"
+                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
+              >
+                {isFr
+                  ? `Choisir la compagnie (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
+                  : `Select Airline (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`}
+              </label>
+              <select
+                id="fee-calculator-airline-select"
+                name="airline"
+                value={selectedAirlineName}
+                onChange={(e) => {
+                  const nextName = e.target.value;
+                  if (navigateOnAirlineChange && typeof window !== 'undefined') {
+                    const targetGuide = AIRLINE_GUIDES.find((g) => g.name === nextName);
+                    if (targetGuide) {
+                      window.location.href = lPath(getAirlineCalculatorPath(targetGuide));
+                      return;
+                    }
+                  }
+                  setSelectedAirlineName(nextName);
+                  setSelectedFareFamilyId('');
+                  if (!regionManuallySelected) {
+                    const nextRec = AIRLINE_BAGGAGE_FEES.find((a) => a.airlineName === nextName);
+                    if (nextRec) {
+                      setSelectedRouteRegion(getAirlineBaseRegion(nextRec.airlineId));
+                    }
+                  }
+                }}
+                className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
+              >
+                {sortedAirlines.map((airline) => (
+                  <option key={airline.airlineId} value={airline.airlineName}>
+                    {airline.airlineName} ({airline.currency}){airline.airlineId === 'spirit' ? (isFr ? ' — Archivée' : ' — Archived') : ''}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Cabin / Fare Class */}
+            <div>
+              <label
+                htmlFor="fee-calculator-fare-family-select"
+                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
+              >
+                {isFr ? 'Famille tarifaire / catégorie de billet' : 'Fare Family / Ticket Tier'}
+              </label>
+              <select
+                id="fee-calculator-fare-family-select"
+                name="fareFamily"
+                value={selectedFareFamilyId}
+                onChange={(e) => setSelectedFareFamilyId(e.target.value)}
+                className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
+              >
+                {airlineFareFamilies.map((fam) => (
+                  <option key={fam.id} value={fam.id}>
+                    {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
+                    {isFr
+                      ? fam.includedCheckedBags > 0
+                        ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
+                        : '0 enregistré inclus'
+                      : fam.includedCheckedBags > 0
+                        ? `${fam.includedCheckedBags} checked included`
+                        : '0 checked included'}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Route Region Dropdown */}
+            <div>
+              <label
+                htmlFor="fee-calculator-region-select"
+                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
+              >
+                {isFr ? 'Région de la liaison / itinéraire' : 'Route Region'}
+              </label>
+              <select
+                id="fee-calculator-region-select"
+                name="routeRegion"
+                value={selectedRouteRegion}
+                onChange={(e) => {
+                  setSelectedRouteRegion(e.target.value as BaggageRouteRegion);
+                  setRegionManuallySelected(true);
+                }}
+                className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
+              >
+                {ALL_CALCULATOR_REGIONS.map((reg) => (
+                  <option key={reg} value={reg}>
+                    {getRouteRegionLabel(reg, lang)}
+                  </option>
+                ))}
+              </select>
+            </div>
+          </div>
+
+          {/* Carry-on restriction banner if active fare family prohibits overhead bags */}
+          {feeResult?.carryOnRestrictionNotice && (
+            <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2 text-xs text-amber-900">
+              <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <span>{feeResult.carryOnRestrictionNotice}</span>
+            </div>
+          )}
+
+          {/* Bag Count Selectors: Checked Bags (0-3) and Carry-Ons (0-2) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+            {/* Checked Bags Selector */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 flex items-center justify-between">
+                <span>{isFr ? 'Bagages enregistrés (en soute)' : 'Checked Bags (to hold)'}</span>
+                <span className="text-[10px] text-purple-600 font-bold">
+                  {isFr ? `${checkedCount} sélectionné${checkedCount > 1 ? 's' : ''}` : `${checkedCount} selected`}
+                </span>
+              </label>
+              <div className="grid grid-cols-4 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
+                {[0, 1, 2, 3].map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setCheckedCount(num)}
+                    className={`h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                      checkedCount === num
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-purple-50'
+                    }`}
+                  >
+                    {num === 0
+                      ? (isFr ? 'Aucun' : 'None')
+                      : isFr
+                        ? `${num} bag.`
+                        : `${num} ${num === 1 ? 'Bag' : 'Bags'}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {/* Carry-On Bags Selector */}
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 flex items-center justify-between">
+                <span>{isFr ? 'Bagages de cabine (coffre)' : 'Overhead Carry-On Rollers'}</span>
+                <span className="text-[10px] text-purple-600 font-bold">
+                  {isFr ? `${carryOnCount} sélectionné${carryOnCount > 1 ? 's' : ''}` : `${carryOnCount} selected`}
+                </span>
+              </label>
+              <div className="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
+                {[0, 1, 2].map((num) => (
+                  <button
+                    key={num}
+                    type="button"
+                    onClick={() => setCarryOnCount(num)}
+                    className={`h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
+                      carryOnCount === num
+                        ? 'bg-purple-600 text-white shadow-xs'
+                        : 'text-slate-600 hover:bg-purple-50'
+                    }`}
+                  >
+                    {num === 0
+                      ? (isFr ? 'Aucun' : 'None')
+                      : isFr
+                        ? `${num} ${num === 1 ? 'valise' : 'valises'}`
+                        : `${num} ${num === 1 ? 'Roller' : 'Rollers'}`}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Results Display Area */}
+        {feeResult && (
+          <div className="p-4 sm:p-5 space-y-3.5">
+            {/* Active Fare Family & Route Region Context Row */}
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <span className="font-bold text-slate-800">{feeResult.airlineName}</span>
+              {feeResult.fareFamilyName && (
+                <>
+                  <span className="text-slate-300">·</span>
+                  <span className="font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md">
+                    {feeResult.fareFamilyName}
+                  </span>
+                </>
+              )}
+              <span className="text-slate-300">·</span>
+              <span className="font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">
+                {feeResult.routeRegionLabel || getRouteRegionShortLabel(selectedRouteRegion, lang)}
+              </span>
+              {feeResult.checkedWeightCapLbs && (
+                <span className="text-slate-500 font-medium ml-auto">
+                  {isFr
+                    ? `Plafond soute : ${feeResult.checkedWeightCapLbs} lb (${Math.round(feeResult.checkedWeightCapLbs * 0.453592)} kg)`
+                    : `Checked cap: ${feeResult.checkedWeightCapLbs} lbs (${Math.round(feeResult.checkedWeightCapLbs * 0.453592)} kg)`}
+                </span>
+              )}
+            </div>
+
+            {/* Total in Large Type */}
+            <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-2 border-b border-slate-100">
+              <div className="flex items-baseline gap-2.5 flex-wrap">
+                <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight tabular-nums">
+                  {feeResult.totalEstimatedFeeFormatted}
+                </span>
+                <span className="text-xs font-bold text-slate-500">
+                  {isFr ? `total estimé · ${feeSummaryBagCountText}` : `estimated total · ${feeSummaryBagCountText}`}
+                </span>
+              </div>
+              {approxUsd && (
+                <span className="text-xs font-bold text-slate-500">
+                  ({approxUsd})
+                </span>
+              )}
+            </div>
+
+            {/* Per-Bag Breakdown */}
+            <div className="space-y-1.5">
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                {isFr ? 'Détail des coûts par bagage :' : 'Per-Bag Cost Breakdown:'}
+              </div>
+              {feeResult.breakdown.length === 0 ? (
+                <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
+                  {isFr
+                    ? 'Aucun bagage sélectionné. Choisissez 1 bagage enregistré ou de cabine ou plus ci-dessus.'
+                    : 'No bags selected. Choose 1 or more checked or carry-on bags above.'}
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
+                  {feeResult.breakdown.map((item, idx) => (
+                    <div
+                      key={item.bagId || idx}
+                      className="p-2.5 sm:px-3.5 flex items-center justify-between text-xs hover:bg-slate-100/50 transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                        <Luggage className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                        <span className="font-bold text-slate-800">
+                          {item.bagLabel}
+                        </span>
+                        <span className="text-[10px] text-slate-400 hidden sm:inline">
+                          ({item.bagType === 'CHECKED'
+                            ? isFr ? 'Bagage enregistré' : 'Checked Luggage'
+                            : isFr ? 'Bagage de cabine (coffre)' : 'Carry-On Overhead'})
+                        </span>
+                      </div>
+                      <span className="font-extrabold text-slate-900 tabular-nums">
+                        {item.subtotalFormatted}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Airline Fee Notes / UltraBasic Alert */}
+            {feeResult.feeNotes && (
+              <p className="text-[11px] text-slate-500 leading-relaxed bg-purple-50/50 p-2.5 rounded-xl border border-purple-100">
+                <strong className="text-purple-900">{isFr ? 'Notes de politique : ' : 'Policy Notes: '}</strong>
+                {feeResult.feeNotes}
+              </p>
+            )}
+
+            {/* Estimate Disclaimer with Last-Verified Date */}
+            <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
+              <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+              <span className="leading-snug">
+                {isFr
+                  ? 'Estimation d’après les barèmes publiés des compagnies aériennes. Les transporteurs modifient leurs frais — confirmez à la réservation.'
+                  : 'Estimate from published airline fee tables. Airlines change fees — confirm at booking.'}
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Bottom Action Footer with secondary utility CTA */}
+      <div className="p-4 sm:p-5 bg-slate-50 border-t border-purple-100 flex flex-col sm:flex-row items-center gap-3">
+        <button
+          type="button"
+          onClick={handleStartTripWithBags}
+          className="w-full sm:flex-1 h-11 px-5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
+        >
+          <span>
+            {isFr
+              ? 'Créer ma liste de vérification complète avec ces bagages →'
+              : 'Build my full packing list with these bags →'}
+          </span>
+        </button>
+        {activeGuide && (
+          <a
+            href={lPath(activeGuide.canonicalPath)}
+            className="w-full sm:w-auto h-11 px-4 rounded-2xl bg-white hover:bg-purple-50 text-purple-900 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors border border-purple-200"
+          >
+            <span>{isFr ? `Voir le guide ${activeRecord.airlineName}` : `View ${activeRecord.airlineName} Guide`}</span>
+            <ArrowRight className="w-3.5 h-3.5" />
+          </a>
+        )}
+      </div>
+    </div>
+  );
+};
+
+interface BaggageFeeCalculatorPageProps {
+  onOpenTripBuilder?: (carrier: string, checkedCount: number, carryOnCount: number) => void;
+}
+
+export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> = ({ onOpenTripBuilder }) => {
+  const { lang, isFr, lPath } = useLanguage();
+
   useEffect(() => {
     const meta = getPageMetaForLang('/baggage-fee-calculator/', lang);
     applySeoHead(
@@ -244,10 +641,6 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     }
   }, [lang]);
 
-  const sortedAirlines = useMemo(() => {
-    return [...AIRLINE_BAGGAGE_FEES].sort((a, b) => a.airlineName.localeCompare(b.airlineName));
-  }, []);
-
   const localizedGuides = useMemo(
     () => AIRLINE_GUIDES.map((g) => getLocalizedAirlineGuide(g, lang)),
     [lang]
@@ -255,11 +648,11 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
 
   const guideLinks = isFr ? SEARCH_STRENGTHENED_GUIDE_LINKS_FR : SEARCH_STRENGTHENED_GUIDE_LINKS;
 
-  const handleStartTripWithBags = () => {
+  const handleDefaultStartTrip = () => {
     if (onOpenTripBuilder) {
-      onOpenTripBuilder(activeRecord.airlineName, checkedCount, carryOnCount);
+      onOpenTripBuilder('WestJet', 2, 1);
     } else {
-      window.location.href = lPath(`/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`);
+      window.location.href = lPath('/?action=new_trip&mode=PLANE&carrier=WestJet&checked=2&carryon=1');
     }
   };
 
@@ -277,7 +670,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
             </a>
             <button
               type="button"
-              onClick={handleStartTripWithBags}
+              onClick={handleDefaultStartTrip}
               className="h-9 px-3.5 rounded-xl bg-purple-50 border border-purple-200 hover:bg-purple-100 text-purple-800 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plane className="w-3.5 h-3.5" />
@@ -348,342 +741,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         </section>
 
         {/* The Complete Standalone Baggage Fee Checker Card */}
-        <div className="rounded-3xl bg-white border border-purple-200/90 shadow-lg overflow-hidden flex flex-col justify-between">
-          <div>
-            {/* Card Top Title Bar */}
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-purple-50/90 via-white to-purple-50/40 border-b border-purple-100">
-              <div className="flex items-start justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-purple-600/25">
-                    <Receipt className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-[10px] font-black uppercase tracking-wider text-purple-700">
-                        {isFr ? 'Vérificateur de frais de bagages' : 'Baggage Fee Checker'}
-                      </span>
-                      <span className="text-slate-300">·</span>
-                      <span className="text-[10px] font-bold text-slate-500">
-                        {isFr
-                          ? `${ACTIVE_AIRLINE_COUNT} actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`
-                          : `${ACTIVE_AIRLINE_COUNT} Active (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
-                      </span>
-                    </div>
-                    <h2 className="text-base sm:text-lg font-black text-slate-900 tracking-tight mt-0.5">
-                      {isFr ? 'Estimer les frais de bagages aériens' : 'Estimate Airline Bag Fees'}
-                    </h2>
-                  </div>
-                </div>
-
-                {feeResult?.officialBaggagePageUrl && (
-                  <a
-                    href={feeResult.officialBaggagePageUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="h-8 px-2.5 rounded-xl border border-purple-200 hover:bg-purple-50 text-purple-700 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer shrink-0"
-                    title={isFr ? 'Consulter la page officielle des frais de la compagnie' : 'View official published airline fee page'}
-                  >
-                    <span>{isFr ? 'Politique officielle' : 'Official Policy'}</span>
-                    <ExternalLink className="w-3 h-3" />
-                  </a>
-                )}
-              </div>
-            </div>
-
-            {/* Inputs Panel */}
-            <div className="p-4 sm:p-5 space-y-4 border-b border-purple-100/70 bg-purple-50/20">
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                {/* Airline Dropdown */}
-                <div>
-                  <label
-                    htmlFor="fee-calculator-airline-select"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
-                  >
-                    {isFr
-                      ? `Choisir la compagnie (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
-                      : `Select Airline (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`}
-                  </label>
-                  <select
-                    id="fee-calculator-airline-select"
-                    name="airline"
-                    value={selectedAirlineName}
-                    onChange={(e) => {
-                      const nextName = e.target.value;
-                      setSelectedAirlineName(nextName);
-                      setSelectedFareFamilyId('');
-                      if (!regionManuallySelected) {
-                        const nextRec = AIRLINE_BAGGAGE_FEES.find((a) => a.airlineName === nextName);
-                        if (nextRec) {
-                          setSelectedRouteRegion(getAirlineBaseRegion(nextRec.airlineId));
-                        }
-                      }
-                    }}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
-                  >
-                    {sortedAirlines.map((airline) => (
-                      <option key={airline.airlineId} value={airline.airlineName}>
-                        {airline.airlineName} ({airline.currency}){airline.airlineId === 'spirit' ? (isFr ? ' — Archivée' : ' — Archived') : ''}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Cabin / Fare Class */}
-                <div>
-                  <label
-                    htmlFor="fee-calculator-fare-family-select"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
-                  >
-                    {isFr ? 'Famille tarifaire / catégorie de billet' : 'Fare Family / Ticket Tier'}
-                  </label>
-                  <select
-                    id="fee-calculator-fare-family-select"
-                    name="fareFamily"
-                    value={selectedFareFamilyId}
-                    onChange={(e) => setSelectedFareFamilyId(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
-                  >
-                    {airlineFareFamilies.map((fam) => (
-                      <option key={fam.id} value={fam.id}>
-                        {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
-                        {isFr
-                          ? fam.includedCheckedBags > 0
-                            ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
-                            : '0 enregistré inclus'
-                          : fam.includedCheckedBags > 0
-                            ? `${fam.includedCheckedBags} checked included`
-                            : '0 checked included'}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Route Region Dropdown */}
-                <div>
-                  <label
-                    htmlFor="fee-calculator-region-select"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
-                  >
-                    {isFr ? 'Région de la liaison / itinéraire' : 'Route Region'}
-                  </label>
-                  <select
-                    id="fee-calculator-region-select"
-                    name="routeRegion"
-                    value={selectedRouteRegion}
-                    onChange={(e) => {
-                      setSelectedRouteRegion(e.target.value as BaggageRouteRegion);
-                      setRegionManuallySelected(true);
-                    }}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
-                  >
-                    {ALL_CALCULATOR_REGIONS.map((reg) => (
-                      <option key={reg} value={reg}>
-                        {getRouteRegionLabel(reg, lang)}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-              </div>
-
-              {/* Carry-on restriction banner if active fare family prohibits overhead bags */}
-              {feeResult?.carryOnRestrictionNotice && (
-                <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-start gap-2 text-xs text-amber-900">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
-                  <span>{feeResult.carryOnRestrictionNotice}</span>
-                </div>
-              )}
-
-              {/* Bag Count Selectors: Checked Bags (0-3) and Carry-Ons (0-2) */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                {/* Checked Bags Selector */}
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 flex items-center justify-between">
-                    <span>{isFr ? 'Bagages enregistrés (en soute)' : 'Checked Bags (to hold)'}</span>
-                    <span className="text-[10px] text-purple-600 font-bold">
-                      {isFr ? `${checkedCount} sélectionné${checkedCount > 1 ? 's' : ''}` : `${checkedCount} selected`}
-                    </span>
-                  </label>
-                  <div className="grid grid-cols-4 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
-                    {[0, 1, 2, 3].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => setCheckedCount(num)}
-                        className={`h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                          checkedCount === num
-                            ? 'bg-purple-600 text-white shadow-xs'
-                            : 'text-slate-600 hover:bg-purple-50'
-                        }`}
-                      >
-                        {num === 0
-                          ? (isFr ? 'Aucun' : 'None')
-                          : isFr
-                            ? `${num} ${num === 1 ? 'bag.' : 'bag.'}`
-                            : `${num} ${num === 1 ? 'Bag' : 'Bags'}`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-
-                {/* Carry-On Bags Selector */}
-                <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 flex items-center justify-between">
-                    <span>{isFr ? 'Bagages de cabine (coffre)' : 'Overhead Carry-On Rollers'}</span>
-                    <span className="text-[10px] text-purple-600 font-bold">
-                      {isFr ? `${carryOnCount} sélectionné${carryOnCount > 1 ? 's' : ''}` : `${carryOnCount} selected`}
-                    </span>
-                  </label>
-                  <div className="grid grid-cols-3 gap-1.5 bg-white p-1 rounded-xl border border-purple-200/80">
-                    {[0, 1, 2].map((num) => (
-                      <button
-                        key={num}
-                        type="button"
-                        onClick={() => setCarryOnCount(num)}
-                        className={`h-8 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center justify-center ${
-                          carryOnCount === num
-                            ? 'bg-purple-600 text-white shadow-xs'
-                            : 'text-slate-600 hover:bg-purple-50'
-                        }`}
-                      >
-                        {num === 0
-                          ? (isFr ? 'Aucun' : 'None')
-                          : isFr
-                            ? `${num} ${num === 1 ? 'valise' : 'valises'}`
-                            : `${num} ${num === 1 ? 'Roller' : 'Rollers'}`}
-                      </button>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* Results Display Area */}
-            {feeResult && (
-              <div className="p-4 sm:p-5 space-y-3.5">
-                {/* Active Fare Family & Route Region Context Row */}
-                <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
-                  <span className="font-bold text-slate-800">{feeResult.airlineName}</span>
-                  {feeResult.fareFamilyName && (
-                    <>
-                      <span className="text-slate-300">·</span>
-                      <span className="font-semibold text-purple-800 bg-purple-50 border border-purple-200 px-2 py-0.5 rounded-md">
-                        {feeResult.fareFamilyName}
-                      </span>
-                    </>
-                  )}
-                  <span className="text-slate-300">·</span>
-                  <span className="font-semibold text-indigo-800 bg-indigo-50 border border-indigo-200 px-2 py-0.5 rounded-md">
-                    {feeResult.routeRegionLabel || getRouteRegionShortLabel(selectedRouteRegion, lang)}
-                  </span>
-                  {feeResult.checkedWeightCapLbs && (
-                    <span className="text-slate-500 font-medium ml-auto">
-                      {isFr
-                        ? `Plafond soute : ${feeResult.checkedWeightCapLbs} lb (${Math.round(feeResult.checkedWeightCapLbs * 0.453592)} kg)`
-                        : `Checked cap: ${feeResult.checkedWeightCapLbs} lbs (${Math.round(feeResult.checkedWeightCapLbs * 0.453592)} kg)`}
-                    </span>
-                  )}
-                </div>
-
-                {/* Total in Large Type */}
-                <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 pb-2 border-b border-slate-100">
-                  <div className="flex items-baseline gap-2.5 flex-wrap">
-                    <span className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight tabular-nums">
-                      {feeResult.totalEstimatedFeeFormatted}
-                    </span>
-                    <span className="text-xs font-bold text-slate-500">
-                      {isFr ? `total estimé · ${feeSummaryBagCountText}` : `estimated total · ${feeSummaryBagCountText}`}
-                    </span>
-                  </div>
-                  {approxUsd && (
-                    <span className="text-xs font-bold text-slate-500">
-                      ({approxUsd})
-                    </span>
-                  )}
-                </div>
-
-                {/* Per-Bag Breakdown */}
-                <div className="space-y-1.5">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-                    {isFr ? 'Détail des coûts par bagage :' : 'Per-Bag Cost Breakdown:'}
-                  </div>
-                  {feeResult.breakdown.length === 0 ? (
-                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500">
-                      {isFr
-                        ? 'Aucun bagage sélectionné. Choisissez 1 bagage enregistré ou de cabine ou plus ci-dessus.'
-                        : 'No bags selected. Choose 1 or more checked or carry-on bags above.'}
-                    </div>
-                  ) : (
-                    <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden bg-slate-50/50">
-                      {feeResult.breakdown.map((item, idx) => (
-                        <div
-                          key={item.bagId || idx}
-                          className="p-2.5 sm:px-3.5 flex items-center justify-between text-xs hover:bg-slate-100/50 transition-colors"
-                        >
-                          <div className="flex items-center gap-2">
-                            <Luggage className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                            <span className="font-bold text-slate-800">
-                              {item.bagLabel}
-                            </span>
-                            <span className="text-[10px] text-slate-400 hidden sm:inline">
-                              ({item.bagType === 'CHECKED'
-                                ? isFr ? 'Bagage enregistré' : 'Checked Luggage'
-                                : isFr ? 'Bagage de cabine (coffre)' : 'Carry-On Overhead'})
-                            </span>
-                          </div>
-                          <span className="font-extrabold text-slate-900 tabular-nums">
-                            {item.subtotalFormatted}
-                          </span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                {/* Airline Fee Notes / UltraBasic Alert */}
-                {feeResult.feeNotes && (
-                  <p className="text-[11px] text-slate-500 leading-relaxed bg-purple-50/50 p-2.5 rounded-xl border border-purple-100">
-                    <strong className="text-purple-900">{isFr ? 'Notes de politique : ' : 'Policy Notes: '}</strong>
-                    {feeResult.feeNotes}
-                  </p>
-                )}
-
-                {/* Estimate Disclaimer with Last-Verified Date */}
-                <div className="flex items-center gap-2 text-[11px] text-slate-500 pt-1">
-                  <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                  <span className="leading-snug">
-                    {isFr
-                      ? 'Estimation d’après les barèmes publiés des compagnies aériennes. Les transporteurs modifient leurs frais — confirmez à la réservation.'
-                      : 'Estimate from published airline fee tables. Airlines change fees — confirm at booking.'}
-                  </span>
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* Bottom Action Footer with secondary utility CTA */}
-          <div className="p-4 sm:p-5 bg-slate-50 border-t border-purple-100 flex flex-col sm:flex-row items-center gap-3">
-            <button
-              type="button"
-              onClick={handleStartTripWithBags}
-              className="w-full sm:flex-1 h-11 px-5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
-            >
-              <span>
-                {isFr
-                  ? 'Créer ma liste de vérification complète avec ces bagages →'
-                  : 'Build my full packing list with these bags →'}
-              </span>
-            </button>
-            {activeGuide && (
-              <a
-                href={lPath(activeGuide.canonicalPath)}
-                className="w-full sm:w-auto h-11 px-4 rounded-2xl bg-white hover:bg-purple-50 text-purple-900 font-bold text-xs flex items-center justify-center gap-1.5 transition-colors border border-purple-200"
-              >
-                <span>{isFr ? `Voir le guide ${activeRecord.airlineName}` : `View ${activeRecord.airlineName} Guide`}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
-              </a>
-            )}
-          </div>
-        </div>
+        <InteractiveBaggageCalculatorCard onOpenTripBuilder={onOpenTripBuilder} />
 
         {/* Informative FAQs for Baggage Fees */}
         <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
@@ -873,13 +931,15 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
             </span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">
-            <a href={lPath('/carry-on-checker')} className="hover:text-purple-700">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+            <a href={lPath('/carry-on-checker/')} className="hover:text-purple-700">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
             <span>·</span>
-            <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-700">{isFr ? 'Liquides TSA' : 'TSA Liquids Checker'}</a>
+            <a href={lPath('/personal-item-checker/')} className="hover:text-purple-700">{isFr ? 'Article personnel' : 'Personal-Item Checker'}</a>
             <span>·</span>
-            <a href={lPath('/packing-list-7-day')} className="hover:text-purple-700">{isFr ? 'Liste 7 jours' : '7-Day Packing List'}</a>
+            <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-700">{isFr ? 'Liquides TSA' : 'TSA Liquids Checker'}</a>
             <span>·</span>
-            <a href={lPath('/tare-weight')} className="hover:text-purple-700">{isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a>
+            <a href={lPath('/packing-list-7-day/')} className="hover:text-purple-700">{isFr ? 'Liste 7 jours' : '7-Day Packing List'}</a>
+            <span>·</span>
+            <a href={lPath('/tare-weight/')} className="hover:text-purple-700">{isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a>
           </div>
         </div>
       </main>
@@ -898,15 +958,16 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold">
               <a href={lPath('/airlines/')} className="hover:text-purple-300">{isFr ? 'Guides aériens' : 'Airline Guides'}</a>
               <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
-              <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
-              <a href={lPath('/carry-on-checker')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
-              <a href={lPath('/packing-list-7-day')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
-              <a href={lPath('/tare-weight')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
-              <a href={lPath('/entry-requirements')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
-              <a href={lPath('/pricing')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
-              <a href={lPath('/faq')} className="hover:text-purple-300">FAQ</a>
-              <a href={lPath('/about')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
-              <a href={lPath('/contact')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
+              <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
+              <a href={lPath('/carry-on-checker/')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+              <a href={lPath('/personal-item-checker/')} className="hover:text-purple-300">{isFr ? 'Article personnel' : 'Personal-Item Checker'}</a>
+              <a href={lPath('/packing-list-7-day/')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
+              <a href={lPath('/tare-weight/')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
+              <a href={lPath('/entry-requirements/')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
+              <a href={lPath('/pricing/')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
+              <a href={lPath('/faq/')} className="hover:text-purple-300">FAQ</a>
+              <a href={lPath('/about/')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
+              <a href={lPath('/contact/')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">

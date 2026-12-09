@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { PageLayout } from './PageLayout';
-import { ChevronDown, Mail, Clock } from 'lucide-react';
-import { MAIN_FAQS } from '../data/faqData';
-import { MAIN_FAQS_FR } from '../i18n/faqFr';
+import { ChevronDown, Mail, Clock, HelpCircle } from 'lucide-react';
+import { MAIN_FAQS, POPULAR_BAGGAGE_FAQS } from '../data/faqData';
+import { MAIN_FAQS_FR, POPULAR_BAGGAGE_FAQS_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
 
 function renderAnswerText(answer: string, privacyHref: string): React.ReactNode {
@@ -10,7 +10,7 @@ function renderAnswerText(answer: string, privacyHref: string): React.ReactNode 
   const privacyEn = 'Privacy Policy (/privacy)';
   const privacyFr = 'Politique de confidentialité (/fr/privacy)';
   const tokenRegex = new RegExp(
-    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy\\)|Politique de confidentialité \\(/fr/privacy\\))`,
+    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy\\)|Politique de confidentialité \\(/fr/privacy\\)|/(?:fr/)?(?:airlines/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)/)`,
     'g'
   );
   const parts = answer.split(tokenRegex);
@@ -38,6 +38,13 @@ function renderAnswerText(answer: string, privacyHref: string): React.ReactNode 
             </a>
           );
         }
+        if (part.startsWith('/') && part.endsWith('/')) {
+          return (
+            <a key={idx} href={part} className="font-bold underline text-purple-600 dark:text-purple-400">
+              {part}
+            </a>
+          );
+        }
         return <React.Fragment key={idx}>{part}</React.Fragment>;
       })}
     </p>
@@ -48,7 +55,8 @@ export const FaqPage: React.FC = () => {
   const [openIndices, setOpenIndices] = useState<Set<number>>(() => new Set([0]));
   const { isFr, lPath } = useLanguage();
   const faqs = isFr ? MAIN_FAQS_FR : MAIN_FAQS;
-  const privacyHref = lPath('/privacy');
+  const popularFaqs = isFr ? POPULAR_BAGGAGE_FAQS_FR : POPULAR_BAGGAGE_FAQS;
+  const privacyHref = lPath('/privacy/');
 
   const toggle = (idx: number) => {
     setOpenIndices((prev) => {
@@ -63,10 +71,10 @@ export const FaqPage: React.FC = () => {
   };
 
   return (
-    <PageLayout pathname="/faq">
+    <PageLayout pathname="/faq/">
       <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
         <Clock className="w-4 h-4 text-purple-600" />
-        <span>{isFr ? 'Dernière mise à jour : 4 décembre 2026' : 'Last updated: December 4, 2026'}</span>
+        <span>{isFr ? 'Dernière mise à jour : 9 décembre 2026' : 'Last updated: December 9, 2026'}</span>
       </div>
 
       <section className="space-y-3">
@@ -75,8 +83,8 @@ export const FaqPage: React.FC = () => {
         </h2>
         <p>
           {isFr
-            ? 'Consultez notre foire aux questions sur les fonctionnalités de GateReady, le calcul des limites de bagages, l’essai gratuit de 7 jours et la sécurité du compte.'
-            : "Browse our frequently asked questions regarding GateReady's features, baggage limit calculations, free trials, and account security."}
+            ? 'Consultez notre foire aux questions sur les fonctionnalités de GateReady, le calcul des limites de bagages, les dimensions d’articles personnels, l’essai gratuit de 7 jours et la sécurité du compte.'
+            : "Browse our frequently asked questions regarding GateReady's features, baggage limit calculations, personal-item sizes, free trials, and account security."}
         </p>
       </section>
 
@@ -111,6 +119,29 @@ export const FaqPage: React.FC = () => {
         })}
       </section>
 
+      <section className="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+        <div className="flex items-center gap-2">
+          <HelpCircle className="w-5 h-5 text-purple-600 shrink-0" />
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            {isFr ? 'Questions sur les bagages les plus posées' : 'Baggage questions people actually ask'}
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 gap-3">
+          {popularFaqs.map((item) => (
+            <div
+              key={item.id || item.question}
+              id={item.id}
+              className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-1.5"
+            >
+              <h3 className="font-bold text-slate-900 dark:text-white text-sm sm:text-base">{item.question}</h3>
+              <div className="text-slate-700 dark:text-slate-300 text-xs sm:text-sm leading-relaxed">
+                {renderAnswerText(item.answer, privacyHref)}
+              </div>
+            </div>
+          ))}
+        </div>
+      </section>
+
       <section className="p-6 rounded-3xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="font-bold text-slate-900 dark:text-white text-base">
@@ -121,7 +152,7 @@ export const FaqPage: React.FC = () => {
           </div>
         </div>
         <a
-          href={lPath('/contact')}
+          href={lPath('/contact/')}
           className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-2 whitespace-nowrap shadow-xs"
         >
           <Mail className="w-3.5 h-3.5" />

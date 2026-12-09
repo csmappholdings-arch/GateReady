@@ -99,7 +99,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       if (el) {
         el.scrollIntoView({ behavior: 'smooth' });
       } else {
-        window.location.href = lPath('/baggage-fee-calculator');
+        window.location.href = lPath('/baggage-fee-calculator/');
       }
     }
   };
@@ -316,15 +316,17 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">{isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
-            <a href={lPath('/tsa-liquids-checker')} className="hover:underline">{isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA & CATSA Liquids Checker'}</a>
+            <a href={lPath('/tsa-liquids-checker/')} className="hover:underline">{isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA & CATSA Liquids Checker'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
-            <a href={lPath('/carry-on-checker')} className="hover:underline">{isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a>
+            <a href={lPath('/carry-on-checker/')} className="hover:underline">{isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
-            <a href={lPath('/packing-list-7-day')} className="hover:underline">{isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a>
+            <a href={lPath('/personal-item-checker/')} className="hover:underline">{isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
-            <a href={lPath('/cabin-intel')} className="hover:underline">{isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}</a>
+            <a href={lPath('/packing-list-7-day/')} className="hover:underline">{isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
-            <a href={lPath('/cash-or-card')} className="hover:underline">
+            <a href={lPath('/cabin-intel/')} className="hover:underline">{isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}</a>
+            <span className="text-slate-300 dark:text-slate-700">·</span>
+            <a href={lPath('/cash-or-card/')} className="hover:underline">
               {isFr ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash or Card (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
             </a>
           </nav>
@@ -1036,14 +1038,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 </p>
                 <div className="flex flex-wrap gap-3 pt-2">
                   <a
-                    href={lPath('/baggage-fee-calculator')}
+                    href={lPath('/baggage-fee-calculator/')}
                     className="h-11 px-6 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-2 shadow-md transition-all"
                   >
                     <Calculator className="w-4 h-4" />
                     <span>{isFr ? 'Ouvrir le calculateur de frais' : 'Open Baggage Fee Calculator'}</span>
                   </a>
                   <a
-                    href={lPath('/airlines')}
+                    href={lPath('/airlines/')}
                     className="h-11 px-6 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all"
                   >
                     <Plane className="w-4 h-4 text-purple-600" />

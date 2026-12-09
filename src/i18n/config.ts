@@ -49,23 +49,25 @@ export function stripLangPrefix(rawPath: string): string {
 
 /**
  * Normalizes any route (EN or FR) to its canonical English base path matching sitemap-en.xml.
- * Preserves trailing slash on `/`, `/airlines/`, and `/baggage-fee-calculator/`.
+ * Every non-root canonical path ends with a trailing slash (`/` -> `/`, `/about/` -> `/about/`).
  */
 export function getCanonicalBasePath(rawPath: string): string {
   const withoutLang = stripLangPrefix(rawPath);
   const normalized = withoutLang.replace(/\/+$/, '') || '/';
+  if (normalized === '/') return '/';
   if (normalized === '/airlines' || normalized === '/airline-guides' || normalized === '/guides') return '/airlines/';
   if (normalized === '/baggage-fee-calculator' || normalized === '/fee-calculator') {
     return '/baggage-fee-calculator/';
   }
-  if (normalized === '/feedback') return '/contact';
-  return normalized;
+  if (normalized === '/feedback') return '/contact/';
+  if (normalized.startsWith('/terminal-maps/') || normalized === '/terminal-maps') return '/';
+  return `${normalized}/`;
 }
 
 /**
  * Converts any internal URL (with optional query string and hash) to the requested language,
- * preserving trailing slash conventions (`/` -> `/fr/`, `/airlines/` -> `/fr/airlines/`,
- * `/baggage-fee-calculator/` -> `/fr/baggage-fee-calculator/`).
+ * preserving site-wide trailing slash canonicals (`/` -> `/fr/`, `/pricing/` -> `/fr/pricing/`,
+ * `/airlines/` -> `/fr/airlines/`, `/baggage-fee-calculator/` -> `/fr/baggage-fee-calculator/`).
  */
 export function localizePath(rawUrlOrPath: string, lang: AppLang): string {
   if (!rawUrlOrPath) return lang === 'fr-CA' ? '/fr/' : '/';

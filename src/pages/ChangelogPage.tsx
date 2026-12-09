@@ -8,7 +8,7 @@ export const ChangelogPage: React.FC = () => {
 
   if (isFr) {
     return (
-      <PageLayout pathname="/changelog">
+      <PageLayout pathname="/changelog/">
         <section className="space-y-3">
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
             Mises à jour et journal des modifications GateReady
@@ -16,6 +16,40 @@ export const ChangelogPage: React.FC = () => {
           <p className="text-base text-slate-600 dark:text-slate-300">
             Nous améliorons continuellement GateReady pour offrir des franchises de bagages exactes, des calculs fiables du poids à vide (tare) et une expérience de préparation fluide.
           </p>
+        </section>
+
+        {/* Version 9 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              9 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Vérificateur article personnel, 112 calculateurs par compagnie, FAQ 27 questions et URL canoniques
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>Vérificateur d’article personnel (/fr/personal-item-checker/) et 112 pages calculateur</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Lancement du vérificateur d’article personnel sous le siège couvrant les 56 fiches aériennes (39 compagnies avec dimensions L &times; l &times; H vérifiées et 17 compagnies indiquées honnêtement sans aucun chiffre inventé), ainsi que 112 pages calculateur dédiées EN et FR (/fr/airlines/&lt;compagnie&gt;-baggage-calculator/).
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                <span>Guides Flair / Transat / WestJet / Sun Country, FAQ élargie (27 questions) et barre oblique finale</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Actualisation des guides Flair Airlines, Air Transat, WestJet et Sun Country avec liens directs vers le vérificateur d’article personnel et les calculateurs, élargissement de la page /fr/faq/ à 27 questions alignées avec les données structurées FAQPage, et uniformisation des URL canoniques avec barre oblique finale dans les plans de site et /llms.txt.
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* Version 8 décembre 2026 */}
@@ -263,7 +297,7 @@ export const ChangelogPage: React.FC = () => {
   }
 
   return (
-    <PageLayout pathname="/changelog">
+    <PageLayout pathname="/changelog/">
       <section className="space-y-3">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
           GateReady Product Updates & Changelog
@@ -271,6 +305,40 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Dec 9, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 9, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Personal-Item Size Checker, 112 Per-Airline Calculators, 27-Q&amp;A FAQ Hub &amp; Canonical Trailing Slashes
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>Personal-Item Size Checker (/personal-item-checker/) &amp; 112 Programmatic Airline Calculators</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Launched the standalone underseat Personal-Item Size Checker covering all 56 airline policy entries (39 with audited L &times; W &times; H dimensions and 17 honestly labeled without invented dimensions) alongside 112 bilingual EN+FR per-airline calculator pages at /airlines/&lt;airline&gt;-baggage-calculator/.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+              <span>Refreshed Flair/Transat/WestJet/Sun Country Guides, 27-Q&amp;A FAQ Hub &amp; Trailing-Slash URLs</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Updated Flair Airlines, Air Transat, WestJet, and Sun Country guides with direct cross-links to the Personal-Item Checker and per-airline fee calculators, expanded /faq/ from 10 to 27 traveler Q&amp;As synced verbatim with FAQPage JSON-LD, and standardized trailing-slash canonical URLs across routing, sitemaps, and /llms.txt.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Dec 8, 2026 */}

@@ -25,8 +25,16 @@ import {
   isDepartureMarkDueInActiveWindow
 } from './functions/lib/departureAlertsEngine';
 import { getPageHtmlContent, getNotFoundPageHtml } from './src/pages/serverPagesHtml';
-import { getAirlineGuideByAnySlug } from './src/data/airlineGuidesData';
+import {
+  getAirlineCalculatorPath,
+  getAirlineGuideByAnySlug,
+  getAirlineGuideByCalculatorSlug
+} from './src/data/airlineGuidesData';
 import { buildStructuredDataGraph, getCanonicalUrl } from './src/pages/structuredData';
+import {
+  isSuspiciousProbePath,
+  resolveSingleHopCanonicalRedirect
+} from './src/utils/canonicalRedirects';
 import {
   AppLang,
   buildHreflangHtml,
@@ -1048,33 +1056,38 @@ app.get('/api/checkout-session-status', async (req: Request, res: Response) => {
   return res.status(result.status).json(result.body);
 });
 
-// 301 Permanent Redirects: deprecated/alias routes (EN & FR)
-app.get(['/feedback', '/feedback/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/contact/');
+// 301 Permanent Redirects: deprecated/alias routes (EN & FR) + single-hop trailing-slash normalization
+app.get(['/guides', '/guides/'], (req: Request, res: Response) => {
+  const idx = req.originalUrl.indexOf('?');
+  const search = idx >= 0 ? req.originalUrl.slice(idx) : '';
+  if (!search) {
+    return res.redirect(301, '/airlines/');
+  }
+  return res.redirect(301, `/airlines/${search}`);
 });
-app.get(['/fr/feedback', '/fr/feedback/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/fr/contact/');
-});
-
-app.get(['/fee-calculator', '/fee-calculator/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/baggage-fee-calculator/');
-});
-app.get(['/fr/fee-calculator', '/fr/fee-calculator/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/fr/baggage-fee-calculator/');
-});
-
-app.get(['/airline-guides', '/airline-guides/', '/guides', '/guides/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/airlines/');
-});
-app.get(['/fr/airline-guides', '/fr/airline-guides/', '/fr/guides', '/fr/guides/'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/fr/airlines/');
+app.get(['/fr/guides', '/fr/guides/'], (req: Request, res: Response) => {
+  const idx = req.originalUrl.indexOf('?');
+  const search = idx >= 0 ? req.originalUrl.slice(idx) : '';
+  if (!search) {
+    return res.redirect(301, '/fr/airlines/');
+  }
+  return res.redirect(301, `/fr/airlines/${search}`);
 });
 
-app.get(['/fr/terminal-maps', '/fr/terminal-maps/*'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/fr/');
-});
-app.get(['/terminal-maps', '/terminal-maps/*'], (_req: Request, res: Response) => {
-  return res.redirect(301, '/');
+app.use((req: Request, res: Response, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') {
+    return next();
+  }
+  const idx = req.originalUrl.indexOf('?');
+  const search = idx >= 0 ? req.originalUrl.slice(idx) : '';
+  if (isSuspiciousProbePath(req.path)) {
+    return next();
+  }
+  const redirectTarget = resolveSingleHopCanonicalRedirect(req.path, search);
+  if (redirectTarget) {
+    return res.redirect(301, redirectTarget);
+  }
+  next();
 });
 
 // Helper to resolve XML/text static files from public/ or dist/
@@ -1320,12 +1333,19 @@ async function startServer() {
       pathname.startsWith('/storage/');
 
     if (!isSuspiciousOrMissingAsset && basePath.startsWith('/airlines/')) {
-      // 301 Permanent Redirect for non-canonical airline guide URLs / aliases (both EN and FR)
+      // 301 Permanent Redirect for non-canonical airline guide & calculator URLs / aliases (both EN and FR)
       const slug = basePath.replace(/^\/airlines\//, '');
       if (slug) {
-        const match = getAirlineGuideByAnySlug(slug);
-        if (match && !match.isCanonical) {
-          return res.redirect(301, getCanonicalPathForLang(match.guide.canonicalPath, lang));
+        if (slug.endsWith('-calculator')) {
+          const calcMatch = getAirlineGuideByCalculatorSlug(slug);
+          if (calcMatch && !calcMatch.isCanonical) {
+            return res.redirect(301, getCanonicalPathForLang(getAirlineCalculatorPath(calcMatch.guide), lang));
+          }
+        } else {
+          const match = getAirlineGuideByAnySlug(slug);
+          if (match && !match.isCanonical) {
+            return res.redirect(301, getCanonicalPathForLang(match.guide.canonicalPath, lang));
+          }
         }
       }
     }
@@ -1360,7 +1380,7 @@ async function startServer() {
   if (!isProduction && viteDevServer) {
     app.use(viteDevServer.middlewares);
   } else {
-    app.use(express.static(path.resolve(__dirname, 'dist')));
+    app.use(express.static(path.resolve(__dirname, 'dist'), { redirect: false }));
     app.get('*', async (req: Request, res: Response) => {
       const pathname = req.path.replace(/\/+$/, '') || '/';
       const lang = detectLangFromPath(pathname);

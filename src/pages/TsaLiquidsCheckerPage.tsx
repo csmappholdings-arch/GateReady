@@ -150,7 +150,7 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
   const liquidsFaqs = isFr ? TSA_LIQUIDS_FAQS_FR : TSA_LIQUIDS_FAQS;
 
   return (
-    <PageLayout pathname="/tsa-liquids-checker">
+    <PageLayout pathname="/tsa-liquids-checker/">
       {/* Direct Answer Block immediately below Hero H1 */}
       <section className="p-5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 space-y-3">
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-800 dark:text-purple-300">
@@ -487,10 +487,13 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
       {/* Related Guides & CTA */}
       <section className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap gap-3 text-xs font-bold text-purple-600 dark:text-purple-400">
-          <a href={lPath('/carry-on-checker')} className="hover:underline">
+          <a href={lPath('/carry-on-checker/')} className="hover:underline">
             {isFr ? 'Vérificateur de gabarit cabine →' : 'Carry-On Size Checker →'}
           </a>
-          <a href={lPath('/packing-list-7-day')} className="hover:underline">
+          <a href={lPath('/personal-item-checker/')} className="hover:underline">
+            {isFr ? 'Vérificateur article personnel →' : 'Personal-Item Checker →'}
+          </a>
+          <a href={lPath('/packing-list-7-day/')} className="hover:underline">
             {isFr ? 'Liste de bagages cabine 7 jours →' : '7-Day Carry-On List →'}
           </a>
           <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">

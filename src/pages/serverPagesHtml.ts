@@ -1,7 +1,12 @@
 import { STATIC_PAGES, StaticPageMeta } from './pageMetadata';
-import { getAirlineGuideBySlug } from '../data/airlineGuidesData';
+import {
+  getAirlineGuideBySlug,
+  getAirlineGuideByCalculatorSlug
+} from '../data/airlineGuidesData';
+import { getAirlineCalculatorPageMeta } from './airlineCalculatorMeta';
 import {
   getAirlinePageHtml,
+  getAirlineCalculatorPageHtml,
   getAirlineIndexPageHtml,
   getBaggageFeeCalculatorHtml,
   getTareWeightHtml,
@@ -10,6 +15,7 @@ import {
   getRequirementsHubHtml,
   getTsaLiquidsCheckerHtml,
   getCarryOnCheckerHtml,
+  getPersonalItemCheckerHtml,
   getPackingList7DayHtml,
   getCabinIntelHtml,
   getCashOrCardHtml
@@ -24,7 +30,7 @@ import {
   FEE_MATH_YEARLY_FRAME
 } from '../data/planEntitlements';
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
-import { MAIN_FAQS } from '../data/faqData';
+import { MAIN_FAQS, POPULAR_BAGGAGE_FAQS } from '../data/faqData';
 import {
   AppLang,
   detectLangFromPath,
@@ -82,6 +88,13 @@ export function getPageHtmlContent(
       };
 
       const innerContentHtml = getAirlinePageHtml(rawGuide, lang);
+      const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
+      return { meta, bodyHtml };
+    }
+    const calcMatch = getAirlineGuideByCalculatorSlug(slug);
+    if (calcMatch) {
+      const meta = getAirlineCalculatorPageMeta(calcMatch.guide, lang);
+      const innerContentHtml = getAirlineCalculatorPageHtml(calcMatch.guide, lang);
       const bodyHtml = renderPageShell(meta, innerContentHtml, lang);
       return { meta, bodyHtml };
     }
@@ -192,6 +205,9 @@ export function getPageHtmlContent(
   if (normalizedPath === '/carry-on-checker') {
     return { meta, bodyHtml: renderPageShell(meta, getCarryOnCheckerHtml(lang), lang) };
   }
+  if (normalizedPath === '/personal-item-checker') {
+    return { meta, bodyHtml: renderPageShell(meta, getPersonalItemCheckerHtml(lang), lang) };
+  }
   if (normalizedPath === '/packing-list-7-day') {
     return { meta, bodyHtml: renderPageShell(meta, getPackingList7DayHtml(lang), lang) };
   }
@@ -273,7 +289,7 @@ export function getPageHtmlContent(
           <div class="flex items-center gap-2.5">
             <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Facebook" title="Follow GateReady on Facebook" class="w-8 h-8 rounded-xl border border-purple-200 bg-white text-slate-600 hover:text-purple-700 hover:border-purple-400 hover:bg-purple-50 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
             <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Instagram" title="Follow GateReady on Instagram" class="w-8 h-8 rounded-xl border border-purple-200 bg-white text-slate-600 hover:text-purple-700 hover:border-purple-400 hover:bg-purple-50 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
-            <a href="/contact" class="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5">Contact Team</a>
+            <a href="/contact/" class="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5">Contact Team</a>
           </div>
         </div>
       </section>
@@ -381,12 +397,12 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free Starter (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}, 63-country Cash-or-Card guides, Boeing 737 Cabin Intel preview, watermarked QR/PDF previews); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}, Return Trip Repack, Packing Presets, clean unwatermarked QR/PDF exports); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed securely via <strong>Stripe</strong>, renew automatically until canceled anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds" class="text-purple-600 underline">Refund Policy</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free Starter (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}, 63-country Cash-or-Card guides, Boeing 737 Cabin Intel preview, watermarked QR/PDF previews); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}, Return Trip Repack, Packing Presets, clean unwatermarked QR/PDF exports); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed securely via <strong>Stripe</strong>, renew automatically until canceled anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds/" class="text-purple-600 underline">Refund Policy</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Account Suspension &amp; Termination:</strong> CSM App Holdings may suspend or terminate an account that breaches these Terms or abuses the service (such as automated scraping, fraud, or circumventing security or plan safeguards). Your right to delete your own account at any time remains unchanged under Section 4 and our Privacy Policy.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">4. Guest Local Storage vs. Cloud Account Sync</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Guest trip lists are stored exclusively in your browser's localStorage and are not backed up to cloud servers; clearing browser storage or cookies, using private browsing windows, or switching devices permanently erases un-synced guest data, and CSM App Holdings is not responsible for loss of guest-only browser data. Creating a free GateReady account enables personal cloud synchronization via Google Firebase Cloud Firestore and instant permanent erasure at any time under Settings &rarr; Preferences &rarr; Delete Account &amp; Erase Cloud Data (see <a href="/privacy" class="text-purple-600 underline">Privacy Policy</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Guest trip lists are stored exclusively in your browser's localStorage and are not backed up to cloud servers; clearing browser storage or cookies, using private browsing windows, or switching devices permanently erases un-synced guest data, and CSM App Holdings is not responsible for loss of guest-only browser data. Creating a free GateReady account enables personal cloud synchronization via Google Firebase Cloud Firestore and instant permanent erasure at any time under Settings &rarr; Preferences &rarr; Delete Account &amp; Erase Cloud Data (see <a href="/privacy/" class="text-purple-600 underline">Privacy Policy</a>).</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">5. Emergency QR Recovery Tags &amp; Feature Limitations</h3>
@@ -441,7 +457,11 @@ export function getPageHtmlContent(
         )
         .replace(
           /Privacy Policy \(\/privacy\)/g,
-          '<a href="/privacy" class="font-bold underline text-purple-600">Privacy Policy</a>'
+          '<a href="/privacy/" class="font-bold underline text-purple-600">Privacy Policy</a>'
+        )
+        .replace(
+          /(\/(?:airlines\/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)\/)/g,
+          '<a href="$1" class="font-bold underline text-purple-600">$1</a>'
         );
     const faqCards = MAIN_FAQS.map((item) => `
       <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
@@ -449,12 +469,24 @@ export function getPageHtmlContent(
         <p class="text-xs text-slate-600 mt-1 leading-relaxed">${formatFaqAnswerHtml(item.answer)}</p>
       </div>
     `).join('');
+    const popularCards = POPULAR_BAGGAGE_FAQS.map((item) => `
+      <div${item.id ? ` id="${item.id}"` : ''} class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <h3 class="font-bold text-slate-900">${item.question}</h3>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${formatFaqAnswerHtml(item.answer)}</p>
+      </div>
+    `).join('');
     innerContentHtml = `
-      <div class="text-xs text-slate-500 font-medium">Last updated: December 4, 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Last updated: December 9, 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Frequently Asked Questions</h2>
         <div class="space-y-4 pt-3">
           ${faqCards}
+        </div>
+      </section>
+      <section class="space-y-3 pt-6 border-t border-slate-200">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Baggage questions people actually ask</h2>
+        <div class="space-y-4 pt-2">
+          ${popularCards}
         </div>
       </section>
     `;
@@ -488,8 +520,8 @@ export function getPageHtmlContent(
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.SILVER.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly (CA$1.99/mo)</a>
-              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual (CA$19.99/yr)</a>
+              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly (CA$1.99/mo)</a>
+              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual (CA$19.99/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
@@ -501,8 +533,8 @@ export function getPageHtmlContent(
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.GOLD.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly (CA$3.99/mo)</a>
-              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual (CA$29.99/yr)</a>
+              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly (CA$3.99/mo)</a>
+              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual (CA$29.99/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
@@ -513,8 +545,8 @@ export function getPageHtmlContent(
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.PLATINUM.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly (CA$4.99/mo)</a>
-              <a href="/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual (CA$39.99/yr)</a>
+              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly (CA$4.99/mo)</a>
+              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual (CA$39.99/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
@@ -596,7 +628,7 @@ export function getPageHtmlContent(
         </div>
         <div class="flex flex-wrap gap-3 pt-4">
           <a href="/" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">Start Your Free Trip</a>
-          <a href="/pricing" class="h-10 px-5 rounded-xl border border-slate-300 text-slate-800 font-bold text-xs inline-flex items-center">View Plans &amp; Pricing</a>
+          <a href="/pricing/" class="h-10 px-5 rounded-xl border border-slate-300 text-slate-800 font-bold text-xs inline-flex items-center">View Plans &amp; Pricing</a>
         </div>
       </section>
     `;
@@ -624,6 +656,13 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 9, 2026 — Personal-Item Checker, 112 Per-Airline Fee Calculators, 27-Q&amp;A FAQ Hub &amp; Canonical Trailing Slashes</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Personal-Item Size Checker &amp; 112 Programmatic Calculator Pages:</strong> Launched <code>/personal-item-checker/</code> (and <code>/fr/personal-item-checker/</code>) covering all 56 airline policy entries (39 with audited L &times; W &times; H dimensions and 17 honestly marked without invented dimensions) plus 112 EN+FR per-airline calculator pages at <code>/airlines/&lt;airline&gt;-baggage-calculator/</code>.</li>
+              <li><strong>Near-Miss Guide Refreshes, 27-Q&amp;A FAQ Hub &amp; Trailing-Slash Canonicals:</strong> Refreshed Flair Airlines, Air Transat, WestJet, and Sun Country guides with underseat/calculator cross-links, expanded <code>/faq/</code> from 10 to 27 questions matching FAQPage JSON-LD, and standardized trailing-slash canonical URLs site-wide.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 8, 2026 — Route/Fare Fee Context, CA$ Pricing Clarity, Unified Labels &amp; Narrow Viewports</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Route &amp; Fare Context + CA$ Display:</strong> Added explicit route region and fare-family context on all 56 airline fee summaries, index cards, calculator rows, FAQs, and homepage previews (including Air Canada NA/Sun $45 CAD vs Transatlantic Basic $90 CAD and WestJet Econo prepaid ~$40 CAD), plus clear CA$ / CAD billing labels on /pricing and honest software Smart Luggage Scale &amp; static 2026 table copy.</li>
@@ -905,37 +944,38 @@ export function renderPageShell(
             <ul class="space-y-2 text-slate-400">
               <li><a href="${localizePath('/airlines/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guides de bagages aériens' : 'Airline Baggage Guides'}</a></li>
               <li><a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a></li>
-              <li><a href="${localizePath('/tsa-liquids-checker', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}</a></li>
-              <li><a href="${localizePath('/carry-on-checker', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
-              <li><a href="${localizePath('/packing-list-7-day', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
-              <li><a href="${localizePath('/tare-weight', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
-              <li><a href="${localizePath('/entry-requirements', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
-              <li><a href="${localizePath('/cabin-intel', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>
-              <li><a href="${localizePath('/cash-or-card', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}</a></li>
+              <li><a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}</a></li>
+              <li><a href="${localizePath('/carry-on-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
+              <li><a href="${localizePath('/personal-item-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}</a></li>
+              <li><a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
+              <li><a href="${localizePath('/tare-weight/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
+              <li><a href="${localizePath('/entry-requirements/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
+              <li><a href="${localizePath('/cabin-intel/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>
+              <li><a href="${localizePath('/cash-or-card/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}</a></li>
             </ul>
           </div>
           <!-- Column 2: Product -->
           <div class="space-y-2.5">
             <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Produit' : 'Product'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="${localizePath('/pricing', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}</a></li>
-              <li><a href="${localizePath('/how-it-works', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Comment ça fonctionne' : 'How It Works'}</a></li>
-              <li><a href="${localizePath('/demo', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Démonstration interactive' : 'Interactive Demo'}</a></li>
-              <li><a href="${localizePath('/about', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'À propos' : 'About'}</a></li>
-              <li><a href="${localizePath('/faq', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'FAQ' : 'FAQ'}</a></li>
-              <li><a href="${localizePath('/changelog', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Nouveautés' : 'Changelog'}</a></li>
+              <li><a href="${localizePath('/pricing/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}</a></li>
+              <li><a href="${localizePath('/how-it-works/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Comment ça fonctionne' : 'How It Works'}</a></li>
+              <li><a href="${localizePath('/demo/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Démonstration interactive' : 'Interactive Demo'}</a></li>
+              <li><a href="${localizePath('/about/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'À propos' : 'About'}</a></li>
+              <li><a href="${localizePath('/faq/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'FAQ' : 'FAQ'}</a></li>
+              <li><a href="${localizePath('/changelog/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Nouveautés' : 'Changelog'}</a></li>
             </ul>
           </div>
           <!-- Column 3: Support & Legal -->
           <div class="space-y-2.5">
             <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Soutien et mentions légales' : 'Support & Legal'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="${localizePath('/contact', lang)}" class="hover:text-purple-300 transition-colors text-purple-300 font-medium">${isFr ? 'Contacter le soutien' : 'Contact Support'}</a></li>
-              <li><a href="${localizePath('/privacy', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Politique de confidentialité' : 'Privacy Policy'}</a></li>
-              <li><a href="${localizePath('/terms', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Conditions d’utilisation' : 'Terms of Service'}</a></li>
-              <li><a href="${localizePath('/cookies', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Témoins et stockage' : 'Cookies & Storage'}</a></li>
-              <li><a href="${localizePath('/refunds', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Remboursements (14 jours)' : '14-Day Refunds'}</a></li>
-              <li><a href="${localizePath('/security', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Sécurité des données' : 'Security Safeguards'}</a></li>
+              <li><a href="${localizePath('/contact/', lang)}" class="hover:text-purple-300 transition-colors text-purple-300 font-medium">${isFr ? 'Contacter le soutien' : 'Contact Support'}</a></li>
+              <li><a href="${localizePath('/privacy/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Politique de confidentialité' : 'Privacy Policy'}</a></li>
+              <li><a href="${localizePath('/terms/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Conditions d’utilisation' : 'Terms of Service'}</a></li>
+              <li><a href="${localizePath('/cookies/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Témoins et stockage' : 'Cookies & Storage'}</a></li>
+              <li><a href="${localizePath('/refunds/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Remboursements (14 jours)' : '14-Day Refunds'}</a></li>
+              <li><a href="${localizePath('/security/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Sécurité des données' : 'Security Safeguards'}</a></li>
             </ul>
           </div>
         </div>

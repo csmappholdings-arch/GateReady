@@ -2,16 +2,23 @@ import { StaticPageMeta } from './pageMetadata';
 import { OFFICIAL_SAME_AS } from '../data/socialLinks';
 import {
   MAIN_FAQS,
+  POPULAR_BAGGAGE_FAQS,
+  PERSONAL_ITEM_FAQS,
   TSA_LIQUIDS_FAQS,
   CARRY_ON_FAQS,
   PACKING_LIST_7_DAY_FAQS,
   PlainFaqItem
 } from '../data/faqData';
 import { FLAIR_BAGGAGE_FAQS } from '../data/airlineGuideSections';
-import { getAirlineGuideBySlug } from '../data/airlineGuidesData';
+import {
+  getAirlineGuideBySlug,
+  getAirlineGuideByCalculatorSlug
+} from '../data/airlineGuidesData';
 import { getAirlineGuideFaqs } from '../i18n/airlinesFr';
 import {
   MAIN_FAQS_FR,
+  POPULAR_BAGGAGE_FAQS_FR,
+  PERSONAL_ITEM_FAQS_FR,
   TSA_LIQUIDS_FAQS_FR,
   CARRY_ON_FAQS_FR,
   PACKING_LIST_7_DAY_FAQS_FR,
@@ -26,17 +33,19 @@ import {
 } from '../i18n/config';
 
 export const FAQ_BY_PATH: Record<string, PlainFaqItem[]> = {
-  '/faq': MAIN_FAQS,
+  '/faq': [...MAIN_FAQS, ...POPULAR_BAGGAGE_FAQS],
   '/tsa-liquids-checker': TSA_LIQUIDS_FAQS,
   '/carry-on-checker': CARRY_ON_FAQS,
+  '/personal-item-checker': PERSONAL_ITEM_FAQS,
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS
 };
 
 export const FAQ_BY_PATH_FR: Record<string, PlainFaqItem[]> = {
-  '/faq': MAIN_FAQS_FR,
+  '/faq': [...MAIN_FAQS_FR, ...POPULAR_BAGGAGE_FAQS_FR],
   '/tsa-liquids-checker': TSA_LIQUIDS_FAQS_FR,
   '/carry-on-checker': CARRY_ON_FAQS_FR,
+  '/personal-item-checker': PERSONAL_ITEM_FAQS_FR,
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_FR,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_FR
 };
@@ -159,12 +168,33 @@ export function buildStructuredDataGraph(
     });
   }
 
-  const isAirlineGuide = normalized.startsWith('/airlines/');
-  const airlineSlug = isAirlineGuide ? normalized.replace(/^\/airlines\//, '') : '';
-  const airlineGuide = isAirlineGuide && airlineSlug ? getAirlineGuideBySlug(airlineSlug) : undefined;
+  const isAirlinePath = normalized.startsWith('/airlines/');
+  const airlineSlug = isAirlinePath ? normalized.replace(/^\/airlines\//, '') : '';
+  const airlineGuide = isAirlinePath && airlineSlug ? getAirlineGuideBySlug(airlineSlug) : undefined;
+  const calcMatch =
+    isAirlinePath && !airlineGuide && airlineSlug
+      ? getAirlineGuideByCalculatorSlug(airlineSlug)
+      : undefined;
+  const resolvedAirlineGuide = airlineGuide ?? calcMatch?.guide;
 
-  const faqs = airlineGuide
-    ? getAirlineGuideFaqs(airlineGuide, lang)
+  if (calcMatch && resolvedAirlineGuide) {
+    graph.push({
+      '@type': 'WebApplication',
+      '@id': `${pageUrl}#calculator`,
+      name: meta.heading,
+      applicationCategory: 'TravelApplication',
+      operatingSystem: 'Web',
+      inLanguage: lang,
+      url: pageUrl,
+      description: meta.description,
+      publisher: {
+        '@id': `${SITE_ORIGIN}/#organization`
+      }
+    });
+  }
+
+  const faqs = resolvedAirlineGuide
+    ? getAirlineGuideFaqs(resolvedAirlineGuide, lang)
     : lang === 'fr-CA'
       ? FAQ_BY_PATH_FR[normalized]
       : FAQ_BY_PATH[normalized];
@@ -190,6 +220,7 @@ export function buildStructuredDataGraph(
     '/baggage-fee-calculator',
     '/tsa-liquids-checker',
     '/carry-on-checker',
+    '/personal-item-checker',
     '/packing-list-7-day',
     '/tare-weight',
     '/entry-requirements',
@@ -198,7 +229,7 @@ export function buildStructuredDataGraph(
     '/cash-or-card'
   ]);
 
-  if (isAirlineGuide) {
+  if (isAirlinePath) {
     graph.push({
       '@type': 'BreadcrumbList',
       itemListElement: [

@@ -275,3 +275,136 @@ export const FLAIR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
       'Non — chez Flair Airlines, l’article personnel sous le siège (17 x 13 x 6 po / 43 x 33 x 15 cm, max 15,5 lb / 7 kg) est distinct du bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg). Chaque billet Flair inclut gratuitement un article personnel sous le siège, tandis qu’un bagage de cabine commence à 39 $ CAD en ligne sur les billets Bare Fare (inclus avec les forfaits Flair Bundle). Si un sac personnel dépasse 17 x 13 x 6 po ou ne glisse pas dans le gabarit à la porte, les agents exigent de le payer comme bagage de cabine ou enregistré au tarif de l’aéroport.'
   }
 ];
+
+export const PERSONAL_ITEM_FAQS_FR: PlainFaqItem[] = [
+  {
+    question: 'Quelle est la différence entre un article personnel et un bagage de cabine ?',
+    answer:
+      'Un article personnel est un sac compact (sac à dos, sac à main, sac d’ordinateur ou fourre-tout) qui se glisse entièrement sous le siège devant vous et reste gratuit sur presque tous les billets, y compris les tarifs Basic et UltraBasic. Un bagage de cabine va dans le coffre supérieur et est souvent payant ou exclu sur les tarifs à bas prix et de base.'
+  },
+  {
+    question: 'Quelles sont les dimensions d’article personnel chez Flair, WestJet, Air Transat, Sun Country et Air Canada ?',
+    answer:
+      'Limites vérifiées : Air Canada et Flair Airlines autorisent 17 × 13 × 6 po (Flair 43 × 33 × 15 cm, max 15,5 lb / 7 kg ; Air Canada 43 × 33 × 16 cm), WestJet autorise 16 × 13 × 6 po (41 × 33 × 15 cm), Air Transat autorise 17 × 12 × 5 po (43 × 31 × 13 cm) et Sun Country autorise 17 × 13 × 9 po (43 × 33 × 23 cm).'
+  },
+  {
+    question: 'Les dimensions d’article personnel incluent-elles les roulettes, poignées et courroies ?',
+    answer:
+      'Oui. Les gabarits d’aéroport mesurent l’enveloppe totale du sac, y compris les roulettes, poignées et poches extérieures trop remplies. Un sac à dos souple légèrement plus grand ne passe que s’il se compresse aisément dans le cadre métallique sans forcer.'
+  },
+  {
+    question: 'Pourquoi 17 compagnies n’affichent-elles aucune dimension L × l × H vérifiée dans cet outil ?',
+    answer:
+      'Des compagnies comme Alaska Airlines, Hawaiian Airlines, Virgin Atlantic, ANA, Japan Airlines, Korean Air, Qantas, Qatar Airways, Etihad, Air India, Asiana, Ethiopian Airlines, Aeromexico, Air China, China Southern, China Eastern et IndiGo ne publient pas de dimensions uniformes L × l × H dans notre table vérifiée — GateReady affiche donc « Aucune dimension vérifiée au dossier — consultez directement la politique de la compagnie avant votre départ » plutôt que d’inventer des chiffres.'
+  },
+  {
+    question: 'Quelles compagnies appliquent une limite de poids pour l’article personnel ?',
+    answer:
+      'La plupart des transporteurs nord-américains ne pèsent pas l’article personnel, mais des plafonds stricts existent ailleurs : Flair (15,5 lb / 7 kg), Turkish Airlines (8,8 lb / 4 kg), TAP Air Portugal et LOT (4,4 lb / 2 kg), Etihad (11 lb / 5 kg), Air India et IndiGo (6,6 lb / 3 kg), Eva Air (11 lb / 5 kg), British Airways (50 lb / 23 kg), ainsi que des limites combinées cabine + article personnel chez Air France/KLM (26,4 lb / 12 kg), ANA/JAL/Korean Air (22 lb / 10 kg) et Finnair (17,6 lb / 8 kg).'
+  }
+];
+
+export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
+  {
+    id: 'air-canada-carry-on-size',
+    question: 'Quelles sont les limites de format et de poids du bagage de cabine chez Air Canada ?',
+    answer:
+      'Air Canada autorise un bagage de cabine en coffre supérieur jusqu’à 21,5 × 15,5 × 9 po (55 × 40 × 23 cm), roulettes et poignées comprises, sans limite de poids fixe tant que vous pouvez le hisser seul (article personnel : 17 × 13 × 6 po). Voir /fr/airlines/air-canada-baggage/.'
+  },
+  {
+    id: 'air-canada-basic-carry-on',
+    question: 'Le tarif Base d’Air Canada inclut-il un bagage de cabine ?',
+    answer:
+      'Sur les liaisons Amérique du Nord et Soleil, le tarif Base d’Air Canada n’inclut qu’un article personnel sous le siège (17 × 13 × 6 po) — un grand bagage de cabine doit être enregistré à la porte (65 $ CAD). Les billets Base transatlantiques/internationaux incluent un bagage de cabine.'
+  },
+  {
+    id: 'westjet-ultrabasic-personal-item',
+    question: 'Quelle est la limite d’article personnel et le frais de bagage enregistré sur WestJet UltraBasic ?',
+    answer:
+      'WestJet UltraBasic permet un seul article personnel gratuit jusqu’à 16 × 13 × 6 po (41 × 33 × 15 cm) sur les vols Canada, É.-U. et Soleil sans bagage de cabine ; les bagages enregistrés prépayés commencent à 50 $ CAD pour le 1er / 75 $ CAD pour le 2e (Econo à partir de 40 $ CAD prépayé). Voir /fr/airlines/westjet-baggage/.'
+  },
+  {
+    id: 'flair-personal-item-size',
+    question: 'Quelle taille peut avoir mon article personnel sur Flair Airlines ?',
+    answer:
+      'Flair Airlines inclut un article personnel gratuit jusqu’à 17 × 13 × 6 po (43 × 33 × 15 cm) et 15,5 lb (7 kg) sur chaque billet. Vérifiez votre sac dans /fr/personal-item-checker/ ou /fr/airlines/flair-airlines-baggage/.'
+  },
+  {
+    id: 'air-transat-carry-on-size',
+    question: 'Quelles sont les dimensions d’article personnel et de bagage de cabine chez Air Transat ?',
+    answer:
+      'Air Transat autorise un article personnel sous le siège jusqu’à 17 × 12 × 5 po (43 × 31 × 13 cm) et un bagage de cabine jusqu’à 20 × 15,7 × 9 po (51 × 40 × 23 cm), légèrement plus court qu’une valise de 21,5 po. Notez que Eco Budget exclut le bagage de cabine vers le Canada, les É.-U. et le Sud (/fr/airlines/air-transat-baggage/).'
+  },
+  {
+    id: 'sun-country-personal-item-fee',
+    question: 'L’article personnel est-il gratuit chez Sun Country Airlines ?',
+    answer:
+      'Oui — Sun Country inclut un article personnel gratuit sous le siège jusqu’à 17 × 13 × 9 po (43 × 33 × 23 cm). Le bagage de cabine en coffre supérieur (jusqu’à 24 × 16 × 11 po, max 35 lb / 15,9 kg) commence autour de 30 $ US en ligne et le 1er bagage enregistré (50 lb) à ~35 $ US (/fr/airlines/sun-country-baggage/).'
+  },
+  {
+    id: 'porter-carry-on-limit',
+    question: 'Porter Airlines pèse-t-elle les bagages de cabine ?',
+    answer:
+      'Oui — Porter Airlines applique un plafond de 20 lb (9 kg) pour le bagage de cabine (21,5 × 15,5 × 9 po) sur les tarifs Standard/Reserve, et le tarif PorterClassic Base n’inclut qu’un article personnel de 17 × 13 × 6 po (/fr/airlines/porter-airlines-baggage/).'
+  },
+  {
+    id: 'checked-bag-50lb-limit',
+    question: 'Quelle est la limite standard de poids et de taille d’un bagage enregistré ?',
+    answer:
+      'La plupart des transporteurs nord-américains et européens limitent le bagage enregistré en Économie à 50 lb (23 kg) et 62 po linéaires (158 cm) L + l + H, bien que Frontier impose un plafond strict de 40 lb (18,1 kg). Les tarifs Affaires et Première montent généralement à 70 lb (32 kg).'
+  },
+  {
+    id: 'overweight-baggage-cost',
+    question: 'Combien coûte un bagage enregistré en surpoids entre 51 et 70 lb ?',
+    answer:
+      'Sur les transporteurs canadiens et américains standards (Air Canada, WestJet, Delta, United, American), un bagage de 51 à 70 lb (23–32 kg) coûte généralement +100 $ par trajet, tandis que les transporteurs à limite de 40 lb comme Frontier facturent l’excédent dès 41 lb (41–70 lb).'
+  },
+  {
+    id: 'british-airways-cabin-weight',
+    question: 'Quelles sont les limites de poids en cabine et en soute chez British Airways ?',
+    answer:
+      'British Airways autorise un bagage de cabine (22 × 18 × 10 po / 56 × 45 × 25 cm) et un article personnel (16 × 12 × 6 po / 40 × 30 × 15 cm) jusqu’à 50 lb (23 kg) chacun — l’un des plafonds les plus élevés d’Europe — en plus des bagages enregistrés de 50 lb (23 kg) en Économie (/fr/airlines/british-airways-baggage/).'
+  },
+  {
+    id: 'ana-jal-combined-cabin-weight',
+    question: 'Comment fonctionne la règle combinée de 22 lb (10 kg) d’ANA et Japan Airlines ?',
+    answer:
+      'ANA et Japan Airlines combinent votre bagage de cabine et votre article personnel sous une seule limite totale de 22 lb (10 kg) en cabine. Peser les deux sacs ensemble évite les surprises à l’enregistrement ou à l’embarquement.'
+  },
+  {
+    id: 'europe-asia-15lb-carry-on',
+    question: 'Quelles compagnies appliquent une limite de 15,4 lb (7 kg) ou 17,6 lb (8 kg) en cabine ?',
+    answer:
+      'Plusieurs transporteurs d’Asie-Pacifique et du Golfe — dont Singapore Airlines, Qantas, Cathay Pacific, Emirates et IndiGo — limitent le bagage de cabine à 15,4 lb (7 kg), tandis que Lufthansa Group, SWISS et Turkish Airlines imposent un plafond strict de 17,6 lb (8 kg).'
+  },
+  {
+    id: 'wheels-handles-bag-sizer',
+    question: 'Les gabarits des compagnies incluent-ils les roulettes et les poignées ?',
+    answer:
+      'Oui — les dimensions publiées incluent toujours les roulettes, les poignées du dessus et du côté et les poches extérieures. Mesurez votre sac d’un bord à l’autre avant le départ grâce à /fr/carry-on-checker/ ou /fr/personal-item-checker/.'
+  },
+  {
+    id: 'tsa-catsa-311-difference',
+    question: 'Les règles sur les liquides TSA 3-1-1 (É.-U.) et ACSTA (Canada) sont-elles identiques ?',
+    answer:
+      'Les deux limitent les contenants à 3,4 oz liq. / 100 mL dans 1 sac transparent par passager, mais la TSA américaine exige un sac refermable d’une pinte tandis que l’ACSTA canadienne prévoit un sac fermé refermable d’au plus 1 L et inclut expressément les aliments non solides jusqu’à 100 g (/fr/tsa-liquids-checker/).'
+  },
+  {
+    id: 'empty-suitcase-tare-impact',
+    question: 'Combien pèse une valise vide avant même de la remplir ?',
+    answer:
+      'Le poids à vide (tare) moyen est de 1,5 à 3,0 lb pour un sac à dos personnel, 5,5 lb pour une valise de cabine en tissu, 7,0 lb pour une valise rigide de cabine et 8,5 à 10,5 lb pour une grande valise enregistrée (/fr/tare-weight/).'
+  },
+  {
+    id: 'calculator-estimate-accuracy',
+    question: 'Comment estimer les frais de bagages selon ma liaison et ma famille tarifaire ?',
+    answer:
+      'Ouvrez le outil gratuit /fr/baggage-fee-calculator/ (ou la page calculateur dédiée d’une compagnie), sélectionnez votre transporteur, région d’itinéraire et famille tarifaire, puis comparez les tarifs prépayés en ligne avant de réserver — confirmez toujours sur votre billet officiel.'
+  },
+  {
+    id: 'spirit-airlines-archived-status',
+    question: 'Pourquoi Spirit Airlines porte-t-elle la mention Archivée dans GateReady ?',
+    answer:
+      'Spirit Airlines a cessé ses vols le 2 mai 2026 ; GateReady conserve sa fiche uniquement à titre de référence historique archivée parmi nos 56 entrées de politiques aériennes (55 transporteurs actifs + 1 guide archivé).'
+  }
+];

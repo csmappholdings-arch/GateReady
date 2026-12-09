@@ -90,13 +90,16 @@ export const NotFoundPage: React.FC = () => {
               <Search className="w-3.5 h-3.5" />
               <span>{isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</span>
             </a>
-            <a href={lPath('/tsa-liquids-checker')} className="hover:underline">
+            <a href={lPath('/tsa-liquids-checker/')} className="hover:underline">
               {isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA & CATSA Liquids Checker'}
             </a>
-            <a href={lPath('/carry-on-checker')} className="hover:underline">
+            <a href={lPath('/carry-on-checker/')} className="hover:underline">
               {isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Checker'}
             </a>
-            <a href={lPath('/pricing')} className="hover:underline">
+            <a href={lPath('/personal-item-checker/')} className="hover:underline">
+              {isFr ? 'Vérificateur article personnel' : 'Personal-Item Checker'}
+            </a>
+            <a href={lPath('/pricing/')} className="hover:underline">
               {isFr ? 'Tarifs et forfaits' : 'Plans & Pricing'}
             </a>
           </div>

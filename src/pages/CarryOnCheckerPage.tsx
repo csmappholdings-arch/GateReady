@@ -66,7 +66,7 @@ export const CarryOnCheckerPage: React.FC = () => {
   const faqs = isFr ? CARRY_ON_FAQS_FR : CARRY_ON_FAQS;
 
   return (
-    <PageLayout pathname="/carry-on-checker">
+    <PageLayout pathname="/carry-on-checker/">
       {/* Direct Answer Block immediately below Hero H1 */}
       <section className="p-5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 space-y-2">
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-800 dark:text-purple-300">
@@ -326,13 +326,16 @@ export const CarryOnCheckerPage: React.FC = () => {
       {/* Cross links & CTA */}
       <section className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap gap-3 text-xs font-bold text-purple-600 dark:text-purple-400">
+          <a href={lPath('/personal-item-checker/')} className="hover:underline">
+            {isFr ? 'Vérificateur article personnel →' : 'Personal-Item Size Checker →'}
+          </a>
           <a href={lPath('/airlines/')} className="hover:underline">
             {isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}
           </a>
-          <a href={lPath('/tare-weight')} className="hover:underline">
+          <a href={lPath('/tare-weight/')} className="hover:underline">
             {isFr ? 'Guide du poids à vide (tare) →' : 'Tare Weight Guide →'}
           </a>
-          <a href={lPath('/tsa-liquids-checker')} className="hover:underline">
+          <a href={lPath('/tsa-liquids-checker/')} className="hover:underline">
             {isFr ? 'Vérificateur de liquides 3-1-1 →' : 'TSA 3-1-1 Liquids Checker →'}
           </a>
           <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">

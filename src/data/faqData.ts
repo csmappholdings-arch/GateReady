@@ -1,6 +1,7 @@
 import { TRIAL_TERMS_EXACT } from './planEntitlements';
 
 export interface PlainFaqItem {
+  id?: string;
   question: string;
   answer: string;
 }
@@ -195,5 +196,116 @@ export const PACKING_LIST_7_DAY_FAQS: PlainFaqItem[] = [
   {
     question: 'Can I customize the 5-4-3-2-1 capsule inside GateReady?',
     answer: 'Yes. Inside any GateReady trip checklist, steppers let you adjust Tops, Bottoms, Layers, and Shoes dynamically and pack the generated capsule straight into your selected carry-on or checked bag with tare weight headroom updates as you pack.'
+  }
+];
+
+export const PERSONAL_ITEM_FAQS: PlainFaqItem[] = [
+  {
+    question: 'What is the difference between a personal item and a carry-on bag?',
+    answer: 'A personal item is a compact bag (backpack, purse, laptop bag, or tote) that fits completely under the seat in front of you and stays free on almost every ticket, including Basic and UltraBasic fares. A carry-on bag goes in the overhead bin and is frequently charged extra or excluded on ultra-low-cost and Basic fares.'
+  },
+  {
+    question: 'What are the personal-item size limits for Flair, WestJet, Air Transat, Sun Country, and Air Canada?',
+    answer: 'Audited limits: Air Canada and Flair Airlines allow 17 × 13 × 6 in (Flair 43 × 33 × 15 cm, max 15.5 lbs / 7 kg; Air Canada 43 × 33 × 16 cm), WestJet allows 16 × 13 × 6 in (41 × 33 × 15 cm), Air Transat allows 17 × 12 × 5 in (43 × 31 × 13 cm), and Sun Country allows 17 × 13 × 9 in (43 × 33 × 23 cm).'
+  },
+  {
+    question: 'Do personal-item dimensions include wheels, handles, and straps?',
+    answer: 'Yes. Airport gate sizers measure the entire bag envelope including wheels, handles, and overstuffed exterior pockets. A soft backpack slightly taller than 17 in can only pass if it compresses flat inside the metal sizer frame without forcing.'
+  },
+  {
+    question: 'Why do 17 airlines show no audited L × W × H dimensions in this checker?',
+    answer: 'Airlines such as Alaska Airlines, Hawaiian Airlines, Virgin Atlantic, ANA, Japan Airlines, Korean Air, Qantas, Qatar Airways, Etihad, Air India, Asiana, Ethiopian Airlines, Aeromexico, Air China, China Southern, China Eastern, and IndiGo do not publish uniform L × W × H personal-item boxes in our audited table—so GateReady displays "No audited dimensions on file — check the airline\'s policy directly before travel" rather than inventing dimensions.'
+  },
+  {
+    question: 'Which airlines enforce a weight limit on personal items?',
+    answer: 'Most North American carriers do not weigh personal items, but strict caps apply elsewhere: Flair (15.5 lbs / 7 kg), Turkish Airlines (8.8 lbs / 4 kg), TAP Air Portugal & LOT (4.4 lbs / 2 kg), Etihad (11 lbs / 5 kg), Air India & IndiGo (6.6 lbs / 3 kg), Eva Air (11 lbs / 5 kg), British Airways (50 lbs / 23 kg), plus combined carry-on + personal weight pools on Air France/KLM (26.4 lbs / 12 kg), ANA/JAL/Korean Air (22 lbs / 10 kg), and Finnair (17.6 lbs / 8 kg).'
+  }
+];
+
+export const POPULAR_BAGGAGE_FAQS: PlainFaqItem[] = [
+  {
+    id: 'air-canada-carry-on-size',
+    question: 'What is Air Canada’s carry-on size and weight limit?',
+    answer: 'Air Canada allows overhead carry-on bags up to 21.5 × 15.5 × 9 in (55 × 40 × 23 cm) including wheels and handles, with no fixed weight limit as long as you can lift it overhead unassisted (personal item: 17 × 13 × 6 in). See /airlines/air-canada-baggage/.'
+  },
+  {
+    id: 'air-canada-basic-carry-on',
+    question: 'Does Air Canada Basic fare allow a carry-on bag?',
+    answer: 'On North America & Sun routes, Air Canada Basic includes one free underseat personal item (17 × 13 × 6 in) only—overhead carry-on bags require checking at the gate ($65 CAD). Basic transatlantic/international fares include an overhead carry-on bag.'
+  },
+  {
+    id: 'westjet-ultrabasic-personal-item',
+    question: 'What is WestJet UltraBasic’s personal-item limit and checked bag fee?',
+    answer: 'WestJet UltraBasic allows one free personal item up to 16 × 13 × 6 in (41 × 33 × 15 cm) on Canada, US & Sun routes with no overhead carry-on; prepaid checked bags start at $50 CAD 1st / $75 CAD 2nd (Econo starts at $40 CAD prepaid). See /airlines/westjet-baggage/.'
+  },
+  {
+    id: 'flair-personal-item-size',
+    question: 'How big can my Flair Airlines personal item be?',
+    answer: 'Flair Airlines includes one free personal item up to 17 × 13 × 6 in (43 × 33 × 15 cm) and 15.5 lbs (7 kg) on every ticket. Check your bag dimensions in /personal-item-checker/ or /airlines/flair-airlines-baggage/.'
+  },
+  {
+    id: 'air-transat-carry-on-size',
+    question: 'What are Air Transat’s personal item and carry-on dimensions?',
+    answer: 'Air Transat permits an underseat personal item up to 17 × 12 × 5 in (43 × 31 × 13 cm) and an overhead carry-on up to 20 × 15.7 × 9 in (51 × 40 × 23 cm), slightly shorter than typical 21.5-inch rollers. Note Eco Budget excludes overhead carry-on on Canada, US & South routes (/airlines/air-transat-baggage/).'
+  },
+  {
+    id: 'sun-country-personal-item-fee',
+    question: 'Is a personal item free on Sun Country Airlines?',
+    answer: 'Yes—Sun Country includes one free underseat personal item up to 17 × 13 × 9 in (43 × 33 × 23 cm). Overhead carry-on bags (up to 24 × 16 × 11 in, max 35 lbs / 15.9 kg) start at ~$30 USD online and checked bags (50 lbs) start at ~$35 USD online (/airlines/sun-country-baggage/).'
+  },
+  {
+    id: 'porter-carry-on-limit',
+    question: 'Does Porter Airlines weigh carry-on bags?',
+    answer: 'Yes—Porter Airlines enforces a 20 lb (9 kg) limit on carry-on bags (21.5 × 15.5 × 9 in) for Standard/Reserve fares, and PorterClassic Basic includes only a 17 × 13 × 6 in underseat personal item (/airlines/porter-airlines-baggage/).'
+  },
+  {
+    id: 'checked-bag-50lb-limit',
+    question: 'What is the standard checked bag weight and size limit on major airlines?',
+    answer: 'Most North American and European airlines cap standard Economy checked bags at 50 lbs (23 kg) and 62 linear inches (158 cm) L + W + H, though Frontier enforces a strict 40 lb (18.1 kg) limit. Business and First fares typically raise checked weight limits to 70 lbs (32 kg).'
+  },
+  {
+    id: 'overweight-baggage-cost',
+    question: 'How much do overweight bags cost between 51 and 70 lbs?',
+    answer: 'On standard US and Canadian carriers (Air Canada, WestJet, Delta, United, American), checked bags between 51 and 70 lbs (23–32 kg) usually cost +$100 per bag each way, while 40 lb airlines like Frontier charge overweight tiers starting at 41 lbs (41–70 lbs).'
+  },
+  {
+    id: 'british-airways-cabin-weight',
+    question: 'What is British Airways’ carry-on and checked bag weight limit?',
+    answer: 'British Airways allows both an overhead carry-on (22 × 18 × 10 in / 56 × 45 × 25 cm) and a personal item (16 × 12 × 6 in / 40 × 30 × 15 cm) up to 50 lbs (23 kg) each—one of Europe’s highest cabin caps—plus 50 lb (23 kg) standard Economy checked bags (/airlines/british-airways-baggage/).'
+  },
+  {
+    id: 'ana-jal-combined-cabin-weight',
+    question: 'How does the ANA and Japan Airlines 22 lb (10 kg) carry-on rule work?',
+    answer: 'Both ANA and Japan Airlines pool your overhead carry-on and personal item under a single 22 lb (10 kg) combined cabin limit. Weighing both cabin bags together prevents surprises at check-in or boarding.'
+  },
+  {
+    id: 'europe-asia-15lb-carry-on',
+    question: 'Which airlines enforce a 15.4 lb (7 kg) or 17.6 lb (8 kg) carry-on weight limit?',
+    answer: 'Many Asia-Pacific and Gulf carriers—including Singapore Airlines, Qantas, Cathay Pacific, Emirates, and IndiGo—cap carry-on luggage at 15.4 lbs (7 kg), while Lufthansa Group, SWISS, and Turkish Airlines enforce a strict 17.6 lb (8 kg) cap.'
+  },
+  {
+    id: 'wheels-handles-bag-sizer',
+    question: 'Do airline sizers include wheels and handles?',
+    answer: 'Yes—published personal-item and carry-on dimensions always include wheels, top/side handles, and outer pockets. Measure your packed suitcase edge-to-edge before leaving home using our /carry-on-checker/ or /personal-item-checker/.'
+  },
+  {
+    id: 'tsa-catsa-311-difference',
+    question: 'Are US TSA 3-1-1 and Canadian CATSA liquid rules the same?',
+    answer: 'Both cap containers at 3.4 fl oz / 100 mL per bottle, 1 clear bag per passenger, but US TSA specifies a 1-quart zip-top bag while Canadian CATSA specifies a closed resealable bag up to 1 L and explicitly counts non-solid foods under 100 g (/tsa-liquids-checker/).'
+  },
+  {
+    id: 'empty-suitcase-tare-impact',
+    question: 'How much does an empty suitcase weigh before packing?',
+    answer: 'Typical empty tare weights average 1.5–3.0 lbs for a personal backpack, 5.5 lbs for a fabric carry-on, 7.0 lbs for a hard-shell carry-on, and 8.5–10.5 lbs for a large checked suitcase (/tare-weight/).'
+  },
+  {
+    id: 'calculator-estimate-accuracy',
+    question: 'How do I estimate checked bag fees for my specific fare and route?',
+    answer: 'Open GateReady’s free /baggage-fee-calculator/ (or any per-airline calculator page), pick your airline, route region, and fare family, and compare prepaid online estimates before booking—always confirm final fees on your ticket confirmation.'
+  },
+  {
+    id: 'spirit-airlines-archived-status',
+    question: 'Why is Spirit Airlines marked Archived in GateReady?',
+    answer: 'Spirit Airlines ceased flight operations on May 2, 2026; GateReady retains its entry strictly as an archived historical reference among our 56 policy entries (55 active carriers + 1 archived guide).'
   }
 ];

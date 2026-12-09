@@ -48,27 +48,42 @@ export const CALCULATOR_INTRO_COPY =
 
 export const SEARCH_STRENGTHENED_GUIDE_LINKS: GuideInternalLink[] = [
   {
-    href: '/airlines/flair-airlines-baggage',
+    href: '/airlines/flair-airlines-baggage/',
     anchorText: 'Flair Airlines personal item size & baggage fees',
     summary: 'Free 17 x 13 x 6 in (43 x 33 x 15 cm) personal bag, CAD $39 carry-on, and CAD $49 checked bag rates.'
   },
   {
-    href: '/airlines/finnair-baggage',
-    anchorText: 'Finnair baggage policy & 8 kg carry-on limit',
-    summary: 'Combined 17.6 lbs (8 kg) cabin weight cap, Superlight vs Classic bags, and special sports gear rules.'
+    href: '/airlines/air-transat-baggage/',
+    anchorText: 'Air Transat baggage fees, carry-on weight & personal item size',
+    summary: '17 x 12 x 5 in personal item, 51 x 40 x 23 cm carry-on, Eco Budget exclusions, and CAD $40 checked bags.'
   },
   {
-    href: '/airlines/singapore-airlines-baggage',
-    anchorText: 'Singapore Airlines baggage rules & 7 kg allowance',
-    summary: 'Economy vs Business cabin-class baggage tables, 15.4 lbs (7 kg) carry-on cap, and sports equipment.'
+    href: '/airlines/westjet-baggage/',
+    anchorText: 'WestJet baggage fees, UltraBasic rules & personal item size',
+    summary: '16 x 13 x 6 in personal bag, UltraBasic rules, 22 x 14 x 9 in carry-on, and CAD $40 prepaid checked bags.'
   },
   {
-    href: '/airlines/porter-airlines-baggage',
+    href: '/airlines/sun-country-baggage/',
+    anchorText: 'Sun Country baggage fees, carry-on cost & personal item size',
+    summary: 'Free 17 x 13 x 9 in (43 x 33 x 23 cm) personal item, ~$30 USD carry-on, and ~$35 USD checked bags.'
+  },
+  {
+    href: '/airlines/porter-airlines-baggage/',
     anchorText: 'Porter Airlines carry-on size & Basic vs Standard fares',
     summary: '21.5 x 15.5 x 9 in overhead carry-on rules, PorterClassic Basic exclusions, and CAD $35 checked bags.'
   },
   {
-    href: '/airlines/turkish-airlines-baggage',
+    href: '/airlines/finnair-baggage/',
+    anchorText: 'Finnair baggage policy & 8 kg carry-on limit',
+    summary: 'Combined 17.6 lbs (8 kg) cabin weight cap, Superlight vs Classic bags, and special sports gear rules.'
+  },
+  {
+    href: '/airlines/singapore-airlines-baggage/',
+    anchorText: 'Singapore Airlines baggage rules & 7 kg allowance',
+    summary: 'Economy vs Business cabin-class baggage tables, 15.4 lbs (7 kg) carry-on cap, and sports equipment.'
+  },
+  {
+    href: '/airlines/turkish-airlines-baggage/',
     anchorText: 'Turkish Airlines baggage policy & checked bag guide',
     summary: '17.6 lbs (8 kg) carry-on cap, 2 free 23 kg Americas bags, sports equipment rules, and fee calculator.'
   }

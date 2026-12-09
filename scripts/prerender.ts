@@ -2,7 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { STATIC_PAGES, StaticPageMeta } from '../src/pages/pageMetadata';
-import { AIRLINE_GUIDES } from '../src/data/airlineGuidesData';
+import {
+  AIRLINE_GUIDES,
+  getAirlineCalculatorBaseSlug,
+  getAirlineCalculatorPath,
+  getAirlineCalculatorSlug
+} from '../src/data/airlineGuidesData';
 import { getPageHtmlContent, getNotFoundPageHtml } from '../src/pages/serverPagesHtml';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import { AppLang, buildHreflangHtml, localizePath } from '../src/i18n/config';
@@ -161,10 +166,11 @@ async function prerender() {
     ...Object.keys(STATIC_PAGES),
     '/airlines/',
     '/baggage-fee-calculator/',
-    '/tare-weight',
-    '/entry-requirements',
-    '/requirements',
-    ...AIRLINE_GUIDES.map((g) => g.canonicalPath)
+    '/tare-weight/',
+    '/entry-requirements/',
+    '/requirements/',
+    ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
+    ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
 
   const langs: AppLang[] = ['en-CA', 'fr-CA'];
@@ -254,7 +260,13 @@ async function prerender() {
 
   // Generate static redirect files for alias URLs in both EN and FR
   for (const guide of AIRLINE_GUIDES) {
-    for (const alias of guide.aliases) {
+    const guideAliases = new Set<string>([
+      ...guide.aliases,
+      `${guide.id}-baggage`
+    ]);
+    guideAliases.delete(guide.slug);
+
+    for (const alias of guideAliases) {
       writeRedirectHtml(
         path.join(distDir, 'airlines', alias),
         getCanonicalUrl(guide.canonicalPath, 'en-CA'),
@@ -267,6 +279,37 @@ async function prerender() {
         getCanonicalUrl(guide.canonicalPath, 'fr-CA'),
         `Redirection vers ${guide.name} – GateReady...`,
         `Franchise de bagages ${guide.name}`,
+        'fr-CA'
+      );
+    }
+
+    const calcSlug = getAirlineCalculatorSlug(guide);
+    const calcBase = getAirlineCalculatorBaseSlug(guide);
+    const calcPath = getAirlineCalculatorPath(guide);
+    const calcAliases = new Set<string>([
+      `${guide.id}-baggage-calculator`,
+      `${guide.slug}-calculator`,
+      `${calcBase}-calculator`,
+      ...guide.aliases.flatMap((al) => [
+        `${al.replace(/-baggage$/, '')}-baggage-calculator`,
+        `${al}-calculator`
+      ])
+    ]);
+    calcAliases.delete(calcSlug);
+
+    for (const calcAlias of calcAliases) {
+      writeRedirectHtml(
+        path.join(distDir, 'airlines', calcAlias),
+        getCanonicalUrl(calcPath, 'en-CA'),
+        `Redirecting to ${guide.name} Baggage Fee Calculator...`,
+        `${guide.name} Baggage Fee Calculator`,
+        'en-CA'
+      );
+      writeRedirectHtml(
+        path.join(distDir, 'fr', 'airlines', calcAlias),
+        getCanonicalUrl(calcPath, 'fr-CA'),
+        `Redirection vers le calculateur de frais de bagages ${guide.name}...`,
+        `Calculateur de frais ${guide.name}`,
         'fr-CA'
       );
     }

@@ -23,6 +23,11 @@ import {
   handleSendPackingListRequest,
   handleSendVerificationEmailRequest
 } from '../functions/lib/emailHandlers';
+import {
+  isSuspiciousProbePath,
+  resolveSingleHopCanonicalRedirect
+} from './utils/canonicalRedirects';
+import { detectLangFromPath } from './i18n/config';
 
 export interface AssetsFetcher {
   fetch(input: Request | string, init?: RequestInit): Promise<Response>;
@@ -362,11 +367,39 @@ export default {
       return Response.redirect(new URL(`/fr/airlines/${url.search}`, url.origin).toString(), 301);
     }
 
+    if (request.method === 'GET' || request.method === 'HEAD') {
+      const redirectTarget = resolveSingleHopCanonicalRedirect(pathname, url.search);
+      if (redirectTarget) {
+        return Response.redirect(new URL(redirectTarget, url.origin).toString(), 301);
+      }
+    }
+
     if (!env?.ASSETS || typeof env.ASSETS.fetch !== 'function') {
       return new Response('Static assets binding (ASSETS) is not configured.', { status: 500 });
     }
 
-    return env.ASSETS.fetch(request);
+    if (isSuspiciousProbePath(pathname)) {
+      const isFr = detectLangFromPath(pathname) === 'fr-CA';
+      const fallbackUrl = new URL(isFr ? '/fr/404.html' : '/404.html', url.origin);
+      const notFoundAsset = await env.ASSETS.fetch(new Request(fallbackUrl.toString()));
+      const headers = new Headers(notFoundAsset.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(notFoundAsset.body, { status: 404, headers });
+    }
+
+    const assetResponse = await env.ASSETS.fetch(request);
+    if (assetResponse.status === 404 && !pathname.includes('.')) {
+      const isFr = detectLangFromPath(pathname) === 'fr-CA';
+      const fallbackUrl = new URL(isFr ? '/fr/404.html' : '/404.html', url.origin);
+      const notFoundAsset = await env.ASSETS.fetch(new Request(fallbackUrl.toString()));
+      if (notFoundAsset.ok) {
+        const headers = new Headers(notFoundAsset.headers);
+        headers.set('X-Robots-Tag', 'noindex, nofollow');
+        return new Response(notFoundAsset.body, { status: 404, headers });
+      }
+    }
+
+    return assetResponse;
   },
 
   async scheduled(

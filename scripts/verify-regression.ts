@@ -42,7 +42,19 @@ import {
 import { computeRebalanceSuggestions } from '../src/utils/rebalanceAlgorithm';
 import { scanItemForLiquids } from '../src/utils/liquidScanner';
 import { FLAIR_BAGGAGE_FAQS } from '../src/data/airlineGuideSections';
-import { FLAIR_BAGGAGE_FAQS_FR } from '../src/i18n/faqFr';
+import { MAIN_FAQS, POPULAR_BAGGAGE_FAQS } from '../src/data/faqData';
+import { FLAIR_BAGGAGE_FAQS_FR, MAIN_FAQS_FR, POPULAR_BAGGAGE_FAQS_FR } from '../src/i18n/faqFr';
+import {
+  AUDITED_DIMENSION_AIRLINE_COUNT,
+  NO_AUDITED_DIMENSIONS_EN,
+  NO_AUDITED_DIMENSIONS_FR,
+  PERSONAL_ITEM_SPECS,
+  UNVERIFIED_DIMENSION_AIRLINE_COUNT,
+  checkPersonalBagFit
+} from '../src/utils/personalItemChecker';
+import { getAirlineCalculatorPath, getAirlineGuideByCalculatorSlug } from '../src/data/airlineGuidesData';
+import { getPageHtmlContent } from '../src/pages/serverPagesHtml';
+import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import type { Bag, Trip } from '../src/types/travel';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -591,6 +603,76 @@ check('Rebalance liquids lockout, receiving-cap, essentials protection & silent 
     true,
     'Rebalance should still safely move 3 lb Cotton Tees within remaining 4 lb Checked headroom'
   );
+});
+
+// 14. Dec 9 SEO Strike: Personal-Item Checker (39 audited / 17 honest), 112 Per-Airline Calculators, 27 FAQs, Trailing-Slash Canonicals & 274 Sitemap URLs
+check('Dec 9 SEO deliverables (39 audited / 17 unverified personal item, 112 calculators, 27 FAQs, trailing slashes, 274 sitemap URLs)', () => {
+  assert.equal(PERSONAL_ITEM_SPECS.length, 56, 'Expected 56 specs in PERSONAL_ITEM_SPECS');
+  assert.equal(AUDITED_DIMENSION_AIRLINE_COUNT, 39, 'Expected 39 audited personal-item dimensions');
+  assert.equal(UNVERIFIED_DIMENSION_AIRLINE_COUNT, 17, 'Expected 17 honest unverified personal-item entries');
+
+  // Verify honest refusal rather than invented numbers on unverified carrier (e.g., Alaska)
+  const alaskaSpec = PERSONAL_ITEM_SPECS.find((s) => s.id === 'alaska');
+  assert.ok(alaskaSpec && !alaskaSpec.hasDimensions, 'Alaska must remain marked hasDimensions=false');
+  assert.equal(checkPersonalBagFit(alaskaSpec, 17, 13, 6, 'IN').verdict, 'UNVERIFIED');
+
+  // Verify Flair audited fit check (17 x 13 x 6 in)
+  const flairSpec = PERSONAL_ITEM_SPECS.find((s) => s.id === 'flair');
+  assert.ok(flairSpec && flairSpec.hasDimensions, 'Flair must have audited dimensions');
+  assert.equal(checkPersonalBagFit(flairSpec, 17, 13, 6, 'IN').verdict, 'FITS');
+  assert.equal(checkPersonalBagFit(flairSpec, 18, 13, 6, 'IN').verdict, 'TOO_BIG');
+
+  // Personal-Item SSR pages EN + FR
+  const piEn = getPageHtmlContent('/personal-item-checker/', 'en-CA');
+  const piFr = getPageHtmlContent('/fr/personal-item-checker/', 'fr-CA');
+  assert.ok(piEn && piEn.bodyHtml.includes(NO_AUDITED_DIMENSIONS_EN), 'EN /personal-item-checker/ must include honest no-audited-dims wording');
+  assert.ok(piFr && piFr.bodyHtml.includes(NO_AUDITED_DIMENSIONS_FR), 'FR /fr/personal-item-checker/ must include honest no-audited-dims wording');
+
+  // All 56 EN + 56 FR = 112 per-airline calculators
+  for (const guide of AIRLINE_GUIDES) {
+    const calcPath = getAirlineCalculatorPath(guide);
+    assert.ok(calcPath.startsWith('/airlines/') && calcPath.endsWith('-baggage-calculator/'), `Invalid calculator path: ${calcPath}`);
+    const slug = calcPath.replace(/^\/airlines\/|\/$/g, '');
+    const resolved = getAirlineGuideByCalculatorSlug(slug);
+    assert.ok(resolved && resolved.isCanonical && resolved.guide.id === guide.id, `Failed canonical calculator lookup for ${slug}`);
+
+    const enCalc = getPageHtmlContent(calcPath, 'en-CA');
+    const frCalc = getPageHtmlContent(`/fr${calcPath}`, 'fr-CA');
+    assert.ok(enCalc && enCalc.bodyHtml.includes(guide.name), `EN calculator SSR missing for ${guide.id}`);
+    assert.ok(frCalc && frCalc.bodyHtml.includes(guide.name), `FR calculator SSR missing for ${guide.id}`);
+    assert.equal(getCanonicalUrl(enCalc.meta.path, 'en-CA'), `https://gateready.ca${calcPath}`);
+    assert.equal(getCanonicalUrl(frCalc.meta.path, 'fr-CA'), `https://gateready.ca/fr${calcPath}`);
+  }
+
+  // 27-Q&A FAQ parity & JSON-LD sync
+  assert.equal(MAIN_FAQS.length + POPULAR_BAGGAGE_FAQS.length, 27, 'EN FAQ hub must total 27 questions');
+  assert.equal(MAIN_FAQS_FR.length + POPULAR_BAGGAGE_FAQS_FR.length, 27, 'FR FAQ hub must total 27 questions');
+  const faqEnPage = getPageHtmlContent('/faq/', 'en-CA');
+  const faqFrPage = getPageHtmlContent('/fr/faq/', 'fr-CA');
+  assert.ok(faqEnPage && faqFrPage, 'FAQ SSR pages must exist');
+  const faqGraphEn = buildStructuredDataGraph(faqEnPage.meta, 'en-CA');
+  const faqGraphFr = buildStructuredDataGraph(faqFrPage.meta, 'fr-CA');
+  const findFaqSchema = (graph: Record<string, unknown>) =>
+    (Array.isArray(graph['@graph']) ? graph['@graph'] : []).find(
+      (n: unknown) => typeof n === 'object' && n !== null && (n as Record<string, unknown>)['@type'] === 'FAQPage'
+    ) as { mainEntity?: unknown[] } | undefined;
+  const faqSchemaEn = findFaqSchema(faqGraphEn);
+  const faqSchemaFr = findFaqSchema(faqGraphFr);
+  assert.equal(faqSchemaEn?.mainEntity?.length, 27, 'EN FAQPage JSON-LD must have 27 questions');
+  assert.equal(faqSchemaFr?.mainEntity?.length, 27, 'FR FAQPage JSON-LD must have 27 questions');
+
+  // Sitemaps exact 274 trailing-slash URLs
+  const enSitemap = readRepoFile('public/sitemap-en.xml');
+  const frSitemap = readRepoFile('public/sitemap-fr.xml');
+  const extractLocs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  const enLocs = extractLocs(enSitemap);
+  const frLocs = extractLocs(frSitemap);
+  assert.equal(enLocs.length, 137, `sitemap-en.xml must have 137 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 137, `sitemap-fr.xml must have 137 URLs, got ${frLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs]).size, 274, 'Combined EN+FR sitemaps must have 274 unique URLs');
+  for (const url of [...enLocs, ...frLocs]) {
+    assert.ok(url.endsWith('/'), `Sitemap URL missing trailing slash: ${url}`);
+  }
 });
 
 let failed = 0;

@@ -79,11 +79,14 @@ import { RequirementsPage } from './pages/RequirementsPage';
 import { DemoPage } from './pages/DemoPage';
 import { TsaLiquidsCheckerPage } from './pages/TsaLiquidsCheckerPage';
 import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
+import { PersonalItemCheckerPage } from './pages/PersonalItemCheckerPage';
+import { AirlineFeeCalculatorPage } from './pages/AirlineFeeCalculatorPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
 import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
 import { ReturnPage } from './pages/ReturnPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { getAirlineGuideByCalculatorSlug } from './data/airlineGuidesData';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { getCanonicalBasePath, localizePath } from './i18n/config';
 import { 
@@ -1699,7 +1702,13 @@ function AppRouter() {
     return <AirlineIndexPage />;
   }
   if (normalized === '/airlines') return <AirlineIndexPage />;
-  if (normalized.startsWith('/airlines/')) return <AirlineGuidePage />;
+  if (normalized.startsWith('/airlines/')) {
+    const airlineSlug = normalized.replace(/^\/airlines\//, '');
+    if (getAirlineGuideByCalculatorSlug(airlineSlug)) {
+      return <AirlineFeeCalculatorPage />;
+    }
+    return <AirlineGuidePage />;
+  }
   if (normalized === '/baggage-fee-calculator') return <BaggageFeeCalculatorPage />;
   if (normalized === '/fee-calculator') {
     if (typeof window !== 'undefined') {
@@ -1712,6 +1721,7 @@ function AppRouter() {
   if (normalized === '/requirements') return <RequirementsPage />;
   if (normalized === '/tsa-liquids-checker') return <TsaLiquidsCheckerPage />;
   if (normalized === '/carry-on-checker') return <CarryOnCheckerPage />;
+  if (normalized === '/personal-item-checker') return <PersonalItemCheckerPage />;
   if (normalized === '/packing-list-7-day') return <PackingList7DayPage />;
   if (normalized === '/terminal-maps' || normalized.startsWith('/terminal-maps/')) {
     if (typeof window !== 'undefined') {

@@ -21,17 +21,17 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
   const navItems: Array<{ label: string; href: string }> = isFr
     ? [
         { label: 'Accueil', href: '/' },
-        { label: 'Fonctionnement', href: '/how-it-works' },
-        { label: 'Démo interactive', href: '/demo' },
-        { label: 'Tarifs', href: '/pricing' },
-        { label: 'FAQ / Aide', href: '/faq' },
+        { label: 'Fonctionnement', href: '/how-it-works/' },
+        { label: 'Démo interactive', href: '/demo/' },
+        { label: 'Tarifs', href: '/pricing/' },
+        { label: 'FAQ / Aide', href: '/faq/' },
       ]
     : [
         { label: 'Home', href: '/' },
-        { label: 'How It Works', href: '/how-it-works' },
-        { label: 'Interactive Demo', href: '/demo' },
-        { label: 'Pricing', href: '/pricing' },
-        { label: 'FAQ / Help', href: '/faq' },
+        { label: 'How It Works', href: '/how-it-works/' },
+        { label: 'Interactive Demo', href: '/demo/' },
+        { label: 'Pricing', href: '/pricing/' },
+        { label: 'FAQ / Help', href: '/faq/' },
       ];
 
   const resolvedPath = getCanonicalBasePath(
@@ -113,7 +113,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
 
           {isSignedIn ? (
             <a
-              href={lPath('/dashboard')}
+              href={lPath('/dashboard/')}
               className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
@@ -188,7 +188,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
           <div className="pt-2 mt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap gap-2">
             {isSignedIn ? (
               <a
-                href={lPath('/dashboard')}
+                href={lPath('/dashboard/')}
                 className="flex-1 h-10 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />

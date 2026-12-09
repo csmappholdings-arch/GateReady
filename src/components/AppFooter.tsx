@@ -73,7 +73,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               </button>
             ) : (
               <a
-                href={lPath('/pricing')}
+                href={lPath('/pricing/')}
                 className="text-purple-600 dark:text-purple-400 font-bold hover:underline flex items-center gap-1"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
@@ -102,42 +102,47 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 </a>
               </li>
               <li>
-                <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Vérificateur de liquides TSA / ACSTA' : 'TSA & CATSA Liquids Checker'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/carry-on-checker')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/carry-on-checker/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Vérificateur de gabarit cabine' : 'Carry-On Size Checker'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/packing-list-7-day')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/personal-item-checker/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}
+                </a>
+              </li>
+              <li>
+                <a href={lPath('/packing-list-7-day/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Liste de vérification 7 jours' : '7-Day Packing List'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/tare-weight')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/tare-weight/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Guide'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/entry-requirements')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/entry-requirements/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Exigences d’entrée et passeport' : 'Entry Requirements'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/requirements')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/requirements/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Centre des exigences de voyage' : 'Requirements Hub'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/cabin-intel')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/cabin-intel/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/cash-or-card')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/cash-or-card/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr
                     ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
                     : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
@@ -165,33 +170,33 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
               {!isPro && (
                 <li>
-                  <a href={lPath('/pricing')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  <a href={lPath('/pricing/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                     {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
                   </a>
                 </li>
               )}
               <li>
-                <a href={lPath('/how-it-works')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/how-it-works/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Comment ça fonctionne' : 'How It Works'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/demo')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/demo/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Démo interactive' : 'Interactive Demo'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/about')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/about/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'À propos' : 'About'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/faq')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/faq/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Foire aux questions (FAQ)' : 'FAQ'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/changelog')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/changelog/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Nouveautés' : 'Changelog'}
                 </a>
               </li>
@@ -205,32 +210,32 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             </h3>
             <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
               <li>
-                <a href={lPath('/contact')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-semibold text-purple-700 dark:text-purple-300">
+                <a href={lPath('/contact/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors font-semibold text-purple-700 dark:text-purple-300">
                   {isFr ? 'Contacter le soutien' : 'Contact Support'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/privacy')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/privacy/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Politique de confidentialité' : 'Privacy Policy'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/terms')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/terms/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Conditions d’utilisation' : 'Terms of Service'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/cookies')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/cookies/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Témoins et stockage' : 'Cookies & Storage'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/refunds')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/refunds/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Remboursements 14 jours' : '14-Day Refunds'}
                 </a>
               </li>
               <li>
-                <a href={lPath('/security')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                <a href={lPath('/security/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Sécurité des données' : 'Security Safeguards'}
                 </a>
               </li>

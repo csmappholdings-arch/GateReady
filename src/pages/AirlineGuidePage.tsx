@@ -5,6 +5,8 @@ import {
   ARCHIVED_AIRLINE_COUNT,
   getAirlineGuideBySlug,
   getAirlineGuideByAnySlug,
+  getAirlineGuideById,
+  getAirlineCalculatorPath,
   buildAirlineDirectSummary,
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
@@ -113,7 +115,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
   };
 
   const handleOpenCalculator = () => {
-    window.location.href = lPath(`/baggage-fee-calculator/?airline=${encodeURIComponent(guide.name)}`);
+    window.location.href = lPath(getAirlineCalculatorPath(rawGuide));
   };
 
   const { firstBagNote, secondBagNote } = getLocalizedSplitBagUsdNotes(rawGuide.fees, lang);
@@ -142,6 +144,14 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
     guide.id === 'porter' ? (isFr ? PORTER_BASIC_VS_STANDARD_ROWS_FR : PORTER_BASIC_VS_STANDARD_ROWS) : null;
   const isFlair = guide.id === 'flair';
   const isTurkish = guide.id === 'turkish';
+  const nearMissIds = ['flair', 'airtransat', 'westjet', 'suncountry'];
+  const nearMissPeers = nearMissIds.includes(guide.id)
+    ? nearMissIds
+        .filter((peerId) => peerId !== guide.id)
+        .map((peerId) => getAirlineGuideById(peerId))
+        .filter((g): g is AirlineGuideItem => Boolean(g))
+        .map((g) => getLocalizedAirlineGuide(g, lang))
+    : [];
   const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
 
   const formatFeeText = (amt: number) =>
@@ -280,13 +290,21 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                   : 'Estimate 1st bag, 2nd bag, and overweight surcharge costs before arriving at the airport terminal.'}
               </p>
             </div>
-            <button
-              onClick={handleOpenCalculator}
-              className="mt-4 w-full h-10 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-purple-200"
-            >
-              <span>{isFr ? 'Ouvrir le calculateur de frais' : 'Launch Fee Calculator'}</span>
-              <ArrowRight className="w-3.5 h-3.5" />
-            </button>
+            <div className="mt-4 flex flex-wrap gap-2">
+              <a
+                href={lPath(getAirlineCalculatorPath(rawGuide))}
+                className="flex-1 min-w-[160px] h-10 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              >
+                <span>{isFr ? `Calculateur ${guide.name}` : `${guide.name} Bag Calculator`}</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </a>
+              <button
+                onClick={handleOpenCalculator}
+                className="h-10 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-purple-200"
+              >
+                <span>{isFr ? 'Tous les tarifs' : 'All Airlines'}</span>
+              </button>
+            </div>
           </div>
 
           <div className="p-5 rounded-3xl bg-gradient-to-br from-purple-600 to-indigo-700 text-white shadow-md shadow-purple-600/20 flex flex-col justify-between">
@@ -835,13 +853,69 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
             <a
-              href={lPath('/contact')}
+              href={lPath('/contact/')}
               className="inline-flex items-center gap-1 text-slate-600 hover:text-purple-700 font-medium underline cursor-pointer"
             >
               <span>{isFr ? 'Une erreur à signaler ? Contactez-nous' : 'Spotted an error? Contact us'}</span>
             </a>
           </div>
         </section>
+
+        {nearMissPeers.length > 0 && (
+          <section className="bg-purple-50/60 rounded-3xl border border-purple-200 p-6 sm:p-8 space-y-4">
+            <div className="space-y-1">
+              <div className="text-[11px] font-black uppercase tracking-wider text-purple-800">
+                {isFr ? 'Comparer des compagnies similaires et outils' : 'Compare Similar Airlines & Tools'}
+              </div>
+              <h2 className="text-lg font-black text-slate-900">
+                {isFr
+                  ? `Comparer ${guide.name} avec d’autres transporteurs à bas prix et canadiens`
+                  : `Compare ${guide.name} with Canadian & Value Carriers`}
+              </h2>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+              {nearMissPeers.map((peer) => (
+                <a
+                  key={peer.id}
+                  href={lPath(peer.canonicalPath)}
+                  className="p-3.5 rounded-2xl bg-white border border-purple-200 hover:border-purple-400 transition-colors space-y-1 block"
+                >
+                  <div className="font-bold text-slate-900 flex items-center justify-between gap-2">
+                    <span>{peer.flag} {peer.name}</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                  </div>
+                  <div className="text-[11px] text-slate-600">
+                    {isFr ? 'Article personnel :' : 'Personal item:'} {peer.limits.personalLimit.split(' — ')[0].split(' - ')[0].trim()}
+                  </div>
+                </a>
+              ))}
+              <a
+                href={lPath('/personal-item-checker/')}
+                className="p-3.5 rounded-2xl bg-white border border-purple-200 hover:border-purple-400 transition-colors space-y-1 block"
+              >
+                <div className="font-bold text-purple-900 flex items-center justify-between gap-2">
+                  <span>{isFr ? 'Vérificateur d’article personnel' : 'Personal-Item Size Checker'}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                </div>
+                <div className="text-[11px] text-slate-600">
+                  {isFr ? 'Testez les dimensions L × l × H de votre sac' : 'Test your bag L × W × H across 56 airlines'}
+                </div>
+              </a>
+              <a
+                href={lPath(getAirlineCalculatorPath(rawGuide))}
+                className="p-3.5 rounded-2xl bg-white border border-purple-200 hover:border-purple-400 transition-colors space-y-1 block"
+              >
+                <div className="font-bold text-purple-900 flex items-center justify-between gap-2">
+                  <span>{isFr ? `Calculateur ${guide.name}` : `${guide.name} Fee Calculator`}</span>
+                  <ArrowRight className="w-3.5 h-3.5 text-purple-600 shrink-0" />
+                </div>
+                <div className="text-[11px] text-slate-600">
+                  {isFr ? 'Estimez 1er, 2e bagage et surpoids' : 'Estimate 1st, 2nd & overweight fees'}
+                </div>
+              </a>
+            </div>
+          </section>
+        )}
 
         {/* 4. Frequently Asked Questions about this airline */}
         <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
@@ -876,15 +950,19 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
             </span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">
-            <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-700">
-              {isFr ? 'Calculateur de frais' : 'Fee Calculator'}
+            <a href={lPath(getAirlineCalculatorPath(rawGuide))} className="hover:text-purple-700 font-bold text-purple-700">
+              {isFr ? `Calculateur ${guide.name}` : `${guide.name} Fee Calculator`}
             </a>
             <span>·</span>
-            <a href={lPath('/carry-on-checker')} className="hover:text-purple-700">
+            <a href={lPath('/personal-item-checker/')} className="hover:text-purple-700">
+              {isFr ? 'Vérificateur article personnel' : 'Personal-Item Checker'}
+            </a>
+            <span>·</span>
+            <a href={lPath('/carry-on-checker/')} className="hover:text-purple-700">
               {isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}
             </a>
             <span>·</span>
-            <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-700">
+            <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-700">
               {isFr ? 'Liquides TSA' : 'TSA Liquids Checker'}
             </a>
           </div>
@@ -905,15 +983,16 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold">
               <a href={lPath('/airlines/')} className="hover:text-purple-300">{isFr ? 'Guides aériens' : 'Airline Guides'}</a>
               <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
-              <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
-              <a href={lPath('/carry-on-checker')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
-              <a href={lPath('/packing-list-7-day')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
-              <a href={lPath('/tare-weight')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
-              <a href={lPath('/entry-requirements')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
-              <a href={lPath('/pricing')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
-              <a href={lPath('/faq')} className="hover:text-purple-300">FAQ</a>
-              <a href={lPath('/about')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
-              <a href={lPath('/contact')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
+              <a href={lPath('/personal-item-checker/')} className="hover:text-purple-300">{isFr ? 'Article personnel' : 'Personal-Item Checker'}</a>
+              <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
+              <a href={lPath('/carry-on-checker/')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+              <a href={lPath('/packing-list-7-day/')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
+              <a href={lPath('/tare-weight/')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
+              <a href={lPath('/entry-requirements/')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
+              <a href={lPath('/pricing/')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
+              <a href={lPath('/faq/')} className="hover:text-purple-300">FAQ</a>
+              <a href={lPath('/about/')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
+              <a href={lPath('/contact/')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">

@@ -675,8 +675,8 @@ export async function handleCreateCheckoutSession(params: {
   }
 
   const langPrefix = lang === 'fr-CA' ? '/fr' : '';
-  const successUrl = `${origin}${langPrefix}/return?session_id={CHECKOUT_SESSION_ID}&tier=${tier}&cycle=${cycle}`;
-  const cancelUrl = `${origin}${langPrefix}/pricing`;
+  const successUrl = `${origin}${langPrefix}/return/?session_id={CHECKOUT_SESSION_ID}&tier=${tier}&cycle=${cycle}`;
+  const cancelUrl = `${origin}${langPrefix}/pricing/`;
 
   // Check if user already has a persisted Stripe Customer ID on file
   let existingCustomerId: string | null = null;
@@ -931,11 +931,13 @@ export async function handleCreatePortalSession(params: {
   const langPrefix = lang === 'fr-CA' ? '/fr' : '';
 
   const rawReturnPath = typeof body.returnPath === 'string' ? body.returnPath.trim() : '';
-  const safeReturnPath =
+  const normalizedReturnPath =
     rawReturnPath.startsWith('/') && !rawReturnPath.startsWith('//')
-      ? rawReturnPath
-      : `${langPrefix}/dashboard`;
-  const returnUrl = `${origin}${safeReturnPath}`;
+      ? (rawReturnPath === '/' || rawReturnPath.includes('?') || rawReturnPath.endsWith('/')
+          ? rawReturnPath
+          : `${rawReturnPath}/`)
+      : `${langPrefix}/dashboard/`;
+  const returnUrl = `${origin}${normalizedReturnPath}`;
 
   const customerId = await resolveStripeCustomerIdForUser({
     env,

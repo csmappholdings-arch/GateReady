@@ -59,27 +59,42 @@ export const CALCULATOR_INTRO_COPY_FR =
 
 export const SEARCH_STRENGTHENED_GUIDE_LINKS_FR: GuideInternalLink[] = [
   {
-    href: '/fr/airlines/flair-airlines-baggage',
+    href: '/fr/airlines/flair-airlines-baggage/',
     anchorText: 'Taille de l’article personnel et frais chez Flair Airlines',
     summary: 'Article personnel gratuit de 17 x 13 x 6 po (43 x 33 x 15 cm), bagage de cabine dès 39 $ CAD et bagage enregistré dès 49 $ CAD.'
   },
   {
-    href: '/fr/airlines/finnair-baggage',
-    anchorText: 'Politique de bagages Finnair et limite de 8 kg en cabine',
-    summary: 'Plafond combiné de 17,6 lb (8 kg) en cabine, comparaison Superlight vs Classic et règles pour équipement sportif.'
+    href: '/fr/airlines/air-transat-baggage/',
+    anchorText: 'Frais de bagages, poids en cabine et article personnel Air Transat',
+    summary: 'Article personnel 17 x 12 x 5 po, bagage de cabine 51 x 40 x 23 cm, Éco Budget et bagage enregistré à 40 $ CAD.'
   },
   {
-    href: '/fr/airlines/singapore-airlines-baggage',
-    anchorText: 'Règles de bagages Singapore Airlines et limite de 7 kg',
-    summary: 'Tableaux Économie vs Affaires par cabine, plafond de 15,4 lb (7 kg) en cabine et équipement sportif.'
+    href: '/fr/airlines/westjet-baggage/',
+    anchorText: 'Frais de bagages WestJet, UltraBasic et article personnel',
+    summary: 'Sac personnel 16 x 13 x 6 po, règles UltraBasic, bagage de cabine 22 x 14 x 9 po et 1er bagage prépayé dès 40 $ CAD.'
   },
   {
-    href: '/fr/airlines/porter-airlines-baggage',
+    href: '/fr/airlines/sun-country-baggage/',
+    anchorText: 'Frais de bagages Sun Country et format d’article personnel',
+    summary: 'Article personnel gratuit de 17 x 13 x 9 po (43 x 33 x 23 cm), cabine dès ~30 $ USD et bagage enregistré dès ~35 $ USD.'
+  },
+  {
+    href: '/fr/airlines/porter-airlines-baggage/',
     anchorText: 'Format de cabine Porter Airlines et tarifs Basic vs Standard',
     summary: 'Dimensions de cabine 21,5 x 15,5 x 9 po, exclusions PorterClassic Basic et bagage enregistré à 35 $ CAD.'
   },
   {
-    href: '/fr/airlines/turkish-airlines-baggage',
+    href: '/fr/airlines/finnair-baggage/',
+    anchorText: 'Politique de bagages Finnair et limite de 8 kg en cabine',
+    summary: 'Plafond combiné de 17,6 lb (8 kg) en cabine, comparaison Superlight vs Classic et règles pour équipement sportif.'
+  },
+  {
+    href: '/fr/airlines/singapore-airlines-baggage/',
+    anchorText: 'Règles de bagages Singapore Airlines et limite de 7 kg',
+    summary: 'Tableaux Économie vs Affaires par cabine, plafond de 15,4 lb (7 kg) en cabine et équipement sportif.'
+  },
+  {
+    href: '/fr/airlines/turkish-airlines-baggage/',
     anchorText: 'Politique de bagages Turkish Airlines et guide des bagages enregistrés',
     summary: 'Plafond de 17,6 lb (8 kg) en cabine, 2 bagages de 23 kg gratuits vers les Amériques, équipement sportif et calculateur.'
   }
@@ -337,10 +352,11 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Canada'
   },
   westjet: {
-    title: 'Franchise et frais de bagages WestJet – Guide GateReady',
-    h1: 'Guide des franchises et frais de bagages WestJet',
-    keywords: 'franchise bagages WestJet, format bagage de cabine WestJet, frais bagages WestJet, UltraBasic bagages, bagage enregistré WestJet',
-    countryLabel: 'Canada'
+    title: 'Frais de bagages, franchises et article personnel WestJet | GateReady',
+    h1: 'Frais de bagages, franchises et taille de l’article personnel WestJet',
+    keywords: 'franchise bagages WestJet, format bagage de cabine WestJet, frais bagages WestJet, taille article personnel WestJet, UltraBasic bagages, bagage enregistré WestJet',
+    countryLabel: 'Canada',
+    metaDescription: 'L’article personnel WestJet mesure 16 x 13 x 6 po (41 x 33 x 15 cm, gratuit), le bagage de cabine 22 x 14 x 9 po (sans limite de poids chiffrée) et le 1er bagage enregistré prépayé (50 lb) commence à 40 $ CAD sur Écono Canada, É.-U. et Soleil.'
   },
   porter: {
     title: 'Format de cabine, limite de poids et tarifs Porter Airlines | GateReady',
@@ -350,17 +366,18 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     metaDescription: 'Politique de bagages Porter Airlines : bagage de cabine 21,5 x 15,5 x 9 po (20 lb / 9 kg), article personnel 17 x 13 x 6 po, PorterClassic Basic vs Standard et bagage enregistré 35 $ CAD.'
   },
   airtransat: {
-    title: 'Franchise et frais de bagages Air Transat – Guide GateReady',
-    h1: 'Guide des franchises et frais de bagages Air Transat',
-    keywords: 'franchise bagages Air Transat, poids bagage cabine Air Transat, frais bagages Air Transat, gabarit Air Transat',
-    countryLabel: 'Canada'
+    title: 'Frais de bagages, franchises et article personnel Air Transat | GateReady',
+    h1: 'Frais de bagages, franchises et taille de l’article personnel Air Transat',
+    keywords: 'franchise bagages Air Transat, frais bagages Air Transat, taille article personnel Air Transat, poids bagage cabine Air Transat, gabarit Air Transat',
+    countryLabel: 'Canada',
+    metaDescription: 'L’article personnel Air Transat mesure 17 x 12 x 5 po (43 x 31 x 13 cm, gratuit), le bagage de cabine 20 x 15,7 x 9 po (51 x 40 x 23 cm, sans limite chiffrée) et le 1er bagage enregistré (50 lb) coûte 40 $ CAD en ligne sur Éco Budget/Standard Canada, É.-U. et Soleil.'
   },
   flair: {
-    title: 'Taille de l’article personnel Flair Airlines (17 x 13 x 6 po) | GateReady',
-    h1: 'Bagages Flair Airlines : article personnel, bagage de cabine et bagage enregistré',
-    keywords: 'article personnel Flair Airlines, frais bagages Flair Airlines, format sac personnel Flair, bagage de cabine Flair, gabarit Flair',
+    title: 'Frais de bagages, franchises et article personnel Flair Airlines | GateReady',
+    h1: 'Frais de bagages, franchises et taille de l’article personnel Flair Airlines',
+    keywords: 'article personnel Flair Airlines, frais bagages Flair Airlines, franchise Flair Airlines, format sac personnel Flair, bagage de cabine Flair, gabarit Flair',
     countryLabel: 'Canada',
-    metaDescription: 'Taille de l’article personnel Flair Airlines : 17 x 13 x 6 po (43 x 33 x 15 cm, gratuit), bagage de cabine (21,5 x 15,5 x 9 po) dès 39 $ CAD et 1er bagage enregistré dès 49 $ CAD.'
+    metaDescription: 'L’article personnel Flair Airlines mesure 17 x 13 x 6 po (43 x 33 x 15 cm, 15,5 lb / 7 kg, gratuit), le bagage de cabine (21,5 x 15,5 x 9 po, 22 lb) commence à 39 $ CAD sur Bare Fare et le 1er bagage enregistré (50 lb) à 49 $ CAD en ligne sur les vols Canada, É.-U. et Soleil.'
   },
   delta: {
     title: 'Franchise et frais de bagages Delta Air Lines – Guide GateReady',
@@ -423,10 +440,11 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'États-Unis'
   },
   suncountry: {
-    title: 'Franchise et frais de bagages Sun Country Airlines – Guide GateReady',
-    h1: 'Guide des franchises et frais de bagages Sun Country Airlines',
-    keywords: 'franchise bagages Sun Country, frais bagages Sun Country, article personnel Sun Country',
-    countryLabel: 'États-Unis'
+    title: 'Frais de bagages, franchises et article personnel Sun Country | GateReady',
+    h1: 'Frais de bagages, franchises et taille de l’article personnel Sun Country',
+    keywords: 'franchise bagages Sun Country Airlines, frais bagages Sun Country, article personnel Sun Country, frais cabine Sun Country',
+    countryLabel: 'États-Unis',
+    metaDescription: 'L’article personnel Sun Country Airlines mesure 17 x 13 x 9 po (43 x 33 x 23 cm, gratuit), le bagage de cabine 24 x 16 x 11 po (max 35 lb, frais dès 30 $ USD) et le 1er bagage enregistré (50 lb) coûte 35 $ USD en ligne sur les liaisons É.-U. et Soleil.'
   },
   britishairways: {
     title: 'Franchise et frais de bagages British Airways – Guide GateReady',
@@ -1421,7 +1439,19 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   }
 
   if (id === 'flair') {
-    return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets Bare Fare sur les vols Canada, É.-U. et Soleil (inclus avec les forfaits Bundle). Les bagages enregistrés jusqu’à 50 lb (23 kg) et 62 po linéaires (158 cm) commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne pour le 1er bagage sur Tarif Bare (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} pour excédent de 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+    return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} en ligne sur les billets Bare Fare sur les vols Canada, É.-U. et Soleil (inclus avec les forfaits Bundle). Pour le 1er bagage enregistré (jusqu’à 50 lb / 23 kg et 62 po linéaires / 158 cm), les frais commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne sur Tarif Bare (${getBaselineFirstBagContext('flair', 'fr-CA')} ; ${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} excédent 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+  }
+
+  if (id === 'westjet') {
+    return `La franchise WestJet débute avec un article personnel gratuit sous le siège jusqu’à ${limits.personalLimit.split(' — ')[0].trim()} sur tous les tarifs. Les dimensions standards du bagage de cabine sont ${limits.carryOnLimit} sans limite de poids fixe (doit être hissé seul dans le coffre ; inclus sur Écono+, exclu sur UltraBasic Canada, É.-U. et Soleil, inclus sur UltraBasic transatlantique Europe). Sur ${getBaselineFirstBagContext('westjet', 'fr-CA')}, le 1er bagage enregistré (jusqu’à 50 lb / 23 kg) coûte ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} prépayé en ligne (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; 45 $ CAD Écono transatlantique Europe ; 50 $ CAD UltraBasic Canada/É.-U./Soleil ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} excédent 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+  }
+
+  if (id === 'airtransat') {
+    return `La franchise Air Transat comprend un article personnel gratuit sous le siège jusqu’à ${limits.personalLimit.split(' — ')[0].trim()}. Le bagage de cabine mesure ${limits.carryOnLimit} sans limite numérique stricte de poids (doit être hissé seul dans le coffre ; inclus sur Éco Standard et Flex partout ainsi que sur Éco Budget Europe/Pérou/Brésil — exclu sur Éco Budget Canada, É.-U. et Soleil). Pour un 1er bagage enregistré de 50 lb (23 kg) sur ${getBaselineFirstBagContext('airtransat', 'fr-CA')}, le tarif en ligne est de ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} excédent 51–70 lb), tandis qu’Éco Standard Europe/Pérou/Brésil et Éco Flex incluent 1 bagage gratuit. Vérifié le ${fees.lastVerified}.`;
+  }
+
+  if (id === 'suncountry') {
+    return `La franchise Sun Country Airlines inclut un article personnel gratuit sous le siège jusqu’à ${limits.personalLimit.split(' — ')[0].trim()}. Le bagage de cabine en coffre supérieur (${limits.carryOnLimit.replace(' — FRAIS APPLICABLES', '')}) entraîne un supplément à partir d’env. 30 $ USD en ligne sur les billets sans options. Sur ${getBaselineFirstBagContext('suncountry', 'fr-CA')}, les frais de base pour le 1er bagage enregistré (jusqu’à 50 lb / 23 kg) sont de ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} selon le barème standard 51–70 lb, ~60 $ USD pour 51–60 lb en ligne). Vérifié le ${fees.lastVerified}.`;
   }
 
   if (id === 'finnair') {

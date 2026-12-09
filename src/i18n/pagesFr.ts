@@ -10,6 +10,7 @@ import {
 } from '../data/planEntitlements';
 import {
   MAIN_FAQS_FR,
+  POPULAR_BAGGAGE_FAQS_FR,
   TRIAL_CTA_LABEL_FR,
   TRIAL_DROP_NOTE_FR,
   TRIAL_TERMS_EXACT_FR,
@@ -22,7 +23,7 @@ import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 
 export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   '/about': {
-    path: '/about',
+    path: '/about/',
     title: 'À propos de GateReady – Application intelligente de bagages et préparation voyage',
     description:
       'Découvrez GateReady, l’application de préparation des bagages par CSM App Holdings conçue pour éviter les suppléments pour excédent de poids et calculer le poids à vide (tare).',
@@ -33,7 +34,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'AboutPage'
   },
   '/pricing': {
-    path: '/pricing',
+    path: '/pricing/',
     title: 'Tarifs et forfaits – GateReady',
     description:
       'Découvrez les forfaits GateReady : Free (0 $), Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois). Garantie de remboursement de 14 jours incluse.',
@@ -44,7 +45,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'ItemPage'
   },
   '/how-it-works': {
-    path: '/how-it-works',
+    path: '/how-it-works/',
     title: 'Comment ça fonctionne – Visite de l’application GateReady',
     description:
       'Visite étape par étape de GateReady : calcul du poids à vide (tare), règle 3-1-1 de la TSA / ACSTA, franchises de 55 compagnies aériennes actives (+1 guide archivé) et compte à rebours avant le départ.',
@@ -55,7 +56,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'HowTo'
   },
   '/demo': {
-    path: '/demo',
+    path: '/demo/',
     title: 'Démonstration interactive du produit – GateReady',
     description:
       'Explorez l’intérieur de GateReady avant de vous inscrire : tableau de bord de voyage, jauges de poids, déduction du poids à vide (tare), audit règle 3-1-1 et étiquettes QR.',
@@ -66,7 +67,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/faq': {
-    path: '/faq',
+    path: '/faq/',
     title: 'Foire aux questions – GateReady',
     description:
       'Réponses aux questions courantes sur les listes de vérification des bagages GateReady, l’essai Platinum de 7 jours, les frais de bagages et la règle 3-1-1 TSA / ACSTA.',
@@ -77,7 +78,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'FAQPage'
   },
   '/reviews': {
-    path: '/reviews',
+    path: '/reviews/',
     title: 'Avis des voyageurs – GateReady',
     description: 'Commentaires vérifiés des voyageurs et avis de la communauté pour GateReady.',
     keywords: 'avis GateReady, témoignages voyageurs, application bagages évaluations, économies frais bagages',
@@ -86,7 +87,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'ItemPage'
   },
   '/contact': {
-    path: '/contact',
+    path: '/contact/',
     title: 'Contacter le soutien – GateReady',
     description:
       'Communiquez avec l’équipe de soutien GateReady chez CSM App Holdings. Soutien par courriel pour votre compte, vos calculs de bagages ou questions techniques.',
@@ -96,7 +97,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'ContactPage'
   },
   '/privacy': {
-    path: '/privacy',
+    path: '/privacy/',
     title: 'Politique de confidentialité – GateReady',
     description:
       'Politique de confidentialité de GateReady. Les listes invité restent dans votre navigateur, les comptes se synchronisent via Firebase et aucune donnée personnelle n’est vendue.',
@@ -106,7 +107,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/terms': {
-    path: '/terms',
+    path: '/terms/',
     title: 'Conditions d’utilisation – GateReady',
     description:
       'Conditions d’utilisation de GateReady. Consultez les règles de l’outil de planification, la facturation Stripe et la garantie de remboursement de 14 jours.',
@@ -116,7 +117,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/cookies': {
-    path: '/cookies',
+    path: '/cookies/',
     title: 'Politique sur les témoins et le stockage local – GateReady',
     description:
       'Informations sur l’utilisation du stockage local du navigateur et des témoins de session essentiels pour les listes de voyage et l’authentification.',
@@ -126,7 +127,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/refunds': {
-    path: '/refunds',
+    path: '/refunds/',
     title: 'Politique de remboursement et garantie de 14 jours – GateReady',
     description:
       'Garantie de remboursement de 14 jours GateReady sur tous les forfaits payants. Découvrez le fonctionnement des remboursements via Stripe par CSM App Holdings.',
@@ -136,7 +137,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/changelog': {
-    path: '/changelog',
+    path: '/changelog/',
     title: 'Journal des modifications et mises à jour – GateReady',
     description:
       'Nouveautés de GateReady. Suivez les récentes versions, correctifs, mises à jour de la base de 55 compagnies aériennes actives (+1 archivée) et améliorations de conformité.',
@@ -146,7 +147,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/security': {
-    path: '/security',
+    path: '/security/',
     title: 'Pratiques de sécurité – GateReady',
     description:
       'Découvrez comment GateReady protège vos données grâce à l’authentification Firebase, aux sessions chiffrées et à l’absence totale de stockage de carte de crédit.',
@@ -156,7 +157,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/tsa-liquids-checker': {
-    path: '/tsa-liquids-checker',
+    path: '/tsa-liquids-checker/',
     title: 'Vérificateur de liquides règle 3-1-1 TSA et ACSTA en cabine – GateReady',
     description:
       'Guide par règles pour les liquides en bagage de cabine TSA 3-1-1 et ACSTA Canada : limite de 100 mL (3,4 oz), sac refermable de 1 litre / 1 pinte, tableau et exemptions.',
@@ -167,7 +168,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'FAQPage'
   },
   '/carry-on-checker': {
-    path: '/carry-on-checker',
+    path: '/carry-on-checker/',
     title: 'Vérificateur de format et poids du bagage de cabine (55 actives · 1 archivée) – GateReady',
     description:
       'Vérifiez les dimensions des gabarits en cabine, les plafonds de poids, les restrictions Base/UltraBasic et le poids à vide (tare) sur 55 transporteurs actifs (+1 guide archivé).',
@@ -177,8 +178,19 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     subheading: 'Comment les gabarits d’embarquement, les plafonds de poids, les tarifs et la tare déterminent l’acceptation en cabine.',
     schemaType: 'FAQPage'
   },
+  '/personal-item-checker': {
+    path: '/personal-item-checker/',
+    title: 'Vérificateur de taille d’article personnel — Limites sous le siège (56 compagnies) | GateReady',
+    description:
+      'Vérifiez si votre sac à dos ou fourre-tout respecte les gabarits d’article personnel publiés sur 55 compagnies actives (+1 archivée) en po ou cm — dont Flair, WestJet, Air Transat, Sun Country et Air Canada.',
+    keywords:
+      'vérificateur article personnel, dimensions sac sous le siège, taille article personnel Flair, WestJet UltraBasic sac personnel, Air Transat article personnel',
+    heading: 'Vérificateur de taille d’article personnel (55 actives · 1 archivée)',
+    subheading: 'Vérifiez les limites L × l × H publiées sous le siège en pouces ou centimètres pour 56 fiches de compagnies aériennes avant d’embarquer.',
+    schemaType: 'WebApplication'
+  },
   '/packing-list-7-day': {
-    path: '/packing-list-7-day',
+    path: '/packing-list-7-day/',
     title: 'Liste de bagages cabine 7 jours (capsule 5-4-3-2-1) – GateReady',
     description:
       'Liste pratique pour voyager 7 jours en bagage de cabine grâce à la méthode capsule 5-4-3-2-1 avec poids par article et calcul de tare sous 20–22 lb.',
@@ -189,7 +201,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'FAQPage'
   },
   '/cabin-intel': {
-    path: '/cabin-intel',
+    path: '/cabin-intel/',
     title: `Infos cabine d’avion et dimensions des sièges (${CABIN_INTEL_FAMILY_COUNT} familles) – GateReady`,
     description:
       `Guide de référence statique : espace dans les coffres à bagages, espacement et largeur des sièges, compatibilité bagage de cabine (21,5 x 15,5 x 9 po), prises et Wi-Fi sur ${CABIN_INTEL_FAMILY_COUNT} familles d’avions.`,
@@ -200,7 +212,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebApplication'
   },
   '/cash-or-card': {
-    path: '/cash-or-card',
+    path: '/cash-or-card/',
     title: `Guides Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays) – GateReady`,
     description:
       `Guide gratuit des paiements par destination dans ${CASH_OR_CARD_COUNTRY_COUNT} pays : acceptation des cartes sans contact, argent de poche quotidien recommandé, pièges de conversion DCC, pourboires et achats en espèces.`,
@@ -247,7 +259,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebApplication'
   },
   '/tare-weight': {
-    path: '/tare-weight',
+    path: '/tare-weight/',
     title: 'Qu’est-ce que le poids à vide (tare) ? Guide poids de valise – GateReady',
     description:
       'Découvrez ce qu’est le poids à vide (tare) d’un bagage, pourquoi une valise vide consomme jusqu’à 21 % d’une franchise enregistrée (ou 32 % en cabine) et comment éviter les frais.',
@@ -257,7 +269,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'Article'
   },
   '/entry-requirements': {
-    path: '/entry-requirements',
+    path: '/entry-requirements/',
     title: 'Exigences d’entrée et passeport — GateReady',
     description:
       'Vérifiez les règles de validité du passeport, la règle des 6 mois, les autorisations ESTA / AVE et les portails gouvernementaux officiels pour passeports canadiens et américains.',
@@ -267,7 +279,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/requirements': {
-    path: '/requirements',
+    path: '/requirements/',
     title: 'Carrefour des exigences de voyage — GateReady',
     description:
       'Consultez immédiatement les frais de bagages publiés par compagnie et les règles de validité du passeport avant de créer votre voyage.',
@@ -359,7 +371,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           <div class="flex items-center gap-2.5">
             <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="GateReady sur Facebook" title="Suivre GateReady sur Facebook" class="w-8 h-8 rounded-xl border border-purple-200 bg-white text-slate-600 hover:text-purple-700 hover:border-purple-400 hover:bg-purple-50 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
             <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="GateReady sur Instagram" title="Suivre GateReady sur Instagram" class="w-8 h-8 rounded-xl border border-purple-200 bg-white text-slate-600 hover:text-purple-700 hover:border-purple-400 hover:bg-purple-50 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
-            <a href="/fr/contact" class="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5">Contacter l’équipe</a>
+            <a href="/fr/contact/" class="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5">Contacter l’équipe</a>
           </div>
         </div>
       </section>
@@ -471,12 +483,12 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Forfaits, abonnements, essai gratuit de 7 jours et remboursements</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $ ; 1 voyageur, 1 voyage actif, max 2 bagages, jauges intelligentes, vérificateur 3-1-1, guides Argent comptant ou carte 63 pays, aperçu Infos cabine Boeing 737, aperçus QR/PDF filigranés) ; Silver (1,99 $/mois ou 19,99 $/an ; 1 voyageur, 2 voyages actifs, bagages illimités, tare, rééquilibrage sur suggestion, repaquetage retour, modèles d’emballage, 10 familles d’appareils, exports QR/PDF sans filigrane) ; Gold (3,99 $/mois ou 29,99 $/an ; 2 voyageurs, voyages illimités, synchro compagnon) ; Platinum (4,99 $/mois ou 39,99 $/an ; voyageurs illimités, partage familial multi-appareils). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités de façon sécuritaire par <strong>Stripe</strong>, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (menu Compte &rarr; Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou via <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds" class="text-purple-600 underline">Politique de remboursement</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady propose : Free (0 $ ; 1 voyageur, 1 voyage actif, max 2 bagages, jauges intelligentes, vérificateur 3-1-1, guides Argent comptant ou carte 63 pays, aperçu Infos cabine Boeing 737, aperçus QR/PDF filigranés) ; Silver (1,99 $/mois ou 19,99 $/an ; 1 voyageur, 2 voyages actifs, bagages illimités, tare, rééquilibrage sur suggestion, repaquetage retour, modèles d’emballage, 10 familles d’appareils, exports QR/PDF sans filigrane) ; Gold (3,99 $/mois ou 29,99 $/an ; 2 voyageurs, voyages illimités, synchro compagnon) ; Platinum (4,99 $/mois ou 39,99 $/an ; voyageurs illimités, partage familial multi-appareils). ${TRIAL_TERMS_EXACT_FR} Comme aucune carte de paiement n’est recueillie pour démarrer un compte gratuit ou un essai, vous ne serez jamais facturé automatiquement à la fin de l’essai ; tous les voyages, bagages et listes demeurent sauvegardés. Tous les abonnements payants sont traités de façon sécuritaire par <strong>Stripe</strong>, se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation (menu Compte &rarr; Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou via <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>), et sont couverts par une garantie de remboursement de 14 jours (écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> pour un remboursement à 100 % en 3 à 5 jours ouvrables ; voir notre <a href="/fr/refunds/" class="text-purple-600 underline">Politique de remboursement</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Suspension et résiliation du compte :</strong> CSM App Holdings peut suspendre ou résilier un compte qui enfreint les présentes Conditions ou fait un usage abusif du service (tel que l’extraction automatisée, la fraude ou le contournement des mesures de sécurité ou limites de forfait). Votre droit de supprimer votre propre compte à tout moment demeure inchangé conformément à la section 4 et à notre Politique de confidentialité.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">4. Stockage local invité vs synchronisation infonuagique</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Lorsque vous utilisez GateReady sans vous connecter, vos voyages, bagages, poids et listes demeurent exclusivement dans le stockage <code>localStorage</code> de votre navigateur et ne sont pas sauvegardés dans le nuage. Vider le stockage du navigateur, utiliser la navigation privée ou changer d’appareil effacera les données invitées ; CSM App Holdings n’est pas responsable de leur perte. Les comptes inscrits activent la synchronisation infonuagique personnelle via Google Firebase Cloud Firestore avec suppression instantanée dans Paramètres &rarr; Préférences &rarr; Supprimer le compte et effacer les données infonuagiques (voir <a href="/fr/privacy" class="text-purple-600 underline">Politique de confidentialité</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Lorsque vous utilisez GateReady sans vous connecter, vos voyages, bagages, poids et listes demeurent exclusivement dans le stockage <code>localStorage</code> de votre navigateur et ne sont pas sauvegardés dans le nuage. Vider le stockage du navigateur, utiliser la navigation privée ou changer d’appareil effacera les données invitées ; CSM App Holdings n’est pas responsable de leur perte. Les comptes inscrits activent la synchronisation infonuagique personnelle via Google Firebase Cloud Firestore avec suppression instantanée dans Paramètres &rarr; Préférences &rarr; Supprimer le compte et effacer les données infonuagiques (voir <a href="/fr/privacy/" class="text-purple-600 underline">Politique de confidentialité</a>).</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">5. Étiquettes de récupération QR et limites fonctionnelles</h3>
@@ -534,8 +546,12 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           '<a href="mailto:csmappholdings@gmail.com" class="font-bold underline text-purple-600">csmappholdings@gmail.com</a>'
         )
         .replace(
-          /Politique de confidentialité \(\/fr\/privacy\)/g,
-          '<a href="/fr/privacy" class="font-bold underline text-purple-600">Politique de confidentialité</a>'
+          /Politique de confidentialité \(\/fr\/privacy\/?\)/g,
+          '<a href="/fr/privacy/" class="font-bold underline text-purple-600">Politique de confidentialité</a>'
+        )
+        .replace(
+          /(\/fr\/(?:airlines\/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)\/)/g,
+          '<a href="$1" class="font-bold underline text-purple-600">$1</a>'
         );
     const faqCards = MAIN_FAQS_FR.map(
       (item) => `
@@ -545,12 +561,27 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </div>
     `
     ).join('');
+    const popularCards = POPULAR_BAGGAGE_FAQS_FR.map(
+      (item) => `
+      <div${item.id ? ` id="${item.id}"` : ''} class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+        <h3 class="font-bold text-slate-900">${item.question}</h3>
+        <p class="text-xs text-slate-600 mt-1 leading-relaxed">${formatFaqAnswerHtmlFr(item.answer)}</p>
+      </div>
+    `
+    ).join('');
     return `
-      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 4 décembre 2026</div>
+      <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 9 décembre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Foire aux questions</h2>
         <div class="space-y-4 pt-3">
           ${faqCards}
+        </div>
+      </section>
+      <section class="space-y-3 mt-8 pt-6 border-t border-slate-200">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Questions sur les bagages les plus posées</h2>
+        <p class="text-xs text-slate-600">Réponses directes pour les comparaisons d’articles personnels, gabarits de cabine, limites de poids et règles de frais les plus recherchées.</p>
+        <div class="space-y-4 pt-2">
+          ${popularCards}
         </div>
       </section>
     `;
@@ -586,8 +617,8 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
               <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, infos cabine d’avion, Portefeuille de voyage et listes PDF imprimables.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $ CA/mois)</a>
-              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $ CA/an)</a>
+              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $ CA/mois)</a>
+              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $ CA/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
@@ -599,8 +630,8 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
               <p class="text-xs text-slate-600 mt-1">2 voyageurs, voyages actifs illimités, bagages et balances illimités, synchronisation compagnon et tous les avantages Silver inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $ CA/mois)</a>
-              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $ CA/an)</a>
+              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $ CA/mois)</a>
+              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $ CA/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
@@ -611,8 +642,8 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
               <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils et tout Gold inclus.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $ CA/mois)</a>
-              <a href="/fr/pricing" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $ CA/an)</a>
+              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $ CA/mois)</a>
+              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $ CA/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
@@ -698,7 +729,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         </div>
         <div class="flex flex-wrap gap-3 pt-4">
           <a href="/fr/" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">Démarrer mon voyage gratuit</a>
-          <a href="/fr/pricing" class="h-10 px-5 rounded-xl border border-slate-300 text-slate-800 font-bold text-xs inline-flex items-center">Voir les tarifs et forfaits</a>
+          <a href="/fr/pricing/" class="h-10 px-5 rounded-xl border border-slate-300 text-slate-800 font-bold text-xs inline-flex items-center">Voir les tarifs et forfaits</a>
         </div>
       </section>
     `;
@@ -732,6 +763,13 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">9 décembre 2026 — Vérificateur d’article personnel, 112 calculateurs par compagnie et FAQ élargie</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Vérificateur de taille d’article personnel (<a href="/fr/personal-item-checker/" class="underline font-semibold">/fr/personal-item-checker/</a>) :</strong> Outil autonome couvrant les 56 fiches aériennes — dimensions vérifiées L × l × H pour 39 transporteurs et mention transparente pour les 17 compagnies sans gabarit L × l × H vérifié au dossier.</li>
+              <li><strong>112 calculateurs de frais dédiés par compagnie :</strong> Pages calculateur bilingues individuelles (EN + FR) pour chacune des 56 fiches (ex. Flair Airlines, Air Transat, WestJet, Sun Country, Air Canada), FAQ élargie à 27 questions et barre oblique finale unifiée sur toutes les URL canoniques.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">8 décembre 2026 — Contexte tarifaire, clarté $ CA, libellés unifiés et fenêtres étroites</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Contexte tarifaire des 56 compagnies et affichage $ CA / CAD :</strong> Région d’itinéraire et famille tarifaire précisées sur chaque 1er bagage enregistré (répertoire, guides, calculateur, FAQ et accueil), mention $ CA / CAD explicite sur la page Tarifs, et précisions logicielles pour les balances intelligentes et tables statiques 2026.</li>

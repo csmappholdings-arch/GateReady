@@ -307,19 +307,22 @@ export const AirlineIndexPage: React.FC = () => {
             <a href={lPath('/baggage-fee-calculator/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Calculateur interactif de frais de bagages' : '→ Interactive Baggage Fee Calculator'}
             </a>
-            <a href={lPath('/carry-on-checker')} className="text-purple-600 hover:underline">
+            <a href={lPath('/carry-on-checker/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Vérificateur de gabarit et poids cabine' : '→ Carry-On Size & Weight Checker'}
             </a>
-            <a href={lPath('/tsa-liquids-checker')} className="text-purple-600 hover:underline">
+            <a href={lPath('/personal-item-checker/')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Vérificateur article personnel sous le siège' : '→ Personal-Item Size Checker'}
+            </a>
+            <a href={lPath('/tsa-liquids-checker/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Vérificateur de liquides 3-1-1 TSA / ACSTA' : '→ TSA 3-1-1 Liquids Checker'}
             </a>
-            <a href={lPath('/packing-list-7-day')} className="text-purple-600 hover:underline">
+            <a href={lPath('/packing-list-7-day/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Liste de bagages cabine 7 jours' : '→ 7-Day Carry-On Packing List'}
             </a>
-            <a href={lPath('/tare-weight')} className="text-purple-600 hover:underline">
+            <a href={lPath('/tare-weight/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Guide du poids à vide (tare)' : '→ Suitcase Tare Weight Explainer'}
             </a>
-            <a href={lPath('/entry-requirements')} className="text-purple-600 hover:underline">
+            <a href={lPath('/entry-requirements/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Exigences d’entrée et passeport' : '→ International Travel Entry Rules'}
             </a>
           </div>
@@ -340,15 +343,16 @@ export const AirlineIndexPage: React.FC = () => {
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold">
               <a href={lPath('/airlines/')} className="hover:text-purple-300">{isFr ? 'Guides aériens' : 'Airline Guides'}</a>
               <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
-              <a href={lPath('/tsa-liquids-checker')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
-              <a href={lPath('/carry-on-checker')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
-              <a href={lPath('/packing-list-7-day')} className="hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
-              <a href={lPath('/tare-weight')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
-              <a href={lPath('/entry-requirements')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
-              <a href={lPath('/pricing')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
-              <a href={lPath('/faq')} className="hover:text-purple-300">FAQ</a>
-              <a href={lPath('/about')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
-              <a href={lPath('/contact')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
+              <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
+              <a href={lPath('/carry-on-checker/')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+              <a href={lPath('/personal-item-checker/')} className="hover:text-purple-300">{isFr ? 'Article personnel' : 'Personal-Item Checker'}</a>
+              <a href={lPath('/packing-list-7-day/')} className="hover:underline hover:text-purple-300">{isFr ? 'Liste 7 jours' : '7-Day Packing'}</a>
+              <a href={lPath('/tare-weight/')} className="hover:text-purple-300">{isFr ? 'Poids à vide (tare)' : 'Tare Weight'}</a>
+              <a href={lPath('/entry-requirements/')} className="hover:text-purple-300">{isFr ? 'Règles d’entrée' : 'Entry Rules'}</a>
+              <a href={lPath('/pricing/')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
+              <a href={lPath('/faq/')} className="hover:text-purple-300">FAQ</a>
+              <a href={lPath('/about/')} className="hover:text-purple-300">{isFr ? 'À propos' : 'About'}</a>
+              <a href={lPath('/contact/')} className="hover:text-purple-300">{isFr ? 'Soutien' : 'Contact Support'}</a>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">

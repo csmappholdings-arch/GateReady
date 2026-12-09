@@ -28,7 +28,7 @@ export interface StaticPageMeta {
 
 export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/about': {
-    path: '/about',
+    path: '/about/',
     title: 'About GateReady – Smart Trip Packing & Luggage Limit App',
     description: 'Learn about GateReady, the packing app by CSM App Holdings built to help travelers avoid unexpected airline baggage fees and audit suitcase tare weight.',
     keywords: 'about GateReady, luggage packing app, airline baggage fee checker, suitcase tare weight, CSM App Holdings, TSA 3-1-1 rules, departure readiness, luggage sizer guide',
@@ -37,7 +37,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'AboutPage'
   },
   '/pricing': {
-    path: '/pricing',
+    path: '/pricing/',
     title: 'Pricing & Plans – GateReady',
     description: 'Explore GateReady plans from Free ($0) to Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo). Includes 14-day money-back guarantee.',
     keywords: 'GateReady pricing, packing app plans, baggage fee calculator subscription, Silver Gold Platinum travel plan, Stripe, luggage checklist cost, free travel trial',
@@ -46,7 +46,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'ItemPage'
   },
   '/how-it-works': {
-    path: '/how-it-works',
+    path: '/how-it-works/',
     title: 'How It Works – GateReady Packing App Tour',
     description: 'A step-by-step tour of GateReady: tare weight calculation, US TSA 3-1-1 & Canadian CATSA liquids compliance, 55 active airline (+1 archived guide) baggage allowance lookup, and departure countdown.',
     keywords: 'how GateReady works, packing app tutorial, tare weight deduction, airline sizer dimensions, TSA CATSA liquids compliance, family packing list, departure countdown, luggage scale',
@@ -55,7 +55,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'HowTo'
   },
   '/demo': {
-    path: '/demo',
+    path: '/demo/',
     title: 'Interactive Product Demo – GateReady',
     description: 'Explore GateReady inside before signing up: interactive trip dashboard, bag weight meters, suitcase tare deduction, TSA 3-1-1 & CATSA liquids checklist audit, and privacy-safe QR bag tags.',
     keywords: 'GateReady demo, product walkthrough, luggage weight meter demo, tare weight deduction, TSA 3-1-1 CATSA checklist, emergency QR luggage tag',
@@ -64,7 +64,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/faq': {
-    path: '/faq',
+    path: '/faq/',
     title: 'Frequently Asked Questions – GateReady',
     description: 'Answers to common questions about GateReady packing checklists, 7-day Platinum trial, baggage fee calculations, and US TSA 3-1-1 & Canadian CATSA rules.',
     keywords: 'GateReady FAQ, packing questions, baggage allowance answers, Platinum trial questions, TSA 3-1-1 CATSA liquids rule, overweight baggage fees, luggage tare weight help',
@@ -73,7 +73,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'FAQPage'
   },
   '/reviews': {
-    path: '/reviews',
+    path: '/reviews/',
     title: 'Traveler Reviews – GateReady',
     description: 'Verified traveler feedback and community reviews for GateReady.',
     keywords: 'GateReady reviews, traveler testimonials, luggage packing app ratings, verified customer feedback, baggage fee savings, airline packing tool reviews',
@@ -82,7 +82,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'ItemPage'
   },
   '/contact': {
-    path: '/contact',
+    path: '/contact/',
     title: 'Contact Support – GateReady',
     description: 'Get in touch with the GateReady support team at CSM App Holdings. Email support for account, baggage fee estimate, or technical questions.',
     keywords: 'contact GateReady, CSM App Holdings email, travel packing support, baggage fee app contact, csmappholdings@gmail.com, customer service GateReady',
@@ -91,7 +91,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'ContactPage'
   },
   '/privacy': {
-    path: '/privacy',
+    path: '/privacy/',
     title: 'Privacy Policy – GateReady',
     description: 'GateReady privacy policy. We store guest lists in your browser, sync accounts via Firebase, and never sell personal information.',
     keywords: 'GateReady privacy policy, travel data security, localStorage trip lists, Firebase authentication, traveler privacy rights, no data sale, GDPR privacy',
@@ -100,7 +100,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/terms': {
-    path: '/terms',
+    path: '/terms/',
     title: 'Terms of Service – GateReady',
     description: 'GateReady terms of service. Review our trip planning tool guidelines, plan billing terms via Stripe, and 14-day money-back guarantee.',
     keywords: 'GateReady terms of service, trip packing terms, Stripe billing, 14-day refund policy, baggage allowance disclaimer, user agreement GateReady',
@@ -109,7 +109,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/cookies': {
-    path: '/cookies',
+    path: '/cookies/',
     title: 'Cookie & Local Storage Policy – GateReady',
     description: 'Information about how GateReady uses browser local storage and essential session cookies for trip lists and account authentication.',
     keywords: 'GateReady cookies policy, browser localStorage, session cookies, traveler privacy, client-side storage, cookie consent GateReady',
@@ -118,7 +118,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/refunds': {
-    path: '/refunds',
+    path: '/refunds/',
     title: 'Refund Policy & 14-Day Guarantee – GateReady',
     description: 'GateReady 14-day money-back guarantee on all paid plans. Learn how refunds are processed via Stripe by CSM App Holdings.',
     keywords: 'GateReady refund policy, 14-day money-back guarantee, Stripe refund, subscription cancellation, risk-free trial refund, CSM App Holdings refunds',
@@ -127,7 +127,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/changelog': {
-    path: '/changelog',
+    path: '/changelog/',
     title: 'Changelog & Updates – GateReady',
     description: 'What is new in GateReady. Track recent releases, bug fixes, baggage fee database updates, and compliance enhancements.',
     keywords: 'GateReady changelog, product updates, baggage fee database updates, airline luggage rules revisions, release notes, version history GateReady',
@@ -136,7 +136,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/security': {
-    path: '/security',
+    path: '/security/',
     title: 'Security Practices – GateReady',
     description: 'Learn how GateReady protects user information with Firebase Authentication, encrypted token sessions, and zero storage of credit card data.',
     keywords: 'GateReady security, Firebase Authentication, secure tokens, travel list encryption, data protection safeguards, cloud security, account safety',
@@ -145,7 +145,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebPage'
   },
   '/tsa-liquids-checker': {
-    path: '/tsa-liquids-checker',
+    path: '/tsa-liquids-checker/',
     title: 'TSA 3-1-1 Liquids Checker & CATSA Carry-On Rules – GateReady',
     description: 'Rule-based TSA 3-1-1 and Canadian CATSA carry-on liquids guide: 3.4 oz (100 mL) bottle limit, 1 quart or 1 liter bag rule, item table, and medical exemptions.',
     keywords: 'TSA 3-1-1 liquids checker, TSA 3-1-1 rule, CATSA 100ml liquids rule, carry on liquids size limit, 3.4 oz toiletries rule, airport security liquid exemptions',
@@ -154,7 +154,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'FAQPage'
   },
   '/carry-on-checker': {
-    path: '/carry-on-checker',
+    path: '/carry-on-checker/',
     title: 'Carry-On Size & Weight Checker (55 Active Airlines + 1 Archived) – GateReady',
     description: 'Check airline carry-on sizer dimensions, cabin weight caps, Basic/UltraBasic restrictions, and tare weight across US, Canadian, and international airlines.',
     keywords: 'carry on size checker, carry on weight limit by airline, airline carry on sizer dimensions, personal item vs carry on, Air Canada WestJet Delta carry on limit',
@@ -162,8 +162,17 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     subheading: 'How airport gate sizers, weight caps, fare restrictions, and empty bag tare determine cabin pass or fail.',
     schemaType: 'FAQPage'
   },
+  '/personal-item-checker': {
+    path: '/personal-item-checker/',
+    title: 'Personal Item Size Checker — Underseat Limits Across 56 Airlines | GateReady',
+    description: 'Check if your backpack, tote, or underseat bag fits published personal-item sizer limits across 55 active airlines (+1 archived) in inches or cm — including Flair, WestJet, Air Transat, Sun Country, and Air Canada.',
+    keywords: 'personal item size checker, airline personal item dimensions, underseat bag sizer, Flair personal item size, WestJet UltraBasic personal item, Air Transat underseat bag, Sun Country personal item limit',
+    heading: 'Personal-Item Size Checker (55 Active Airlines + 1 Archived)',
+    subheading: 'Check exact published L × W × H underseat bag limits in inches or cm across 56 airline policy entries before boarding.',
+    schemaType: 'WebApplication'
+  },
   '/packing-list-7-day': {
-    path: '/packing-list-7-day',
+    path: '/packing-list-7-day/',
     title: '7-Day Carry-On Packing List (5-4-3-2-1 Capsule) – GateReady',
     description: 'Practical 7-day carry-on capsule packing list using the 5-4-3-2-1 method with item weights and suitcase tare math under 20–22 lb airline limits.',
     keywords: '7 day carry on packing list, 5-4-3-2-1 capsule wardrobe, one bag travel packing list, 7 day packing weight breakdown, carry on luggage weight math',
@@ -172,7 +181,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'FAQPage'
   },
   '/cabin-intel': {
-    path: '/cabin-intel',
+    path: '/cabin-intel/',
     title: `Aircraft Cabin Intel & Seat Dimensions (${CABIN_INTEL_FAMILY_COUNT} Families) – GateReady`,
     description: `Static reference overhead bin space, seat pitch and width, carry-on sizer fit (21.5 x 15.5 x 9 in), and underseat outlet/Wi-Fi guides across ${CABIN_INTEL_FAMILY_COUNT} major aircraft families.`,
     keywords: 'aircraft cabin intel, overhead bin space, aircraft seat pitch width, Boeing 737 carry-on fit, Airbus A320 overhead bin, Airbus A380 cabin, Embraer E195 carry-on, regional jet gate check',
@@ -181,7 +190,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     schemaType: 'WebApplication'
   },
   '/cash-or-card': {
-    path: '/cash-or-card',
+    path: '/cash-or-card/',
     title: `Global Cash-or-Card Payment Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries) – GateReady`,
     description: `Free destination payment guide across ${CASH_OR_CARD_COUNTRY_COUNT} countries: contactless card acceptance, daily cash budget recommendations, ATM and DCC fee traps, tipping norms, and cash-only items.`,
     keywords: 'cash or card travel guide, destination cash guide, tipping norms by country, dynamic currency conversion DCC ATM fees, contactless card acceptance',
