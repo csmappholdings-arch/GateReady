@@ -78,7 +78,7 @@ export const FLAIR_BAGGAGE_FAQS: PlainFaqItem[] = [
   {
     question: 'How much does Flair charge for a checked bag?',
     answer:
-      'On unbundled Flair Bare Fare tickets, a 1st checked bag (up to 50 lbs / 23 kg and 62 linear in / 158 cm) starts at CAD $49 online, and a 2nd checked bag starts at CAD $69 online (higher at the airport). Checked bags weighing 51–70 lbs or exceeding 62 linear in incur a +CAD $99 overweight or oversize fee. Checked baggage may be included with Flair Bundle packages.'
+      'On unbundled Flair Bare Fare tickets on Canada, US & Sun routes, a 1st checked bag (up to 50 lbs / 23 kg and 62 linear in / 158 cm) starts at CAD $49 online, and a 2nd checked bag starts at CAD $69 online (higher at the airport). Checked bags weighing 51–70 lbs or exceeding 62 linear in incur a +CAD $99 overweight or oversize fee. Checked baggage may be included with Flair Bundle packages.'
   },
   {
     question: "What is Flair's personal item size?",

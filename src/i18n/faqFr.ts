@@ -262,7 +262,7 @@ export const FLAIR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Combien coûte un bagage enregistré chez Flair ?',
     answer:
-      'Sur les billets Flair Bare Fare sans options, un 1er bagage enregistré (jusqu’à 50 lb / 23 kg et 62 po linéaires / 158 cm) commence à 49 $ CAD en ligne, et un 2e bagage enregistré commence à 69 $ CAD en ligne (plus cher à l’aéroport). Un bagage de 51 à 70 lb ou dépassant 62 po linéaires entraîne un supplément de +99 $ CAD. Un bagage enregistré peut être inclus avec les forfaits Flair Bundle.'
+      'Sur les billets Flair Bare Fare sans options sur les vols Canada, É.-U. et Soleil, un 1er bagage enregistré (jusqu’à 50 lb / 23 kg et 62 po linéaires / 158 cm) commence à 49 $ CAD en ligne, et un 2e bagage enregistré commence à 69 $ CAD en ligne (plus cher à l’aéroport). Un bagage de 51 à 70 lb ou dépassant 62 po linéaires entraîne un supplément de +99 $ CAD. Un bagage enregistré peut être inclus avec les forfaits Flair Bundle.'
   },
   {
     question: "Quelle est la taille d'un article personnel chez Flair ?",

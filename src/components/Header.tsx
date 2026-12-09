@@ -884,7 +884,7 @@ export const Header: React.FC<HeaderProps> = ({
 
                 <div className="hidden lg:flex flex-col text-left">
                   <span className="text-[11px] font-bold leading-none truncate max-w-[85px] text-white">
-                    {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || (isFr ? 'Synchronisé' : 'Synced')}
+                    {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, isFr)}
                   </span>
                   <span className="text-[9px] text-emerald-400 flex items-center gap-0.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />

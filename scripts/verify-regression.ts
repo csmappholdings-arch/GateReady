@@ -39,7 +39,11 @@ import {
   computeCombinedCabinWeightStatus,
   getCarrierCarryOnPolicy
 } from '../src/utils/bagWeightAnalysis';
-import type { Bag } from '../src/types/travel';
+import { computeRebalanceSuggestions } from '../src/utils/rebalanceAlgorithm';
+import { scanItemForLiquids } from '../src/utils/liquidScanner';
+import { FLAIR_BAGGAGE_FAQS } from '../src/data/airlineGuideSections';
+import { FLAIR_BAGGAGE_FAQS_FR } from '../src/i18n/faqFr';
+import type { Bag, Trip } from '../src/types/travel';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -237,6 +241,10 @@ check('Canonical Liquids Pass, Cloud Sync labels & non-Google avatar protection'
 
   const headerSrc = readRepoFile('src/components/Header.tsx');
   assert.ok(headerSrc.includes("providerId === 'google.com'"), 'Header.tsx must gate "Google Account" strictly by google.com provider');
+  assert.ok(headerSrc.includes('getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, isFr)'), 'Header.tsx must use canonical cloud sync status label instead of raw Synced fallback');
+
+  const dashSrc = readRepoFile('src/components/TravelDashboard.tsx');
+  assert.ok(dashSrc.includes("getCloudSyncLabel(isFr)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', isFr)}"), 'TravelDashboard.tsx must display canonical sync label and status');
 });
 
 // 5. ANA / JAL Combined 22 lb / 10 kg Cabin Pool
@@ -403,6 +411,9 @@ check('Route region & fare family context on all 56 airlines across guides, inde
   assert.ok(indexSrc.includes('getBaselineFirstBagContext('), 'AirlineIndexPage must render getBaselineFirstBagContext');
   assert.ok(calcSrc.includes('getBaselineFirstBagContext('), 'BaggageFeeCalculatorPage must render getBaselineFirstBagContext');
   assert.ok(guideHtmlSrc.includes('getBaselineFirstBagContext('), 'serverGuidesHtml must render getBaselineFirstBagContext');
+
+  assert.ok(FLAIR_BAGGAGE_FAQS[0].answer.includes('Canada, US & Sun routes'), 'Flair EN FAQ must state Canada, US & Sun routes');
+  assert.ok(FLAIR_BAGGAGE_FAQS_FR[0].answer.includes('vols Canada, É.-U. et Soleil'), 'Flair FR FAQ must state vols Canada, É.-U. et Soleil');
 });
 
 // 10. Signed-In Banner Guard & Pricing Currency Clarity (CA$ / CAD)
@@ -466,6 +477,120 @@ check('Responsive header & trip-creator dialog guards for 540px and 390px viewpo
     'AddTripDialog.tsx header, tab row, and footer must use shrink-0 and auto height to prevent vertical text clipping'
   );
   assert.ok(!/truncate[\s\S]{0,80}(Existing|Flight|Car|Cruise|Destination|Carrier|Baggage)/i.test(dialogSrc), 'AddTripDialog.tsx tabs must not truncate button labels');
+});
+
+// 13. Rebalance Safety Locks (Liquids Lockout, Receiving-Cap, Essentials) & Silent TSA Scanner
+check('Rebalance liquids lockout, receiving-cap, essentials protection & silent TSA scanner', () => {
+  // Silent TSA for non-liquid, canonical pass badge for compliant <=100mL, warning for >100mL
+  const nonLiquid = scanItemForLiquids('Cotton T-Shirt', 'CARRY_ON', 'CA', 'en-CA');
+  assert.equal(nonLiquid.isLiquid, false);
+  assert.equal(nonLiquid.status, 'NOT_LIQUID');
+  assert.equal(nonLiquid.badgeLabel, undefined);
+
+  const okLiquidEn = scanItemForLiquids('Travel Shampoo 3 oz', 'CARRY_ON', 'US', 'en-CA');
+  assert.equal(okLiquidEn.status, 'COMPLIANT');
+  assert.equal(okLiquidEn.badgeLabel, 'Liquids Pass');
+
+  const okLiquidFr = scanItemForLiquids('Shampooing 90 ml', 'CARRY_ON', 'CA', 'fr-CA');
+  assert.equal(okLiquidFr.status, 'COMPLIANT');
+  assert.equal(okLiquidFr.badgeLabel, 'Liquides conformes');
+
+  const badLiquid = scanItemForLiquids('Sunscreen 8 oz', 'CARRY_ON', 'CA', 'en-CA');
+  assert.equal(badLiquid.status, 'NON_COMPLIANT');
+
+  // Rebalance probe:
+  // Checked bag overweight (55 lbs vs 50 lb Air Canada limit) has a 10 lb oversize liquid (Shampoo 8 oz) and a 6 lb Jacket;
+  // Carry-on already near cap (20 lbs, or 22 lb Air Canada carry-on benchmark = 2 lb headroom).
+  // Wait: Jacket (6 lb) would bust Carry-On headroom (22 lb), and Shampoo 8 oz MUST stay locked out of Carry-On!
+  const liquidsTrip: Trip = {
+    id: 'probe-rebalance',
+    name: 'Probe Trip',
+    travelType: 'PLANE',
+    companyName: 'Flair Airlines',
+    seatClassOrCarSize: 'ECONOMY',
+    bags: [
+      {
+        id: 'checked-1',
+        type: 'CHECKED',
+        label: 'Checked Bag',
+        emptyBagWeightLbs: 9,
+        items: [
+          { id: 'liq-1', name: 'Shampoo 250 ml Bottle', category: 'TOILETRIES', customWeightLbs: 6, quantity: 1, location: 'Main', isPacked: true },
+          { id: 'coat-1', name: 'Heavy Winter Coat', category: 'CLOTHING', customWeightLbs: 40, quantity: 1, location: 'Main', isPacked: true }
+        ]
+      },
+      {
+        id: 'carry-1',
+        type: 'CARRY_ON',
+        label: 'Carry-On',
+        emptyBagWeightLbs: 6,
+        items: [
+          { id: 'passport-1', name: 'Passport', category: 'DOCUMENTS', customWeightLbs: 25, quantity: 1, location: 'Pocket', isPacked: true }
+        ]
+      }
+    ]
+  };
+  const checkedLiquidRes = computeRebalanceSuggestions(liquidsTrip, 'en-CA', 'LBS');
+  assert.equal(
+    checkedLiquidRes.suggestedMoves.some((m) => m.itemId === 'liq-1' && m.destBagType !== 'CHECKED'),
+    false,
+    'Over-100mL liquid must NEVER be suggested to move from Checked to Carry-On'
+  );
+  // Carry-on is overweight with only Passport (essential) -> must NOT suggest moving Passport to Checked bag
+  assert.equal(
+    checkedLiquidRes.suggestedMoves.some((m) => m.itemId === 'passport-1' && m.destBagType === 'CHECKED'),
+    false,
+    'Essential item (Passport) must NEVER be suggested to move into Checked luggage'
+  );
+
+  // Receiving-cap enforcement: Overweight Carry-On with Jacket (8 lbs) + Sweater (3 lbs) moving into Checked bag that has only 4 lbs headroom (46/50 lbs)
+  const capTrip: Trip = {
+    id: 'probe-cap',
+    name: 'Cap Probe',
+    travelType: 'PLANE',
+    companyName: 'Flair Airlines',
+    seatClassOrCarSize: 'ECONOMY',
+    bags: [
+      {
+        id: 'carry-over',
+        type: 'CARRY_ON',
+        label: 'Carry-On',
+        emptyBagWeightLbs: 6,
+        items: [
+          { id: 'jacket-big', name: 'Ski Parka', category: 'CLOTHING', customWeightLbs: 20, quantity: 1, location: 'Main', isPacked: true },
+          { id: 'tees', name: 'Cotton Tees', category: 'CLOTHING', customWeightLbs: 3, quantity: 1, location: 'Main', isPacked: true }
+        ]
+      },
+      {
+        id: 'checked-near-cap',
+        type: 'CHECKED',
+        label: 'Checked Bag',
+        emptyBagWeightLbs: 10,
+        items: [
+          { id: 'base-gear', name: 'Suitcase Gear', category: 'CLOTHING', customWeightLbs: 36, quantity: 1, location: 'Main', isPacked: true }
+        ]
+      }
+    ]
+  };
+  const capRes = computeRebalanceSuggestions(capTrip, 'en-CA', 'LBS');
+  for (const move of capRes.suggestedMoves) {
+    if (move.destLimitDisplay !== null) {
+      assert.ok(
+        move.destAfterDisplay <= move.destLimitDisplay,
+        `Rebalance move exceeded destination bag limit: ${move.destAfterDisplay} > ${move.destLimitDisplay}`
+      );
+    }
+  }
+  assert.equal(
+    capRes.suggestedMoves.some((m) => m.itemId === 'jacket-big'),
+    false,
+    'Receiving-cap must reject 20 lb item when destination bag only has 4 lbs headroom'
+  );
+  assert.equal(
+    capRes.suggestedMoves.some((m) => m.itemId === 'tees'),
+    true,
+    'Rebalance should still safely move 3 lb Cotton Tees within remaining 4 lb Checked headroom'
+  );
 });
 
 let failed = 0;
