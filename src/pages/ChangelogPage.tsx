@@ -18,6 +18,40 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 10 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              10 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Polissage mobile, cohérence des comptes à rebours, Stripe CAD sans conversion et FAQ Flair priorisée
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Menus mobiles, impression, compte à rebours unifié et liste porte d’embarquement en français</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Affichage du sélecteur de date dans un portail hors panneau afin qu’il ne soit jamais tronqué à 390 px et 540 px, retour à la ligne des badges Liquides conformes, onglets et vignettes d’indice sans coupure ni défilement caché, manifestes imprimables adaptés sur une largeur de feuille et alignement exact des jours restants entre le tableau de bord et l’espace voyage ainsi que des éléments de liste en français sur /fr/.
+              </p>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>Contexte tarifaire des guides populaires, pied de page $ CA, Stripe CAD et FAQ / calculateurs SEO</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                Précision de l’itinéraire et du tarif sur les guides populaires (Flair, Air Transat, WestJet, Sun Country, Porter), affichage « Forfaits dès 1,99 $ CA/mois », masquage des appels d’inscription pour les comptes connectés, durcissement du paiement Stripe CAD sans conversion Adaptive Pricing, question Flair en tête des FAQ et liens canoniques vers /fr/privacy/.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 9 décembre 2026 */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -305,6 +339,40 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Dec 10, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 10, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Mobile Portal Picker, Print Wrapping, Countdown Parity, CA$ Footer, Stripe CAD Lock &amp; SEO Refinement
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Mobile Popover &amp; Wrapping Polish, Print Manifest Fit &amp; Countdown Alignment</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Portaled the departure calendar outside scrollable cards so it clears 390 px / 540 px viewports cleanly, made bag/checklist liquid badges, workspace tabs, and readiness tiles wrap without truncation, fixed print table horizontal overflow, unified countdown math across Dashboard and Workspace cards, and localized saved Gate Ready items cleanly on /fr/.
+            </p>
+          </div>
+
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>Popular Guide Fare Context, CA$ Footer, Stripe CAD Session Lock &amp; FAQ Priority</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Added route/fare context on Popular Guides summaries, prefixed footer pricing with CA$1.99/mo, hid account-creation CTAs for signed-in accounts, enforced explicit currency=cad &amp; adaptive_pricing disabled in Checkout sessions, moved the Flair personal-item FAQ to the top of Popular Baggage FAQs with a canonical /privacy/ link, and boosted calculator cross-links.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Dec 9, 2026 */}

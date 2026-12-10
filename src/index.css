@@ -40,6 +40,22 @@
     overflow: visible !important;
   }
 
+  .print-modal-container .overflow-x-auto {
+    overflow: visible !important;
+  }
+
+  .print-modal-container table {
+    width: 100% !important;
+    table-layout: auto !important;
+    border-collapse: collapse !important;
+  }
+
+  .print-modal-container th,
+  .print-modal-container td {
+    overflow-wrap: anywhere !important;
+    word-break: break-word !important;
+  }
+
   /* Prevent cards from breaking awkwardly across page splits */
   .print-card-break-avoid {
     break-inside: avoid !important;

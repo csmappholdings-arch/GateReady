@@ -382,7 +382,7 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                   <p className="text-[11px] text-emerald-800/90 dark:text-emerald-300/90">
                     {isFr
                       ? 'Aucun bagage ne dépasse les limites du transporteur ni les seuils d’avertissement.'
-                      : "No bag exceeds carrier caps or warning thresholds. You're ready to fly fee-free."}
+                      : 'No bag exceeds carrier caps or warning thresholds. Bag weights look within check-in limits.'}
                   </p>
                 </div>
               </div>

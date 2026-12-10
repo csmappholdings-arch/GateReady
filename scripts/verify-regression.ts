@@ -55,6 +55,8 @@ import {
 import { getAirlineCalculatorPath, getAirlineGuideByCalculatorSlug } from '../src/data/airlineGuidesData';
 import { getPageHtmlContent } from '../src/pages/serverPagesHtml';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
+import { getDaysUntilDeparture } from '../src/utils/countdown';
+import { computeCountdown } from '../src/utils/countdownUtils';
 import type { Bag, Trip } from '../src/types/travel';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -673,6 +675,66 @@ check('Dec 9 SEO deliverables (39 audited / 17 unverified personal item, 112 cal
   for (const url of [...enLocs, ...frLocs]) {
     assert.ok(url.endsWith('/'), `Sitemap URL missing trailing slash: ${url}`);
   }
+});
+
+// 15. Dec 10 Late Polish & SEO Send-Back Regression Lock
+check('Dec 10 polish & SEO send-back (portal calendar, countdown parity, copy cleanups, CA$ footer, Stripe CAD, Flair FAQ #1, /privacy/)', () => {
+  // DatePickerInput must portal popup outside scrollable containers
+  const datePickerSrc = readRepoFile('src/components/DatePickerInput.tsx');
+  assert.ok(datePickerSrc.includes('createPortal'), 'DatePickerInput.tsx must use createPortal for mobile clearance');
+
+  // TripWorkspace uses getDaysUntilDeparture for header countdown parity
+  const tripWorkspaceSrc = readRepoFile('src/components/TripWorkspace.tsx');
+  assert.ok(tripWorkspaceSrc.includes('getDaysUntilDeparture'), 'TripWorkspace.tsx must use getDaysUntilDeparture');
+
+  // Countdown math parity when departureTime is unset (3 days ahead in local calendar)
+  const target = new Date();
+  target.setDate(target.getDate() + 3);
+  const y = target.getFullYear();
+  const m = String(target.getMonth() + 1).padStart(2, '0');
+  const d = String(target.getDate()).padStart(2, '0');
+  const ymd = `${y}-${m}-${d}`;
+  assert.equal(
+    computeCountdown(ymd, '').days,
+    getDaysUntilDeparture(ymd, ''),
+    'computeCountdown and getDaysUntilDeparture must match days when departureTime is omitted'
+  );
+
+  // Copy & branding cleanups
+  const footerSrc = readRepoFile('src/components/AppFooter.tsx');
+  assert.ok(footerSrc.includes('CA$1.99/mo'), 'AppFooter.tsx must show CA$1.99/mo in EN');
+  assert.ok(footerSrc.includes('1,99 $ CA/mois'), 'AppFooter.tsx must show 1,99 $ CA/mois in FR');
+
+  const rebalanceSrc = readRepoFile('src/components/RebalanceBagsModal.tsx');
+  assert.ok(!rebalanceSrc.includes('fly fee-free'), 'RebalanceBagsModal must not say "fly fee-free"');
+
+  const smartRecSrc = readRepoFile('src/utils/smartRecommendations.ts');
+  const templatesSrc = readRepoFile('src/utils/packingTemplates.ts');
+  assert.ok(!smartRecSrc.includes('AirTag'), 'smartRecommendations.ts must not suggest trademarked AirTag');
+  assert.ok(!templatesSrc.includes('AirTag'), 'packingTemplates.ts must not include trademarked AirTag items');
+
+  // Signed-in CTA guards
+  const heroSrc = readRepoFile('src/components/LandingHero.tsx');
+  const previewSrc = readRepoFile('src/components/InteractiveTripPreview.tsx');
+  assert.ok(heroSrc.includes('useAuth') && heroSrc.includes('!user'), 'LandingHero must guard Create Free Account behind !user');
+  assert.ok(previewSrc.includes('useAuth') && previewSrc.includes('user ?'), 'InteractiveTripPreview must hide account signup CTA when user is signed in');
+
+  // Stripe Worker CAD lock + adaptive_pricing disabled
+  const stripeWorkerSrc = readRepoFile('functions/lib/stripeWorker.ts');
+  assert.ok(stripeWorkerSrc.includes("form.set('currency', 'cad')"), 'stripeWorker.ts must set currency=cad');
+  assert.ok(
+    stripeWorkerSrc.includes("form.set('adaptive_pricing[enabled]', 'false')"),
+    'stripeWorker.ts must disable Stripe adaptive_pricing on CAD checkout'
+  );
+
+  // SEO ordering & canonical FAQ privacy links
+  assert.equal(POPULAR_BAGGAGE_FAQS[0]?.id, 'flair-personal-item-size', 'EN POPULAR_BAGGAGE_FAQS[0] must be Flair personal item');
+  assert.equal(POPULAR_BAGGAGE_FAQS_FR[0]?.id, 'flair-personal-item-size', 'FR POPULAR_BAGGAGE_FAQS_FR[0] must be Flair personal item');
+
+  const deleteFaqEn = MAIN_FAQS.find((f) => f.question.includes('delete'));
+  const deleteFaqFr = MAIN_FAQS_FR.find((f) => f.question.includes('supprimer'));
+  assert.ok(deleteFaqEn?.answer.includes('(/privacy/)'), 'EN delete account FAQ must link to (/privacy/)');
+  assert.ok(deleteFaqFr?.answer.includes('(/fr/privacy/)'), 'FR delete account FAQ must link to (/fr/privacy/)');
 });
 
 let failed = 0;

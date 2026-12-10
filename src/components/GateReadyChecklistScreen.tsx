@@ -39,6 +39,39 @@ interface GateReadyChecklistScreenProps {
   trip: Trip;
 }
 
+const DEFAULT_GATE_CHECKLIST_FR: Record<string, string> = {
+  'Valid Government Photo ID or Passport ready for all travelers': 'Pièce d’identité officielle avec photo ou passeport valide prêt pour tous les voyageurs',
+  'Boarding pass / reservation ticket saved offline': 'Carte d’embarquement / billet de réservation sauvegardé hors ligne',
+  'Power banks & spare lithium batteries in Carry-On': 'Batteries externes et piles au lithium de rechange en bagage de cabine',
+  'Luggage liquids under 3.4oz (100ml) in 1 quart bag': 'Liquides de cabine ≤ 3,4 oz liq. (100 mL) dans 1 sac refermable de 1 L / 1 pinte',
+  'Kids / Family formula and medications declared at security': 'Préparation pour nourrissons et médicaments déclarés séparément au contrôle',
+  'Valid Government Photo ID or Rail Ticket ready for all travelers': 'Pièce d’identité officielle avec photo ou billet de train prêt pour chaque voyageur',
+  'Train e-ticket / confirmation barcode saved offline': 'Billet électronique / code-barres enregistré hors ligne',
+  'Luggage tagged with owner name and destination station': 'Bagages étiquetés avec votre nom et la gare de destination',
+  'Valuables & laptop chargers packed in personal bag': 'Objets de valeur et chargeurs d’ordinateur dans le sac personnel',
+  'Travel pillow, water bottle, and snacks easily accessible': 'Oreiller de voyage, bouteille d’eau et collations à portée de main',
+  'Valid Government Photo ID & Bus Ticket QR code ready': 'Pièce d’identité officielle avec photo et code QR du billet d’autobus prêts',
+  'Bus transfer schedule and terminal address saved offline': 'Horaire de correspondance et adresse du terminus sauvegardés hors ligne',
+  'Luggage tagged for undercarriage bus cargo hold': 'Bagages étiquetés pour la soute de l’autocar',
+  'Medications, headphones, and power bank in personal carry bag': 'Médicaments, écouteurs et batterie externe dans le sac à main en cabine',
+  'Reusable water bottle and travel blanket packed': 'Gourde réutilisable et couverture de voyage emballées',
+  'Valid Passport, cruise embarkation pass & embarkation docs ready': 'Passeport valide, carte d’embarquement et documents de croisière prêts',
+  'Ship luggage tags printed and stapled to checked bags': 'Étiquettes du navire imprimées et agrafées aux bagages enregistrés',
+  'Carry-on bag packed with Day 1 swimsuits & change of clothes': 'Sac à main préparé avec maillots et tenue de rechange pour le Jour 1',
+  'All prescriptions, jewelry, and travel insurance docs in carry-on': 'Ordonnances, bijoux et assurance voyage dans le sac à main',
+  'Port arrival appointment time confirmed offline': 'Heure d’arrivée au port confirmée hors ligne',
+  "Valid Driver's License, vehicle registration & auto insurance ready": 'Permis de conduire valide, certificat d’immatriculation et assurance auto prêts',
+  'Offline GPS maps downloaded for cellular dead zones': 'Cartes GPS hors ligne téléchargées pour les zones sans réseau',
+  'Emergency roadside kit, tire pressure gauge & jumper cables verified': 'Trousse d’urgence routière, manomètre et câbles de démarrage vérifiés',
+  'Road trip snacks, hydration cooler & trash bags within reach': 'Collations, glacière et sacs à déchets à portée de main',
+  'First-aid kit, flashlight, and sunglasses packed in center console': 'Trousse de premiers soins, lampe de poche et lunettes soleil dans la console'
+};
+
+function localizeGateCheckText(rawText: string, isFr: boolean): string {
+  if (!isFr) return rawText;
+  return DEFAULT_GATE_CHECKLIST_FR[rawText] || rawText;
+}
+
 export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> = ({ trip }) => {
   const { lang, isFr } = useLanguage();
   const { weightUnit, toggleGateCheckItem, toggleItemPacked } = usePacking();
@@ -171,7 +204,7 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
       ? `✅ Points de contrôle (${isFlight ? 'embarquement' : 'départ'}) :\n`
       : `✅ ${isFlight ? 'Gate' : 'Departure'} Verification Checkpoints:\n`;
     gateChecks.forEach((gc) => {
-      summary += `   ${gc.completed ? '[x]' : '[ ]'} ${gc.text}\n`;
+      summary += `   ${gc.completed ? '[x]' : '[ ]'} ${localizeGateCheckText(gc.text, isFr)}\n`;
     });
 
     navigator.clipboard.writeText(summary);
@@ -328,7 +361,7 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
                       : 'text-slate-800 dark:text-slate-200'
                   }`}
                 >
-                  {gc.text}
+                  {localizeGateCheckText(gc.text, isFr)}
                 </p>
                 {gc.required && (
                   <span className="inline-block text-[10px] font-semibold text-amber-600 dark:text-amber-400 mt-0.5">
@@ -483,14 +516,14 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
                           <div
                             key={item.id}
                             onClick={() => toggleItemPacked(trip.id, bag.id, item.id)}
-                            className={`flex items-center justify-between p-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                            className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 p-2 rounded-xl text-xs transition-colors cursor-pointer ${
                               item.isPacked 
                                 ? 'bg-emerald-50/60 dark:bg-emerald-950/20 text-slate-700 dark:text-slate-300' 
                                 : 'bg-white/80 dark:bg-slate-900/60 text-slate-800 dark:text-slate-200 hover:bg-purple-50/80 dark:hover:bg-purple-950/30'
                             }`}
                           >
-                            <div className="flex items-center gap-2.5 min-w-0">
-                              <div className={`w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
+                            <div className="flex items-start sm:items-center gap-2.5 min-w-0 flex-1 basis-[200px]">
+                              <div className={`mt-0.5 sm:mt-0 w-4 h-4 rounded-md border flex items-center justify-center shrink-0 ${
                                 item.isPacked 
                                   ? 'bg-emerald-600 border-emerald-600 text-white' 
                                   : 'border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800'
@@ -498,7 +531,7 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
                                 {item.isPacked && <Check className="w-3 h-3 stroke-[3]" />}
                               </div>
                               <div className="flex items-center gap-1.5 flex-wrap min-w-0">
-                                <span className={`font-semibold truncate ${item.isPacked ? 'line-through text-slate-400 dark:text-slate-500' : ''}`}>
+                                <span className={`font-semibold break-words leading-snug ${item.isPacked ? 'line-through text-slate-400 dark:text-slate-500' : ''}`}>
                                   {item.name}
                                 </span>
                                 {item.quantity > 1 && (
@@ -511,31 +544,31 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
                                   if (!lq.isLiquid) return null;
                                   if (lq.status === 'NON_COMPLIANT') {
                                     return (
-                                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 inline-flex items-center gap-1 shrink-0" title={lq.alertMessage}>
-                                        <AlertTriangle className="w-2.5 h-2.5" />
+                                      <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 inline-flex items-center gap-1 max-w-full leading-tight" title={lq.alertMessage}>
+                                        <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                                         <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 ml — bagages enregistrés seulement' : 'Exceeds 100 mL — checked bags only')}</span>
                                       </span>
                                     );
                                   }
                                   if (lq.status === 'COMPLIANT') {
                                     return (
-                                      <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 inline-flex items-center gap-0.5 shrink-0">
-                                        <Check className="w-2.5 h-2.5 stroke-[3]" />
+                                      <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 inline-flex items-center gap-0.5 max-w-full leading-tight">
+                                        <Check className="w-2.5 h-2.5 stroke-[3] shrink-0" />
                                         <span>{lq.badgeLabel || getLiquidsPassLabel(isFr)}</span>
                                       </span>
                                     );
                                   }
                                   if (lq.status === 'CHECKED_PERMITTED') {
                                     return (
-                                      <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 inline-flex items-center gap-0.5 shrink-0">
-                                        <Droplets className="w-2.5 h-2.5" />
+                                      <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 inline-flex items-center gap-0.5 max-w-full leading-tight">
+                                        <Droplets className="w-2.5 h-2.5 shrink-0" />
                                         <span>{isFr ? 'Liquide enregistré' : 'Checked Liquid'}</span>
                                       </span>
                                     );
                                   }
                                   return (
-                                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 inline-flex items-center gap-0.5 shrink-0">
-                                      <Droplets className="w-2.5 h-2.5" />
+                                    <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 inline-flex items-center gap-0.5 max-w-full leading-tight">
+                                      <Droplets className="w-2.5 h-2.5 shrink-0" />
                                       <span>{lq.badgeLabel || (isFr ? '≤ 100 ml / 3,4 oz liq.' : '≤100 mL / 3.4 fl oz')}</span>
                                     </span>
                                   );

@@ -57,7 +57,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment supprimer mon compte et mes données ?',
     answer:
-      'Vous pouvez supprimer définitivement votre compte et toutes vos données infonuagiques à tout moment directement dans GateReady sous Paramètres → Préférences → « Supprimer le compte et effacer les données infonuagiques ». La suppression est immédiate et définitive : elle efface votre profil, vos voyages synchronisés, vos listes, votre Portefeuille de voyage et votre dossier d’authentification. Tous les détails figurent dans notre Politique de confidentialité (/fr/privacy), et vous pouvez aussi écrire à csmappholdings@gmail.com depuis votre adresse inscrite pour demander l’accès, une rectification ou une copie transférable de vos données (réponse dans un délai de 30 jours).'
+      'Vous pouvez supprimer définitivement votre compte et toutes vos données infonuagiques à tout moment directement dans GateReady sous Paramètres → Préférences → « Supprimer le compte et effacer les données infonuagiques ». La suppression est immédiate et définitive : elle efface votre profil, vos voyages synchronisés, vos listes, votre Portefeuille de voyage et votre dossier d’authentification. Tous les détails figurent dans notre Politique de confidentialité (/fr/privacy/), et vous pouvez aussi écrire à csmappholdings@gmail.com depuis votre adresse inscrite pour demander l’accès, une rectification ou une copie transférable de vos données (réponse dans un délai de 30 jours).'
   }
 ];
 
@@ -306,6 +306,12 @@ export const PERSONAL_ITEM_FAQS_FR: PlainFaqItem[] = [
 
 export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
   {
+    id: 'flair-personal-item-size',
+    question: 'Quelle taille peut avoir mon article personnel sur Flair Airlines ?',
+    answer:
+      'Flair Airlines inclut un article personnel gratuit jusqu’à 17 × 13 × 6 po (43 × 33 × 15 cm) et 15,5 lb (7 kg) sur chaque billet. Vérifiez votre sac dans /fr/personal-item-checker/ ou /fr/airlines/flair-airlines-baggage/.'
+  },
+  {
     id: 'air-canada-carry-on-size',
     question: 'Quelles sont les limites de format et de poids du bagage de cabine chez Air Canada ?',
     answer:
@@ -322,12 +328,6 @@ export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
     question: 'Quelle est la limite d’article personnel et le frais de bagage enregistré sur WestJet UltraBasic ?',
     answer:
       'WestJet UltraBasic permet un seul article personnel gratuit jusqu’à 16 × 13 × 6 po (41 × 33 × 15 cm) sur les vols Canada, É.-U. et Soleil sans bagage de cabine ; les bagages enregistrés prépayés commencent à 50 $ CAD pour le 1er / 75 $ CAD pour le 2e (Econo à partir de 40 $ CAD prépayé). Voir /fr/airlines/westjet-baggage/.'
-  },
-  {
-    id: 'flair-personal-item-size',
-    question: 'Quelle taille peut avoir mon article personnel sur Flair Airlines ?',
-    answer:
-      'Flair Airlines inclut un article personnel gratuit jusqu’à 17 × 13 × 6 po (43 × 33 × 15 cm) et 15,5 lb (7 kg) sur chaque billet. Vérifiez votre sac dans /fr/personal-item-checker/ ou /fr/airlines/flair-airlines-baggage/.'
   },
   {
     id: 'air-transat-carry-on-size',

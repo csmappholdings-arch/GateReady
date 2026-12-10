@@ -55,7 +55,7 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-widest text-fuchsia-400">
-                  {isFr ? 'Régulation mondiale' : 'Global Gate Dispatch'}
+                  {isFr ? 'Préparation au départ' : 'Departure Readiness'}
                 </span>
                 <span className="text-slate-500">·</span>
                 <span className="text-[10px] font-bold text-emerald-400 flex items-center gap-1">

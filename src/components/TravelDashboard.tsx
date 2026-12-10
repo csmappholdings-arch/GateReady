@@ -863,8 +863,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isFr
-                  ? 'Consultez les dimensions des gabarits de cabine, les limites de poids et les tarifs publiés, vérifiés régulièrement.'
-                  : 'Check published carry-on sizer box dimensions, weight caps, and baggage tariffs verified continuously.'}
+                  ? 'Consultez les dimensions des gabarits de cabine, les limites de poids et les barèmes publiés 2026.'
+                  : 'Check published carry-on sizer box dimensions, weight caps, and static published 2026 fee & allowance tables.'}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">

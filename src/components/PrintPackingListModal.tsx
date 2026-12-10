@@ -700,8 +700,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
           <div className="relative z-10 space-y-6">
           {/* Printable Manifest Header */}
           <div className="border-b-2 border-purple-600 pb-5">
-            <div className="flex items-start justify-between gap-4">
-              <div>
+            <div className="flex flex-col sm:flex-row items-start justify-between gap-4">
+              <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-2 mb-1">
                   <span className="font-black text-lg sm:text-xl text-purple-700 dark:text-purple-400 tracking-tight">
                     GateReady.ca
@@ -786,8 +786,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               </div>
 
               {/* Summary Scorecard Badge */}
-              <div className="text-right shrink-0">
-                <div className="inline-block p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-right">
+              <div className="text-left sm:text-right shrink-0 w-full sm:w-auto">
+                <div className="inline-block p-3 rounded-2xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800 text-left sm:text-right">
                   <div className="text-xs font-bold text-purple-900 dark:text-purple-200">
                     {isFr ? 'Préparation des bagages' : 'Packing Readiness'}
                   </div>
@@ -933,8 +933,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
                                   {/* Item Name & Details */}
                                   <td className="py-2.5 px-2 align-middle">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className={`font-bold ${item.isPacked ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-200'}`}>
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className={`font-bold break-words ${item.isPacked ? 'text-slate-900 dark:text-white' : 'text-slate-800 dark:text-slate-200'}`}>
                                         {item.name}
                                       </span>
                                       {isFlight && (() => {

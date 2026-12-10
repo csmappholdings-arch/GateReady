@@ -1322,7 +1322,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                         {isFr ? 'Famille tarifaire publiée' : 'Published Fare Family / Ticket Tier'}
                       </label>
                       {derivedRouteRegion && (
-                        <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded-md truncate">
+                        <span className="text-[10px] font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-1.5 py-0.5 rounded-md leading-tight">
                           {getRouteRegionShortLabel(derivedRouteRegion, lang)}
                         </span>
                       )}

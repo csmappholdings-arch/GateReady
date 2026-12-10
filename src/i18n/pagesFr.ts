@@ -763,6 +763,13 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">10 décembre 2026 — Polissage mobile, impression, comptes à rebours, Stripe CAD et FAQ</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Ergonomie mobile et impression + compte à rebours unifié :</strong> Sélecteur de date en portail sans troncature, retour à la ligne sans coupure des badges, onglets et vignettes à 390 px / 540 px, tableaux d’impression adaptés à la largeur et liste porte d’embarquement traduite sur <code>/fr/</code>.</li>
+              <li><strong>Contexte tarifaire, pied de page $ CA, Stripe CAD et SEO :</strong> Contexte d’itinéraire et tarif sur les guides populaires, mention « Forfaits dès 1,99 $ CA/mois », masquage des invites d’inscription pour les comptes connectés, paiement Stripe forcé en CAD sans Adaptive Pricing, question Flair en tête des FAQ et lien canonique <code>/fr/privacy/</code>.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">9 décembre 2026 — Vérificateur d’article personnel, 112 calculateurs par compagnie et FAQ élargie</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Vérificateur de taille d’article personnel (<a href="/fr/personal-item-checker/" class="underline font-semibold">/fr/personal-item-checker/</a>) :</strong> Outil autonome couvrant les 56 fiches aériennes — dimensions vérifiées L × l × H pour 39 transporteurs et mention transparente pour les 17 compagnies sans gabarit L × l × H vérifié au dossier.</li>

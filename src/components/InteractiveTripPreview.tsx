@@ -37,6 +37,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit } from '../i18n/appFr';
 import { localizeFareFamily, translateBagFeeResult } from '../i18n/airlinesFr';
 import { TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { useAuth } from '../context/AuthContext';
 
 export interface TripPreviewConfig {
   originCity: string;
@@ -59,6 +60,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
   onOpenTripCreator
 }) => {
   const { lang, isFr } = useLanguage();
+  const { user } = useAuth();
   // Input fields
   const [originCity, setOriginCity] = useState('Toronto (YYZ)');
   const [destinationCity, setDestinationCity] = useState(isFr ? 'Londres (LHR)' : 'London (LHR)');
@@ -705,52 +707,82 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               )}
             </div>
 
-            {/* High-Converting Registration Opportunity Card */}
+            {/* High-Converting Action Card */}
             <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-purple-800 via-indigo-900 to-purple-900 border-2 border-purple-400 shadow-2xl text-center space-y-4">
-              <div className="space-y-2 max-w-2xl mx-auto">
-                <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                  {isFr ? 'Enregistrez votre voyage et préparez-vous' : 'Save Your Trip and Get Travel Ready'}
-                </h3>
-                <p className="text-xs sm:text-sm text-purple-200 leading-relaxed">
-                  {isFr
-                    ? 'Créez votre compte gratuit GateReady pour sauvegarder les détails de votre compagnie aérienne, gérer vos bagages, bâtir votre liste d’articles et préparer le départ.'
-                    : 'Create your free GateReady account to save your airline information, manage your luggage, build your packing checklist, and prepare for departure.'}
-                </p>
-              </div>
+              {user ? (
+                <>
+                  <div className="space-y-2 max-w-2xl mx-auto">
+                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                      {isFr ? 'Enregistrez ce voyage et commencez vos bagages' : 'Save This Trip & Start Packing'}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-purple-200 leading-relaxed">
+                      {isFr
+                        ? 'Ouvrez cet itinéraire dans votre espace GateReady connecté pour suivre vos bagages, votre liste d’articles et les règles de départ.'
+                        : 'Open this itinerary in your signed-in GateReady workspace to manage luggage weights, your packing checklist, and departure prep.'}
+                    </p>
+                  </div>
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackEvent('primary_cta_click', { source: 'trip_preview_signed_in_creator' });
+                        onOpenTripCreator(previewConfig);
+                      }}
+                      className="w-full sm:w-auto h-12 px-8 rounded-2xl bg-white hover:bg-slate-100 text-purple-900 font-black text-xs sm:text-sm tracking-wide shadow-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>{isFr ? 'Ouvrir dans le créateur de voyage' : 'Open in Trip Creator'}</span>
+                      <ArrowRight className="w-4 h-4 text-purple-900" />
+                    </button>
+                  </div>
+                </>
+              ) : (
+                <>
+                  <div className="space-y-2 max-w-2xl mx-auto">
+                    <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+                      {isFr ? 'Enregistrez votre voyage et préparez-vous' : 'Save Your Trip and Get Travel Ready'}
+                    </h3>
+                    <p className="text-xs sm:text-sm text-purple-200 leading-relaxed">
+                      {isFr
+                        ? 'Créez votre compte gratuit GateReady pour sauvegarder les détails de votre compagnie aérienne, gérer vos bagages, bâtir votre liste d’articles et préparer le départ.'
+                        : 'Create your free GateReady account to save your airline information, manage your luggage, build your packing checklist, and prepare for departure.'}
+                    </p>
+                  </div>
 
-              {/* 2 Primary Action Buttons */}
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackEvent('primary_cta_click', { source: 'trip_preview_register' });
-                    onSaveAndCreateAccount(previewConfig);
-                  }}
-                  className="w-full sm:w-auto h-12 px-8 rounded-2xl bg-white hover:bg-slate-100 text-purple-900 font-black text-xs sm:text-sm tracking-wide shadow-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <span>{isFr ? 'CRÉER MON COMPTE GRATUIT' : 'CREATE MY FREE ACCOUNT'}</span>
-                  <ArrowRight className="w-4 h-4 text-purple-900" />
-                </button>
+                  {/* 2 Primary Action Buttons */}
+                  <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackEvent('primary_cta_click', { source: 'trip_preview_register' });
+                        onSaveAndCreateAccount(previewConfig);
+                      }}
+                      className="w-full sm:w-auto h-12 px-8 rounded-2xl bg-white hover:bg-slate-100 text-purple-900 font-black text-xs sm:text-sm tracking-wide shadow-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>{isFr ? 'CRÉER MON COMPTE GRATUIT' : 'CREATE MY FREE ACCOUNT'}</span>
+                      <ArrowRight className="w-4 h-4 text-purple-900" />
+                    </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackEvent('primary_cta_click', { source: 'trip_preview_continue_creator' });
-                    onOpenTripCreator(previewConfig);
-                  }}
-                  className="w-full sm:w-auto h-12 px-6 rounded-2xl bg-purple-700/60 hover:bg-purple-700 border border-purple-300/40 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
-                >
-                  <span>
-                    {isFr
-                      ? 'Continuer dans le créateur de voyage (sans compte)'
-                      : 'Continue in Trip Creator (No Account Needed)'}
-                  </span>
-                </button>
-              </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        trackEvent('primary_cta_click', { source: 'trip_preview_continue_creator' });
+                        onOpenTripCreator(previewConfig);
+                      }}
+                      className="w-full sm:w-auto h-12 px-6 rounded-2xl bg-purple-700/60 hover:bg-purple-700 border border-purple-300/40 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
+                    >
+                      <span>
+                        {isFr
+                          ? 'Continuer dans le créateur de voyage (sans compte)'
+                          : 'Continue in Trip Creator (No Account Needed)'}
+                      </span>
+                    </button>
+                  </div>
 
-              <div className="text-[11px] text-purple-200/90 pt-1 flex items-center justify-center gap-3 flex-wrap">
-                <span>✓ {isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}</span>
-              </div>
+                  <div className="text-[11px] text-purple-200/90 pt-1 flex items-center justify-center gap-3 flex-wrap">
+                    <span>✓ {isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}</span>
+                  </div>
+                </>
+              )}
             </div>
 
           </div>

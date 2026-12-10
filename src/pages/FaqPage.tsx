@@ -7,10 +7,10 @@ import { useLanguage } from '../i18n/LanguageContext';
 
 function renderAnswerText(answer: string, privacyHref: string): React.ReactNode {
   const email = 'csmappholdings@gmail.com';
-  const privacyEn = 'Privacy Policy (/privacy)';
-  const privacyFr = 'Politique de confidentialité (/fr/privacy)';
+  const privacyEnRegex = /^Privacy Policy \(\/privacy\/?\)$/;
+  const privacyFrRegex = /^Politique de confidentialité \(\/fr\/privacy\/?\)$/;
   const tokenRegex = new RegExp(
-    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy\\)|Politique de confidentialité \\(/fr/privacy\\)|/(?:fr/)?(?:airlines/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)/)`,
+    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy/?\\)|Politique de confidentialité \\(/fr/privacy/?\\)|/(?:fr/)?(?:airlines/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)/)`,
     'g'
   );
   const parts = answer.split(tokenRegex);
@@ -24,14 +24,14 @@ function renderAnswerText(answer: string, privacyHref: string): React.ReactNode 
             </a>
           );
         }
-        if (part === privacyEn) {
+        if (privacyEnRegex.test(part)) {
           return (
             <a key={idx} href={privacyHref} className="font-bold underline text-purple-600 dark:text-purple-400">
               Privacy Policy
             </a>
           );
         }
-        if (part === privacyFr) {
+        if (privacyFrRegex.test(part)) {
           return (
             <a key={idx} href={privacyHref} className="font-bold underline text-purple-600 dark:text-purple-400">
               Politique de confidentialité

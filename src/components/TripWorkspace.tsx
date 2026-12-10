@@ -4,6 +4,7 @@ import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
+import { getDaysUntilDeparture } from '../utils/countdown';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { 
   ArrowLeft, 
@@ -113,17 +114,10 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
   const packingPercent = totalItems > 0 ? Math.round((packedItems / totalItems) * 100) : 0;
   const travelersCount = trip.familyMembers?.length || 1;
 
-  // Countdown calculations
-  const now = new Date();
-  let daysRemaining: number | null = null;
-  if (trip.departureDate) {
-    const [year, month, day] = trip.departureDate.split('-').map(Number);
-    if (year && month && day) {
-      const depDate = new Date(year, month - 1, day);
-      const diffMs = depDate.getTime() - now.getTime();
-      daysRemaining = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
-    }
-  }
+  // Countdown calculations (same calendar-day source of truth as TravelDashboard)
+  const daysRemaining: number | null = trip.departureDate
+    ? getDaysUntilDeparture(trip.departureDate, trip.departureTime)
+    : null;
 
   const handleAddBagFromLibrary = (profile: LuggageProfile) => {
     addBagToTrip(
@@ -339,7 +333,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       <div className="sm:sticky sm:top-16 z-20 bg-slate-50/95 dark:bg-slate-950/95 backdrop-blur-md py-2 border-b border-purple-100 dark:border-purple-950 shadow-xs">
         <nav
           aria-label={isFr ? 'Onglets de l’espace de travail du voyage' : 'Trip workspace navigation tabs'}
-          className="p-1 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-1 overflow-x-auto no-scrollbar"
+          className="p-1.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm flex flex-wrap items-center gap-1"
         >
           <button
             type="button"
@@ -482,14 +476,14 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 onClick={() => setActiveTab('Checklist')}
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '1. Contenu' : '1. Packing'}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.packing.score}/30</span>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{isFr ? '1. Contenu' : '1. Packing'}</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.packing.score}/30</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.packing.percentage}%` }} />
                 </div>
-                <p className="text-[10px] text-slate-500 truncate">{score.categories.packing.detail}</p>
+                <p className="text-[10px] text-slate-500 leading-snug">{score.categories.packing.detail}</p>
               </div>
 
               {/* Category 2: Baggage */}
@@ -497,14 +491,14 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 onClick={() => setActiveTab('Luggage')}
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '2. Bagages' : '2. Baggage'}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.baggage.score}/30</span>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{isFr ? '2. Bagages' : '2. Baggage'}</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.baggage.score}/30</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.baggage.percentage}%` }} />
                 </div>
-                <p className="text-[10px] text-slate-500 truncate">{score.categories.baggage.detail}</p>
+                <p className="text-[10px] text-slate-500 leading-snug">{score.categories.baggage.detail}</p>
               </div>
 
               {/* Category 3: Travellers */}
@@ -512,14 +506,14 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 onClick={() => setActiveTab('Travellers')}
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '3. Voyageurs' : '3. Travellers'}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.travellers.score}/15</span>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{isFr ? '3. Voyageurs' : '3. Travellers'}</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.travellers.score}/15</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.travellers.percentage}%` }} />
                 </div>
-                <p className="text-[10px] text-slate-500 truncate">{score.categories.travellers.detail}</p>
+                <p className="text-[10px] text-slate-500 leading-snug">{score.categories.travellers.detail}</p>
               </div>
 
               {/* Category 4: Documents */}
@@ -527,14 +521,14 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 onClick={() => setActiveTab('Documents')}
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">{isFr ? '4. Documents' : '4. Documents'}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.documents.score}/15</span>
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-slate-800 dark:text-slate-200">{isFr ? '4. Documents' : '4. Documents'}</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.documents.score}/15</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.documents.percentage}%` }} />
                 </div>
-                <p className="text-[10px] text-slate-500 truncate">{score.categories.documents.detail}</p>
+                <p className="text-[10px] text-slate-500 leading-snug">{score.categories.documents.detail}</p>
               </div>
 
               {/* Category 5: Final Review */}
@@ -542,16 +536,16 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 onClick={() => setActiveTab('Summary')}
                 className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 hover:border-purple-400 transition-colors cursor-pointer space-y-2"
               >
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-slate-800 dark:text-slate-200 truncate">
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="font-bold text-slate-800 dark:text-slate-200">
                     {isFr ? (isFlight ? '5. Bilan du vol' : '5. Bilan du voyage') : (isFlight ? '5. Flight Review' : '5. Trip Review')}
                   </span>
-                  <span className="font-black text-purple-700 dark:text-purple-300">{score.categories.finalReview.score}/10</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.finalReview.score}/10</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.finalReview.percentage}%` }} />
                 </div>
-                <p className="text-[10px] text-slate-500 truncate">{score.categories.finalReview.detail}</p>
+                <p className="text-[10px] text-slate-500 leading-snug">{score.categories.finalReview.detail}</p>
               </div>
             </div>
           </div>

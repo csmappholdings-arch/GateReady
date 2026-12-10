@@ -489,8 +489,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     {isFr
-                      ? 'Gabarits de cabine, plafonds de poids et tarifs de bagages vérifiés.'
-                      : 'Overhead bin sizers, weight caps, and baggage tariffs verified continuously.'}
+                      ? 'Gabarits de cabine, plafonds de poids et barèmes publiés 2026.'
+                      : 'Overhead bin sizers, weight caps, and static published 2026 fee & allowance tables.'}
                   </p>
                 </div>
 

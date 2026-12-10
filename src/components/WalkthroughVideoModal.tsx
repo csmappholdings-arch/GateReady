@@ -146,7 +146,7 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
         features: [
           'Free (0 $) : 1 voyageur, 1 voyage actif, 2 bagages, jauges de poids, vérificateur 3-1-1, synchro perso',
           'Silver (1,99 $/mois ou 19,99 $/an) : 1 voyageur, 2 voyages actifs, bagages illimités et outils complets',
-          'Gold (3,99 $/mois ou 29,99 $/an) : 2 voyageurs, voyages illimités, synchro compagnon (Le plus populaire)',
+          'Gold (3,99 $/mois ou 29,99 $/an) : 2 voyageurs, voyages illimités, synchro partagée 2 voyageurs et compagnon (Le plus populaire)',
           'Platinum (4,99 $/mois ou 39,99 $/an) : voyageurs illimités, partage familial sur tous vos appareils'
         ],
         mockupType: 'PRO_VS_FREE'
@@ -243,7 +243,7 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
     features: [
       'Free ($0): 1 traveler, 1 active trip, 2 bags, digital weight scales, TSA liquids checker, personal cloud sync',
       'Silver ($1.99/mo or $19.99/year): 1 traveler, 2 active trips, unlimited bags & all core tools',
-      'Gold ($3.99/mo or $29.99/year): 2 travelers, unlimited active trips, multi-device & family member sync (Most Popular)',
+      'Gold ($3.99/mo or $29.99/year): 2 travelers, unlimited active trips, shared 2-traveler & companion sync (Most Popular)',
       'Platinum ($4.99/mo or $39.99/year): Unlimited travelers, shared family & group device sync'
     ],
     mockupType: 'PRO_VS_FREE'

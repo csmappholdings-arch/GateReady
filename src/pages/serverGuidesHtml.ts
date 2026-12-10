@@ -1997,7 +1997,12 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
     families: sec.families.map((f) => localizeFareFamily(f, guide.id, lang))
   }));
   const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
-  const peerGuides = getRelatedAirlineGuidesByRegion(rawGuide, 4).map((p) => ({
+  const regionalPeers = getRelatedAirlineGuidesByRegion(rawGuide, 3);
+  const priorityPeers = ['flair', 'airtransat', 'westjet', 'suncountry']
+    .map((id) => getAirlineGuideById(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .filter((p) => p.id !== rawGuide.id && !regionalPeers.some((r) => r.id === p.id));
+  const peerGuides = [...regionalPeers, ...priorityPeers].slice(0, 6).map((p) => ({
     raw: p,
     loc: getLocalizedAirlineGuide(p, lang),
     calcPath: getAirlineCalculatorPath(p)

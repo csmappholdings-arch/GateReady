@@ -621,12 +621,10 @@ export function computeRebalanceSuggestions(
         : `${combinedCabinStatus.policy.airlineLabel} enforces one combined 22 lbs (10 kg) cap across Carry-On + Personal Item. Moving items between cabin bags cannot lower the combined weight — add a Checked Bag or remove items.`;
     } else if (hasOnlyEssentialsLeft) {
       noSafeMoveReason = isFr
-        ? 'Aucun déplacement sûr trouvé — retirez un article ou réorganisez manuellement. Les articles restants en excédent incluent des documents essentiels ou des médicaments qui ne doivent pas être mis en bagage enregistré.'
-        : 'No safe move found — remove an item or repack by hand. Remaining overweight items include essential documents or medications that cannot be placed into checked luggage.';
+        ? 'Les articles restants en excédent incluent des documents essentiels ou des médicaments qui ne doivent pas être mis en bagage enregistré.'
+        : 'Remaining overweight items include essential documents or medications that cannot be placed into checked luggage.';
     } else {
-      noSafeMoveReason = isFr
-        ? 'Aucun déplacement sûr trouvé — retirez un article ou réorganisez vos bagages manuellement.'
-        : 'No safe move found — remove an item or repack by hand.';
+      noSafeMoveReason = null;
     }
   }
 

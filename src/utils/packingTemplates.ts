@@ -94,7 +94,7 @@ export const PRESET_PACKING_TEMPLATES: PackingTemplate[] = [
       { name: 'Multi-Climate Layering Jackets', category: 'Clothing', defaultQty: 2, weightLbs: 1.5 },
       { name: 'Comfortable Long-Distance Walking Shoes', category: 'Footwear', defaultQty: 1, weightLbs: 2.0 },
       { name: 'Daypack for City Sightseeing', category: 'Accessories', defaultQty: 1, weightLbs: 0.8 },
-      { name: 'Luggage AirTags / Tracking Devices', category: 'Travel essentials', defaultQty: 2, weightLbs: 0.1 }
+      { name: 'Luggage Tag / Bag Identifier', category: 'Travel essentials', defaultQty: 2, weightLbs: 0.1 }
     ]
   },
   {
@@ -239,7 +239,7 @@ export const PRESET_PACKING_TEMPLATES_FR: PackingTemplate[] = [
       { name: 'Vestes multicouches', category: 'Vêtements', defaultQty: 2, weightLbs: 1.5 },
       { name: 'Chaussures de marche longue distance', category: 'Chaussures', defaultQty: 1, weightLbs: 2.0 },
       { name: 'Petit sac à dos pour visites', category: 'Accessoires', defaultQty: 1, weightLbs: 0.8 },
-      { name: 'AirTags / Balises de bagages', category: 'Essentiels de voyage', defaultQty: 2, weightLbs: 0.1 }
+      { name: 'Étiquette d’identification pour bagages', category: 'Essentiels de voyage', defaultQty: 2, weightLbs: 0.1 }
     ]
   },
   {

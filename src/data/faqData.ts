@@ -48,7 +48,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'How do I delete my account and my data?',
-    answer: `You can permanently delete your account and all associated cloud data anytime directly inside GateReady under Settings → Preferences → "Delete Account & Erase Cloud Data". Deletion is immediate and permanent—it removes your profile, synced trips, checklists, Travel Wallet entries, and authentication record right away. Full details are in our Privacy Policy (/privacy), and you can also email csmappholdings@gmail.com from your registered email address to request access, correction, or a portable copy of your data (answered within 30 days).`
+    answer: `You can permanently delete your account and all associated cloud data anytime directly inside GateReady under Settings → Preferences → "Delete Account & Erase Cloud Data". Deletion is immediate and permanent—it removes your profile, synced trips, checklists, Travel Wallet entries, and authentication record right away. Full details are in our Privacy Policy (/privacy/), and you can also email csmappholdings@gmail.com from your registered email address to request access, correction, or a portable copy of your data (answered within 30 days).`
   }
 ];
 
@@ -224,6 +224,11 @@ export const PERSONAL_ITEM_FAQS: PlainFaqItem[] = [
 
 export const POPULAR_BAGGAGE_FAQS: PlainFaqItem[] = [
   {
+    id: 'flair-personal-item-size',
+    question: 'How big can my Flair Airlines personal item be?',
+    answer: 'Flair Airlines includes one free personal item up to 17 × 13 × 6 in (43 × 33 × 15 cm) and 15.5 lbs (7 kg) on every ticket. Check your bag dimensions in /personal-item-checker/ or /airlines/flair-airlines-baggage/.'
+  },
+  {
     id: 'air-canada-carry-on-size',
     question: 'What is Air Canada’s carry-on size and weight limit?',
     answer: 'Air Canada allows overhead carry-on bags up to 21.5 × 15.5 × 9 in (55 × 40 × 23 cm) including wheels and handles, with no fixed weight limit as long as you can lift it overhead unassisted (personal item: 17 × 13 × 6 in). See /airlines/air-canada-baggage/.'
@@ -237,11 +242,6 @@ export const POPULAR_BAGGAGE_FAQS: PlainFaqItem[] = [
     id: 'westjet-ultrabasic-personal-item',
     question: 'What is WestJet UltraBasic’s personal-item limit and checked bag fee?',
     answer: 'WestJet UltraBasic allows one free personal item up to 16 × 13 × 6 in (41 × 33 × 15 cm) on Canada, US & Sun routes with no overhead carry-on; prepaid checked bags start at $50 CAD 1st / $75 CAD 2nd (Econo starts at $40 CAD prepaid). See /airlines/westjet-baggage/.'
-  },
-  {
-    id: 'flair-personal-item-size',
-    question: 'How big can my Flair Airlines personal item be?',
-    answer: 'Flair Airlines includes one free personal item up to 17 × 13 × 6 in (43 × 33 × 15 cm) and 15.5 lbs (7 kg) on every ticket. Check your bag dimensions in /personal-item-checker/ or /airlines/flair-airlines-baggage/.'
   },
   {
     id: 'air-transat-carry-on-size',

@@ -46,6 +46,7 @@ import {
 } from '../i18n/faqFr';
 import { SEARCH_STRENGTHENED_GUIDE_LINKS_FR } from '../i18n/airlinesFr';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import { useAuth } from '../context/AuthContext';
 
 interface LandingHeroProps {
   onOpenAddTrip: () => void;
@@ -69,6 +70,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   isPro = false
 }) => {
   const { lang, isFr, lPath } = useLanguage();
+  const { user } = useAuth();
   const planDefs = getPlanDefinitionsForLang(lang);
   const guideLinks = isFr ? SEARCH_STRENGTHENED_GUIDE_LINKS_FR : SEARCH_STRENGTHENED_GUIDE_LINKS;
   const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
@@ -230,8 +232,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <ArrowRight className="w-4.5 h-4.5" />
               </button>
 
-              {/* Secondary CTA: Create Free Account */}
-              {onOpenAccountSync && !isPro && (
+              {/* Secondary CTA: Create Free Account (visitors only) */}
+              {onOpenAccountSync && !user && !isPro && (
                 <button
                   type="button"
                   onClick={() => {
@@ -258,7 +260,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
             {/* Clear value assurance & trial notice */}
             <div className="flex items-center justify-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 pt-1 flex-wrap max-w-4xl mx-auto">
-              {onOpenAccountSync && !isPro ? (
+              {onOpenAccountSync && !user && !isPro ? (
                 <button
                   type="button"
                   onClick={() => {

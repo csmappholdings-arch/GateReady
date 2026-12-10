@@ -31,19 +31,26 @@ export function computeCountdown(dateStr?: string, timeStr?: string): CountdownR
 
   const cleanDate = dateStr.trim();
   const hasTime = Boolean(timeStr && timeStr.trim());
-  const cleanTime = hasTime ? timeStr!.trim() : '00:00';
+  const cleanTime = hasTime ? timeStr!.trim() : '23:59';
 
   let targetDate: Date;
 
   // Handle standard YYYY-MM-DD
   if (/^\d{4}-\d{2}-\d{2}$/.test(cleanDate)) {
     const [y, m, d] = cleanDate.split('-').map(Number);
-    const [h, min] = cleanTime.split(':').map((v) => parseInt(v, 10) || 0);
-    targetDate = new Date(y, m - 1, d, h || 0, min || 0, 0, 0);
+    if (hasTime) {
+      const [h, min] = cleanTime.split(':').map((v) => parseInt(v, 10) || 0);
+      targetDate = new Date(y, m - 1, d, h || 0, min || 0, 0, 0);
+    } else {
+      targetDate = new Date(y, m - 1, d, 23, 59, 59, 999);
+    }
   } else {
     targetDate = hasTime ? new Date(`${cleanDate}T${cleanTime}:00`) : new Date(cleanDate);
     if (isNaN(targetDate.getTime())) {
       targetDate = new Date(`${cleanDate} ${cleanTime}`);
+    }
+    if (!hasTime && !isNaN(targetDate.getTime())) {
+      targetDate.setHours(23, 59, 59, 999);
     }
   }
 

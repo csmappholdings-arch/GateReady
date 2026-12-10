@@ -61,27 +61,27 @@ export const SEARCH_STRENGTHENED_GUIDE_LINKS_FR: GuideInternalLink[] = [
   {
     href: '/fr/airlines/flair-airlines-baggage/',
     anchorText: 'Taille de l’article personnel et frais chez Flair Airlines',
-    summary: 'Article personnel gratuit de 17 x 13 x 6 po (43 x 33 x 15 cm), bagage de cabine dès 39 $ CAD et bagage enregistré dès 49 $ CAD.'
+    summary: 'Article personnel gratuit de 17 x 13 x 6 po (43 x 33 x 15 cm) ; tarif Bare, Canada/É.-U./Soleil en ligne dès 39 $ CAD cabine et 49 $ CAD enregistré.'
   },
   {
     href: '/fr/airlines/air-transat-baggage/',
     anchorText: 'Frais de bagages, poids en cabine et article personnel Air Transat',
-    summary: 'Article personnel 17 x 12 x 5 po, bagage de cabine 51 x 40 x 23 cm, Éco Budget et bagage enregistré à 40 $ CAD.'
+    summary: 'Article personnel 17 x 12 x 5 po, cabine 51 x 40 x 23 cm ; Éco Budget Canada/É.-U./Soleil et 1er enregistré dès 40 $ CAD.'
   },
   {
     href: '/fr/airlines/westjet-baggage/',
     anchorText: 'Frais de bagages WestJet, UltraBasic et article personnel',
-    summary: 'Sac personnel 16 x 13 x 6 po, règles UltraBasic, bagage de cabine 22 x 14 x 9 po et 1er bagage prépayé dès 40 $ CAD.'
+    summary: 'Sac personnel 16 x 13 x 6 po, règles UltraBasic, cabine 22 x 14 x 9 po et Écono prépayé Canada/É.-U./Soleil dès 40 $ CAD.'
   },
   {
     href: '/fr/airlines/sun-country-baggage/',
     anchorText: 'Frais de bagages Sun Country et format d’article personnel',
-    summary: 'Article personnel gratuit de 17 x 13 x 9 po (43 x 33 x 23 cm), cabine dès ~30 $ USD et bagage enregistré dès ~35 $ USD.'
+    summary: 'Article personnel gratuit de 17 x 13 x 9 po (43 x 33 x 23 cm) ; vols É.-U./loisirs en ligne ~30 $ USD cabine et ~35 $ USD enregistré.'
   },
   {
     href: '/fr/airlines/porter-airlines-baggage/',
     anchorText: 'Format de cabine Porter Airlines et tarifs Basic vs Standard',
-    summary: 'Dimensions de cabine 21,5 x 15,5 x 9 po, exclusions PorterClassic Basic et bagage enregistré à 35 $ CAD.'
+    summary: 'Cabine 21,5 x 15,5 x 9 po, exclusions PorterClassic Basic et 1er enregistré PorterClassic Standard Canada/É.-U. dès 35 $ CAD.'
   },
   {
     href: '/fr/airlines/finnair-baggage/',

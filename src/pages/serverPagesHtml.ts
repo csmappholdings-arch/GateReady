@@ -456,7 +456,7 @@ export function getPageHtmlContent(
           '<a href="mailto:csmappholdings@gmail.com" class="font-bold underline text-purple-600">csmappholdings@gmail.com</a>'
         )
         .replace(
-          /Privacy Policy \(\/privacy\)/g,
+          /Privacy Policy \(\/privacy\/?\)/g,
           '<a href="/privacy/" class="font-bold underline text-purple-600">Privacy Policy</a>'
         )
         .replace(
@@ -656,6 +656,13 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 10, 2026 — Mobile Layout Polish, Print Wrapping, Countdown Parity, CA$ Footer &amp; SEO Refinement</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Mobile &amp; Print Ergonomics + Countdown Alignment:</strong> Portaled date picker outside scrollable panels, removed 390 px / 540 px badge/tab/tile clipping, fixed print table wrapping, synchronized Dashboard vs Workspace countdown days, and localized Gate Ready checklist items on <code>/fr/</code>.</li>
+              <li><strong>Fee Context, CA$ Footer, Stripe CAD Session Lock &amp; SEO Polish:</strong> Added route/fare context on Popular Guides, prefixed <code>CA$1.99/mo</code> footer pricing, hid signup prompts for signed-in users, set <code>currency=cad</code> + disabled Adaptive Pricing in Stripe Checkout sessions, promoted Flair FAQ first, and updated FAQ privacy link to <code>/privacy/</code>.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 9, 2026 — Personal-Item Checker, 112 Per-Airline Fee Calculators, 27-Q&amp;A FAQ Hub &amp; Canonical Trailing Slashes</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Personal-Item Size Checker &amp; 112 Programmatic Calculator Pages:</strong> Launched <code>/personal-item-checker/</code> (and <code>/fr/personal-item-checker/</code>) covering all 56 airline policy entries (39 with audited L &times; W &times; H dimensions and 17 honestly marked without invented dimensions) plus 112 EN+FR per-airline calculator pages at <code>/airlines/&lt;airline&gt;-baggage-calculator/</code>.</li>

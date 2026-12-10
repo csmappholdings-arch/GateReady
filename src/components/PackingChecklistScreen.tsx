@@ -404,7 +404,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                   <span className="text-[9px] text-purple-600 dark:text-purple-400 uppercase tracking-wider font-extrabold leading-none">
                     {isFr ? 'Voyageur' : 'Traveler'}
                   </span>
-                  <span className="truncate max-w-[100px] sm:max-w-[140px] leading-tight text-xs font-black">
+                  <span className="leading-tight text-xs font-black whitespace-normal break-words">
                     {activePackerFilter === 'ALL' ? (isFr ? 'Tous les voyageurs' : 'All Travelers') : activePackerFilter}
                   </span>
                 </div>
@@ -532,7 +532,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                           >
                             <User className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                             <div className="min-w-0 flex-1">
-                              <p className="text-xs font-bold truncate leading-tight">{member}</p>
+                              <p className="text-xs font-bold leading-tight break-words">{member}</p>
                               <div className="flex items-center gap-2 mt-0.5">
                                 <span className="text-[10px] text-slate-400">
                                   {stats.packed}/{stats.total} {isFr ? (stats.total === 1 ? 'article' : 'articles') : (stats.total === 1 ? 'item' : 'items')}
@@ -718,7 +718,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                         <div className={isSelected ? 'text-white' : ''}>{getBagIcon(bag.type)}</div>
                         <div>
                           <div className="flex items-center gap-1.5">
-                            <p className="font-bold leading-tight truncate max-w-[120px]">{bag.label}</p>
+                            <p className="font-bold leading-tight whitespace-normal">{bag.label}</p>
                             {bag.assignedTo && (
                               <span
                                 className={`text-[9px] font-bold px-1.5 py-0.2 rounded-md ${
@@ -1330,7 +1330,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 return (
                   <div
                     key={item.id}
-                    className={`flex items-center gap-3 p-3 sm:p-3.5 rounded-2xl border transition-all ${
+                    className={`flex flex-wrap sm:flex-nowrap items-center justify-between gap-2.5 sm:gap-3 p-3 sm:p-3.5 rounded-2xl border transition-all ${
                       item.isPacked
                         ? 'bg-purple-50/40 dark:bg-purple-950/20 border-purple-200/60 dark:border-purple-900/40 opacity-80'
                         : 'bg-white dark:bg-slate-900 border-purple-100 dark:border-purple-950/60 shadow-2xs hover:border-purple-300'
@@ -1354,7 +1354,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                     </button>
 
                     {/* Item Details */}
-                    <div className="flex-1 min-w-0">
+                    <div className="flex-1 min-w-0 basis-[210px]">
                       <div className="flex items-center gap-2 flex-wrap">
                         <span
                           className={`text-xs font-bold leading-tight ${
@@ -1372,31 +1372,31 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                           if (!lq.isLiquid) return null;
                           if (lq.status === 'NON_COMPLIANT') {
                             return (
-                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 flex items-center gap-1 shrink-0" title={lq.alertMessage}>
-                                <AlertTriangle className="w-2.5 h-2.5" />
+                              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-md bg-rose-100 dark:bg-rose-950 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-900 inline-flex items-center gap-1 max-w-full leading-tight" title={lq.alertMessage}>
+                                <AlertTriangle className="w-2.5 h-2.5 shrink-0" />
                                 <span>{lq.badgeLabel || (isFr ? 'Dépasse 100 ml — bagages enregistrés seulement' : 'Exceeds 100 mL — checked bags only')}</span>
                               </span>
                             );
                           }
                           if (lq.status === 'COMPLIANT') {
                             return (
-                              <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 flex items-center gap-0.5 shrink-0">
-                                <Check className="w-2.5 h-2.5 stroke-[3]" />
+                              <span className="text-[9px] font-extrabold px-1.5 py-0.5 rounded-md bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800 inline-flex items-center gap-0.5 max-w-full leading-tight">
+                                <Check className="w-2.5 h-2.5 stroke-[3] shrink-0" />
                                 <span>{lq.badgeLabel || getLiquidsPassLabel(isFr)}</span>
                               </span>
                             );
                           }
                           if (lq.status === 'CHECKED_PERMITTED') {
                             return (
-                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 flex items-center gap-0.5 shrink-0">
-                                <Droplets className="w-2.5 h-2.5" />
+                              <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800 inline-flex items-center gap-0.5 max-w-full leading-tight">
+                                <Droplets className="w-2.5 h-2.5 shrink-0" />
                                 <span>{isFr ? 'Liquide en soute' : 'Checked Liquid'}</span>
                               </span>
                             );
                           }
                           return (
-                            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 flex items-center gap-0.5 shrink-0">
-                              <Droplets className="w-2.5 h-2.5" />
+                            <span className="text-[9px] font-semibold px-1.5 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 inline-flex items-center gap-0.5 max-w-full leading-tight">
+                              <Droplets className="w-2.5 h-2.5 shrink-0" />
                               <span>{lq.badgeLabel || (isFr ? '≤100 ml / 3,4 oz' : '≤100 mL / 3.4 fl oz')}</span>
                             </span>
                           );

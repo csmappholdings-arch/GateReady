@@ -69,7 +69,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 className="text-purple-600 dark:text-purple-400 font-bold hover:underline cursor-pointer flex items-center gap-1"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>{isFr ? 'Forfaits dès 1,99 $/mois' : 'Plans from $1.99/mo'}</span>
+                <span>{isFr ? 'Forfaits dès 1,99 $ CA/mois' : 'Plans from CA$1.99/mo'}</span>
               </button>
             ) : (
               <a
@@ -77,7 +77,7 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 className="text-purple-600 dark:text-purple-400 font-bold hover:underline flex items-center gap-1"
               >
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                <span>{isFr ? 'Forfaits dès 1,99 $/mois' : 'Plans from $1.99/mo'}</span>
+                <span>{isFr ? 'Forfaits dès 1,99 $ CA/mois' : 'Plans from CA$1.99/mo'}</span>
               </a>
             ))}
           </div>

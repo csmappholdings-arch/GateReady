@@ -1,4 +1,5 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useCallback } from 'react';
+import { createPortal } from 'react-dom';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { AppLang, detectLangFromPath } from '../i18n/config';
 import { useLanguage } from '../i18n/LanguageContext';
@@ -58,7 +59,40 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
   const { lang, isFr } = useLanguage();
   const effectivePlaceholder = placeholder || (isFr ? 'Choisir une date' : 'Select date');
   const containerRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const [showCustomCalendar, setShowCustomCalendar] = useState(false);
+  const [popupPos, setPopupPos] = useState<{ top: number; left: number; width: number }>({
+    top: 0,
+    left: 0,
+    width: 300
+  });
+
+  const updatePopupPosition = useCallback(() => {
+    if (!triggerRef.current || typeof window === 'undefined') return;
+    const rect = triggerRef.current.getBoundingClientRect();
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    const popupWidth = Math.min(vw < 640 ? 288 : 320, vw - 16);
+    const estHeight = 355;
+
+    let left = rect.left;
+    if (left + popupWidth > vw - 8) {
+      left = Math.max(8, vw - popupWidth - 8);
+    }
+    if (left < 8) left = 8;
+
+    const spaceBelow = vh - rect.bottom;
+    const spaceAbove = rect.top;
+    let top = rect.bottom + 6;
+    if (spaceBelow < estHeight && spaceAbove > spaceBelow) {
+      top = Math.max(8, rect.top - estHeight - 6);
+    } else if (top + estHeight > vh - 8) {
+      top = Math.max(8, vh - estHeight - 8);
+    }
+
+    setPopupPos({ top, left, width: popupWidth });
+  }, []);
 
   // Parse current value or default to today
   const parseDate = (dStr: string): Date => {
@@ -84,10 +118,15 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     }
   }, [value]);
 
-  // Close calendar popup on click outside
+  // Close calendar popup on click outside & reposition on scroll/resize
   useEffect(() => {
     const handleClickOutside = (e: MouseEvent | TouchEvent) => {
-      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+      const target = e.target as Node;
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(target) &&
+        (!popupRef.current || !popupRef.current.contains(target))
+      ) {
         setShowCustomCalendar(false);
       }
     };
@@ -98,16 +137,21 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
     };
 
     if (showCustomCalendar) {
+      updatePopupPosition();
       document.addEventListener('mousedown', handleClickOutside);
       document.addEventListener('touchstart', handleClickOutside);
       document.addEventListener('keydown', handleKeyDown);
+      window.addEventListener('resize', updatePopupPosition);
+      window.addEventListener('scroll', updatePopupPosition, true);
     }
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
       document.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', updatePopupPosition);
+      window.removeEventListener('scroll', updatePopupPosition, true);
     };
-  }, [showCustomCalendar]);
+  }, [showCustomCalendar, updatePopupPosition]);
 
   const handleApplyDate = (y: number, m: number, d: number) => {
     const yStr = y.toString().padStart(4, '0');
@@ -181,6 +225,7 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
 
       {/* Main Field Box - Clicking anywhere opens the calendar */}
       <div
+        ref={triggerRef}
         id={id}
         role="button"
         tabIndex={0}
@@ -238,10 +283,12 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
         />
       )}
 
-      {/* Interactive Click-to-Select Calendar Popup */}
-      {showCustomCalendar && (
-        <div 
-          className="absolute top-full left-0 sm:left-auto mt-2 z-[100050] w-72 sm:w-80 rounded-2xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 shadow-2xl p-3.5 text-slate-900 dark:text-white animate-in fade-in zoom-in-95 duration-150"
+      {/* Interactive Click-to-Select Calendar Popup (portaled to document.body to clear modal sticky footers & narrow viewports) */}
+      {showCustomCalendar && typeof document !== 'undefined' && createPortal(
+        <div
+          ref={popupRef}
+          style={{ top: `${popupPos.top}px`, left: `${popupPos.left}px`, width: `${popupPos.width}px` }}
+          className="fixed z-[100080] max-h-[85vh] overflow-y-auto rounded-2xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 shadow-2xl p-3.5 text-slate-900 dark:text-white animate-in fade-in zoom-in-95 duration-150"
           onClick={(e) => e.stopPropagation()}
         >
           {/* Header with Month/Year Navigation */}
@@ -382,7 +429,8 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
               {isFr ? "Aujourd'hui" : 'Today'}
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

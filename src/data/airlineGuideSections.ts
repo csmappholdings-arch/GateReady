@@ -50,27 +50,27 @@ export const SEARCH_STRENGTHENED_GUIDE_LINKS: GuideInternalLink[] = [
   {
     href: '/airlines/flair-airlines-baggage/',
     anchorText: 'Flair Airlines personal item size & baggage fees',
-    summary: 'Free 17 x 13 x 6 in (43 x 33 x 15 cm) personal bag, CAD $39 carry-on, and CAD $49 checked bag rates.'
+    summary: 'Free 17 x 13 x 6 in (43 x 33 x 15 cm) personal bag; Bare Fare, Canada/US/Sun online from CAD $39 carry-on & CAD $49 checked.'
   },
   {
     href: '/airlines/air-transat-baggage/',
     anchorText: 'Air Transat baggage fees, carry-on weight & personal item size',
-    summary: '17 x 12 x 5 in personal item, 51 x 40 x 23 cm carry-on, Eco Budget exclusions, and CAD $40 checked bags.'
+    summary: '17 x 12 x 5 in personal item, 51 x 40 x 23 cm carry-on; Eco Budget Canada/US/Sun exclusions & CAD $40 1st checked.'
   },
   {
     href: '/airlines/westjet-baggage/',
     anchorText: 'WestJet baggage fees, UltraBasic rules & personal item size',
-    summary: '16 x 13 x 6 in personal bag, UltraBasic rules, 22 x 14 x 9 in carry-on, and CAD $40 prepaid checked bags.'
+    summary: '16 x 13 x 6 in personal bag, UltraBasic rules, 22 x 14 x 9 in carry-on, and Econo prepaid on Canada/US/Sun from CAD $40 checked.'
   },
   {
     href: '/airlines/sun-country-baggage/',
     anchorText: 'Sun Country baggage fees, carry-on cost & personal item size',
-    summary: 'Free 17 x 13 x 9 in (43 x 33 x 23 cm) personal item, ~$30 USD carry-on, and ~$35 USD checked bags.'
+    summary: 'Free 17 x 13 x 9 in (43 x 33 x 23 cm) personal item; US domestic/leisure online from ~$30 USD carry-on & ~$35 USD checked.'
   },
   {
     href: '/airlines/porter-airlines-baggage/',
     anchorText: 'Porter Airlines carry-on size & Basic vs Standard fares',
-    summary: '21.5 x 15.5 x 9 in overhead carry-on rules, PorterClassic Basic exclusions, and CAD $35 checked bags.'
+    summary: '21.5 x 15.5 x 9 in overhead carry-on rules, PorterClassic Basic exclusions, and PorterClassic Standard Canada/US CAD $35 checked.'
   },
   {
     href: '/airlines/finnair-baggage/',

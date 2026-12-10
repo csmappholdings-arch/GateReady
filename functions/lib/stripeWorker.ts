@@ -692,7 +692,7 @@ export async function handleCreateCheckoutSession(params: {
     console.warn('[StripeCheckout] Optional customer lookup skipped:', err);
   }
 
-  const buildSessionParams = (customerId: string | null): URLSearchParams => {
+  const buildSessionParams = (customerId: string | null, forceCad = true): URLSearchParams => {
     const form = new URLSearchParams();
     form.set('mode', 'subscription');
     form.set('ui_mode', 'hosted_page');
@@ -702,6 +702,11 @@ export async function handleCreateCheckoutSession(params: {
     form.set('cancel_url', cancelUrl);
     form.set('locale', lang === 'fr-CA' ? 'fr-CA' : 'en');
     form.set('client_reference_id', verifiedUser.uid);
+
+    if (forceCad) {
+      form.set('currency', 'cad');
+      form.set('adaptive_pricing[enabled]', 'false');
+    }
 
     form.set('metadata[uid]', verifiedUser.uid);
     form.set('metadata[tier]', tier);
@@ -721,27 +726,44 @@ export async function handleCreateCheckoutSession(params: {
     return form;
   };
 
-  try {
-    let session: any;
+  const createSessionWithFallback = async (customerId: string | null): Promise<any> => {
     try {
-      session = await stripeRequest({
+      return await stripeRequest({
         secretKey,
         method: 'POST',
         path: '/v1/checkout/sessions',
-        form: buildSessionParams(existingCustomerId)
+        form: buildSessionParams(customerId, true)
       });
+    } catch (cadErr) {
+      if (
+        cadErr instanceof StripeApiError &&
+        /currency|adaptive_pricing/i.test(`${cadErr.param || ''} ${cadErr.message}`)
+      ) {
+        console.warn(
+          `[StripeCheckout] Price ${priceId} rejected currency=cad / adaptive_pricing[enabled]=false (${cadErr.message}); retrying with Dashboard Price default currency. Ensure CAD currency is enabled on the Stripe Dashboard Price SKU.`
+        );
+        return await stripeRequest({
+          secretKey,
+          method: 'POST',
+          path: '/v1/checkout/sessions',
+          form: buildSessionParams(customerId, false)
+        });
+      }
+      throw cadErr;
+    }
+  };
+
+  try {
+    let session: any;
+    try {
+      session = await createSessionWithFallback(existingCustomerId);
     } catch (firstErr) {
       if (
         existingCustomerId &&
         firstErr instanceof StripeApiError &&
         (firstErr.code === 'resource_missing' || /no such customer/i.test(firstErr.message))
       ) {
-        session = await stripeRequest({
-          secretKey,
-          method: 'POST',
-          path: '/v1/checkout/sessions',
-          form: buildSessionParams(null)
-        });
+        session = await createSessionWithFallback(null);
       } else {
         throw firstErr;
       }

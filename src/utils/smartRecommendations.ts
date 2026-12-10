@@ -51,14 +51,14 @@ export function generateSmartPackingSuggestions(trip: Trip, lang?: AppLang): {
       suggestions: isFr
         ? [
             { name: 'Adaptateur universel (double USB-C)', category: 'Électronique', defaultQty: 1, weightLbs: 0.4 },
-            { name: 'AirTag / Balise pour bagages', category: 'Essentiels de voyage', defaultQty: 2, weightLbs: 0.1 },
+            { name: 'Étiquette d’identification pour bagages', category: 'Essentiels de voyage', defaultQty: 2, weightLbs: 0.1 },
             { name: 'Pochette passeport et documents', category: 'Documents', defaultQty: 1, weightLbs: 0.1 },
             { name: 'Écouteurs à réduction de bruit', category: 'Électronique', defaultQty: 1, weightLbs: 0.5 },
             { name: isFlight ? 'Brume hydratante et baume à lèvres (cabine)' : 'Brume hydratante et baume à lèvres', category: 'Articles de toilette', defaultQty: 1, weightLbs: 0.25 }
           ]
         : [
             { name: 'Universal Plug Adapter (Dual USB-C)', category: 'Electronics', defaultQty: 1, weightLbs: 0.4 },
-            { name: 'AirTag / Luggage Tracker Beacon', category: 'Travel essentials', defaultQty: 2, weightLbs: 0.1 },
+            { name: 'Luggage Tag / Bag Identifier', category: 'Travel essentials', defaultQty: 2, weightLbs: 0.1 },
             { name: 'Passport & Visa Documentation Pouch', category: 'Documents', defaultQty: 1, weightLbs: 0.1 },
             { name: 'Noise-Cancelling Earbuds / Headphones', category: 'Electronics', defaultQty: 1, weightLbs: 0.5 },
             { name: isFlight ? 'In-Flight Hydration Mist & Lip Balm' : 'Travel Hydration Mist & Lip Balm', category: 'Toiletries', defaultQty: 1, weightLbs: 0.25 }
