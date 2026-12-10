@@ -737,6 +737,86 @@ check('Dec 10 polish & SEO send-back (portal calendar, countdown parity, copy cl
   assert.ok(deleteFaqFr?.answer.includes('(/fr/privacy/)'), 'FR delete account FAQ must link to (/fr/privacy/)');
 });
 
+// 16. Dec 10 Send-Back: Zero-Redirect FAQ/Guide Links, Air Transat Weight Reconciliation, Metric cm + 4 Priority Guides on 112 Calculators, Changelog Accuracy
+check('Dec 10 send-back (canonical FAQ/guide hrefs, Air Transat weight parity, cm units & 4 priority guides on all 112 calculators, changelog accuracy)', () => {
+  // 1. No redirecting sun-country-baggage/ links in FAQs or Popular Guides
+  for (const rel of [
+    'src/data/faqData.ts',
+    'src/i18n/faqFr.ts',
+    'src/data/airlineGuideSections.ts',
+    'src/i18n/airlinesFr.ts'
+  ]) {
+    const content = readRepoFile(rel);
+    assert.equal(content.includes('sun-country-baggage/'), false, `${rel} must link to sun-country-airlines-baggage/, not sun-country-baggage/`);
+    // Ensure every /airlines/... reference in FAQ & Guide Section files resolves to a canonical path ending with /
+    const canonicalPaths = new Set([
+      ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
+      ...AIRLINE_GUIDES.map((g) => `/fr${g.canonicalPath}`),
+      ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g)),
+      ...AIRLINE_GUIDES.map((g) => `/fr${getAirlineCalculatorPath(g)}`)
+    ]);
+    const matches = content.match(/(?:\/fr)?\/airlines\/[a-z0-9-]+\/?/g) ?? [];
+    for (const href of matches) {
+      if (href === '/airlines/' || href === '/fr/airlines/' || href === '/airlines/<airline' || href === '/fr/airlines/<airline') continue;
+      if (rel === 'src/i18n/airlinesFr.ts') continue; // airlinesFr stores slug metadata too
+      assert.ok(canonicalPaths.has(href), `${rel} contains non-canonical airline path: ${href}`);
+    }
+  }
+
+  // 2. Air Transat weight policy parity & untouched personal-item dims
+  const transatAllow = airlineLimits.find((a) => a.id === 'airtransat');
+  assert.ok(transatAllow?.personalLimit.includes('17 x 12 x 5 in (43 x 31 x 13 cm)'), 'Air Transat personal item dimensions must stay 17 x 12 x 5 in (43 x 31 x 13 cm)');
+  const transatEn = getCarrierCarryOnPolicy('Air Transat', 'PLANE', 'en-CA');
+  const transatFr = getCarrierCarryOnPolicy('Air Transat', 'PLANE', 'fr-CA');
+  assert.equal(transatEn.hasNoWeightLimit, true, 'Air Transat EN carry-on policy must resolve to hasNoWeightLimit=true');
+  assert.equal(transatEn.limitLbs, null, 'Air Transat EN carry-on policy limitLbs must be null');
+  assert.equal(transatFr.hasNoWeightLimit, true, 'Air Transat FR carry-on policy must resolve to hasNoWeightLimit=true');
+  assert.equal(transatFr.limitLbs, null, 'Air Transat FR carry-on policy limitLbs must be null');
+
+  const carryCheckerSrc = readRepoFile('src/pages/CarryOnCheckerPage.tsx');
+  const faqDataSrc = readRepoFile('src/data/faqData.ts');
+  const faqFrSrc = readRepoFile('src/i18n/faqFr.ts');
+  assert.equal(/Air Transat\s*\(22\s*lbs?\)/i.test(carryCheckerSrc), false, 'CarryOnCheckerPage must not list Air Transat (22 lbs)');
+  assert.equal(carryCheckerSrc.includes(": 'Air Transat'"), false, 'CarryOnCheckerPage scale panel must not use Air Transat as 22 lb fallback');
+  assert.equal(/Air Transat\s*\(22\s*lbs?\)/i.test(faqDataSrc), false, 'faqData.ts must not list Air Transat (22 lbs)');
+  assert.equal(/appliquent des plafonds stricts[\s\S]{0,120}Air Transat/i.test(faqFrSrc), false, 'faqFr.ts must not list Air Transat among strict weight cap carriers');
+
+  // 3. All 112 calculator pages include metric cm beside inches (where audited) AND direct links to all 4 priority guides
+  const priorityGuidePaths = [
+    '/airlines/flair-airlines-baggage/',
+    '/airlines/air-transat-baggage/',
+    '/airlines/westjet-baggage/',
+    '/airlines/sun-country-airlines-baggage/'
+  ];
+  for (const guide of AIRLINE_GUIDES) {
+    const calcPath = getAirlineCalculatorPath(guide);
+    const enCalc = getPageHtmlContent(calcPath, 'en-CA');
+    const frCalc = getPageHtmlContent(`/fr${calcPath}`, 'fr-CA');
+    assert.ok(enCalc && frCalc, `Missing calculator SSR for ${guide.id}`);
+    for (const pPath of priorityGuidePaths) {
+      assert.ok(enCalc.bodyHtml.includes(`href="${pPath}"`), `EN calc ${calcPath} missing direct guide link to ${pPath}`);
+      assert.ok(frCalc.bodyHtml.includes(`href="/fr${pPath}"`), `FR calc /fr${calcPath} missing direct guide link to /fr${pPath}`);
+    }
+    const spec = PERSONAL_ITEM_SPECS.find((s) => s.id === guide.id);
+    if (spec?.hasDimensions) {
+      assert.ok(/\d+(?:\.\d+)?\s*(?:×|x)\s*\d+(?:\.\d+)?\s*(?:×|x)\s*\d+(?:\.\d+)?\s*cm/i.test(enCalc.bodyHtml), `EN calc ${calcPath} missing cm dimensions`);
+      assert.ok(/\d+(?:,\d+)?\s*(?:×|x)\s*\d+(?:,\d+)?\s*(?:×|x)\s*\d+(?:,\d+)?\s*cm/i.test(frCalc.bodyHtml), `FR calc /fr${calcPath} missing cm dimensions`);
+    }
+  }
+  const reactCalcSrc = readRepoFile('src/pages/AirlineFeeCalculatorPage.tsx');
+  assert.ok(reactCalcSrc.includes("formatPersonalItemDims(personalSpec, 'CM', lang)"), 'AirlineFeeCalculatorPage.tsx must render cm dimensions');
+  assert.ok(reactCalcSrc.includes('priorityGuideLinks.map'), 'AirlineFeeCalculatorPage.tsx must render all 4 priority guide links');
+
+  // 4. Changelog accuracy
+  const changelogSrc = readRepoFile('src/pages/ChangelogPage.tsx');
+  const serverPagesSrc = readRepoFile('src/pages/serverPagesHtml.ts');
+  const pagesFrSrc = readRepoFile('src/i18n/pagesFr.ts');
+  assert.equal(changelogSrc.includes('and boosted calculator cross-links'), false, 'Prior Dec 10 changelog entry must not claim unshipped calculator cross-links');
+  assert.ok(changelogSrc.includes('December 10, 2026 (Send-Back)') && changelogSrc.includes('10 décembre 2026 (Suivi)'), 'ChangelogPage.tsx must include EN+FR Send-Back entry');
+  assert.ok(serverPagesSrc.includes('December 10, 2026 (Send-Back)'), 'serverPagesHtml.ts must include EN Send-Back changelog entry');
+  assert.ok(pagesFrSrc.includes('10 décembre 2026 (Suivi)'), 'pagesFr.ts must include FR Send-Back changelog entry');
+});
+
 let failed = 0;
 for (const c of checks) {
   try {

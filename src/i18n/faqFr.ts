@@ -164,7 +164,7 @@ export const CARRY_ON_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Quelles compagnies pèsent les bagages de cabine par rapport à celles sans limite de poids ?',
     answer:
-      'Les grands transporteurs canadiens et américains comme Air Canada, WestJet, Delta, United et American Airlines n’imposent aucune limite de poids fixe pour le bagage de cabine tant que vous pouvez le hisser seul dans le coffre supérieur. Porter Airlines (20 lb), Air Transat (poids à soulever sans aide), Lufthansa Group (17,6 lb) et les transporteurs d’Asie-Pacifique comme Singapore Airlines et Qantas (15,4 lb / 7 kg) appliquent des plafonds stricts.'
+      'Les grands transporteurs canadiens et américains comme Air Canada, WestJet, Delta, United, American Airlines et Air Transat n’imposent aucune limite numérique fixe pour le bagage de cabine tant que vous pouvez le hisser seul dans le coffre supérieur. Porter Airlines (20 lb), Lufthansa Group (17,6 lb) et les transporteurs d’Asie-Pacifique comme Singapore Airlines et Qantas (15,4 lb / 7 kg) appliquent des plafonds stricts.'
   },
   {
     question: 'Quels tarifs excluent le grand bagage de cabine dans le coffre supérieur ?',
@@ -339,7 +339,7 @@ export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
     id: 'sun-country-personal-item-fee',
     question: 'L’article personnel est-il gratuit chez Sun Country Airlines ?',
     answer:
-      'Oui — Sun Country inclut un article personnel gratuit sous le siège jusqu’à 17 × 13 × 9 po (43 × 33 × 23 cm). Le bagage de cabine en coffre supérieur (jusqu’à 24 × 16 × 11 po, max 35 lb / 15,9 kg) commence autour de 30 $ US en ligne et le 1er bagage enregistré (50 lb) à ~35 $ US (/fr/airlines/sun-country-baggage/).'
+      'Oui — Sun Country inclut un article personnel gratuit sous le siège jusqu’à 17 × 13 × 9 po (43 × 33 × 23 cm). Le bagage de cabine en coffre supérieur (jusqu’à 24 × 16 × 11 po, max 35 lb / 15,9 kg) commence autour de 30 $ US en ligne et le 1er bagage enregistré (50 lb) à ~35 $ US (/fr/airlines/sun-country-airlines-baggage/).'
   },
   {
     id: 'porter-carry-on-limit',

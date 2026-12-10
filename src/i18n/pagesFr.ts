@@ -763,6 +763,13 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">10 décembre 2026 (Suivi) — Liens FAQ directs, poids Air Transat, unités cm et liens guides sur 112 calculateurs</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Liens Sun Country sans redirection et cohérence poids Air Transat :</strong> Liens FAQ et guides populaires dirigés directement vers <code>/fr/airlines/sun-country-airlines-baggage/</code> (zéro redirection 301) et alignement d’Air Transat sous aucune limite numérique stricte en cabine dans le vérificateur, la FAQ et l’analyseur de poids (article personnel inchangé à 17 &times; 12 &times; 5 po / 43 &times; 31 &times; 13 cm).</li>
+              <li><strong>Unités cm et liens prioritaires sur les calculateurs :</strong> Ajout des dimensions en <code>cm</code> aux côtés des pouces et ajout de liens directs vers les guides Flair Airlines, Air Transat, WestJet et Sun Country sur les 112 pages calculateur (EN + FR).</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">10 décembre 2026 — Polissage mobile, impression, comptes à rebours, Stripe CAD et FAQ</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Ergonomie mobile et impression + compte à rebours unifié :</strong> Sélecteur de date en portail sans troncature, retour à la ligne sans coupure des badges, onglets et vignettes à 390 px / 540 px, tableaux d’impression adaptés à la largeur et liste porte d’embarquement traduite sur <code>/fr/</code>.</li>

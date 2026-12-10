@@ -63,7 +63,7 @@ export const SEARCH_STRENGTHENED_GUIDE_LINKS: GuideInternalLink[] = [
     summary: '16 x 13 x 6 in personal bag, UltraBasic rules, 22 x 14 x 9 in carry-on, and Econo prepaid on Canada/US/Sun from CAD $40 checked.'
   },
   {
-    href: '/airlines/sun-country-baggage/',
+    href: '/airlines/sun-country-airlines-baggage/',
     anchorText: 'Sun Country baggage fees, carry-on cost & personal item size',
     summary: 'Free 17 x 13 x 9 in (43 x 33 x 23 cm) personal item; US domestic/leisure online from ~$30 USD carry-on & ~$35 USD checked.'
   },

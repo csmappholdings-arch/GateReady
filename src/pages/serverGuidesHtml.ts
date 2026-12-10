@@ -2007,6 +2007,13 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
     loc: getLocalizedAirlineGuide(p, lang),
     calcPath: getAirlineCalculatorPath(p)
   }));
+  const priorityGuideLinks = ['flair', 'airtransat', 'westjet', 'suncountry']
+    .map((id) => getAirlineGuideById(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .map((p) => ({
+      raw: p,
+      loc: getLocalizedAirlineGuide(p, lang)
+    }));
   const personalSpec = PERSONAL_ITEM_SPEC_BY_ID[rawGuide.id];
   const is40Lb = /^40\s*lbs?/i.test(rawGuide.limits.checkedWeightLimit || '');
   const overweightBand = isFr
@@ -2096,7 +2103,7 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
           <div class="text-lg font-black text-slate-900">${carryOnStr}</div>
           <div class="text-[11px] text-slate-600">${
             personalSpec?.hasDimensions
-              ? `${isFr ? 'Perso :' : 'Personal:'} ${formatPersonalItemDims(personalSpec, 'IN', lang)}`
+              ? `${isFr ? 'Perso :' : 'Personal:'} ${formatPersonalItemDims(personalSpec, 'IN', lang)} (${formatPersonalItemDims(personalSpec, 'CM', lang)})`
               : isFr
                 ? NO_AUDITED_DIMENSIONS_FR
                 : NO_AUDITED_DIMENSIONS_EN
@@ -2201,6 +2208,23 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
             <div class="font-bold text-purple-900">${isFr ? `Guide complet ${guide.name} →` : `${guide.name} Full Guide →`}</div>
             <div class="text-[11px] text-slate-600">${isFr ? 'Dimensions cabine, poids et règles' : 'Carry-on dimensions, weight &amp; rules'}</div>
           </a>
+        </div>
+        <div class="pt-3 border-t border-purple-200/70 space-y-2">
+          <div class="text-[11px] font-black uppercase tracking-wider text-purple-800">${
+            isFr ? 'Guides prioritaires — Franchises et frais complets' : 'Popular Airline Baggage Guides'
+          }</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            ${priorityGuideLinks
+              .map(
+                (pg) => `
+              <a href="${localizePath(pg.raw.canonicalPath, lang)}" class="p-3 rounded-xl bg-white border border-purple-200 hover:border-purple-400 block">
+                <div class="font-bold text-slate-900">${pg.loc.flag} ${isFr ? `Guide ${pg.loc.name} →` : `${pg.loc.name} Guide →`}</div>
+                <div class="text-[11px] text-slate-600 mt-0.5">${isFr ? 'Dimensions, tarifs et FAQ' : 'Dimensions, fare tiers &amp; FAQs'}</div>
+              </a>
+            `
+              )
+              .join('')}
+          </div>
         </div>
       </section>
 

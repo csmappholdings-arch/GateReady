@@ -146,7 +146,7 @@ export const CARRY_ON_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Which airlines weigh carry-on bags vs allowing no weight limit?',
-    answer: 'Legacy US and Canadian carriers such as Air Canada, WestJet, Delta, United, and American Airlines have no fixed carry-on weight limit as long as you can lift the bag unassisted. Porter Airlines (20 lbs), Air Transat (22 lbs), Lufthansa Group (17.6 lbs), and Asia-Pacific carriers like Singapore Airlines and Qantas (15.4 lbs / 7 kg) enforce strict weight caps.'
+    answer: 'Legacy US and Canadian carriers such as Air Canada, WestJet, Delta, United, American Airlines, and Air Transat have no strict numeric carry-on weight limit as long as you can lift the bag unassisted. Porter Airlines (20 lbs), Lufthansa Group (17.6 lbs), and Asia-Pacific carriers like Singapore Airlines and Qantas (15.4 lbs / 7 kg) enforce strict weight caps.'
   },
   {
     question: 'Which fares exclude a full-size overhead carry-on bag?',
@@ -251,7 +251,7 @@ export const POPULAR_BAGGAGE_FAQS: PlainFaqItem[] = [
   {
     id: 'sun-country-personal-item-fee',
     question: 'Is a personal item free on Sun Country Airlines?',
-    answer: 'Yes—Sun Country includes one free underseat personal item up to 17 × 13 × 9 in (43 × 33 × 23 cm). Overhead carry-on bags (up to 24 × 16 × 11 in, max 35 lbs / 15.9 kg) start at ~$30 USD online and checked bags (50 lbs) start at ~$35 USD online (/airlines/sun-country-baggage/).'
+    answer: 'Yes—Sun Country includes one free underseat personal item up to 17 × 13 × 9 in (43 × 33 × 23 cm). Overhead carry-on bags (up to 24 × 16 × 11 in, max 35 lbs / 15.9 kg) start at ~$30 USD online and checked bags (50 lbs) start at ~$35 USD online (/airlines/sun-country-airlines-baggage/).'
   },
   {
     id: 'porter-carry-on-limit',

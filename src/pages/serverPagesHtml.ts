@@ -656,6 +656,13 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 10, 2026 (Send-Back) — Zero-Redirect FAQ Links, Air Transat Weight Alignment, Metric cm &amp; Guide Links Across 112 Calculators</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Canonical FAQ Links &amp; Air Transat Weight Consistency:</strong> Updated Sun Country links in FAQ &amp; Popular Guides directly to <code>/airlines/sun-country-airlines-baggage/</code> (zero 301 links) and aligned Air Transat carry-on wording (no strict numeric cap — lift unassisted) across checkers, FAQs, and bag weight analysis (personal item unchanged at 17 &times; 12 &times; 5 in / 43 &times; 31 &times; 13 cm).</li>
+              <li><strong>Calculator cm Units &amp; Priority Guide Links:</strong> Added metric <code>cm</code> beside inches on per-airline calculator summary cards and added direct guide links for Flair Airlines, Air Transat, WestJet, and Sun Country across all 112 calculator pages (EN + FR).</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 10, 2026 — Mobile Layout Polish, Print Wrapping, Countdown Parity, CA$ Footer &amp; SEO Refinement</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Mobile &amp; Print Ergonomics + Countdown Alignment:</strong> Portaled date picker outside scrollable panels, removed 390 px / 540 px badge/tab/tile clipping, fixed print table wrapping, synchronized Dashboard vs Workspace countdown days, and localized Gate Ready checklist items on <code>/fr/</code>.</li>

@@ -80,11 +80,11 @@ export const CarryOnCheckerPage: React.FC = () => {
         <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
           {isFr ? (
             <>
-              Les dimensions maximales du bagage de cabine incluent toujours les <strong>roulettes, poignées et poches extérieures</strong> et le bagage doit glisser facilement dans le gabarit métallique à la porte d’embarquement. Les grands transporteurs canadiens et américains (Air Canada, WestJet, Delta, United, American) n’imposent <strong>aucune limite de poids fixe en cabine</strong> tant que vous pouvez hisser le sac sans aide, tandis que des transporteurs comme Porter (20 lb), Air Transat (22 lb), Lufthansa (17,6 lb) et Qantas/Singapore (15,4 lb / 7 kg) appliquent des plafonds stricts où une valise vide de <strong>5,5 à 7,0 lb</strong> consomme déjà 25 % à 45 % de votre limite.
+              Les dimensions maximales du bagage de cabine incluent toujours les <strong>roulettes, poignées et poches extérieures</strong> et le bagage doit glisser facilement dans le gabarit métallique à la porte d’embarquement. Les grands transporteurs canadiens et américains (Air Canada, WestJet, Delta, United, American, Air Transat) n’imposent <strong>aucune limite numérique fixe en cabine</strong> tant que vous pouvez hisser le sac sans aide, tandis que des transporteurs comme Porter (20 lb), Lufthansa (17,6 lb) et Qantas/Singapore (15,4 lb / 7 kg) appliquent des plafonds stricts où une valise vide de <strong>5,5 à 7,0 lb</strong> consomme déjà 25 % à 45 % de votre limite.
             </>
           ) : (
             <>
-              Airline carry-on size limits always include <strong>wheels, handles, and exterior pockets</strong> and must drop smoothly inside the departure gate metal sizer box. Major US and Canadian carriers (Air Canada, WestJet, Delta, United, American) set <strong>no fixed carry-on weight cap</strong> as long as you can lift the bag unassisted, whereas carriers such as Porter (20 lbs), Air Transat (22 lbs), Lufthansa (17.6 lbs), and Qantas/Singapore (15.4 lbs / 7 kg) enforce strict weight caps where an empty <strong>5.5 to 7.0 lb roller</strong> already uses 25%–45% of your weight limit.
+              Airline carry-on size limits always include <strong>wheels, handles, and exterior pockets</strong> and must drop smoothly inside the departure gate metal sizer box. Major US and Canadian carriers (Air Canada, WestJet, Delta, United, American, Air Transat) set <strong>no strict numeric carry-on weight cap</strong> as long as you can lift the bag unassisted, whereas carriers such as Porter (20 lbs), Lufthansa (17.6 lbs), and Qantas/Singapore (15.4 lbs / 7 kg) enforce strict weight caps where an empty <strong>5.5 to 7.0 lb roller</strong> already uses 25%–45% of your weight limit.
             </>
           )}
         </p>
@@ -240,7 +240,7 @@ export const CarryOnCheckerPage: React.FC = () => {
       <section className="space-y-2.5">
         <SmartLuggageScalesPanel
           carryOnCapLbs={weightCapLbs ?? 22}
-          airlineName={weightCapLbs ? activeGuide.name : 'Air Transat'}
+          airlineName={weightCapLbs ? activeGuide.name : 'Flair Airlines'}
           linkHref={lPath('/?action=new_trip&mode=PLANE')}
           linkLabel={isFr ? 'Simulez le poids de votre bagage gratuitement' : 'Model your own carry-on weight free'}
         />

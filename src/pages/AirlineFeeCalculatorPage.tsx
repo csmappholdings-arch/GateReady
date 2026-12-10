@@ -111,6 +111,13 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
     loc: getLocalizedAirlineGuide(p, lang),
     calcPath: getAirlineCalculatorPath(p)
   }));
+  const priorityGuideLinks = ['flair', 'airtransat', 'westjet', 'suncountry']
+    .map((id) => getAirlineGuideById(id))
+    .filter((p): p is NonNullable<typeof p> => Boolean(p))
+    .map((p) => ({
+      raw: p,
+      loc: getLocalizedAirlineGuide(p, lang)
+    }));
   const personalSpec = PERSONAL_ITEM_SPEC_BY_ID[rawGuide.id];
   const is40Lb = /^40\s*lbs?/i.test(rawGuide.limits.checkedWeightLimit || '');
   const overweightTierLabel = isFr
@@ -245,7 +252,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
             </div>
             <div className="text-[11px] text-slate-500 leading-snug">
               {personalSpec?.hasDimensions
-                ? `${isFr ? 'Perso :' : 'Personal:'} ${formatPersonalItemDims(personalSpec, 'IN', lang)}`
+                ? `${isFr ? 'Perso :' : 'Personal:'} ${formatPersonalItemDims(personalSpec, 'IN', lang)} (${formatPersonalItemDims(personalSpec, 'CM', lang)})`
                 : isFr
                   ? NO_AUDITED_DIMENSIONS_FR
                   : NO_AUDITED_DIMENSIONS_EN}
@@ -436,6 +443,30 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                   : `Full fee table (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived)`}
               </div>
             </a>
+          </div>
+
+          <div className="pt-3 border-t border-slate-100 space-y-2">
+            <div className="text-[11px] font-black uppercase tracking-wider text-purple-800">
+              {isFr
+                ? 'Guides prioritaires — Franchises et frais complets'
+                : 'Popular Airline Baggage Guides'}
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+              {priorityGuideLinks.map((pg) => (
+                <a
+                  key={pg.raw.id}
+                  href={lPath(pg.raw.canonicalPath)}
+                  className="p-3 rounded-xl bg-purple-50/60 hover:bg-purple-100/70 border border-purple-200 transition-colors block"
+                >
+                  <div className="font-bold text-slate-900">
+                    {pg.loc.flag} {isFr ? `Guide ${pg.loc.name} →` : `${pg.loc.name} Guide →`}
+                  </div>
+                  <div className="text-[11px] text-slate-600 mt-0.5">
+                    {isFr ? 'Dimensions, tarifs et FAQ' : 'Dimensions, fare tiers & FAQs'}
+                  </div>
+                </a>
+              ))}
+            </div>
           </div>
         </section>
 

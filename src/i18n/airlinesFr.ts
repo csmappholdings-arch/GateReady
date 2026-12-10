@@ -74,7 +74,7 @@ export const SEARCH_STRENGTHENED_GUIDE_LINKS_FR: GuideInternalLink[] = [
     summary: 'Sac personnel 16 x 13 x 6 po, règles UltraBasic, cabine 22 x 14 x 9 po et Écono prépayé Canada/É.-U./Soleil dès 40 $ CAD.'
   },
   {
-    href: '/fr/airlines/sun-country-baggage/',
+    href: '/fr/airlines/sun-country-airlines-baggage/',
     anchorText: 'Frais de bagages Sun Country et format d’article personnel',
     summary: 'Article personnel gratuit de 17 x 13 x 9 po (43 x 33 x 23 cm) ; vols É.-U./loisirs en ligne ~30 $ USD cabine et ~35 $ USD enregistré.'
   },

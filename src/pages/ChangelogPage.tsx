@@ -18,6 +18,30 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 10 décembre 2026 (suivi) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              10 décembre 2026 (Suivi)
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Liens FAQ directs, règle de poids Air Transat, unités cm et liens guides sur 112 calculateurs
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Liens Sun Country sans redirection, politique poids Air Transat et unités cm</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Mise à jour des liens Sun Country dans /fr/faq/ et les guides populaires vers /fr/airlines/sun-country-airlines-baggage/ (zéro redirection 301), harmonisation d’Air Transat sous aucune limite numérique stricte en cabine dans le vérificateur, la FAQ et l’analyseur de poids (article personnel inchangé à 17 × 12 × 5 po / 43 × 31 × 13 cm), ajout des dimensions métriques en cm sur les 112 pages calculateur ainsi que des liens directs vers les guides Flair, Air Transat, WestJet et Sun Country sur chaque calculateur.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 10 décembre 2026 */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -341,6 +365,30 @@ export const ChangelogPage: React.FC = () => {
         </p>
       </section>
 
+      {/* Release Dec 10, 2026 (Send-Back) */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 10, 2026 (Send-Back)
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Zero-Redirect FAQ Links, Air Transat Weight Alignment, Metric cm &amp; 112-Calculator Guide Links
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Canonical Sun Country FAQ Links, Air Transat Weight Consistency &amp; Calculator Cross-Links</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Updated FAQ hub and Popular Guides Sun Country links directly to /airlines/sun-country-airlines-baggage/ (zero 301 redirects), aligned Air Transat carry-on weight messaging (no strict numeric weight limit — lift unassisted) across the Carry-On Checker, Carry-On FAQs, and bag weight analyzer while preserving 17 × 12 × 5 in (43 × 31 × 13 cm) personal-item specs, added metric cm dimensions alongside inches across all 112 calculator pages, and added direct guide links for Flair, Air Transat, WestJet, and Sun Country on every per-airline calculator.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Release Dec 10, 2026 */}
       <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2 flex-wrap">
@@ -369,7 +417,7 @@ export const ChangelogPage: React.FC = () => {
               <span>Popular Guide Fare Context, CA$ Footer, Stripe CAD Session Lock &amp; FAQ Priority</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              Added route/fare context on Popular Guides summaries, prefixed footer pricing with CA$1.99/mo, hid account-creation CTAs for signed-in accounts, enforced explicit currency=cad &amp; adaptive_pricing disabled in Checkout sessions, moved the Flair personal-item FAQ to the top of Popular Baggage FAQs with a canonical /privacy/ link, and boosted calculator cross-links.
+              Added route/fare context on Popular Guides summaries, prefixed footer pricing with CA$1.99/mo, hid account-creation CTAs for signed-in accounts, enforced explicit currency=cad &amp; adaptive_pricing disabled in Checkout sessions, and moved the Flair personal-item FAQ to the top of Popular Baggage FAQs with a canonical /privacy/ link.
             </p>
           </div>
         </div>
