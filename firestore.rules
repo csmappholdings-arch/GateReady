@@ -27,6 +27,10 @@ service cloud.firestore {
       return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
     }
 
+    function isValidShareToken(shareToken) {
+      return shareToken is string && shareToken.size() >= 20 && shareToken.size() <= 64 && shareToken.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
     function isAcceptedSharedMember(ownerUid) {
       return isSignedIn()
         && exists(/databases/$(database)/documents/users/$(ownerUid)/shared_members/$(request.auth.uid));
@@ -92,8 +96,8 @@ service cloud.firestore {
           'bags', 'aircraftType', 'isReturnRepackMode', 'returnTripDate',
           'returnTripTime', 'souvenirBufferEnabled', 'souvenirBufferLbs',
           'gateChecklist', 'luggageTags', 'passportExpiryDate', 'modeProfiles',
-          'travelerMembers', 'travelDocuments', 'isArchived', 'sharedWith',
-          'isDemo', 'createdAt', 'updatedAt'
+          'travelerMembers', 'travelDocuments', 'outfitPlan', 'shareToken',
+          'isArchived', 'sharedWith', 'isDemo', 'createdAt', 'updatedAt'
         ])
         && data.id is string && data.id == tripId
         && data.userId is string && data.userId == ownerId
@@ -112,6 +116,8 @@ service cloud.firestore {
         && (!('returnTripDate' in data) || (data.returnTripDate is string && data.returnTripDate.size() <= 32))
         && (!('returnTripTime' in data) || (data.returnTripTime is string && data.returnTripTime.size() <= 32))
         && (!('passportExpiryDate' in data) || (data.passportExpiryDate is string && data.passportExpiryDate.size() <= 32))
+        && (!('shareToken' in data) || (data.shareToken is string && data.shareToken.size() <= 64))
+        && (!('outfitPlan' in data) || (data.outfitPlan is map))
         && (!('memberUids' in data) || (data.memberUids is list && data.memberUids.size() <= 20))
         && (!('familyMembers' in data) || (data.familyMembers is list && data.familyMembers.size() <= 30))
         && (!('bags' in data) || (data.bags is list && data.bags.size() <= 50))
@@ -120,6 +126,41 @@ service cloud.firestore {
         && (!('isDemo' in data) || data.isDemo is bool)
         && (!('createdAt' in data) || (data.createdAt is string && data.createdAt.size() <= 64))
         && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidPersonalItem(data, ownerId, itemId) {
+      return data.keys().hasAll(['id', 'userId', 'name', 'weightLbs', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['id', 'userId', 'name', 'weightLbs', 'category', 'notes', 'createdAt', 'updatedAt'])
+        && data.id is string && data.id == itemId
+        && data.userId is string && data.userId == ownerId
+        && data.name is string && data.name.size() > 0 && data.name.size() <= 160
+        && data.weightLbs is number && data.weightLbs >= 0 && data.weightLbs <= 500
+        && (!('category' in data) || (data.category is string && data.category.size() <= 80))
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
+    }
+
+    function isValidSharedPackingList(data, shareToken) {
+      return data.keys().hasAll([
+          'token', 'ownerUid', 'tripId', 'tripName',
+          'travelType', 'companyName', 'bags', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'token', 'ownerUid', 'tripId', 'tripName', 'travelType',
+          'companyName', 'destinationCity', 'departureDate', 'bags', 'createdAt', 'updatedAt'
+        ])
+        && data.token is string && data.token == shareToken
+        && data.ownerUid is string && isValidId(data.ownerUid)
+        && data.tripId is string && isValidId(data.tripId)
+        && data.tripName is string && data.tripName.size() <= 200
+        && data.travelType is string && data.travelType in ['PLANE', 'TRAIN', 'CAR', 'CRUISE', 'BUS']
+        && data.companyName is string && data.companyName.size() <= 200
+        && (!('destinationCity' in data) || (data.destinationCity is string && data.destinationCity.size() <= 160))
+        && (!('departureDate' in data) || (data.departureDate is string && data.departureDate.size() <= 32))
+        && data.bags is list && data.bags.size() <= 50
+        && data.createdAt is string && data.createdAt.size() <= 64
+        && data.updatedAt is string && data.updatedAt.size() <= 64;
     }
 
     function isValidCompanionSlot(data, ownerUid, slotId) {
@@ -229,11 +270,25 @@ service cloud.firestore {
                 'isReturnRepackMode', 'returnTripDate', 'returnTripTime',
                 'souvenirBufferEnabled', 'souvenirBufferLbs', 'gateChecklist',
                 'luggageTags', 'passportExpiryDate', 'modeProfiles', 'travelerMembers',
-                'travelDocuments', 'isArchived', 'sharedWith', 'memberUids', 'updatedAt'
+                'travelDocuments', 'outfitPlan', 'isArchived', 'sharedWith', 'memberUids', 'updatedAt'
               ])
             )
           );
         allow delete: if isOwner(userId) && isValidId(tripId);
+      }
+
+      // Personal Item Library ("My items" — custom-weight reusable gear, owner-isolated)
+      match /personal_items/{itemId} {
+        allow list: if isOwner(userId);
+        allow get: if isOwner(userId) && isValidId(itemId);
+        allow create: if isOwner(userId) && isValidId(itemId) && isValidPersonalItem(incoming(), userId, itemId);
+        allow update: if isOwner(userId)
+          && isValidId(itemId)
+          && isValidPersonalItem(incoming(), userId, itemId)
+          && incoming().id == existing().id
+          && incoming().userId == existing().userId
+          && incoming().createdAt == existing().createdAt;
+        allow delete: if isOwner(userId) && isValidId(itemId);
       }
 
       // Companion Slots (Gold strictly capped to slotId == 'gold_1'; Platinum unlimited)
@@ -328,6 +383,26 @@ service cloud.firestore {
         allow get: if isOwner(userId) && isValidId(docId) && docId == 'stripe';
         allow create, update, delete: if false;
       }
+    }
+
+    // Token-gated Read-Only Shared Packing Lists (zero PII/address/wallet; any tier owner can create/revoke)
+    match /shared_packing_lists/{shareToken} {
+      allow list: if false;
+      allow get: if isValidShareToken(shareToken);
+      allow create: if isSignedIn()
+        && isValidShareToken(shareToken)
+        && isValidSharedPackingList(incoming(), shareToken)
+        && incoming().ownerUid == request.auth.uid;
+      allow update: if isSignedIn()
+        && isValidShareToken(shareToken)
+        && existing().ownerUid == request.auth.uid
+        && incoming().ownerUid == existing().ownerUid
+        && incoming().token == existing().token
+        && incoming().createdAt == existing().createdAt
+        && isValidSharedPackingList(incoming(), shareToken);
+      allow delete: if isSignedIn()
+        && isValidShareToken(shareToken)
+        && existing().ownerUid == request.auth.uid;
     }
 
     // Cross-account Companion Invitations

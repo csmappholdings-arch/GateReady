@@ -7,6 +7,7 @@ import {
   TSA_LIQUIDS_FAQS,
   CARRY_ON_FAQS,
   PACKING_LIST_7_DAY_FAQS,
+  OUTFIT_CALCULATOR_FAQS,
   PlainFaqItem
 } from '../data/faqData';
 import { FLAIR_BAGGAGE_FAQS } from '../data/airlineGuideSections';
@@ -22,6 +23,7 @@ import {
   TSA_LIQUIDS_FAQS_FR,
   CARRY_ON_FAQS_FR,
   PACKING_LIST_7_DAY_FAQS_FR,
+  OUTFIT_CALCULATOR_FAQS_FR,
   FLAIR_BAGGAGE_FAQS_FR
 } from '../i18n/faqFr';
 import {
@@ -38,6 +40,7 @@ export const FAQ_BY_PATH: Record<string, PlainFaqItem[]> = {
   '/carry-on-checker': CARRY_ON_FAQS,
   '/personal-item-checker': PERSONAL_ITEM_FAQS,
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS,
+  '/outfit-calculator': OUTFIT_CALCULATOR_FAQS,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS
 };
 
@@ -47,6 +50,7 @@ export const FAQ_BY_PATH_FR: Record<string, PlainFaqItem[]> = {
   '/carry-on-checker': CARRY_ON_FAQS_FR,
   '/personal-item-checker': PERSONAL_ITEM_FAQS_FR,
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_FR,
+  '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_FR,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_FR
 };
 
@@ -292,6 +296,7 @@ export function buildStructuredDataGraph(
     '/tsa-liquids-checker',
     '/carry-on-checker',
     '/personal-item-checker',
+    '/outfit-calculator',
     '/entry-requirements',
     '/cabin-intel',
     '/cash-or-card'

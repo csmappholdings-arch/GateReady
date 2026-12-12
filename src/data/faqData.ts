@@ -296,7 +296,7 @@ export const POPULAR_BAGGAGE_FAQS: PlainFaqItem[] = [
   {
     id: 'empty-suitcase-tare-impact',
     question: 'How much does an empty suitcase weigh before packing?',
-    answer: 'Typical empty tare weights average 1.5–3.0 lbs for a personal backpack, 5.5 lbs for a fabric carry-on, 7.0 lbs for a hard-shell carry-on, and 8.5–10.5 lbs for a large checked suitcase (/tare-weight/).'
+    answer: 'Typical empty tare weights average 1.5–3.0 lbs for a personal backpack, 5.5 lbs for a fabric carry-on, 7.0 lbs for a hard-shell carry-on, and 8.5–10.5 lbs for a large checked suitcase (/tare-weight/). To trim clothing weight for any 1–30 night trip, use our /outfit-calculator/.'
   },
   {
     id: 'calculator-estimate-accuracy',
@@ -307,5 +307,20 @@ export const POPULAR_BAGGAGE_FAQS: PlainFaqItem[] = [
     id: 'spirit-airlines-archived-status',
     question: 'Why is Spirit Airlines marked Archived in GateReady?',
     answer: 'Spirit Airlines ceased flight operations on May 2, 2026; GateReady retains its entry strictly as an archived historical reference among our 56 policy entries (55 active carriers + 1 archived guide).'
+  }
+];
+
+export const OUTFIT_CALCULATOR_FAQS: PlainFaqItem[] = [
+  {
+    question: 'How many outfits do I need for 3, 5, or 7 nights?',
+    answer: 'Use the 3-2-1 rule for 1–3 nights (3 tops, 2 bottoms, 1 layer), the 3-3-3 method for 4–5 nights (3 tops, 3 bottoms, 3 layers), and the 5-4-3-2-1 capsule for 6+ nights (5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, and 1 swimwear or dressy set).'
+  },
+  {
+    question: 'How does mid-trip laundry change packing quantities?',
+    answer: 'Washing once mid-trip lowers both garment counts and bag weight—for example, a 4-night casual stay drops from 3 tops, 3 bottoms, 3 layers, and 5 undergarment sets down to 2 tops, 2 bottoms, 2 layers, and 3 sets, saving ~2.9 lbs.'
+  },
+  {
+    question: 'Does outfit rotation sync with bag weight scales inside GateReady?',
+    answer: 'Yes. Inside any trip checklist, reassigning tops, bottoms, or layers across days immediately updates required capsule totals and feeds GateReady’s standard weight scales and tare deduction math.'
   }
 ];

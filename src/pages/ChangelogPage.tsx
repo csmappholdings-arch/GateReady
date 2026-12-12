@@ -18,6 +18,39 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 12 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              12 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Libellés des rappels de départ, fenêtres passées et clarté hors connexion
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Échelle de tenues (3-2-1, 3-3-3, 5-4-3-2-1), calculateur public, Mes articles et partage révocable</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Déploiement de l’échelle complète de tenues avec réduction par lessive et rotation par jour alimentant les balances de bagages, du calculateur public bilingue /fr/outfit-calculator/, de la bibliothèque manuelle « Mes articles » à poids personnalisé réutilisable entre voyages, et des liens de partage en lecture seule révocables sur tous les forfaits (sans aucune donnée personnelle ni Portefeuille).
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Affichage exact du panneau Rappels de départ (EN et FR)</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Correction de l’en-tête et du corps de la cloche de rappels afin de compter les alertes courriel planifiées lorsque la liste n’est pas vide (sans jamais afficher « Tous vos rappels de départ sont à jour » ni « Aucun rappel de départ actif » au-dessus d’alertes existantes), d’indiquer l’état « Fenêtre passée » pour les alertes dont l’heure d’envoi est dépassée au lieu de « Planifié » ou « Courriel requis », et de préciser qu’une connexion est requise pour recevoir les courriels en mode déconnecté.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 10 décembre 2026 (suivi) */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -363,6 +396,39 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Dec 12, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 12, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Departure Reminders Bell Wording, Past-Window Status &amp; Signed-Out Clarity
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Outfit-Count Ladder, Public Outfit Calculator, My Items Library &amp; Revocable Share Links</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Added the 3-2-1 (&le;3 nights), 3-3-3 (4–5 nights), and 5-4-3-2-1 (6+ nights) outfit ladder with laundry-aware reductions and per-day rotation feeding directly into bag scales, the public bilingual /outfit-calculator/ tool, manual custom-weight &ldquo;My items&rdquo; saved to your account and reusable across trips, and revocable read-only share links across every plan tier (Free through Platinum) omitting all account PII and Travel Wallet data.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Accurate Departure Reminders Header Counts &amp; Past-Window Display (EN + FR)</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Updated the header alerts bell panel so the status line counts active scheduled email alerts whenever present (showing &ldquo;All caught up&rdquo; and &ldquo;No active departure reminders&rdquo; only when both lists are empty), badges alerts whose send time has passed as &ldquo;Past window&rdquo; instead of &ldquo;Scheduled&rdquo; or &ldquo;Email needed&rdquo;, and clarifies when sign-in is required for email delivery while signed out.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Dec 10, 2026 (Send-Back) */}

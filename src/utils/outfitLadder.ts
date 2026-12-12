@@ -1,0 +1,396 @@
+import { AppLang } from '../i18n/config';
+
+export type OutfitLadderTier = '3-2-1' | '3-3-3' | '5-4-3-2-1';
+export type OutfitTripType = 'casual' | 'business' | 'warm' | 'cool';
+
+export interface OutfitLadderInput {
+  nights: number;
+  hasLaundry: boolean;
+  tripType: OutfitTripType;
+}
+
+export interface OutfitCounts {
+  tops: number;
+  bottoms: number;
+  layers: number;
+  shoes: number;
+  extraSets: number;
+  underwearAndSocks: number;
+}
+
+export interface OutfitRotationDay {
+  dayNumber: number;
+  topId: string;
+  bottomId: string;
+  layerId: string | null;
+}
+
+export interface OutfitLadderResult {
+  tier: OutfitLadderTier;
+  tierLabel: string;
+  nights: number;
+  hasLaundry: boolean;
+  tripType: OutfitTripType;
+  baseCounts: OutfitCounts;
+  counts: OutfitCounts;
+  combinationsCount: number;
+  totalGarments: number;
+  estimatedWeightLbs: number;
+  laundrySavedPieces: number;
+  laundrySavedWeightLbs: number;
+  getSummaryAnswer: (lang: AppLang) => string;
+  getLaundryExplanation: (lang: AppLang) => string;
+  getTripTypeNote: (lang: AppLang) => string;
+}
+
+export const OUTFIT_ITEM_UNIT_WEIGHTS_LBS = {
+  top: 0.45,
+  bottom: 1.0,
+  layer: 1.15,
+  shoes: 1.9,
+  extraSet: 0.8,
+  underwearAndSocksPair: 0.25
+} as const;
+
+function round1(val: number): number {
+  const rounded = Math.round((val + (val >= 0 ? 1e-9 : -1e-9)) * 10) / 10;
+  return Object.is(rounded, -0) ? 0 : rounded;
+}
+
+export function clampNights(nights: number): number {
+  if (!Number.isFinite(nights)) return 3;
+  return Math.max(1, Math.min(30, Math.round(nights)));
+}
+
+export function getLadderTierForNights(nights: number): OutfitLadderTier {
+  const n = clampNights(nights);
+  if (n <= 3) return '3-2-1';
+  if (n <= 5) return '3-3-3';
+  return '5-4-3-2-1';
+}
+
+export function estimateOutfitCountsWeightLbs(counts: OutfitCounts): number {
+  const total =
+    counts.tops * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.top +
+    counts.bottoms * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.bottom +
+    counts.layers * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.layer +
+    counts.shoes * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.shoes +
+    counts.extraSets * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.extraSet +
+    counts.underwearAndSocks * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.underwearAndSocksPair;
+  return round1(total);
+}
+
+export function sumOutfitPieces(counts: OutfitCounts): number {
+  return (
+    counts.tops +
+    counts.bottoms +
+    counts.layers +
+    counts.shoes +
+    counts.extraSets +
+    counts.underwearAndSocks
+  );
+}
+
+export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResult {
+  const nights = clampNights(input.nights);
+  const tier = getLadderTierForNights(nights);
+  const tripType: OutfitTripType = input.tripType || 'casual';
+  const hasLaundry = Boolean(input.hasLaundry);
+
+  // 1. Canonical ladder tier baseline before laundry reduction
+  let base: OutfitCounts;
+  if (tier === '3-2-1') {
+    base = {
+      tops: 3,
+      bottoms: 2,
+      layers: 1,
+      shoes: nights === 1 ? 1 : 2,
+      extraSets: 0,
+      underwearAndSocks: nights + 1
+    };
+  } else if (tier === '3-3-3') {
+    base = {
+      tops: 3,
+      bottoms: 3,
+      layers: 3,
+      shoes: 2,
+      extraSets: 0,
+      underwearAndSocks: nights + 1
+    };
+  } else {
+    base = {
+      tops: 5,
+      bottoms: 4,
+      layers: 3,
+      shoes: 2,
+      extraSets: 1,
+      underwearAndSocks: Math.min(10, nights + 1)
+    };
+  }
+
+  // 2. Trip-type adaptation applied cleanly to baseline
+  if (tripType === 'warm') {
+    base = {
+      ...base,
+      layers: Math.max(1, base.layers - 1),
+      extraSets: Math.max(1, base.extraSets)
+    };
+  } else if (tripType === 'cool') {
+    base = {
+      ...base,
+      layers: Math.min(4, base.layers + 1)
+    };
+  } else if (tripType === 'business') {
+    base = {
+      ...base,
+      extraSets: Math.max(1, base.extraSets)
+    };
+  }
+
+  // 3. Laundry-aware reduction
+  let counts: OutfitCounts = { ...base };
+  if (hasLaundry) {
+    if (tier === '3-2-1') {
+      counts = {
+        ...base,
+        tops: Math.max(2, base.tops - 1),
+        underwearAndSocks: Math.max(2, base.underwearAndSocks - 1)
+      };
+    } else if (tier === '3-3-3') {
+      counts = {
+        ...base,
+        tops: 2,
+        bottoms: 2,
+        layers: Math.max(1, base.layers - 1),
+        underwearAndSocks: Math.max(3, Math.ceil((nights + 1) / 2))
+      };
+    } else {
+      counts = {
+        ...base,
+        tops: 3,
+        bottoms: 2,
+        layers: Math.max(1, base.layers - 1),
+        underwearAndSocks: Math.min(5, Math.max(4, Math.ceil((nights + 1) / 2)))
+      };
+    }
+  }
+
+  const combinationsCount = counts.tops * counts.bottoms * (counts.layers > 0 ? 2 : 1);
+  const baseWeight = estimateOutfitCountsWeightLbs(base);
+  const finalWeight = estimateOutfitCountsWeightLbs(counts);
+  const baseTotal = sumOutfitPieces(base);
+  const finalTotal = sumOutfitPieces(counts);
+  const laundrySavedPieces = Math.max(0, baseTotal - finalTotal);
+  const laundrySavedWeightLbs = Math.max(0, round1(baseWeight - finalWeight));
+
+  const tierLabel = tier === '3-2-1'
+    ? '3-2-1 Short Stay'
+    : tier === '3-3-3'
+      ? '3-3-3 Mid-Week'
+      : '5-4-3-2-1 Capsule';
+
+  const getSummaryAnswer = (lang: AppLang): string => {
+    const isFr = lang === 'fr-CA';
+    const piecesList = isFr
+      ? `${counts.tops} hauts, ${counts.bottoms} bas, ${counts.layers} ${counts.layers <= 1 ? 'couche' : 'couches'}, ${counts.shoes} ${counts.shoes <= 1 ? 'paire' : 'paires'} de chaussures${counts.extraSets > 0 ? `, ${counts.extraSets} tenue habillée/maillot` : ''} et ${counts.underwearAndSocks} paires de sous-vêtements/chaussettes`
+      : `${counts.tops} tops, ${counts.bottoms} bottoms, ${counts.layers} ${counts.layers === 1 ? 'layer' : 'layers'}, ${counts.shoes} ${counts.shoes === 1 ? 'pair' : 'pairs'} of shoes${counts.extraSets > 0 ? `, ${counts.extraSets} dress/swim set` : ''}, and ${counts.underwearAndSocks} pairs of underwear & socks`;
+
+    if (isFr) {
+      return `Pour ${nights} ${nights <= 1 ? 'nuit' : 'nuits'}${hasLaundry ? ' avec accès à la lessive' : ''}, utilisez la formule ${tier} : ${piecesList} — soit ${combinationsCount} combinaisons de tenues possibles (~${finalWeight.toFixed(1)} lb avant les articles portés à bord).`;
+    }
+    return `For ${nights} ${nights === 1 ? 'night' : 'nights'}${hasLaundry ? ' with laundry access' : ''}, pack the ${tier} ladder: ${piecesList} — unlocking up to ${combinationsCount} outfit combinations (~${finalWeight.toFixed(1)} lbs before clothes worn on travel day).`;
+  };
+
+  const getLaundryExplanation = (lang: AppLang): string => {
+    const isFr = lang === 'fr-CA';
+    if (!hasLaundry) {
+      return isFr
+        ? 'Sans lessive sur place : les quantités complètes du palier couvrent tout le séjour sans lavage intermédiaire.'
+        : 'No mid-trip laundry selected: full tier quantities cover every day of your trip without washing.';
+    }
+    const diffs: string[] = [];
+    if (base.tops > counts.tops) {
+      diffs.push(isFr ? `hauts ${base.tops} → ${counts.tops}` : `tops ${base.tops} → ${counts.tops}`);
+    }
+    if (base.bottoms > counts.bottoms) {
+      diffs.push(isFr ? `bas ${base.bottoms} → ${counts.bottoms}` : `bottoms ${base.bottoms} → ${counts.bottoms}`);
+    }
+    if (base.layers > counts.layers) {
+      diffs.push(isFr ? `couches ${base.layers} → ${counts.layers}` : `layers ${base.layers} → ${counts.layers}`);
+    }
+    if (base.underwearAndSocks > counts.underwearAndSocks) {
+      diffs.push(
+        isFr
+          ? `sous-vêtements/chaussettes ${base.underwearAndSocks} → ${counts.underwearAndSocks}`
+          : `underwear & socks ${base.underwearAndSocks} → ${counts.underwearAndSocks}`
+      );
+    }
+    const joined = diffs.join(', ');
+    if (isFr) {
+      return `Lessive à mi-parcours activée : une seule lessive en milieu de séjour réduit ${joined}, soit ${laundrySavedPieces} articles en moins et ~${laundrySavedWeightLbs.toFixed(1)} lb économisées.`;
+    }
+    return `Mid-trip laundry enabled: washing once halfway through trims ${joined}, cutting ${laundrySavedPieces} items and saving ~${laundrySavedWeightLbs.toFixed(1)} lbs of bag weight.`;
+  };
+
+  const getTripTypeNote = (lang: AppLang): string => {
+    const isFr = lang === 'fr-CA';
+    switch (tripType) {
+      case 'business':
+        return isFr
+          ? 'Mode affaires : inclut 1 tenue habillée/blazer dédiée en gardant vos bas neutres interchangeables.'
+          : 'Business trip: reserves 1 tailored blazer/dress set while keeping bottoms neutral and mixable.';
+      case 'warm':
+        return isFr
+          ? 'Climat chaud : retire 1 couche épaisse et ajoute 1 maillot de bain ou ensemble léger.'
+          : 'Warm weather: drops 1 heavy outer layer and keeps 1 swimwear or warm-evening set.';
+      case 'cool':
+        return isFr
+          ? 'Climat frais : ajoute 1 couche isolante supplémentaire pour superposer sans alourdir.'
+          : 'Cool weather: adds +1 insulating layering piece so tops stay light underneath.';
+      default:
+        return isFr
+          ? 'Voyage polyvalent : équilibre optimal entre légèreté en cabine et variété quotidienne.'
+          : 'Casual travel: balanced carry-on capsule with everyday re-wear flexibility.';
+    }
+  };
+
+  return {
+    tier,
+    tierLabel,
+    nights,
+    hasLaundry,
+    tripType,
+    baseCounts: base,
+    counts,
+    combinationsCount,
+    totalGarments: finalTotal,
+    estimatedWeightLbs: finalWeight,
+    laundrySavedPieces,
+    laundrySavedWeightLbs,
+    getSummaryAnswer,
+    getLaundryExplanation,
+    getTripTypeNote
+  };
+}
+
+export function buildSlotOptions(
+  prefix: 'top' | 'bottom' | 'layer',
+  count: number,
+  extraSelectable: number = 1
+): string[] {
+  const total = Math.max(1, count + extraSelectable);
+  return Array.from({ length: total }, (_, idx) => `${prefix}-${idx + 1}`);
+}
+
+export function formatSlotLabel(slotId: string | null, lang: AppLang): string {
+  const isFr = lang === 'fr-CA';
+  if (!slotId) return isFr ? 'Aucune couche' : 'No layer';
+  const [kind, numStr] = slotId.split('-');
+  const num = Number(numStr) || 1;
+  if (kind === 'top') return isFr ? `Haut ${num}` : `Top ${num}`;
+  if (kind === 'bottom') return isFr ? `Bas ${num}` : `Bottom ${num}`;
+  if (kind === 'layer') return isFr ? `Couche ${num}` : `Layer ${num}`;
+  return slotId;
+}
+
+export function createDefaultRotationDays(
+  nights: number,
+  counts: OutfitCounts
+): OutfitRotationDay[] {
+  const totalDays = Math.min(31, clampNights(nights) + 1);
+  const topsCount = Math.max(1, counts.tops);
+  const bottomsCount = Math.max(1, counts.bottoms);
+  const layersCount = Math.max(0, counts.layers);
+
+  const days: OutfitRotationDay[] = [];
+  for (let i = 0; i < totalDays; i++) {
+    const topIdx = (i % topsCount) + 1;
+    const bottomIdx = (i % bottomsCount) + 1;
+    const layerId =
+      layersCount > 0
+        ? `layer-${((Math.floor(i / 2) + i) % layersCount) + 1}`
+        : null;
+
+    days.push({
+      dayNumber: i + 1,
+      topId: `top-${topIdx}`,
+      bottomId: `bottom-${bottomIdx}`,
+      layerId
+    });
+  }
+  return days;
+}
+
+export function computeRotationCounts(
+  days: OutfitRotationDay[],
+  baselineCounts: OutfitCounts
+): OutfitCounts {
+  if (!days || days.length === 0) return baselineCounts;
+  const distinctTops = new Set(days.map((d) => d.topId).filter(Boolean));
+  const distinctBottoms = new Set(days.map((d) => d.bottomId).filter(Boolean));
+  const distinctLayers = new Set(days.map((d) => d.layerId).filter((v): v is string => Boolean(v)));
+
+  return {
+    tops: Math.max(1, distinctTops.size),
+    bottoms: Math.max(1, distinctBottoms.size),
+    layers: distinctLayers.size,
+    shoes: baselineCounts.shoes,
+    extraSets: baselineCounts.extraSets,
+    underwearAndSocks: baselineCounts.underwearAndSocks
+  };
+}
+
+export function buildCapsuleBagEntries(
+  counts: OutfitCounts,
+  lang: AppLang
+): Array<{ name: string; quantity: number; unitWeightLbs: number; category: string }> {
+  const isFr = lang === 'fr-CA';
+  const entries: Array<{ name: string; quantity: number; unitWeightLbs: number; category: string }> = [
+    {
+      name: isFr ? 'Hauts interchangeables (capsule)' : 'Mix-and-Match Capsule Tops',
+      quantity: counts.tops,
+      unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.top,
+      category: 'Clothing'
+    },
+    {
+      name: isFr ? 'Bas neutres (pantalons / jupes)' : 'Neutral Bottoms (Pants / Skirts)',
+      quantity: counts.bottoms,
+      unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.bottom,
+      category: 'Clothing'
+    }
+  ];
+
+  if (counts.layers > 0) {
+    entries.push({
+      name: isFr ? 'Couches superposables (pull / veste)' : 'Versatile Layering Pieces (Sweater / Jacket)',
+      quantity: counts.layers,
+      unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.layer,
+      category: 'Clothing'
+    });
+  }
+
+  entries.push({
+    name: isFr ? 'Paires de chaussures de voyage' : 'Pairs Travel Footwear',
+    quantity: counts.shoes,
+    unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.shoes,
+    category: 'Clothing'
+  });
+
+  if (counts.extraSets > 0) {
+    entries.push({
+      name: isFr ? 'Tenue habillée / maillot de bain' : 'Dressy Outfit / Swimwear Set',
+      quantity: counts.extraSets,
+      unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.extraSet,
+      category: 'Clothing'
+    });
+  }
+
+  entries.push({
+    name: isFr ? 'Paires sous-vêtements et chaussettes' : 'Pairs Underwear & Socks',
+    quantity: counts.underwearAndSocks,
+    unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.underwearAndSocksPair,
+    category: 'Clothing'
+  });
+
+  return entries;
+}

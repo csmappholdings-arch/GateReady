@@ -13,6 +13,7 @@
 - [TSA 3-1-1 & CATSA Liquids Checker](https://gateready.ca/tsa-liquids-checker/): Rule-based guide distinguishing US TSA (≤ 3.4 fl oz / 100 mL, 1 quart-sized zip bag) and Canadian CATSA (≤ 100 mL / 100 g, 1 clear resealable bag ≤ 1 L) carry-on rules with official tsa.gov and catsa-acsta.gc.ca references.
 - [Carry-On Size & Weight Checker](https://gateready.ca/carry-on-checker/): How airline sizers, carry-on weight caps, Basic/UltraBasic restrictions, and tare weight determine gate pass/fail.
 - [7-Day Carry-On Packing List](https://gateready.ca/packing-list-7-day/): Capsule 5-4-3-2-1 packing list for 7-day carry-on travel with item weights and tare deduction math.
+- [Trip Outfit Calculator](https://gateready.ca/outfit-calculator/): Interactive outfit-count calculator for 1–30 night trips using 3-2-1, 3-3-3, and 5-4-3-2-1 capsule tiers with mid-trip laundry adjustments and bag weight math.
 - [Pricing & Plans](https://gateready.ca/pricing/): Free (CA$0), Silver (CA$1.99/mo), Gold (CA$3.99/mo), and Platinum (CA$4.99/mo) tiers billed in CAD via Stripe, personal cloud sync, and 14-day guarantee.
 - [Frequently Asked Questions](https://gateready.ca/faq/): 27 direct Q&As covering trials, free accounts, baggage fee estimates, personal-item and carry-on dimensions, Basic/UltraBasic restrictions, TSA 3-1-1 / CATSA rules, referrals, and refunds.
 - [About GateReady](https://gateready.ca/about/): Product overview, operating company (CSM App Holdings), and honesty policy.

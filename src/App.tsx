@@ -82,10 +82,12 @@ import { CarryOnCheckerPage } from './pages/CarryOnCheckerPage';
 import { PersonalItemCheckerPage } from './pages/PersonalItemCheckerPage';
 import { AirlineFeeCalculatorPage } from './pages/AirlineFeeCalculatorPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
+import { OutfitCalculatorPage } from './pages/OutfitCalculatorPage';
 import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
 import { ReturnPage } from './pages/ReturnPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { SharedPackingListView } from './components/SharedPackingListView';
 import { applySeoHead } from './pages/PageLayout';
 import { getPageMetaForLang } from './i18n/pagesFr';
 import { getAirlineGuideByCalculatorSlug } from './data/airlineGuidesData';
@@ -1701,14 +1703,25 @@ function AppRouter() {
     }
     return '/';
   });
+  const [sharedListToken, setSharedListToken] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('shared_list')?.trim() || null;
+    }
+    return null;
+  });
 
   useEffect(() => {
     const handlePopState = () => {
       setPathname(window.location.pathname);
+      setSharedListToken(new URLSearchParams(window.location.search).get('shared_list')?.trim() || null);
     };
     window.addEventListener('popstate', handlePopState);
     return () => window.removeEventListener('popstate', handlePopState);
   }, []);
+
+  if (sharedListToken) {
+    return <SharedPackingListView token={sharedListToken} />;
+  }
 
   const withoutLang =
     /^\/fr$/i.test(pathname) || /^\/fr\/$/i.test(pathname)
@@ -1723,6 +1736,16 @@ function AppRouter() {
   if (normalized === '/terms') return <TermsPage />;
   if (normalized === '/contact') return <ContactPage />;
   if (normalized === '/faq') return <FaqPage />;
+  if (normalized === '/plans' || normalized === '/checkout') {
+    if (typeof window !== 'undefined') {
+      window.history.replaceState({}, '', `${localizePath('/pricing/', lang)}${window.location.search || ''}`);
+    }
+    return (
+      <AuthProvider>
+        <PricingPage />
+      </AuthProvider>
+    );
+  }
   if (normalized === '/pricing') {
     return (
       <AuthProvider>
@@ -1774,6 +1797,7 @@ function AppRouter() {
   if (normalized === '/carry-on-checker') return <CarryOnCheckerPage />;
   if (normalized === '/personal-item-checker') return <PersonalItemCheckerPage />;
   if (normalized === '/packing-list-7-day') return <PackingList7DayPage />;
+  if (normalized === '/outfit-calculator') return <OutfitCalculatorPage />;
   if (normalized === '/terminal-maps' || normalized.startsWith('/terminal-maps/')) {
     if (typeof window !== 'undefined') {
       window.location.replace(lang === 'fr-CA' ? '/fr/' : '/');

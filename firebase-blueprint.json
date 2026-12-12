@@ -216,6 +216,14 @@
           "type": "object",
           "description": "Per-mode saved transport profiles"
         },
+        "outfitPlan": {
+          "type": "object",
+          "description": "Capsule outfit ladder configuration and per-day rotation schedule"
+        },
+        "shareToken": {
+          "type": "string",
+          "description": "Active unguessable read-only packing list share token if published"
+        },
         "isDemo": {
           "type": "boolean",
           "description": "Whether this is a local demo sample trip"
@@ -416,6 +424,41 @@
         "processedAt": { "type": "string" }
       },
       "required": ["eventId", "type", "status", "receivedAt"]
+    },
+    "PersonalItem": {
+      "title": "PersonalItem",
+      "description": "User-saved personal gear item with custom weight for reuse across trips",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "userId": { "type": "string" },
+        "name": { "type": "string" },
+        "weightLbs": { "type": "number" },
+        "category": { "type": "string" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["id", "userId", "name", "weightLbs", "createdAt", "updatedAt"]
+    },
+    "SharedPackingList": {
+      "title": "SharedPackingList",
+      "description": "Sanitized read-only packing list snapshot addressed by an unguessable token (zero account PII, zero home address, zero wallet contents)",
+      "type": "object",
+      "properties": {
+        "token": { "type": "string" },
+        "ownerUid": { "type": "string" },
+        "tripId": { "type": "string" },
+        "tripName": { "type": "string" },
+        "travelType": { "type": "string" },
+        "companyName": { "type": "string" },
+        "destinationCity": { "type": "string" },
+        "departureDate": { "type": "string" },
+        "bags": { "type": "array" },
+        "createdAt": { "type": "string" },
+        "updatedAt": { "type": "string" }
+      },
+      "required": ["token", "ownerUid", "tripId", "tripName", "travelType", "companyName", "bags", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -426,6 +469,10 @@
     "/users/{userId}/trips/{tripId}": {
       "schema": "Trip",
       "description": "Travel trips, luggage configurations, and packing checklists owned by the user and editable by accepted companions"
+    },
+    "/users/{userId}/personal_items/{itemId}": {
+      "schema": "PersonalItem",
+      "description": "Saved personal items with custom weights owned by the user for reuse across trips"
     },
     "/users/{userId}/companions/{slotId}": {
       "schema": "CompanionSlot",
@@ -450,6 +497,10 @@
     "/users/{userId}/billing/{docId}": {
       "schema": "UserBillingStripe",
       "description": "Server-managed Stripe billing record for owner visibility only"
+    },
+    "/shared_packing_lists/{shareToken}": {
+      "schema": "SharedPackingList",
+      "description": "Read-only token-gated packing list snapshot with zero account, address, or travel wallet data"
     },
     "/companion_invites/{inviteId}": {
       "schema": "CompanionInvite",

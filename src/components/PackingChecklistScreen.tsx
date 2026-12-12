@@ -50,6 +50,8 @@ import { LuggageQrTagModal } from './LuggageQrTagModal';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { getBagTypeLabelFr } from '../i18n/appFr';
+import { OutfitPlannerSection } from './OutfitPlannerSection';
+import { PersonalItemsModal } from './PersonalItemsModal';
 
 interface PackingChecklistScreenProps {
   trip: Trip;
@@ -94,6 +96,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
   const isFlight = (trip.travelType === 'PLANE' || !trip.travelType) && !['CAR', 'TRAIN', 'CRUISE', 'BUS'].includes(trip.travelType || '');
 
   const [showPresetsModal, setShowPresetsModal] = useState(false);
+  const [showPersonalItemsModal, setShowPersonalItemsModal] = useState(false);
   const [showLuggageQrModal, setShowLuggageQrModal] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'unpacked' | 'packed'>('all');
@@ -885,6 +888,9 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
         {/* Interactive Live Departure Countdown & Smart Reminders (Pro exclusive) */}
         <DepartureCountdownCard trip={trip} />
 
+        {/* Capsule Outfit-Count Ladder & Per-Day Rotation Planner (All Tiers) */}
+        <OutfitPlannerSection trip={trip} targetBagId={currentBag?.id} />
+
         {/* Return Flight Repack Banner (When in return trip mode) */}
         {trip.isReturnRepackMode && (
           <div className="rounded-2xl bg-gradient-to-r from-purple-100 via-indigo-100 to-purple-50 dark:from-purple-950/70 dark:via-indigo-950/50 dark:to-slate-900 border border-purple-300 dark:border-purple-800 p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
@@ -1249,6 +1255,17 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
               ))}
             </div>
 
+            {/* Personal Item Library ("My items") Button */}
+            <button
+              type="button"
+              onClick={() => setShowPersonalItemsModal(true)}
+              className="h-10 px-3.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all shadow-xs cursor-pointer border bg-white dark:bg-slate-900 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 border-purple-200 dark:border-purple-800"
+              title={isFr ? 'Ouvrir votre bibliothèque d’articles et poids personnalisés' : 'Open your personal custom-weight items library'}
+            >
+              <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+              <span>{isFr ? 'Mes articles' : 'My items'}</span>
+            </button>
+
             {/* Presets & Templates Button */}
             <button
               onClick={() => setShowPresetsModal(true)}
@@ -1568,6 +1585,14 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
           bag={currentBag}
         />
       )}
+
+      {/* Personal Item Library ("My items") Modal */}
+      <PersonalItemsModal
+        isOpen={showPersonalItemsModal}
+        onClose={() => setShowPersonalItemsModal(false)}
+        trip={trip}
+        defaultBagId={currentBag?.id}
+      />
     </div>
   );
 };

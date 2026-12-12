@@ -60,6 +60,9 @@ export function getCanonicalBasePath(rawPath: string): string {
   if (normalized === '/baggage-fee-calculator' || normalized === '/fee-calculator') {
     return '/baggage-fee-calculator/';
   }
+  if (normalized === '/plans' || normalized === '/checkout' || normalized === '/pricing') {
+    return '/pricing/';
+  }
   if (normalized === '/feedback') return '/contact/';
   if (normalized.startsWith('/terminal-maps/') || normalized === '/terminal-maps') return '/';
   return `${normalized}/`;

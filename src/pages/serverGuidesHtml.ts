@@ -21,7 +21,8 @@ import {
   CARRY_ON_FAQS,
   PERSONAL_ITEM_FAQS,
   PACKING_7_DAY_CAPSULE,
-  PACKING_LIST_7_DAY_FAQS
+  PACKING_LIST_7_DAY_FAQS,
+  OUTFIT_CALCULATOR_FAQS
 } from '../data/faqData';
 import {
   CALCULATOR_INTRO_COPY,
@@ -61,10 +62,12 @@ import {
   FEE_MATH_STATEMENT_FR,
   PACKING_7_DAY_CAPSULE_FR,
   PACKING_LIST_7_DAY_FAQS_FR,
+  OUTFIT_CALCULATOR_FAQS_FR,
   TRIAL_TERMS_EXACT_FR,
   TSA_LIQUIDS_FAQS_FR,
   TSA_LIQUIDS_TABLE_FR
 } from '../i18n/faqFr';
+import { computeOutfitLadder } from '../utils/outfitLadder';
 import { getPlanDefinitionsForLang } from '../i18n/appFr';
 import {
   AUDITED_DIMENSION_AIRLINE_COUNT,
@@ -1159,6 +1162,9 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/packing-list-7-day/', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}
           </a>
+          <a href="${localizePath('/outfit-calculator/', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
+            ${isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}
+          </a>
           <a href="${localizePath('/tare-weight/', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Guide'}
           </a>
@@ -1770,6 +1776,7 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
 
       <section class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
         <div class="flex flex-wrap gap-3 text-xs font-bold text-purple-600">
+          <a href="${localizePath('/outfit-calculator/', lang)}" class="hover:underline">${isFr ? 'Calculateur de tenues →' : 'Outfit Calculator →'}</a>
           <a href="${localizePath('/carry-on-checker/', lang)}" class="hover:underline">${isFr ? 'Vérificateur format cabine →' : 'Carry-On Checker →'}</a>
           <a href="${localizePath('/personal-item-checker/', lang)}" class="hover:underline">${isFr ? 'Vérificateur article personnel →' : 'Personal-Item Checker →'}</a>
           <a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:underline">${isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids Checker →'}</a>
@@ -1778,6 +1785,94 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
         </div>
         <a href="${localizePath('/?action=new_trip', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isFr ? 'Créer ma liste capsule 7 jours →' : 'Build My 7-Day Capsule Trip →'}
+        </a>
+      </section>
+    </div>
+  `;
+}
+
+export function getOutfitCalculatorHtml(lang: AppLang = 'en-CA'): string {
+  const isFr = lang === 'fr-CA';
+  const sampleDefault = computeOutfitLadder({ nights: 4, hasLaundry: false, tripType: 'casual' });
+  const tierSamples = [
+    { nights: 2, label: '3-2-1', range: isFr ? '1 à 3 nuits' : '1–3 nights' },
+    { nights: 4, label: '3-3-3', range: isFr ? '4 à 5 nuits' : '4–5 nights' },
+    { nights: 7, label: '5-4-3-2-1', range: isFr ? '6 nuits et +' : '6+ nights' }
+  ].map((s) => ({
+    ...s,
+    noLaundry: computeOutfitLadder({ nights: s.nights, hasLaundry: false, tripType: 'casual' }),
+    withLaundry: computeOutfitLadder({ nights: s.nights, hasLaundry: true, tripType: 'casual' })
+  }));
+  const faqData = isFr ? OUTFIT_CALCULATOR_FAQS_FR : OUTFIT_CALCULATOR_FAQS;
+
+  return `
+    <div class="space-y-6">
+      <section class="p-5 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-2">
+        <div class="text-xs font-black uppercase tracking-wider text-purple-800">${
+          isFr ? 'Réponse directe — Formule capsule selon la durée' : 'Direct Answer — Capsule Formula by Trip Length'
+        }</div>
+        <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${sampleDefault.getSummaryAnswer(lang)}</p>
+        <p class="text-xs text-slate-600 leading-relaxed">${
+          isFr
+            ? 'GateReady applique l’échelle progressive 3-2-1 (1–3 nuits), 3-3-3 (4–5 nuits) et 5-4-3-2-1 (6+ nuits), avec réduction automatique si vous prévoyez une lessive à mi-parcours.'
+            : 'GateReady uses the 3-2-1 ladder for 1–3 nights, 3-3-3 for 4–5 nights, and 5-4-3-2-1 for 6+ nights, trimming garment counts cleanly whenever mid-trip laundry is available.'
+        }</p>
+      </section>
+
+      <section class="space-y-3">
+        <h2 class="text-xl font-black text-slate-900 tracking-tight">${
+          isFr ? 'Tableau de référence : paliers 3-2-1, 3-3-3 et 5-4-3-2-1' : 'Outfit-Count Ladder: 3-2-1, 3-3-3 &amp; 5-4-3-2-1 Reference'
+        }</h2>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200">
+          <table class="w-full text-left text-xs">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-black tracking-wider text-[10px]">
+              <tr>
+                <th class="py-3 px-4">${isFr ? 'Palier' : 'Ladder Tier'}</th>
+                <th class="py-3 px-4">${isFr ? 'Durée' : 'Stay Length'}</th>
+                <th class="py-3 px-4">${isFr ? 'Sans lessive (H / B / C)' : 'Standard (Tops / Bottoms / Layers)'}</th>
+                <th class="py-3 px-4">${isFr ? 'Avec lessive (H / B / C)' : 'With Laundry (Tops / Bottoms / Layers)'}</th>
+                <th class="py-3 px-4">${isFr ? 'Économie lessive' : 'Laundry Weight Saved'}</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 text-slate-700">
+              ${tierSamples.map((row) => `
+                <tr>
+                  <td class="py-3 px-4 font-black text-purple-700">${row.label}</td>
+                  <td class="py-3 px-4 font-semibold text-slate-900">${row.range}</td>
+                  <td class="py-3 px-4 tabular-nums">${row.noLaundry.counts.tops} / ${row.noLaundry.counts.bottoms} / ${row.noLaundry.counts.layers} (~${row.noLaundry.estimatedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'})</td>
+                  <td class="py-3 px-4 tabular-nums font-semibold text-emerald-700">${row.withLaundry.counts.tops} / ${row.withLaundry.counts.bottoms} / ${row.withLaundry.counts.layers} (~${row.withLaundry.estimatedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'})</td>
+                  <td class="py-3 px-4 tabular-nums">−${row.withLaundry.laundrySavedPieces} ${isFr ? 'articles' : 'items'} (~${row.withLaundry.laundrySavedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'})</td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="space-y-4 pt-4 border-t border-slate-100">
+        <h2 class="text-lg font-black text-slate-900 tracking-tight">${
+          isFr ? 'FAQ — Calculateur du nombre de tenues' : 'Trip Outfit Calculator FAQs'
+        }</h2>
+        <div class="space-y-3 text-xs">
+          ${faqData.map((faq) => `
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+              <h3 class="font-bold text-slate-900">${faq.question}</h3>
+              <p class="text-slate-600 leading-relaxed">${faq.answer}</p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <section class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-3 text-xs font-bold text-purple-600">
+          <a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:underline">${isFr ? 'Liste de bagages 7 jours →' : '7-Day Packing List →'}</a>
+          <a href="${localizePath('/carry-on-checker/', lang)}" class="hover:underline">${isFr ? 'Vérificateur format cabine →' : 'Carry-On Checker →'}</a>
+          <a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:underline">${isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids Checker →'}</a>
+          <a href="${localizePath('/tare-weight/', lang)}" class="hover:underline">${isFr ? 'Guide poids à vide (tare) →' : 'Tare Weight Guide →'}</a>
+        </div>
+        <a href="${localizePath('/?action=new_trip', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
+          ${isFr ? 'Planifier mon voyage →' : 'Start a Trip With This Plan →'}
+        </a>
       </section>
     </div>
   `;

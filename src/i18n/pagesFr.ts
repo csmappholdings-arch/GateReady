@@ -201,6 +201,17 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     subheading: 'Préparez 40 tenues dans un seul bagage de cabine grâce à la matrice capsule 5-4-3-2-1 et au calcul du poids à vide (tare).',
     schemaType: 'FAQPage'
   },
+  '/outfit-calculator': {
+    path: '/outfit-calculator/',
+    title: 'Combien de tenues pour un voyage ? Calculateur | GateReady',
+    description:
+      'Calculateur gratuit du nombre de tenues pour 1 à 30 nuits (paliers 3-2-1, 3-3-3 et 5-4-3-2-1) avec option lessive et estimation de poids.',
+    keywords:
+      'combien de tenues pour un voyage, calculateur tenues voyage, méthode 3-2-1, capsule 3-3-3, règle 5-4-3-2-1, lessive voyage',
+    heading: 'Combien de tenues faut-il pour un voyage ?',
+    subheading: 'Calculez vos quantités exactes de vêtements de 1 à 30 nuits avec la progression 3-2-1, 3-3-3 et 5-4-3-2-1.',
+    schemaType: 'FAQPage'
+  },
   '/cabin-intel': {
     path: '/cabin-intel/',
     title: `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles) – GateReady`,
@@ -551,7 +562,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           '<a href="/fr/privacy/" class="font-bold underline text-purple-600">Politique de confidentialité</a>'
         )
         .replace(
-          /(\/fr\/(?:airlines\/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)\/)/g,
+          /(\/fr\/(?:airlines\/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight|outfit-calculator|packing-list-7-day)\/)/g,
           '<a href="$1" class="font-bold underline text-purple-600">$1</a>'
         );
     const faqCards = MAIN_FAQS_FR.map(
@@ -741,7 +752,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <div class="text-xs text-slate-500 font-medium">Dernière mise à jour : 4 décembre 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Politique sur les témoins et le stockage</h2>
-        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca), exploité par CSM App Holdings, utilise le stockage local du navigateur pour enregistrer vos voyages (gateready_trips_data_v2), votre langue (gateready_lang) et vos préférences d’unités (lb/kg, °C/°F). Les sessions d’authentification utilisent les jetons essentiels de Firebase et les paiements utilisent le stockage sécurisé et les témoins essentiels anti-fraude de Stripe. GateReady ne dépose aucun témoin analytique ni publicitaire aujourd’hui ; si de l’analytique ou de la publicité devait être ajoutée, cette politique serait mise à jour et un mécanisme de consentement serait en place avant le dépôt de tout témoin.</p>
+        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca), exploité par CSM App Holdings, utilise le stockage local du navigateur pour enregistrer vos voyages (gateready_trips_data_v2), votre langue (gateready_lang) et vos préférences d’unités (lb/kg, °C/°F). Les sessions d’authentification utilisent les jetons essentiels de Firebase et les paiements utilisent le stockage sécurisé et les témoins essentiels anti-fraude de Stripe. GateReady ne déploie aucun témoin analytique ni aucun témoin publicitaire aujourd’hui (aucun suivi comportemental ni témoin de mesure n’est actif sans votre consentement). Si des témoins analytiques ou publicitaires étaient un jour introduits, nous mettrions à jour cette politique et mettrions en place un mécanisme de consentement explicite avant qu’un tel témoin ne soit déposé.</p>
         <p class="text-xs text-slate-600">Des questions ? Écrivez à <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
@@ -764,6 +775,15 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">12 décembre 2026 — Échelle de tenues, calculateur public, bibliothèque d’articles, partage révocable et rappels</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Échelle progressive de tenues et rotation par jour :</strong> Ajout des paliers <code>3-2-1</code> (&le;3 nuits), <code>3-3-3</code> (4–5 nuits) et <code>5-4-3-2-1</code> (6+ nuits), réduction avec accès à la lessive et rotation par jour reliée aux balances de bagages.</li>
+              <li><strong>Calculateur public de tenues (<a href="/fr/outfit-calculator/" class="underline font-semibold">/fr/outfit-calculator/</a>) :</strong> Nouvelle page bilingue calculant hauts, bas, couches et poids selon le nombre de nuits, la lessive et le type de séjour.</li>
+              <li><strong>Bibliothèque « Mes articles » et liens de partage révocables :</strong> Enregistrement manuel d’articles personnalisés avec poids exact réutilisables sur tous les voyages, et partage de liste en lecture seule révocable (sans aucune donnée personnelle ni Portefeuille) sur tous les forfaits.</li>
+              <li><strong>Rappels de départ et fenêtres passées (EN + FR) :</strong> L’en-tête de la cloche compte les alertes courriel planifiées et marque les envois dépassés comme « Fenêtre passée ».</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">10 décembre 2026 (Suivi) — Liens FAQ directs, poids Air Transat, unités cm et liens guides sur 112 calculateurs</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Liens Sun Country sans redirection et cohérence poids Air Transat :</strong> Liens FAQ et guides populaires dirigés directement vers <code>/fr/airlines/sun-country-airlines-baggage/</code> (zéro redirection 301) et alignement d’Air Transat sous aucune limite numérique stricte en cabine dans le vérificateur, la FAQ et l’analyseur de poids (article personnel inchangé à 17 &times; 12 &times; 5 po / 43 &times; 31 &times; 13 cm).</li>

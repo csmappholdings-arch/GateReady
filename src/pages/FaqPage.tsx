@@ -10,7 +10,7 @@ function renderAnswerText(answer: string, privacyHref: string): React.ReactNode 
   const privacyEnRegex = /^Privacy Policy \(\/privacy\/?\)$/;
   const privacyFrRegex = /^Politique de confidentialité \(\/fr\/privacy\/?\)$/;
   const tokenRegex = new RegExp(
-    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy/?\\)|Politique de confidentialité \\(/fr/privacy/?\\)|/(?:fr/)?(?:airlines/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)/)`,
+    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy/?\\)|Politique de confidentialité \\(/fr/privacy/?\\)|/(?:fr/)?(?:airlines/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight|outfit-calculator|packing-list-7-day)/)`,
     'g'
   );
   const parts = answer.split(tokenRegex);

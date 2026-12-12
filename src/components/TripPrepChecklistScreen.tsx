@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { Trip } from '../types/travel';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
+import { OutfitPlannerSection } from './OutfitPlannerSection';
 import { 
   CloudSun, 
   CloudRain, 
@@ -34,8 +35,6 @@ import {
   Moon,
   ShieldAlert,
   Copy,
-  Shirt,
-  PackageCheck,
   Receipt,
   Scale
 } from 'lucide-react';
@@ -108,13 +107,6 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
   const [isEditingDestination, setIsEditingDestination] = useState(false);
   const [addedItems, setAddedItems] = useState<Set<string>>(new Set());
   const [tripDays, setTripDays] = useState(5);
-
-  // Capsule Wardrobe Matrix State
-  const [capsuleTops, setCapsuleTops] = useState(5);
-  const [capsuleBottoms, setCapsuleBottoms] = useState(4);
-  const [capsuleLayers, setCapsuleLayers] = useState(3);
-  const [capsuleShoes, setCapsuleShoes] = useState(2);
-  const [capsuleAdded, setCapsuleAdded] = useState(false);
 
   // Customs Exemption Declared Value State
   const [purchasesDeclaredUSD, setPurchasesDeclaredUSD] = useState(240);
@@ -497,43 +489,12 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
     };
   }, [city, isFr]);
 
-  // Capsule Outfits Combination Formula
-  const possibleOutfitsCount = capsuleTops * capsuleBottoms * (capsuleLayers > 0 ? 2 : 1);
-
   const handleAddItemToCurrentBag = (itemName: string) => {
     const targetBagId = selectedBagId || trip.bags[0]?.id;
     if (!targetBagId) return;
 
     addItemToBag(trip.id, targetBagId, itemName, isFr ? 'Compartiment principal' : 'Main Compartment', 1);
     setAddedItems((prev) => new Set(prev).add(itemName));
-  };
-
-  const handlePackCapsuleWardrobe = () => {
-    const targetBagId = selectedBagId || trip.bags[0]?.id;
-    if (!targetBagId) return;
-
-    const capsuleItems = isFr
-      ? [
-          { name: `${capsuleTops}× Hauts interchangeables (polos, t-shirts, chemises)`, qty: capsuleTops, category: 'Clothing' },
-          { name: `${capsuleBottoms}× Bas neutres (pantalons, chinos, jupes)`, qty: capsuleBottoms, category: 'Clothing' },
-          { name: `${capsuleLayers}× Couches polyvalentes (pull, veste)`, qty: capsuleLayers, category: 'Clothing' },
-          { name: `${capsuleShoes}× Paires de chaussures de voyage`, qty: capsuleShoes, category: 'Clothing' },
-          { name: `${tripDays}× Paires de sous-vêtements et chaussettes mérinos`, qty: tripDays, category: 'Clothing' }
-        ]
-      : [
-          { name: `${capsuleTops}x Mix-and-Match Tops (Polos, Tees, Shirts)`, qty: capsuleTops, category: 'Clothing' },
-          { name: `${capsuleBottoms}x Neutral Bottoms (Pants, Chinos, Skirts)`, qty: capsuleBottoms, category: 'Clothing' },
-          { name: `${capsuleLayers}x Versatile Layering Pieces (Sweater, Jacket)`, qty: capsuleLayers, category: 'Clothing' },
-          { name: `${capsuleShoes}x Pairs Travel Footwear (Walkers + Dress)`, qty: capsuleShoes, category: 'Clothing' },
-          { name: `${tripDays}x Pairs Underwear & Merino Socks`, qty: tripDays, category: 'Clothing' }
-        ];
-
-    capsuleItems.forEach((item) => {
-      addItemToBag(trip.id, targetBagId, item.name, isFr ? 'Compartiment principal' : 'Main Compartment', item.qty);
-    });
-
-    setCapsuleAdded(true);
-    setTimeout(() => setCapsuleAdded(false), 3500);
   };
 
   const toggleCheck = (key: string) => {
@@ -924,119 +885,9 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
       </div>
 
       {/* ============================================================== */}
-      {/* 2. CAPSULE WARDROBE / OUTFIT MATRIX CALCULATOR (NEW)           */}
+      {/* 2. CAPSULE WARDROBE LADDER & PER-DAY ROTATION                  */}
       {/* ============================================================== */}
-      <div className="rounded-3xl border border-fuchsia-200/80 dark:border-fuchsia-900/80 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-sm space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-fuchsia-50 dark:border-fuchsia-950/60">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-400 flex items-center justify-center shrink-0 border border-fuchsia-200/80 dark:border-fuchsia-800/80">
-              <Shirt className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-                <span>{isFr ? 'Garde-robe capsule et matrice de tenues' : 'Capsule Wardrobe & Outfit Matrix'}</span>
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-fuchsia-100 dark:bg-fuchsia-950 text-fuchsia-700 dark:text-fuchsia-300">
-                  {possibleOutfitsCount} {isFr ? 'tenues générées' : 'Outfits Generated'}
-                </span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isFr ? (
-                  <>Optimisez vos combinaisons grâce à la matrice 5-4-3-2-1 pour {tripDays} jours à <strong className="text-fuchsia-600 dark:text-fuchsia-300">{city}</strong>.</>
-                ) : (
-                  <>Maximize clothing combinations using the 5-4-3-2-1 travel matrix for {tripDays} days in <strong className="text-fuchsia-600 dark:text-fuchsia-300">{city}</strong>.</>
-                )}
-              </p>
-            </div>
-          </div>
-
-          <button
-            type="button"
-            onClick={handlePackCapsuleWardrobe}
-            className="h-9 px-4 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 hover:to-purple-500 active:scale-95 text-white text-xs font-black uppercase tracking-wider flex items-center gap-1.5 shadow-md shadow-fuchsia-600/20 cursor-pointer"
-          >
-            <PackageCheck className="w-4 h-4" />
-            <span>
-              {capsuleAdded
-                ? (isFr ? 'Ajouté au bagage !' : 'Added to Bag!')
-                : (isFr ? 'Emballer la capsule' : 'Pack Capsule into Bag')}
-            </span>
-          </button>
-        </div>
-
-        {/* Interactive Matrix Steppers */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>{isFr ? 'Hauts et chemises :' : 'Tops & Shirts:'}</span>
-              <div className="flex items-center gap-1 bg-white dark:bg-slate-900 rounded-lg border border-slate-300 dark:border-slate-700 p-0.5">
-                <button onClick={() => setCapsuleTops(p => Math.max(1, p - 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">-</button>
-                <span className="px-1.5 font-black text-slate-900 dark:text-white text-xs">{capsuleTops}</span>
-                <button onClick={() => setCapsuleTops(p => Math.min(10, p + 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">+</button>
-              </div>
-            </div>
-            <p className="text-[10px] text-slate-400 mt-2">{isFr ? 'Base multiplicatrice pantalons/jupes' : 'Pants/shorts multiplier base'}</p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>{isFr ? 'Bas / pantalons :' : 'Bottoms / Pants:'}</span>
-              <div className="flex items-center gap-1 bg-white dark:bg-slate-900 rounded-lg border border-slate-300 dark:border-slate-700 p-0.5">
-                <button onClick={() => setCapsuleBottoms(p => Math.max(1, p - 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">-</button>
-                <span className="px-1.5 font-black text-slate-900 dark:text-white text-xs">{capsuleBottoms}</span>
-                <button onClick={() => setCapsuleBottoms(p => Math.min(8, p + 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">+</button>
-              </div>
-            </div>
-            <p className="text-[10px] text-slate-400 mt-2">{isFr ? 'Chinos, jeans, jupes' : 'Chinos, jeans, skirts'}</p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>{isFr ? 'Couches :' : 'Layer Pieces:'}</span>
-              <div className="flex items-center gap-1 bg-white dark:bg-slate-900 rounded-lg border border-slate-300 dark:border-slate-700 p-0.5">
-                <button onClick={() => setCapsuleLayers(p => Math.max(0, p - 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">-</button>
-                <span className="px-1.5 font-black text-slate-900 dark:text-white text-xs">{capsuleLayers}</span>
-                <button onClick={() => setCapsuleLayers(p => Math.min(5, p + 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">+</button>
-              </div>
-            </div>
-            <p className="text-[10px] text-slate-400 mt-2">{isFr ? 'Pull, cardigan, veste' : 'Sweater, cardigan, jacket'}</p>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-800">
-            <div className="flex items-center justify-between text-xs font-bold text-slate-500">
-              <span>{isFr ? 'Paires de chaussures :' : 'Pairs of Shoes:'}</span>
-              <div className="flex items-center gap-1 bg-white dark:bg-slate-900 rounded-lg border border-slate-300 dark:border-slate-700 p-0.5">
-                <button onClick={() => setCapsuleShoes(p => Math.max(1, p - 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">-</button>
-                <span className="px-1.5 font-black text-slate-900 dark:text-white text-xs">{capsuleShoes}</span>
-                <button onClick={() => setCapsuleShoes(p => Math.min(4, p + 1))} className="w-5 h-5 flex items-center justify-center font-bold text-xs">+</button>
-              </div>
-            </div>
-            <p className="text-[10px] text-slate-400 mt-2">{isFr ? 'Marche + souper habillé' : 'Walkers + dinner shoes'}</p>
-          </div>
-        </div>
-
-        {/* Matrix Result Banner */}
-        <div className="p-4 rounded-2xl bg-fuchsia-50/70 dark:bg-fuchsia-950/30 border border-fuchsia-200 dark:border-fuchsia-900/60 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <span className="text-[11px] font-bold uppercase tracking-wider text-fuchsia-800 dark:text-fuchsia-300 block">
-              {isFr ? 'Matrice mathématique capsule' : 'Capsule Mathematical Matrix'}
-            </span>
-            <p className="text-xs text-slate-700 dark:text-slate-300 mt-0.5">
-              {isFr ? (
-                <>
-                  {capsuleTops} hauts × {capsuleBottoms} bas {capsuleLayers > 0 ? '× 2 couches' : ''} = <strong className="text-fuchsia-700 dark:text-fuchsia-300 text-sm font-black">{possibleOutfitsCount} tenues uniques</strong> avec seulement {capsuleTops + capsuleBottoms + capsuleLayers + capsuleShoes} articles emballés !
-                </>
-              ) : (
-                <>
-                  {capsuleTops} Tops × {capsuleBottoms} Bottoms {capsuleLayers > 0 ? `× 2 Layers` : ''} = <strong className="text-fuchsia-700 dark:text-fuchsia-300 text-sm font-black">{possibleOutfitsCount} unique outfits</strong> from just {capsuleTops + capsuleBottoms + capsuleLayers + capsuleShoes} packed items!
-                </>
-              )}
-            </p>
-          </div>
-          <span className="text-[11px] font-bold text-purple-700 dark:text-purple-300 bg-white dark:bg-slate-900 px-3 py-1.5 rounded-xl border border-fuchsia-200 dark:border-fuchsia-800 shadow-2xs shrink-0">
-            {isFr ? `Couvre ${tripDays} jours sans répétition` : `Covers ${tripDays} Days with 0 Repetitions`}
-          </span>
-        </div>
-      </div>
+      <OutfitPlannerSection trip={trip} targetBagId={selectedBagId} />
 
       {/* ============================================================== */}
       {/* 3. TRAVEL CASH & DIGITAL PAYMENT ADVISOR                       */}

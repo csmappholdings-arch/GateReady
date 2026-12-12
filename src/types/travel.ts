@@ -312,7 +312,60 @@ export interface PackingItem {
   isPacked: boolean;
   category?: string;
   customWeightLbs?: number;
+  personalItemId?: string;
   packedFor?: string; // e.g. "Mom", "Dad", "Emma (Child)", "Liam (Toddler)"
+}
+
+export interface PersonalItem {
+  id: string;
+  userId?: string;
+  name: string;
+  weightLbs: number;
+  category?: string;
+  notes?: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface TripOutfitPlan {
+  nights: number;
+  hasLaundry: boolean;
+  tripType: 'casual' | 'business' | 'warm' | 'cool';
+  days: Array<{
+    dayNumber: number;
+    topId: string;
+    bottomId: string;
+    layerId: string | null;
+  }>;
+  updatedAt: string;
+}
+
+export interface SharedPackingListBag {
+  id: string;
+  type: BagType;
+  label: string;
+  items: Array<{
+    id: string;
+    name: string;
+    quantity: number;
+    location: string;
+    isPacked: boolean;
+    packedFor?: string;
+  }>;
+}
+
+export interface SharedPackingList {
+  token: string;
+  ownerUid: string;
+  tripId: string;
+  tripName: string;
+  travelType: TravelType;
+  companyName: string;
+  destinationCity?: string;
+  departureDate?: string;
+  bags: SharedPackingListBag[];
+  createdAt: string;
+  updatedAt: string;
 }
 
 export type TravelerCategory = 'ADULT' | 'CHILD' | 'INFANT';
@@ -469,6 +522,8 @@ export interface Trip {
   travelDocuments?: TravelDocumentChecklist;
   passportExpiryDate?: string; // Optional passport expiry (YYYY-MM-DD) for 6-month rule verification
   modeProfiles?: Partial<Record<TravelType, ModeProfile>>;
+  outfitPlan?: TripOutfitPlan;
+  shareToken?: string;
   isArchived?: boolean;
   sharedWith?: SharedTripMember[];
   isDemo?: boolean;

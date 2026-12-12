@@ -52,6 +52,7 @@ import { getLiquidsPassLabel } from '../constants/uiLabels';
 import { getCarrierCarryOnPolicy, computeBagWeightStatus, computeCombinedCabinWeightStatus, getItemDisplayedWeight, round1, LBS_TO_KG } from '../utils/bagWeightAnalysis';
 import { RebalanceBagsModal } from './RebalanceBagsModal';
 import { RebalanceUpgradeModal } from './RebalanceUpgradeModal';
+import { PersonalItemsModal } from './PersonalItemsModal';
 
 interface BaggageScreenProps {
   trip: Trip;
@@ -91,6 +92,7 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
   const [bagToEdit, setBagToEdit] = useState<Bag | null>(null);
   const [showQrModalForBag, setShowQrModalForBag] = useState<Bag | null>(null);
   const [showPresetsModal, setShowPresetsModal] = useState(false);
+  const [showPersonalItemsModal, setShowPersonalItemsModal] = useState(false);
   const [showTarePresetsModal, setShowTarePresetsModal] = useState(false);
   const [showAddItemModal, setShowAddItemModal] = useState(false);
   const [showPrintModal, setShowPrintModal] = useState(false);
@@ -459,6 +461,16 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           >
             <Scale className="w-3.5 h-3.5 text-purple-600" />
             <span>{isFr ? 'Poids à vide (tare)' : 'Tare Presets'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => setShowPersonalItemsModal(true)}
+            className="h-9 px-3 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-900 text-purple-700 dark:text-purple-300 text-xs font-bold hover:bg-purple-50 transition-colors cursor-pointer flex items-center gap-1.5 shadow-2xs"
+            title={isFr ? 'Gérer vos articles avec poids personnalisés' : 'Manage your custom-weight personal items'}
+          >
+            <Scale className="w-3.5 h-3.5 text-purple-600" />
+            <span>{isFr ? 'Mes articles' : 'My items'}</span>
           </button>
 
           <button
@@ -1524,6 +1536,13 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           }
         />
       )}
+      {/* Personal Items Library Modal */}
+      <PersonalItemsModal
+        isOpen={showPersonalItemsModal}
+        onClose={() => setShowPersonalItemsModal(false)}
+        trip={trip}
+        defaultBagId={activeBag?.id}
+      />
     </div>
   );
 };

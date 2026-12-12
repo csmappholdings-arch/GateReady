@@ -122,6 +122,11 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 </a>
               </li>
               <li>
+                <a href={lPath('/outfit-calculator/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}
+                </a>
+              </li>
+              <li>
                 <a href={lPath('/tare-weight/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Guide'}
                 </a>

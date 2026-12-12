@@ -361,6 +361,36 @@ async function prerender() {
     'fr-CA'
   );
 
+  writeRedirectHtml(
+    path.join(distDir, 'plans'),
+    'https://gateready.ca/pricing/',
+    'Redirect: Plans & Pricing – GateReady',
+    'Plans & Pricing',
+    'en-CA'
+  );
+  writeRedirectHtml(
+    path.join(distDir, 'fr', 'plans'),
+    'https://gateready.ca/fr/pricing/',
+    'Redirection : Tarifs et forfaits – GateReady',
+    'Tarifs et forfaits',
+    'fr-CA'
+  );
+
+  writeRedirectHtml(
+    path.join(distDir, 'checkout'),
+    'https://gateready.ca/pricing/',
+    'Redirect: Plans & Checkout – GateReady',
+    'Plans & Pricing',
+    'en-CA'
+  );
+  writeRedirectHtml(
+    path.join(distDir, 'fr', 'checkout'),
+    'https://gateready.ca/fr/pricing/',
+    'Redirection : Tarifs et paiement – GateReady',
+    'Tarifs et forfaits',
+    'fr-CA'
+  );
+
   // Sync llms.txt Cash-or-Card country count & Cabin Intel counts dynamically in dist/llms.txt
   const publicLlmsPath = path.resolve(__dirname, '..', 'public', 'llms.txt');
   const distLlmsPath = path.join(distDir, 'llms.txt');

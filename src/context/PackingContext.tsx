@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { Trip, Bag, BagType, BagMaterial, WeightUnit, DepartureReminder, JoinedOwner, getBagEmptyWeightLbs, getUpdatedBagLabelForType, TravelType } from '../types/travel';
+import { Trip, Bag, BagType, BagMaterial, WeightUnit, DepartureReminder, JoinedOwner, PersonalItem, TripOutfitPlan, getBagEmptyWeightLbs, getUpdatedBagLabelForType, TravelType } from '../types/travel';
 import { initialTrips } from '../data/seedTrips';
 import { getDefaultDepartureReminders } from '../data/defaultReminders';
 import { useAuth } from './AuthContext';
@@ -7,8 +7,14 @@ import {
   subscribeToUserTrips, 
   saveTripToCloud, 
   deleteTripFromCloud, 
-  syncLocalTripsToCloud 
+  syncLocalTripsToCloud,
+  subscribeToPersonalItems,
+  savePersonalItemToCloud,
+  deletePersonalItemFromCloud,
+  publishSharedPackingList,
+  revokeSharedPackingList
 } from '../lib/firebase';
+import { generateShareToken, isValidShareTokenFormat } from '../utils/sharedListSanitizer';
 import {
   subscribeToJoinedOwners,
   subscribeToOwnerSharedTrips,
@@ -88,7 +94,9 @@ interface PackingContextType {
     name: string,
     location: string,
     quantity: number,
-    packedFor?: string
+    packedFor?: string,
+    customWeightLbs?: number,
+    personalItemId?: string
   ) => void;
   toggleItemPacked: (tripId: string, bagId: string, itemId: string) => void;
   removeItem: (tripId: string, bagId: string, itemId: string) => void;
@@ -106,8 +114,20 @@ interface PackingContextType {
   updateItemPacker: (tripId: string, bagId: string, itemId: string, packedFor: string) => void;
   updateTripDetails: (
     tripId: string,
-    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'isArchived' | 'sharedWith'>>
+    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>
   ) => Promise<Trip>;
+  personalItems: PersonalItem[];
+  personalItemsLoading: boolean;
+  savePersonalItem: (input: {
+    id?: string;
+    name: string;
+    weightLbs: number;
+    category?: string;
+    notes?: string;
+  }) => Promise<PersonalItem>;
+  deletePersonalItem: (itemId: string) => Promise<void>;
+  createOrRegenerateShareLink: (tripId: string, options?: { regenerate?: boolean }) => Promise<string>;
+  revokeShareLink: (tripId: string) => Promise<void>;
   refreshActiveTrip: () => void;
   updateLuggageTag: (
     tripId: string,
@@ -251,6 +271,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [activePackerFilter, setActivePackerFilter] = useState<string>('ALL');
   const [cloudSyncStatus, setCloudSyncStatus] = useState<CloudSyncStatus>(user ? 'syncing' : 'guest');
   const [lastSyncedAt, setLastSyncedAt] = useState<Date | null>(null);
+  const [personalItems, setPersonalItems] = useState<PersonalItem[]>([]);
+  const [personalItemsLoading, setPersonalItemsLoading] = useState<boolean>(false);
 
   const [weightUnit, setWeightUnit] = useState<WeightUnit>(() => {
     try {
@@ -479,6 +501,42 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     return () => unsubscribe();
   }, [user]);
+
+  // Subscribe to signed-in user's Personal Item Library ("My items")
+  useEffect(() => {
+    if (!user?.uid) {
+      setPersonalItems([]);
+      setPersonalItemsLoading(false);
+      return;
+    }
+
+    const cacheKey = `gateready_personal_items_v1_${user.uid}`;
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      if (cached) {
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          setPersonalItems(parsed);
+        }
+      }
+    } catch {}
+
+    setPersonalItemsLoading(true);
+    const unsub = subscribeToPersonalItems(
+      user.uid,
+      (items) => {
+        setPersonalItems(items);
+        setPersonalItemsLoading(false);
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(items));
+        } catch {}
+      },
+      () => {
+        setPersonalItemsLoading(false);
+      }
+    );
+    return () => unsub();
+  }, [user?.uid]);
 
   // Keep owner's /users/{uid}/shared_index/trips synced with non-demo trip IDs
   const lastSharedIndexKeyRef = useRef<string>('');
@@ -711,6 +769,13 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         }, 500);
         setCloudSyncStatus('synced');
         setLastSyncedAt(new Date());
+        if (
+          updatedTrip.shareToken &&
+          isValidShareTokenFormat(updatedTrip.shareToken) &&
+          targetOwnerUid === user.uid
+        ) {
+          publishSharedPackingList(updatedTrip.shareToken, user.uid, updatedTrip).catch(() => {});
+        }
       })
       .catch((err: any) => {
         console.warn('Error saving trip to cloud:', err);
@@ -1154,6 +1219,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (sharedTripsRef.current.some((t) => t.id === tripId)) {
       return;
     }
+    const targetTrip = tripsRef.current.find((t) => t.id === tripId);
     recordDeletedTripId(tripId);
 
     // Clean local storage immediately so reload cannot restore it
@@ -1184,6 +1250,9 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (user) {
       setCloudSyncStatus('syncing');
       try {
+        if (targetTrip?.shareToken && isValidShareTokenFormat(targetTrip.shareToken)) {
+          await revokeSharedPackingList(targetTrip.shareToken).catch(() => {});
+        }
         await deleteTripFromCloud(user.uid, tripId);
         setCloudSyncStatus('synced');
         setLastSyncedAt(new Date());
@@ -1214,7 +1283,9 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     name: string,
     location: string,
     quantity: number,
-    packedFor?: string
+    packedFor?: string,
+    customWeightLbs?: number,
+    personalItemId?: string
   ) => {
     if (!name.trim()) return;
 
@@ -1229,7 +1300,11 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           location: location.trim(),
           quantity: Math.max(1, quantity),
           isPacked: false,
-          packedFor: targetPacker
+          packedFor: targetPacker,
+          ...(typeof customWeightLbs === 'number' && Number.isFinite(customWeightLbs) && customWeightLbs >= 0
+            ? { customWeightLbs }
+            : {}),
+          ...(personalItemId ? { personalItemId } : {})
         };
         return {
           ...bag,
@@ -1507,7 +1582,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateTripDetails = async (
     tripId: string,
-    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'isArchived' | 'sharedWith'>>
+    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>
   ): Promise<Trip> => {
     const isSharedTrip = sharedTripsRef.current.some((t) => t.id === tripId);
     let targetTrip =
@@ -1556,6 +1631,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...(details.familyMembers !== undefined ? { familyMembers: details.familyMembers } : {}),
       ...(details.travelerMembers !== undefined ? { travelerMembers: details.travelerMembers } : {}),
       ...(details.travelDocuments !== undefined ? { travelDocuments: details.travelDocuments } : {}),
+      ...(details.outfitPlan !== undefined ? { outfitPlan: details.outfitPlan } : {}),
+      ...(details.shareToken !== undefined ? { shareToken: details.shareToken } : {}),
       ...(details.isArchived !== undefined ? { isArchived: details.isArchived } : {}),
       ...(details.sharedWith !== undefined ? { sharedWith: details.sharedWith } : {})
     };
@@ -1594,6 +1671,13 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       setCloudSyncStatus('syncing');
       try {
         await saveTripToCloud(targetOwnerUid, updated);
+        if (
+          updated.shareToken &&
+          isValidShareTokenFormat(updated.shareToken) &&
+          targetOwnerUid === user.uid
+        ) {
+          publishSharedPackingList(updated.shareToken, user.uid, updated).catch(() => {});
+        }
         setTimeout(() => {
           const cur = recentLocalUpdatesRef.current.get(tripId);
           if (cur && cur.trip === updated) {
@@ -1791,6 +1875,116 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }));
   };
 
+  const savePersonalItem = async (input: {
+    id?: string;
+    name: string;
+    weightLbs: number;
+    category?: string;
+    notes?: string;
+  }): Promise<PersonalItem> => {
+    if (!user?.uid) {
+      throw new Error(isFr ? 'Veuillez vous connecter pour enregistrer vos articles personnels.' : 'Please sign in to save personal items.');
+    }
+    const cleanName = input.name.trim();
+    if (!cleanName) {
+      throw new Error(isFr ? 'Veuillez entrer un nom d’article.' : 'Please enter an item name.');
+    }
+    const cleanWeight = Math.max(0, Math.min(500, Number(input.weightLbs) || 0));
+    const nowIso = new Date().toISOString();
+    const existing = input.id ? personalItems.find((i) => i.id === input.id) : undefined;
+    const itemId = existing?.id || input.id || `pitem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    const nextItem: PersonalItem = {
+      id: itemId,
+      userId: user.uid,
+      name: cleanName,
+      weightLbs: cleanWeight,
+      ...(input.category?.trim() ? { category: input.category.trim() } : {}),
+      ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
+      createdAt: existing?.createdAt || nowIso,
+      updatedAt: nowIso
+    };
+
+    const nextList = existing
+      ? personalItems.map((i) => (i.id === itemId ? nextItem : i))
+      : [...personalItems, nextItem];
+    nextList.sort((a, b) => a.name.localeCompare(b.name));
+    setPersonalItems(nextList);
+    try {
+      localStorage.setItem(`gateready_personal_items_v1_${user.uid}`, JSON.stringify(nextList));
+    } catch {}
+
+    await savePersonalItemToCloud(user.uid, nextItem);
+
+    // Sync edited weight/name across any packed items referencing this personal item ID
+    const affectedTrips = tripsRef.current.filter((t) =>
+      t.bags.some((b) => b.items.some((it) => it.personalItemId === itemId))
+    );
+    for (const trip of affectedTrips) {
+      applyTripMutation(trip.id, (cur) => ({
+        ...cur,
+        bags: cur.bags.map((bag) => ({
+          ...bag,
+          items: bag.items.map((it) =>
+            it.personalItemId === itemId
+              ? { ...it, name: nextItem.name, customWeightLbs: nextItem.weightLbs }
+              : it
+          )
+        }))
+      }));
+    }
+
+    return nextItem;
+  };
+
+  const deletePersonalItem = async (itemId: string): Promise<void> => {
+    if (!user?.uid || !itemId) return;
+    const nextList = personalItems.filter((i) => i.id !== itemId);
+    setPersonalItems(nextList);
+    try {
+      localStorage.setItem(`gateready_personal_items_v1_${user.uid}`, JSON.stringify(nextList));
+    } catch {}
+    await deletePersonalItemFromCloud(user.uid, itemId);
+  };
+
+  const createOrRegenerateShareLink = async (
+    tripId: string,
+    options?: { regenerate?: boolean }
+  ): Promise<string> => {
+    if (!user?.uid) {
+      throw new Error(isFr ? 'Veuillez vous connecter pour créer un lien de partage.' : 'Please sign in to create a share link.');
+    }
+    const targetTrip = tripsRef.current.find((t) => t.id === tripId);
+    if (!targetTrip) {
+      throw new Error(isFr ? 'Voyage introuvable.' : 'Trip not found.');
+    }
+    if (targetTrip.ownerUid && targetTrip.ownerUid !== user.uid) {
+      throw new Error(isFr ? 'Seul le propriétaire du voyage peut gérer ce lien.' : 'Only the trip owner can manage this share link.');
+    }
+    const previousToken = targetTrip.shareToken;
+    if (options?.regenerate && previousToken && isValidShareTokenFormat(previousToken)) {
+      await revokeSharedPackingList(previousToken);
+    }
+    const nextToken =
+      !options?.regenerate && previousToken && isValidShareTokenFormat(previousToken)
+        ? previousToken
+        : generateShareToken();
+
+    const updatedTrip = await updateTripDetails(tripId, { shareToken: nextToken });
+    await publishSharedPackingList(nextToken, user.uid, updatedTrip);
+    return nextToken;
+  };
+
+  const revokeShareLink = async (tripId: string): Promise<void> => {
+    if (!user?.uid) return;
+    const targetTrip = tripsRef.current.find((t) => t.id === tripId);
+    if (!targetTrip) return;
+    if (targetTrip.shareToken && isValidShareTokenFormat(targetTrip.shareToken)) {
+      await revokeSharedPackingList(targetTrip.shareToken);
+    }
+    await updateTripDetails(tripId, { shareToken: '' });
+  };
+
   return (
     <PackingContext.Provider
       value={{
@@ -1847,7 +2041,13 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         toggleDepartureReminder,
         addCustomReminder,
         removeDepartureReminder,
-        clearAllTripsLocalAndState
+        clearAllTripsLocalAndState,
+        personalItems,
+        personalItemsLoading,
+        savePersonalItem,
+        deletePersonalItem,
+        createOrRegenerateShareLink,
+        revokeShareLink
       }}
     >
       {children}

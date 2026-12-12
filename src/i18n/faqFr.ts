@@ -393,7 +393,7 @@ export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
     id: 'empty-suitcase-tare-impact',
     question: 'Combien pèse une valise vide avant même de la remplir ?',
     answer:
-      'Le poids à vide (tare) moyen est de 1,5 à 3,0 lb pour un sac à dos personnel, 5,5 lb pour une valise de cabine en tissu, 7,0 lb pour une valise rigide de cabine et 8,5 à 10,5 lb pour une grande valise enregistrée (/fr/tare-weight/).'
+      'Le poids à vide (tare) moyen est de 1,5 à 3,0 lb pour un sac à dos personnel, 5,5 lb pour une valise de cabine en tissu, 7,0 lb pour une valise rigide de cabine et 8,5 à 10,5 lb pour une grande valise enregistrée (/fr/tare-weight/). Pour alléger vos vêtements sur tout séjour de 1 à 30 nuits, essayez notre /fr/outfit-calculator/.'
   },
   {
     id: 'calculator-estimate-accuracy',
@@ -406,5 +406,23 @@ export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
     question: 'Pourquoi Spirit Airlines porte-t-elle la mention Archivée dans GateReady ?',
     answer:
       'Spirit Airlines a cessé ses vols le 2 mai 2026 ; GateReady conserve sa fiche uniquement à titre de référence historique archivée parmi nos 56 entrées de politiques aériennes (55 transporteurs actifs + 1 guide archivé).'
+  }
+];
+
+export const OUTFIT_CALCULATOR_FAQS_FR: PlainFaqItem[] = [
+  {
+    question: 'Combien de tenues faut-il emporter pour 3, 5 ou 7 nuits ?',
+    answer:
+      'Utilisez la formule 3-2-1 pour 1 à 3 nuits (3 hauts, 2 bas, 1 couche), la méthode 3-3-3 pour 4 à 5 nuits (3 hauts, 3 bas, 3 couches) et la capsule 5-4-3-2-1 pour 6 nuits ou plus (5 hauts, 4 bas, 3 couches, 2 paires de chaussures et 1 tenue habillée ou maillot).'
+  },
+  {
+    question: 'Comment la lessive à mi-parcours réduit-elle les quantités ?',
+    answer:
+      'Faire une lessive en milieu de séjour réduit les pièces à emporter et le poids du bagage : un séjour loisirs de 4 nuits passe par exemple de 3 hauts, 3 bas, 3 couches et 5 paires de sous-vêtements à 2 hauts, 2 bas, 2 couches et 3 paires, économisant ~2,9 lb.'
+  },
+  {
+    question: 'La rotation par jour met-elle à jour les balances de bagages dans GateReady ?',
+    answer:
+      'Oui. Dans toute liste de voyage, réattribuer un haut, un bas ou une couche d’un jour à l’autre actualise immédiatement les quantités requises et alimente les balances de poids avec déduction de tare.'
   }
 ];

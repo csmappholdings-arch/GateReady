@@ -38,8 +38,20 @@ import {
 import {
   computeBagWeightStatus,
   computeCombinedCabinWeightStatus,
+  getBagWeightBreakdown,
   getCarrierCarryOnPolicy
 } from '../src/utils/bagWeightAnalysis';
+import {
+  computeOutfitLadder,
+  createDefaultRotationDays,
+  computeRotationCounts,
+  buildCapsuleBagEntries
+} from '../src/utils/outfitLadder';
+import {
+  buildSharedPackingListPayload,
+  generateShareToken,
+  isValidShareTokenFormat
+} from '../src/utils/sharedListSanitizer';
 import { computeRebalanceSuggestions } from '../src/utils/rebalanceAlgorithm';
 import { scanItemForLiquids } from '../src/utils/liquidScanner';
 import { FLAIR_BAGGAGE_FAQS } from '../src/data/airlineGuideSections';
@@ -66,6 +78,11 @@ import { computeCountdown } from '../src/utils/countdownUtils';
 import type { Bag, Trip } from '../src/types/travel';
 import { FUNNEL_EVENT_NAMES, sanitizeAnalyticsParams } from '../src/utils/analytics';
 import { computeConversionFunnelReport } from '../src/utils/conversionReport';
+import {
+  getRemindersHeaderStatus,
+  resolveNotificationDisplayStatus
+} from '../src/components/NotificationsModal';
+import type { ScheduledDepartureAlert } from '../src/utils/notifications';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -677,15 +694,15 @@ check('Dec 9 SEO deliverables (39 audited / 17 unverified personal item, 112 cal
   assert.equal(faqSchemaEn?.mainEntity?.length, 27, 'EN FAQPage JSON-LD must have 27 questions');
   assert.equal(faqSchemaFr?.mainEntity?.length, 27, 'FR FAQPage JSON-LD must have 27 questions');
 
-  // Sitemaps exact 274 trailing-slash URLs
+  // Sitemaps exact 276 trailing-slash URLs
   const enSitemap = readRepoFile('public/sitemap-en.xml');
   const frSitemap = readRepoFile('public/sitemap-fr.xml');
   const extractLocs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   const enLocs = extractLocs(enSitemap);
   const frLocs = extractLocs(frSitemap);
-  assert.equal(enLocs.length, 137, `sitemap-en.xml must have 137 URLs, got ${enLocs.length}`);
-  assert.equal(frLocs.length, 137, `sitemap-fr.xml must have 137 URLs, got ${frLocs.length}`);
-  assert.equal(new Set([...enLocs, ...frLocs]).size, 274, 'Combined EN+FR sitemaps must have 274 unique URLs');
+  assert.equal(enLocs.length, 138, `sitemap-en.xml must have 138 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 138, `sitemap-fr.xml must have 138 URLs, got ${frLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs]).size, 276, 'Combined EN+FR sitemaps must have 276 unique URLs');
   for (const url of [...enLocs, ...frLocs]) {
     assert.ok(url.endsWith('/'), `Sitemap URL missing trailing slash: ${url}`);
   }
@@ -891,6 +908,11 @@ check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique title
   assert.equal(resolveSingleHopCanonicalRedirect('/FR'), '/fr/');
   assert.equal(resolveSingleHopCanonicalRedirect('/FR/Pricing'), '/fr/pricing/');
   assert.equal(resolveSingleHopCanonicalRedirect('/Guides'), '/airlines/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/plans'), '/pricing/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/PLANS/'), '/pricing/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/fr/plans'), '/fr/pricing/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/checkout'), '/pricing/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/fr/checkout', '?tier=GOLD'), '/fr/pricing/?tier=GOLD');
   assert.equal(resolveSingleHopCanonicalRedirect('/Airlines/Air-Canada-Baggage'), '/airlines/air-canada-baggage/');
   assert.equal(
     resolveSingleHopCanonicalRedirect('/AIRLINES/FLAIR-AIRLINES-BAGGAGE-CALCULATOR', '?foo=bar'),
@@ -898,6 +920,14 @@ check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique title
   );
   assert.equal(resolveSingleHopCanonicalRedirect('/airlines/air-canada-baggage/'), null);
   assert.equal(resolveSingleHopCanonicalRedirect('/fr/pricing/'), null);
+
+  const enPricingSsr = getPageHtmlContent('/pricing/', 'en-CA');
+  assert.ok(enPricingSsr, 'Missing EN /pricing/ SSR');
+  assert.ok(enPricingSsr.bodyHtml.includes('Free (CA$0)'), 'EN /pricing/ SSR must render Free (CA$0)');
+  assert.ok(enPricingSsr.bodyHtml.includes('Silver (CA$1.99/mo · CA$19.99/yr)'), 'EN /pricing/ SSR must render Silver CA$1.99');
+  assert.ok(enPricingSsr.bodyHtml.includes('Gold (CA$3.99/mo · CA$29.99/yr)'), 'EN /pricing/ SSR must render Gold CA$3.99');
+  assert.ok(enPricingSsr.bodyHtml.includes('Platinum (CA$4.99/mo · CA$39.99/yr)'), 'EN /pricing/ SSR must render Platinum CA$4.99');
+  assert.equal(/\(CA\d/.test(enPricingSsr.bodyHtml), false, 'EN /pricing/ SSR must never strip $ after CA');
 
   // 2. Mobile viewport & image dimensions & robots.txt
   const indexHtml = readRepoFile('index.html');
@@ -922,7 +952,7 @@ check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique title
     ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
-  assert.equal(baseRoutes.length, 137, `Expected 137 base routes, got ${baseRoutes.length}`);
+  assert.equal(baseRoutes.length, 138, `Expected 138 base routes, got ${baseRoutes.length}`);
 
   const canonicalUrlPaths = new Set<string>();
   for (const l of ['en-CA', 'fr-CA'] as AppLang[]) {
@@ -1242,6 +1272,239 @@ check('Phase 5 conversion optimization (all 10 funnel events, PII scrubbing, nul
 
   const returnSrc = readRepoFile('src/pages/ReturnPage.tsx');
   assert.ok(returnSrc.includes("'payment_succeeded'") && returnSrc.includes("currency: 'CAD'"), 'ReturnPage must emit payment_succeeded in CAD without PII');
+});
+
+check('Dec 12 alerts bell wording, past-window display status & changelog parity', () => {
+  const nowMs = Date.parse('2026-12-12T12:00:00.000Z');
+  const makeAlert = (overrides: Partial<ScheduledDepartureAlert>): ScheduledDepartureAlert => ({
+    markKey: 't1::2026-12-30::14_DAYS',
+    tripId: 't1',
+    tripName: 'Montreal Winter Trip',
+    destination: 'Montreal',
+    departureIso: '2026-12-30T14:00:00.000Z',
+    trigger: '14_DAYS',
+    scheduledAtIso: '2026-12-16T14:00:00.000Z',
+    channel: 'EMAIL',
+    status: 'SCHEDULED',
+    ...overrides
+  });
+
+  // 1. Scheduled email alerts present -> header counts them and never claims "All caught up"
+  const activeAlerts = [
+    makeAlert({ trigger: '14_DAYS', scheduledAtIso: '2026-12-16T14:00:00.000Z', status: 'SCHEDULED' }),
+    makeAlert({ trigger: '7_DAYS', scheduledAtIso: '2026-12-23T14:00:00.000Z', status: 'SCHEDULED' }),
+    makeAlert({ trigger: '3_DAYS', scheduledAtIso: '2026-12-27T14:00:00.000Z', status: 'SCHEDULED' }),
+    makeAlert({ trigger: '24_HOURS', scheduledAtIso: '2026-12-29T14:00:00.000Z', status: 'SCHEDULED' })
+  ];
+  const enScheduledHeader = getRemindersHeaderStatus({
+    isFr: false,
+    unreadCount: 0,
+    notificationsCount: 0,
+    scheduledAlerts: activeAlerts
+  });
+  assert.ok(enScheduledHeader.includes('4 scheduled email alerts'), `Expected count in EN header, got: ${enScheduledHeader}`);
+  assert.ok(!enScheduledHeader.includes('All caught up'), 'EN header must not claim All caught up when scheduled alerts exist');
+
+  const frScheduledHeader = getRemindersHeaderStatus({
+    isFr: true,
+    unreadCount: 0,
+    notificationsCount: 0,
+    scheduledAlerts: activeAlerts
+  });
+  assert.ok(frScheduledHeader.includes('4 alertes courriel planifiées'), `Expected count in FR header, got: ${frScheduledHeader}`);
+  assert.ok(!frScheduledHeader.includes('à jour'), 'FR header must not claim à jour when scheduled alerts exist');
+
+  // 2. Empty in-app + empty scheduled -> "All caught up" wording allowed
+  const enEmptyHeader = getRemindersHeaderStatus({
+    isFr: false,
+    unreadCount: 0,
+    notificationsCount: 0,
+    scheduledAlerts: []
+  });
+  assert.equal(enEmptyHeader, 'All caught up on departure reminders');
+  const frEmptyHeader = getRemindersHeaderStatus({
+    isFr: true,
+    unreadCount: 0,
+    notificationsCount: 0,
+    scheduledAlerts: []
+  });
+  assert.equal(frEmptyHeader, 'Tous vos rappels de départ sont à jour');
+
+  // 3. Signed-out state with upcoming NO_EMAIL alerts -> sign-in required clarity without claiming empty
+  const signedOutAlerts = [makeAlert({ status: 'NO_EMAIL', scheduledAtIso: '2026-12-16T14:00:00.000Z' })];
+  const enSignedOutHeader = getRemindersHeaderStatus({
+    isFr: false,
+    unreadCount: 0,
+    notificationsCount: 0,
+    scheduledAlerts: signedOutAlerts
+  });
+  assert.ok(enSignedOutHeader.toLowerCase().includes('sign in'), `Expected sign-in prompt in EN signed-out header, got: ${enSignedOutHeader}`);
+  assert.ok(!enSignedOutHeader.includes('All caught up'));
+  const frSignedOutHeader = getRemindersHeaderStatus({
+    isFr: true,
+    unreadCount: 0,
+    notificationsCount: 0,
+    scheduledAlerts: signedOutAlerts
+  });
+  assert.ok(frSignedOutHeader.toLowerCase().includes('connectez-vous'), `Expected sign-in prompt in FR signed-out header, got: ${frSignedOutHeader}`);
+
+  // 4. Past-due alerts resolve to MISSED ("Past window"), never SCHEDULED or NO_EMAIL
+  assert.equal(
+    resolveNotificationDisplayStatus(
+      makeAlert({ status: 'SCHEDULED', scheduledAtIso: '2026-12-12T10:00:00.000Z', departureIso: '2026-12-26T10:00:00.000Z' }),
+      nowMs
+    ),
+    'MISSED'
+  );
+  assert.equal(
+    resolveNotificationDisplayStatus(
+      makeAlert({ status: 'NO_EMAIL', scheduledAtIso: '2026-12-10T10:00:00.000Z', departureIso: '2026-12-11T10:00:00.000Z' }),
+      nowMs
+    ),
+    'MISSED'
+  );
+  assert.equal(
+    resolveNotificationDisplayStatus(
+      makeAlert({ status: 'SCHEDULED', scheduledAtIso: '2026-12-16T10:00:00.000Z', departureIso: '2026-12-30T10:00:00.000Z' }),
+      nowMs
+    ),
+    'SCHEDULED'
+  );
+  assert.equal(
+    resolveNotificationDisplayStatus(
+      makeAlert({ status: 'SENT', scheduledAtIso: '2026-12-01T10:00:00.000Z', sentAt: '2026-12-01T10:02:00.000Z' }),
+      nowMs
+    ),
+    'SENT'
+  );
+
+  // 5. NotificationsModal empty-state guard & Dec 12 changelog parity
+  const modalSrc = readRepoFile('src/components/NotificationsModal.tsx');
+  assert.ok(modalSrc.includes('{!hasAnyListItems && ('), 'NotificationsModal must guard No active departure reminders behind !hasAnyListItems');
+  assert.ok(modalSrc.includes("'Past window'") && modalSrc.includes("'Fenêtre passée'"), 'NotificationsModal must localize past-window badge EN+FR');
+
+  const changelogSrc = readRepoFile('src/pages/ChangelogPage.tsx');
+  assert.ok(changelogSrc.includes('December 12, 2026') && changelogSrc.includes('12 décembre 2026'), 'ChangelogPage must include Dec 12 EN+FR entries');
+
+  const enChangelogHtml = getPageHtmlContent('/changelog/', 'en-CA');
+  const frChangelogHtml = getPageHtmlContent('/fr/changelog/', 'fr-CA');
+  assert.ok(enChangelogHtml?.bodyHtml.includes('December 12, 2026'), 'SSR EN changelog must include Dec 12 entry');
+  assert.ok(frChangelogHtml?.bodyHtml.includes('12 décembre 2026'), 'SSR FR changelog must include Dec 12 entry');
+});
+
+check('Dec 12 JetKit gap planning-layer features (outfit ladder, /outfit-calculator/, personal items, revocable share links, changelog)', () => {
+  // 1. Outfit-count ladder tiers, laundry reduction & daily rotation sync
+  const shortStay = computeOutfitLadder({ nights: 2, hasLaundry: false, tripType: 'casual' });
+  assert.equal(shortStay.tier, '3-2-1');
+  assert.equal(shortStay.counts.tops, 3);
+  assert.equal(shortStay.counts.bottoms, 2);
+  assert.equal(shortStay.counts.layers, 1);
+
+  const midStay = computeOutfitLadder({ nights: 4, hasLaundry: false, tripType: 'casual' });
+  assert.equal(midStay.tier, '3-3-3');
+  assert.equal(midStay.counts.tops, 3);
+  assert.equal(midStay.counts.bottoms, 3);
+  assert.equal(midStay.counts.layers, 3);
+
+  const midStayLaundry = computeOutfitLadder({ nights: 4, hasLaundry: true, tripType: 'casual' });
+  assert.equal(midStayLaundry.tier, '3-3-3');
+  assert.ok(midStayLaundry.laundrySavedPieces > 0, 'Laundry access must reduce garment count');
+  assert.ok(midStayLaundry.counts.tops < midStay.counts.tops, 'Laundry access must reduce tops count');
+  assert.ok(midStayLaundry.getLaundryExplanation('en-CA').toLowerCase().includes('laundry'));
+  assert.ok(midStayLaundry.getLaundryExplanation('fr-CA').toLowerCase().includes('lessive'));
+
+  const longStay = computeOutfitLadder({ nights: 7, hasLaundry: false, tripType: 'casual' });
+  assert.equal(longStay.tier, '5-4-3-2-1');
+  assert.equal(longStay.counts.tops, 5);
+  assert.equal(longStay.counts.bottoms, 4);
+
+  const defaultDays = createDefaultRotationDays(4, midStay.counts);
+  assert.equal(defaultDays.length, 5, '4-night trip generates 5 travel days in rotation');
+  const collapsedDays = defaultDays.map((d) => ({ ...d, topId: 'top-1', bottomId: 'bottom-1', layerId: null }));
+  const updatedCounts = computeRotationCounts(collapsedDays, midStay.counts);
+  assert.equal(updatedCounts.tops, 1);
+  assert.equal(updatedCounts.bottoms, 1);
+  assert.equal(updatedCounts.layers, 0);
+  const bagEntries = buildCapsuleBagEntries(updatedCounts, 'en-CA');
+  assert.equal(bagEntries[0]?.quantity, 1, 'Capsule bag entries must reflect rotation counts');
+
+  // 2. Public /outfit-calculator/ (EN + FR) SEO, SSR, FAQPage JSON-LD & internal links
+  const enCalcPage = getPageHtmlContent('/outfit-calculator/', 'en-CA');
+  const frCalcPage = getPageHtmlContent('/fr/outfit-calculator/', 'fr-CA');
+  assert.ok(enCalcPage && frCalcPage, 'Missing /outfit-calculator/ EN or FR SSR');
+  assert.ok(enCalcPage.meta.title.length <= 65 && frCalcPage.meta.title.length <= 65, 'Outfit calculator titles must stay <= 65 chars');
+  assert.ok(enCalcPage.bodyHtml.includes('3-3-3') && frCalcPage.bodyHtml.includes('3-3-3'), 'Outfit calculator direct answer must reference 3-3-3 tier');
+  const enCalcGraph = buildStructuredDataGraph(enCalcPage.meta, 'en-CA');
+  const enCalcTypes = ((enCalcGraph['@graph'] || []) as Array<{ '@type'?: string }>).map((n) => n['@type']);
+  assert.ok(enCalcTypes.includes('FAQPage') && enCalcTypes.includes('WebApplication'), 'Outfit calculator must emit FAQPage & WebApplication JSON-LD');
+
+  assert.ok(readRepoFile('public/sitemap-en.xml').includes('https://gateready.ca/outfit-calculator/'));
+  assert.ok(readRepoFile('public/sitemap-fr.xml').includes('https://gateready.ca/fr/outfit-calculator/'));
+  assert.ok(readRepoFile('public/llms.txt').includes('https://gateready.ca/outfit-calculator/'));
+  assert.ok(readRepoFile('src/components/LandingHero.tsx').includes("'/outfit-calculator/'"));
+  assert.ok(readRepoFile('src/data/faqData.ts').includes('/outfit-calculator/'));
+  assert.ok(readRepoFile('src/i18n/faqFr.ts').includes('/fr/outfit-calculator/'));
+
+  // 3. Personal item custom weight accuracy & honest manual wording
+  const bagWithCustomItem: Bag = {
+    id: 'b-custom',
+    type: 'CARRY_ON',
+    label: 'Carry-On Roller',
+    material: 'FABRIC',
+    emptyBagWeightLbs: 5.5,
+    items: [
+      {
+        id: 'i-1',
+        name: 'Mirrorless Camera Kit',
+        quantity: 1,
+        location: 'Main',
+        isPacked: false,
+        customWeightLbs: 3.4,
+        personalItemId: 'pi-camera'
+      }
+    ]
+  };
+  const breakdownLbs = getBagWeightBreakdown(bagWithCustomItem, 'LBS', 'en-CA');
+  assert.equal(breakdownLbs.contents, 3.4);
+  assert.equal(breakdownLbs.total, 8.9);
+  const personalModalSrc = readRepoFile('src/components/PersonalItemsModal.tsx');
+  assert.ok(personalModalSrc.includes('manual entry') && personalModalSrc.includes('no camera or AI scanning'));
+
+  // 4. Read-only share link sanitizer, zero PII leak, all-tier availability & Firestore rules
+  const token = generateShareToken();
+  assert.equal(isValidShareTokenFormat(token), true);
+  assert.equal(isValidShareTokenFormat('bad'), false);
+  const leakyTrip = {
+    id: 'trip-share-1',
+    name: 'Paris Spring',
+    travelType: 'PLANE',
+    companyName: 'Air Canada',
+    destinationCity: 'Paris',
+    departureDate: '2026-05-01',
+    memberUids: ['uid-owner', 'uid-companion'],
+    luggageTags: [{ email: 'secret@example.com', phone: '555-9999' }],
+    passportExpiryDate: '2030-01-01',
+    travelDocuments: [{ id: 'doc1', title: 'Passport', number: 'P999999' }],
+    bags: [bagWithCustomItem]
+  } as unknown as Trip;
+  const sanitizedSnapshot = buildSharedPackingListPayload(token, 'uid-owner', leakyTrip);
+  const snapJson = JSON.stringify(sanitizedSnapshot);
+  assert.equal(snapJson.includes('secret@example.com'), false, 'Share snapshot must omit owner/tag email');
+  assert.equal(snapJson.includes('555-9999'), false, 'Share snapshot must omit tag phone');
+  assert.equal(snapJson.includes('P999999'), false, 'Share snapshot must omit travel documents');
+  assert.equal(snapJson.includes('uid-companion'), false, 'Share snapshot must omit memberUids');
+  assert.equal(sanitizedSnapshot.bags[0]?.items[0]?.name, 'Mirrorless Camera Kit');
+
+  const rulesSrc = readRepoFile('firestore.rules');
+  assert.ok(rulesSrc.includes('match /shared_packing_lists/{shareToken}'), 'firestore.rules must cover shared_packing_lists');
+  assert.ok(rulesSrc.includes('match /personal_items/{itemId}'), 'firestore.rules must cover users personal_items');
+  assert.ok(readRepoFile('src/components/SharePackingListModal.tsx').includes('createOrRegenerateShareLink'));
+
+  // 5. Dec 12 changelog includes both JetKit planning features and alerts bell fix
+  const enChangelogHtml = getPageHtmlContent('/changelog/', 'en-CA');
+  const frChangelogHtml = getPageHtmlContent('/fr/changelog/', 'fr-CA');
+  assert.ok(enChangelogHtml?.bodyHtml.includes('Outfit-Count Ladder') && enChangelogHtml?.bodyHtml.includes('/outfit-calculator/'));
+  assert.ok(frChangelogHtml?.bodyHtml.includes('/fr/outfit-calculator/') && frChangelogHtml?.bodyHtml.includes('Mes articles'));
 });
 
 let failed = 0;

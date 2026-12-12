@@ -33,6 +33,14 @@
 /fr/faq /fr/faq/ 301
 /pricing /pricing/ 301
 /fr/pricing /fr/pricing/ 301
+/plans /pricing/ 301
+/plans/ /pricing/ 301
+/fr/plans /fr/pricing/ 301
+/fr/plans/ /fr/pricing/ 301
+/checkout /pricing/ 301
+/checkout/ /pricing/ 301
+/fr/checkout /fr/pricing/ 301
+/fr/checkout/ /fr/pricing/ 301
 /how-it-works /how-it-works/ 301
 /fr/how-it-works /fr/how-it-works/ 301
 /demo /demo/ 301
@@ -65,6 +73,8 @@
 /fr/carry-on-checker /fr/carry-on-checker/ 301
 /packing-list-7-day /packing-list-7-day/ 301
 /fr/packing-list-7-day /fr/packing-list-7-day/ 301
+/outfit-calculator /outfit-calculator/ 301
+/fr/outfit-calculator /fr/outfit-calculator/ 301
 /cabin-intel /cabin-intel/ 301
 /fr/cabin-intel /fr/cabin-intel/ 301
 /cash-or-card /cash-or-card/ 301

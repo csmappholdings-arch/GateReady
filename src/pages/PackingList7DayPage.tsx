@@ -223,6 +223,9 @@ export const PackingList7DayPage: React.FC = () => {
       {/* Cross links & CTA */}
       <section className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap gap-3 text-xs font-bold text-purple-600 dark:text-purple-400">
+          <a href={lPath('/outfit-calculator')} className="hover:underline">
+            {isFr ? 'Calculateur de tenues →' : 'Outfit Calculator →'}
+          </a>
           <a href={lPath('/carry-on-checker')} className="hover:underline">
             {isFr ? 'Vérificateur de gabarit cabine →' : 'Carry-On Checker →'}
           </a>

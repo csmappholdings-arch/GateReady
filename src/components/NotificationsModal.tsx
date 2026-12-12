@@ -44,6 +44,100 @@ interface NotificationsModalProps {
   onRefreshSchedule?: () => void;
 }
 
+export function resolveNotificationDisplayStatus(
+  item: ScheduledDepartureAlert,
+  nowMs = Date.now()
+): ScheduledDepartureAlert['status'] {
+  if (item.status === 'SENT' || item.status === 'FAILED') {
+    return item.status;
+  }
+  const scheduledMs = Date.parse(item.scheduledAtIso);
+  const departureMs = Date.parse(item.departureIso);
+  if (
+    item.status === 'MISSED' ||
+    item.status === 'PAST' ||
+    (Number.isFinite(scheduledMs) && scheduledMs <= nowMs) ||
+    (Number.isFinite(departureMs) && departureMs <= nowMs)
+  ) {
+    return 'MISSED';
+  }
+  return item.status;
+}
+
+export function getRemindersHeaderStatus(params: {
+  isFr: boolean;
+  unreadCount: number;
+  notificationsCount: number;
+  scheduledAlerts: ScheduledDepartureAlert[];
+}): string {
+  const { isFr, unreadCount, notificationsCount, scheduledAlerts } = params;
+  const scheduledActiveCount = scheduledAlerts.filter((a) => a.status === 'SCHEDULED').length;
+  const awaitingSignInCount = scheduledAlerts.filter((a) => a.status === 'NO_EMAIL').length;
+  const pastWindowCount = scheduledAlerts.filter((a) => a.status === 'MISSED').length;
+  const failedCount = scheduledAlerts.filter((a) => a.status === 'FAILED').length;
+  const pausedCount = scheduledAlerts.filter((a) => a.status === 'DISABLED').length;
+
+  if (notificationsCount === 0 && scheduledAlerts.length === 0) {
+    return isFr
+      ? 'Tous vos rappels de départ sont à jour'
+      : 'All caught up on departure reminders';
+  }
+
+  if (unreadCount > 0) {
+    if (scheduledActiveCount > 0) {
+      return isFr
+        ? `${unreadCount} non ${unreadCount === 1 ? 'lu' : 'lus'} · ${scheduledActiveCount} ${scheduledActiveCount === 1 ? 'alerte courriel planifiée' : 'alertes courriel planifiées'}`
+        : `${unreadCount} unread · ${scheduledActiveCount} scheduled email ${scheduledActiveCount === 1 ? 'alert' : 'alerts'}`;
+    }
+    if (awaitingSignInCount > 0) {
+      return isFr
+        ? `${unreadCount} non ${unreadCount === 1 ? 'lu' : 'lus'} · ${awaitingSignInCount} ${awaitingSignInCount === 1 ? 'alerte planifiée' : 'alertes planifiées'} (connexion requise)`
+        : `${unreadCount} unread · ${awaitingSignInCount} scheduled ${awaitingSignInCount === 1 ? 'alert' : 'alerts'} (sign in for email delivery)`;
+    }
+    return isFr
+      ? `${unreadCount} ${unreadCount === 1 ? 'rappel de départ non lu' : 'rappels de départ non lus'}`
+      : `${unreadCount} unread upcoming trip ${unreadCount === 1 ? 'reminder' : 'reminders'}`;
+  }
+
+  if (scheduledActiveCount > 0) {
+    return isFr
+      ? `${scheduledActiveCount} ${scheduledActiveCount === 1 ? 'alerte courriel planifiée' : 'alertes courriel planifiées'}`
+      : `${scheduledActiveCount} scheduled email ${scheduledActiveCount === 1 ? 'alert' : 'alerts'}`;
+  }
+
+  if (awaitingSignInCount > 0) {
+    return isFr
+      ? `${awaitingSignInCount} ${awaitingSignInCount === 1 ? 'alerte planifiée' : 'alertes planifiées'} — connectez-vous pour l’envoi par courriel`
+      : `${awaitingSignInCount} scheduled ${awaitingSignInCount === 1 ? 'alert' : 'alerts'} — sign in for email delivery`;
+  }
+
+  if (failedCount > 0) {
+    return isFr
+      ? `${failedCount} ${failedCount === 1 ? 'envoi de courriel échoué' : 'envois de courriel échoués'}`
+      : `${failedCount} email ${failedCount === 1 ? 'alert' : 'alerts'} failed to send`;
+  }
+
+  if (scheduledAlerts.length > 0) {
+    if (pastWindowCount === scheduledAlerts.length) {
+      return isFr
+        ? `${pastWindowCount} ${pastWindowCount === 1 ? 'alerte à fenêtre passée' : 'alertes à fenêtre passée'}`
+        : `${pastWindowCount} past-window ${pastWindowCount === 1 ? 'alert' : 'alerts'}`;
+    }
+    if (pausedCount === scheduledAlerts.length) {
+      return isFr
+        ? `${pausedCount} ${pausedCount === 1 ? 'alerte courriel en pause' : 'alertes courriel en pause'}`
+        : `${pausedCount} paused email ${pausedCount === 1 ? 'alert' : 'alerts'}`;
+    }
+    return isFr
+      ? `${scheduledAlerts.length} ${scheduledAlerts.length === 1 ? 'alerte courriel enregistrée' : 'alertes courriel enregistrées'}`
+      : `${scheduledAlerts.length} email alert ${scheduledAlerts.length === 1 ? 'record' : 'records'}`;
+  }
+
+  return isFr
+    ? `${notificationsCount} ${notificationsCount === 1 ? 'rappel lu' : 'rappels lus'}`
+    : `${notificationsCount} read ${notificationsCount === 1 ? 'reminder' : 'reminders'}`;
+}
+
 export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   isOpen,
   onClose,
@@ -91,13 +185,29 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   };
 
   const hasEmail = Boolean(userEmail && userEmail.includes('@'));
+  const nowMs = Date.now();
   const scheduledAlerts: ScheduledDepartureAlert[] = computeDepartureAlertSchedule(
     trips,
     prefs,
     sentMarks,
     hasEmail,
     failedMarks
-  ).filter((row) => row.status !== 'PAST');
+  )
+    .filter((row) => row.status !== 'PAST')
+    .map((row) => ({
+      ...row,
+      status: resolveNotificationDisplayStatus(row, nowMs)
+    }));
+
+  const scheduledActiveCount = scheduledAlerts.filter((a) => a.status === 'SCHEDULED').length;
+  const awaitingSignInCount = scheduledAlerts.filter((a) => a.status === 'NO_EMAIL').length;
+  const hasAnyListItems = notifications.length > 0 || scheduledAlerts.length > 0;
+  const headerSubtitle = getRemindersHeaderStatus({
+    isFr,
+    unreadCount,
+    notificationsCount: notifications.length,
+    scheduledAlerts
+  });
 
   const formatAlertDateTime = (iso: string) => {
     try {
@@ -203,6 +313,18 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     onRefreshNotifications();
   };
 
+  const scheduledSectionTitle = scheduledActiveCount > 0
+    ? (isFr
+        ? `${scheduledActiveCount} ${scheduledActiveCount === 1 ? 'alerte courriel planifiée' : 'alertes courriel planifiées'}`
+        : `${scheduledActiveCount} Scheduled Email ${scheduledActiveCount === 1 ? 'Alert' : 'Alerts'}`)
+    : awaitingSignInCount > 0
+      ? (isFr
+          ? `${awaitingSignInCount} ${awaitingSignInCount === 1 ? 'alerte courriel' : 'alertes courriel'} (connexion requise)`
+          : `${awaitingSignInCount} Email ${awaitingSignInCount === 1 ? 'Alert' : 'Alerts'} (Sign In Required)`)
+      : (isFr
+          ? `Historique des alertes courriel (${scheduledAlerts.length})`
+          : `Email Alert History (${scheduledAlerts.length})`);
+
   return createPortal(
     <div
       className="fixed inset-0 z-[99999] overflow-y-auto flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-150 min-h-screen cursor-pointer"
@@ -223,11 +345,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 {isFr ? 'Rappels de départ' : 'Travel Departure Reminders'}
               </h3>
               <p className="text-[11px] text-purple-200/90">
-                {unreadCount > 0
-                  ? (isFr
-                      ? `${unreadCount} ${unreadCount === 1 ? 'rappel de départ non lu' : 'rappels de départ non lus'}`
-                      : `${unreadCount} unread upcoming trip reminders`)
-                  : (isFr ? 'Tous vos rappels de départ sont à jour' : 'All caught up on departure reminders')}
+                {headerSubtitle}
               </p>
             </div>
           </div>
@@ -290,7 +408,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
         <div className="p-4 sm:p-5 overflow-y-auto space-y-3 flex-1">
           {activeTab === 'alerts' ? (
             <>
-              {notifications.length === 0 ? (
+              {!hasAnyListItems && (
                 <div className="py-8 text-center space-y-3">
                   <div className="w-12 h-12 rounded-2xl bg-purple-50 dark:bg-purple-950 text-purple-600 dark:text-purple-400 mx-auto flex items-center justify-center">
                     <CheckCircle2 className="w-6 h-6" />
@@ -306,7 +424,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                     </p>
                   </div>
                 </div>
-              ) : (
+              )}
+
+              {notifications.length > 0 && (
                 notifications.map((n) => (
                   <div
                     key={n.id}
@@ -361,26 +481,28 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
               {/* Scheduled Server Email Departure Alerts */}
               {scheduledAlerts.length > 0 && (
-                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div className={notifications.length > 0 ? 'pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5' : 'space-y-2.5'}>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
                       <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
                       <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-700 dark:text-slate-200">
-                        {isFr ? 'Alertes courriel planifiées' : 'Scheduled Email Alerts'}
+                        {scheduledSectionTitle}
                       </h4>
                     </div>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[200px]">
                       {hasEmail
                         ? userEmail
-                        : (isFr ? 'Connectez-vous pour les courriels' : 'Sign in for email delivery')}
+                        : awaitingSignInCount > 0
+                          ? (isFr ? 'Connectez-vous pour les courriels' : 'Sign in for email delivery')
+                          : (isFr ? 'Aucun courriel associé' : 'No email attached')}
                     </span>
                   </div>
 
-                  {!hasEmail && (
+                  {!hasEmail && awaitingSignInCount > 0 && (
                     <p className="text-[11px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800/50 rounded-xl px-3 py-2">
                       {isFr
-                        ? 'Connectez-vous avec votre adresse courriel pour recevoir ces rappels automatiquement dans votre boîte de réception.'
-                        : 'Sign in with your email address to receive these scheduled alerts automatically in your inbox.'}
+                        ? `Vous avez ${awaitingSignInCount} ${awaitingSignInCount === 1 ? 'alerte courriel à venir prête' : 'alertes courriel à venir prêtes'}. Connectez-vous avec votre adresse courriel pour activer l’envoi automatique dans votre boîte de réception.`
+                        : `You have ${awaitingSignInCount} upcoming departure ${awaitingSignInCount === 1 ? 'alert' : 'alerts'} ready. Sign in with your email address to receive them automatically in your inbox.`}
                     </p>
                   )}
 

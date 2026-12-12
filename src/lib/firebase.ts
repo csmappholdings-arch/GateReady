@@ -35,8 +35,9 @@ import {
   increment
 } from 'firebase/firestore';
 import { getAnalytics, logEvent, isSupported } from 'firebase/analytics';
-import { Trip } from '../types/travel';
+import { PersonalItem, SharedPackingList, Trip } from '../types/travel';
 import { detectLangFromPath } from '../i18n/config';
+import { buildSharedPackingListPayload, isValidShareTokenFormat } from '../utils/sharedListSanitizer';
 
 const isFrPath = (): boolean =>
   typeof window !== 'undefined' && detectLangFromPath(window.location.pathname) === 'fr-CA';
@@ -669,6 +670,8 @@ export function mapCloudTripData(
     passportExpiryDate: data.passportExpiryDate || '',
     modeProfiles: data.modeProfiles || {},
     ...(data.travelDocuments ? { travelDocuments: data.travelDocuments } : {}),
+    ...(data.outfitPlan ? { outfitPlan: data.outfitPlan } : {}),
+    ...(typeof data.shareToken === 'string' && data.shareToken ? { shareToken: data.shareToken } : {}),
     ...(typeof data.isArchived === 'boolean' ? { isArchived: data.isArchived } : {}),
     ...(Array.isArray(data.sharedWith) ? { sharedWith: data.sharedWith } : {})
   };
@@ -706,6 +709,8 @@ export function buildCloudTripPayload(userId: string, trip: Trip): Record<string
     passportExpiryDate: trip.passportExpiryDate || '',
     modeProfiles: trip.modeProfiles || {},
     ...(trip.travelDocuments ? { travelDocuments: trip.travelDocuments } : {}),
+    ...(trip.outfitPlan ? { outfitPlan: trip.outfitPlan } : {}),
+    ...(typeof trip.shareToken === 'string' && trip.shareToken ? { shareToken: trip.shareToken } : {}),
     ...(typeof trip.isArchived === 'boolean' ? { isArchived: trip.isArchived } : {}),
     ...(Array.isArray(trip.sharedWith) ? { sharedWith: trip.sharedWith } : {}),
     updatedAt: new Date().toISOString()
@@ -835,15 +840,31 @@ export async function deleteUserAccountAndData(
   }
 
   // 3. Collect all user-owned docs across subcollections + root user doc
-  const subcollections = ['trips', 'companions', 'shared_members', 'joined_owners', 'shared_index', 'departure_alerts'] as const;
+  const subcollections = ['trips', 'personal_items', 'companions', 'shared_members', 'joined_owners', 'shared_index', 'departure_alerts'] as const;
   const refsToDelete = [];
+  const sharedTokensToDelete: string[] = [];
   for (const sub of subcollections) {
     const snap = await getDocs(collection(db, 'users', userId, sub));
     snap.forEach((docSnap) => {
+      if (sub === 'trips') {
+        const tok = docSnap.data()?.shareToken;
+        if (typeof tok === 'string' && isValidShareTokenFormat(tok)) {
+          sharedTokensToDelete.push(tok);
+        }
+      }
       refsToDelete.push(docSnap.ref);
     });
   }
   refsToDelete.push(userDocRef);
+
+  // Clean up any read-only shared packing lists created by this user before removing trips
+  for (const tok of sharedTokensToDelete) {
+    try {
+      await deleteDoc(doc(db, 'shared_packing_lists', tok));
+    } catch (shareErr) {
+      console.warn('Could not delete shared_packing_lists document:', shareErr);
+    }
+  }
 
   // Commit deletions in Firestore-safe batches (max 450 ops per batch)
   for (let i = 0; i < refsToDelete.length; i += 450) {
@@ -866,4 +887,133 @@ export async function deleteUserAccountAndData(
   // 4. Delete Firebase Auth user account - DO NOT swallow error
   await currentUser.getIdToken(true);
   await deleteUser(currentUser);
+}
+
+// =========================================================================
+// Feature 3: Personal Item Library ("My items") Firestore Helpers
+// =========================================================================
+
+export function subscribeToPersonalItems(
+  userId: string,
+  onSuccess: (items: PersonalItem[]) => void,
+  onError?: (error: Error) => void
+) {
+  const itemsRef = collection(db, 'users', userId, 'personal_items');
+  return onSnapshot(
+    itemsRef,
+    (snapshot) => {
+      const list: PersonalItem[] = [];
+      snapshot.forEach((docSnap) => {
+        const d = docSnap.data();
+        if (!d?.name || typeof d.weightLbs !== 'number') return;
+        list.push({
+          id: d.id || docSnap.id,
+          userId: d.userId || userId,
+          name: String(d.name),
+          weightLbs: Number(d.weightLbs),
+          ...(d.category ? { category: String(d.category) } : {}),
+          ...(d.notes ? { notes: String(d.notes) } : {}),
+          createdAt: String(d.createdAt || ''),
+          updatedAt: String(d.updatedAt || '')
+        });
+      });
+      list.sort((a, b) => a.name.localeCompare(b.name));
+      onSuccess(list);
+    },
+    (err) => {
+      handleFirestoreError(err, OperationType.LIST, `users/${userId}/personal_items`, { rethrow: false });
+      if (onError) onError(err);
+    }
+  );
+}
+
+export async function savePersonalItemToCloud(userId: string, item: PersonalItem): Promise<void> {
+  if (!userId || !item.id) return;
+  const path = `users/${userId}/personal_items/${item.id}`;
+  try {
+    const itemRef = doc(db, 'users', userId, 'personal_items', item.id);
+    const payload = stripUndefinedDeep({
+      id: item.id,
+      userId,
+      name: item.name.trim().slice(0, 160),
+      weightLbs: Math.max(0, Math.min(500, Number(item.weightLbs) || 0)),
+      ...(item.category ? { category: item.category.trim().slice(0, 80) } : {}),
+      ...(item.notes ? { notes: item.notes.trim().slice(0, 400) } : {}),
+      createdAt: item.createdAt || new Date().toISOString(),
+      updatedAt: item.updatedAt || new Date().toISOString()
+    });
+    await setDoc(itemRef, payload, { merge: true });
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+  }
+}
+
+export async function deletePersonalItemFromCloud(userId: string, itemId: string): Promise<void> {
+  if (!userId || !itemId) return;
+  const path = `users/${userId}/personal_items/${itemId}`;
+  try {
+    await deleteDoc(doc(db, 'users', userId, 'personal_items', itemId));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path);
+  }
+}
+
+// =========================================================================
+// Feature 4: Read-Only Shareable Packing List Helpers (Any Tier)
+// =========================================================================
+
+export async function publishSharedPackingList(
+  token: string,
+  ownerUid: string,
+  trip: Trip,
+  createdAt?: string
+): Promise<SharedPackingList> {
+  if (!ownerUid || !isValidShareTokenFormat(token)) {
+    throw new Error('Invalid share token or owner.');
+  }
+  const path = `shared_packing_lists/${token}`;
+  const payload = buildSharedPackingListPayload(token, ownerUid, trip, createdAt);
+  try {
+    await setDoc(doc(db, 'shared_packing_lists', token), stripUndefinedDeep(payload));
+    return payload;
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, path);
+    throw err;
+  }
+}
+
+export async function fetchSharedPackingListByToken(token: string): Promise<SharedPackingList | null> {
+  if (!isValidShareTokenFormat(token)) return null;
+  try {
+    const snap = await getDocFromServer(doc(db, 'shared_packing_lists', token)).catch(() =>
+      getDoc(doc(db, 'shared_packing_lists', token))
+    );
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    return {
+      token: String(d.token || token),
+      ownerUid: String(d.ownerUid || ''),
+      tripId: String(d.tripId || ''),
+      tripName: String(d.tripName || 'Packing List'),
+      travelType: d.travelType || 'PLANE',
+      companyName: String(d.companyName || ''),
+      ...(d.destinationCity ? { destinationCity: String(d.destinationCity) } : {}),
+      ...(d.departureDate ? { departureDate: String(d.departureDate) } : {}),
+      bags: Array.isArray(d.bags) ? d.bags : [],
+      createdAt: String(d.createdAt || ''),
+      updatedAt: String(d.updatedAt || '')
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function revokeSharedPackingList(token: string): Promise<void> {
+  if (!isValidShareTokenFormat(token)) return;
+  const path = `shared_packing_lists/${token}`;
+  try {
+    await deleteDoc(doc(db, 'shared_packing_lists', token));
+  } catch (err) {
+    handleFirestoreError(err, OperationType.DELETE, path, { rethrow: false });
+  }
 }

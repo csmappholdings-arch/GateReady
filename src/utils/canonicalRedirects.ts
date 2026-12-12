@@ -30,6 +30,7 @@ export const KNOWN_STATIC_BASE_ROUTES = new Set<string>([
   '/tsa-liquids-checker',
   '/carry-on-checker',
   '/packing-list-7-day',
+  '/outfit-calculator',
   '/cabin-intel',
   '/cash-or-card',
   '/dashboard'
@@ -99,6 +100,8 @@ export function resolveSingleHopCanonicalRedirect(pathname: string, search = '')
   if (
     base === '/guides' ||
     base === '/airline-guides' ||
+    base === '/plans' ||
+    base === '/checkout' ||
     base === '/fee-calculator' ||
     base === '/feedback' ||
     base === '/terminal-maps' ||
@@ -109,9 +112,11 @@ export function resolveSingleHopCanonicalRedirect(pathname: string, search = '')
         ? '/baggage-fee-calculator/'
         : base === '/feedback'
           ? '/contact/'
-          : base.startsWith('/terminal-maps')
-            ? '/'
-            : '/airlines/',
+          : base === '/plans' || base === '/checkout'
+            ? '/pricing/'
+            : base.startsWith('/terminal-maps')
+              ? '/'
+              : '/airlines/',
       lang
     );
     return withSearch(canonicalTarget);

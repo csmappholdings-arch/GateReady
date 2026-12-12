@@ -17,6 +17,7 @@ import {
   getCarryOnCheckerHtml,
   getPersonalItemCheckerHtml,
   getPackingList7DayHtml,
+  getOutfitCalculatorHtml,
   getCabinIntelHtml,
   getCashOrCardHtml
 } from './serverGuidesHtml';
@@ -210,6 +211,9 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/packing-list-7-day') {
     return { meta, bodyHtml: renderPageShell(meta, getPackingList7DayHtml(lang), lang) };
+  }
+  if (normalizedPath === '/outfit-calculator') {
+    return { meta, bodyHtml: renderPageShell(meta, getOutfitCalculatorHtml(lang), lang) };
   }
   if (normalizedPath === '/cabin-intel') {
     return { meta, bodyHtml: renderPageShell(meta, getCabinIntelHtml(lang), lang) };
@@ -460,7 +464,7 @@ export function getPageHtmlContent(
           '<a href="/privacy/" class="font-bold underline text-purple-600">Privacy Policy</a>'
         )
         .replace(
-          /(\/(?:airlines\/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight)\/)/g,
+          /(\/(?:airlines\/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight|outfit-calculator|packing-list-7-day)\/)/g,
           '<a href="$1" class="font-bold underline text-purple-600">$1</a>'
         );
     const faqCards = MAIN_FAQS.map((item) => `
@@ -507,7 +511,7 @@ export function getPageHtmlContent(
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-slate-900">Free (CA${PLAN_DEFINITIONS.FREE.formattedMonthly.replace(/^\$/, '')})</h3>
+              <h3 class="font-bold text-slate-900">Free (CA${PLAN_DEFINITIONS.FREE.formattedMonthly})</h3>
               <p class="text-[11px] font-semibold text-slate-500">${PLAN_DEFINITIONS.FREE.tagline} ${TRIAL_DROP_NOTE}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.FREE.features.join(', ')}.</p>
             </div>
@@ -515,7 +519,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-purple-900">Silver (CA${PLAN_DEFINITIONS.SILVER.formattedMonthly.replace(/^\$/, '')}/mo · CA${PLAN_DEFINITIONS.SILVER.formattedYearly.replace(/^\$/, '')}/yr)</h3>
+              <h3 class="font-bold text-purple-900">Silver (CA${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo · CA${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr)</h3>
               <p class="text-[11px] font-semibold text-purple-700">${PLAN_DEFINITIONS.SILVER.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.SILVER.features.join(', ')}.</p>
             </div>
@@ -528,7 +532,7 @@ export function getPageHtmlContent(
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">MOST POPULAR</div>
-              <h3 class="font-bold text-slate-900 mt-0.5">Gold (CA${PLAN_DEFINITIONS.GOLD.formattedMonthly.replace(/^\$/, '')}/mo · CA${PLAN_DEFINITIONS.GOLD.formattedYearly.replace(/^\$/, '')}/yr)</h3>
+              <h3 class="font-bold text-slate-900 mt-0.5">Gold (CA${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo · CA${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr)</h3>
               <p class="text-[11px] font-semibold text-amber-800">${PLAN_DEFINITIONS.GOLD.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.GOLD.features.join(', ')}.</p>
             </div>
@@ -540,7 +544,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-indigo-900">Platinum (CA${PLAN_DEFINITIONS.PLATINUM.formattedMonthly.replace(/^\$/, '')}/mo · CA${PLAN_DEFINITIONS.PLATINUM.formattedYearly.replace(/^\$/, '')}/yr)</h3>
+              <h3 class="font-bold text-indigo-900">Platinum (CA${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo · CA${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr)</h3>
               <p class="text-[11px] font-semibold text-indigo-700">${PLAN_DEFINITIONS.PLATINUM.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.PLATINUM.features.join(', ')}.</p>
             </div>
@@ -637,7 +641,7 @@ export function getPageHtmlContent(
       <div class="text-xs text-slate-500 font-medium">Last updated: December 4, 2026</div>
       <section class="space-y-3 mt-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Cookie & Storage Policy</h2>
-        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca) operated by CSM App Holdings uses browser localStorage for trips (gateready_trips_data_v2) and user preferences (lbs/kg, °C/°F). Authentication sessions are handled via essential Firebase tokens, and subscription payments are handled via Stripe secure checkout storage and essential fraud-prevention cookies. GateReady sets no analytics or advertising cookies today; if analytics or advertising is ever introduced, this policy will be updated and a consent mechanism will be in place before any such cookie is set.</p>
+        <p class="text-slate-700 leading-relaxed">GateReady (gateready.ca) operated by CSM App Holdings uses browser localStorage for trips (gateready_trips_data_v2) and user preferences (lbs/kg, °C/°F). Authentication sessions are handled via essential Firebase tokens, and subscription payments are handled via Stripe secure checkout storage and essential fraud-prevention cookies. GateReady sets no analytics or advertising cookies today (no behavioral ad networks or analytics tracking cookies are active without your consent). If analytics or advertising is ever introduced in the future, we will update this policy and have a consent mechanism in place before any such cookie is set.</p>
         <p class="text-xs text-slate-600">Questions? Contact <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>.</p>
       </section>
     `;
@@ -656,6 +660,15 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 12, 2026 — Outfit Ladder Planner, Outfit Calculator, Personal Item Library, Revocable Share Links &amp; Alerts Bell Clarity</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>3-Tier Outfit-Count Ladder &amp; Daily Rotation:</strong> Extended the capsule planner with <code>3-2-1</code> (&le;3 nights), <code>3-3-3</code> (4–5 nights), and <code>5-4-3-2-1</code> (6+ nights) tiers, laundry-aware garment reductions, and per-day outfit rotation that updates bag packing totals directly.</li>
+              <li><strong>Public Outfit Calculator (<a href="/outfit-calculator/" class="underline font-semibold">/outfit-calculator/</a>):</strong> Launched a bilingual EN/FR outfit-count calculator with nights, laundry, trip type, daily rotation preview, and weight math.</li>
+              <li><strong>Personal Item Library &amp; Revocable Read-Only Share Links:</strong> Signed-in travelers can save custom-weight manual items once and reuse them across trips, and every tier (Free through Platinum) can create or revoke read-only packing list share links (with zero PII or Travel Wallet exposure).</li>
+              <li><strong>Departure Reminders Bell Wording &amp; Past-Window Display (EN + FR):</strong> Departure Reminders modal header counts active scheduled email alerts when present and marks past send times as &ldquo;Past window&rdquo; instead of &ldquo;Scheduled&rdquo; or &ldquo;Email needed&rdquo;.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 10, 2026 (Send-Back) — Zero-Redirect FAQ Links, Air Transat Weight Alignment, Metric cm &amp; Guide Links Across 112 Calculators</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Canonical FAQ Links &amp; Air Transat Weight Consistency:</strong> Updated Sun Country links in FAQ &amp; Popular Guides directly to <code>/airlines/sun-country-airlines-baggage/</code> (zero 301 links) and aligned Air Transat carry-on wording (no strict numeric cap — lift unassisted) across checkers, FAQs, and bag weight analysis (personal item unchanged at 17 &times; 12 &times; 5 in / 43 &times; 31 &times; 13 cm).</li>
@@ -962,6 +975,7 @@ export function renderPageShell(
               <li><a href="${localizePath('/carry-on-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
               <li><a href="${localizePath('/personal-item-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}</a></li>
               <li><a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
+              <li><a href="${localizePath('/outfit-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}</a></li>
               <li><a href="${localizePath('/tare-weight/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
               <li><a href="${localizePath('/entry-requirements/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
               <li><a href="${localizePath('/cabin-intel/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>

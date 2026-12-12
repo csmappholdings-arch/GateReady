@@ -180,6 +180,15 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     subheading: 'Pack 40 outfits into one carry-on bag using GateReady’s 5-4-3-2-1 capsule matrix and tare weight math.',
     schemaType: 'FAQPage'
   },
+  '/outfit-calculator': {
+    path: '/outfit-calculator/',
+    title: 'How Many Outfits Do I Need? Trip Calculator | GateReady',
+    description: 'Free outfit-count calculator for 1–30 night trips using 3-2-1, 3-3-3, and 5-4-3-2-1 capsule tiers with laundry adjustments and bag weight math.',
+    keywords: 'how many outfits do I need for a trip, travel outfit calculator, 3-2-1 packing method, 3-3-3 capsule wardrobe, 5-4-3-2-1 packing rule, laundry packing list',
+    heading: 'How Many Outfits Do I Need for a Trip?',
+    subheading: 'Calculate exact garment counts for 1 to 30 nights using the 3-2-1, 3-3-3, and 5-4-3-2-1 capsule ladder.',
+    schemaType: 'FAQPage'
+  },
   '/cabin-intel': {
     path: '/cabin-intel/',
     title: `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families) – GateReady`,

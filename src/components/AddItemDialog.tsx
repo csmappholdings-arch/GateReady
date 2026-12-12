@@ -5,6 +5,7 @@ import { Bag, Trip } from '../types/travel';
 import { DefaultSuggestions } from '../data/suggestions';
 import { scanItemForLiquids, inferDepartureLiquidRegion } from '../utils/liquidScanner';
 import { useLanguage } from '../i18n/LanguageContext';
+import { round1, LBS_TO_KG } from '../utils/bagWeightAnalysis';
 import { X, Plus, Sparkles, Scale, User, Droplets } from 'lucide-react';
 
 interface AddItemDialogProps {
@@ -20,7 +21,7 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
   trip,
   onClose
 }) => {
-  const { addItemToBag, weightUnit, activePackerFilter } = usePacking();
+  const { addItemToBag, weightUnit, activePackerFilter, personalItems } = usePacking();
   const { lang, isFr } = useLanguage();
 
   const defaultTravelerLabel = isFr ? 'Voyageur 1' : 'Traveler 1';
@@ -35,6 +36,8 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
   const [itemName, setItemName] = useState('');
   const [location, setLocation] = useState(defaultCompartment);
   const [quantity, setQuantity] = useState(1);
+  const [customWeightInput, setCustomWeightInput] = useState('');
+  const [selectedPersonalItemId, setSelectedPersonalItemId] = useState<string | undefined>(undefined);
   const [packedFor, setPackedFor] = useState<string>(() => {
     if (activePackerFilter !== 'ALL' && familyMembers.includes(activePackerFilter)) {
       return activePackerFilter;
@@ -52,16 +55,37 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
+  const parsedCustomNum = customWeightInput.trim() !== '' ? Number(customWeightInput) : NaN;
+  const customWeightLbs =
+    Number.isFinite(parsedCustomNum) && parsedCustomNum >= 0
+      ? weightUnit === 'KG'
+        ? parsedCustomNum / LBS_TO_KG
+        : parsedCustomNum
+      : undefined;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!itemName.trim()) return;
-    addItemToBag(trip.id, bag.id, itemName, location, quantity, packedFor);
+    addItemToBag(
+      trip.id,
+      bag.id,
+      itemName,
+      location,
+      quantity,
+      packedFor,
+      customWeightLbs,
+      selectedPersonalItemId
+    );
     onClose();
   };
 
-  const estimatedSingleWeight = DefaultSuggestions.getEstimatedWeightLbs(itemName || 'Item');
+  const estimatedSingleWeight =
+    customWeightLbs !== undefined
+      ? customWeightLbs
+      : DefaultSuggestions.getEstimatedWeightLbs(itemName || 'Item');
   const estimatedTotalWeight = estimatedSingleWeight * quantity;
   const formattedWeight = DefaultSuggestions.formatWeight(estimatedTotalWeight, weightUnit, lang);
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
   const liquidRegion = inferDepartureLiquidRegion(trip.originCity);
   const liquidScan = scanItemForLiquids(itemName, bag.type, liquidRegion, lang);
 
@@ -129,20 +153,76 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
             </div>
           </div>
 
-          {/* Item Name */}
-          <div>
-            <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
-              {isFr ? "Nom de l'article *" : 'Item Name *'}
-            </label>
-            <input
-              type="text"
-              required
-              autoFocus
-              value={itemName}
-              onChange={(e) => setItemName(e.target.value)}
-              placeholder={isFr ? 'ex. Passeport, Lingettes pour bébé, Maillot de bain, Cahier à colorier' : 'e.g. Passport, Baby Wipes, Swimsuit, Coloring Book'}
-              className="w-full h-11 px-3.5 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500 transition-colors"
-            />
+          {/* Pick from My items if signed in */}
+          {personalItems.length > 0 && (
+            <div>
+              <label className="block text-[11px] font-bold text-slate-600 dark:text-slate-300 uppercase tracking-wider mb-1">
+                {isFr ? 'Choisir depuis « Mes articles »' : 'Quick Pick from My Items'}
+              </label>
+              <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
+                {personalItems.map((pi) => {
+                  const disp = weightUnit === 'KG' ? round1(pi.weightLbs * LBS_TO_KG) : round1(pi.weightLbs);
+                  return (
+                    <button
+                      key={pi.id}
+                      type="button"
+                      onClick={() => {
+                        setItemName(pi.name);
+                        setCustomWeightInput(String(disp));
+                        setSelectedPersonalItemId(pi.id);
+                      }}
+                      className={`px-2.5 py-1 rounded-lg text-[11px] border shrink-0 transition-colors cursor-pointer tabular-nums ${
+                        selectedPersonalItemId === pi.id
+                          ? 'bg-purple-600 border-purple-600 text-white font-bold'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-purple-50'
+                      }`}
+                    >
+                      {pi.name} ({disp.toFixed(1)} {unitLabel})
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* Item Name & Custom Weight */}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div className="sm:col-span-2">
+              <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
+                {isFr ? "Nom de l'article *" : 'Item Name *'}
+              </label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={itemName}
+                onChange={(e) => {
+                  setItemName(e.target.value);
+                  setSelectedPersonalItemId(undefined);
+                }}
+                placeholder={isFr ? 'ex. Passeport, Lingettes, Maillot de bain' : 'e.g. Passport, Baby Wipes, Swimsuit'}
+                className="w-full h-11 px-3.5 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500 transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
+                {isFr ? `Poids (${unitLabel})` : `Weight (${unitLabel})`}
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="500"
+                value={customWeightInput}
+                onChange={(e) => {
+                  setCustomWeightInput(e.target.value);
+                  setSelectedPersonalItemId(undefined);
+                }}
+                placeholder={isFr ? 'Auto' : 'Auto'}
+                className="w-full h-11 px-3 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white tabular-nums focus:outline-hidden focus:border-purple-500 transition-colors"
+              />
+            </div>
           </div>
 
           {/* TSA 3-1-1 Liquid Checker Live Feedback */}

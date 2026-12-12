@@ -1,20 +1,21 @@
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Trip } from '../types/travel';
-import { 
-  X, 
-  Share2, 
-  Copy, 
-  Check, 
-  MessageSquare, 
-  Mail, 
-  Gift, 
-  Users, 
-  Sparkles,
+import {
+  X,
+  Share2,
+  Copy,
+  Check,
+  MessageSquare,
+  Mail,
+  Gift,
   ExternalLink,
-  ShieldCheck
+  RefreshCw,
+  Trash2,
+  Link2
 } from 'lucide-react';
-import { useSubscription } from '../context/SubscriptionContext';
+import { useAuth } from '../context/AuthContext';
+import { usePacking } from '../context/PackingContext';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface SharePackingListModalProps {
@@ -30,36 +31,77 @@ export const SharePackingListModal: React.FC<SharePackingListModalProps> = ({
   trip,
   onOpenReferral
 }) => {
-  const { referralCode } = useSubscription();
+  const { user } = useAuth();
+  const { createOrRegenerateShareLink, revokeShareLink } = usePacking();
   const { isFr } = useLanguage();
+
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
+  const [busyAction, setBusyAction] = useState<'create' | 'regenerate' | 'revoke' | null>(null);
+  const [linkError, setLinkError] = useState<string | null>(null);
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
-  // Build collaborative share URL including trip name, destination and referral code
-  const baseUrl = typeof window !== 'undefined' ? window.location.origin + window.location.pathname : 'https://gateready.ca';
-  const shareParams = new URLSearchParams({
-    trip: trip.name || (isFr ? 'Voyage' : 'Trip'),
-    dest: trip.destinationCity || '',
-    ref: referralCode
-  });
-  const shareUrl = `${baseUrl}?share=${encodeURIComponent(trip.id)}&${shareParams.toString()}`;
+  const baseUrl =
+    typeof window !== 'undefined'
+      ? window.location.origin + (isFr ? '/fr/' : '/')
+      : `https://gateready.ca${isFr ? '/fr/' : '/'}`;
+
+  const activeShareToken = trip.shareToken || '';
+  const readOnlyShareUrl = activeShareToken
+    ? `${baseUrl}?shared_list=${encodeURIComponent(activeShareToken)}`
+    : '';
 
   const totalItems = trip.bags.reduce((acc, b) => acc + b.items.length, 0);
-  const packedItems = trip.bags.reduce((acc, b) => acc + b.items.filter(i => i.isPacked).length, 0);
+  const packedItems = trip.bags.reduce((acc, b) => acc + b.items.filter((i) => i.isPacked).length, 0);
+
+  const itemsText = trip.bags
+    .map((bag) => {
+      const lines = bag.items.map((it) => `  - [${it.isPacked ? 'x' : ' '}] ${it.name} (x${it.quantity})`);
+      return `${bag.label}:\n${lines.length > 0 ? lines.join('\n') : isFr ? '  (Aucun article)' : '  (No items)'}`;
+    })
+    .join('\n\n');
 
   const shareSummaryText = isFr
-    ? `🧳 Liste d’emballage GateReady.ca pour ${trip.name}${trip.destinationCity ? ` vers ${trip.destinationCity}` : ''}
-Bagages : ${trip.bags.length} ${trip.bags.length === 1 ? 'bagage' : 'bagages'} | Progression : ${packedItems}/${totalItems} ${totalItems <= 1 ? 'article emballé' : 'articles emballés'}
-Collaborez et vérifiez les limites de poids avant la porte d’embarquement : ${shareUrl}`
-    : `🧳 GateReady.ca Packing List for ${trip.name}${trip.destinationCity ? ` to ${trip.destinationCity}` : ''}
-Bags: ${trip.bags.length} ${trip.bags.length === 1 ? 'bag' : 'bags'} | Progress: ${packedItems}/${totalItems} ${totalItems === 1 ? 'item' : 'items'} packed
-Collaborate & verify luggage weight limits before the gate: ${shareUrl}`;
+    ? `Liste d’emballage GateReady.ca pour ${trip.name}${trip.destinationCity ? ` (${trip.destinationCity})` : ''}
+Progression : ${packedItems}/${totalItems} ${totalItems <= 1 ? 'article emballé' : 'articles emballés'}
+
+${itemsText}${readOnlyShareUrl ? `\n\nLien lecture seule : ${readOnlyShareUrl}` : ''}`
+    : `GateReady.ca Packing List for ${trip.name}${trip.destinationCity ? ` (${trip.destinationCity})` : ''}
+Progress: ${packedItems}/${totalItems} ${totalItems === 1 ? 'item' : 'items'} packed
+
+${itemsText}${readOnlyShareUrl ? `\n\nRead-only link: ${readOnlyShareUrl}` : ''}`;
+
+  const isTripOwner = Boolean(user && (!trip.ownerUid || trip.ownerUid === user.uid));
+
+  const handleGenerateOrRegenerate = async (regenerate: boolean) => {
+    setLinkError(null);
+    setBusyAction(regenerate ? 'regenerate' : 'create');
+    try {
+      await createOrRegenerateShareLink(trip.id, { regenerate });
+    } catch (err: any) {
+      setLinkError(err?.message || (isFr ? 'Impossible de créer le lien.' : 'Failed to update link.'));
+    } finally {
+      setBusyAction(null);
+    }
+  };
+
+  const handleRevoke = async () => {
+    setLinkError(null);
+    setBusyAction('revoke');
+    try {
+      await revokeShareLink(trip.id);
+    } catch (err: any) {
+      setLinkError(err?.message || (isFr ? 'Impossible de révoquer le lien.' : 'Failed to revoke link.'));
+    } finally {
+      setBusyAction(null);
+    }
+  };
 
   const handleCopyLink = () => {
-    navigator.clipboard.writeText(shareUrl);
+    if (!readOnlyShareUrl) return;
+    navigator.clipboard.writeText(readOnlyShareUrl);
     setCopiedLink(true);
     setTimeout(() => setCopiedLink(false), 2200);
   };
@@ -76,22 +118,18 @@ Collaborate & verify luggage weight limits before the gate: ${shareUrl}`;
       ? `Liste d’emballage : ${trip.name} (${trip.destinationCity || 'GateReady'})`
       : `Packing List: ${trip.name} (${trip.destinationCity || 'GateReady'})`
   );
-  const emailBody = encodeURIComponent(
-    isFr
-      ? `Bonjour !\n\nVoici notre liste d’emballage collaborative pour ${trip.name} :\n\n${shareSummaryText}\n\nVérifiez ce qui est prêt et assurons-nous de respecter les limites de poids du transporteur !`
-      : `Hi!\n\nHere is our collaborative travel packing list for ${trip.name}:\n\n${shareSummaryText}\n\nCheck what's packed and make sure we stay under the carrier weight limits!`
-  );
+  const emailBody = encodeURIComponent(shareSummaryText);
   const mailtoUrl = `mailto:?subject=${emailSubject}&body=${emailBody}`;
 
   return createPortal(
-    <div 
-      className="fixed inset-0 z-[99999] overflow-y-auto flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md animate-in fade-in duration-200 min-h-screen cursor-pointer"
+    <div
+      className="fixed inset-0 z-[99999] overflow-y-auto flex items-center justify-center p-3 sm:p-5 bg-slate-950/80 backdrop-blur-md min-h-screen cursor-pointer"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div 
-        className="w-full max-w-lg my-auto bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-purple-200 dark:border-purple-800 overflow-hidden flex flex-col relative z-[100000] cursor-default animate-in zoom-in-95 duration-150"
+      <div
+        className="w-full max-w-lg my-auto bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden flex flex-col relative z-[100000] cursor-default"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
@@ -105,86 +143,136 @@ Collaborate & verify luggage weight limits before the gate: ${shareUrl}`;
             <X className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-2 mb-2">
-            <div className="w-9 h-9 rounded-2xl bg-purple-500/30 border border-purple-300/40 text-purple-200 flex items-center justify-center shadow-md">
-              <Share2 className="w-5 h-5 text-purple-200" />
-            </div>
-            <span className="text-[10px] font-black uppercase tracking-wider bg-purple-500/40 text-purple-200 px-2.5 py-0.5 rounded-full">
-              {isFr ? 'Préparation collaborative' : 'Collaborative Packing'}
+          <div className="flex items-center gap-2.5 mb-1.5">
+            <Share2 className="w-5 h-5 text-purple-200" />
+            <span className="text-xs font-bold text-purple-200">
+              {isFr ? 'Partage en lecture seule · Tous les forfaits' : 'Read-Only Packing List Link · All Tiers'}
             </span>
           </div>
 
-          <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
+          <h3 className="text-xl font-bold text-white tracking-tight">
             {isFr ? 'Partager la liste d’emballage' : 'Share Packing List'}
           </h3>
           <p className="text-xs text-purple-200/90 mt-1 leading-relaxed">
             {isFr
-              ? 'Invitez vos proches ou compagnons de voyage à consulter les bagages, vérifier les poids et cocher les articles.'
-              : 'Invite family members or travel companions to view bags, verify luggage weights, and check off items.'}
+              ? 'Partagez un lien en lecture seule vers vos bagages et articles — sans connexion requise et sans exposer vos informations personnelles.'
+              : 'Share a read-only link to your bags and items that opens without signing in—with zero account, address, or Travel Wallet data exposed.'}
           </p>
         </div>
 
         {/* Body Content */}
         <div className="p-5 sm:p-6 space-y-4 text-xs">
-          {/* Trip Summary Card */}
-          <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-purple-100 dark:border-purple-900/60 flex items-center justify-between">
-            <div>
-              <p className="font-black text-sm text-slate-900 dark:text-white">
-                {trip.name}
-              </p>
-              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {trip.destinationCity
-                  ? `${isFr ? 'Destination : ' : 'Destination: '}${trip.destinationCity} · `
-                  : ''}
-                {trip.bags.length}{' '}
-                {isFr
-                  ? (trip.bags.length <= 1 ? 'bagage' : 'bagages')
-                  : (trip.bags.length === 1 ? 'bag' : 'bags')}{' '}
-                · {packedItems}/{totalItems}{' '}
-                {isFr
-                  ? (totalItems <= 1 ? 'article emballé' : 'articles emballés')
-                  : `${totalItems === 1 ? 'item' : 'items'} packed`}
+          {/* Trip Summary */}
+          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <p className="font-bold text-sm text-slate-900 dark:text-white truncate">{trip.name}</p>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                {trip.destinationCity ? `${trip.destinationCity} · ` : ''}
+                {trip.bags.length} {isFr ? (trip.bags.length <= 1 ? 'bagage' : 'bagages') : trip.bags.length === 1 ? 'bag' : 'bags'} ·{' '}
+                {packedItems}/{totalItems} {isFr ? 'emballés' : 'packed'}
               </p>
             </div>
-            <span className="text-[10px] font-bold px-2 py-1 rounded-lg bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-              {isFr ? 'Lien de partage' : 'Share Link'}
-            </span>
           </div>
 
-          {/* Share Link Input with One-Click Copy */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-              {isFr ? 'Lien de partage' : 'Shareable Link'}
-            </label>
-            <div className="flex items-center gap-2">
-              <input
-                type="text"
-                readOnly
-                value={shareUrl}
-                className="flex-1 h-10 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-slate-200 select-all"
-              />
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className={`h-10 px-4 rounded-xl font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 shadow-sm ${
-                  copiedLink
-                    ? 'bg-emerald-600 text-white'
-                    : 'bg-purple-600 hover:bg-purple-700 text-white active:scale-95'
-                }`}
-              >
-                {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                <span>{copiedLink ? (isFr ? 'Copié' : 'Copied') : (isFr ? 'Copier' : 'Copy')}</span>
-              </button>
+          {/* Revocable Read-Only Share Link */}
+          <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <span className="font-bold text-slate-800 dark:text-slate-100 flex items-center gap-1.5">
+                <Link2 className="w-4 h-4 text-purple-600 dark:text-purple-400" />
+                <span>{isFr ? 'Lien public en lecture seule' : 'Revocable Read-Only Link'}</span>
+              </span>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                {isFr ? 'Liste uniquement' : 'List only'}
+              </span>
             </div>
+
+            {!isTripOwner ? (
+              <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
+                {isFr
+                  ? 'Connectez-vous en tant que propriétaire du voyage pour créer ou révoquer un lien web en lecture seule.'
+                  : 'Sign in as the trip owner to create, regenerate, or revoke a live web read-only packing list link.'}
+              </p>
+            ) : readOnlyShareUrl ? (
+              <div className="space-y-2.5">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="text"
+                    readOnly
+                    value={readOnlyShareUrl}
+                    aria-label={isFr ? 'Lien en lecture seule' : 'Read-only share link'}
+                    className="flex-1 h-9 px-3 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-mono text-slate-800 dark:text-slate-200 select-all"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleCopyLink}
+                    className={`h-9 px-3.5 rounded-lg font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
+                      copiedLink
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-purple-600 hover:bg-purple-700 text-white'
+                    }`}
+                  >
+                    {copiedLink ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    <span>{copiedLink ? (isFr ? 'Copié' : 'Copied') : (isFr ? 'Copier' : 'Copy')}</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={() => handleGenerateOrRegenerate(true)}
+                    className="h-8 px-3 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 font-semibold text-[11px] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    <span>{isFr ? 'Régénérer le lien' : 'Regenerate Link'}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    disabled={busyAction !== null}
+                    onClick={handleRevoke}
+                    className="h-8 px-3 rounded-lg border border-rose-200 dark:border-rose-900 bg-rose-50 dark:bg-rose-950/40 hover:bg-rose-100 text-rose-700 dark:text-rose-300 font-semibold text-[11px] flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3 h-3" />
+                    <span>{isFr ? 'Révoquer immédiatement' : 'Revoke Link'}</span>
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-[11px] text-slate-600 dark:text-slate-300">
+                  {isFr
+                    ? 'Aucun lien actif. Générez un lien sécurisé pour permettre la consultation sans compte.'
+                    : 'No active share link. Generate a link so anyone with it can view this list without signing in.'}
+                </p>
+                <button
+                  type="button"
+                  disabled={busyAction !== null}
+                  onClick={() => handleGenerateOrRegenerate(false)}
+                  className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Link2 className="w-3.5 h-3.5" />
+                  <span>
+                    {busyAction === 'create'
+                      ? isFr ? 'Création...' : 'Generating...'
+                      : isFr ? 'Créer le lien lecture seule' : 'Generate Read-Only Link'}
+                  </span>
+                </button>
+              </div>
+            )}
+
+            {linkError && (
+              <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">{linkError}</p>
+            )}
           </div>
 
           {/* Quick Share Buttons (WhatsApp & Email) */}
-          <div className="grid grid-cols-2 gap-2.5 pt-1">
+          <div className="grid grid-cols-2 gap-2.5">
             <a
               href={waUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="h-10 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-300 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs flex items-center justify-center gap-2 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 transition-all cursor-pointer"
+              className="h-9 px-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs flex items-center justify-center gap-2 hover:bg-emerald-100 dark:hover:bg-emerald-950/80 transition-colors cursor-pointer"
             >
               <MessageSquare className="w-4 h-4 text-emerald-600" />
               <span>{isFr ? 'Envoyer par WhatsApp' : 'Send via WhatsApp'}</span>
@@ -192,7 +280,7 @@ Collaborate & verify luggage weight limits before the gate: ${shareUrl}`;
 
             <a
               href={mailtoUrl}
-              className="h-10 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-300 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 font-bold text-xs flex items-center justify-center gap-2 hover:bg-indigo-100 dark:hover:bg-indigo-950/80 transition-all cursor-pointer"
+              className="h-9 px-3 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 font-bold text-xs flex items-center justify-center gap-2 hover:bg-indigo-100 dark:hover:bg-indigo-950/80 transition-colors cursor-pointer"
             >
               <Mail className="w-4 h-4 text-indigo-600" />
               <span>{isFr ? 'Envoyer par courriel' : 'Send via Email'}</span>
@@ -203,7 +291,7 @@ Collaborate & verify luggage weight limits before the gate: ${shareUrl}`;
           <button
             type="button"
             onClick={handleCopySummary}
-            className="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+            className="w-full h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-750 text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
           >
             {copiedSummary ? <Check className="w-3.5 h-3.5 text-emerald-500" /> : <Copy className="w-3.5 h-3.5" />}
             <span>
@@ -213,35 +301,28 @@ Collaborate & verify luggage weight limits before the gate: ${shareUrl}`;
             </span>
           </button>
 
-          {/* Referral Incentive Callout */}
-          <div className="p-3.5 rounded-2xl bg-gradient-to-r from-amber-500/10 via-purple-500/10 to-indigo-500/10 border border-amber-300/60 dark:border-amber-700/60 flex items-start gap-3">
-            <div className="w-8 h-8 rounded-xl bg-amber-400 text-purple-950 flex items-center justify-center shrink-0 shadow-sm mt-0.5">
-              <Gift className="w-4 h-4" />
-            </div>
-            <div className="flex-1 min-w-0">
-              <p className="font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                <span>{isFr ? 'Parrainez un ami · 1 mois gratuit chacun' : 'Refer a Friend · Both Get 1 Month Free'}</span>
-              </p>
-              <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-0.5 leading-snug">
-                {isFr
-                  ? 'Offrez à un ami 1 mois gratuit de Platinum (valeur de 4,99 $) à l’inscription — et recevez automatiquement 1 mois gratuit de Platinum dès qu’il crée son compte !'
-                  : 'Give a friend 1 free month of Platinum ($4.99 value) on signup — and automatically receive 1 free month of Platinum when they create an account!'}
-              </p>
-              {onOpenReferral && (
+          {/* Referral Callout */}
+          {onOpenReferral && (
+            <div className="p-3.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 flex items-start gap-3">
+              <Gift className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="flex-1 min-w-0">
+                <p className="font-bold text-slate-900 dark:text-white">
+                  {isFr ? 'Parrainez un ami · 1 mois gratuit chacun' : 'Refer a Friend · Both Get 1 Month Free'}
+                </p>
                 <button
                   type="button"
                   onClick={() => {
                     onClose();
                     onOpenReferral();
                   }}
-                  className="mt-2 text-purple-700 dark:text-purple-300 font-bold text-[11px] hover:underline flex items-center gap-1 cursor-pointer"
+                  className="mt-1 text-purple-700 dark:text-purple-300 font-bold text-[11px] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <span>{isFr ? 'Voir votre tableau de parrainage et vos statistiques' : 'View your referral program dashboard & stats'}</span>
+                  <span>{isFr ? 'Voir votre tableau de parrainage' : 'View your referral program dashboard'}</span>
                   <ExternalLink className="w-3 h-3" />
                 </button>
-              )}
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Footer */}

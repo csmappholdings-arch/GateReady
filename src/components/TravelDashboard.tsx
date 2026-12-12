@@ -70,6 +70,7 @@ import {
 } from '../lib/companions';
 import { SharePackingListModal } from './SharePackingListModal';
 import { getCloudSyncLabel, getCloudSyncStatusLabel } from '../constants/uiLabels';
+import { PersonalItemsModal } from './PersonalItemsModal';
 
 interface TravelDashboardProps {
   trips: Trip[];
@@ -120,6 +121,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
   const [shareModalTrip, setShareModalTrip] = useState<Trip | null>(null);
+  const [showPersonalItemsModal, setShowPersonalItemsModal] = useState(false);
   const [showPastTrips, setShowPastTrips] = useState(false);
   const [clearingDemo, setClearingDemo] = useState(false);
 
@@ -599,6 +601,15 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             >
               <Luggage className="w-4 h-4 text-purple-200" />
               <span>{isFr ? 'Bibliothèque de bagages' : 'Luggage Library'}</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setShowPersonalItemsModal(true)}
+              className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer border border-white/20"
+            >
+              <Scale className="w-4 h-4 text-purple-200" />
+              <span>{isFr ? 'Mes articles' : 'My items'}</span>
             </button>
 
             {onOpenOnboarding && (
@@ -1849,6 +1860,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           trip={shareModalTrip}
         />
       )}
+
+      <PersonalItemsModal
+        isOpen={showPersonalItemsModal}
+        onClose={() => setShowPersonalItemsModal(false)}
+        trip={trips[0] || null}
+      />
     </div>
   );
 };
