@@ -554,8 +554,8 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                   <div className="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/60 flex items-center justify-between gap-3 flex-wrap">
                     <p className="text-xs text-purple-900 dark:text-purple-200 font-medium">
                       {isFr
-                        ? 'Invitez un compagnon avec Gold (3,99 $/mois) ou toute votre famille avec Platinum (4,99 $/mois).'
-                        : 'Invite 1 companion with Gold ($3.99/mo) or unlimited family with Platinum ($4.99/mo).'}
+                        ? 'Invitez un compagnon avec Gold (3,99 $ CA/mois) ou toute votre famille avec Platinum (4,99 $ CA/mois).'
+                        : 'Invite 1 companion with Gold (CA$3.99/mo) or unlimited family with Platinum (CA$4.99/mo).'}
                     </p>
                     <button
                       type="button"

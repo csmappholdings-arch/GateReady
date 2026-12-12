@@ -220,7 +220,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
             <p className="text-xs sm:text-sm text-purple-200/90 leading-relaxed">
               {isFr
                 ? isFlight
-                  ? 'Évitez les mises en soute forcées à la porte d’embarquement, les bagages hors format et les appareils à plat à 35 000 pieds. Passez à Silver (1,99 $/mois), Gold ou Platinum pour accéder aux fiches techniques complètes.'
+                  ? 'Évitez les mises en soute forcées à la porte d’embarquement, les bagages hors format et les appareils à plat à 35 000 pieds. Passez à Silver (1,99 $ CA/mois), Gold ou Platinum pour accéder aux fiches techniques complètes.'
                   : isTrain
                   ? 'Débloquez les schémas de voitures ferroviaires, l’emplacement des prises 120 V CA, la capacité des tablettes supérieures et les casiers de bout de voiture pour VIA Rail, Amtrak, Eurostar et les trains régionaux.'
                   : isBus
@@ -229,7 +229,7 @@ export const CabinIntelScreen: React.FC<CabinIntelScreenProps> = ({ trip }) => {
                   ? 'Débloquez le détail des prises électriques en cabine, les règles strictes sur les multiprises parasurtenseurs et les dégagements sous le lit.'
                   : 'Débloquez les limites des prises auxiliaires 12 V, l’organisation du coffre et les listes d’équipement de sécurité routière.'
                 : isFlight
-                ? 'Never get caught off-guard by forced valet gate checks, oversized bags, or dead devices at 35,000 feet. Upgrade to Silver ($1.99/mo), Gold, or Platinum to unlock full aircraft power outlet and bin clearance specifications.'
+                ? 'Never get caught off-guard by forced valet gate checks, oversized bags, or dead devices at 35,000 feet. Upgrade to Silver (CA$1.99/mo), Gold, or Platinum to unlock full aircraft power outlet and bin clearance specifications.'
                 : isTrain
                 ? 'Unlock detailed rail seating schematics, 120V AC outlet locations, open overhead rack capacities, and end-of-car luggage tower specs for Amtrak, VIA Rail, Eurostar, and regional rail lines.'
                 : isBus

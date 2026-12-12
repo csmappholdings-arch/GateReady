@@ -56,8 +56,8 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/', 'fr-CA')!
       : {
           path: '/',
-          title: 'GateReady.ca – Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
-          description: 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
+          title: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
+          description: 'Check baggage allowances for 55 active airlines (+1 archived), model suitcase tare weight, and calculate checked bag fees before leaving home.',
           keywords: 'airline baggage allowance, carry-on baggage restrictions, airline baggage fees, luggage weight calculator, carry-on size checker, travel packing checklist, checked baggage allowance, avoid overweight baggage fees',
           heading: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
           subheading: 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
@@ -106,8 +106,8 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/airlines', 'fr-CA')!
       : {
           path: '/airlines/',
-          title: 'Airline Baggage Allowance Guides (55 Active + 1 Archived) – GateReady',
-          description: 'Published carry-on dimensions, weight limits, and checked luggage fee tables for 55 active airlines (+1 archived historical guide) across Canada, the US, Europe, Asia, Latin America, and Africa.',
+          title: 'Airline Baggage Guides (55 Active + 1 Archived) | GateReady',
+          description: 'Published carry-on sizes, weight caps, and checked bag fee tables for 55 active airlines (+1 archived) across North America, Europe, and Asia.',
           keywords: 'airline baggage allowance, carry on dimensions by airline, checked baggage fees by airline, airline baggage limits 2026, luggage scale',
           heading: 'Airline Baggage Allowance & Fee Directory',
           subheading: 'Published carry-on sizers, weight caps, and baggage fees for 55 active global airlines (+1 archived guide).',
@@ -125,8 +125,8 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/baggage-fee-calculator', 'fr-CA')!
       : {
           path: '/baggage-fee-calculator/',
-          title: 'Baggage Fee Calculator — Checked Bag Fees for 55 Active Airlines (+1 Archived) | GateReady',
-          description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 55 active airlines (+1 archived guide) including Turkish Airlines, Air Canada, WestJet, and Flair.',
+          title: 'Baggage Fee Calculator (55 Active Airlines) | GateReady',
+          description: 'Free baggage fee calculator — no account needed. Estimate checked bag, carry-on, and overweight fees for 55 active airlines (+1 archived).',
           keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
           heading: 'Airline Baggage Fee Calculator',
           subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 55 active airlines (+1 archived guide) before heading to the airport.',
@@ -138,14 +138,14 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 4. Intent Page: Tare Weight Explainer (/tare-weight or /fr/tare-weight)
+  // 4. Intent Page: Tare Weight Explainer (/tare-weight/ or /fr/tare-weight/)
   if (normalizedPath === '/tare-weight') {
     const meta: StaticPageMeta = isFr
       ? getPageMetaForLang('/tare-weight', 'fr-CA')!
       : {
-          path: '/tare-weight',
-          title: 'What is Tare Weight? Empty Suitcase Weight Guide – GateReady',
-          description: 'Learn what luggage tare weight is, why empty suitcases consume up to 21% of checked baggage allowances (or 32% of carry-on caps), and how GateReady stops overweight fees.',
+          path: '/tare-weight/',
+          title: 'What is Tare Weight? Empty Suitcase Guide – GateReady',
+          description: 'Learn what luggage tare weight is, why empty bags consume up to 21% of checked allowances (or 32% in cabin), and how to avoid overweight fees.',
           keywords: 'what is tare weight, luggage tare weight, empty suitcase weight, baggage weight scale, overweight luggage fee prevention',
           heading: 'What is Tare Weight in Luggage & Travel?',
           subheading: 'Why your empty suitcase consumes up to 21% of checked allowances (or 32% of carry-on caps).',
@@ -157,14 +157,14 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 5. Intent Page: Entry Requirements Hub (/entry-requirements or /fr/entry-requirements)
+  // 5. Intent Page: Entry Requirements Hub (/entry-requirements/ or /fr/entry-requirements/)
   if (normalizedPath === '/entry-requirements') {
     const meta: StaticPageMeta = isFr
       ? getPageMetaForLang('/entry-requirements', 'fr-CA')!
       : {
-          path: '/entry-requirements',
-          title: 'Entry Requirements — GateReady',
-          description: 'Check passport validity rules, 6-month validity requirements, visa waivers, and official government advisories for Canadian and US passport holders.',
+          path: '/entry-requirements/',
+          title: 'Entry Requirements & Passport Rules — GateReady',
+          description: 'Check passport validity standards, 6-month entry rules, eTA/ESTA summaries, and official government advisories before departure.',
           keywords: 'entry requirements quick-check, passport validity rules, 6 month passport rule, ESTA eTA requirements, international travel advisories, visa requirements',
           heading: 'Entry Requirements Quick-Check – Passport & Visa Rules',
           subheading: 'Official government intelligence and cross-border checklist rules before departure.',
@@ -176,14 +176,14 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 6. Intent Page: Requirements Hub (/requirements or /fr/requirements)
+  // 6. Intent Page: Requirements Hub (/requirements/ or /fr/requirements/)
   if (normalizedPath === '/requirements') {
     const meta: StaticPageMeta = isFr
       ? getPageMetaForLang('/requirements', 'fr-CA')!
       : {
-          path: '/requirements',
+          path: '/requirements/',
           title: 'Travel Requirements Hub — GateReady',
-          description: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
+          description: 'Look up published airline checked bag fees across 55 active airlines (+1 archived) and passport validity rules before creating a trip.',
           keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 55 airlines baggage',
           heading: 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements',
           subheading: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
@@ -397,7 +397,7 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free Starter (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}, 63-country Cash-or-Card guides, Boeing 737 Cabin Intel preview, watermarked QR/PDF previews); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}, Return Trip Repack, Packing Presets, clean unwatermarked QR/PDF exports); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are processed securely via <strong>Stripe</strong>, renew automatically until canceled anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds/" class="text-purple-600 underline">Refund Policy</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free Starter (CA${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}, 63-country Cash-or-Card guides, Boeing 737 Cabin Intel preview, watermarked QR/PDF previews); Silver (CA${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or CA${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}, Return Trip Repack, Packing Presets, clean unwatermarked QR/PDF exports); Gold (CA${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or CA${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (CA${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or CA${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are billed in Canadian dollars (CA$ / CAD), processed securely via <strong>Stripe</strong>, renew automatically until canceled anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds/" class="text-purple-600 underline">Refund Policy</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Account Suspension &amp; Termination:</strong> CSM App Holdings may suspend or terminate an account that breaches these Terms or abuses the service (such as automated scraping, fraud, or circumventing security or plan safeguards). Your right to delete your own account at any time remains unchanged under Section 4 and our Privacy Policy.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
@@ -998,8 +998,8 @@ export function renderPageShell(
           <div class="flex flex-wrap items-center justify-center gap-3">
             <span>${isFr ? 'Seul contact officiel :' : 'Sole official contact:'} <a href="mailto:csmappholdings@gmail.com" class="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
             <span class="inline-flex items-center gap-2">
-              <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Facebook" title="${isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
-              <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="GateReady on Instagram" title="${isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
+              <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="${isFr ? 'GateReady sur Facebook' : 'GateReady on Facebook'}" title="${isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
+              <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="${isFr ? 'GateReady sur Instagram' : 'GateReady on Instagram'}" title="${isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
             </span>
           </div>
         </div>

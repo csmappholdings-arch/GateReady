@@ -399,7 +399,7 @@ export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
     id: 'calculator-estimate-accuracy',
     question: 'Comment estimer les frais de bagages selon ma liaison et ma famille tarifaire ?',
     answer:
-      'Ouvrez le outil gratuit /fr/baggage-fee-calculator/ (ou la page calculateur dédiée d’une compagnie), sélectionnez votre transporteur, région d’itinéraire et famille tarifaire, puis comparez les tarifs prépayés en ligne avant de réserver — confirmez toujours sur votre billet officiel.'
+      'Ouvrez l’outil gratuit /fr/baggage-fee-calculator/ (ou la page calculateur dédiée d’une compagnie), sélectionnez votre transporteur, région d’itinéraire et famille tarifaire, puis comparez les tarifs prépayés en ligne avant de réserver — confirmez toujours sur votre billet officiel.'
   },
   {
     id: 'spirit-airlines-archived-status',

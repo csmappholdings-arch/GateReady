@@ -20,6 +20,7 @@ import { computeRebalanceSuggestions, SuggestedMove } from '../utils/rebalanceAl
 import { inferDepartureLiquidRegion, scanItemForLiquids } from '../utils/liquidScanner';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { markValueMomentReached } from '../utils/valueMoment';
+import { trackEventOnce } from '../utils/analytics';
 import { useLanguage } from '../i18n/LanguageContext';
 
 interface HomepageInteractiveDemoProps {
@@ -66,6 +67,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
   const readiness = useMemo(() => calculateTravelReadinessScore(effectiveTrip, lang, 'LBS'), [effectiveTrip, lang]);
 
   const handleTogglePacked = (bagId: string, itemId: string) => {
+    trackEventOnce('sample_demo_started', { source: 'interactive_demo_pack_toggle' }, 'sample_demo_started');
     let becamePacked = false;
     setTrip((prev) => ({
       ...prev,
@@ -87,6 +89,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
   };
 
   const handleAdjustQuantity = (bagId: string, itemId: string, delta: number) => {
+    trackEventOnce('sample_demo_started', { source: 'interactive_demo_quantity' }, 'sample_demo_started');
     setTrip((prev) => ({
       ...prev,
       bags: prev.bags.map((bag) => {
@@ -105,6 +108,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
   };
 
   const handleApplySuggestion = (move: SuggestedMove) => {
+    trackEventOnce('sample_demo_started', { source: 'interactive_demo_rebalance' }, 'sample_demo_started');
     const movedItemId = `${move.itemId}-moved-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
     let actualMoveQty = move.quantity;
 
@@ -589,7 +593,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
             onClick={onCreateOwnTrip}
             className="w-full sm:w-auto h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
           >
-            <span>{isFr ? 'Créer votre voyage gratuitement' : 'Make your own trip free'}</span>
+            <span>{isFr ? 'Créer votre voyage gratuitement' : 'Create Your Own Trip Free'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

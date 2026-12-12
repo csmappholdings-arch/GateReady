@@ -11,6 +11,7 @@ import {
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
 import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/airlineFareFamilies';
+import { getAirlineAuditProfile } from '../data/airlineAuditMetadata';
 import {
   Plane,
   ArrowLeft,
@@ -114,10 +115,11 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
     }
   };
 
-  const handleOpenCalculator = () => {
-    window.location.href = lPath(getAirlineCalculatorPath(rawGuide));
+  const handleOpenAllAirlinesCalculator = () => {
+    window.location.href = lPath('/baggage-fee-calculator/');
   };
 
+  const audit = getAirlineAuditProfile(rawGuide);
   const { firstBagNote, secondBagNote } = getLocalizedSplitBagUsdNotes(rawGuide.fees, lang);
   const fareFamilies = getAirlineFareFamilies(guide.id).map((fam) => localizeFareFamily(fam, guide.id, lang));
   const regionalSections = getRegionalComparisonSections(guide.id, lang).map((sec) => ({
@@ -242,13 +244,30 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
           </section>
         )}
 
-        {/* Direct-Answer Summary */}
-        <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-2">
-          <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
-            {isFr ? `Réponse rapide — Politique de bagages ${guide.name}` : `${guide.name} Baggage Policy Quick Answer`}
+        {/* Direct-Answer Summary & Verification Status */}
+        <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
+              {isFr ? `Réponse rapide — Politique de bagages ${guide.name}` : `${guide.name} Baggage Policy Quick Answer`}
+            </div>
+            <span
+              className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                audit.isArchived
+                  ? 'bg-amber-100 text-amber-900 border-amber-300'
+                  : audit.pricingModel === 'DYNAMIC_ULCC' || !audit.hasPublishedPersonalDims
+                    ? 'bg-amber-50 text-amber-900 border-amber-200'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+              }`}
+            >
+              {isFr ? audit.verificationBadgeFr : audit.verificationBadgeEn}
+            </span>
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isFr ? buildAirlineDirectSummaryFr(guide) : buildAirlineDirectSummary(rawGuide)}
+          </p>
+          <p className="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 leading-relaxed">
+            <strong className="text-slate-800">{isFr ? 'Vérification des données : ' : 'Data Audit Status: '}</strong>
+            {isFr ? audit.transparencyNoteFr : audit.transparencyNoteEn}
           </p>
         </section>
 
@@ -298,12 +317,16 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 <span>{isFr ? `Calculateur ${guide.name}` : `${guide.name} Bag Calculator`}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
-              <button
-                onClick={handleOpenCalculator}
+              <a
+                href={lPath('/baggage-fee-calculator/')}
+                onClick={(e) => {
+                  e.preventDefault();
+                  handleOpenAllAirlinesCalculator();
+                }}
                 className="h-10 px-3 rounded-xl bg-purple-50 hover:bg-purple-100 text-purple-900 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer border border-purple-200"
               >
-                <span>{isFr ? 'Tous les tarifs' : 'All Airlines'}</span>
-              </button>
+                <span>{isFr ? 'Tous les tarifs' : 'All Airlines Calculator'}</span>
+              </a>
             </div>
           </div>
 
@@ -354,17 +377,30 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Personal Item */}
             <div className="p-5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-black uppercase tracking-wider text-slate-700 flex items-center gap-1.5">
                   <Briefcase className="w-4 h-4 text-purple-600" />
                   <span>{isFr ? 'Article personnel' : 'Personal Item'}</span>
                 </span>
-                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
-                  {isFr ? 'Inclus gratuitement' : 'Included Free'}
-                </span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">
+                    {isFr ? 'Inclus gratuitement' : 'Included Free'}
+                  </span>
+                  {!audit.hasPublishedPersonalDims && (
+                    <span className="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">
+                      {isFr ? 'Format L×l×H non publié' : 'L×W×H Not Published'}
+                    </span>
+                  )}
+                </div>
               </div>
               <div className="text-sm font-bold text-slate-900">
                 {guide.limits.personalLimit}
+              </div>
+              <div className="text-[11px] font-semibold text-purple-800">
+                {isFr ? 'Gabarit vérifié : ' : 'Under-seat audit: '}
+                <span className={audit.hasPublishedPersonalDims ? 'text-slate-700' : 'text-amber-800'}>
+                  {isFr ? audit.personalDimsSummaryFr : audit.personalDimsSummaryEn}
+                </span>
               </div>
               <p className="text-xs text-slate-600 leading-relaxed">
                 {isFr
@@ -503,44 +539,37 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                     {secondBagNote}
                   </td>
                 </tr>
-                {(() => {
-                  const is40LbCarrier = /^40\s*lbs?/i.test(guide.limits.checkedWeightLimit || '');
-                  return (
-                    <tr>
-                      <td className="py-3 px-4 font-bold text-slate-900">
-                        {isFr
-                          ? `Supplément excédent de poids (${is40LbCarrier ? '41–70 lb' : '51–70 lb'})`
-                          : `Overweight Surcharge (${is40LbCarrier ? '41–70 lbs' : '51–70 lbs'})`}
-                      </td>
-                      <td className="py-3 px-4">
-                        {isFr
-                          ? (is40LbCarrier ? '41 à 70 lb (19–32 kg)' : '51 à 70 lb (24–32 kg)')
-                          : (is40LbCarrier ? '41 to 70 lbs (19–32 kg)' : '51 to 70 lbs (24–32 kg)')}
-                      </td>
-                      <td className="py-3 px-4 font-black text-rose-600">
-                        +{formatFeeText(guide.fees.overweightFee51to70lbs)}
-                      </td>
-                      <td className="py-3 px-4 text-slate-500 text-[11px]">
-                        {isFr
-                          ? 'Facturé par pièce en surpoids au comptoir de l’aéroport'
-                          : 'Charged per overweight piece at the airport counter'}
-                      </td>
-                    </tr>
-                  );
-                })()}
+                <tr>
+                  <td className="py-3 px-4 font-bold text-slate-900">
+                    {isFr ? audit.overweightRowLabelFr : audit.overweightRowLabelEn}
+                  </td>
+                  <td className="py-3 px-4">
+                    {isFr ? audit.overweightThresholdFr : audit.overweightThresholdEn}
+                  </td>
+                  <td className="py-3 px-4 font-black text-rose-600">
+                    +{formatFeeText(guide.fees.overweightFee51to70lbs)}
+                  </td>
+                  <td className="py-3 px-4 text-slate-500 text-[11px]">
+                    {isFr
+                      ? 'Facturé par pièce en surpoids au comptoir de l’aéroport'
+                      : 'Charged per overweight piece at the airport counter'}
+                  </td>
+                </tr>
                 {guide.fees.oversizeFee && (
                   <tr>
                     <td className="py-3 px-4 font-bold text-slate-900">
-                      {isFr ? 'Bagage hors format (>62 po linéaires)' : 'Oversize Bag (>62 linear in)'}
+                      {isFr ? audit.oversizeLabelFr : audit.oversizeLabelEn}
                     </td>
-                    <td className="py-3 px-4">{isFr ? '>62 po linéaires (158 cm)' : '>62 linear in (158 cm)'}</td>
+                    <td className="py-3 px-4">
+                      {isFr ? audit.oversizeThresholdFr : audit.oversizeThresholdEn}
+                    </td>
                     <td className="py-3 px-4 font-black text-rose-600">
                       +{formatFeeText(guide.fees.oversizeFee)}
                     </td>
                     <td className="py-3 px-4 text-slate-500 text-[11px]">
                       {isFr
-                        ? 'Longueur + largeur + hauteur dépassant la limite standard'
-                        : 'Length + width + height exceeding standard limit'}
+                        ? 'Dimensions dépassant le format standard publié du transporteur'
+                        : 'Dimensions exceeding the carrier’s published standard size limit'}
                     </td>
                   </tr>
                 )}
@@ -898,7 +927,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                   <ArrowRight className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                 </div>
                 <div className="text-[11px] text-slate-600">
-                  {isFr ? 'Testez les dimensions L × l × H de votre sac' : 'Test your bag L × W × H across 56 airlines'}
+                  {isFr ? 'Testez votre sac sur 55 compagnies actives (+1 archivée)' : 'Test your bag L × W × H across 55 active (+1 archived) airlines'}
                 </div>
               </a>
               <a
@@ -936,6 +965,119 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
           </div>
         </section>
 
+        {/* Contextual Packing Tools, Planning Guides & Plans */}
+        <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
+            <h2 className="text-lg font-black text-slate-900">
+              {isFr ? `Outils et guides de préparation pour ${guide.name}` : `Tools & Packing Guides for Your ${guide.name} Trip`}
+            </h2>
+            <a href={lPath('/pricing/')} className="text-xs font-bold text-purple-700 hover:underline">
+              {isFr ? 'Voir les forfaits GateReady →' : 'View GateReady Plans →'}
+            </a>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <a
+              href={lPath(getAirlineCalculatorPath(rawGuide))}
+              className="p-3.5 rounded-2xl bg-purple-50/70 hover:bg-purple-100/70 border border-purple-200 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-purple-900">
+                {isFr ? `Calculateur ${guide.name} →` : `${guide.name} Bag Fee Calculator →`}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Comparez votre tarif et région exacts' : 'Price bags by exact fare tier & route'}
+              </div>
+            </a>
+            <a
+              href={lPath('/baggage-fee-calculator/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Calculateur multi-compagnies →' : 'All-Airlines Fee Calculator →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Comparez les 56 fiches aériennes' : 'Compare all 56 airline fee tables side-by-side'}
+              </div>
+            </a>
+            <a
+              href={lPath('/packing-list-7-day/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Liste de bagages cabine 7 jours →' : '7-Day Carry-On Packing Checklist →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Liste capsule optimisée sous le plafond de poids' : 'Capsule checklist built for cabin weight limits'}
+              </div>
+            </a>
+            <a
+              href={lPath('/personal-item-checker/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Vérificateur article personnel →' : 'Personal-Item Size Checker →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Comparez 39 formats audités + 17 sans boîte publiée' : 'Check 39 audited box specs & 17 unverified policies'}
+              </div>
+            </a>
+            <a
+              href={lPath('/tsa-liquids-checker/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Vérificateur liquides TSA / ACSTA →' : 'TSA & CATSA Liquids Checker →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Règle 3-1-1 (100 ml) et batteries au lithium' : '3-1-1 rules (100 ml / 3.4 oz) & lithium safety'}
+              </div>
+            </a>
+            <a
+              href={lPath('/tare-weight/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Guide du poids à vide (tare) →' : 'Suitcase Tare Weight Guide →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Soustrayez le poids de la valise vide' : 'Budget empty luggage weight before packing'}
+              </div>
+            </a>
+            <a
+              href={lPath('/cabin-intel/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Dimensions des coffres par avion →' : 'Aircraft Cabin & Overhead Bin Intel →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Comparez les coffres des 10 familles d’appareils' : 'Overhead bin space across 10 aircraft families'}
+              </div>
+            </a>
+            <a
+              href={lPath('/carry-on-checker/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Vérificateur bagage de cabine →' : 'Carry-On Size & Weight Checker →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Vérifiez si votre valise entre en cabine' : 'Verify sizer dimensions across 56 carrier tables'}
+              </div>
+            </a>
+            <a
+              href={lPath('/pricing/')}
+              className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
+            >
+              <div className="font-bold text-slate-900">
+                {isFr ? 'Forfaits Silver, Gold et Platinum →' : 'GateReady Plans & Multi-Trip Sync →'}
+              </div>
+              <div className="text-[11px] text-slate-600">
+                {isFr ? 'Synchronisation infonuagique, balances et alertes' : 'Save trips, track bag weights & sync across devices'}
+              </div>
+            </a>
+          </div>
+        </section>
+
         {/* 5. Bottom Navigation / Directory link */}
         <div className="pt-4 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs font-semibold">
           <a 
@@ -954,8 +1096,12 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
               {isFr ? `Calculateur ${guide.name}` : `${guide.name} Fee Calculator`}
             </a>
             <span>·</span>
+            <a href={lPath('/packing-list-7-day/')} className="hover:text-purple-700">
+              {isFr ? 'Liste 7 jours' : '7-Day Checklist'}
+            </a>
+            <span>·</span>
             <a href={lPath('/personal-item-checker/')} className="hover:text-purple-700">
-              {isFr ? 'Vérificateur article personnel' : 'Personal-Item Checker'}
+              {isFr ? 'Article personnel' : 'Personal-Item Checker'}
             </a>
             <span>·</span>
             <a href={lPath('/carry-on-checker/')} className="hover:text-purple-700">
@@ -964,6 +1110,10 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
             <span>·</span>
             <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-700">
               {isFr ? 'Liquides TSA' : 'TSA Liquids Checker'}
+            </a>
+            <span>·</span>
+            <a href={lPath('/pricing/')} className="hover:text-purple-700">
+              {isFr ? 'Tarifs' : 'Plans & Pricing'}
             </a>
           </div>
         </div>

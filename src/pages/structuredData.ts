@@ -77,6 +77,8 @@ export function buildStructuredDataGraph(
   const pageUrl = getCanonicalUrl(meta.path, lang);
   const homeUrl = getCanonicalUrl('/', lang);
   const airlinesHubUrl = getCanonicalUrl('/airlines/', lang);
+  const isUtilityNoindex = normalized === '/dashboard' || normalized === '/return' || normalized === '/404';
+  const isFr = lang === 'fr-CA';
 
   const organizationNode = {
     '@type': 'Organization',
@@ -90,7 +92,7 @@ export function buildStructuredDataGraph(
     contactPoint: {
       '@type': 'ContactPoint',
       email: 'csmappholdings@gmail.com',
-      contactType: lang === 'fr-CA' ? 'soutien à la clientèle' : 'customer support'
+      contactType: isFr ? 'soutien à la clientèle' : 'customer support'
     }
   };
 
@@ -106,6 +108,114 @@ export function buildStructuredDataGraph(
   };
 
   const graph: Array<Record<string, unknown>> = [organizationNode, websiteNode];
+
+  if (!isUtilityNoindex && normalized !== '/') {
+    const breadcrumbId = `${pageUrl}#breadcrumb`;
+    const schemaType = meta.schemaType || 'WebPage';
+
+    if (schemaType === 'Article') {
+      graph.push({
+        '@type': 'Article',
+        '@id': `${pageUrl}#article`,
+        url: pageUrl,
+        headline: meta.heading || meta.title,
+        name: meta.title,
+        description: meta.description,
+        inLanguage: lang,
+        image: `${SITE_ORIGIN}/thumbnail.jpg`,
+        author: { '@id': `${SITE_ORIGIN}/#organization` },
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        mainEntityOfPage: { '@type': 'WebPage', '@id': pageUrl }
+      });
+    } else if (schemaType === 'HowTo') {
+      graph.push({
+        '@type': 'HowTo',
+        '@id': `${pageUrl}#howto`,
+        url: pageUrl,
+        name: meta.heading || meta.title,
+        description: meta.description,
+        inLanguage: lang,
+        publisher: { '@id': `${SITE_ORIGIN}/#organization` },
+        step: isFr
+          ? [
+              {
+                '@type': 'HowToStep',
+                position: 1,
+                name: 'Créez votre voyage et vos dates de départ',
+                text: 'Entrez le nom de votre voyage, vos dates et votre destination pour activer le compte à rebours.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 2,
+                name: 'Choisissez le mode de transport et la compagnie',
+                text: 'Sélectionnez votre compagnie aérienne parmi 55 transporteurs actifs et votre famille tarifaire pour charger les gabarits et limites de poids publiés.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 3,
+                name: 'Ajoutez vos bagages et calibrez le poids à vide (tare)',
+                text: 'Sélectionnez le poids à vide de vos valises afin que GateReady déduise la tare automatiquement.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 4,
+                name: 'Balances à bagages et règle 3-1-1 de la TSA / ACSTA',
+                text: 'Ajoutez vos articles pour vérifier le poids cumulatif et la conformité des liquides selon le pays de départ.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 5,
+                name: 'Vérifiez votre indice de préparation avant le départ',
+                text: 'Consultez les suggestions de rééquilibrage et imprimez vos manifestes ou étiquettes QR.'
+              }
+            ]
+          : [
+              {
+                '@type': 'HowToStep',
+                position: 1,
+                name: 'Create Your Trip & Set Travel Dates',
+                text: 'Enter your trip name, departure date, and destination to initialize your preparation workspace.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 2,
+                name: 'Select Travel Mode & Operating Airline',
+                text: 'Pick your airline across 55 active global carriers and your booked fare family to load published size and weight limits.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 3,
+                name: 'Add Luggage & Calibrate Suitcase Tare Weight',
+                text: 'Choose empty suitcase tare presets or custom bag specs so empty luggage weight is deducted automatically.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 4,
+                name: 'Packing Weight Meters & TSA / CATSA Liquids Audit',
+                text: 'Add packed items to track cumulative weight meters and check carry-on liquids against departure rules.'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 5,
+                name: 'Review Packing & Departure Readiness',
+                text: 'Use Rebalance Bags suggestions to resolve overages and print checklists or emergency QR luggage tags.'
+              }
+            ]
+      });
+    } else if (schemaType !== 'FAQPage' && schemaType !== 'WebApplication') {
+      graph.push({
+        '@type': schemaType,
+        '@id': `${pageUrl}#webpage`,
+        url: pageUrl,
+        name: meta.heading || meta.title,
+        description: meta.description,
+        inLanguage: lang,
+        isPartOf: { '@id': `${SITE_ORIGIN}/#website` },
+        breadcrumb: { '@id': breadcrumbId }
+      });
+    }
+  }
 
   if (normalized === '/' || normalized === '/pricing') {
     graph.push({
@@ -124,43 +234,43 @@ export function buildStructuredDataGraph(
       offers: [
         {
           '@type': 'Offer',
-          name: lang === 'fr-CA' ? 'Free' : 'Free Starter',
+          name: isFr ? 'Free' : 'Free Starter',
           price: '0',
-          priceCurrency: 'USD'
+          priceCurrency: 'CAD'
         },
         {
           '@type': 'Offer',
-          name: lang === 'fr-CA' ? 'Silver mensuel' : 'Silver Monthly',
+          name: isFr ? 'Silver mensuel' : 'Silver Monthly',
           price: '1.99',
-          priceCurrency: 'USD',
+          priceCurrency: 'CAD',
           priceSpecification: {
             '@type': 'UnitPriceSpecification',
             price: '1.99',
-            priceCurrency: 'USD',
+            priceCurrency: 'CAD',
             billingDuration: 'P1M'
           }
         },
         {
           '@type': 'Offer',
-          name: lang === 'fr-CA' ? 'Gold mensuel' : 'Gold Monthly',
+          name: isFr ? 'Gold mensuel' : 'Gold Monthly',
           price: '3.99',
-          priceCurrency: 'USD',
+          priceCurrency: 'CAD',
           priceSpecification: {
             '@type': 'UnitPriceSpecification',
             price: '3.99',
-            priceCurrency: 'USD',
+            priceCurrency: 'CAD',
             billingDuration: 'P1M'
           }
         },
         {
           '@type': 'Offer',
-          name: lang === 'fr-CA' ? 'Platinum mensuel' : 'Platinum Monthly',
+          name: isFr ? 'Platinum mensuel' : 'Platinum Monthly',
           price: '4.99',
-          priceCurrency: 'USD',
+          priceCurrency: 'CAD',
           priceSpecification: {
             '@type': 'UnitPriceSpecification',
             price: '4.99',
-            priceCurrency: 'USD',
+            priceCurrency: 'CAD',
             billingDuration: 'P1M'
           }
         }
@@ -177,16 +287,29 @@ export function buildStructuredDataGraph(
       : undefined;
   const resolvedAirlineGuide = airlineGuide ?? calcMatch?.guide;
 
-  if (calcMatch && resolvedAirlineGuide) {
+  const standaloneToolPaths = new Set([
+    '/baggage-fee-calculator',
+    '/tsa-liquids-checker',
+    '/carry-on-checker',
+    '/personal-item-checker',
+    '/entry-requirements',
+    '/cabin-intel',
+    '/cash-or-card'
+  ]);
+
+  if ((calcMatch && resolvedAirlineGuide) || (!isUtilityNoindex && standaloneToolPaths.has(normalized))) {
     graph.push({
       '@type': 'WebApplication',
-      '@id': `${pageUrl}#calculator`,
-      name: meta.heading,
+      '@id': `${pageUrl}#tool`,
+      name: meta.heading || meta.title,
       applicationCategory: 'TravelApplication',
       operatingSystem: 'Web',
       inLanguage: lang,
       url: pageUrl,
       description: meta.description,
+      isPartOf: {
+        '@id': `${SITE_ORIGIN}/#website`
+      },
       publisher: {
         '@id': `${SITE_ORIGIN}/#organization`
       }
@@ -195,7 +318,7 @@ export function buildStructuredDataGraph(
 
   const faqs = resolvedAirlineGuide
     ? getAirlineGuideFaqs(resolvedAirlineGuide, lang)
-    : lang === 'fr-CA'
+    : isFr
       ? FAQ_BY_PATH_FR[normalized]
       : FAQ_BY_PATH[normalized];
   if (faqs && faqs.length > 0) {
@@ -215,58 +338,46 @@ export function buildStructuredDataGraph(
     });
   }
 
-  const intentBreadcrumbPaths = new Set([
-    '/airlines',
-    '/baggage-fee-calculator',
-    '/tsa-liquids-checker',
-    '/carry-on-checker',
-    '/personal-item-checker',
-    '/packing-list-7-day',
-    '/tare-weight',
-    '/entry-requirements',
-    '/requirements',
-    '/cabin-intel',
-    '/cash-or-card'
-  ]);
-
-  if (isAirlinePath) {
+  if (isAirlinePath && !isUtilityNoindex) {
     graph.push({
       '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
       itemListElement: [
         {
           '@type': 'ListItem',
           position: 1,
-          name: lang === 'fr-CA' ? 'Accueil' : 'Home',
+          name: isFr ? 'Accueil' : 'Home',
           item: homeUrl
         },
         {
           '@type': 'ListItem',
           position: 2,
-          name: lang === 'fr-CA' ? 'Compagnies aériennes' : 'Airlines',
+          name: isFr ? 'Compagnies aériennes' : 'Airlines',
           item: airlinesHubUrl
         },
         {
           '@type': 'ListItem',
           position: 3,
-          name: meta.heading,
+          name: meta.heading || meta.title,
           item: pageUrl
         }
       ]
     });
-  } else if (intentBreadcrumbPaths.has(normalized)) {
+  } else if (normalized !== '/' && !isUtilityNoindex) {
     graph.push({
       '@type': 'BreadcrumbList',
+      '@id': `${pageUrl}#breadcrumb`,
       itemListElement: [
         {
           '@type': 'ListItem',
           position: 1,
-          name: lang === 'fr-CA' ? 'Accueil' : 'Home',
+          name: isFr ? 'Accueil' : 'Home',
           item: homeUrl
         },
         {
           '@type': 'ListItem',
           position: 2,
-          name: meta.heading,
+          name: meta.heading || meta.title,
           item: pageUrl
         }
       ]

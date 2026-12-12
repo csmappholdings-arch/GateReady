@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { PageLayout } from './PageLayout';
 import { Check, Sparkles, Shield, Mail, Zap, Crown, ArrowRight } from 'lucide-react';
-import { trackEvent } from '../utils/analytics';
+import { trackEvent, trackEventOnce } from '../utils/analytics';
 import { useAuthOptional } from '../context/AuthContext';
 import { PaidTier, BillingCycle } from '../context/SubscriptionContext';
 import { StripeCheckoutModal } from '../components/StripeCheckoutModal';
@@ -27,13 +27,13 @@ import {
 } from '../components/RealUiShowcases';
 
 export const PricingPage: React.FC = () => {
-  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
   const [checkoutTarget, setCheckoutTarget] = useState<{ tier: PaidTier; cycle: BillingCycle } | null>(null);
   const { lang, isFr, lPath } = useLanguage();
 
   useEffect(() => {
-    trackEvent('pricing_page_viewed');
-    trackEvent('upgrade_page_viewed', { source: 'pricing_page' });
+    trackEventOnce('pricing_page_viewed', { lang }, 'pricing_page_viewed');
+    trackEventOnce('upgrade_page_viewed', { source: 'pricing_page' }, 'upgrade_page_viewed:pricing_page');
 
     if (typeof window === 'undefined') return;
     try {
@@ -257,8 +257,8 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Silver Mensuel (1,99 $ CA/mois)'
-                  : 'Choisir Silver Annuel (19,99 $ CA/an)'
+                  ? 'Choisir Silver mensuel (1,99 $ CA/mois)'
+                  : 'Choisir Silver annuel (19,99 $ CA/an)'
                 : billingCycle === 'monthly'
                   ? 'Choose Silver Monthly (CA$1.99/mo)'
                   : 'Choose Silver Annual (CA$19.99/yr)'}
@@ -334,8 +334,8 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Gold Mensuel (3,99 $ CA/mois)'
-                  : 'Choisir Gold Annuel (29,99 $ CA/an)'
+                  ? 'Choisir Gold mensuel (3,99 $ CA/mois)'
+                  : 'Choisir Gold annuel (29,99 $ CA/an)'
                 : billingCycle === 'monthly'
                   ? 'Choose Gold Monthly (CA$3.99/mo)'
                   : 'Choose Gold Annual (CA$29.99/yr)'}
@@ -409,8 +409,8 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Platinum Mensuel (4,99 $ CA/mois)'
-                  : 'Choisir Platinum Annuel (39,99 $ CA/an)'
+                  ? 'Choisir Platinum mensuel (4,99 $ CA/mois)'
+                  : 'Choisir Platinum annuel (39,99 $ CA/an)'
                 : billingCycle === 'monthly'
                   ? 'Choose Platinum Monthly (CA$4.99/mo)'
                   : 'Choose Platinum Annual (CA$39.99/yr)'}
@@ -453,7 +453,7 @@ export const PricingPage: React.FC = () => {
           <button
             type="button"
             onClick={() => handlePaidCheckout('SILVER', 'yearly')}
-            className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs whitespace-nowrap shadow-sm transition-colors cursor-pointer"
+            className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:whitespace-nowrap text-center shadow-sm transition-colors cursor-pointer"
           >
             {isFr ? 'Obtenir Silver (19,99 $ CA/an)' : 'Get Silver (CA$19.99/yr)'}
           </button>
@@ -507,13 +507,13 @@ export const PricingPage: React.FC = () => {
                   Free
                 </th>
                 <th className="p-4 font-bold text-purple-700 dark:text-purple-300">
-                  {isFr ? 'Silver (1,99 $ CA/m · 19,99 $ CA/an)' : 'Silver (CA$1.99/mo · CA$19.99/yr)'}
+                  {isFr ? 'Silver (1,99 $ CA/mois · 19,99 $ CA/an)' : 'Silver (CA$1.99/mo · CA$19.99/yr)'}
                 </th>
                 <th className="p-4 font-bold text-amber-700 dark:text-amber-300">
-                  {isFr ? 'Gold (3,99 $ CA/m · 29,99 $ CA/an)' : 'Gold (CA$3.99/mo · CA$29.99/yr)'}
+                  {isFr ? 'Gold (3,99 $ CA/mois · 29,99 $ CA/an)' : 'Gold (CA$3.99/mo · CA$29.99/yr)'}
                 </th>
                 <th className="p-4 font-bold text-indigo-700 dark:text-indigo-300">
-                  {isFr ? 'Platinum (4,99 $ CA/m · 39,99 $ CA/an)' : 'Platinum (CA$4.99/mo · CA$39.99/yr)'}
+                  {isFr ? 'Platinum (4,99 $ CA/mois · 39,99 $ CA/an)' : 'Platinum (CA$4.99/mo · CA$39.99/yr)'}
                 </th>
               </tr>
             </thead>

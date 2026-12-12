@@ -225,7 +225,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
     }
     const refDate = parsedDate || new Date();
     return {
-      travelMonth: refDate.toLocaleString(isFr ? 'fr-CA' : 'en-US', { month: 'long' }),
+      travelMonth: refDate.toLocaleString(isFr ? 'fr-CA' : 'en-CA', { month: 'long' }),
       monthIdx: refDate.getMonth(),
     };
   }, [trip.departureDate, isFr]);

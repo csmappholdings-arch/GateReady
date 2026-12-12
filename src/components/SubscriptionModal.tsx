@@ -69,7 +69,7 @@ export const SubscriptionModal: React.FC = () => {
 
   useEffect(() => {
     if (isPaywallOpen) {
-      setShowPlansGrid(tier !== 'FREE' || paywallDefaultShowPlans);
+      setShowPlansGrid(true);
       setTrialUsedNotice(false);
       trackEvent('upgrade_page_viewed', { reason: paywallReason || undefined, current_tier: tier });
     }
@@ -123,7 +123,7 @@ export const SubscriptionModal: React.FC = () => {
                 badge: 'Voyages illimités',
                 heading: 'Ajoutez plus de voyages actifs',
                 subtitle:
-                  'Votre forfait Silver comprend 2 voyages actifs. Passez à Gold (3,99 $/mois ou 29,99 $/an) ou Platinum (4,99 $/mois ou 39,99 $/an) pour suivre un nombre illimité de voyages actifs en parallèle.',
+                  'Votre forfait Silver comprend 2 voyages actifs. Passez à Gold (3,99 $ CA/mois ou 29,99 $ CA/an) ou Platinum (4,99 $ CA/mois ou 39,99 $ CA/an) pour suivre un nombre illimité de voyages actifs en parallèle.',
                 reasonTitle: 'Débloquez des voyages actifs illimités',
                 reasonCopy:
                   paywallReason ||
@@ -133,7 +133,7 @@ export const SubscriptionModal: React.FC = () => {
                 badge: 'Unlimited Trips Unlock',
                 heading: 'Add More Active Trips',
                 subtitle:
-                  'Your Silver plan includes 2 active trips. Upgrade to Gold ($3.99/mo or $29.99/yr) or Platinum ($4.99/mo or $39.99/yr) to track unlimited active trips side by side.',
+                  'Your Silver plan includes 2 active trips. Upgrade to Gold (CA$3.99/mo or CA$29.99/yr) or Platinum (CA$4.99/mo or CA$39.99/yr) to track unlimited active trips side by side.',
                 reasonTitle: 'Unlock Unlimited Active Trips',
                 reasonCopy:
                   paywallReason ||
@@ -144,7 +144,7 @@ export const SubscriptionModal: React.FC = () => {
                 badge: 'Débloquez le 2e voyage',
                 heading: 'Débloquez votre deuxième voyage actif',
                 subtitle:
-                  'Votre forfait Free comprend 1 voyage actif. Débloquez un deuxième voyage actif avec Silver (1,99 $/mois ou 19,99 $/an), des voyages illimités avec Gold (3,99 $/mois ou 29,99 $/an) et Platinum (4,99 $/mois ou 39,99 $/an), ou commencez votre essai Platinum complet de 7 jours.',
+                  'Votre forfait Free comprend 1 voyage actif. Débloquez un deuxième voyage actif avec Silver (1,99 $ CA/mois ou 19,99 $ CA/an), des voyages illimités avec Gold (3,99 $ CA/mois ou 29,99 $ CA/an) et Platinum (4,99 $ CA/mois ou 39,99 $ CA/an), ou commencez votre essai Platinum complet de 7 jours.',
                 reasonTitle: 'Ce que débloque un deuxième voyage',
                 reasonCopy:
                   'Gérez votre deuxième voyage actif aux côtés du premier — avec ses propres limites de bagages aériennes, calculs du poids à vide (tare), vérifications 3-1-1 de la TSA et indice de préparation. Silver débloque 2 voyages actifs et des bagages illimités ; Gold et Platinum débloquent des voyages illimités.'
@@ -153,7 +153,7 @@ export const SubscriptionModal: React.FC = () => {
                 badge: 'Second Trip Unlock',
                 heading: 'Unlock Your Second Active Trip',
                 subtitle:
-                  'Your Free plan includes 1 active trip. Unlock a second active trip on Silver ($1.99/mo or $19.99/yr), unlimited trips on Gold ($3.99/mo or $29.99/yr) and Platinum ($4.99/mo or $39.99/yr), or start your 7-day full Platinum trial.',
+                  'Your Free plan includes 1 active trip. Unlock a second active trip on Silver (CA$1.99/mo or CA$19.99/yr), unlimited trips on Gold (CA$3.99/mo or CA$29.99/yr) and Platinum (CA$4.99/mo or CA$39.99/yr), or start your 7-day full Platinum trial.',
                 reasonTitle: 'What Adding a Second Trip Unlocks',
                 reasonCopy:
                   'Manage your second active trip alongside your first — with its own airline baggage limits, empty suitcase tare math, TSA 3-1-1 checks, and packing readiness score. Silver unlocks 2 active trips & unlimited bags; Gold and Platinum unlock unlimited trips.'
@@ -164,7 +164,7 @@ export const SubscriptionModal: React.FC = () => {
               badge: 'Bagages multiples',
               heading: 'Débloquez les bagages illimités par voyage',
               subtitle:
-                'Votre forfait Free comprend jusqu’à 2 bagages par voyage (max 1 bagage enregistré). Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois) débloquent les bagages illimités.',
+                'Votre forfait Free comprend jusqu’à 2 bagages par voyage (max 1 bagage enregistré). Silver (1,99 $ CA/mois), Gold (3,99 $ CA/mois) et Platinum (4,99 $ CA/mois) débloquent les bagages illimités.',
               reasonTitle: 'Ajoutez 3+ bagages et valises enregistrées',
               reasonCopy:
                 paywallReason ||
@@ -174,7 +174,7 @@ export const SubscriptionModal: React.FC = () => {
               badge: 'Multi-Bag Packing',
               heading: 'Unlock Unlimited Bags Per Trip',
               subtitle:
-                'Your Free plan includes up to 2 bags per trip (max 1 checked bag). Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo) unlock unlimited bags.',
+                'Your Free plan includes up to 2 bags per trip (max 1 checked bag). Silver (CA$1.99/mo), Gold (CA$3.99/mo), and Platinum (CA$4.99/mo) unlock unlimited bags.',
               reasonTitle: 'Add 3+ Bags & Extra Checked Luggage',
               reasonCopy:
                 paywallReason ||
@@ -208,7 +208,7 @@ export const SubscriptionModal: React.FC = () => {
               badge: 'Suivi aller-retour',
               heading: 'Débloquez le suivi et le compte à rebours du retour',
               subtitle:
-                'Suivez les dates de retour, les franchises aller-retour et les listes du jour de retour avec Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois).',
+                'Suivez les dates de retour, les franchises aller-retour et les listes du jour de retour avec Silver (1,99 $ CA/mois), Gold (3,99 $ CA/mois) et Platinum (4,99 $ CA/mois).',
               reasonTitle: 'Suivez les trajets aller et retour ensemble',
               reasonCopy:
                 paywallReason ||
@@ -218,7 +218,7 @@ export const SubscriptionModal: React.FC = () => {
               badge: 'Round-Trip Tracking',
               heading: 'Unlock Return Trip & Countdown Tracking',
               subtitle:
-                'Track return departure dates, two-way baggage allowances, and return-day checklists on Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo).',
+                'Track return departure dates, two-way baggage allowances, and return-day checklists on Silver (CA$1.99/mo), Gold (CA$3.99/mo), and Platinum (CA$4.99/mo).',
               reasonTitle: 'Track Outbound & Return Journeys Together',
               reasonCopy:
                 paywallReason ||
@@ -324,6 +324,11 @@ export const SubscriptionModal: React.FC = () => {
               </span>
             </button>
           </div>
+          <p className="mt-2.5 text-[11px] font-medium text-purple-100/90">
+            {isFr
+              ? 'Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe.'
+              : 'All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe.'}
+          </p>
         </div>
 
         {/* Scrollable Content */}
@@ -441,7 +446,7 @@ export const SubscriptionModal: React.FC = () => {
                 <div className="mb-3">
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
-                      {isFr ? '0 $' : '$0'}
+                      {isFr ? '0 $ CA' : 'CA$0'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
                       {isFr ? '/ mois' : '/ month'}
@@ -500,8 +505,8 @@ export const SubscriptionModal: React.FC = () => {
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
                       {isFr
-                        ? selectedCycle === 'yearly' ? '19,99 $' : '1,99 $'
-                        : selectedCycle === 'yearly' ? '$19.99' : '$1.99'}
+                        ? selectedCycle === 'yearly' ? '19,99 $ CA' : '1,99 $ CA'
+                        : selectedCycle === 'yearly' ? 'CA$19.99' : 'CA$1.99'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
                       {isFr
@@ -511,7 +516,7 @@ export const SubscriptionModal: React.FC = () => {
                   </div>
                   {selectedCycle === 'yearly' ? (
                     <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                      {isFr ? '1,67 $/mois · 2 mois gratuits' : '$1.67/mo · 2 months free'}
+                      {isFr ? '1,67 $ CA/mois · 2 mois gratuits' : 'CA$1.67/mo · 2 months free'}
                     </p>
                   ) : (
                     <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
@@ -543,8 +548,8 @@ export const SubscriptionModal: React.FC = () => {
                 >
                   <span>
                     {isFr
-                      ? selectedCycle === 'yearly' ? 'Choisir Silver (19,99 $/an)' : 'Choisir Silver (1,99 $/mois)'
-                      : selectedCycle === 'yearly' ? 'Choose Silver ($19.99/yr)' : 'Choose Silver ($1.99/mo)'}
+                      ? selectedCycle === 'yearly' ? 'Choisir Silver (19,99 $ CA/an)' : 'Choisir Silver (1,99 $ CA/mois)'
+                      : selectedCycle === 'yearly' ? 'Choose Silver (CA$19.99/yr)' : 'Choose Silver (CA$1.99/mo)'}
                   </span>
                 </button>
                 <button
@@ -553,8 +558,8 @@ export const SubscriptionModal: React.FC = () => {
                   className="w-full py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
                   {isFr
-                    ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (19,99 $/an)' : 'Ou opter pour le mensuel (1,99 $/mois)'
-                    : alternateCycle === 'yearly' ? 'Or buy Annual ($19.99/yr)' : 'Or buy Monthly ($1.99/mo)'}
+                    ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (19,99 $ CA/an)' : 'Ou opter pour le mensuel (1,99 $ CA/mois)'
+                    : alternateCycle === 'yearly' ? 'Or buy Annual (CA$19.99/yr)' : 'Or buy Monthly (CA$1.99/mo)'}
                 </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
                   {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
@@ -596,8 +601,8 @@ export const SubscriptionModal: React.FC = () => {
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
                       {isFr
-                        ? selectedCycle === 'yearly' ? '29,99 $' : '3,99 $'
-                        : selectedCycle === 'yearly' ? '$29.99' : '$3.99'}
+                        ? selectedCycle === 'yearly' ? '29,99 $ CA' : '3,99 $ CA'
+                        : selectedCycle === 'yearly' ? 'CA$29.99' : 'CA$3.99'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
                       {isFr
@@ -607,7 +612,7 @@ export const SubscriptionModal: React.FC = () => {
                   </div>
                   {selectedCycle === 'yearly' ? (
                     <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                      {isFr ? '2,50 $/mois · économisez 37 %' : '$2.50/mo · save 37%'}
+                      {isFr ? '2,50 $ CA/mois · économisez 37 %' : 'CA$2.50/mo · save 37%'}
                     </p>
                   ) : (
                     <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
@@ -616,8 +621,8 @@ export const SubscriptionModal: React.FC = () => {
                   )}
                   <div className="mt-1.5 px-2.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-700 text-[10px] text-amber-950 dark:text-amber-200 font-extrabold leading-tight">
                     {isFr
-                      ? 'Protection annuelle pour 2 voyageurs (29,99 $/an) — bien inférieur à un seul frais de surpoids de 100 $ à 150 $'
-                      : 'Year-round protection for 2 travelers ($29.99/yr) — far below one $100–$150 airport overweight fee'}
+                      ? 'Protection annuelle pour 2 voyageurs (29,99 $ CA/an) — bien inférieur à un seul frais de surpoids de 100 $ à 150 $'
+                      : 'Year-round protection for 2 travelers (CA$29.99/yr) — far below one $100–$150 airport overweight fee'}
                   </div>
                 </div>
 
@@ -625,7 +630,9 @@ export const SubscriptionModal: React.FC = () => {
                   <p className="font-bold text-amber-600 dark:text-amber-400 text-[11px] uppercase tracking-wider">
                     {isFr ? 'Tout ce qui est dans Silver, plus :' : 'Everything in Silver, plus:'}
                   </p>
-                  {plans.GOLD.features.map((feat, idx) => (
+                  {plans.GOLD.features
+                    .filter((feat) => !/^(everything in silver|tout ce qui est dans silver)$/i.test(feat.trim()))
+                    .map((feat, idx) => (
                     <div key={feat} className="flex items-start gap-2">
                       <Check className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
                       <span className={idx < 3 ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300'}>
@@ -645,8 +652,8 @@ export const SubscriptionModal: React.FC = () => {
                   <Crown className="w-3.5 h-3.5 fill-white" />
                   <span>
                     {isFr
-                      ? selectedCycle === 'yearly' ? 'Choisir Gold (29,99 $/an)' : 'Choisir Gold (3,99 $/mois)'
-                      : selectedCycle === 'yearly' ? 'Choose Gold ($29.99/yr)' : 'Choose Gold ($3.99/mo)'}
+                      ? selectedCycle === 'yearly' ? 'Choisir Gold (29,99 $ CA/an)' : 'Choisir Gold (3,99 $ CA/mois)'
+                      : selectedCycle === 'yearly' ? 'Choose Gold (CA$29.99/yr)' : 'Choose Gold (CA$3.99/mo)'}
                   </span>
                 </button>
                 <button
@@ -655,8 +662,8 @@ export const SubscriptionModal: React.FC = () => {
                   className="w-full py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
                   {isFr
-                    ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (29,99 $/an)' : 'Ou opter pour le mensuel (3,99 $/mois)'
-                    : alternateCycle === 'yearly' ? 'Or buy Annual ($29.99/yr)' : 'Or buy Monthly ($3.99/mo)'}
+                    ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (29,99 $ CA/an)' : 'Ou opter pour le mensuel (3,99 $ CA/mois)'
+                    : alternateCycle === 'yearly' ? 'Or buy Annual (CA$29.99/yr)' : 'Or buy Monthly (CA$3.99/mo)'}
                 </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
                   {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
@@ -691,8 +698,8 @@ export const SubscriptionModal: React.FC = () => {
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
                       {isFr
-                        ? selectedCycle === 'yearly' ? '39,99 $' : '4,99 $'
-                        : selectedCycle === 'yearly' ? '$39.99' : '$4.99'}
+                        ? selectedCycle === 'yearly' ? '39,99 $ CA' : '4,99 $ CA'
+                        : selectedCycle === 'yearly' ? 'CA$39.99' : 'CA$4.99'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
                       {isFr
@@ -702,7 +709,7 @@ export const SubscriptionModal: React.FC = () => {
                   </div>
                   {selectedCycle === 'yearly' ? (
                     <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                      {isFr ? '3,33 $/mois · économisez 33 %' : '$3.33/mo · save 33%'}
+                      {isFr ? '3,33 $ CA/mois · économisez 33 %' : 'CA$3.33/mo · save 33%'}
                     </p>
                   ) : (
                     <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
@@ -711,8 +718,8 @@ export const SubscriptionModal: React.FC = () => {
                   )}
                   <div className="mt-1 px-2 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/60 dark:border-indigo-900/60 text-[10px] text-indigo-900 dark:text-indigo-200 font-bold leading-tight">
                     {isFr
-                      ? 'Couverture annuelle pour voyageurs illimités (39,99 $/an) — bien sous un seul supplément de 100 $ à 150 $'
-                      : 'Year-round coverage for unlimited travelers ($39.99/yr) — well under one $100–$150 overweight fee'}
+                      ? 'Couverture annuelle pour voyageurs illimités (39,99 $ CA/an) — bien sous un seul supplément de 100 $ à 150 $'
+                      : 'Year-round coverage for unlimited travelers (CA$39.99/yr) — well under one $100–$150 overweight fee'}
                   </div>
                 </div>
 
@@ -720,7 +727,9 @@ export const SubscriptionModal: React.FC = () => {
                   <p className="font-bold text-indigo-600 dark:text-indigo-400 text-[11px] uppercase tracking-wider">
                     {isFr ? 'Tout ce qui est dans Gold, plus :' : 'Everything in Gold, plus:'}
                   </p>
-                  {plans.PLATINUM.features.map((feat, idx) => (
+                  {plans.PLATINUM.features
+                    .filter((feat) => !/^(everything in gold|tout ce qui est dans gold)$/i.test(feat.trim()))
+                    .map((feat, idx) => (
                     <div key={feat} className="flex items-start gap-2">
                       <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
                       <span className={idx < 2 ? 'text-slate-900 dark:text-white font-bold' : 'text-slate-700 dark:text-slate-300'}>
@@ -739,8 +748,8 @@ export const SubscriptionModal: React.FC = () => {
                 >
                   <span>
                     {isFr
-                      ? selectedCycle === 'yearly' ? 'Choisir Platinum (39,99 $/an)' : 'Choisir Platinum (4,99 $/mois)'
-                      : selectedCycle === 'yearly' ? 'Choose Platinum ($39.99/yr)' : 'Choose Platinum ($4.99/mo)'}
+                      ? selectedCycle === 'yearly' ? 'Choisir Platinum (39,99 $ CA/an)' : 'Choisir Platinum (4,99 $ CA/mois)'
+                      : selectedCycle === 'yearly' ? 'Choose Platinum (CA$39.99/yr)' : 'Choose Platinum (CA$4.99/mo)'}
                   </span>
                 </button>
                 <button
@@ -749,8 +758,8 @@ export const SubscriptionModal: React.FC = () => {
                   className="w-full py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
                   {isFr
-                    ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (39,99 $/an)' : 'Ou opter pour le mensuel (4,99 $/mois)'
-                    : alternateCycle === 'yearly' ? 'Or buy Annual ($39.99/yr)' : 'Or buy Monthly ($4.99/mo)'}
+                    ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (39,99 $ CA/an)' : 'Ou opter pour le mensuel (4,99 $ CA/mois)'
+                    : alternateCycle === 'yearly' ? 'Or buy Annual (CA$39.99/yr)' : 'Or buy Monthly (CA$4.99/mo)'}
                 </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
                   {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
@@ -780,9 +789,9 @@ export const SubscriptionModal: React.FC = () => {
             </div>
             <p className="text-[11px] text-slate-400">
               {isFr ? (
-                <>Paiement sécurisé via <strong>Stripe</strong></>
+                <>Paiement sécurisé en dollars canadiens ($ CA / CAD) via <strong>Stripe</strong></>
               ) : (
-                <>Processed securely via <strong>Stripe</strong></>
+                <>Processed securely in Canadian dollars (CA$ / CAD) via <strong>Stripe</strong></>
               )}
             </p>
           </div>

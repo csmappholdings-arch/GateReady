@@ -684,11 +684,11 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
                   <span>
                     {isFr ? (
                       <>
-                        <strong>Accès aux forfaits :</strong> Les comptes gratuits peuvent prévisualiser les étiquettes QR avec filigrane. Silver (1,99 $/mois), Gold (3,99 $/mois) et Platinum (4,99 $/mois) débloquent l’impression haute résolution sans filigrane — également inclus dans l’essai gratuit Platinum de 7 jours.
+                        <strong>Accès aux forfaits :</strong> Les comptes gratuits peuvent prévisualiser les étiquettes QR avec filigrane. Silver (1,99 $ CA/mois), Gold (3,99 $ CA/mois) et Platinum (4,99 $ CA/mois) débloquent l’impression haute résolution sans filigrane — également inclus dans l’essai gratuit Platinum de 7 jours.
                       </>
                     ) : (
                       <>
-                        <strong>Plan access:</strong> Free accounts can preview watermarked QR tags. Silver ($1.99/mo), Gold ($3.99/mo), and Platinum ($4.99/mo) unlock unwatermarked high-resolution printable tags — also included in the 7-day free Platinum trial.
+                        <strong>Plan access:</strong> Free accounts can preview watermarked QR tags. Silver (CA$1.99/mo), Gold (CA$3.99/mo), and Platinum (CA$4.99/mo) unlock unwatermarked high-resolution printable tags — also included in the 7-day free Platinum trial.
                       </>
                     )}
                   </span>
@@ -752,6 +752,9 @@ export const ProductShowcase: React.FC<ProductShowcaseProps> = ({
                       <img
                         src={currentImageSrc}
                         alt={currentImageAlt}
+                        width={1366}
+                        height={880}
+                        decoding="async"
                         loading={activeTab === 'dashboard' && subView === 'primary' ? 'eager' : 'lazy'}
                         onLoad={() => handleImageLoad(currentImageSrc)}
                         onError={() => handleImageError(currentImageSrc)}

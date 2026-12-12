@@ -59,8 +59,9 @@ export function isSuspiciousProbePath(pathname: string): boolean {
 export function resolveSingleHopCanonicalRedirect(pathname: string, search = ''): string | null {
   if (!pathname || pathname === '/') return null;
 
+  const lowerPath = pathname.toLowerCase();
   if (
-    SKIPPED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(prefix)) ||
+    SKIPPED_PREFIXES.some((prefix) => lowerPath === prefix || lowerPath.startsWith(prefix)) ||
     isSuspiciousProbePath(pathname)
   ) {
     return null;
@@ -68,13 +69,14 @@ export function resolveSingleHopCanonicalRedirect(pathname: string, search = '')
 
   const normalizedSearch = search && search !== '?' ? (search.startsWith('?') ? search : `?${search}`) : '';
   const withoutTrailing = pathname.replace(/\/+$/, '') || '/';
+  const lowerWithoutTrailing = withoutTrailing.toLowerCase();
 
   // Skip explicit error pages & static dotted asset filenames
   if (
-    withoutTrailing === '/404' ||
-    withoutTrailing === '/fr/404' ||
-    withoutTrailing === '/404.html' ||
-    withoutTrailing === '/fr/404.html'
+    lowerWithoutTrailing === '/404' ||
+    lowerWithoutTrailing === '/fr/404' ||
+    lowerWithoutTrailing === '/404.html' ||
+    lowerWithoutTrailing === '/fr/404.html'
   ) {
     return null;
   }
@@ -86,7 +88,7 @@ export function resolveSingleHopCanonicalRedirect(pathname: string, search = '')
 
   const lang: AppLang = detectLangFromPath(pathname);
   const rawBase = stripLangPrefix(withoutTrailing);
-  const base = rawBase.replace(/\/+$/, '') || '/';
+  const base = (rawBase.replace(/\/+$/, '') || '/').toLowerCase();
 
   const withSearch = (targetPath: string): string | null => {
     if (pathname === targetPath) return null;
@@ -115,13 +117,14 @@ export function resolveSingleHopCanonicalRedirect(pathname: string, search = '')
     return withSearch(canonicalTarget);
   }
 
-  // /fr -> /fr/
-  if (pathname === '/fr') {
-    return withSearch('/fr/');
+  // /fr, /FR, /FR/ -> /fr/
+  if (base === '/') {
+    const target = lang === 'fr-CA' ? '/fr/' : '/';
+    return withSearch(target);
   }
 
-  // Known static page routes (must have trailing slash)
-  if (base !== '/' && KNOWN_STATIC_BASE_ROUTES.has(base)) {
+  // Known static page routes (must be lowercase and end with trailing slash)
+  if (KNOWN_STATIC_BASE_ROUTES.has(base)) {
     const target = localizePath(`${base}/`, lang);
     return withSearch(target);
   }

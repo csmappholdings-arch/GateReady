@@ -259,8 +259,8 @@ export const CabinIntelTool: React.FC = () => {
                 if (sub) {
                   sub.openPaywall(
                     isFr
-                      ? `Passez à Silver+ (dès 1,99 $/mois) pour consulter toutes les ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils.`
-                      : `Upgrade to Silver+ (from $1.99/mo) to unlock all ${CABIN_INTEL_FAMILY_COUNT} commercial aircraft families.`,
+                      ? `Passez à Silver+ (dès 1,99 $ CA/mois) pour consulter toutes les ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils.`
+                      : `Upgrade to Silver+ (from CA$1.99/mo) to unlock all ${CABIN_INTEL_FAMILY_COUNT} commercial aircraft families.`,
                     { bypassValueMoment: true, context: 'feature_unlock', defaultShowPlans: true }
                   );
                 }

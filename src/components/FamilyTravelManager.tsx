@@ -200,8 +200,8 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
       if (openPaywall) {
         openPaywall(
           isFr
-            ? 'La collaboration familiale et avec vos compagnons de voyage est débloquée avec Gold (3,99 $/mois) et Platinum.'
-            : 'Family & companion trip collaboration is unlocked with Gold ($3.99/mo) and Platinum.',
+            ? 'La collaboration familiale et avec vos compagnons de voyage est débloquée avec Gold (3,99 $ CA/mois) et Platinum.'
+            : 'Family & companion trip collaboration is unlocked with Gold (CA$3.99/mo) and Platinum.',
           { bypassValueMoment: true, context: 'traveler_limit', defaultShowPlans: true }
         );
       }

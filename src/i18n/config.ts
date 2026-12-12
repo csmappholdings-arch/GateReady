@@ -27,7 +27,7 @@ export const FR_CA_GLOSSARY = {
 
 export function detectLangFromPath(pathname: string | undefined): AppLang {
   if (!pathname) return 'en-CA';
-  const clean = pathname.split('?')[0].split('#')[0];
+  const clean = pathname.split('?')[0].split('#')[0].toLowerCase();
   if (clean === '/fr' || clean.startsWith('/fr/')) {
     return 'fr-CA';
   }
@@ -38,10 +38,11 @@ export function stripLangPrefix(rawPath: string): string {
   if (!rawPath) return '/';
   const [pathOnly] = rawPath.split('?');
   const [cleanPath] = pathOnly.split('#');
-  if (cleanPath === '/fr' || cleanPath === '/fr/') {
+  const lower = cleanPath.toLowerCase();
+  if (lower === '/fr' || lower === '/fr/') {
     return '/';
   }
-  if (cleanPath.startsWith('/fr/')) {
+  if (lower.startsWith('/fr/')) {
     return cleanPath.slice(3) || '/';
   }
   return cleanPath || '/';
@@ -53,7 +54,7 @@ export function stripLangPrefix(rawPath: string): string {
  */
 export function getCanonicalBasePath(rawPath: string): string {
   const withoutLang = stripLangPrefix(rawPath);
-  const normalized = withoutLang.replace(/\/+$/, '') || '/';
+  const normalized = (withoutLang.replace(/\/+$/, '') || '/').toLowerCase();
   if (normalized === '/') return '/';
   if (normalized === '/airlines' || normalized === '/airline-guides' || normalized === '/guides') return '/airlines/';
   if (normalized === '/baggage-fee-calculator' || normalized === '/fee-calculator') {

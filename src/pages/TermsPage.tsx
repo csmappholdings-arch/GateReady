@@ -102,13 +102,13 @@ export const TermsPage: React.FC = () => {
         </h2>
         <p>
           {isFr
-            ? 'GateReady propose un forfait de départ gratuit ainsi que des abonnements payants facultatifs facturés mensuellement ou annuellement :'
-            : 'GateReady offers a free starter tier alongside optional paid recurring subscriptions billed on monthly or annual intervals:'}
+            ? 'GateReady propose un forfait de départ gratuit ainsi que des abonnements payants facultatifs facturés mensuellement ou annuellement en dollars canadiens ($ CA / CAD) :'
+            : 'GateReady offers a free starter tier alongside optional paid recurring subscriptions billed monthly or annually in Canadian dollars (CA$ / CAD):'}
         </p>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700">
             <div className="font-bold text-slate-900 dark:text-white">
-              {isFr ? `Free (${plans.FREE.formattedMonthly})` : `Free Starter (${plans.FREE.formattedMonthly})`}
+              {isFr ? `Free (${plans.FREE.formattedMonthly} CA)` : `Free Starter (CA${plans.FREE.formattedMonthly})`}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
               {plans.FREE.features.join(', ')}. {isFr ? 'Aucune carte requise.' : 'No credit card required.'}
@@ -117,24 +117,24 @@ export const TermsPage: React.FC = () => {
           <div className="p-3.5 rounded-xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-200 dark:border-purple-900/40">
             <div className="font-bold text-purple-900 dark:text-purple-200">
               {isFr
-                ? `Silver (${plans.SILVER.formattedMonthly}/mois ou ${plans.SILVER.formattedYearly}/an)`
-                : `Silver (${plans.SILVER.formattedMonthly}/mo or ${plans.SILVER.formattedYearly}/yr)`}
+                ? `Silver (${plans.SILVER.formattedMonthly} CA/mois ou ${plans.SILVER.formattedYearly} CA/an)`
+                : `Silver (CA${plans.SILVER.formattedMonthly}/mo or CA${plans.SILVER.formattedYearly}/yr)`}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{plans.SILVER.features.join(', ')}.</div>
           </div>
           <div className="p-3.5 rounded-xl bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-900/40">
             <div className="font-bold text-amber-900 dark:text-amber-200">
               {isFr
-                ? `Gold (${plans.GOLD.formattedMonthly}/mois ou ${plans.GOLD.formattedYearly}/an) — Le plus populaire`
-                : `Gold (${plans.GOLD.formattedMonthly}/mo or ${plans.GOLD.formattedYearly}/yr) — Most Popular`}
+                ? `Gold (${plans.GOLD.formattedMonthly} CA/mois ou ${plans.GOLD.formattedYearly} CA/an) — Le plus populaire`
+                : `Gold (CA${plans.GOLD.formattedMonthly}/mo or CA${plans.GOLD.formattedYearly}/yr) — Most Popular`}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{plans.GOLD.features.join(', ')}.</div>
           </div>
           <div className="p-3.5 rounded-xl bg-indigo-50/60 dark:bg-indigo-950/20 border border-indigo-200 dark:border-indigo-900/40">
             <div className="font-bold text-indigo-900 dark:text-indigo-200">
               {isFr
-                ? `Platinum (${plans.PLATINUM.formattedMonthly}/mois ou ${plans.PLATINUM.formattedYearly}/an)`
-                : `Platinum (${plans.PLATINUM.formattedMonthly}/mo or ${plans.PLATINUM.formattedYearly}/yr)`}
+                ? `Platinum (${plans.PLATINUM.formattedMonthly} CA/mois ou ${plans.PLATINUM.formattedYearly} CA/an)`
+                : `Platinum (CA${plans.PLATINUM.formattedMonthly}/mo or CA${plans.PLATINUM.formattedYearly}/yr)`}
             </div>
             <div className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">{plans.PLATINUM.features.join(', ')}.</div>
           </div>
@@ -165,11 +165,11 @@ export const TermsPage: React.FC = () => {
             <strong>{isFr ? 'Fournisseur de paiement et facturation récurrente : ' : 'Payment Processing & Recurring Billing: '}</strong>
             {isFr ? (
               <>
-                Tous les abonnements payants (Silver, Gold et Platinum — mensuels ou annuels) sont traités de façon sécurisée par <strong>Stripe</strong>. Les abonnements payants se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation. GateReady ne reçoit ni ne conserve jamais vos numéros complets de carte de paiement.
+                Tous les abonnements payants (Silver, Gold et Platinum — mensuels ou annuels) sont facturés en dollars canadiens ($ CA / CAD) et traités de façon sécurisée par <strong>Stripe</strong>. Les abonnements payants se renouvellent automatiquement selon l’intervalle choisi jusqu’à leur annulation. GateReady ne reçoit ni ne conserve jamais vos numéros complets de carte de paiement.
               </>
             ) : (
               <>
-                All paid subscriptions (Silver, Gold, and Platinum — monthly or annual) are processed securely by <strong>Stripe</strong>. Paid subscriptions renew automatically at the selected billing interval until canceled. GateReady does not receive or store your full payment card numbers.
+                All paid subscriptions (Silver, Gold, and Platinum — monthly or annual) are billed in Canadian dollars (CA$ / CAD) and processed securely by <strong>Stripe</strong>. Paid subscriptions renew automatically at the selected billing interval until canceled. GateReady does not receive or store your full payment card numbers.
               </>
             )}
           </p>

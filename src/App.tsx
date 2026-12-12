@@ -48,7 +48,7 @@ import {
   FailedDepartureMarkInfo,
   syncDepartureAlertsToServer
 } from './utils/notifications';
-import { trackEvent } from './utils/analytics';
+import { trackEvent, trackEventOnce } from './utils/analytics';
 import { VALUE_MOMENT_EVENT } from './utils/valueMoment';
 import { AppFooter } from './components/AppFooter';
 import { TrialNudgeBanner } from './components/TrialNudgeBanner';
@@ -86,6 +86,8 @@ import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
 import { ReturnPage } from './pages/ReturnPage';
 import { NotFoundPage } from './pages/NotFoundPage';
+import { applySeoHead } from './pages/PageLayout';
+import { getPageMetaForLang } from './i18n/pagesFr';
 import { getAirlineGuideByCalculatorSlug } from './data/airlineGuidesData';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
 import { getCanonicalBasePath, localizePath } from './i18n/config';
@@ -300,6 +302,40 @@ function PackingAppContent() {
     };
   }, [sharedLinkTarget, authLoading, user, verifyAndOpenSharedTrip]);
 
+  useEffect(() => {
+    if (appView === 'home') {
+      const homeMeta = getPageMetaForLang('/', lang) ?? {
+        path: '/',
+        title: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
+        description:
+          'Check baggage allowances for 55 active airlines (+1 archived), model suitcase tare weight, and calculate checked bag fees before leaving home.',
+        keywords:
+          'airline baggage allowance, carry-on baggage restrictions, airline baggage fees, luggage weight calculator, carry-on size checker, travel packing checklist, checked baggage allowance, avoid overweight baggage fees',
+        heading: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
+        subheading:
+          'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
+        schemaType: 'WebApplication'
+      };
+      applySeoHead({ ...homeMeta, path: '/', robots: 'index, follow' }, lang);
+      return;
+    }
+    applySeoHead(
+      {
+        path: '/dashboard/',
+        title: isFr ? 'Tableau de bord de voyage – GateReady' : 'Trip Dashboard – GateReady',
+        description: isFr
+          ? 'Gérez vos voyages, bagages et listes de vérification dans GateReady.'
+          : 'Manage your trips, bags, and packing checklists inside GateReady.',
+        keywords: 'GateReady dashboard',
+        heading: isFr ? 'Tableau de bord de voyage' : 'Trip Dashboard',
+        subheading: '',
+        schemaType: 'WebPage',
+        robots: 'noindex, nofollow'
+      },
+      lang
+    );
+  }, [appView, lang, isFr]);
+
   const handleGoHome = () => {
     clearSharedAccessRevoked();
     setSharedLinkTarget(null);
@@ -420,7 +456,7 @@ function PackingAppContent() {
         }
         return;
       }
-      if ((base === '/' || base === '/dashboard') && !isOnboardingCompleted()) {
+      if (base === '/dashboard' && !isOnboardingCompleted()) {
         try {
           if (sessionStorage.getItem('gateready_onboarding_shown_session') === 'true') {
             return;
@@ -445,6 +481,7 @@ function PackingAppContent() {
   const unreadNotificationsCount = notifications.filter((n) => !n.isRead).length;
 
   const handleLoadDemo = () => {
+    trackEventOnce('sample_demo_started', { source: 'load_demo_workspace' }, 'sample_demo_started');
     const demo = loadDemoTrip();
     if (demo) {
       selectTrip(demo);
@@ -489,9 +526,11 @@ function PackingAppContent() {
     }
   }, [appView, currentTrip, trips, selectTrip, user, lPath, sharedAccessRevoked, isVerifyingSharedTrip, sharedLinkTarget]);
 
-  // Track separate browser visits in localStorage & GA4
+  // Track separate browser homepage visits in localStorage & privacy-safe analytics
   useEffect(() => {
-    trackEvent('homepage_view');
+    if (typeof window !== 'undefined' && getCanonicalBasePath(window.location.pathname) === '/') {
+      trackEventOnce('homepage_view', { lang }, 'homepage_view');
+    }
     const SESSION_VISIT_KEY = 'gateready_session_visit_counted';
     const VISIT_COUNT_KEY = 'gateready_visit_count';
     try {
@@ -501,7 +540,7 @@ function PackingAppContent() {
         localStorage.setItem(VISIT_COUNT_KEY, String(currentVisits + 1));
       }
     } catch {}
-  }, []);
+  }, [lang]);
 
   // Feature 3: Catch anonymous referral parameter from landing URL (?ref=... or ?referral=...)
   useEffect(() => {
@@ -930,6 +969,12 @@ function PackingAppContent() {
       [defaultUser],
       {}
     );
+    trackEventOnce(
+      'first_trip_created',
+      { carrier: config.carrier, travelType: 'PLANE' },
+      'funnel:first_trip_created',
+      { persist: true }
+    );
     handleOpenDashboard();
   };
 
@@ -955,6 +1000,12 @@ function PackingAppContent() {
       finalBags,
       [defaultUser],
       {}
+    );
+    trackEventOnce(
+      'first_trip_created',
+      { carrier: pendingCheckerConfig.carrier, travelType: 'PLANE' },
+      'funnel:first_trip_created',
+      { persist: true }
     );
     if (createdTrip && createdTrip.id) {
       setTripNotice({ tripId: createdTrip.id, message: leftOutNote });
@@ -1660,12 +1711,12 @@ function AppRouter() {
   }, []);
 
   const withoutLang =
-    pathname === '/fr' || pathname === '/fr/'
+    /^\/fr$/i.test(pathname) || /^\/fr\/$/i.test(pathname)
       ? '/'
-      : pathname.startsWith('/fr/')
+      : /^\/fr\//i.test(pathname)
         ? pathname.slice(3)
         : pathname;
-  const normalized = withoutLang.replace(/\/+$/, '') || '/';
+  const normalized = (withoutLang.replace(/\/+$/, '') || '/').toLowerCase();
 
   if (normalized === '/about') return <AboutPage />;
   if (normalized === '/privacy') return <PrivacyPage />;

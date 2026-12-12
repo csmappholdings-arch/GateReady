@@ -248,8 +248,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
     if (!isPro && trip.bags.length >= 2) {
       openPaywall(
         isFr
-          ? `Le forfait Free est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
-          : `Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+          ? `Le forfait Free est limité à 2 bagages au total. Silver (dès 1,99 $ CA/mois) débloque les bagages illimités. ${activeTrialCta} — ${activeTrialTerms}`
+          : `Free plan is limited to 2 bags total. Silver (from CA$1.99/mo) unlocks unlimited bags per trip. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+        { defaultShowPlans: true, context: 'bag_limit' }
       );
       return;
     }
@@ -267,16 +268,18 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       if (bundle === 'CHECKED_PLUS_CARRY') {
         openPaywall(
           isFr
-            ? `Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
-            : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+            ? `Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Silver (dès 1,99 $ CA/mois) débloque plusieurs bagages enregistrés. ${activeTrialCta} — ${activeTrialTerms}`
+            : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). Silver (from CA$1.99/mo) unlocks multiple checked bags. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+          { defaultShowPlans: true, context: 'bag_limit' }
         );
         return;
       }
       if (trip.bags.length >= 2) {
         openPaywall(
           isFr
-            ? `Le forfait Free est limité à 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
-            : `Free plan is limited to 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+            ? `Le forfait Free est limité à 2 bagages au total. Silver (dès 1,99 $ CA/mois) débloque les bagages illimités. ${activeTrialCta} — ${activeTrialTerms}`
+            : `Free plan is limited to 2 bags total. Silver (from CA$1.99/mo) unlocks unlimited bags per trip. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+          { defaultShowPlans: true, context: 'bag_limit' }
         );
         return;
       }
@@ -299,8 +302,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       if (!isPro) {
         openPaywall(
           isFr
-            ? `Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). ${activeTrialCta} — ${activeTrialTerms}`
-            : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+            ? `Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Silver (dès 1,99 $ CA/mois) débloque plusieurs bagages enregistrés. ${activeTrialCta} — ${activeTrialTerms}`
+            : `Free plan allows 1 Checked Bag per trip (up to 2 bags total). Silver (from CA$1.99/mo) unlocks multiple checked bags. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+          { defaultShowPlans: true, context: 'bag_limit' }
         );
         return;
       }
@@ -525,8 +529,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           <button
             onClick={() => openPaywall(
               isFr
-                ? `Le forfait Free inclut 2 bagages au total. ${activeTrialCta} — ${activeTrialTerms}`
-                : `Free plan includes 2 bags total. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+                ? `Le forfait Free inclut 2 bagages au total. Silver (1,99 $ CA/mois) débloque les bagages illimités. ${activeTrialCta} — ${activeTrialTerms}`
+                : `Free plan includes 2 bags total. Silver (CA$1.99/mo) unlocks unlimited bags. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+              { defaultShowPlans: true, context: 'bag_limit' }
             )}
             className="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 font-black text-xs uppercase tracking-wider shrink-0 cursor-pointer shadow-xs hover:from-amber-500 hover:to-amber-600"
           >
@@ -1512,9 +1517,9 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
           onSeePlans={() =>
             openPaywall(
               isFr
-                ? `La fonction Rééquilibrer les bagages est incluse avec Silver (1,99 $/mois ou 19,99 $/an). ${activeFeeMath} ${activeTrialTerms}`
-                : `Rebalance Bags is included on Silver ($1.99/mo or $19.99/yr). ${FEE_MATH_STATEMENT} ${TRIAL_TERMS_EXACT}`,
-              { defaultShowPlans: true }
+                ? `La fonction Rééquilibrer les bagages est incluse avec Silver (1,99 $ CA/mois ou 19,99 $ CA/an). ${activeFeeMath} ${activeTrialTerms}`
+                : `Rebalance Bags is included on Silver (CA$1.99/mo or CA$19.99/yr). ${FEE_MATH_STATEMENT} ${TRIAL_TERMS_EXACT}`,
+              { defaultShowPlans: true, context: 'feature_unlock' }
             )
           }
         />

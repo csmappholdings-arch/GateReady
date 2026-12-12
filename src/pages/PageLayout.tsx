@@ -106,7 +106,7 @@ interface PageLayoutProps {
   pathname: string;
   children: React.ReactNode;
   fullWidthContent?: boolean;
-  metaOverride?: StaticPageMeta;
+  metaOverride?: StaticPageMeta & { robots?: string };
 }
 
 export const PageLayout: React.FC<PageLayoutProps> = ({

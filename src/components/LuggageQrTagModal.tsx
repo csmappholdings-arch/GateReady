@@ -162,8 +162,8 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
   const triggerQrPaywall = () => {
     openPaywall(
       isFr
-        ? `Les étiquettes QR de bagages imprimables et enregistrables sans filigrane sont débloquées avec Silver+. ${trialCtaLabel} — ${trialTermsExact}`
-        : `Unwatermarked printable & downloadable emergency QR luggage tags are unlocked on Silver+ plans. ${trialCtaLabel} — ${trialTermsExact}`,
+        ? `Les étiquettes QR de bagages imprimables et enregistrables sans filigrane sont débloquées avec Silver (dès 1,99 $ CA/mois). ${trialCtaLabel} — ${trialTermsExact}`
+        : `Unwatermarked printable & downloadable emergency QR luggage tags are unlocked on Silver (from CA$1.99/mo). ${trialCtaLabel} — ${trialTermsExact}`,
       { bypassValueMoment: true, defaultShowPlans: true, context: 'feature_unlock' }
     );
   };
@@ -197,7 +197,9 @@ export const LuggageQrTagModal: React.FC<LuggageQrTagModalProps> = ({
   const triggerPngDownload = () => {
     if (!canvasRef.current) return;
     const link = document.createElement('a');
-    link.download = `etiquette-qr-${bag?.label || 'bagage'}.png`;
+    link.download = isFr
+      ? `etiquette-qr-${bag?.label || 'bagage'}.png`
+      : `qr-tag-${bag?.label || 'luggage'}.png`;
     link.href = canvasRef.current.toDataURL('image/png');
     link.click();
   };
@@ -381,7 +383,7 @@ Markers: ${cleanNotes || '—'}`;
                       {isFr ? 'APERÇU GATEREADY.CA' : 'GATEREADY.CA PREVIEW'}
                     </p>
                     <p className="text-[10px] font-black text-purple-900 dark:text-purple-100 uppercase mt-0.5">
-                      {isFr ? 'DÉBLOQUER AVEC SILVER · 1,99 $/MOIS' : 'UNLOCK WITH SILVER · $1.99/MO'}
+                      {isFr ? 'DÉBLOQUER AVEC SILVER · 1,99 $ CA/MOIS' : 'UNLOCK WITH SILVER · CA$1.99/MO'}
                     </p>
                   </div>
                 </div>
@@ -540,7 +542,7 @@ Markers: ${cleanNotes || '—'}`;
                     setEmail(e.target.value);
                     if (validationError) setValidationError(null);
                   }}
-                  placeholder="name@example.com"
+                  placeholder={isFr ? 'nom@exemple.com' : 'name@example.com'}
                   className="w-full h-9 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white placeholder:text-slate-400"
                 />
               </div>

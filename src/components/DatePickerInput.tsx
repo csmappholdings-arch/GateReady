@@ -8,7 +8,7 @@ export function formatFriendlyDate(dStr: string, lang?: AppLang): string {
   if (!dStr) return '';
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
-  const locale = activeLang === 'fr-CA' ? 'fr-CA' : 'en-US';
+  const locale = activeLang === 'fr-CA' ? 'fr-CA' : 'en-CA';
   const parts = dStr.split('-').map(Number);
   if (parts.length === 3 && !isNaN(parts[0]) && !isNaN(parts[1]) && !isNaN(parts[2])) {
     const d = new Date(parts[0], parts[1] - 1, parts[2]);
@@ -57,7 +57,13 @@ export const DatePickerInput: React.FC<DatePickerInputProps> = ({
   label
 }) => {
   const { lang, isFr } = useLanguage();
-  const effectivePlaceholder = placeholder || (isFr ? 'Choisir une date' : 'Select date');
+  const normalizedPlaceholder =
+    placeholder === 'AAAA-MM-JJ' && !isFr
+      ? 'YYYY-MM-DD'
+      : placeholder === 'YYYY-MM-DD' && isFr
+        ? 'AAAA-MM-JJ'
+        : placeholder;
+  const effectivePlaceholder = normalizedPlaceholder || (isFr ? 'Choisir une date' : 'Select date');
   const containerRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
   const popupRef = useRef<HTMLDivElement>(null);

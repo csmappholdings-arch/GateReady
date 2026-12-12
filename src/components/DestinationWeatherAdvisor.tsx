@@ -149,7 +149,7 @@ export const DestinationWeatherAdvisor: React.FC<DestinationWeatherAdvisorProps>
   const hasDepartureDate = Boolean(trip.departureDate && trip.departureDate.trim() && departureDateObj);
 
   const travelMonth = departureDateObj
-    ? departureDateObj.toLocaleString(isFr ? 'fr-CA' : 'en-US', { month: 'long' })
+    ? departureDateObj.toLocaleString(isFr ? 'fr-CA' : 'en-CA', { month: 'long' })
     : (isFr ? 'décembre' : 'December');
 
   const formatTemp = (f: number) => {

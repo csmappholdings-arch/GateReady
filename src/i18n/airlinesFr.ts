@@ -352,32 +352,32 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Canada'
   },
   westjet: {
-    title: 'Frais de bagages, franchises et article personnel WestJet | GateReady',
+    title: 'Frais de bagages et article personnel WestJet | GateReady',
     h1: 'Frais de bagages, franchises et taille de l’article personnel WestJet',
     keywords: 'franchise bagages WestJet, format bagage de cabine WestJet, frais bagages WestJet, taille article personnel WestJet, UltraBasic bagages, bagage enregistré WestJet',
     countryLabel: 'Canada',
-    metaDescription: 'L’article personnel WestJet mesure 16 x 13 x 6 po (41 x 33 x 15 cm, gratuit), le bagage de cabine 22 x 14 x 9 po (sans limite de poids chiffrée) et le 1er bagage enregistré prépayé (50 lb) commence à 40 $ CAD sur Écono Canada, É.-U. et Soleil.'
+    metaDescription: 'Bagages WestJet : article personnel 16 x 13 x 6 po gratuit ; cabine 22 x 14 x 9 po (sans limite chiffrée) ; 1er bagage (50 lb) dès 40 $ CAD Écono.'
   },
   porter: {
-    title: 'Format de cabine, limite de poids et tarifs Porter Airlines | GateReady',
+    title: 'Bagages Porter Airlines : cabine et tarifs | GateReady',
     h1: 'Politique de bagages et format de cabine Porter Airlines',
     keywords: 'politique bagages Porter Airlines, format bagage cabine Porter, limite poids cabine Porter, PorterClassic Basic vs Standard, frais bagage enregistré Porter',
     countryLabel: 'Canada',
-    metaDescription: 'Politique de bagages Porter Airlines : bagage de cabine 21,5 x 15,5 x 9 po (20 lb / 9 kg), article personnel 17 x 13 x 6 po, PorterClassic Basic vs Standard et bagage enregistré 35 $ CAD.'
+    metaDescription: 'Politique bagages Porter : cabine 21,5 x 15,5 x 9 po (20 lb / 9 kg), article personnel 17 x 13 x 6 po, PorterClassic Basic vs Standard, soute 35 $ CAD.'
   },
   airtransat: {
-    title: 'Frais de bagages, franchises et article personnel Air Transat | GateReady',
+    title: 'Frais de bagages et sac personnel Air Transat | GateReady',
     h1: 'Frais de bagages, franchises et taille de l’article personnel Air Transat',
     keywords: 'franchise bagages Air Transat, frais bagages Air Transat, taille article personnel Air Transat, poids bagage cabine Air Transat, gabarit Air Transat',
     countryLabel: 'Canada',
-    metaDescription: 'L’article personnel Air Transat mesure 17 x 12 x 5 po (43 x 31 x 13 cm, gratuit), le bagage de cabine 20 x 15,7 x 9 po (51 x 40 x 23 cm, sans limite chiffrée) et le 1er bagage enregistré (50 lb) coûte 40 $ CAD en ligne sur Éco Budget/Standard Canada, É.-U. et Soleil.'
+    metaDescription: 'Bagages Air Transat : sac personnel 17 x 12 x 5 po gratuit ; cabine 20 x 15,7 x 9 po (sans limite chiffrée) ; 1er bagage (50 lb) 40 $ CAD Éco Budget.'
   },
   flair: {
-    title: 'Frais de bagages, franchises et article personnel Flair Airlines | GateReady',
+    title: 'Frais de bagages et sac personnel Flair Airlines | GateReady',
     h1: 'Frais de bagages, franchises et taille de l’article personnel Flair Airlines',
     keywords: 'article personnel Flair Airlines, frais bagages Flair Airlines, franchise Flair Airlines, format sac personnel Flair, bagage de cabine Flair, gabarit Flair',
     countryLabel: 'Canada',
-    metaDescription: 'L’article personnel Flair Airlines mesure 17 x 13 x 6 po (43 x 33 x 15 cm, 15,5 lb / 7 kg, gratuit), le bagage de cabine (21,5 x 15,5 x 9 po, 22 lb) commence à 39 $ CAD sur Bare Fare et le 1er bagage enregistré (50 lb) à 49 $ CAD en ligne sur les vols Canada, É.-U. et Soleil.'
+    metaDescription: 'Bagages Flair : sac personnel 17 x 13 x 6 po gratuit ; cabine (21,5 x 15,5 x 9 po, 22 lb) dès 39 $ CAD et 1er bagage (50 lb) dès 49 $ CAD en ligne.'
   },
   delta: {
     title: 'Franchise et frais de bagages Delta Air Lines – Guide GateReady',
@@ -398,7 +398,7 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'États-Unis'
   },
   southwest: {
-    title: 'Franchise et frais de bagages Southwest Airlines – Guide GateReady',
+    title: 'Franchise et frais Southwest Airlines – Guide GateReady',
     h1: 'Guide des franchises et frais de bagages Southwest Airlines',
     keywords: 'franchise bagages Southwest, frais bagages Southwest 2026, bagage de cabine Southwest',
     countryLabel: 'États-Unis'
@@ -422,7 +422,7 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'États-Unis (Hawaï)'
   },
   spirit: {
-    title: 'Franchise et frais de bagages Spirit Airlines (Archivé) – Guide GateReady',
+    title: 'Bagages Spirit Airlines (Archivé) – Guide GateReady',
     h1: 'Guide des franchises et frais de bagages Spirit Airlines',
     keywords: 'franchise bagages Spirit Airlines, bagage enregistré 40 lb Spirit, politique archivée Spirit',
     countryLabel: 'États-Unis'
@@ -440,11 +440,11 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'États-Unis'
   },
   suncountry: {
-    title: 'Frais de bagages, franchises et article personnel Sun Country | GateReady',
+    title: 'Frais de bagages et article personnel Sun Country | GateReady',
     h1: 'Frais de bagages, franchises et taille de l’article personnel Sun Country',
     keywords: 'franchise bagages Sun Country Airlines, frais bagages Sun Country, article personnel Sun Country, frais cabine Sun Country',
     countryLabel: 'États-Unis',
-    metaDescription: 'L’article personnel Sun Country Airlines mesure 17 x 13 x 9 po (43 x 33 x 23 cm, gratuit), le bagage de cabine 24 x 16 x 11 po (max 35 lb, frais dès 30 $ USD) et le 1er bagage enregistré (50 lb) coûte 35 $ USD en ligne sur les liaisons É.-U. et Soleil.'
+    metaDescription: 'Bagages Sun Country : article personnel 17 x 13 x 9 po gratuit ; cabine 24 x 16 x 11 po (35 lb, dès 30 $ USD) ; 1er bagage (50 lb) 35 $ USD en ligne É.-U.'
   },
   britishairways: {
     title: 'Franchise et frais de bagages British Airways – Guide GateReady',
@@ -459,7 +459,7 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'France / Pays-Bas'
   },
   lufthansa: {
-    title: 'Franchise et frais de bagages Lufthansa Group (SWISS / Austrian) – Guide GateReady',
+    title: 'Franchise et frais Lufthansa Group – Guide GateReady',
     h1: 'Guide des bagages Lufthansa Group (SWISS / Austrian)',
     keywords: 'franchise bagages Lufthansa, SWISS bagages, Austrian Airlines bagages, limite poids 8 kg Lufthansa',
     countryLabel: 'Allemagne / Suisse / Autriche'
@@ -477,11 +477,11 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Royaume-Uni'
   },
   turkish: {
-    title: 'Politique de bagages, limites de poids et frais Turkish Airlines | GateReady',
+    title: 'Politique de bagages et frais Turkish Airlines | GateReady',
     h1: 'Politique de bagages, franchises et frais Turkish Airlines',
     keywords: 'politique bagages Turkish Airlines, calculateur bagages Turkish Airlines, poids cabine 8 kg Turkish, bagage gratuit Turkish Airlines',
     countryLabel: 'Türkiye',
-    metaDescription: 'Politique de bagages Turkish Airlines : 17,6 lb (8 kg) en cabine, 2 bagages de 23 kg gratuits vers les Amériques, règles EcoFly, équipement sportif et calculateur de frais.'
+    metaDescription: 'Politique bagages Turkish Airlines : 8 kg en cabine, 2 x 23 kg gratuits vers les Amériques, règles EcoFly, équipement sportif et calculateur.'
   },
   iberia: {
     title: 'Franchise et frais de bagages Iberia – Guide GateReady',
@@ -490,7 +490,7 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Espagne'
   },
   sas: {
-    title: 'Franchise et frais de bagages Scandinavian Airlines (SAS) – Guide GateReady',
+    title: 'Franchise et frais Scandinavian Airlines (SAS) | GateReady',
     h1: 'Guide des bagages Scandinavian Airlines (SAS)',
     keywords: 'franchise bagages SAS, format cabine Scandinavian Airlines, SAS Go Light bagages, frais bagages SAS',
     countryLabel: 'Suède / Danemark / Norvège'
@@ -514,11 +514,11 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Portugal'
   },
   finnair: {
-    title: 'Politique de bagages Finnair : franchises, limites de poids et frais | GateReady',
+    title: 'Politique de bagages Finnair : franchises et frais | GateReady',
     h1: 'Politique de bagages Finnair : franchises, limites de poids et frais',
     keywords: 'politique bagages Finnair, franchise bagages Finnair, limite poids cabine 8 kg Finnair, Superlight Finnair, équipement sportif Finnair',
     countryLabel: 'Finlande',
-    metaDescription: 'Politique de bagages Finnair : bagage de cabine 55 x 40 x 23 cm (17,6 lb / 8 kg combinés), 1er bagage enregistré de 23 kg inclus sur Classic/Flex ou 30 € sur Superlight/Light.'
+    metaDescription: 'Politique bagages Finnair : cabine 55 x 40 x 23 cm (8 kg combinés) et 1er bagage 23 kg inclus en Classic/Flex ou dès 30 € en Superlight/Light Europe.'
   },
   wizzair: {
     title: 'Franchise et frais de bagages Wizz Air – Guide GateReady',
@@ -527,20 +527,20 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Hongrie'
   },
   singapore: {
-    title: 'Règles de bagages, franchises et frais Singapore Airlines | GateReady',
+    title: 'Règles de bagages et frais Singapore Airlines | GateReady',
     h1: 'Règles de bagages, franchises et frais Singapore Airlines',
     keywords: 'règles bagages Singapore Airlines, franchise bagages Singapore Airlines, limite cabine 7 kg Singapore, bagages enregistrés gratuits Singapore, équipement sportif Singapore',
     countryLabel: 'Singapour',
-    metaDescription: 'Règles de bagages Singapore Airlines : 15,4 lb (7 kg) en cabine (1 Économie, 2 Affaires), 25–30 kg ou 2 bagages de 23 kg gratuits vers les É.-U./Canada, et règles pour équipement sportif.'
+    metaDescription: 'Règles bagages Singapore Airlines : 7 kg en cabine (1 Éco, 2 Affaires), 25–30 kg ou 2 x 23 kg gratuits vers É.-U./Canada et règles sportives.'
   },
   ana: {
-    title: 'Franchise et frais de bagages All Nippon Airways (ANA) – Guide GateReady',
+    title: 'Franchise et frais All Nippon Airways (ANA) | GateReady',
     h1: 'Guide des bagages All Nippon Airways (ANA)',
     keywords: 'franchise bagages ANA, 2 bagages gratuits All Nippon Airways, poids cabine 10 kg ANA',
     countryLabel: 'Japon'
   },
   jal: {
-    title: 'Franchise et frais de bagages Japan Airlines (JAL) – Guide GateReady',
+    title: 'Franchise et frais Japan Airlines (JAL) | GateReady',
     h1: 'Guide des franchises et frais de bagages Japan Airlines (JAL)',
     keywords: 'franchise bagages Japan Airlines, 2 bagages gratuits JAL, poids cabine 10 kg JAL',
     countryLabel: 'Japon'
@@ -606,7 +606,7 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Vietnam'
   },
   ethiopian: {
-    title: 'Franchise et frais de bagages Ethiopian Airlines – Guide GateReady',
+    title: 'Franchise et frais Ethiopian Airlines – Guide GateReady',
     h1: 'Guide des franchises et frais de bagages Ethiopian Airlines',
     keywords: 'franchise bagages Ethiopian Airlines, limite 7 kg cabine Ethiopian, 2 bagages gratuits Ethiopian Airlines',
     countryLabel: 'Éthiopie'
@@ -618,7 +618,7 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Irlande'
   },
   lot: {
-    title: 'Franchise et frais de bagages LOT Polish Airlines – Guide GateReady',
+    title: 'Franchise et frais LOT Polish Airlines – Guide GateReady',
     h1: 'Guide des franchises et frais de bagages LOT Polish Airlines',
     keywords: 'franchise bagages LOT Polish Airlines, limite 8 kg cabine LOT, tarif Economy Saver LOT',
     countryLabel: 'Pologne'
@@ -630,7 +630,7 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Islande'
   },
   philippineairlines: {
-    title: 'Franchise et frais de bagages Philippine Airlines – Guide GateReady',
+    title: 'Franchise et frais Philippine Airlines – Guide GateReady',
     h1: 'Guide des franchises et frais de bagages Philippine Airlines',
     keywords: 'franchise bagages Philippine Airlines, limite 7 kg cabine PAL, 2 bagages gratuits Philippine Airlines Canada',
     countryLabel: 'Philippines'
@@ -666,13 +666,13 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     countryLabel: 'Chine'
   },
   chinasouthern: {
-    title: 'Franchise et frais de bagages China Southern Airlines – Guide GateReady',
+    title: 'Franchise et frais China Southern Airlines | GateReady',
     h1: 'Guide des franchises et frais de bagages China Southern Airlines',
     keywords: 'franchise bagages China Southern, limite 8 kg cabine China Southern, 2 bagages gratuits China Southern',
     countryLabel: 'Chine'
   },
   chinaeastern: {
-    title: 'Franchise et frais de bagages China Eastern Airlines – Guide GateReady',
+    title: 'Franchise et frais China Eastern Airlines | GateReady',
     h1: 'Guide des franchises et frais de bagages China Eastern Airlines',
     keywords: 'franchise bagages China Eastern, limite 8 kg cabine China Eastern, bagages enregistrés China Eastern',
     countryLabel: 'Chine'
@@ -1413,10 +1413,33 @@ export function getLocalizedAirlineGuide(guide: AirlineGuideItem, lang: AppLang)
 
   let metaDescription = frMeta.metaDescription;
   if (!metaDescription) {
-    const dimMatch = localizedLimits.carryOnLimit.match(/\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*(?:po|in|cm)/i);
-    const shortDim = dimMatch ? dimMatch[0].trim() : localizedLimits.carryOnLimit.split(',')[0].split('(')[0].trim();
-    const firstBag = formatAirlineFeeFr(localizedFees.firstCheckedFee, localizedFees.currencySymbol, localizedFees.currency);
-    metaDescription = `Franchise et frais de bagages ${guide.name} — cabine ${shortDim}, 1er bagage enregistré ${firstBag} (${getBaselineFirstBagContext(guide.id, 'fr-CA')}). Vérifié le ${localizedFees.lastVerified}.`;
+    if (guide.id === 'spirit') {
+      metaDescription =
+        'Fiche archivée Spirit Airlines (vols cessés le 2 mai 2026) : sac personnel 18 x 14 x 8 po, limite 40 lb en soute et tarif historique de 45 $ USD.';
+    } else if (guide.id === 'britishairways') {
+      metaDescription =
+        'Franchise et frais British Airways : cabine 22 x 18 x 10 po, bagage enregistré 50 lb (23 kg) Gratuit (0 $) en Éco Standard (~35 £ Base Europe).';
+    } else {
+      const dimMatch = localizedLimits.carryOnLimit.match(/\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*x\s*\d+(?:[.,]\d+)?\s*(?:po|in|cm)/i);
+      const shortDim = dimMatch ? dimMatch[0].trim() : localizedLimits.carryOnLimit.split(',')[0].split('(')[0].trim();
+      const firstBag = formatAirlineFeeFr(localizedFees.firstCheckedFee, localizedFees.currencySymbol, localizedFees.currency);
+      const primaryCtx = getBaselineFirstBagContext(guide.id, 'fr-CA')
+        .replace(/\s*\([^)]*\)\s*/g, '')
+        .replace(/\s*·\s*/g, ', ')
+        .trim();
+      const fullCandidate = `Bagages ${guide.name} : cabine ${shortDim}, 1er bagage ${firstBag} (${primaryCtx}). Consultez poids et frais.`;
+      const conciseCandidate = `Bagages ${guide.name} : cabine ${shortDim}, 1er bagage ${firstBag} (${primaryCtx}).`;
+      const fallback = `Franchise bagages ${guide.name} : cabine ${shortDim}, 1er bagage ${firstBag}. Comparez tarifs, poids et règles 2026.`;
+      if (fullCandidate.length <= 158) {
+        metaDescription = fullCandidate;
+      } else if (conciseCandidate.length <= 158) {
+        metaDescription = conciseCandidate;
+      } else if (fallback.length <= 158) {
+        metaDescription = fallback;
+      } else {
+        metaDescription = `Bagages ${guide.name} : cabine ${shortDim}, 1er bagage ${firstBag}. Guide vérifié des frais et dimensions.`;
+      }
+    }
   }
 
   return {

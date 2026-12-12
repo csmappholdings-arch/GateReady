@@ -270,14 +270,14 @@ async function prerender() {
       writeRedirectHtml(
         path.join(distDir, 'airlines', alias),
         getCanonicalUrl(guide.canonicalPath, 'en-CA'),
-        `Redirecting to ${guide.title}...`,
+        `Redirect: ${guide.name}`,
         `${guide.name} Baggage Allowance`,
         'en-CA'
       );
       writeRedirectHtml(
         path.join(distDir, 'fr', 'airlines', alias),
         getCanonicalUrl(guide.canonicalPath, 'fr-CA'),
-        `Redirection vers ${guide.name} – GateReady...`,
+        `Redirection : ${guide.name}`,
         `Franchise de bagages ${guide.name}`,
         'fr-CA'
       );
@@ -301,14 +301,14 @@ async function prerender() {
       writeRedirectHtml(
         path.join(distDir, 'airlines', calcAlias),
         getCanonicalUrl(calcPath, 'en-CA'),
-        `Redirecting to ${guide.name} Baggage Fee Calculator...`,
+        `Redirect: ${guide.name} Calculator`,
         `${guide.name} Baggage Fee Calculator`,
         'en-CA'
       );
       writeRedirectHtml(
         path.join(distDir, 'fr', 'airlines', calcAlias),
         getCanonicalUrl(calcPath, 'fr-CA'),
-        `Redirection vers le calculateur de frais de bagages ${guide.name}...`,
+        `Redirection : Calculateur ${guide.name}`,
         `Calculateur de frais ${guide.name}`,
         'fr-CA'
       );

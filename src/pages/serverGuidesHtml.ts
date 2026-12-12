@@ -13,6 +13,7 @@ import {
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
 import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/airlineFareFamilies';
+import { getAirlineAuditProfile } from '../data/airlineAuditMetadata';
 import { PLAN_DEFINITIONS, TRIAL_TERMS_EXACT, FEE_MATH_STATEMENT } from '../data/planEntitlements';
 import {
   TSA_LIQUIDS_TABLE,
@@ -106,6 +107,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
   const isFlair = guide.id === 'flair';
   const isTurkish = guide.id === 'turkish';
   const isArchived = isArchivedAirlineGuide(rawGuide);
+  const audit = getAirlineAuditProfile(rawGuide);
   const airlineFaqs = getAirlineGuideFaqs(rawGuide, lang);
   const directSummary = isFr ? buildAirlineDirectSummaryFr(guide) : buildAirlineDirectSummary(rawGuide);
 
@@ -117,6 +119,12 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
         .filter((g): g is AirlineGuideItem => Boolean(g))
         .map((g) => getLocalizedAirlineGuide(g, lang))
     : [];
+
+  const auditBadgeClass = audit.isArchived
+    ? 'bg-amber-100 text-amber-900 border-amber-300'
+    : audit.pricingModel === 'DYNAMIC_ULCC' || !audit.hasPublishedPersonalDims
+      ? 'bg-amber-50 text-amber-900 border-amber-200'
+      : 'bg-emerald-50 text-emerald-800 border-emerald-200';
 
   return `
     <div class="space-y-8">
@@ -136,6 +144,9 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
         <div class="flex flex-wrap items-center gap-2">
           <a href="${localizePath(getAirlineCalculatorPath(rawGuide), lang)}" class="h-8 px-3 rounded-xl bg-white border border-purple-200 text-purple-900 text-xs font-bold inline-flex items-center gap-1 hover:bg-purple-100">
             ${isFr ? `Calculateur ${guide.name} →` : `${guide.name} Fee Calculator →`}
+          </a>
+          <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="h-8 px-3 rounded-xl bg-white border border-purple-200 text-purple-800 text-xs font-semibold inline-flex items-center gap-1 hover:bg-purple-100">
+            ${isFr ? 'Tous les tarifs' : 'All Airlines Calculator'}
           </a>
           <a href="${localizePath(`/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(guide.name)}`, lang)}" class="h-8 px-3 rounded-xl bg-purple-600 text-white text-xs font-bold inline-flex items-center gap-1 hover:bg-purple-700">
             ${isFr ? `Préparer pour ${guide.name}` : `Pack for ${guide.name}`}
@@ -158,12 +169,22 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
         </section>
       ` : ''}
 
-      <!-- Direct Answer Summary -->
-      <section class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-purple-200 space-y-1.5">
-        <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isFr ? `Réponse rapide — Politique de bagages ${guide.name}` : `${guide.name} Baggage Policy Quick Answer`
-        }</div>
+      <!-- Direct Answer Summary & Verification Audit -->
+      <section class="p-4 sm:p-5 rounded-2xl bg-white border border-purple-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
+            isFr ? `Réponse rapide — Politique de bagages ${guide.name}` : `${guide.name} Baggage Policy Quick Answer`
+          }</div>
+          <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${auditBadgeClass}">${
+            isFr ? audit.verificationBadgeFr : audit.verificationBadgeEn
+          }</span>
+        </div>
         <p class="text-sm text-slate-700 leading-relaxed">${directSummary}</p>
+        <p class="text-xs text-slate-600 bg-slate-50 border border-slate-200/80 rounded-xl px-3.5 py-2.5 leading-relaxed">
+          <strong class="text-slate-800">${isFr ? 'Vérification des données : ' : 'Data Audit Status: '}</strong>${
+            isFr ? audit.transparencyNoteFr : audit.transparencyNoteEn
+          }
+        </p>
       </section>
 
       ${isTurkish ? `
@@ -197,15 +218,23 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
-            <div class="flex items-center justify-between">
+            <div class="flex items-center justify-between gap-1.5 flex-wrap">
               <span class="text-xs font-black uppercase tracking-wider text-slate-700">${
                 isFr ? 'Article personnel' : 'Personal Item'
               }</span>
-              <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">${
-                isFr ? 'Inclus gratuitement' : 'Included Free'
-              }</span>
+              <div class="flex items-center gap-1 flex-wrap">
+                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">${
+                  isFr ? 'Inclus gratuitement' : 'Included Free'
+                }</span>
+                ${!audit.hasPublishedPersonalDims ? `<span class="text-[10px] font-bold text-amber-900 bg-amber-100 px-2 py-0.5 rounded-full">${isFr ? 'Format L×l×H non publié' : 'L×W×H Not Published'}</span>` : ''}
+              </div>
             </div>
             <div class="text-sm font-bold text-slate-900">${guide.limits.personalLimit}</div>
+            <div class="text-[11px] font-semibold text-purple-800">${
+              isFr ? 'Gabarit vérifié : ' : 'Under-seat audit: '
+            }<span class="${audit.hasPublishedPersonalDims ? 'text-slate-700' : 'text-amber-800'}">${
+              isFr ? audit.personalDimsSummaryFr : audit.personalDimsSummaryEn
+            }</span></div>
             <p class="text-xs text-slate-600">${
               isFr
                 ? isFlair
@@ -298,22 +327,8 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
                 <td class="py-3 px-4 text-slate-500 text-[11px]">${secondBagNote}</td>
               </tr>
               <tr>
-                <td class="py-3 px-4 font-bold text-slate-900">${
-                  (() => {
-                    const is40 = /^40\s*lbs?/i.test(guide.limits.checkedWeightLimit || '');
-                    return isFr
-                      ? `Supplément pour excédent de poids (${is40 ? '41–70 lb' : '51–70 lb'})`
-                      : `Overweight Surcharge (${is40 ? '41–70 lbs' : '51–70 lbs'})`;
-                  })()
-                }</td>
-                <td class="py-3 px-4">${
-                  (() => {
-                    const is40 = /^40\s*lbs?/i.test(guide.limits.checkedWeightLimit || '');
-                    return isFr
-                      ? (is40 ? '41 à 70 lb (19–32 kg)' : '51 à 70 lb (24–32 kg)')
-                      : (is40 ? '41 to 70 lbs (19–32 kg)' : '51 to 70 lbs (24–32 kg)');
-                  })()
-                }</td>
+                <td class="py-3 px-4 font-bold text-slate-900">${isFr ? audit.overweightRowLabelFr : audit.overweightRowLabelEn}</td>
+                <td class="py-3 px-4">${isFr ? audit.overweightThresholdFr : audit.overweightThresholdEn}</td>
                 <td class="py-3 px-4 font-black text-rose-600">
                   +${fmtFee(guide.fees.overweightFee51to70lbs, guide.fees.currencySymbol, guide.fees.currency, lang)}
                 </td>
@@ -321,12 +336,12 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
               </tr>
               ${guide.fees.oversizeFee ? `
                 <tr>
-                  <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Bagage hors format (>62 po linéaires)' : 'Oversize Bag (&gt;62 linear in)'}</td>
-                  <td class="py-3 px-4">${isFr ? '&gt;62 po linéaires (158 cm)' : '&gt;62 linear in (158 cm)'}</td>
+                  <td class="py-3 px-4 font-bold text-slate-900">${isFr ? audit.oversizeLabelFr : audit.oversizeLabelEn}</td>
+                  <td class="py-3 px-4">${isFr ? audit.oversizeThresholdFr : audit.oversizeThresholdEn}</td>
                   <td class="py-3 px-4 font-black text-rose-600">
                     +${fmtFee(guide.fees.oversizeFee, guide.fees.currencySymbol, guide.fees.currency, lang)}
                   </td>
-                  <td class="py-3 px-4 text-slate-500 text-[11px]">${isFr ? 'Dépasse la somme maximale de 62 po linéaires (L+l+H)' : 'Exceeding standard 62 linear inches (L+W+H)'}</td>
+                  <td class="py-3 px-4 text-slate-500 text-[11px]">${isFr ? 'Dimensions dépassant le format standard publié du transporteur' : 'Dimensions exceeding the carrier’s published standard size limit'}</td>
                 </tr>
               ` : ''}
             </tbody>
@@ -562,7 +577,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
         </div>
       </section>
 
-      <!-- Section 5: Interactive Tools -->
+      <!-- Section 5: Interactive Tools & Contextual Packing Links -->
       <section class="p-6 rounded-3xl bg-purple-600 text-white space-y-3">
         <h3 class="text-lg font-black tracking-tight">${
           isFr ? `Préparez vos valises avec confiance pour votre vol ${guide.name}` : `Pack with Confidence for Your ${guide.name} Flight`
@@ -572,24 +587,39 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
             ? `GateReady précalibre les dimensions exactes de bagage de cabine chez ${guide.name}, déduit le poids à vide (tare) et vérifie la règle 3-1-1 sur les liquides.`
             : `GateReady pre-calibrates ${guide.name}'s exact carry-on dimensions, deducts suitcase tare weight, and verifies liquid compliance.`}
         </p>
-        <div class="flex flex-wrap gap-3 pt-2">
+        <div class="flex flex-wrap gap-2.5 pt-2">
           <a href="${localizePath(`/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(guide.name)}`, lang)}" class="h-9 px-4 rounded-xl bg-white text-purple-950 font-black text-xs inline-flex items-center justify-center hover:bg-purple-50">
             ${isFr ? `Créer un voyage ${guide.name}` : `Create Trip with ${guide.name}`}
           </a>
           <a href="${localizePath(getAirlineCalculatorPath(rawGuide), lang)}" class="h-9 px-4 rounded-xl bg-purple-800 text-white font-bold text-xs inline-flex items-center justify-center hover:bg-purple-900">
             ${isFr ? `Calculateur ${guide.name}` : `${guide.name} Fee Calculator`}
           </a>
+          <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
+            ${isFr ? 'Tous les tarifs (56)' : 'All-Airlines Calculator'}
+          </a>
+          <a href="${localizePath('/packing-list-7-day/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
+            ${isFr ? 'Liste bagage 7 jours' : '7-Day Packing Checklist'}
+          </a>
           <a href="${localizePath('/carry-on-checker/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Checker'}
+            ${isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}
           </a>
           <a href="${localizePath('/personal-item-checker/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? 'Vérificateur article personnel' : 'Personal-Item Checker'}
+            ${isFr ? 'Article personnel' : 'Personal-Item Checker'}
           </a>
           <a href="${localizePath('/tsa-liquids-checker/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA 3-1-1 Checker'}
+            ${isFr ? 'Liquides TSA / ACSTA' : 'TSA 3-1-1 Checker'}
+          </a>
+          <a href="${localizePath('/tare-weight/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/70 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
+            ${isFr ? 'Guide poids tare' : 'Tare Weight Guide'}
+          </a>
+          <a href="${localizePath('/cabin-intel/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/70 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
+            ${isFr ? 'Dimensions coffres avion' : 'Aircraft Cabin Intel'}
+          </a>
+          <a href="${localizePath('/pricing/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/70 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
+            ${isFr ? 'Forfaits GateReady' : 'Plans & Sync'}
           </a>
           <a href="${localizePath('/airlines/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/60 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? `Voir les ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `Browse ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
+            ${isFr ? `Toutes les ${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `All ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
           </a>
         </div>
       </section>
@@ -713,13 +743,13 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
       <div class="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs sm:text-sm text-purple-950 leading-relaxed space-y-1">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
           isFr
-            ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Vérifié le 30 novembre 2026`
-            : `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Verified November 30, 2026`
+            ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Audits jusqu’au 4 décembre 2026`
+            : `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Audited through December 4, 2026`
         }</div>
         <p>${
           isFr
-            ? `GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé</strong> (Spirit Airlines, qui a cessé ses vols le 2 mai 2026) : Canada (5), États-Unis (10 actives + 1 archivée), Europe (16), Asie-Pacifique / Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe, l’Asie, l’Amérique latine et l’Afrique appliquent souvent 11 à 26,4 lb (5–12 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège. Vérifié le 30 novembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.`
-            : `GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees across <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers, plus one archived historical airline guide</strong> (Spirit Airlines, which ceased flight operations May 2, 2026): Canada (5), the United States (10 active + 1 archived), Europe (16), Asia-Pacific &amp; the Middle East (19), Latin America (4), and Africa (1). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only. Verified November 30, 2026 — always confirm route, fare family, and operating carrier rules at booking.`
+            ? `GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé</strong> (Spirit Airlines, qui a cessé ses vols le 2 mai 2026) : Canada (5), États-Unis (10 actives + 1 archivée), Europe (16), Asie-Pacifique / Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe, l’Asie, l’Amérique latine et l’Afrique appliquent souvent 11 à 26,4 lb (5–12 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège (39 fiches publient des dimensions L × l × H précises, tandis que 17 n’en publient pas — signalé clairement sans rien inventer). Audité jusqu’au 4 décembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.`
+            : `GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees across <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers, plus one archived historical airline guide</strong> (Spirit Airlines, which ceased flight operations May 2, 2026): Canada (5), the United States (10 active + 1 archived), Europe (16), Asia-Pacific &amp; the Middle East (19), Latin America (4), and Africa (1). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only (39 airlines publish verified L × W × H boxes while 17 omit box dimensions—flagged clearly rather than invented). Audited through December 4, 2026 — always confirm route, fare family, and operating carrier rules at booking.`
         }</p>
       </div>
 
@@ -732,6 +762,8 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
         <a href="${localizePath('/tsa-liquids-checker/', lang)}" class="text-purple-600 hover:underline">${isFr ? '→ Vérificateur de liquides TSA / ACSTA' : '→ TSA 3-1-1 Liquids Checker'}</a>
         <a href="${localizePath('/packing-list-7-day/', lang)}" class="text-purple-600 hover:underline">${isFr ? '→ Liste de bagages cabine 7 jours' : '→ 7-Day Carry-On Packing List'}</a>
         <a href="${localizePath('/tare-weight/', lang)}" class="text-purple-600 hover:underline">${isFr ? '→ Qu’est-ce que le poids à vide (tare) ?' : '→ What is Luggage Tare Weight?'}</a>
+        <a href="${localizePath('/cabin-intel/', lang)}" class="text-purple-600 hover:underline">${isFr ? '→ Dimensions des coffres avion' : '→ Aircraft Cabin Intel'}</a>
+        <a href="${localizePath('/pricing/', lang)}" class="text-purple-600 hover:underline">${isFr ? '→ Forfaits et synchronisation GateReady' : '→ GateReady Plans &amp; Sync'}</a>
         <a href="${localizePath('/entry-requirements/', lang)}" class="text-purple-600 hover:underline">${isFr ? '→ Exigences d’entrée et passeport' : '→ International Travel Entry Rules'}</a>
       </div>
     </div>
@@ -942,37 +974,37 @@ export function getTareWeightHtml(lang: AppLang = 'en-CA'): string {
               <tr>
                 <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Sac à dos personnel (16–18 po)' : 'Personal Item Backpack (16–18")'}</td>
                 <td class="py-3 px-4">${isFr ? 'Tissu souple / Polyester' : 'Soft Fabric / Polyester'}</td>
-                <td class="py-3 px-4 font-bold text-purple-700">1.5 lbs (0.7 kg)</td>
+                <td class="py-3 px-4 font-bold text-purple-700">${isFr ? '1,5 lb (0,7 kg)' : '1.5 lbs (0.7 kg)'}</td>
                 <td class="py-3 px-4 text-slate-500">${isFr ? '10 % d’un guide personnel de 15 lb' : '10% of 15-lb personal guide'}</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Étui personnel structuré' : 'Personal Item Structured Case'}</td>
                 <td class="py-3 px-4">${isFr ? 'Coque rigide / Armature' : 'Hard-Shell / Rigid Trim'}</td>
-                <td class="py-3 px-4 font-bold text-purple-700">3.0 lbs (1.4 kg)</td>
+                <td class="py-3 px-4 font-bold text-purple-700">${isFr ? '3,0 lb (1,4 kg)' : '3.0 lbs (1.4 kg)'}</td>
                 <td class="py-3 px-4 text-slate-500">${isFr ? '20 % d’un guide personnel de 15 lb' : '20% of 15-lb personal guide'}</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Bagage de cabine souple (21–22 po)' : 'Carry-On Roller (21–22")'}</td>
                 <td class="py-3 px-4">${isFr ? 'Tissu souple / Nylon balistique' : 'Soft Fabric / Ballistic Nylon'}</td>
-                <td class="py-3 px-4 font-bold text-purple-700">5.5 lbs (2.5 kg)</td>
+                <td class="py-3 px-4 font-bold text-purple-700">${isFr ? '5,5 lb (2,5 kg)' : '5.5 lbs (2.5 kg)'}</td>
                 <td class="py-3 px-4 text-slate-500">${isFr ? '25 % d’un plafond cabine de 22 lb' : '25% of 22-lb cabin cap'}</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Bagage de cabine rigide (21–22 po)' : 'Carry-On Spinner (21–22")'}</td>
                 <td class="py-3 px-4">${isFr ? 'Coque rigide polycarbonate / ABS' : 'Hard-Shell Polycarbonate / ABS'}</td>
-                <td class="py-3 px-4 font-bold text-purple-700">7.0 lbs (3.2 kg)</td>
+                <td class="py-3 px-4 font-bold text-purple-700">${isFr ? '7,0 lb (3,2 kg)' : '7.0 lbs (3.2 kg)'}</td>
                 <td class="py-3 px-4 text-slate-500">${isFr ? '32 % d’un plafond cabine de 22 lb' : '32% of 22-lb cabin cap'}</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Bagage enregistré (Tissu)' : 'Checked Suitcase (Fabric)'}</td>
                 <td class="py-3 px-4">${isFr ? 'Tissu souple / Nylon' : 'Soft Fabric / Nylon'}</td>
-                <td class="py-3 px-4 font-bold text-purple-700">8.5 lbs (3.9 kg)</td>
+                <td class="py-3 px-4 font-bold text-purple-700">${isFr ? '8,5 lb (3,9 kg)' : '8.5 lbs (3.9 kg)'}</td>
                 <td class="py-3 px-4 text-slate-500">${isFr ? '17 % de la franchise de 50 lb' : '17% of 50-lb allowance'}</td>
               </tr>
               <tr>
                 <td class="py-3 px-4 font-bold text-slate-900">${isFr ? 'Bagage enregistré (Coque rigide)' : 'Checked Suitcase (Hard-Shell)'}</td>
                 <td class="py-3 px-4">${isFr ? 'Coque rigide polycarbonate / ABS' : 'Hard-Shell Polycarbonate / ABS'}</td>
-                <td class="py-3 px-4 font-bold text-rose-600">10.5 lbs (4.8 kg)</td>
+                <td class="py-3 px-4 font-bold text-rose-600">${isFr ? '10,5 lb (4,8 kg)' : '10.5 lbs (4.8 kg)'}</td>
                 <td class="py-3 px-4 text-rose-600 font-bold">${isFr ? '21 % de la franchise de 50 lb' : '21% of 50-lb allowance'}</td>
               </tr>
             </tbody>
@@ -1106,6 +1138,9 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
             : `Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home. GateReady calculates real empty-luggage tare weight, checks carry-on liquids against US TSA 3-1-1 &amp; Canadian CATSA rules, and validates carry-on sizer compliance across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers, plus ${ARCHIVED_AIRLINE_COUNT} archived historical guide).`}
         </p>
         <div class="flex flex-wrap gap-3 pt-2">
+          <a href="${localizePath('/demo/', lang)}" class="h-10 px-4 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs inline-flex items-center gap-2 shadow-xs transition-colors">
+            ${isFr ? 'Essayer le voyage exemple →' : 'Try Interactive Sample Trip →'}
+          </a>
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-2 shadow-xs transition-colors">
             ${isFr ? 'Calculer les frais de bagages →' : 'Calculate Baggage Fees →'}
           </a>
@@ -1130,6 +1165,16 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/entry-requirements/', lang)}" class="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs inline-flex items-center gap-2 transition-colors">
             ${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}
           </a>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 text-xs">
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
+            <strong class="block text-emerald-800 uppercase tracking-wider text-[11px]">${isFr ? `Gratuit pour toujours (${plans.FREE.formattedMonthly})` : `Free Forever (${plans.FREE.formattedMonthly})`}</strong>
+            <p class="text-slate-700">${isFr ? `1 voyage actif, jusqu’à 2 bagages, limites de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée), vérificateur TSA 3-1-1 / ACSTA et synchronisation personnelle.` : `1 active trip, up to 2 bags, ${ACTIVE_AIRLINE_COUNT} active airline rules (+${ARCHIVED_AIRLINE_COUNT} archived), TSA 3-1-1 &amp; CATSA check, and personal cloud sync.`}</p>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-1">
+            <strong class="block text-purple-900 uppercase tracking-wider text-[11px]">${isFr ? `Dès ${plans.SILVER.formattedMonthly}/mois · Essai Platinum 7 jours` : `From ${plans.SILVER.formattedMonthly}/mo · 7-Day Platinum Trial`}</strong>
+            <p class="text-slate-700">${isFr ? `Bagages illimités, déduction de tare, rééquilibrage intelligent, PDF sans filigrane, étiquettes QR et synchronisation famille. ` : `Unlimited bags, tare deduction, smart bag rebalance, unwatermarked PDFs, QR tags, and family sync. `}<a href="${localizePath('/pricing/', lang)}" class="text-purple-700 underline font-bold">${isFr ? 'Voir les tarifs →' : 'View pricing →'}</a></p>
+          </div>
         </div>
         <div class="pt-3 border-t border-slate-200/80 space-y-2">
           <div class="text-[11px] font-black uppercase tracking-wider text-slate-500">${
@@ -2202,12 +2247,21 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
           `).join('')}
           <a href="${localizePath('/personal-item-checker/', lang)}" class="p-3 rounded-xl bg-white border border-purple-200 hover:border-purple-400 block space-y-1">
             <div class="font-bold text-purple-900">${isFr ? 'Vérificateur article personnel →' : 'Personal-Item Size Checker →'}</div>
-            <div class="text-[11px] text-slate-600">${isFr ? '56 compagnies comparées' : 'Check underseat sizes across 56 airlines'}</div>
+            <div class="text-[11px] text-slate-600">${isFr ? '55 compagnies actives (+1 archivée)' : 'Check underseat sizes across 55 active (+1 archived) airlines'}</div>
           </a>
           <a href="${localizePath(rawGuide.canonicalPath, lang)}" class="p-3 rounded-xl bg-white border border-purple-200 hover:border-purple-400 block space-y-1">
             <div class="font-bold text-purple-900">${isFr ? `Guide complet ${guide.name} →` : `${guide.name} Full Guide →`}</div>
             <div class="text-[11px] text-slate-600">${isFr ? 'Dimensions cabine, poids et règles' : 'Carry-on dimensions, weight &amp; rules'}</div>
           </a>
+        </div>
+        <div class="flex flex-wrap gap-3 pt-2 border-t border-purple-200/70 text-xs font-bold text-purple-700">
+          <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:underline">${isFr ? 'Calculateur multi-compagnies →' : 'All-Airlines Fee Calculator →'}</a>
+          <a href="${localizePath('/carry-on-checker/', lang)}" class="hover:underline">${isFr ? 'Vérificateur cabine →' : 'Carry-On Checker →'}</a>
+          <a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:underline">${isFr ? 'Liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids →'}</a>
+          <a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:underline">${isFr ? 'Liste bagage 7 jours →' : '7-Day Packing Checklist →'}</a>
+          <a href="${localizePath('/tare-weight/', lang)}" class="hover:underline">${isFr ? 'Poids à vide (tare) →' : 'Tare Weight Guide →'}</a>
+          <a href="${localizePath('/cabin-intel/', lang)}" class="hover:underline">${isFr ? 'Coffre avion →' : 'Aircraft Cabin Intel →'}</a>
+          <a href="${localizePath('/pricing/', lang)}" class="hover:underline">${isFr ? 'Forfaits GateReady →' : 'Plans &amp; Sync →'}</a>
         </div>
         <div class="pt-3 border-t border-purple-200/70 space-y-2">
           <div class="text-[11px] font-black uppercase tracking-wider text-purple-800">${

@@ -35,11 +35,11 @@ export const TrialExpiredModal: React.FC = () => {
     openPaywall(
       chosenTier === 'SILVER'
         ? (isFr
-            ? 'Débloquez les bagages illimités et les manifestes d’emballage imprimables avec Silver (1,99 $/mois).'
-            : 'Unlock unlimited bags and printable packing manifests with Silver ($1.99/mo).')
+            ? 'Débloquez les bagages illimités et les manifestes d’emballage imprimables avec Silver (1,99 $ CA/mois).'
+            : 'Unlock unlimited bags and printable packing manifests with Silver (CA$1.99/mo).')
         : (isFr
-            ? 'Débloquez la synchronisation multi-voyageurs, les voyages illimités et la sauvegarde infonuagique avec Gold (3,99 $/mois).'
-            : 'Unlock multi-traveler sync, unlimited trips, and cloud backup with Gold ($3.99/mo).')
+            ? 'Débloquez la synchronisation multi-voyageurs, les voyages illimités et la sauvegarde infonuagique avec Gold (3,99 $ CA/mois).'
+            : 'Unlock multi-traveler sync, unlimited trips, and cloud backup with Gold (CA$3.99/mo).')
     );
   };
 
@@ -144,7 +144,7 @@ export const TrialExpiredModal: React.FC = () => {
                     {isFr ? 'PDF sans filigrane et étiquettes QR' : 'Unwatermarked PDF & QR Tags'}
                   </span>
                   <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold">
-                    {isFr ? 'Silver (1,99 $/mois)' : 'Silver ($1.99/mo)'}
+                    {isFr ? 'Silver (1,99 $ CA/mois)' : 'Silver (CA$1.99/mo)'}
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-500 mt-0.5">
@@ -166,8 +166,8 @@ export const TrialExpiredModal: React.FC = () => {
               <Crown className="w-4 h-4 fill-white" />
               <span>
                 {isFr
-                  ? 'Débloquer Gold — 3,99 $/mois (Le plus populaire)'
-                  : 'Unlock Gold — $3.99/mo (Most Popular)'}
+                  ? 'Débloquer Gold — 3,99 $ CA/mois (Le plus populaire)'
+                  : 'Unlock Gold — CA$3.99/mo (Most Popular)'}
               </span>
               <ArrowRight className="w-4 h-4" />
             </button>
@@ -179,8 +179,8 @@ export const TrialExpiredModal: React.FC = () => {
             >
               <span>
                 {isFr
-                  ? 'Débloquer Silver — 1,99 $/mois (Voyageur solo)'
-                  : 'Unlock Silver — $1.99/mo (Solo Traveler)'}
+                  ? 'Débloquer Silver — 1,99 $ CA/mois (Voyageur solo)'
+                  : 'Unlock Silver — CA$1.99/mo (Solo Traveler)'}
               </span>
             </button>
 

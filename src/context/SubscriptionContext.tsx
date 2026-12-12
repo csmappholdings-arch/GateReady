@@ -6,6 +6,7 @@ import { Bag, BagType } from '../types/travel';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { clearAccountScopedStorage } from '../utils/accountStorage';
+import { trackEventOnce } from '../utils/analytics';
 
 export type SubscriptionTier = 'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM';
 export type PaidTier = 'SILVER' | 'GOLD' | 'PLATINUM';
@@ -625,6 +626,18 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
             } catch {}
           }
         } else if (data.isSubscribed === false || (rawTier === 'FREE' && !data.manualLicenseKey && !isMaster)) {
+          let wasStripeSubscriber = false;
+          try {
+            wasStripeSubscriber = localStorage.getItem(STRIPE_SUBSCRIBED_KEY) === 'true';
+          } catch {}
+          if (wasStripeSubscriber) {
+            trackEventOnce(
+              'subscription_cancelled',
+              { reason: 'stripe_ended' },
+              `sub_cancelled:${user.uid}:${String(data.updatedAt || 'stripe')}`,
+              { persist: true }
+            );
+          }
           setIsStripeSubscribed(false);
           setManualLicenseKey(null);
           setSubscriptionExpiresAt(null);
@@ -655,6 +668,12 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
             updatedAt: new Date(now).toISOString()
           }, { merge: true }).catch((err) => console.warn('Failed to initialize account trial:', err));
           setTrialExpiresAt(trialExpires);
+          trackEventOnce(
+            'trial_started',
+            { tier: 'PLATINUM', duration_days: 7 },
+            `trial_started:${user.uid}`,
+            { persist: true }
+          );
         }
       }
     }, (err) => console.warn('Referral snapshot listener warning:', err));
@@ -976,6 +995,12 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   };
 
   const cancelSubscription = async () => {
+    const previousTier = tier;
+    trackEventOnce(
+      'subscription_cancelled',
+      { previous_tier: previousTier, reason: 'user_cancelled' },
+      `sub_cancelled:${user?.uid || 'guest'}:${Date.now()}`
+    );
     setTier('FREE');
     setIsStripeSubscribed(false);
     setSubscriptionExpiresAt(null);

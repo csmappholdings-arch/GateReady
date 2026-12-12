@@ -45,7 +45,7 @@ export function checkPassportValidity(
   const diffMs = expiry.getTime() - comparisonDate.getTime();
   const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
 
-  const locale = isFr ? 'fr-CA' : 'en-US';
+  const locale = isFr ? 'fr-CA' : 'en-CA';
   const formattedExpiry = expiry.toLocaleDateString(locale, {
     month: 'short',
     day: 'numeric',

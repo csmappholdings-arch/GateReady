@@ -20,6 +20,7 @@ import {
   getLocalizedAirlineGuide,
   getLocalizedSplitBagUsdNotes
 } from '../src/i18n/airlinesFr';
+import { getAirlineAuditProfile } from '../src/data/airlineAuditMetadata';
 import {
   computeMarksForSubscriber,
   isDepartureMarkDueInActiveWindow,
@@ -54,10 +55,17 @@ import {
 } from '../src/utils/personalItemChecker';
 import { getAirlineCalculatorPath, getAirlineGuideByCalculatorSlug } from '../src/data/airlineGuidesData';
 import { getPageHtmlContent } from '../src/pages/serverPagesHtml';
+import { STATIC_PAGES } from '../src/pages/pageMetadata';
+import { localizePath, stripLangPrefix, getAlternateUrls, type AppLang } from '../src/i18n/config';
+import { PLAN_DEFINITIONS } from '../src/data/planEntitlements';
+import { PLAN_DEFINITIONS_FR } from '../src/i18n/appFr';
+import { resolveSingleHopCanonicalRedirect } from '../src/utils/canonicalRedirects';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import { getDaysUntilDeparture } from '../src/utils/countdown';
 import { computeCountdown } from '../src/utils/countdownUtils';
 import type { Bag, Trip } from '../src/types/travel';
+import { FUNNEL_EVENT_NAMES, sanitizeAnalyticsParams } from '../src/utils/analytics';
+import { computeConversionFunnelReport } from '../src/utils/conversionReport';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -124,8 +132,14 @@ check('56-airline counts & allowance consistency (BA 50 lbs, Frontier/Spirit 41-
 
   const guidePageSrc = readRepoFile('src/pages/AirlineGuidePage.tsx');
   const guideHtmlSrc = readRepoFile('src/pages/serverGuidesHtml.ts');
-  assert.ok(guidePageSrc.includes('41–70 lbs'), 'AirlineGuidePage must render dynamic 41–70 lbs overweight label for 40 lb airlines');
-  assert.ok(guideHtmlSrc.includes('41–70 lbs'), 'serverGuidesHtml must render dynamic 41–70 lbs overweight label for 40 lb airlines');
+  const frontierAudit = getAirlineAuditProfile(frontier);
+  const frontierEnPage = getPageHtmlContent('/airlines/frontier-airlines-baggage/', 'en-CA');
+  const frontierFrPage = getPageHtmlContent('/fr/airlines/frontier-airlines-baggage/', 'fr-CA');
+  assert.ok(frontierAudit.overweightRowLabelEn.includes('41–70 lbs'), 'Frontier audit profile must output 41–70 lbs overweight label');
+  assert.ok(frontierEnPage?.bodyHtml.includes('41–70 lbs'), 'Frontier EN guide HTML must render 41–70 lbs overweight label');
+  assert.ok(frontierFrPage?.bodyHtml.includes('41–70 lb'), 'Frontier FR guide HTML must render 41–70 lb overweight label');
+  assert.ok(guidePageSrc.includes('audit.overweightRowLabelEn'), 'AirlineGuidePage must render dynamic carrier-aware overweight label');
+  assert.ok(guideHtmlSrc.includes('audit.overweightRowLabelEn'), 'serverGuidesHtml must render dynamic carrier-aware overweight label');
 
   const allegiant = getAirlineGuideById('allegiant');
   assert.ok(allegiant, 'Allegiant guide missing');
@@ -815,6 +829,419 @@ check('Dec 10 send-back (canonical FAQ/guide hrefs, Air Transat weight parity, c
   assert.ok(changelogSrc.includes('December 10, 2026 (Send-Back)') && changelogSrc.includes('10 décembre 2026 (Suivi)'), 'ChangelogPage.tsx must include EN+FR Send-Back entry');
   assert.ok(serverPagesSrc.includes('December 10, 2026 (Send-Back)'), 'serverPagesHtml.ts must include EN Send-Back changelog entry');
   assert.ok(pagesFrSrc.includes('10 décembre 2026 (Suivi)'), 'pagesFr.ts must include FR Send-Back changelog entry');
+});
+
+// 17. Phase 1 Cleanup & Consistency: CAD JSON-LD, Orphan Terminal Removal, Stripe-Only & CA$ / $ CA Parity
+check('Phase 1 cleanup & consistency (CAD JSON-LD offers, dead terminal data removed, zero Lemon Squeezy, faqFr elision, CA$/CAD billing)', () => {
+  // 1. JSON-LD offers must declare priceCurrency CAD (zero USD)
+  const indexHtml = readRepoFile('index.html');
+  assert.ok(indexHtml.includes('"priceCurrency":"CAD"'), 'index.html JSON-LD must use priceCurrency CAD');
+  assert.equal(indexHtml.includes('"priceCurrency":"USD"'), false, 'index.html JSON-LD must not declare priceCurrency USD');
+
+  for (const lang of ['en-CA', 'fr-CA'] as const) {
+    for (const p of ['/', '/pricing/']) {
+      const graph = buildStructuredDataGraph(
+        {
+          path: p,
+          title: 'GateReady',
+          description: 'GateReady pricing',
+          keywords: '',
+          heading: 'GateReady',
+          subheading: ''
+        },
+        lang
+      );
+      const serialized = JSON.stringify(graph);
+      assert.ok(serialized.includes('"priceCurrency":"CAD"'), `JSON-LD for ${lang} ${p} must declare CAD`);
+      assert.equal(serialized.includes('"priceCurrency":"USD"'), false, `JSON-LD for ${lang} ${p} must not declare USD`);
+    }
+  }
+
+  // 2. Legacy orphaned terminalHubs data files must remain deleted and never enter sitemaps
+  for (const deadRel of [
+    'src/data/terminalHubsData.ts',
+    'src/data/terminalHubsHelpers.ts',
+    'src/data/terminalHubsTypes.ts',
+    'src/data/terminalOsmLayouts.ts'
+  ]) {
+    assert.equal(fs.existsSync(path.join(ROOT, deadRel)), false, `Dead legacy file should remain deleted: ${deadRel}`);
+  }
+  const enSitemap = readRepoFile('public/sitemap-en.xml');
+  const frSitemap = readRepoFile('public/sitemap-fr.xml');
+  assert.equal(enSitemap.includes('terminal-maps'), false, 'sitemap-en.xml must not list /terminal-maps');
+  assert.equal(frSitemap.includes('terminal-maps'), false, 'sitemap-fr.xml must not list /terminal-maps');
+
+  // 3. Zero Lemon Squeezy references across checkout, Terms, and llms.txt; Stripe + CA$/CAD parity
+  for (const rel of ['src/pages/TermsPage.tsx', 'src/pages/serverPagesHtml.ts', 'src/i18n/pagesFr.ts', 'public/llms.txt', 'src/lib/stripeCheckout.ts']) {
+    const txt = readRepoFile(rel);
+    assert.equal(/lemon\s*squeezy/i.test(txt), false, `${rel} must not contain Lemon Squeezy references`);
+  }
+  assert.ok(readRepoFile('src/lib/stripeCheckout.ts').includes("monthlyEn: 'CA$1.99 / month'"), 'stripeCheckout.ts must show CA$1.99 / month');
+  assert.ok(readRepoFile('src/components/SubscriptionModal.tsx').includes('Canadian dollars (CA$ / CAD) via'), 'SubscriptionModal.tsx must clarify CAD Stripe billing');
+
+  // 4. Fixed French elision typo
+  assert.ok(readRepoFile('src/i18n/faqFr.ts').includes('Ouvrez l’outil gratuit'), 'faqFr.ts must read "Ouvrez l’outil gratuit"');
+  assert.equal(readRepoFile('src/i18n/faqFr.ts').includes('Ouvrez le outil gratuit'), false, 'faqFr.ts must not contain "Ouvrez le outil gratuit"');
+});
+
+// 18. Phase 2 Technical SEO Lock: Case-Insensitive Single-Hop Redirects, 274 Title/Desc Bounds, Schema Nodes & Internal Link Hygiene
+check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique titles <=65 & descs <=160, schema nodes, mobile viewport, robots, zero non-canonical SSR links)', () => {
+  // 1. Single-hop canonical redirects
+  assert.equal(resolveSingleHopCanonicalRedirect('/ABOUT'), '/about/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/FR'), '/fr/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/FR/Pricing'), '/fr/pricing/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/Guides'), '/airlines/');
+  assert.equal(resolveSingleHopCanonicalRedirect('/Airlines/Air-Canada-Baggage'), '/airlines/air-canada-baggage/');
+  assert.equal(
+    resolveSingleHopCanonicalRedirect('/AIRLINES/FLAIR-AIRLINES-BAGGAGE-CALCULATOR', '?foo=bar'),
+    '/airlines/flair-airlines-baggage-calculator/?foo=bar'
+  );
+  assert.equal(resolveSingleHopCanonicalRedirect('/airlines/air-canada-baggage/'), null);
+  assert.equal(resolveSingleHopCanonicalRedirect('/fr/pricing/'), null);
+
+  // 2. Mobile viewport & image dimensions & robots.txt
+  const indexHtml = readRepoFile('index.html');
+  assert.equal(/user-scalable\s*=\s*no|maximum-scale\s*=\s*1/i.test(indexHtml), false, 'index.html viewport must allow user pinch zoom');
+
+  const robotsTxt = readRepoFile('public/robots.txt');
+  assert.ok(robotsTxt.includes('Disallow: /api/'), 'public/robots.txt must disallow /api/');
+  assert.ok(robotsTxt.includes('Sitemap: https://gateready.ca/sitemap.xml'), 'public/robots.txt must declare sitemap.xml');
+
+  const showcaseSrc = readRepoFile('src/components/ProductShowcase.tsx');
+  assert.ok(showcaseSrc.includes('width={1366}') && showcaseSrc.includes('height={880}'), 'ProductShowcase image must declare explicit intrinsic dimensions');
+
+  // 3. Full 274-route metadata, structured data & internal SSR link audit
+  const baseRoutes = [
+    '/',
+    ...Object.keys(STATIC_PAGES),
+    '/airlines/',
+    '/baggage-fee-calculator/',
+    '/tare-weight/',
+    '/entry-requirements/',
+    '/requirements/',
+    ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
+    ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
+  ];
+  assert.equal(baseRoutes.length, 137, `Expected 137 base routes, got ${baseRoutes.length}`);
+
+  const canonicalUrlPaths = new Set<string>();
+  for (const l of ['en-CA', 'fr-CA'] as AppLang[]) {
+    for (const r of baseRoutes) {
+      canonicalUrlPaths.add(localizePath(r, l));
+    }
+  }
+
+  for (const lang of ['en-CA', 'fr-CA'] as AppLang[]) {
+    const titles = new Set<string>();
+    const descs = new Set<string>();
+    for (const base of baseRoutes) {
+      const loc = localizePath(base, lang);
+      const page = getPageHtmlContent(loc, lang);
+      assert.ok(page, `Missing SSR content for ${lang} ${loc}`);
+      assert.ok(page.meta.path.endsWith('/'), `meta.path missing trailing slash: ${page.meta.path}`);
+      assert.ok(page.meta.title.length >= 20 && page.meta.title.length <= 65, `Title length out of bounds (${page.meta.title.length}) on ${loc}: ${page.meta.title}`);
+      assert.ok(page.meta.description.length >= 110 && page.meta.description.length <= 160, `Description length out of bounds (${page.meta.description.length}) on ${loc}: ${page.meta.description}`);
+      assert.equal(titles.has(page.meta.title), false, `Duplicate ${lang} title on ${loc}: ${page.meta.title}`);
+      assert.equal(descs.has(page.meta.description), false, `Duplicate ${lang} description on ${loc}: ${page.meta.description}`);
+      titles.add(page.meta.title);
+      descs.add(page.meta.description);
+
+      const graph = buildStructuredDataGraph(page.meta, lang);
+      const nodes = Array.isArray(graph['@graph']) ? (graph['@graph'] as Array<Record<string, unknown>>) : [];
+      const serialized = JSON.stringify(graph);
+      assert.equal(/"@type"\s*:\s*"(?:AggregateRating|Review)"/i.test(serialized), false, `Forbidden Review/AggregateRating schema on ${loc}`);
+      assert.equal(serialized.includes('terminal-maps'), false, `Legacy terminal-maps URL in JSON-LD on ${loc}`);
+      if (base !== '/') {
+        assert.ok(nodes.some((n) => n['@type'] === 'BreadcrumbList'), `Missing BreadcrumbList JSON-LD on ${loc}`);
+      }
+      if (base === '/how-it-works') {
+        const howTo = nodes.find((n) => n['@type'] === 'HowTo') as { step?: unknown[] } | undefined;
+        assert.equal(howTo?.step?.length, 5, `HowTo schema on ${loc} must have 5 steps`);
+      }
+
+      // Check internal SSR hrefs resolve directly to canonical paths with trailing slashes
+      for (const m of page.bodyHtml.matchAll(/href="(\/[^"#?]*)"/g)) {
+        const href = m[1];
+        if (href === '/favicon.ico') continue;
+        assert.ok(canonicalUrlPaths.has(href), `Non-canonical or broken SSR href="${href}" inside ${loc}`);
+      }
+    }
+  }
+
+  // 4. Bing scan2 title-length lock (EN homepage + suffix-free calculator titles)
+  const enRootPage = getPageHtmlContent('/', 'en-CA');
+  assert.equal(enRootPage?.meta.title, 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.');
+  const lufthansaEnCalc = getPageHtmlContent('/airlines/lufthansa-baggage-calculator/', 'en-CA');
+  const lufthansaFrCalc = getPageHtmlContent('/fr/airlines/lufthansa-baggage-calculator/', 'fr-CA');
+  assert.equal(lufthansaEnCalc?.meta.title, 'Lufthansa Group (SWISS / Austrian) Baggage Fee Calculator');
+  assert.equal(lufthansaFrCalc?.meta.title, 'Calculateur frais bagages Lufthansa Group (SWISS / Austrian)');
+});
+
+// 19. Phase 3 Airline Database Quality, Audit Flags, Oversize Accuracy & Internal Links (55 Active + 1 Archived)
+check('Phase 3 airline DB audit (55 active + 1 archived, honest unverified personal-item flags, carrier oversize accuracy, EN/FR contextual links on all 224 guide & calculator pages)', () => {
+  assert.equal(AIRLINE_GUIDES.length, 56, 'Database must retain all 56 airline records');
+  assert.equal(ACTIVE_AIRLINE_COUNT, 55, 'Active airline count must be 55');
+  assert.equal(ARCHIVED_AIRLINE_COUNT, 1, 'Archived airline count must be 1 (Spirit)');
+
+  const extractNums = (s: string | undefined) => (s || '').match(/\d+(?:[.,]\d+)?/g)?.map((n) => n.replace(',', '.')) || [];
+  const requiredGuideTools = [
+    '/baggage-fee-calculator/',
+    '/packing-list-7-day/',
+    '/personal-item-checker/',
+    '/carry-on-checker/',
+    '/tsa-liquids-checker/',
+    '/tare-weight/',
+    '/cabin-intel/',
+    '/pricing/',
+    '/airlines/'
+  ];
+
+  let unpublishedCount = 0;
+  let dynamicUlccCount = 0;
+
+  for (const guide of AIRLINE_GUIDES) {
+    const audit = getAirlineAuditProfile(guide);
+    if (!audit.hasPublishedPersonalDims) unpublishedCount++;
+    if (audit.pricingModel === 'DYNAMIC_ULCC') dynamicUlccCount++;
+
+    // Verify EN vs FR numeric parity across all limits
+    const fr = getLocalizedAirlineGuide(guide, 'fr-CA');
+    for (const key of ['personalLimit', 'carryOnLimit', 'checkedLimit', 'carryOnWeightLimit', 'checkedWeightLimit'] as const) {
+      assert.deepEqual(
+        extractNums(fr.limits[key]),
+        extractNums(guide.limits[key]),
+        `Numeric mismatch EN vs FR on ${guide.id}.${key}`
+      );
+    }
+
+    // Verify Allegiant & easyJet do NOT display conflicting >62 linear in oversize row
+    const enGuide = getPageHtmlContent(guide.canonicalPath, 'en-CA');
+    const frGuide = getPageHtmlContent(`/fr${guide.canonicalPath}`, 'fr-CA');
+    assert.ok(enGuide && frGuide, `Missing SSR airline guide for ${guide.id}`);
+
+    if (guide.id === 'allegiant') {
+      assert.ok(enGuide.bodyHtml.includes('Oversize Bag (&gt;80 linear in)') || enGuide.bodyHtml.includes('Oversize Bag (>80 linear in)'), 'Allegiant EN must show >80 linear in oversize threshold');
+      assert.equal(enGuide.bodyHtml.includes('Oversize Bag (>62 linear in)'), false, 'Allegiant EN must not show >62 linear in oversize threshold');
+    }
+    if (guide.id === 'easyjet') {
+      assert.ok(enGuide.bodyHtml.includes('>108 linear in') || enGuide.bodyHtml.includes('&gt;108 linear in'), 'easyJet EN must show >108 linear in oversize threshold');
+    }
+
+    // Check contextual tool, checklist, and pricing links + audit banner across all 112 guide pages
+    for (const reqPath of requiredGuideTools) {
+      assert.ok(enGuide.bodyHtml.includes(`href="${reqPath}"`), `EN airline guide ${guide.id} missing link ${reqPath}`);
+      assert.ok(frGuide.bodyHtml.includes(`href="/fr${reqPath}"`), `FR airline guide ${guide.id} missing link /fr${reqPath}`);
+    }
+    assert.ok(enGuide.bodyHtml.includes(audit.verificationBadgeEn), `EN airline guide ${guide.id} missing verification badge`);
+    assert.ok(frGuide.bodyHtml.includes(audit.verificationBadgeFr), `FR airline guide ${guide.id} missing verification badge`);
+
+    // Check calculator pages also include full contextual tool & pricing links
+    const calcPath = getAirlineCalculatorPath(guide);
+    const enCalc = getPageHtmlContent(calcPath, 'en-CA');
+    const frCalc = getPageHtmlContent(`/fr${calcPath}`, 'fr-CA');
+    assert.ok(enCalc && frCalc, `Missing calculator SSR for ${guide.id}`);
+    for (const calcToolPath of ['/baggage-fee-calculator/', '/carry-on-checker/', '/tsa-liquids-checker/', '/packing-list-7-day/', '/tare-weight/', '/cabin-intel/', '/pricing/']) {
+      assert.ok(enCalc.bodyHtml.includes(`href="${calcToolPath}"`), `EN calc ${guide.id} missing link ${calcToolPath}`);
+      assert.ok(frCalc.bodyHtml.includes(`href="/fr${calcToolPath}"`), `FR calc ${guide.id} missing link /fr${calcToolPath}`);
+    }
+  }
+
+  assert.equal(unpublishedCount, 17, 'Expected exactly 17 airlines flagged as unpublished personal-item dimensions');
+  assert.equal(dynamicUlccCount, 7, 'Expected 7 ULCC carriers flagged for dynamic fee pricing');
+
+  // Ensure AirlineGuidePage React Secondary Button links to /baggage-fee-calculator/, not self-calculator
+  const reactGuideSrc = readRepoFile('src/pages/AirlineGuidePage.tsx');
+  assert.ok(reactGuideSrc.includes("href={lPath('/baggage-fee-calculator/')}"), 'AirlineGuidePage must link secondary calculator button to /baggage-fee-calculator/');
+  assert.ok(reactGuideSrc.includes('getAirlineAuditProfile(rawGuide)'), 'AirlineGuidePage must use getAirlineAuditProfile');
+});
+
+// 20. Phase 4 Complete English & French Language Parity, Canadian Localization, Auth/Stripe FR Errors & Route Switching
+check('Phase 4 EN/FR parity (PLAN_DEFINITIONS CAD/FR parity, route switcher round-trip, localized Auth/Stripe/ARIA/tare/dates, zero EN pricing leaks)', () => {
+  // 1. Subscription plan pricing, limits & feature counts parity
+  for (const tier of ['FREE', 'SILVER', 'GOLD', 'PLATINUM'] as const) {
+    const en = PLAN_DEFINITIONS[tier];
+    const fr = PLAN_DEFINITIONS_FR[tier];
+    assert.equal(fr.name, en.name, `Tier name parity mismatch for ${tier}`);
+    assert.equal(fr.monthlyPrice, en.monthlyPrice, `Monthly price mismatch for ${tier}`);
+    assert.equal(fr.yearlyPrice, en.yearlyPrice, `Yearly price mismatch for ${tier}`);
+    assert.equal(fr.travelersCount, en.travelersCount, `Max travelers mismatch for ${tier}`);
+    assert.equal(fr.activeTripsCount, en.activeTripsCount, `Max active trips mismatch for ${tier}`);
+    assert.equal(fr.maxBags, en.maxBags, `Max bags mismatch for ${tier}`);
+    assert.equal(fr.features.length, en.features.length, `Feature count mismatch for ${tier}`);
+    assert.ok(fr.formattedMonthly.includes('$ CA'), `FR formattedMonthly for ${tier} must use "$ CA": ${fr.formattedMonthly}`);
+    assert.ok(fr.formattedYearly.includes('$ CA'), `FR formattedYearly for ${tier} must use "$ CA": ${fr.formattedYearly}`);
+  }
+
+  // 2. Bilingual route-switching round-trip parity & reciprocal hreflang across all 137 routes
+  const baseRoutes = [
+    '/',
+    ...Object.keys(STATIC_PAGES),
+    '/airlines/',
+    '/baggage-fee-calculator/',
+    '/tare-weight/',
+    '/entry-requirements/',
+    '/requirements/',
+    ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
+    ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
+  ];
+  for (const base of baseRoutes) {
+    const enPath = localizePath(base, 'en-CA');
+    const frPath = localizePath(base, 'fr-CA');
+    assert.equal(localizePath(`${stripLangPrefix(enPath)}?trip=1#summary`, 'fr-CA'), `${frPath}?trip=1#summary`);
+    assert.equal(localizePath(`${stripLangPrefix(frPath)}?trip=1#summary`, 'en-CA'), `${enPath}?trip=1#summary`);
+
+    const alts = getAlternateUrls(enPath);
+    assert.equal(alts.enUrl, `https://gateready.ca${enPath}`);
+    assert.equal(alts.frUrl, `https://gateready.ca${frPath}`);
+    assert.equal(alts.xDefaultUrl, alts.enUrl);
+  }
+
+  // 3. Static HTML parity checks (social aria-labels, tare decimal commas, FR pricing table & zero leaked $0 / $1.99)
+  const frHome = getPageHtmlContent('/fr/', 'fr-CA');
+  assert.ok(frHome, 'Missing FR homepage SSR');
+  assert.equal(/Free \(\$0\)|Silver \(\$1\.99|Gold \(\$3\.99|Platinum \(\$4\.99|\(\$19\.99\/an\)/.test(frHome.bodyHtml), false, 'FR homepage must not leak US/EN pricing symbols');
+  assert.equal(frHome.bodyHtml.includes('GateReady on Facebook'), false, 'FR footer must not contain English Facebook aria-label');
+  assert.equal(frHome.bodyHtml.includes('GateReady on Instagram'), false, 'FR footer must not contain English Instagram aria-label');
+
+  const frTare = getPageHtmlContent('/fr/tare-weight/', 'fr-CA');
+  assert.ok(frTare, 'Missing FR tare-weight SSR');
+  assert.ok(frTare.bodyHtml.includes('1,5 lb (0,7 kg)'), 'FR tare-weight table must use French decimal commas');
+  assert.equal(frTare.bodyHtml.includes('1.5 lbs (0.7 kg)'), false, 'FR tare-weight table must not keep English dot decimals');
+
+  // 4. Component/utility source localization assertions
+  assert.ok(readRepoFile('src/context/AuthContext.tsx').includes('localizeFirebaseAuthError'), 'AuthContext.tsx must localize Firebase Auth errors');
+  assert.ok(readRepoFile('src/lib/firebase.ts').includes('isFrPath'), 'firebase.ts must localize validation and reauthentication errors');
+  assert.ok(readRepoFile('src/lib/stripeCheckout.ts').includes('localizeStripeError'), 'stripeCheckout.ts must localize Stripe error messages');
+  assert.ok(readRepoFile('src/pages/ReturnPage.tsx').includes('fetchCheckoutSessionStatus(sessionId, lang)'), 'ReturnPage.tsx must pass lang to fetchCheckoutSessionStatus');
+  const dpSrc = readRepoFile('src/components/DatePickerInput.tsx');
+  assert.ok(dpSrc.includes('normalizedPlaceholder') && dpSrc.includes("'AAAA-MM-JJ'") && dpSrc.includes("'YYYY-MM-DD'"), 'DatePickerInput.tsx must normalize date placeholders by language');
+  assert.ok(readRepoFile('src/pages/AirlineFeeCalculatorPage.tsx').includes("isFr ? 'Fil d’Ariane' : 'Breadcrumb'"), 'AirlineFeeCalculatorPage.tsx must localize Breadcrumb aria-label');
+  assert.ok(readRepoFile('src/components/AirlineSearchInput.tsx').includes("isFr ? 'Drapeau' : 'Flag'"), 'AirlineSearchInput.tsx must localize flag aria-label');
+  assert.ok(readRepoFile('src/components/CarrierSearchInput.tsx').includes("isFr ? 'Drapeau' : 'Flag'"), 'CarrierSearchInput.tsx must localize flag aria-label');
+  assert.ok(readRepoFile('src/components/NotificationsModal.tsx').includes('Échec temporaire de l’envoi du courriel'), 'NotificationsModal.tsx must guard against raw English failure strings');
+  assert.ok(readRepoFile('src/components/PrintPackingListModal.tsx').includes('1,99 $ CA/MOIS'), 'PrintPackingListModal.tsx must use CAD watermark formatting');
+  assert.ok(readRepoFile('src/components/LuggageQrTagModal.tsx').includes("isFr ? 'nom@exemple.com' : 'name@example.com'"), 'LuggageQrTagModal.tsx must localize email placeholder');
+
+  // 5. No remaining en-US locale formatting across src/
+  const srcFiles = listAllSourceFiles('src', ['.ts', '.tsx']);
+  for (const rel of srcFiles) {
+    const content = readRepoFile(rel);
+    assert.equal(content.includes("'en-US'"), false, `${rel} must use 'en-CA' instead of 'en-US'`);
+  }
+});
+
+// 21. Phase 5 Customer Acquisition, Conversion, Onboarding & Privacy-Safe Funnel Analytics
+check('Phase 5 conversion optimization (all 10 funnel events, PII scrubbing, null-safe observed rates, non-intrusive `/` homepage, always-visible plans, yearly PricingPage default, Stripe CAD flow)', () => {
+  // 1. All 10 required conversion funnel events
+  const requiredEvents = [
+    'homepage_view',
+    'sample_demo_started',
+    'registration_started',
+    'registration_completed',
+    'first_trip_created',
+    'pricing_page_viewed',
+    'trial_started',
+    'subscription_started',
+    'payment_succeeded',
+    'subscription_cancelled'
+  ] as const;
+  for (const evt of requiredEvents) {
+    assert.ok((FUNNEL_EVENT_NAMES as readonly string[]).includes(evt), `FUNNEL_EVENT_NAMES missing ${evt}`);
+  }
+
+  // 2. Privacy & PII scrubbing
+  const sanitized = sanitizeAnalyticsParams({
+    email: 'traveler@example.com',
+    customer_email: 'buyer@example.com',
+    password: 'secret-password',
+    passport_number: 'AB123456',
+    card_number: '4242424242424242',
+    phone: '555-123-4567',
+    token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.signature',
+    uid: 'firebase-uid-123',
+    note: 'reach me at leaky@example.com',
+    tier: 'GOLD',
+    billing_cycle: 'yearly',
+    currency: 'CAD',
+    lang: 'fr-CA',
+    duration_days: 7
+  });
+  for (const forbidden of ['email', 'customer_email', 'password', 'passport_number', 'card_number', 'phone', 'token', 'uid', 'note']) {
+    assert.equal(forbidden in sanitized, false, `sanitizeAnalyticsParams leaked sensitive key/value: ${forbidden}`);
+  }
+  assert.equal(sanitized.tier, 'GOLD');
+  assert.equal(sanitized.billing_cycle, 'yearly');
+  assert.equal(sanitized.currency, 'CAD');
+  assert.equal(sanitized.lang, 'fr-CA');
+  assert.equal(sanitized.duration_days, 7);
+
+  // 3. Observed conversion report (zero fabricated numbers on empty data; accurate rates on real data)
+  const emptyReport = computeConversionFunnelReport();
+  assert.equal(emptyReport.totalRecordedEvents, 0);
+  for (const metric of Object.values(emptyReport.metrics)) {
+    assert.equal(metric.ratePct, null, 'Empty funnel metric ratePct must be null, never fabricated');
+    assert.equal(metric.status, 'insufficient_data');
+  }
+
+  const measuredReport = computeConversionFunnelReport({
+    homepage_view: 200,
+    sample_demo_started: 60,
+    registration_started: 30,
+    registration_completed: 20,
+    first_trip_created: 16,
+    pricing_page_viewed: 25,
+    trial_started: 12,
+    subscription_started: 6,
+    payment_succeeded: 3,
+    subscription_cancelled: 1
+  });
+  assert.equal(measuredReport.metrics.visitorToRegistrationRate.ratePct, 10);
+  assert.equal(measuredReport.metrics.registrationToTripRate.ratePct, 80);
+  assert.equal(measuredReport.metrics.freeToPaidRate.ratePct, 15);
+  assert.equal(measuredReport.metrics.trialToPaidRate.ratePct, 25);
+  assert.equal(measuredReport.metrics.cancellationRate.ratePct, 33.33);
+
+  // 4. Analytics gating, deduplication & funnel wiring
+  const analyticsSrc = readRepoFile('src/utils/analytics.ts');
+  assert.ok(analyticsSrc.includes('hasAnalyticsConsent()'), 'analytics.ts must enforce hasAnalyticsConsent()');
+  assert.ok(analyticsSrc.includes('trackEventOnce'), 'analytics.ts must export trackEventOnce deduplication helper');
+
+  const appSrc = readRepoFile('src/App.tsx');
+  assert.ok(appSrc.includes("base === '/dashboard' && !isOnboardingCompleted()"), 'App.tsx must not auto-launch OnboardingModal on homepage /');
+  assert.ok(appSrc.includes("getCanonicalBasePath(window.location.pathname) === '/'"), 'App.tsx must fire homepage_view only on /');
+  assert.ok(appSrc.includes("trackEventOnce('sample_demo_started'"), 'App.tsx must track sample_demo_started');
+
+  const heroSrc = readRepoFile('src/components/LandingHero.tsx');
+  assert.ok(heroSrc.includes('Free Forever (CA$0)') && heroSrc.includes('Gratuit pour toujours (0 $ CA)'), 'LandingHero.tsx must summarize Free Forever tier EN+FR');
+  assert.ok(heroSrc.includes('Try interactive sample trip') && heroSrc.includes('Essayer le voyage exemple'), 'LandingHero.tsx must prominently surface interactive sample trip EN+FR');
+
+  const enHome = getPageHtmlContent('/', 'en-CA');
+  const frHome = getPageHtmlContent('/fr/', 'fr-CA');
+  assert.ok(enHome?.bodyHtml.includes('href="/demo/"'), 'EN SSR homepage must link directly to /demo/');
+  assert.ok(frHome?.bodyHtml.includes('href="/fr/demo/"'), 'FR SSR homepage must link directly to /fr/demo/');
+
+  const accSyncSrc = readRepoFile('src/components/AccountSyncModal.tsx');
+  assert.ok(accSyncSrc.includes("trackAccountCreated('github'"), 'AccountSyncModal must track GitHub registrations');
+  assert.ok(accSyncSrc.includes("trackEvent('registration_started'"), 'AccountSyncModal must track registration_started');
+  assert.ok(accSyncSrc.includes("trackEvent('registration_completed'"), 'AccountSyncModal must track registration_completed');
+
+  const subModalSrc = readRepoFile('src/components/SubscriptionModal.tsx');
+  assert.ok(subModalSrc.includes('setShowPlansGrid(true);'), 'SubscriptionModal must always render 4-tier comparison grid');
+  assert.ok(subModalSrc.includes("everything in silver|tout ce qui est dans silver"), 'SubscriptionModal must deduplicate trailing Everything in Silver feature row');
+
+  const pricingSrc = readRepoFile('src/pages/PricingPage.tsx');
+  assert.ok(pricingSrc.includes("useState<'monthly' | 'yearly'>('yearly')"), 'PricingPage.tsx must default billingCycle to yearly');
+  assert.ok(pricingSrc.includes("trackEventOnce('pricing_page_viewed'"), 'PricingPage.tsx must deduplicate pricing_page_viewed');
+
+  const baggageSrc = readRepoFile('src/components/BaggageScreen.tsx');
+  assert.ok(baggageSrc.includes('Silver (CA$1.99/mo or CA$19.99/yr)') && baggageSrc.includes('Silver (1,99 $ CA/mois ou 19,99 $ CA/an)'), 'BaggageScreen.tsx must include explicit CA$ currency prefix on Silver prompt');
+
+  const subCtxSrc = readRepoFile('src/context/SubscriptionContext.tsx');
+  assert.ok(subCtxSrc.includes("trackEventOnce(\n            'trial_started'") || subCtxSrc.includes("'trial_started'"), 'SubscriptionContext must emit trial_started when initializing 7-day trial');
+  assert.ok(subCtxSrc.includes("'subscription_cancelled'"), 'SubscriptionContext must emit subscription_cancelled on cancellation/revocation');
+
+  const returnSrc = readRepoFile('src/pages/ReturnPage.tsx');
+  assert.ok(returnSrc.includes("'payment_succeeded'") && returnSrc.includes("currency: 'CAD'"), 'ReturnPage must emit payment_succeeded in CAD without PII');
 });
 
 let failed = 0;

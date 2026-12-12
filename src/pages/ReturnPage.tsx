@@ -5,9 +5,10 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { useAuthOptional } from '../context/AuthContext';
 import { useSubscriptionOptional, BillingCycle, PaidTier } from '../context/SubscriptionContext';
 import { fetchCheckoutSessionStatus, STRIPE_PLAN_METADATA } from '../lib/stripeCheckout';
+import { trackEventOnce } from '../utils/analytics';
 
 export const ReturnPage: React.FC = () => {
-  const { isFr, lPath } = useLanguage();
+  const { lang, isFr, lPath } = useLanguage();
   const auth = useAuthOptional();
   const subscription = useSubscriptionOptional();
 
@@ -35,7 +36,7 @@ export const ReturnPage: React.FC = () => {
     }
 
     let cancelled = false;
-    fetchCheckoutSessionStatus(sessionId)
+    fetchCheckoutSessionStatus(sessionId, lang)
       .then((statusRes) => {
         if (cancelled) return;
         setTier(statusRes.tier);
@@ -46,6 +47,18 @@ export const ReturnPage: React.FC = () => {
         if (statusRes.status === 'complete' && paid) {
           setVerifiedCheckout({ tier: statusRes.tier, cycle: statusRes.cycle });
           setState('complete');
+          trackEventOnce(
+            'payment_succeeded',
+            { tier: statusRes.tier, billing_cycle: statusRes.cycle, currency: 'CAD', gateway: 'stripe' },
+            `stripe_payment_succeeded:${sessionId}`,
+            { persist: true }
+          );
+          trackEventOnce(
+            'subscription_upgrade_completed',
+            { tier: statusRes.tier, billing_cycle: statusRes.cycle, currency: 'CAD' },
+            `stripe_upgrade_completed:${sessionId}`,
+            { persist: true }
+          );
         } else if (statusRes.status === 'open') {
           setState('open');
         } else {
@@ -85,7 +98,23 @@ export const ReturnPage: React.FC = () => {
   const planMeta = STRIPE_PLAN_METADATA[tier];
 
   return (
-    <PageLayout pathname="/return">
+    <PageLayout
+      pathname="/return/"
+      metaOverride={{
+        path: '/return/',
+        title: isFr ? 'Confirmation de paiement – GateReady' : 'Checkout Confirmation – GateReady',
+        description: isFr
+          ? 'Confirmation de votre abonnement GateReady.'
+          : 'Confirming your GateReady subscription.',
+        keywords: 'GateReady checkout confirmation',
+        heading: isFr ? 'Confirmation de paiement' : 'Checkout Confirmation',
+        subheading: isFr
+          ? 'Vérification sécurisée de votre paiement Stripe.'
+          : 'Securely verifying your Stripe Checkout session.',
+        schemaType: 'WebPage',
+        robots: 'noindex, nofollow'
+      }}
+    >
       <div className="max-w-lg mx-auto py-8 sm:py-12">
         <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 sm:p-8 shadow-xl text-center space-y-5">
           {state === 'loading' && (

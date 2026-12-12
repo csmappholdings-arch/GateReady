@@ -135,6 +135,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     if (lower.includes('temporary server error')) {
       return 'Erreur temporaire du serveur de messagerie ; nouvelle tentative automatique.';
     }
+    if (/[a-z]/i.test(reason) && !/[àâçéèêëîïôùûüÿœæ]/i.test(reason)) {
+      return 'Échec temporaire de l’envoi du courriel ; nouvelle tentative automatique.';
+    }
     return reason;
   };
 

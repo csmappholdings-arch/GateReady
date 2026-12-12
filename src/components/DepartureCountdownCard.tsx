@@ -52,8 +52,9 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
     if (!isPro) {
       openPaywall(
         isFr
-          ? `Le mode de remballage retour est débloqué avec les forfaits Silver+. ${trialCta} — ${trialTerms}`
-          : `Return Trip Repack Mode is unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
+          ? `Le mode de remballage retour est débloqué avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+          : `Return Trip Repack Mode is unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+        { defaultShowPlans: true, context: 'feature_unlock' }
       );
       return;
     }
@@ -150,8 +151,9 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
     if (!isPro) {
       openPaywall(
         isFr
-          ? `Les rappels intelligents du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
-          : `Smart Day-Of Travel Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
+          ? `Les rappels intelligents du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+          : `Smart Day-Of Travel Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+        { defaultShowPlans: true, context: 'feature_unlock' }
       );
       return;
     }
@@ -165,8 +167,9 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
       setShowAddReminderModal(false);
       openPaywall(
         isFr
-          ? `Les rappels personnalisés du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
-          : `Custom Day-Of Travel Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
+          ? `Les rappels personnalisés du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+          : `Custom Day-Of Travel Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+        { defaultShowPlans: true, context: 'feature_unlock' }
       );
       return;
     }
@@ -206,8 +209,9 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
           onClick={() =>
             openPaywall(
               isFr
-                ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec les forfaits Silver+. ${trialCta} — ${trialTerms}`
-                : `The Departure Countdown Clock & Day-of Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
+                ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+                : `The Departure Countdown Clock & Day-of Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+              { defaultShowPlans: true, context: 'feature_unlock' }
             )
           }
           className="h-8.5 px-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-700 hover:to-indigo-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-purple-600/30 shrink-0 cursor-pointer active:scale-95 transition-all"
@@ -241,8 +245,9 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                   onClick={() =>
                     openPaywall(
                       isFr
-                        ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
-                        : `Departure Countdown Clock & Day-of Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
+                        ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+                        : `Departure Countdown Clock & Day-of Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+                      { defaultShowPlans: true, context: 'feature_unlock' }
                     )
                   }
                   className="text-[10px] bg-amber-400/25 border border-amber-300/40 text-amber-300 font-bold px-2 py-0.5 rounded-full flex items-center gap-1 hover:bg-amber-400/40 transition-colors cursor-pointer"
@@ -274,8 +279,9 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
               if (!isPro) {
                 openPaywall(
                   isFr
-                    ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
-                    : `Departure Countdown Clock & Travel Day Reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
+                    ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+                    : `Departure Countdown Clock & Travel Day Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+                  { defaultShowPlans: true, context: 'feature_unlock' }
                 );
                 return;
               }

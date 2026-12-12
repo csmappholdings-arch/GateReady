@@ -264,7 +264,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {item.flag ? (
-                        <span className="text-base select-none shrink-0" role="img" aria-label="flag">
+                        <span className="text-base select-none shrink-0" role="img" aria-label={isFr ? 'Drapeau' : 'Flag'}>
                           {item.flag}
                         </span>
                       ) : (

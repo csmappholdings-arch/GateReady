@@ -27,7 +27,7 @@ import {
   RefreshCw
 } from 'lucide-react';
 import { getLiquidsPassLabel } from '../constants/uiLabels';
-import { trackEvent } from '../utils/analytics';
+import { trackEvent, trackEventOnce } from '../utils/analytics';
 import {
   PLAN_DEFINITIONS,
   TRIAL_CTA_LABEL,
@@ -258,8 +258,38 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </button>
             </div>
 
-            {/* Clear value assurance & trial notice */}
-            <div className="flex items-center justify-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 pt-1 flex-wrap max-w-4xl mx-auto">
+              {/* Clear value assurance, live sample demo jump, & trial notice */}
+            <div className="flex items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500 dark:text-slate-400 pt-1 flex-wrap max-w-4xl mx-auto">
+              <button
+                type="button"
+                onClick={() => {
+                  trackEventOnce('sample_demo_started', { source: 'hero_sample_btn' }, 'sample_demo_started');
+                  const demoEl = document.getElementById('see-it-in-action');
+                  if (demoEl) {
+                    demoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                  } else {
+                    onLoadDemo();
+                  }
+                }}
+                className="px-3.5 py-1.5 rounded-xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 font-black hover:bg-amber-200/80 dark:hover:bg-amber-900/60 cursor-pointer inline-flex items-center gap-1.5 transition-colors shadow-2xs"
+              >
+                <Luggage className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+                <span>{isFr ? 'Essayer le voyage exemple (sans inscription)' : 'Try interactive sample trip (no account)'}</span>
+                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  trackEventOnce('sample_demo_started', { source: 'hero_workspace_sample_link' }, 'sample_demo_started');
+                  onLoadDemo();
+                }}
+                className="text-purple-700 dark:text-purple-300 font-bold hover:underline cursor-pointer inline-flex items-center gap-0.5 transition-colors"
+              >
+                <span>{isFr ? 'Ouvrir l’exemple dans l’espace de travail →' : 'Open sample trip workspace →'}</span>
+              </button>
+            </div>
+
+            <div className="flex items-center justify-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 flex-wrap max-w-4xl mx-auto">
               {onOpenAccountSync && !user && !isPro ? (
                 <button
                   type="button"
@@ -281,14 +311,44 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               )}
               <span className="text-slate-300 dark:text-slate-700">·</span>
               <span className="font-semibold text-slate-700 dark:text-slate-200">{trialDropNote}</span>
-              <span className="text-slate-300 dark:text-slate-700">·</span>
-              <button
-                type="button"
-                onClick={onLoadDemo}
-                className="text-purple-700 dark:text-purple-300 font-bold hover:underline cursor-pointer inline-flex items-center gap-0.5 transition-colors"
-              >
-                <span>{isFr ? 'Commencer avec un voyage exemple →' : 'Start with a sample trip →'}</span>
-              </button>
+            </div>
+
+            {/* Free vs Paid At-a-Glance Conversion Clarity Strip */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-left max-w-4xl mx-auto pt-2">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-white/85 dark:bg-slate-900/75 border border-slate-200 dark:border-slate-800 shadow-2xs space-y-1">
+                <div className="text-[11px] font-black uppercase tracking-wider text-emerald-700 dark:text-emerald-400">
+                  {isFr ? 'Gratuit pour toujours (0 $ CA)' : 'Free Forever (CA$0)'}
+                </div>
+                <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                  {isFr
+                    ? '1 voyage actif, jusqu’à 2 bagages, franchises de 55 compagnies actives (+1 archivée), calculateur de frais, vérification TSA 3-1-1 / ACSTA et synchronisation infonuagique personnelle.'
+                    : '1 active trip, up to 2 bags, 55 active airline rules (+1 archived), fee calculator, TSA 3-1-1 & CATSA liquids audit, Travel Wallet, and personal cloud sync.'}
+                </p>
+              </div>
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-purple-50/90 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-800/70 shadow-2xs flex flex-col justify-between gap-2">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-black uppercase tracking-wider text-purple-800 dark:text-purple-300">
+                    {isFr ? 'Forfaits payants dès 1,99 $ CA/mois · Essai Platinum 7 jours' : 'Paid Plans from CA$1.99/mo · 7-Day Platinum Trial'}
+                  </div>
+                  <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+                    {isFr
+                      ? 'Débloquez les bagages et voyages illimités, le rééquilibrage des bagages, les manifestes PDF sans filigrane, les étiquettes QR et le partage famille/compagnon.'
+                      : 'Unlock unlimited bags & active trips, smart bag rebalance optimizer, clean PDF packing manifests, emergency QR tags, and companion/family sharing.'}
+                  </p>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                    {isFr ? 'Garantie 14 jours via Stripe' : '14-day refund via Stripe'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={onOpenPricing}
+                    className="font-bold text-purple-700 dark:text-purple-300 hover:underline cursor-pointer"
+                  >
+                    {isFr ? 'Comparer les forfaits →' : 'Compare plans →'}
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -1311,8 +1371,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           <div id="section-plans-preview" className="px-5 sm:px-6 pb-6 pt-4 border-t border-slate-100 dark:border-slate-800 space-y-6 animate-in fade-in duration-200">
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {isFr
-                ? 'Commencez 100 % gratuitement sans carte bancaire. Passez à un forfait supérieur quand vous ajoutez des voyageurs ou des voyages actifs.'
-                : 'Start 100% free with no credit card required. Upgrade whenever you need more travelers or active trips.'}
+                ? 'Commencez 100 % gratuitement sans carte bancaire. Passez à un forfait supérieur quand vous ajoutez des voyageurs ou des voyages actifs — tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe.'
+                : 'Start 100% free with no credit card required. Upgrade whenever you need more travelers or active trips — all paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe.'}
             </p>
 
             <div className="grid grid-cols-1 md:grid-cols-4 gap-4">

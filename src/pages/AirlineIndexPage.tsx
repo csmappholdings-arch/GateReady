@@ -7,6 +7,7 @@ import {
   getBaselineFirstBagContext,
   isArchivedAirlineGuide
 } from '../data/airlineGuidesData';
+import { getAirlineAuditProfile } from '../data/airlineAuditMetadata';
 import {
   Plane,
   Search,
@@ -159,13 +160,13 @@ export const AirlineIndexPage: React.FC = () => {
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs mb-8 space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
             {isFr
-              ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Vérifié le 30 novembre 2026`
-              : `${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Verified November 30, 2026`}
+              ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Audits jusqu’au 4 décembre 2026`
+              : `${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Audited through December 4, 2026`}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isFr
-              ? 'GateReady indexe 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026) : Canada (5), États-Unis (10 actifs + 1 archivé), Europe (16), Asie-Pacifique et Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs d’Europe, d’Asie-Pacifique, d’Amérique latine et d’Afrique appliquent des plafonds de 11 à 26,4 lb (5–12 kg) et les tarifs Base / UltraBasic / Light se limitent souvent à un article personnel gratuit. Vérifié jusqu’au 30 novembre 2026 — les tarifs et règles varient selon la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant ; confirmez toujours auprès de votre compagnie avant le départ.'
-              : "GateReady indexes 56 airline policy entries covering 55 active carriers, plus one archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026), across Canada (5), the United States (10 active + 1 archived), Europe (16), Asia-Pacific & the Middle East (19), Latin America (4), and Africa (1). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) cabin caps and Basic, UltraBasic, or Light fares often restrict travelers to a free personal item only. Verified through November 30, 2026—fees and rules vary by route, fare family, loyalty status, and operating carrier; always confirm with your airline before departure."}
+              ? 'GateReady indexe 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026), réparties entre Canada (5), États-Unis (10 actifs + 1 archivé), Europe (16), Asie-Pacifique et Moyen-Orient (19), Amérique latine (4) et Afrique (1). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs d’Europe, d’Asie-Pacifique, d’Amérique latine et d’Afrique appliquent des plafonds de 11 à 26,4 lb (5–12 kg) et les tarifs Base / UltraBasic / Light se limitent souvent à un article personnel gratuit (39 fiches publient des dimensions L × l × H précises et 17 n’en publient pas — signalé clairement sans rien inventer). Audité jusqu’au 4 décembre 2026 — confirmez toujours auprès de votre compagnie avant le départ.'
+              : "GateReady indexes 56 airline policy entries covering 55 active carriers, plus one archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026), across Canada (5), the United States (10 active + 1 archived), Europe (16), Asia-Pacific & the Middle East (19), Latin America (4), and Africa (1). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) cabin caps and Basic, UltraBasic, or Light fares often restrict travelers to a free personal item only (39 airlines publish verified L × W × H boxes while 17 omit box dimensions—flagged clearly rather than invented). Audited through December 4, 2026—always confirm with your airline before departure."}
           </p>
         </section>
 
@@ -187,6 +188,7 @@ export const AirlineIndexPage: React.FC = () => {
           {filteredAirlines.map(({ raw, localized: item }) => {
             const hasNoCap = (raw.limits.carryOnWeightLimit || '').toLowerCase().includes('no');
             const isArchived = isArchivedAirlineGuide(raw);
+            const audit = getAirlineAuditProfile(raw);
             return (
               <article
                 key={item.id}
@@ -274,13 +276,25 @@ export const AirlineIndexPage: React.FC = () => {
                 </div>
 
                 {/* Action Link */}
-                <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-                  <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
-                    {isFr ? `Vérifié le ${item.fees.lastVerified}` : `Verified ${item.fees.lastVerified}`}
-                  </span>
+                <div className="pt-4 mt-3 border-t border-slate-100 flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="text-[10px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md border border-emerald-200/70">
+                      {isFr ? `Vérifié le ${item.fees.lastVerified}` : `Verified ${item.fees.lastVerified}`}
+                    </span>
+                    {!audit.hasPublishedPersonalDims && !isArchived && (
+                      <span className="text-[10px] font-semibold text-amber-800 bg-amber-50 px-2 py-0.5 rounded-md border border-amber-200/70">
+                        {isFr ? 'Sous-siège : voir compagnie' : 'Underseat: Verify Box'}
+                      </span>
+                    )}
+                    {audit.pricingModel === 'DYNAMIC_ULCC' && (
+                      <span className="text-[10px] font-semibold text-purple-800 bg-purple-50 px-2 py-0.5 rounded-md border border-purple-200/70">
+                        {isFr ? 'Tarif dynamique' : 'Dynamic Fees'}
+                      </span>
+                    )}
+                  </div>
                   <a
                     href={lPath(item.canonicalPath)}
-                    className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-800 group"
+                    className="inline-flex items-center gap-1 text-xs font-bold text-purple-600 hover:text-purple-800 group ml-auto"
                   >
                     <span>{isFr ? 'Voir le guide' : 'View Guide'}</span>
                     <ChevronRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
@@ -321,6 +335,12 @@ export const AirlineIndexPage: React.FC = () => {
             </a>
             <a href={lPath('/tare-weight/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Guide du poids à vide (tare)' : '→ Suitcase Tare Weight Explainer'}
+            </a>
+            <a href={lPath('/cabin-intel/')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Dimensions des coffres avion' : '→ Aircraft Cabin Intel'}
+            </a>
+            <a href={lPath('/pricing/')} className="text-purple-600 hover:underline">
+              {isFr ? '→ Forfaits et synchronisation GateReady' : '→ GateReady Plans & Sync'}
             </a>
             <a href={lPath('/entry-requirements/')} className="text-purple-600 hover:underline">
               {isFr ? '→ Exigences d’entrée et passeport' : '→ International Travel Entry Rules'}

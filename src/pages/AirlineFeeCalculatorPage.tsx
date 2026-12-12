@@ -163,7 +163,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
       {/* Hero Header */}
       <section className="w-full bg-gradient-to-b from-purple-50 via-white to-slate-50 border-b border-purple-100 py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto space-y-4">
-          <nav className="flex items-center gap-2 text-xs text-slate-500 flex-wrap" aria-label="Breadcrumb">
+          <nav className="flex items-center gap-2 text-xs text-slate-500 flex-wrap" aria-label={isFr ? 'Fil d’Ariane' : 'Breadcrumb'}>
             <a href={lPath('/')} className="hover:text-purple-700 font-semibold">
               {isFr ? 'Accueil' : 'Home'}
             </a>
@@ -426,7 +426,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                 {isFr ? 'Vérificateur d’article personnel →' : 'Personal-Item Size Checker →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isFr ? 'Testez votre sac sous le siège sur 56 compagnies' : 'Check underseat bag fit across 56 airlines'}
+                {isFr ? 'Testez votre sac sous le siège sur 55 actives (+1 archivée)' : 'Check underseat bag fit across 55 active (+1 archived) airlines'}
               </div>
             </a>
 
@@ -435,13 +435,34 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               className="p-3.5 rounded-2xl bg-purple-50/70 hover:bg-purple-100/70 border border-purple-200 transition-colors block space-y-1"
             >
               <div className="font-bold text-purple-900">
-                {isFr ? 'Comparer les 56 compagnies →' : 'Compare All 56 Airlines →'}
+                {isFr ? 'Comparer les 56 fiches aériennes →' : 'Compare All 56 Policy Entries →'}
               </div>
               <div className="text-[11px] text-slate-600">
                 {isFr
                   ? `Tableau complet (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`
                   : `Full fee table (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived)`}
               </div>
+            </a>
+          </div>
+
+          <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-100 text-xs font-bold text-purple-700">
+            <a href={lPath('/carry-on-checker/')} className="hover:underline">
+              {isFr ? 'Vérificateur cabine →' : 'Carry-On Checker →'}
+            </a>
+            <a href={lPath('/tsa-liquids-checker/')} className="hover:underline">
+              {isFr ? 'Liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids →'}
+            </a>
+            <a href={lPath('/packing-list-7-day/')} className="hover:underline">
+              {isFr ? 'Liste bagage 7 jours →' : '7-Day Packing Checklist →'}
+            </a>
+            <a href={lPath('/tare-weight/')} className="hover:underline">
+              {isFr ? 'Poids à vide (tare) →' : 'Tare Weight Guide →'}
+            </a>
+            <a href={lPath('/cabin-intel/')} className="hover:underline">
+              {isFr ? 'Coffres par avion →' : 'Aircraft Cabin Intel →'}
+            </a>
+            <a href={lPath('/pricing/')} className="hover:underline">
+              {isFr ? 'Forfaits GateReady →' : 'Plans & Sync →'}
             </a>
           </div>
 

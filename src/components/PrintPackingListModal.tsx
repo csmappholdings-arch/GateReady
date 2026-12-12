@@ -207,13 +207,28 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
   };
 
   const generateManifestHtml = (): string => {
+    const escapeHtml = (val: string): string =>
+      String(val || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+
     const validOrig = trip.originCity && trip.originCity.trim().length > 1
       ? formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity.trim()), lang)
       : null;
     const validDest = trip.destinationCity && trip.destinationCity.trim().length > 1
       ? formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity.trim()), lang)
       : null;
-    const routeText = validOrig && validDest ? `${validOrig} &rarr; ${validDest}` : validDest || (isFr ? 'Voyage' : 'Trip');
+    const routeText =
+      validOrig && validDest
+        ? `${escapeHtml(validOrig)} &rarr; ${escapeHtml(validDest)}`
+        : validDest
+          ? escapeHtml(validDest)
+          : isFr
+            ? 'Voyage'
+            : 'Trip';
 
     let bagsHtml = '';
     filteredBags.forEach((b) => {
@@ -224,16 +239,16 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
         b.filteredItems.forEach((it) => {
           const checkIcon = it.isPacked ? '<span style="color:#10b981;font-weight:bold;">&#10003;</span>' : '<span style="color:#94a3b8;">&#9633;</span>';
           const qtyText = it.quantity > 1 ? ` <strong>(&times;${it.quantity})</strong>` : '';
-          const forText = it.packedFor && it.packedFor !== b.assignedTo ? ` <span style="color:#6366f1;font-size:11px;">[${isFr ? 'Pour' : 'For'}: ${it.packedFor}]</span>` : '';
-          const locText = it.location ? ` <span style="color:#64748b;font-size:11px;">(${it.location})</span>` : '';
-          itemsListHtml += `<li style="padding:4px 0;border-bottom:1px solid #f1f5f9;list-style:none;">${checkIcon} ${it.name}${qtyText}${forText}${locText}</li>`;
+          const forText = it.packedFor && it.packedFor !== b.assignedTo ? ` <span style="color:#6366f1;font-size:11px;">[${isFr ? 'Pour' : 'For'}: ${escapeHtml(it.packedFor)}]</span>` : '';
+          const locText = it.location ? ` <span style="color:#64748b;font-size:11px;">(${escapeHtml(it.location)})</span>` : '';
+          itemsListHtml += `<li style="padding:4px 0;border-bottom:1px solid #f1f5f9;list-style:none;">${checkIcon} ${escapeHtml(it.name)}${qtyText}${forText}${locText}</li>`;
         });
       }
 
       bagsHtml += `
         <div style="margin-bottom:16px;background:#f8fafc;padding:12px 16px;border-radius:12px;border:1px solid #e2e8f0;">
-          <h3 style="margin:0 0 6px 0;color:#1e1b4b;font-size:15px;font-weight:bold;">🎒 ${b.label} <span style="font-size:12px;color:#64748b;font-weight:normal;">(${getBagTypeLabel(b.type)})</span></h3>
-          ${b.assignedTo ? `<p style="margin:0 0 8px 0;font-size:12px;color:#475569;"><strong>${isFr ? 'Assigné à :' : 'Assigned:'}</strong> ${b.assignedTo}</p>` : ''}
+          <h3 style="margin:0 0 6px 0;color:#1e1b4b;font-size:15px;font-weight:bold;">🎒 ${escapeHtml(b.label)} <span style="font-size:12px;color:#64748b;font-weight:normal;">(${escapeHtml(getBagTypeLabel(b.type))})</span></h3>
+          ${b.assignedTo ? `<p style="margin:0 0 8px 0;font-size:12px;color:#475569;"><strong>${isFr ? 'Assigné à :' : 'Assigned:'}</strong> ${escapeHtml(b.assignedTo)}</p>` : ''}
           <ul style="margin:0;padding:0;">${itemsListHtml}</ul>
         </div>
       `;
@@ -243,14 +258,14 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
       <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;max-width:640px;margin:0 auto;color:#0f172a;line-height:1.5;">
         <div style="background:linear-gradient(135deg,#581c87,#312e81);color:#ffffff;padding:24px;border-radius:16px 16px 0 0;text-align:center;">
           <span style="background:rgba(255,255,255,0.2);padding:4px 12px;border-radius:999px;font-size:11px;font-weight:bold;text-transform:uppercase;letter-spacing:1px;">${isFr ? 'Liste d’emballage GateReady.ca' : 'GateReady.ca Packing List'}</span>
-          <h1 style="margin:12px 0 4px 0;font-size:24px;color:#ffffff;font-weight:900;">${trip.name}</h1>
-          <p style="margin:0;font-size:14px;color:#e9d5ff;">${routeText} ${trip.departureDate ? `&bull; ${trip.departureDate}` : ''}</p>
+          <h1 style="margin:12px 0 4px 0;font-size:24px;color:#ffffff;font-weight:900;">${escapeHtml(trip.name)}</h1>
+          <p style="margin:0;font-size:14px;color:#e9d5ff;">${routeText} ${trip.departureDate ? `&bull; ${escapeHtml(trip.departureDate)}` : ''}</p>
         </div>
 
         <div style="padding:20px;background:#ffffff;border:1px solid #e2e8f0;border-top:none;">
           <div style="display:flex;gap:12px;background:#f1f5f9;padding:12px;border-radius:10px;margin-bottom:20px;font-size:12px;">
             <div><strong>${isFr ? 'Bagages :' : 'Luggage:'}</strong> ${trip.bags.length} ${isFr ? (trip.bags.length === 1 ? 'bagage' : 'bagages') : (trip.bags.length === 1 ? 'bag' : 'bags')}</div>
-            <div><strong>${isFr ? 'Poids total :' : 'Total Weight:'}</strong> ${displayTotalWeight}</div>
+            <div><strong>${isFr ? 'Poids total :' : 'Total Weight:'}</strong> ${escapeHtml(displayTotalWeight)}</div>
             <div><strong>${isFr ? 'Progression :' : 'Progress:'}</strong> ${packedItemsCount}/${totalItemsCount} ${isFr ? 'emballés' : 'packed'} (${packingPct}%)</div>
           </div>
 
@@ -303,7 +318,12 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
       if (!response.ok) {
         const errData = await response.json().catch(() => ({}));
-        throw new Error(errData.error || (isFr ? 'Échec de l’envoi du courriel.' : 'Failed to dispatch email.'));
+        const rawErr = typeof errData.error === 'string' ? errData.error.trim() : '';
+        const localizedErr =
+          isFr && rawErr && !/[àâçéèêëîïôùûüÿœæ]/i.test(rawErr)
+            ? 'Impossible d’envoyer la liste par courriel. Veuillez vérifier votre adresse.'
+            : rawErr;
+        throw new Error(localizedErr || (isFr ? 'Échec de l’envoi du courriel.' : 'Failed to dispatch email.'));
       }
 
       // Record captured email in Firestore for future product updates
@@ -317,8 +337,13 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
       setSendSuccess(true);
     } catch (err: any) {
       console.error('Email send failed:', err);
+      const rawMsg = typeof err?.message === 'string' ? err.message.trim() : '';
+      const localizedMsg =
+        isFr && rawMsg && !/[àâçéèêëîïôùûüÿœæ]/i.test(rawMsg)
+          ? 'Impossible d’envoyer la liste par courriel. Veuillez vérifier votre adresse.'
+          : rawMsg;
       setSendError(
-        err.message ||
+        localizedMsg ||
           (isFr
             ? 'Impossible d’envoyer la liste par courriel. Veuillez vérifier votre adresse.'
             : 'Could not send packing list email. Please check your address.')
@@ -399,8 +424,9 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                 onClick={() =>
                   openPaywall(
                     isFr
-                      ? `Les manifestes PDF d’emballage sans filigrane sont débloqués avec les forfaits Silver+. ${TRIAL_CTA_LABEL_FR} — ${TRIAL_TERMS_EXACT_FR}`
-                      : `Clean unwatermarked PDF packing manifests are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+                      ? `Les manifestes PDF d’emballage sans filigrane sont débloqués avec Silver (dès 1,99 $ CA/mois). ${TRIAL_CTA_LABEL_FR} — ${TRIAL_TERMS_EXACT_FR}`
+                      : `Clean unwatermarked PDF packing manifests are unlocked on Silver (from CA$1.99/mo). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+                    { defaultShowPlans: true, context: 'feature_unlock' }
                   )
                 }
                 className="h-9 px-4 rounded-xl bg-gradient-to-r from-amber-500 via-amber-600 to-amber-500 hover:from-amber-400 hover:to-amber-500 active:scale-95 text-white font-black text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/25 transition-all cursor-pointer border border-amber-300/40"
@@ -669,8 +695,9 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
               onClick={() =>
                 openPaywall(
                   isFr
-                    ? `Les manifestes PDF d’emballage sans filigrane sont débloqués avec les forfaits Silver+. ${TRIAL_CTA_LABEL_FR} — ${TRIAL_TERMS_EXACT_FR}`
-                    : `Clean unwatermarked PDF packing manifests are unlocked on Silver+ plans. ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`
+                    ? `Les manifestes PDF d’emballage sans filigrane sont débloqués avec Silver (dès 1,99 $ CA/mois). ${TRIAL_CTA_LABEL_FR} — ${TRIAL_TERMS_EXACT_FR}`
+                    : `Clean unwatermarked PDF packing manifests are unlocked on Silver (from CA$1.99/mo). ${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT}`,
+                  { defaultShowPlans: true, context: 'feature_unlock' }
                 )
               }
               className="w-full sm:w-auto h-9 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-black text-xs flex items-center justify-center gap-1.5 shadow-md shadow-purple-600/30 active:scale-95 transition-all cursor-pointer shrink-0"
@@ -692,7 +719,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                   {isFr ? 'APERÇU GATEREADY.CA' : 'GATEREADY.CA PREVIEW'}
                 </p>
                 <p className="text-sm sm:text-xl font-black text-purple-700/15 dark:text-purple-300/15 uppercase tracking-wider mt-2">
-                  {isFr ? 'DÉBLOQUER AVEC SILVER · 1,99 $/MOIS' : 'UNLOCK WITH SILVER · $1.99/MO'}
+                  {isFr ? 'DÉBLOQUER AVEC SILVER · 1,99 $ CA/MOIS' : 'UNLOCK WITH SILVER · CA$1.99/MO'}
                 </p>
               </div>
             </div>

@@ -43,7 +43,7 @@ import { DatePickerInput } from './DatePickerInput';
 import { getAirlineFareFamilies, deriveSeatClassFromFareFamily } from '../data/airlineFareFamilies';
 import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
 import { checkPassportValidity } from '../utils/passportValidity';
-import { trackEvent } from '../utils/analytics';
+import { trackEvent, trackEventOnce } from '../utils/analytics';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { hasReachedValueMoment, VALUE_MOMENT_EVENT } from '../utils/valueMoment';
@@ -729,11 +729,15 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
       }
     );
 
-    trackEvent('first_trip_created', {
-      carrier: companyName,
-      destination: destinationCity.trim(),
-      travelType
-    });
+    trackEventOnce(
+      'first_trip_created',
+      {
+        carrier: companyName,
+        travelType
+      },
+      'funnel:first_trip_created',
+      { persist: true }
+    );
 
     onClose();
     if (onTripCreated) {

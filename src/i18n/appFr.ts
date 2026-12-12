@@ -8,8 +8,10 @@ import { AIRLINE_LIMITS_FR, formatVerifiedDateFr } from './airlinesFr';
 export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', PlanDefinition> = {
   FREE: {
     ...PLAN_DEFINITIONS.FREE,
-    name: 'Free',
+    name: 'Free Starter',
     badge: 'Départ',
+    formattedMonthly: '0 $ CA',
+    formattedYearly: '0 $ CA',
     tagline: 'Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois.',
     features: [
       '1 voyageur',
@@ -25,6 +27,8 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
     ...PLAN_DEFINITIONS.SILVER,
     name: 'Silver',
     badge: 'Voyageurs solos',
+    formattedMonthly: '1,99 $ CA',
+    formattedYearly: '19,99 $ CA',
     tagline: 'Pour les voyageurs solos et d’affaires qui veulent bagages illimités, tare et outils de valise.',
     features: [
       '1 voyageur',
@@ -43,6 +47,8 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
     ...PLAN_DEFINITIONS.GOLD,
     name: 'Gold',
     badge: 'Couples et petites familles',
+    formattedMonthly: '3,99 $ CA',
+    formattedYearly: '29,99 $ CA',
     tagline: 'Pour les couples et petites familles souhaitant des voyages illimités et la synchronisation pour 2 voyageurs.',
     features: [
       '2 voyageurs (couples et accompagnateurs)',
@@ -54,8 +60,10 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
   },
   PLATINUM: {
     ...PLAN_DEFINITIONS.PLATINUM,
-    name: 'Platinum',
+    name: 'Platinum All-Inclusive',
     badge: 'Tout-Inclus',
+    formattedMonthly: '4,99 $ CA',
+    formattedYearly: '39,99 $ CA',
     tagline: 'Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.',
     features: [
       'Voyageurs et membres de la famille illimités',

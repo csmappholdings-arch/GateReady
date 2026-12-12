@@ -13,24 +13,24 @@ export const STRIPE_PLAN_METADATA: Record<
 > = {
   SILVER: {
     name: 'Silver',
-    monthlyEn: '$1.99 / month',
-    monthlyFr: '1,99 $ / mois',
-    yearlyEn: '$19.99 / year',
-    yearlyFr: '19,99 $ / an'
+    monthlyEn: 'CA$1.99 / month',
+    monthlyFr: '1,99 $ CA / mois',
+    yearlyEn: 'CA$19.99 / year',
+    yearlyFr: '19,99 $ CA / an'
   },
   GOLD: {
     name: 'Gold',
-    monthlyEn: '$3.99 / month',
-    monthlyFr: '3,99 $ / mois',
-    yearlyEn: '$29.99 / year',
-    yearlyFr: '29,99 $ / an'
+    monthlyEn: 'CA$3.99 / month',
+    monthlyFr: '3,99 $ CA / mois',
+    yearlyEn: 'CA$29.99 / year',
+    yearlyFr: '29,99 $ CA / an'
   },
   PLATINUM: {
     name: 'Platinum',
-    monthlyEn: '$4.99 / month',
-    monthlyFr: '4,99 $ / mois',
-    yearlyEn: '$39.99 / year',
-    yearlyFr: '39,99 $ / an'
+    monthlyEn: 'CA$4.99 / month',
+    monthlyFr: '4,99 $ CA / mois',
+    yearlyEn: 'CA$39.99 / year',
+    yearlyFr: '39,99 $ CA / an'
   }
 };
 
@@ -50,6 +50,38 @@ export interface HostedCheckoutSessionResponse {
   id: string;
   url: string;
   currency?: string;
+}
+
+function localizeStripeError(
+  rawError: string | undefined,
+  fallbackEn: string,
+  fallbackFr: string,
+  lang?: AppLang
+): string {
+  const isFr = lang === 'fr-CA';
+  const clean = typeof rawError === 'string' ? rawError.trim() : '';
+  if (!isFr) {
+    return clean || fallbackEn;
+  }
+  if (!clean) return fallbackFr;
+  const lower = clean.toLowerCase();
+  if (lower.includes('no stripe customer') || lower.includes('subscription')) {
+    return 'Aucun abonnement Stripe actif trouvé pour ce compte.';
+  }
+  if (lower.includes('unauthorized') || lower.includes('authentication') || lower.includes('token')) {
+    return 'Votre session a expiré. Veuillez vous reconnecter puis réessayer.';
+  }
+  if (lower.includes('missing stripe') || lower.includes('not configured') || lower.includes('secret key')) {
+    return 'Le paiement Stripe n’est pas disponible pour le moment. Veuillez réessayer plus tard.';
+  }
+  if (lower.includes('network') || lower.includes('fetch')) {
+    return 'Erreur réseau lors de la communication avec Stripe. Vérifiez votre connexion.';
+  }
+  // If server returned an ASCII-only English message, prefer clear French fallback
+  if (!/[àâçéèêëîïôùûüÿœæ]/i.test(clean)) {
+    return fallbackFr;
+  }
+  return clean;
 }
 
 export async function requestCheckoutSessionInit(params: {
@@ -79,7 +111,14 @@ export async function requestCheckoutSessionInit(params: {
   } | null;
 
   if (!resp.ok || !data?.url) {
-    throw new Error(data?.error || 'Failed to initialize Stripe checkout session.');
+    throw new Error(
+      localizeStripeError(
+        data?.error,
+        'Failed to initialize Stripe checkout session.',
+        'Échec de l’initialisation de la session de paiement Stripe.',
+        params.lang
+      )
+    );
   }
 
   return {
@@ -119,7 +158,14 @@ export async function requestCustomerPortalSession(params: {
   } | null;
 
   if (!resp.ok || !data?.url) {
-    const err = new Error(data?.error || 'Unable to open Stripe billing portal.') as Error & {
+    const err = new Error(
+      localizeStripeError(
+        data?.error,
+        'Unable to open Stripe billing portal.',
+        'Impossible d’ouvrir le portail de facturation Stripe.',
+        params.lang
+      )
+    ) as Error & {
       code?: string;
       status?: number;
     };
@@ -142,14 +188,24 @@ export interface StripeSessionStatusResponse {
   customer_email: string | null;
 }
 
-export async function fetchCheckoutSessionStatus(sessionId: string): Promise<StripeSessionStatusResponse> {
+export async function fetchCheckoutSessionStatus(
+  sessionId: string,
+  lang?: AppLang
+): Promise<StripeSessionStatusResponse> {
   const resp = await fetch(`/api/checkout-session-status?session_id=${encodeURIComponent(sessionId)}`);
   const data = (await resp.json().catch(() => null)) as
     | (StripeSessionStatusResponse & { error?: string })
     | null;
 
   if (!resp.ok || !data) {
-    throw new Error(data?.error || 'Unable to verify checkout session.');
+    throw new Error(
+      localizeStripeError(
+        data?.error,
+        'Unable to verify checkout session.',
+        'Impossible de vérifier la session de paiement Stripe.',
+        lang
+      )
+    );
   }
 
   return data;

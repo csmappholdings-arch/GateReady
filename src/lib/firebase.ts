@@ -36,6 +36,10 @@ import {
 } from 'firebase/firestore';
 import { getAnalytics, logEvent, isSupported } from 'firebase/analytics';
 import { Trip } from '../types/travel';
+import { detectLangFromPath } from '../i18n/config';
+
+const isFrPath = (): boolean =>
+  typeof window !== 'undefined' && detectLangFromPath(window.location.pathname) === 'fr-CA';
 
 export const firebaseConfig = {
   projectId: "gate-ready-prod",
@@ -177,7 +181,7 @@ export async function signInWithGoogle(): Promise<{ user: User; isNewUser: boole
   return { user, isNewUser: isNew };
 }
 
-export async function signInWithGithub(): Promise<User> {
+export async function signInWithGithub(): Promise<{ user: User; isNewUser: boolean }> {
   const result = await signInWithPopup(auth, githubProvider);
   const user = result.user;
   const isNew = Boolean(getAdditionalUserInfo(result)?.isNewUser);
@@ -186,7 +190,7 @@ export async function signInWithGithub(): Promise<User> {
     await attributeReferralOnSignup(user.uid, user.email || undefined);
     await getOrCreateAccountReferralCode(user.uid);
   }
-  return user;
+  return { user, isNewUser: isNew };
 }
 
 async function dispatchBrandedVerificationEmail(
@@ -241,7 +245,10 @@ export async function resendVerificationEmail(
   user: User,
   lang?: 'en-CA' | 'fr-CA'
 ): Promise<void> {
-  if (!user) throw new Error('No user is currently signed in.');
+  if (!user) {
+    const isFr = lang === 'fr-CA' || isFrPath();
+    throw new Error(isFr ? 'Aucun utilisateur n’est actuellement connecté.' : 'No user is currently signed in.');
+  }
   await dispatchBrandedVerificationEmail(user, lang);
 }
 
@@ -264,7 +271,10 @@ const AUTHORIZED_AUTH_HOSTS = new Set([
 export async function resetPassword(email: string, lang: 'en-CA' | 'fr-CA' = 'en-CA'): Promise<void> {
   const normalizedEmail = (email || '').trim();
   if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-    const invalidErr = new Error('Please enter a valid email address.');
+    const isFr = lang === 'fr-CA' || isFrPath();
+    const invalidErr = new Error(
+      isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.'
+    );
     (invalidErr as any).code = 'auth/invalid-email';
     throw invalidErr;
   }
@@ -304,9 +314,12 @@ export function getCurrentUserAuthProviders(): string[] {
 }
 
 export async function reauthenticateCurrentUser(password?: string): Promise<void> {
+  const isFr = isFrPath();
   const currentUser = auth.currentUser;
   if (!currentUser) {
-    const err = new Error('No authenticated user session found.');
+    const err = new Error(
+      isFr ? 'Aucune session authentifiée active n’a été trouvée.' : 'No authenticated user session found.'
+    );
     (err as any).code = 'auth/requires-recent-login';
     throw err;
   }
@@ -314,10 +327,18 @@ export async function reauthenticateCurrentUser(password?: string): Promise<void
   const providers = getCurrentUserAuthProviders();
   if (providers.includes('password')) {
     if (!currentUser.email) {
-      throw new Error('Cannot re-authenticate an email/password account without an email address.');
+      throw new Error(
+        isFr
+          ? 'Impossible de revérifier un compte courriel sans adresse courriel.'
+          : 'Cannot re-authenticate an email/password account without an email address.'
+      );
     }
     if (!password || !password.trim()) {
-      const err = new Error('Please enter your current password to continue.');
+      const err = new Error(
+        isFr
+          ? 'Veuillez entrer votre mot de passe actuel pour continuer.'
+          : 'Please enter your current password to continue.'
+      );
       (err as any).code = 'auth/wrong-password';
       throw err;
     }
@@ -336,7 +357,9 @@ export async function reauthenticateCurrentUser(password?: string): Promise<void
     return;
   }
 
-  const err = new Error('Please sign in again to verify your identity.');
+  const err = new Error(
+    isFr ? 'Veuillez vous reconnecter pour confirmer votre identité.' : 'Please sign in again to verify your identity.'
+  );
   (err as any).code = 'auth/requires-recent-login';
   throw err;
 }
@@ -400,16 +423,15 @@ if (typeof window !== 'undefined' && hasAnalyticsConsent()) {
   }).catch(() => null);
 }
 
-export function trackAccountCreated(method: 'google' | 'email', origin: 'save_gate' | 'header' | 'referral' | 'workspace_banner') {
+export function trackAccountCreated(method: 'google' | 'github' | 'email', origin: 'save_gate' | 'header' | 'referral' | 'workspace_banner') {
   try {
-    if (analyticsInstance) {
+    if (analyticsInstance && hasAnalyticsConsent()) {
       logEvent(analyticsInstance, 'account_created', {
         method,
         origin,
         timestamp: new Date().toISOString()
       });
     }
-    console.log(`[Analytics] account_created event logged: method=${method}, origin=${origin}`);
   } catch (e) {
     console.warn('Analytics log failed:', e);
   }
@@ -758,9 +780,14 @@ export async function deleteUserAccountAndData(
 ): Promise<void> {
   if (!userId) return;
 
+  const isFr = isFrPath();
   const currentUser = auth.currentUser;
   if (!currentUser || currentUser.uid !== userId) {
-    throw new Error('Authentication mismatch: Cannot delete account without an active authenticated session.');
+    throw new Error(
+      isFr
+        ? 'Incohérence d’authentification : impossible de supprimer le compte sans session active.'
+        : 'Authentication mismatch: Cannot delete account without an active authenticated session.'
+    );
   }
 
   // Enforce recent authentication BEFORE wiping Firestore data so partial deletions never leave an active Auth user
@@ -769,7 +796,11 @@ export async function deleteUserAccountAndData(
       ? Date.parse(currentUser.metadata.lastSignInTime)
       : NaN;
     if (!Number.isFinite(lastSignInMs) || Date.now() - lastSignInMs > 4 * 60 * 1000) {
-      const recentErr = new Error('Recent authentication is required before deleting your account.');
+      const recentErr = new Error(
+        isFr
+          ? 'Une reconnexion récente est requise avant de supprimer votre compte.'
+          : 'Recent authentication is required before deleting your account.'
+      );
       (recentErr as any).code = 'auth/requires-recent-login';
       throw recentErr;
     }

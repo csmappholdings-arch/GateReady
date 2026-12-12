@@ -114,6 +114,9 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
   const handleGoogleSignIn = async () => {
     setLocalError(null);
     clearError();
+    if (mode === 'signup') {
+      trackEvent('registration_started', { method: 'google', origin: getEffectiveOrigin() });
+    }
     setIsLoading(true);
     try {
       const res = await signIn();
@@ -153,9 +156,21 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
   const handleGithubSignIn = async () => {
     setLocalError(null);
     clearError();
+    if (mode === 'signup') {
+      trackEvent('registration_started', { method: 'github', origin: getEffectiveOrigin() });
+    }
     setIsLoading(true);
     try {
-      await signInWithGithub();
+      const res = await signInWithGithub();
+      if (res?.isNewUser) {
+        trackAccountCreated('github', getEffectiveOrigin());
+        trackEvent('registration_completed', { method: 'github', origin: getEffectiveOrigin() });
+        if (onRegistrationSuccess) {
+          onRegistrationSuccess();
+        } else if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('gateready:registration-success'));
+        }
+      }
       onClose();
     } catch (err: any) {
       if (err.code !== 'auth/popup-closed-by-user') {
@@ -210,6 +225,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
     setIsLoading(true);
     try {
       if (mode === 'signup') {
+        trackEvent('registration_started', { method: 'email', origin: getEffectiveOrigin() });
         await signUpWithEmail(trimmedEmail, password, displayName);
         trackAccountCreated('email', getEffectiveOrigin());
         trackEvent('registration_completed', { method: 'email', origin: getEffectiveOrigin() });
@@ -539,6 +555,11 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
+                    aria-label={
+                      showPassword
+                        ? (isFr ? 'Masquer le mot de passe' : 'Hide password')
+                        : (isFr ? 'Afficher le mot de passe' : 'Show password')
+                    }
                     className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600 cursor-pointer"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -697,13 +718,13 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                 isFr ? (
                   <>
                     <p><strong>Aperçu du service :</strong> GateReady fournit des estimations du poids des bagages, des listes d’emballage et des guides de franchises aériennes. Les dimensions et politiques de bagages peuvent varier selon la classe tarifaire, le transporteur partenaire ou la discrétion de l’agent à l’aéroport.</p>
-                    <p><strong>Abonnements et garantie :</strong> Les forfaits payants (Silver 1,99 $/mois, Gold 3,99 $/mois, Platinum 4,99 $/mois) peuvent être annulés en tout temps depuis le menu Compte → Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou via csmappholdings@gmail.com. Tous les forfaits payants comprennent une garantie de remboursement de 14 jours.</p>
+                    <p><strong>Abonnements et garantie :</strong> Les forfaits payants (Silver 1,99 $ CA/mois, Gold 3,99 $ CA/mois, Platinum 4,99 $ CA/mois, facturés en CAD via Stripe) peuvent être annulés en tout temps depuis le menu Compte → Gérer l’abonnement (portail de facturation Stripe), votre reçu courriel Stripe ou via csmappholdings@gmail.com. Tous les forfaits payants comprennent une garantie de remboursement de 14 jours.</p>
                     <p><strong>Limitation de responsabilité :</strong> Les voyageurs sont responsables de respecter toutes les limites de bagages des transporteurs ainsi que les directives de sûreté de la TSA et de l’ACSTA. Les estimations sont fournies à titre indicatif pour aider à éviter les frais d’excédent.</p>
                   </>
                 ) : (
                   <>
                     <p><strong>Service Overview:</strong> GateReady provides baggage weight estimations, packing checklists, and airline allowance guidance. Airline dimensions and baggage policies may vary by ticket class, codeshare carrier, or airport agent discretion.</p>
-                    <p><strong>Subscriptions &amp; Guarantee:</strong> Paid plans (Silver $1.99/mo, Gold $3.99/mo, Platinum $4.99/mo) can be cancelled at any time from your Account menu → Manage subscription (Stripe Billing Portal), your Stripe email receipt, or via csmappholdings@gmail.com. All paid plans include a 14-day money-back guarantee.</p>
+                    <p><strong>Subscriptions &amp; Guarantee:</strong> Paid plans (Silver CA$1.99/mo, Gold CA$3.99/mo, Platinum CA$4.99/mo, billed in CAD via Stripe) can be cancelled at any time from your Account menu → Manage subscription (Stripe Billing Portal), your Stripe email receipt, or via csmappholdings@gmail.com. All paid plans include a 14-day money-back guarantee.</p>
                     <p><strong>Limitation of Liability:</strong> Travelers are responsible for adhering to all carrier baggage limits and TSA security directives. Estimations are provided as guidance to help prevent excess fees.</p>
                   </>
                 )

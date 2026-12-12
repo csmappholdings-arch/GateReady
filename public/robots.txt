@@ -1,6 +1,8 @@
 # robots.txt for GateReady (https://gateready.ca)
 User-agent: *
 Allow: /
+Disallow: /api/
+Disallow: /*?session_id=
 
 # AI Search & Assistant Crawlers
 User-agent: GPTBot

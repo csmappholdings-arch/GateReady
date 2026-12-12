@@ -397,8 +397,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isFr
-                    ? 'Vous pouvez créer immédiatement votre premier voyage à venir ou explorer nos calculateurs de bagages gratuits.'
-                    : 'You can jump right into setting up an upcoming trip, or test out our free airline baggage calculators first.'}
+                    ? 'Créez votre premier voyage (avec compagnie aérienne, famille tarifaire et limites de bagages) ou testez d’abord nos calculateurs gratuits.'
+                    : 'Set up an upcoming trip (with your airline, fare family, and baggage limits) or test our free airline baggage tools first.'}
                 </p>
               </div>
 
@@ -416,8 +416,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
                       {isFr
-                        ? 'Entrez vos dates, destination et compagnie pour configurer vos valises et votre liste d’emballage.'
-                        : 'Enter dates, destination, and airline to configure your suitcases and packing list.'}
+                        ? 'Choisissez votre compagnie, classe tarifaire, valises et poids à vide (tare) pour suivre les franchises exactes.'
+                        : 'Select your airline, ticket fare family, bags, and suitcase tare weight to inspect exact weight & size limits.'}
                     </p>
                   </div>
                   <span className="text-xs font-bold text-purple-700 dark:text-purple-300 inline-flex items-center gap-1 pt-1">
@@ -442,8 +442,8 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
                       {isFr
-                        ? 'Calculez les frais de bagages enregistrés ou parcourez les gabarits de 55 compagnies actives (+1 archivée).'
-                        : 'Calculate checked baggage fees or browse 55 active airline sizer dimensions (+1 archived) first.'}
+                        ? 'Vérifiez les frais par tarif, les liquides TSA / ACSTA et les gabarits de 55 compagnies actives (+1 archivée).'
+                        : 'Check fare baggage fees, TSA/CATSA liquids rules, and sizer dimensions across 55 active airlines (+1 archived).'}
                     </p>
                   </div>
                   <span className="text-xs font-bold text-slate-600 dark:text-slate-400 inline-flex items-center gap-1 pt-1">
@@ -460,61 +460,61 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
             <div className="space-y-4 animate-in fade-in duration-200">
               <div className="space-y-1">
                 <h3 className="text-lg font-black text-slate-900 dark:text-white">
-                  {isFr ? 'Outils principaux inclus dans GateReady' : 'Core Tools Included in GateReady'}
+                  {isFr ? 'Les 4 piliers de votre espace GateReady' : 'Your 4 GateReady Workspace Essentials'}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isFr
-                    ? 'Tout ce qu’il vous faut pour voyager sans mauvaises surprises à l’aéroport :'
-                    : 'Everything you need to fly with zero airport surprises:'}
+                    ? 'Tout ce qu’il vous faut de la création du voyage jusqu’à l’embarquement :'
+                    : 'Everything organized from trip creation right through airport boarding:'}
                 </p>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
-                    <Calculator className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</span>
-                  </div>
-                  <p className="text-[11px] text-slate-500 leading-snug">
-                    {isFr
-                      ? 'Barèmes officiels calculant les frais en soute selon les classes tarifaires.'
-                      : 'Real airline tables calculating checked fees across ticket fare families.'}
-                  </p>
-                </div>
-
-                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
-                  <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Plane className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? '55 compagnies actives (+1 archivée)' : '55 Active Airlines (+1 Archived)'}</span>
+                    <span>{isFr ? 'Compagnies et familles tarifaires' : 'Airlines, Fare Tiers & Limits'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     {isFr
-                      ? 'Gabarits de cabine, plafonds de poids et barèmes publiés 2026.'
-                      : 'Overhead bin sizers, weight caps, and static published 2026 fee & allowance tables.'}
+                      ? 'Sélectionnez votre transporteur et tarif (Base, Standard, Flex) pour voir dimensions, poids max et frais sur 55 compagnies actives (+1 archivée).'
+                      : 'Pick your carrier and fare tier (Basic, Standard, Flex) to inspect carry-on/checked limits & fees across 55 active carriers (+1 archived).'}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Scale className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? 'Balances avec poids à vide (tare)' : 'Suitcase Tare Scales'}</span>
+                    <span>{isFr ? 'Poids à vide (tare) et limites' : 'Bag Weights & Tare Scales'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     {isFr
                       ? 'Déduit automatiquement le poids du bagage vide (1,5–3,0 lb personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré) de votre franchise.'
-                      : 'Automatically subtracts empty bag weight (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) from your allowance.'}
+                      : 'Subtracts empty bag shell weight (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) before weighing packed items.'}
+                  </p>
+                </div>
+
+                <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
+                  <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
+                    <Calculator className="w-4 h-4 text-purple-600" />
+                    <span>{isFr ? 'Outils frais et règle 3-1-1 liquides' : 'Fee Calculator & 3-1-1 Liquids'}</span>
+                  </div>
+                  <p className="text-[11px] text-slate-500 leading-snug">
+                    {isFr
+                      ? 'Estimez vos frais en soute et contrôlez chaque article liquide selon la règle TSA 3-1-1 ou ACSTA 100 mL.'
+                      : 'Calculate checked baggage fees and check carry-on liquids against US TSA 3-1-1 and Canadian CATSA 100 mL rules.'}
                   </p>
                 </div>
 
                 <div className="p-3 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1">
                   <div className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
                     <Wallet className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? 'Portefeuille de voyage et PNR' : 'Travel Wallet & PNRs'}</span>
+                    <span>{isFr ? 'Portefeuille voyage, PNR et passeport' : 'Travel Wallet, PNRs & Passports'}</span>
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     {isFr
-                      ? 'Enregistrez vos codes de réservation, numéros de fidélité et dates d’expiration de passeport.'
-                      : 'Save reservation codes, frequent flyer accounts, and passport expiry warnings.'}
+                      ? 'Enregistrez vos codes de réservation PNR, numéros de fidélité, NEXUS/PreCheck et alertes d’expiration de passeport.'
+                      : 'Save booking PNR codes, frequent flyer numbers, NEXUS/PreCheck, and passport expiry checks in your Travel Wallet.'}
                   </p>
                 </div>
               </div>

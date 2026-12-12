@@ -99,8 +99,9 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
         : (type === 'PERSONAL' ? 'a Personal Item' : type === 'CARRY_ON' ? 'a Carry-On' : 'a Checked Bag');
       openPaywall(
         isFr
-          ? `Vous avez déjà ${typeName}. Le forfait Free permet 1 bagage de chaque type (jusqu'à 2 bagages au total). ${trialCtaLabel} — ${trialTermsExact}`
-          : `You already have ${typeName}. Free plan allows 1 of each bag type (up to 2 bags total). ${trialCtaLabel} — ${trialTermsExact}`
+          ? `Vous avez déjà ${typeName}. Le forfait Free permet 1 bagage de chaque type (jusqu'à 2 bagages au total). Silver (dès 1,99 $ CA/mois) débloque les bagages illimités. ${trialCtaLabel} — ${trialTermsExact}`
+          : `You already have ${typeName}. Free plan allows 1 of each bag type (up to 2 bags total). Silver (from CA$1.99/mo) unlocks unlimited bags. ${trialCtaLabel} — ${trialTermsExact}`,
+        { defaultShowPlans: true, context: 'bag_limit' }
       );
       return;
     }
@@ -184,9 +185,9 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                       onClose();
                       openPaywall(
                         isFr
-                          ? `Le forfait Free permet 2 bagages au total. ${trialCtaLabel} — ${trialTermsExact}`
-                          : `Free plan allows 2 bags total. ${trialCtaLabel} — ${trialTermsExact}`,
-                        { defaultShowPlans: true }
+                          ? `Le forfait Free permet 2 bagages au total. Silver (dès 1,99 $ CA/mois) débloque les bagages illimités. ${trialCtaLabel} — ${trialTermsExact}`
+                          : `Free plan allows 2 bags total. Silver (from CA$1.99/mo) unlocks unlimited bags. ${trialCtaLabel} — ${trialTermsExact}`,
+                        { defaultShowPlans: true, context: 'bag_limit' }
                       );
                     }}
                     className="h-8 px-3 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-amber-900 dark:text-amber-200 font-bold text-[11px] cursor-pointer hover:bg-amber-100/60 transition-colors"

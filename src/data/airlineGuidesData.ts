@@ -374,7 +374,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     limits: airlineLimits.find((l) => l.id === 'westjet')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'westjet')!,
     title: 'WestJet Baggage Fees, Allowance & Personal Item Size | GateReady',
-    metaDescription: 'WestJet personal item size is 16 x 13 x 6 in (41 x 33 x 15 cm, free), carry-on size is 22 x 14 x 9 in (no numeric weight cap), and prepaid 1st checked bag (50 lbs) starts at CAD $40 on Econo Canada, US & Sun.',
+    metaDescription: 'WestJet baggage: 16 x 13 x 6 in personal item free; 22 x 14 x 9 in carry-on (no numeric weight cap); prepaid 1st checked bag (50 lbs) from CAD $40 Econo.',
     keywords: 'WestJet baggage allowance, WestJet carry on size, WestJet baggage fees, WestJet personal item size, WestJet checked bag cost, UltraBasic baggage',
     h1: 'WestJet Baggage Fees, Allowance & Personal Item Size'
   },
@@ -405,8 +405,8 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇦',
     limits: airlineLimits.find((l) => l.id === 'airtransat')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'airtransat')!,
-    title: 'Air Transat Baggage Fees, Allowance & Personal Item Size | GateReady',
-    metaDescription: 'Air Transat personal item size is 17 x 12 x 5 in (43 x 31 x 13 cm, free), carry-on size is 20 x 15.7 x 9 in (51 x 40 x 23 cm, no numeric weight limit), and 1st checked bag (50 lbs) is CAD $40 online on Eco Budget/Standard Canada, US & Sun.',
+    title: 'Air Transat Baggage Fees & Personal Item Size | GateReady',
+    metaDescription: 'Air Transat baggage: 17 x 12 x 5 in personal item free; 20 x 15.7 x 9 in carry-on (no weight limit); 1st checked bag (50 lbs) CAD $40 Eco Budget NA/Sun.',
     keywords: 'Air Transat baggage allowance, Air Transat baggage fees, Air Transat personal item size, Air Transat carry on weight, Air Transat checked bag weight limit, Air Transat sizer',
     h1: 'Air Transat Baggage Fees, Allowance & Personal Item Size'
   },
@@ -421,8 +421,8 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇦',
     limits: airlineLimits.find((l) => l.id === 'flair')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'flair')!,
-    title: 'Flair Airlines Baggage Fees, Allowance & Personal Item Size | GateReady',
-    metaDescription: 'Flair Airlines personal item size is 17 x 13 x 6 in (43 x 33 x 15 cm, 15.5 lbs / 7 kg, free), carry-on (21.5 x 15.5 x 9 in, 22 lbs) starts at CAD $39 on Bare Fare, and 1st checked bag (50 lbs) at CAD $49 online on Canada, US & Sun routes.',
+    title: 'Flair Airlines Baggage Fees & Personal Item Size | GateReady',
+    metaDescription: 'Flair Airlines baggage: 17 x 13 x 6 in personal item free; carry-on (21.5 x 15.5 x 9 in, 22 lbs) from CAD $39 & 1st checked bag (50 lbs) CAD $49 Bare Fare.',
     keywords: 'Flair personal item size, Flair Airlines baggage fees, Flair Airlines allowance, Flair personal bag size, Flair Airlines carry on size, Flair sizer at gate',
     h1: 'Flair Airlines Baggage Fees, Allowance & Personal Item Size'
   },
@@ -551,8 +551,8 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇺🇸',
     limits: airlineLimits.find((l) => l.id === 'spirit')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'spirit')!,
-    title: 'Spirit Airlines Baggage Allowance & Fees (Archived) – GateReady Guide',
-    metaDescription: 'Archived Spirit Airlines baggage guidelines (carrier ceased flight operations May 2, 2026): historical personal item size (18 x 14 x 8 in) and 40 lbs checked luggage weight cap.',
+    title: 'Spirit Airlines Baggage Allowance & Fees (Archived) | GateReady',
+    metaDescription: 'Archived Spirit Airlines baggage reference (operations ceased May 2, 2026): 18 x 14 x 8 in personal item, 40 lb checked bag limit & historical $45 fee.',
     keywords: 'Spirit Airlines baggage allowance, Spirit carry on fee, Spirit personal item dimensions, Spirit checked bag 40 lbs limit, Spirit overweight baggage fees',
     h1: 'Spirit Airlines Baggage Allowance & Fee Guide'
   },
@@ -599,8 +599,8 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇺🇸',
     limits: airlineLimits.find((l) => l.id === 'suncountry')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'suncountry')!,
-    title: 'Sun Country Baggage Fees, Allowance & Personal Item Size | GateReady',
-    metaDescription: 'Sun Country Airlines personal item size is 17 x 13 x 9 in (43 x 33 x 23 cm, free), overhead carry-on is 24 x 16 x 11 in (35 lbs max, fee applies from $30 USD), and 1st checked bag (50 lbs) is $35 USD online on US & Sun routes.',
+    title: 'Sun Country Baggage Fees & Personal Item Size | GateReady',
+    metaDescription: 'Sun Country baggage: 17 x 13 x 9 in personal item free; overhead carry-on 24 x 16 x 11 in (35 lbs, from $30 USD); 1st checked bag (50 lbs) $35 USD online.',
     keywords: 'Sun Country Airlines baggage allowance, Sun Country baggage fees, Sun Country personal item size, Sun Country carry on fee, Sun Country checked bag weight',
     h1: 'Sun Country Baggage Fees, Allowance & Personal Item Size'
   },
@@ -729,7 +729,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇸🇪',
     limits: airlineLimits.find((l) => l.id === 'sas')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'sas')!,
-    title: 'Scandinavian Airlines (SAS) Baggage Allowance & Fees – GateReady Guide',
+    title: 'Scandinavian Airlines (SAS) Baggage & Fees | GateReady',
     metaDescription: 'SAS Scandinavian Airlines baggage limits: 17.6 lbs (8 kg) carry-on weight limit (21.6 x 15.7 x 9 in), SAS Go Light fees (€30 online), and SAS Plus 32 kg baggage allowances.',
     keywords: 'SAS baggage allowance, Scandinavian Airlines carry on size, SAS baggage fees, SAS Go Light baggage, SAS checked bag weight limit',
     h1: 'Scandinavian Airlines (SAS) Baggage Guide'
@@ -793,7 +793,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇫🇮',
     limits: airlineLimits.find((l) => l.id === 'finnair')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'finnair')!,
-    title: 'Finnair Baggage Policy: Allowance, Weight Limits & Fees | GateReady',
+    title: 'Finnair Baggage Policy: Allowance & Fees | GateReady',
     metaDescription: 'Finnair baggage policy: 55 x 40 x 23 cm carry-on (17.6 lbs / 8 kg combined), 1st checked bag 23 kg included on Classic/Flex or €30 on Superlight/Light.',
     keywords: 'Finnair baggage policy, Finnair baggage allowance, Finnair carry on weight limit 8kg, Finnair Superlight baggage, Finnair baggage fees, Finnair sports equipment',
     h1: 'Finnair Baggage Policy: Allowance, Weight Limits & Fees'
@@ -843,7 +843,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇯🇵',
     limits: airlineLimits.find((l) => l.id === 'ana')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'ana')!,
-    title: 'All Nippon Airways (ANA) Baggage Allowance & Fees – GateReady Guide',
+    title: 'All Nippon Airways (ANA) Baggage & Fees | GateReady',
     metaDescription: 'ANA baggage allowance: 2 FREE checked bags up to 50 lbs (23 kg) each in international Economy, 22 lbs (10 kg) combined carry-on weight limit, and Business 32 kg terms.',
     keywords: 'ANA baggage allowance, All Nippon Airways 2 free bags, ANA carry on weight limit 10kg, ANA baggage fees, ANA checked luggage size',
     h1: 'All Nippon Airways (ANA) Baggage Guide'
@@ -1196,7 +1196,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇳',
     limits: airlineLimits.find((l) => l.id === 'chinasouthern')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'chinasouthern')!,
-    title: 'China Southern Airlines Baggage Allowance & Fees – GateReady Guide',
+    title: 'China Southern Airlines Baggage & Fees – GateReady Guide',
     metaDescription: 'China Southern Airlines baggage rules: 17.6 lbs (8 kg) carry-on (21.6 x 15.7 x 7.8 in), 2 FREE checked bags up to 50 lbs (23 kg) on North America Standard/Flex, and Saver/Light rules.',
     keywords: 'China Southern Airlines baggage allowance, China Southern carry on 8kg, China Southern 2 free checked bags, China Southern baggage fees',
     h1: 'China Southern Airlines Baggage Allowance & Fee Guide'
@@ -1212,7 +1212,7 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     flag: '🇨🇳',
     limits: airlineLimits.find((l) => l.id === 'chinaeastern')!,
     fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'chinaeastern')!,
-    title: 'China Eastern Airlines Baggage Allowance & Fees – GateReady Guide',
+    title: 'China Eastern Airlines Baggage & Fees – GateReady Guide',
     metaDescription: 'China Eastern Airlines baggage allowance: 17.6 lbs (8 kg) carry-on (21.6 x 15.7 x 7.8 in), 1–2 FREE checked bags on Standard/Flex North America routes, and Basic Economy rules.',
     keywords: 'China Eastern Airlines baggage allowance, China Eastern carry on 8kg, China Eastern checked baggage North America, China Eastern baggage fees',
     h1: 'China Eastern Airlines Baggage Allowance & Fee Guide'
@@ -1262,13 +1262,15 @@ const SEARCH_STRENGTHENED_META_IDS = new Set([
   'turkish'
 ]);
 
-export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide) => {
-  const canonicalPath = guide.canonicalPath.endsWith('/') ? guide.canonicalPath : `${guide.canonicalPath}/`;
+function buildConciseGuideMetaEn(guide: AirlineGuideItem): string {
   if (SEARCH_STRENGTHENED_META_IDS.has(guide.id)) {
-    return {
-      ...guide,
-      canonicalPath
-    };
+    return guide.metaDescription;
+  }
+  if (guide.id === 'spirit') {
+    return 'Archived Spirit Airlines baggage reference (operations ceased May 2, 2026): 18 x 14 x 8 in personal item, 40 lb checked limit & historical $45 fee.';
+  }
+  if (guide.id === 'britishairways') {
+    return 'British Airways baggage allowance & fees: 22 x 18 x 10 in carry-on, 50 lbs (23 kg) checked bag Free ($0) on Economy Standard (~£35 Basic Europe).';
   }
   const shortDim = extractCarryOnDimSnippet(guide.limits.carryOnLimit);
   const firstBag = formatAirlineFee(
@@ -1276,10 +1278,25 @@ export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide)
     guide.fees.currencySymbol,
     guide.fees.currency
   );
+  const primaryCtx = getBaselineFirstBagContext(guide.id, 'en-CA')
+    .replace(/\s*\([^)]*\)\s*/g, '')
+    .replace(/\s*·\s*/g, ', ')
+    .trim();
+  const fullCandidate = `${guide.name} baggage allowance & fees: ${shortDim} carry-on, 1st checked bag ${firstBag} (${primaryCtx}). Check carry-on limits & bag fees.`;
+  const conciseCandidate = `${guide.name} baggage allowance & fees: ${shortDim} carry-on, 1st checked bag ${firstBag} (${primaryCtx}).`;
+  if (fullCandidate.length <= 158) return fullCandidate;
+  if (conciseCandidate.length <= 158) return conciseCandidate;
+  const fallback = `${guide.name} baggage allowance & fees: ${shortDim} carry-on, 1st checked bag ${firstBag}. Compare fare rules & weight limits.`;
+  if (fallback.length <= 158) return fallback;
+  return `${guide.name} baggage rules: ${shortDim} carry-on, 1st checked bag ${firstBag}. Verified size, weight & fee guide.`;
+}
+
+export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide) => {
+  const canonicalPath = guide.canonicalPath.endsWith('/') ? guide.canonicalPath : `${guide.canonicalPath}/`;
   return {
     ...guide,
     canonicalPath,
-    metaDescription: `${guide.name} baggage allowance and fees — carry-on ${shortDim}, first checked bag ${firstBag} (${getBaselineFirstBagContext(guide.id, 'en-CA')}). Verified ${guide.fees.lastVerified}.`
+    metaDescription: buildConciseGuideMetaEn(guide)
   };
 });
 

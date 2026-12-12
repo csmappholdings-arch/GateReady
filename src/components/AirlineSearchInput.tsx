@@ -167,7 +167,7 @@ export const AirlineSearchInput: React.FC<AirlineSearchInputProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-base select-none shrink-0" role="img" aria-label="flag">
+                      <span className="text-base select-none shrink-0" role="img" aria-label={isFr ? 'Drapeau' : 'Flag'}>
                         {airline.flag}
                       </span>
                       <div className="min-w-0">

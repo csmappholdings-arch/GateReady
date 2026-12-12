@@ -73,7 +73,7 @@ export function exportTripToPDF(trip: Trip, weightUnit: WeightUnit = 'LBS', lang
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(7.5);
   doc.setTextColor(216, 180, 254);
-  const dateStr = new Date().toLocaleDateString(isFr ? 'fr-CA' : 'en-US', {
+  const dateStr = new Date().toLocaleDateString(isFr ? 'fr-CA' : 'en-CA', {
     month: 'short',
     day: 'numeric',
     year: 'numeric'
