@@ -5,15 +5,18 @@ import { useLanguage } from '../i18n/LanguageContext';
 import {
   OutfitTripType,
   OutfitRotationDay,
+  OutfitPackMode,
+  TravelDayWornOptions,
   computeOutfitLadder,
   createDefaultRotationDays,
   computeRotationCounts,
   buildSlotOptions,
   formatSlotLabel,
   buildCapsuleBagEntries,
-  estimateOutfitCountsWeightLbs,
+  computeOutfitTravelDayPackSummary,
   sumOutfitPieces
 } from '../utils/outfitLadder';
+import { BAG_VOLUME_PRESETS, CHECKED_VOLUME_PRESETS } from '../types/travel';
 import { round1, LBS_TO_KG } from '../utils/bagWeightAnalysis';
 import { Shirt, ChevronDown, ChevronUp, RotateCcw, PackageCheck, Droplets, Calendar } from 'lucide-react';
 
@@ -49,6 +52,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
     activePackerFilter,
     addItemToBag,
     updateItemQuantity,
+    updateItemCustomVolume,
     updateTripDetails
   } = usePacking();
   const { lang, isFr } = useLanguage();
@@ -57,6 +61,12 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
   const [nights, setNights] = useState<number>(() => inferTripNights(trip));
   const [hasLaundry, setHasLaundry] = useState<boolean>(() => Boolean(trip.outfitPlan?.hasLaundry));
   const [tripType, setTripType] = useState<OutfitTripType>(() => trip.outfitPlan?.tripType || 'casual');
+  const [packMode, setPackMode] = useState<OutfitPackMode>('CARRY_ON_ONLY');
+  const [wornOptions, setWornOptions] = useState<TravelDayWornOptions>({
+    bottom: true,
+    layer: true,
+    shoes: true
+  });
   const [rotationDays, setRotationDays] = useState<OutfitRotationDay[]>(() => {
     if (trip.outfitPlan?.days && trip.outfitPlan.days.length > 0) {
       return trip.outfitPlan.days;
@@ -100,13 +110,16 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
     [rotationDays, ladder.counts]
   );
 
-  const rotationWeightLbs = useMemo(
-    () => estimateOutfitCountsWeightLbs(rotationCounts),
-    [rotationCounts]
+  const packSummary = useMemo(
+    () => computeOutfitTravelDayPackSummary(rotationCounts, wornOptions),
+    [rotationCounts, wornOptions]
   );
 
+  const rotationWeightLbs = packSummary.totalWeightLbs;
+  const rotationVolumeL = packSummary.totalVolumeL;
+
   const rotationCombinations = useMemo(
-    () => rotationCounts.tops * rotationCounts.bottoms * (rotationCounts.layers > 0 ? 2 : 1),
+    () => rotationCounts.tops * rotationCounts.bottoms * Math.max(1, rotationCounts.layers),
     [rotationCounts]
   );
 
@@ -191,6 +204,9 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
       );
       if (existing) {
         updateItemQuantity(trip.id, resolvedBag.id, existing.id, entry.quantity);
+        if (existing.customVolumeLiters == null) {
+          updateItemCustomVolume(trip.id, resolvedBag.id, existing.id, entry.unitVolumeL);
+        }
       } else {
         addItemToBag(
           trip.id,
@@ -199,7 +215,9 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
           compartment,
           entry.quantity,
           targetPacker,
-          entry.unitWeightLbs
+          entry.unitWeightLbs,
+          undefined,
+          entry.unitVolumeL
         );
       }
     });
@@ -259,7 +277,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
             <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums truncate">
               {ladder.tier} · {nights} {isFr ? (nights <= 1 ? 'nuit' : 'nuits') : nights === 1 ? 'night' : 'nights'} ·{' '}
               {rotationCounts.tops} {isFr ? 'hauts' : 'tops'} / {rotationCounts.bottoms} {isFr ? 'bas' : 'bottoms'} /{' '}
-              {rotationCounts.layers} {isFr ? 'couches' : 'layers'} (~{formatWeight(rotationWeightLbs)})
+              {rotationCounts.layers} {isFr ? 'couches' : 'layers'} (~{formatWeight(rotationWeightLbs)} · ~{rotationVolumeL.toFixed(1)} L {isFr ? 'est.' : 'est.'})
             </p>
           </div>
           <span className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors ml-auto shrink-0">
@@ -393,6 +411,113 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
               </div>
             ))}
           </div>
+
+          {/* Estimated Volume, Travel-Day Worn Deduction & Bag Fit Mode */}
+          {(() => {
+            const targetCapL =
+              packMode === 'CARRY_ON_ONLY'
+                ? BAG_VOLUME_PRESETS.CARRY_ON.HARD_SHELL
+                : CHECKED_VOLUME_PRESETS.medium;
+            const fillPct = targetCapL > 0 ? Math.round((packSummary.packedVolumeL / targetCapL) * 100) : 0;
+            const isOverCap = packSummary.packedVolumeL > targetCapL;
+            return (
+              <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700/80 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-bold text-slate-800 dark:text-slate-100 block">
+                      {isFr ? 'Poids et volume estimés vs bagage' : 'Estimated Wardrobe Load & Bag Fit'}
+                    </span>
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                      {isFr
+                        ? 'Les vêtements portés à l’embarquement libèrent du poids et du volume dans le sac.'
+                        : 'Items worn on travel day reduce packed weight and bag volume.'}
+                    </span>
+                  </div>
+                  <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+                    <button
+                      type="button"
+                      onClick={() => setPackMode('CARRY_ON_ONLY')}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                        packMode === 'CARRY_ON_ONLY'
+                          ? 'bg-purple-600 text-white'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {isFr ? 'Cabine seule (35–38 L)' : 'Carry-on only (35–38 L)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setPackMode('CARRY_ON_PLUS_CHECKED')}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                        packMode === 'CARRY_ON_PLUS_CHECKED'
+                          ? 'bg-purple-600 text-white'
+                          : 'text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {isFr ? 'Cabine + enregistrée (65 L)' : 'Carry-on + checked (65 L)'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Worn on travel day toggles */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mr-1">
+                    {isFr ? 'Portés le jour du vol :' : 'Worn on travel day:'}
+                  </span>
+                  {[
+                    { key: 'bottom' as const, labelEn: '1 Bottom (−1.8 L)', labelFr: '1 Bas (−1,8 L)', disabled: rotationCounts.bottoms === 0 },
+                    { key: 'layer' as const, labelEn: '1 Layer (−2.2 L)', labelFr: '1 Couche (−2,2 L)', disabled: rotationCounts.layers === 0 },
+                    { key: 'shoes' as const, labelEn: '1 Pair Shoes (−3.5 L)', labelFr: '1 Chaussures (−3,5 L)', disabled: rotationCounts.shoes === 0 }
+                  ].map((item) => {
+                    const active = wornOptions[item.key] && !item.disabled;
+                    return (
+                      <button
+                        key={item.key}
+                        type="button"
+                        disabled={item.disabled}
+                        onClick={() => setWornOptions((prev) => ({ ...prev, [item.key]: !prev[item.key] }))}
+                        className={`px-2.5 py-1 rounded-lg text-[11px] font-semibold border cursor-pointer disabled:opacity-40 ${
+                          active
+                            ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
+                            : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        {isFr ? item.labelFr : item.labelEn}
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Total / Worn / Packed metrics */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] tabular-nums">
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-500 dark:text-slate-400 block">
+                      {isFr ? 'Total garde-robe (est.)' : 'Total Wardrobe (est.)'}
+                    </span>
+                    <span className="font-bold text-slate-900 dark:text-white">
+                      ~{formatWeight(packSummary.totalWeightLbs)} · ~{packSummary.totalVolumeL.toFixed(1)} L
+                    </span>
+                  </div>
+                  <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
+                    <span className="text-slate-500 dark:text-slate-400 block">
+                      {isFr ? 'Portés à bord (est.)' : 'Worn on Travel Day (est.)'}
+                    </span>
+                    <span className="font-bold text-emerald-700 dark:text-emerald-300">
+                      −{formatWeight(packSummary.wornWeightLbs)} · −{packSummary.wornVolumeL.toFixed(1)} L
+                    </span>
+                  </div>
+                  <div className={`p-2.5 rounded-lg border ${isOverCap ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700' : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700'}`}>
+                    <span className="text-slate-500 dark:text-slate-400 block">
+                      {isFr ? `Dans le sac / ${targetCapL} L (est.)` : `Packed in Bag / ${targetCapL} L (est.)`}
+                    </span>
+                    <span className={`font-bold ${isOverCap ? 'text-rose-700 dark:text-rose-300' : 'text-purple-700 dark:text-purple-300'}`}>
+                      ~{formatWeight(packSummary.packedWeightLbs)} · ~{packSummary.packedVolumeL.toFixed(1)} L ({fillPct}%)
+                    </span>
+                  </div>
+                </div>
+              </div>
+            );
+          })()}
 
           {/* Per-Day Rotation Planner */}
           <div className="space-y-2.5">

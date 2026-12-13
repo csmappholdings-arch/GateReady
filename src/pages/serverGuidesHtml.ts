@@ -598,7 +598,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
             ${isFr ? `Calculateur ${guide.name}` : `${guide.name} Fee Calculator`}
           </a>
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
-            ${isFr ? 'Tous les tarifs (56)' : 'All-Airlines Calculator'}
+            ${isFr ? 'Tous les tarifs (55+1)' : 'All-Airlines Calculator'}
           </a>
           <a href="${localizePath('/packing-list-7-day/', lang)}" class="h-9 px-4 rounded-xl bg-purple-700/80 text-white font-semibold text-xs inline-flex items-center justify-center hover:bg-purple-700">
             ${isFr ? 'Liste bagage 7 jours' : '7-Day Packing Checklist'}
@@ -641,7 +641,7 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
             `).join('')}
             <a href="${localizePath('/personal-item-checker/', lang)}" class="p-3 rounded-xl bg-white border border-purple-200 hover:border-purple-400 block space-y-1">
               <div class="font-bold text-purple-900">${isFr ? 'Vérificateur d’article personnel →' : 'Personal-Item Size Checker →'}</div>
-              <div class="text-[11px] text-slate-600">${isFr ? 'Comparez 56 compagnies' : 'Check L × W × H across 56 airlines'}</div>
+              <div class="text-[11px] text-slate-600">${isFr ? 'Comparez 55 compagnies actives (+1 archivée)' : 'Check L × W × H across 55 active airlines (+1 archived)'}</div>
             </a>
             <a href="${localizePath(getAirlineCalculatorPath(rawGuide), lang)}" class="p-3 rounded-xl bg-white border border-purple-200 hover:border-purple-400 block space-y-1">
               <div class="font-bold text-purple-900">${isFr ? `Calculateur ${guide.name} →` : `${guide.name} Fee Calculator →`}</div>
@@ -1701,21 +1701,31 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
   const faqData = isFr ? PACKING_LIST_7_DAY_FAQS_FR : PACKING_LIST_7_DAY_FAQS;
 
   const itemsTotalLbs = Math.round(
-    capsuleData.reduce((acc, row) => acc + row.quantity * row.unitWeightLbs, 0) * 10
+    capsuleData.reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0) * 10
+  ) / 10;
+  const itemsTotalVolL = Math.round(
+    capsuleData.reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0) * 10
   ) / 10;
   const wornTravelDayLbs = 3.5;
+  const wornTravelDayVolL = 7.5;
   const packedContentsLbs = Math.round((itemsTotalLbs - wornTravelDayLbs) * 10) / 10;
+  const packedContentsVolL = Math.round((itemsTotalVolL - wornTravelDayVolL) * 10) / 10;
 
-  const rows = capsuleData.map((row) => `
+  const rows = capsuleData.map((row) => {
+    const lineWt = (Math.round(row.quantity * row.unitWeightLbs * 10) / 10).toFixed(1);
+    const lineVol = (Math.round(row.quantity * row.unitVolumeLiters * 10) / 10).toFixed(1);
+    return `
     <tr>
       <td class="py-3 px-4 font-bold text-purple-700 whitespace-nowrap">${row.category}</td>
       <td class="py-3 px-4 font-semibold text-slate-900">${row.item}</td>
       <td class="py-3 px-4 font-mono">${row.quantity}</td>
       <td class="py-3 px-4 font-mono">${row.unitWeightLbs.toFixed(2)} lb</td>
-      <td class="py-3 px-4 font-bold">${(row.quantity * row.unitWeightLbs).toFixed(1)} lb</td>
+      <td class="py-3 px-4 font-bold">${lineWt} lb</td>
+      <td class="py-3 px-4 font-bold text-purple-700">~${lineVol} L</td>
       <td class="py-3 px-4 text-slate-500 text-[11px]">${row.notes}</td>
     </tr>
-  `).join('');
+  `;
+  }).join('');
 
   const faqCards = faqData.map((faq) => `
     <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
@@ -1732,8 +1742,8 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
         }</div>
         <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
           ${isFr
-            ? `Pour partir 7 jours avec un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 7 paires de sous-vêtements/chaussettes, un sac de liquides 3-1-1 / 1 L conforme et vos appareils). Le tableau complet pèse <strong>${itemsTotalLbs.toFixed(1)} lb</strong> ; porter vos espadrilles, jeans et manteau dans l’avion retire <strong>~${wornTravelDayLbs.toFixed(1)} lb</strong>, soit <strong>~${packedContentsLbs.toFixed(1)} lb</strong> dans le bagage — <strong>17,2 lb brut</strong> dans une valise souple de 5,5 lb ou <strong>18,7 lb brut</strong> dans une valise rigide de 7,0 lb, bien sous les limites de 20–22 lb.`
-            : `To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 7 pairs of underwear and socks, a compliant 3-1-1 quart liquids bag, and carry-on tech). The full capsule table weighs <strong>${itemsTotalLbs.toFixed(1)} lbs</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~${wornTravelDayLbs.toFixed(1)} lbs</strong>, leaving <strong>~${packedContentsLbs.toFixed(1)} lbs</strong> packed inside the bag — <strong>17.2 lbs gross</strong> in a 5.5 lb fabric carry-on or <strong>18.7 lbs gross</strong> in a 7.0 lb hard-shell spinner, safely under 20–22 lb airline carry-on limits.`}
+            ? `Pour partir 7 jours avec un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 7 paires de sous-vêtements/chaussettes, un sac de liquides 3-1-1 / 1 L conforme et vos appareils). Le tableau complet totalise <strong>~${itemsTotalLbs.toFixed(1)} lb</strong> et <strong>~${itemsTotalVolL.toFixed(1)} L estimés</strong> ; porter vos espadrilles, jeans et manteau dans l’avion retire <strong>~${wornTravelDayLbs.toFixed(1)} lb</strong> et <strong>~${wornTravelDayVolL.toFixed(1)} L</strong>, soit <strong>~${packedContentsLbs.toFixed(1)} lb</strong> et <strong>~${packedContentsVolL.toFixed(1)} L estimés</strong> dans le bagage — <strong>17,2 lb brut (~62 % d’un 38 L souple)</strong> ou <strong>18,7 lb brut (~67 % d’un 35 L rigide)</strong>, bien sous les limites de 20–22 lb.`
+            : `To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 7 pairs of underwear and socks, a compliant 3-1-1 quart liquids bag, and carry-on tech). The full capsule table totals an estimated <strong>${itemsTotalLbs.toFixed(1)} lbs</strong> and <strong>${itemsTotalVolL.toFixed(1)} L</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~${wornTravelDayLbs.toFixed(1)} lbs</strong> and <strong>~${wornTravelDayVolL.toFixed(1)} L</strong>, leaving <strong>~${packedContentsLbs.toFixed(1)} lbs</strong> and <strong>~${packedContentsVolL.toFixed(1)} L est.</strong> packed inside — <strong>17.2 lbs gross (~62% of a 38 L fabric bag)</strong> or <strong>18.7 lbs gross (~67% of a 35 L hard-shell)</strong>, safely under 20–22 lb airline carry-on limits.`}
         </p>
       </section>
 
@@ -1743,8 +1753,8 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
         }</h2>
         <p class="text-xs text-slate-600">${
           isFr
-            ? 'Chaque ligne inclut le poids unitaire estimatif et le total avant les vêtements portés à l’embarquement (~3,5 lb économisés en portant espadrilles, jeans et veste).'
-            : 'Every line includes catalog unit weight and total contribution before travel-day worn items (wearing your heaviest sneakers, jeans, and outerwear onto the plane shaves another ~3.5 lbs off bag weight).'
+            ? 'Chaque ligne inclut le poids et le volume unitaires estimatifs avant les vêtements portés à l’embarquement (~3,5 lb et ~7,5 L économisés en portant espadrilles, jeans et veste).'
+            : 'Every line includes catalog unit weight and estimated packed volume before travel-day worn items (wearing your heaviest sneakers, jeans, and outerwear onto the plane shaves ~3.5 lbs and ~7.5 L off bag space).'
         }</p>
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-left text-xs">
@@ -1753,8 +1763,9 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
                 <th class="py-3 px-4">${isFr ? 'Catégorie' : 'Slot'}</th>
                 <th class="py-3 px-4">${isFr ? 'Article' : 'Item'}</th>
                 <th class="py-3 px-4">${isFr ? 'Qté' : 'Qty'}</th>
-                <th class="py-3 px-4">${isFr ? 'Est. unitaire' : 'Unit Est.'}</th>
-                <th class="py-3 px-4">${isFr ? 'Poids total' : 'Line Weight'}</th>
+                <th class="py-3 px-4">${isFr ? 'Est. unitaire' : 'Unit Wt Est.'}</th>
+                <th class="py-3 px-4">${isFr ? 'Poids total est.' : 'Line Wt Est.'}</th>
+                <th class="py-3 px-4">${isFr ? 'Volume est.' : 'Line Vol Est.'}</th>
                 <th class="py-3 px-4">${isFr ? 'Note de préparation' : 'Packing Note'}</th>
               </tr>
             </thead>
@@ -1814,8 +1825,8 @@ export function getOutfitCalculatorHtml(lang: AppLang = 'en-CA'): string {
         <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">${sampleDefault.getSummaryAnswer(lang)}</p>
         <p class="text-xs text-slate-600 leading-relaxed">${
           isFr
-            ? 'GateReady applique l’échelle progressive 3-2-1 (1–3 nuits), 3-3-3 (4–5 nuits) et 5-4-3-2-1 (6+ nuits), avec réduction automatique si vous prévoyez une lessive à mi-parcours.'
-            : 'GateReady uses the 3-2-1 ladder for 1–3 nights, 3-3-3 for 4–5 nights, and 5-4-3-2-1 for 6+ nights, trimming garment counts cleanly whenever mid-trip laundry is available.'
+            ? 'GateReady applique l’échelle progressive 3-2-1 (1–3 nuits), 3-3-3 (4–5 nuits) et 5-4-3-2-1 (6+ nuits), avec réduction automatique si vous prévoyez une lessive à mi-parcours et une déduction des vêtements portés le jour du vol (1 bas, 1 couche, 1 paire de chaussures ≈ 7,5 L économisés).'
+            : 'GateReady uses the 3-2-1 ladder for 1–3 nights, 3-3-3 for 4–5 nights, and 5-4-3-2-1 for 6+ nights, trimming garment counts cleanly with mid-trip laundry and deducting travel-day worn items (1 bottom, 1 layer, 1 pair of shoes ≈ 7.5 L saved).'
         }</p>
       </section>
 
@@ -1831,7 +1842,7 @@ export function getOutfitCalculatorHtml(lang: AppLang = 'en-CA'): string {
                 <th class="py-3 px-4">${isFr ? 'Durée' : 'Stay Length'}</th>
                 <th class="py-3 px-4">${isFr ? 'Sans lessive (H / B / C)' : 'Standard (Tops / Bottoms / Layers)'}</th>
                 <th class="py-3 px-4">${isFr ? 'Avec lessive (H / B / C)' : 'With Laundry (Tops / Bottoms / Layers)'}</th>
-                <th class="py-3 px-4">${isFr ? 'Économie lessive' : 'Laundry Weight Saved'}</th>
+                <th class="py-3 px-4">${isFr ? 'Économie lessive (est.)' : 'Laundry Saved (est.)'}</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-100 text-slate-700">
@@ -1839,9 +1850,9 @@ export function getOutfitCalculatorHtml(lang: AppLang = 'en-CA'): string {
                 <tr>
                   <td class="py-3 px-4 font-black text-purple-700">${row.label}</td>
                   <td class="py-3 px-4 font-semibold text-slate-900">${row.range}</td>
-                  <td class="py-3 px-4 tabular-nums">${row.noLaundry.counts.tops} / ${row.noLaundry.counts.bottoms} / ${row.noLaundry.counts.layers} (~${row.noLaundry.estimatedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'})</td>
-                  <td class="py-3 px-4 tabular-nums font-semibold text-emerald-700">${row.withLaundry.counts.tops} / ${row.withLaundry.counts.bottoms} / ${row.withLaundry.counts.layers} (~${row.withLaundry.estimatedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'})</td>
-                  <td class="py-3 px-4 tabular-nums">−${row.withLaundry.laundrySavedPieces} ${isFr ? 'articles' : 'items'} (~${row.withLaundry.laundrySavedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'})</td>
+                  <td class="py-3 px-4 tabular-nums">${row.noLaundry.counts.tops} / ${row.noLaundry.counts.bottoms} / ${row.noLaundry.counts.layers} (~${row.noLaundry.estimatedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'} · ~${row.noLaundry.estimatedVolumeLiters.toFixed(1)} L est.)</td>
+                  <td class="py-3 px-4 tabular-nums font-semibold text-emerald-700">${row.withLaundry.counts.tops} / ${row.withLaundry.counts.bottoms} / ${row.withLaundry.counts.layers} (~${row.withLaundry.estimatedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'} · ~${row.withLaundry.estimatedVolumeLiters.toFixed(1)} L est.)</td>
+                  <td class="py-3 px-4 tabular-nums">−${row.withLaundry.laundrySavedPieces} ${isFr ? 'articles' : 'items'} (~${row.withLaundry.laundrySavedWeightLbs.toFixed(1)} ${isFr ? 'lb' : 'lbs'} · ~${row.withLaundry.laundrySavedVolumeLiters.toFixed(1)} L est.)</td>
                 </tr>
               `).join('')}
             </tbody>
@@ -2082,8 +2093,8 @@ export function getPersonalItemCheckerHtml(lang: AppLang = 'en-CA'): string {
       <section class="space-y-3">
         <h2 class="text-xl font-black text-slate-900 tracking-tight">${
           isFr
-            ? 'Tableau complet des dimensions d’article personnel (56 fiches)'
-            : 'Complete Personal-Item Size Table Across All 56 Airlines'
+            ? 'Tableau complet des dimensions d’article personnel (55 actives · 1 archivée)'
+            : 'Complete Personal-Item Size Table (55 Active Airlines + 1 Archived)'
         }</h2>
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
           <table class="w-full text-left text-xs">
@@ -2221,8 +2232,8 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
         }</div>
         <p class="text-sm text-slate-700 leading-relaxed">${
           isFr
-            ? `Sur ${guide.name}, le 1er bagage enregistré coûte <strong>${firstBagStr}</strong> (${firstBagContext}), le 2e bagage coûte <strong>${secondBagStr}</strong>, ${guide.fees.carryOnFee === 0 ? 'le bagage de cabine est <strong>inclus sur les tarifs standards</strong>' : `le bagage de cabine en coffre coûte <strong>dès ${carryOnStr}</strong>`} et le supplément pour excédent de poids est de <strong>+${overweightStr}</strong> (${overweightBand}).`
-            : `On ${guide.name}, the 1st checked bag fee is <strong>${firstBagStr}</strong> (${firstBagContext}), the 2nd checked bag is <strong>${secondBagStr}</strong>, ${guide.fees.carryOnFee === 0 ? 'a standard overhead carry-on is <strong>included free on standard fares</strong>' : `an overhead carry-on costs <strong>from ${carryOnStr}</strong>`}, and the overweight surcharge is <strong>+${overweightStr}</strong> (${overweightBand}).`
+            ? `Sur ${guide.name}, le 1er bagage enregistré coûte <strong>${firstBagStr}</strong> — ${firstBagContext}, le 2e bagage coûte <strong>${secondBagStr}</strong>, ${guide.fees.carryOnFee === 0 ? 'le bagage de cabine est <strong>inclus sur les tarifs standards</strong>' : `le bagage de cabine en coffre coûte <strong>dès ${carryOnStr}</strong>`} et le supplément pour excédent de poids est de <strong>+${overweightStr}</strong> pour ${overweightBand}.`
+            : `On ${guide.name}, the 1st checked bag fee is <strong>${firstBagStr}</strong> — ${firstBagContext}; the 2nd checked bag is <strong>${secondBagStr}</strong>; ${guide.fees.carryOnFee === 0 ? 'a standard overhead carry-on is <strong>included free on standard fares</strong>' : `an overhead carry-on costs <strong>from ${carryOnStr}</strong>`}; and the overweight surcharge is <strong>+${overweightStr}</strong> for ${overweightBand}.`
         }</p>
       </section>
 

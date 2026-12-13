@@ -1074,10 +1074,10 @@ export const Header: React.FC<HeaderProps> = ({
                       </p>
                       <p className="text-[10px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">
                         {tier === 'SILVER'
-                          ? (billingCycle === 'yearly' ? (isFr ? '19,99 $/an' : '$19.99/year') : (isFr ? '1,99 $/mois' : '$1.99/month'))
+                          ? (billingCycle === 'yearly' ? (isFr ? '19,99 $ CA/an' : 'CA$19.99/year') : (isFr ? '1,99 $ CA/mois' : 'CA$1.99/month'))
                           : tier === 'GOLD'
-                            ? (billingCycle === 'yearly' ? (isFr ? '29,99 $/an' : '$29.99/year') : (isFr ? '3,99 $/mois' : '$3.99/month'))
-                            : (billingCycle === 'yearly' ? (isFr ? '39,99 $/an' : '$39.99/year') : (isFr ? '4,99 $/mois' : '$4.99/month'))} · {isFr ? 'Renouvellement automatique' : 'Renews automatically'}
+                            ? (billingCycle === 'yearly' ? (isFr ? '29,99 $ CA/an' : 'CA$29.99/year') : (isFr ? '3,99 $ CA/mois' : 'CA$3.99/month'))
+                            : (billingCycle === 'yearly' ? (isFr ? '39,99 $ CA/an' : 'CA$39.99/year') : (isFr ? '4,99 $ CA/mois' : 'CA$4.99/month'))} · {isFr ? 'Renouvellement automatique' : 'Renews automatically'}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                         {isPaidUpgradable && (
@@ -1175,7 +1175,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="w-full h-8 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:from-purple-700 cursor-pointer"
                       >
                         <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                        <span>{isFr ? 'Voir les forfaits (dès 1,99 $/mois)' : 'Plans (from $1.99/mo)'}</span>
+                        <span>{isFr ? 'Voir les forfaits (dès 1,99 $ CA/mois)' : 'Plans (from CA$1.99/mo)'}</span>
                       </button>
                     </div>
                   )}
@@ -1897,7 +1897,7 @@ export const Header: React.FC<HeaderProps> = ({
                           : (isFr ? 'Tarifs et forfaits' : 'Pricing & Plans')}
                       </span>
                       <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                        {isFr ? 'dès 1,99 $' : 'from $1.99'}
+                        {isFr ? 'dès 1,99 $ CA' : 'from CA$1.99'}
                       </span>
                     </a>
                   )}
@@ -2553,7 +2553,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <span>
                           {isPaidUpgradable
                             ? (isFr ? 'Mettre à niveau le forfait' : 'Upgrade Plan')
-                            : (isFr ? 'Voir les forfaits (dès 1,99 $/mois)' : 'Plans (from $1.99/mo)')}
+                            : (isFr ? 'Voir les forfaits (dès 1,99 $ CA/mois)' : 'Plans (from CA$1.99/mo)')}
                         </span>
                       </button>
                     )}

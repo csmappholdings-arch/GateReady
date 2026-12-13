@@ -39,6 +39,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
   const [editingItem, setEditingItem] = useState<PersonalItem | null>(null);
   const [nameInput, setNameInput] = useState('');
   const [weightInput, setWeightInput] = useState('');
+  const [volumeInput, setVolumeInput] = useState('');
   const [categoryInput, setCategoryInput] = useState('Gear');
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -76,6 +77,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
     setEditingItem(null);
     setNameInput('');
     setWeightInput('');
+    setVolumeInput('');
     setCategoryInput('Gear');
     setErrorMsg(null);
   };
@@ -85,6 +87,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
     setNameInput(item.name);
     const displayVal = weightUnit === 'KG' ? round1(item.weightLbs * LBS_TO_KG) : round1(item.weightLbs);
     setWeightInput(String(displayVal));
+    setVolumeInput(typeof item.volumeLiters === 'number' ? String(round1(item.volumeLiters)) : '');
     setCategoryInput(item.category || 'Gear');
     setErrorMsg(null);
   };
@@ -102,6 +105,16 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
       return;
     }
 
+    let volumeLiters: number | undefined;
+    if (volumeInput.trim() !== '') {
+      const parsedVol = Number(volumeInput);
+      if (!Number.isFinite(parsedVol) || parsedVol < 0 || parsedVol > 500) {
+        setErrorMsg(isFr ? 'Entrez un volume valide en litres (0 à 500).' : 'Enter a valid volume in litres (0 to 500).');
+        return;
+      }
+      volumeLiters = round1(parsedVol);
+    }
+
     const weightLbs = weightUnit === 'KG' ? parsedNum / LBS_TO_KG : parsedNum;
 
     setSaving(true);
@@ -110,6 +123,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
         id: editingItem?.id,
         name: nameInput.trim(),
         weightLbs,
+        volumeLiters,
         category: categoryInput
       });
       resetForm();
@@ -136,7 +150,8 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
       1,
       targetPacker,
       item.weightLbs,
-      item.id
+      item.id,
+      item.volumeLiters
     );
     setAddedFeedbackId(item.id);
     setTimeout(() => setAddedFeedbackId(null), 1800);
@@ -227,7 +242,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
-                  <div className="sm:col-span-6">
+                  <div className="sm:col-span-5">
                     <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       {isFr ? 'Nom de l’article *' : 'Item Name *'}
                     </label>
@@ -241,7 +256,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                     />
                   </div>
 
-                  <div className="sm:col-span-3">
+                  <div className="sm:col-span-2">
                     <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
                       {isFr ? `Poids (${unitLabel}) *` : `Weight (${unitLabel}) *`}
                     </label>
@@ -254,6 +269,22 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                       value={weightInput}
                       onChange={(e) => setWeightInput(e.target.value)}
                       placeholder={weightUnit === 'KG' ? '1.2' : '2.6'}
+                      className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs tabular-nums"
+                    />
+                  </div>
+
+                  <div className="sm:col-span-2">
+                    <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
+                      {isFr ? 'Volume (L)' : 'Volume (L)'}
+                    </label>
+                    <input
+                      type="number"
+                      step="0.1"
+                      min="0"
+                      max="500"
+                      value={volumeInput}
+                      onChange={(e) => setVolumeInput(e.target.value)}
+                      placeholder={isFr ? 'est.' : 'est.'}
                       className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs tabular-nums"
                     />
                   </div>
@@ -361,6 +392,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                         <p className="font-bold text-slate-900 dark:text-white truncate">{item.name}</p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                           {formatDisplayWeight(item.weightLbs)}
+                          {typeof item.volumeLiters === 'number' ? ` · ${round1(item.volumeLiters).toFixed(1)} L est.` : ''}
                           {item.category ? ` · ${item.category}` : ''}
                         </p>
                       </div>

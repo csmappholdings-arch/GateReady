@@ -401,7 +401,7 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free Starter (CA${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}, 63-country Cash-or-Card guides, Boeing 737 Cabin Intel preview, watermarked QR/PDF previews); Silver (CA${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or CA${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}, Return Trip Repack, Packing Presets, clean unwatermarked QR/PDF exports); Gold (CA${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or CA${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (CA${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or CA${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are billed in Canadian dollars (CA$ / CAD), processed securely via <strong>Stripe</strong>, renew automatically until canceled anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds/" class="text-purple-600 underline">Refund Policy</a>).</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady offers: Free Starter (${PLAN_DEFINITIONS.FREE.formattedMonthly}; ${PLAN_DEFINITIONS.FREE.features.join(', ').toLowerCase()}, 63-country Cash-or-Card guides, Boeing 737 Cabin Intel preview, watermarked QR/PDF previews); Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo or ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr; ${PLAN_DEFINITIONS.SILVER.features.join(', ').toLowerCase()}, Return Trip Repack, Packing Presets, clean unwatermarked QR/PDF exports); Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo or ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr; ${PLAN_DEFINITIONS.GOLD.features.join(', ').toLowerCase()}); Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo or ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr; ${PLAN_DEFINITIONS.PLATINUM.features.join(', ').toLowerCase()}). ${TRIAL_TERMS_EXACT} Because no payment card is collected to begin a free account or trial, you will never be charged automatically at trial end; ${TRIAL_DROP_NOTE} All trips, bags, and packing checklists you created remain stored in your account. Paid subscriptions are billed in Canadian dollars (CA$ / CAD), processed securely via <strong>Stripe</strong>, renew automatically until canceled anytime from your Account menu &rarr; Manage subscription (Stripe Billing Portal), via your Stripe email receipt, or by emailing <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a>, and include a full 14-day money-back guarantee (email <a href="mailto:csmappholdings@gmail.com" class="text-purple-600 underline">csmappholdings@gmail.com</a> for a 100% refund within 3–5 business days; see our <a href="/refunds/" class="text-purple-600 underline">Refund Policy</a>).</p>
         <p class="text-xs text-slate-600 leading-relaxed"><strong>Account Suspension &amp; Termination:</strong> CSM App Holdings may suspend or terminate an account that breaches these Terms or abuses the service (such as automated scraping, fraud, or circumventing security or plan safeguards). Your right to delete your own account at any time remains unchanged under Section 4 and our Privacy Policy.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
@@ -414,7 +414,7 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">6. Referral Program Terms</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">When you invite a friend using your unique referral link, your friend receives 1 free month of the Platinum Plan ($4.99 value) upon verified account creation, and you receive 1 free month of Platinum automatically upon their qualifying signup. Neither party needs to enter a payment card. We reserve the right to void or revoke referral credits earned through duplicate accounts, automated bots, or self-referrals.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">When you invite a friend using your unique referral link, your friend receives 1 free month of the Platinum Plan (CA$4.99 value) upon verified account creation, and you receive 1 free month of Platinum automatically upon their qualifying signup. Neither party needs to enter a payment card. We reserve the right to void or revoke referral credits earned through duplicate accounts, automated bots, or self-referrals.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">7. Acceptable Use &amp; Intellectual Property</h3>
@@ -511,7 +511,7 @@ export function getPageHtmlContent(
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-slate-900">Free (CA${PLAN_DEFINITIONS.FREE.formattedMonthly})</h3>
+              <h3 class="font-bold text-slate-900">Free (${PLAN_DEFINITIONS.FREE.formattedMonthly})</h3>
               <p class="text-[11px] font-semibold text-slate-500">${PLAN_DEFINITIONS.FREE.tagline} ${TRIAL_DROP_NOTE}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.FREE.features.join(', ')}.</p>
             </div>
@@ -519,7 +519,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-purple-900">Silver (CA${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo · CA${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr)</h3>
+              <h3 class="font-bold text-purple-900">Silver (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo · ${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr)</h3>
               <p class="text-[11px] font-semibold text-purple-700">${PLAN_DEFINITIONS.SILVER.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.SILVER.features.join(', ')}.</p>
             </div>
@@ -532,7 +532,7 @@ export function getPageHtmlContent(
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">MOST POPULAR</div>
-              <h3 class="font-bold text-slate-900 mt-0.5">Gold (CA${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo · CA${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr)</h3>
+              <h3 class="font-bold text-slate-900 mt-0.5">Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo · ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr)</h3>
               <p class="text-[11px] font-semibold text-amber-800">${PLAN_DEFINITIONS.GOLD.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.GOLD.features.join(', ')}.</p>
             </div>
@@ -544,7 +544,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-indigo-900">Platinum (CA${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo · CA${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr)</h3>
+              <h3 class="font-bold text-indigo-900">Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo · ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr)</h3>
               <p class="text-[11px] font-semibold text-indigo-700">${PLAN_DEFINITIONS.PLATINUM.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.PLATINUM.features.join(', ')}.</p>
             </div>
@@ -660,6 +660,14 @@ export function getPageHtmlContent(
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 13, 2026 — Litre Volume Model, 3rd-Layer Rotation Parity, YYZ &rarr; LHR Demo, Share Links &amp; Flair Polish</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Site-Wide Estimated Volume (L) &amp; Volume-Aware Rebalance:</strong> Added estimated packing volume in litres across hard-shell vs soft bags, items, My Items, and travel-day worn deductions on the 7-day capsule (30.9 L total &minus; 7.5 L worn = 23.4 L packed), with rebalance checking receiving bag volume headroom alongside weight caps and liquids rules.</li>
+              <li><strong>Outfit Ladder 3rd-Layer Parity &amp; YYZ &rarr; LHR Sample Trip:</strong> Cycled all tiers including Layer 3 in daily rotation (60 combinations for 5-4-3-2-1, matching <a href="/outfit-calculator/" class="underline font-semibold">/outfit-calculator/</a> EN + FR across 2, 4, 5, and 7 nights) and overhauled the 3-bag Toronto YYZ &rarr; London LHR homepage demo with a 7.0 lb roller tare weight.</li>
+              <li><strong>Share-Link Race Fix, Alerts Bell Sections &amp; Flair Guide Cleanups:</strong> Eliminated concurrent write timestamp mismatches on read-only share links with friendly error copy, separated active alerts (&ldquo;14-day alert&rdquo;) from past-window history in Departure Reminders, and aligned Flair Airlines verified dates, nested parentheses, and checked-bag USD row notes.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 12, 2026 — Outfit Ladder Planner, Outfit Calculator, Personal Item Library, Revocable Share Links &amp; Alerts Bell Clarity</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>3-Tier Outfit-Count Ladder &amp; Daily Rotation:</strong> Extended the capsule planner with <code>3-2-1</code> (&le;3 nights), <code>3-3-3</code> (4–5 nights), and <code>5-4-3-2-1</code> (6+ nights) tiers, laundry-aware garment reductions, and per-day outfit rotation that updates bag packing totals directly.</li>

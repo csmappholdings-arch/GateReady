@@ -1,4 +1,4 @@
-import { Bag, PackingItem, Trip, getBagEmptyWeightLbs } from '../types/travel';
+import { Bag, PackingItem, Trip, getBagEmptyWeightLbs, getBagVolumeCapacityLiters } from '../types/travel';
 import { DefaultSuggestions } from '../data/suggestions';
 import { airlineLimits } from '../data/allowances';
 import { AppLang, detectLangFromPath } from '../i18n/config';
@@ -61,6 +61,100 @@ export function getBagWeightBreakdown(
   const total = round1(tare + contents);
 
   return { tare, contents, total, unitLabel };
+}
+
+export function getItemLineVolumeLiters(item: PackingItem): number {
+  const unitLiters =
+    typeof item.customVolumeLiters === 'number' && Number.isFinite(item.customVolumeLiters) && item.customVolumeLiters >= 0
+      ? item.customVolumeLiters
+      : DefaultSuggestions.getEstimatedVolumeLiters(item.name);
+  const qty = typeof item.quantity === 'number' && item.quantity > 0 ? item.quantity : 1;
+  return unitLiters * qty;
+}
+
+export function getItemDisplayedVolumeLiters(item: PackingItem): number {
+  return round1(getItemLineVolumeLiters(item));
+}
+
+export interface BagVolumeStatus {
+  bag: Bag;
+  packedLiters: number;
+  capacityLiters: number;
+  headroomLiters: number;
+  overCapacityLiters: number;
+  pct: number;
+  formattedPct: string;
+  isOverCapacity: boolean;
+  isNearCapacity: boolean;
+  displayPackedVolume: string;
+  displayCapacityVolume: string;
+  statusWarning: string | null;
+}
+
+export function getBagVolumeBreakdown(bag: Bag): {
+  packedLiters: number;
+  capacityLiters: number;
+} {
+  const packedLiters = round1(
+    (bag.items || []).reduce((sum, item) => sum + getItemDisplayedVolumeLiters(item), 0)
+  );
+  const capacityLiters = round1(getBagVolumeCapacityLiters(bag));
+  return { packedLiters, capacityLiters };
+}
+
+export function computeBagVolumeStatus(bag: Bag, lang?: AppLang): BagVolumeStatus {
+  const activeLang = resolveLang(lang);
+  const isFr = activeLang === 'fr-CA';
+  const { packedLiters, capacityLiters } = getBagVolumeBreakdown(bag);
+  const pct = capacityLiters > 0 ? round1((packedLiters / capacityLiters) * 100) : 0;
+  const isOverCapacity = packedLiters > capacityLiters;
+  const isNearCapacity = !isOverCapacity && packedLiters >= round1(capacityLiters * 0.85);
+  const headroomLiters = isOverCapacity ? 0 : round1(Math.max(0, capacityLiters - packedLiters));
+  const overCapacityLiters = isOverCapacity ? round1(Math.max(0, packedLiters - capacityLiters)) : 0;
+  const statusWarning = isOverCapacity
+    ? (isFr ? 'Capacité dépassée — risque de ne pas fermer' : "Over capacity — likely won't close")
+    : isNearCapacity
+      ? (isFr ? 'Rempli à 85 %+ — marge étroite' : 'Tight fit (85%+ capacity)')
+      : null;
+
+  return {
+    bag,
+    packedLiters,
+    capacityLiters,
+    headroomLiters,
+    overCapacityLiters,
+    pct,
+    formattedPct: `${pct.toFixed(0)}%`,
+    isOverCapacity,
+    isNearCapacity,
+    displayPackedVolume: `${packedLiters.toFixed(1)} L`,
+    displayCapacityVolume: `${capacityLiters.toFixed(0)} L`,
+    statusWarning
+  };
+}
+
+export interface TripVolumeSummary {
+  bagVolumes: BagVolumeStatus[];
+  hasOverCapacityBag: boolean;
+  hasNearCapacityBag: boolean;
+  totalPackedLiters: number;
+  totalCapacityLiters: number;
+  displayTotalPackedVolume: string;
+}
+
+export function computeTripVolumeStatus(trip: Trip, lang?: AppLang): TripVolumeSummary {
+  const activeLang = resolveLang(lang);
+  const bagVolumes = (trip.bags || []).map((b) => computeBagVolumeStatus(b, activeLang));
+  const totalPackedLiters = round1(bagVolumes.reduce((acc, v) => acc + v.packedLiters, 0));
+  const totalCapacityLiters = round1(bagVolumes.reduce((acc, v) => acc + v.capacityLiters, 0));
+  return {
+    bagVolumes,
+    hasOverCapacityBag: bagVolumes.some((v) => v.isOverCapacity),
+    hasNearCapacityBag: bagVolumes.some((v) => v.isNearCapacity),
+    totalPackedLiters,
+    totalCapacityLiters,
+    displayTotalPackedVolume: `${totalPackedLiters.toFixed(1)} L`
+  };
 }
 
 export function getDisplayLimitNumber(

@@ -246,11 +246,11 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
             </div>
           )}
 
-          {/* Bag Weights Overview */}
+          {/* Bag Weights & Estimated Volume Overview */}
           <div className="space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                {isFr ? 'Poids et franchises actuels' : 'Current Bag Weights & Allowances'}
+                {isFr ? 'Poids et volume estimé actuels' : 'Current Weights & Estimated Volumes'}
               </span>
               <span className="text-[10px] font-bold text-slate-400">
                 {isFr
@@ -261,8 +261,27 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
               {analysis.snapshots.map((snap: BagWeightSnapshot) => {
-                const isOver = snap.isOverweight;
-                const isNear = snap.isNearLimit;
+                const isOver = snap.isOverweight || snap.isOverVolume;
+                const isNear = !isOver && (snap.isNearLimit || snap.isNearVolumeLimit);
+                const statusBadgeLabel = isFr
+                  ? (snap.isOverVolume && !snap.isOverweight
+                      ? 'Capacité dépassée'
+                      : snap.isOverweight
+                        ? 'Au-dessus de la limite'
+                        : snap.hasNoLimit && !isNear
+                          ? 'Aucune limite de poids'
+                          : isNear
+                            ? '85 %+ de la limite'
+                            : 'Dans la limite')
+                  : (snap.isOverVolume && !snap.isOverweight
+                      ? 'Over Volume'
+                      : snap.isOverweight
+                        ? 'Over Limit'
+                        : snap.hasNoLimit && !isNear
+                          ? 'No Weight Limit'
+                          : isNear
+                            ? '85%+ Limit'
+                            : 'Within Limit');
                 return (
                   <div
                     key={snap.bagId}
@@ -283,18 +302,14 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                       </div>
                       <span
                         className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md shrink-0 ${
-                          snap.hasNoLimit
-                            ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
-                            : isOver
-                              ? 'bg-rose-600 text-white'
-                              : isNear
-                                ? 'bg-amber-500 text-white'
-                                : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
+                          isOver
+                            ? 'bg-rose-600 text-white'
+                            : isNear
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                         }`}
                       >
-                        {isFr
-                          ? (snap.hasNoLimit ? 'Aucune limite' : isOver ? 'Au-dessus de la limite' : isNear ? '85 %+ de la limite' : 'Dans la limite')
-                          : (snap.hasNoLimit ? 'No Weight Limit' : isOver ? 'Over Limit' : isNear ? '85%+ Limit' : 'Within Limit')}
+                        {statusBadgeLabel}
                       </span>
                     </div>
 
@@ -317,6 +332,19 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                       </span>
                       <span className="text-[10px] text-slate-500 dark:text-slate-400">
                         {isFr ? 'Tare :' : 'Tare:'} {formatDisplayWeight(snap.displayTare)}
+                      </span>
+                    </div>
+
+                    <div className="mt-1 flex items-center justify-between text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
+                      <span>
+                        {isFr ? 'Volume est. :' : 'Est. volume:'}{' '}
+                        <strong className={snap.isOverVolume ? 'text-rose-600 dark:text-rose-400' : 'text-slate-700 dark:text-slate-200'}>
+                          {snap.volumeL.toFixed(1)} L
+                        </strong>{' '}
+                        / {snap.volumeCapL.toFixed(0)} L
+                      </span>
+                      <span className={snap.isOverVolume ? 'text-rose-600 dark:text-rose-400 font-bold' : ''}>
+                        {snap.volumePct.toFixed(0)}%
                       </span>
                     </div>
                   </div>
@@ -418,11 +446,11 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                     <span className="font-extrabold text-slate-900 dark:text-white text-sm">
                       {move.itemName}
                     </span>
-                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-                      {formatDisplayWeight(move.itemWeightDisplay)}
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-md bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 tabular-nums">
+                      {formatDisplayWeight(move.itemWeightDisplay)} · {move.itemVolumeL.toFixed(1)} L est.
                       {move.quantity > 1 && (
                         <span className="ml-1 text-[10px] font-normal text-purple-600/80 dark:text-purple-300/80">
-                          ({formatDisplayWeight(move.unitWeightDisplay)} {isFr ? 'chacun' : 'each'})
+                          ({formatDisplayWeight(move.unitWeightDisplay)} / {move.unitVolumeL.toFixed(1)} L {isFr ? 'chacun' : 'each'})
                         </span>
                       )}
                     </span>
@@ -433,14 +461,14 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                     )}
                   </div>
 
-                  {/* Transition display */}
-                  <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
+                  {/* Transition display (Weight & Volume) */}
+                  <div className="flex items-center gap-2 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap tabular-nums">
                     <span className="font-semibold text-rose-700 dark:text-rose-300">
-                      {move.sourceBagLabel}: {formatDisplayWeight(move.sourceBeforeDisplay)} → {formatDisplayWeight(move.sourceAfterDisplay)}
+                      {move.sourceBagLabel}: {formatDisplayWeight(move.sourceBeforeDisplay)} → {formatDisplayWeight(move.sourceAfterDisplay)} ({move.sourceBeforeVolumeL.toFixed(1)} L → {move.sourceAfterVolumeL.toFixed(1)} L)
                     </span>
                     <ArrowRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
                     <span className="font-semibold text-emerald-700 dark:text-emerald-300">
-                      {move.destBagLabel}: {formatDisplayWeight(move.destBeforeDisplay)} → {formatDisplayWeight(move.destAfterDisplay)}
+                      {move.destBagLabel}: {formatDisplayWeight(move.destBeforeDisplay)} → {formatDisplayWeight(move.destAfterDisplay)} ({move.destBeforeVolumeL.toFixed(1)} L → {move.destAfterVolumeL.toFixed(1)} L)
                     </span>
                   </div>
                 </div>

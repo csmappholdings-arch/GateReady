@@ -170,7 +170,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker/',
-    title: 'Vérificateur bagage de cabine (56 fiches) | GateReady',
+    title: 'Vérificateur bagage de cabine (55+1) | GateReady',
     description:
       'Vérifiez dimensions en cabine, plafonds de poids, restrictions Base/UltraBasic et tare sur 55 compagnies aériennes actives (+1 archivée).',
     keywords:
@@ -181,13 +181,13 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/personal-item-checker': {
     path: '/personal-item-checker/',
-    title: 'Vérificateur d’article personnel (56 fiches) | GateReady',
+    title: 'Vérificateur d’article personnel (55+1) | GateReady',
     description:
       'Vérifiez si votre sac à dos ou fourre-tout respecte les limites sous le siège sur 55 compagnies actives (+1 archivée) en po ou cm.',
     keywords:
       'vérificateur article personnel, dimensions sac sous le siège, taille article personnel Flair, WestJet UltraBasic sac personnel, Air Transat article personnel',
     heading: 'Vérificateur de taille d’article personnel (55 actives · 1 archivée)',
-    subheading: 'Vérifiez les limites L × l × H publiées sous le siège en pouces ou centimètres pour 56 fiches de compagnies aériennes avant d’embarquer.',
+    subheading: 'Vérifiez les limites L × l × H publiées sous le siège en pouces ou centimètres pour 55 compagnies actives (+1 archivée) avant d’embarquer.',
     schemaType: 'WebApplication'
   },
   '/packing-list-7-day': {
@@ -198,7 +198,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     keywords:
       'liste bagages 7 jours cabine, garde-robe capsule 5-4-3-2-1, voyager léger en cabine, calcul poids bagage 7 jours',
     heading: 'Liste de bagages cabine 7 jours et matrice capsule',
-    subheading: 'Préparez 40 tenues dans un seul bagage de cabine grâce à la matrice capsule 5-4-3-2-1 et au calcul du poids à vide (tare).',
+    subheading: 'Préparez 60 tenues dans un seul bagage de cabine grâce à la matrice capsule 5-4-3-2-1 et au calcul du poids à vide (tare).',
     schemaType: 'FAQPage'
   },
   '/outfit-calculator': {
@@ -508,7 +508,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">6. Modalités du programme de parrainage</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">Lorsque vous invitez un proche avec votre lien de parrainage unique, votre proche reçoit 1 mois gratuit du forfait Platinum (valeur de 4,99 $) dès la vérification de son compte, et vous recevez 1 mois gratuit de Platinum crédité automatiquement, sans aucun achat ni saisie de carte de paiement. Nous nous réservons le droit d’annuler ou de révoquer les crédits obtenus via comptes en double, robots automatisés ou auto-parrainages.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">Lorsque vous invitez un proche avec votre lien de parrainage unique, votre proche reçoit 1 mois gratuit du forfait Platinum (valeur de 4,99 $ CA) dès la vérification de son compte, et vous recevez 1 mois gratuit de Platinum crédité automatiquement, sans aucun achat ni saisie de carte de paiement. Nous nous réservons le droit d’annuler ou de révoquer les crédits obtenus via comptes en double, robots automatisés ou auto-parrainages.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">7. Utilisation acceptable et propriété intellectuelle</h3>
@@ -775,6 +775,14 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">13 décembre 2026 — Modèle de volume (L), rotation 3e couche, démo YYZ &rarr; LHR, partage et finition Flair</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Volume estimé en litres (L) et rééquilibrage conscient de l’espace :</strong> Estimations de volume sur bagages rigides/souples, articles, Mes articles et déduction portée au départ sur la liste capsule 7 jours (30,9 L au total &minus; 7,5 L portés = 23,4 L dans la valise), avec vérification de l’espace disponible lors du rééquilibrage.</li>
+              <li><strong>Parité de la 3e couche et voyage démo YYZ &rarr; LHR :</strong> Rotation complète des couches (60 combinaisons en 5-4-3-2-1, comptes et poids identiques à <a href="/fr/outfit-calculator/" class="underline font-semibold">/fr/outfit-calculator/</a> à 2, 4, 5 et 7 nuits) et nouveau voyage démo à 3 bagages Toronto YYZ &rarr; Londres LHR avec tare cabine réaliste de 7,0 lb.</li>
+              <li><strong>Liens de partage, rappels de départ et guide Flair Airlines :</strong> Résolution du conflit de création sur les liens de partage en lecture seule et messages d’erreur simplifiés, séparation nette des alertes actives (« Rappel 14 j ») et passées dans la cloche, et harmonisation des dates, parenthèses et notes USD sur Flair Airlines.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">12 décembre 2026 — Échelle de tenues, calculateur public, bibliothèque d’articles, partage révocable et rappels</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Échelle progressive de tenues et rotation par jour :</strong> Ajout des paliers <code>3-2-1</code> (&le;3 nuits), <code>3-3-3</code> (4–5 nuits) et <code>5-4-3-2-1</code> (6+ nuits), réduction avec accès à la lessive et rotation par jour reliée aux balances de bagages.</li>

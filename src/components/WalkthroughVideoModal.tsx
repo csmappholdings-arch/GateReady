@@ -144,10 +144,10 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
         color: 'from-purple-600 to-fuchsia-600',
         isPro: true,
         features: [
-          'Free (0 $) : 1 voyageur, 1 voyage actif, 2 bagages, jauges de poids, vérificateur 3-1-1, synchro perso',
-          'Silver (1,99 $/mois ou 19,99 $/an) : 1 voyageur, 2 voyages actifs, bagages illimités et outils complets',
-          'Gold (3,99 $/mois ou 29,99 $/an) : 2 voyageurs, voyages illimités, synchro partagée 2 voyageurs et compagnon (Le plus populaire)',
-          'Platinum (4,99 $/mois ou 39,99 $/an) : voyageurs illimités, partage familial sur tous vos appareils'
+          'Free (0 $ CA) : 1 voyageur, 1 voyage actif, 2 bagages, jauges de poids, vérificateur 3-1-1, synchro perso',
+          'Silver (1,99 $ CA/mois ou 19,99 $ CA/an) : 1 voyageur, 2 voyages actifs, bagages illimités et outils complets',
+          'Gold (3,99 $ CA/mois ou 29,99 $ CA/an) : 2 voyageurs, voyages illimités, synchro partagée 2 voyageurs et compagnon (Le plus populaire)',
+          'Platinum (4,99 $ CA/mois ou 39,99 $ CA/an) : voyageurs illimités, partage familial sur tous vos appareils'
         ],
         mockupType: 'PRO_VS_FREE'
       }
@@ -241,10 +241,10 @@ function getWalkthroughSteps(isFr: boolean): WalkthroughStep[] {
     color: 'from-purple-600 to-fuchsia-600',
     isPro: true,
     features: [
-      'Free ($0): 1 traveler, 1 active trip, 2 bags, digital weight scales, TSA liquids checker, personal cloud sync',
-      'Silver ($1.99/mo or $19.99/year): 1 traveler, 2 active trips, unlimited bags & all core tools',
-      'Gold ($3.99/mo or $29.99/year): 2 travelers, unlimited active trips, shared 2-traveler & companion sync (Most Popular)',
-      'Platinum ($4.99/mo or $39.99/year): Unlimited travelers, shared family & group device sync'
+      'Free (CA$0): 1 traveler, 1 active trip, 2 bags, digital weight scales, TSA liquids checker, personal cloud sync',
+      'Silver (CA$1.99/mo or CA$19.99/year): 1 traveler, 2 active trips, unlimited bags & all core tools',
+      'Gold (CA$3.99/mo or CA$29.99/year): 2 travelers, unlimited active trips, shared 2-traveler & companion sync (Most Popular)',
+      'Platinum (CA$4.99/mo or CA$39.99/year): Unlimited travelers, shared family & group device sync'
     ],
     mockupType: 'PRO_VS_FREE'
   }
@@ -777,7 +777,7 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     {/* 1. Free Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                       <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wider block">Free</span>
-                      <p className="font-black text-white text-xs">{isFr ? '0 $ Free' : '$0 Free'}</p>
+                      <p className="font-black text-white text-xs">{isFr ? '0 $ CA Free' : 'CA$0 Free'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? '1 voyageur' : '1 traveler'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-emerald-400 shrink-0" /> {isFr ? '1 voyage actif' : '1 active trip'}</li>
@@ -791,8 +791,8 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     {/* 2. Silver Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
                       <span className="text-[9px] font-bold text-slate-300 uppercase tracking-wider block">Silver</span>
-                      <p className="font-black text-white text-xs">{isFr ? '1,99 $' : '$1.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
-                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '19,99 $/an (1,67 $/mois) · 2 mois offerts' : '$19.99/year ($1.67/mo) · 2 months free'}</p>
+                      <p className="font-black text-white text-xs">{isFr ? '1,99 $ CA' : 'CA$1.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '19,99 $ CA/an (1,67 $ CA/mois) · 2 mois offerts' : 'CA$19.99/year (CA$1.67/mo) · 2 months free'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? '1 voyageur' : '1 traveler'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-purple-400 shrink-0" /> {isFr ? '2 voyages actifs' : '2 active trips'}</li>
@@ -808,8 +808,8 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                         <span className="text-[9px] font-black text-amber-400 uppercase tracking-wider">Gold</span>
                         <span className="text-[7px] bg-amber-400 text-purple-950 font-black px-1 py-0.2 rounded uppercase">{isFr ? 'Populaire' : 'Popular'}</span>
                       </div>
-                      <p className="font-black text-white text-xs">{isFr ? '3,99 $' : '$3.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
-                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '29,99 $/an (2,50 $/mois) · -37 %' : '$29.99/year ($2.50/mo) · save 37%'}</p>
+                      <p className="font-black text-white text-xs">{isFr ? '3,99 $ CA' : 'CA$3.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '29,99 $ CA/an (2,50 $ CA/mois) · -37 %' : 'CA$29.99/year (CA$2.50/mo) · save 37%'}</p>
                       <ul className="space-y-0.5 text-[9px] text-amber-200/90 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? '2 voyageurs' : '2 travelers'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-amber-400 shrink-0" /> {isFr ? 'Voyages illimités' : 'Unlimited trips'}</li>
@@ -822,8 +822,8 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
                     {/* 4. Platinum Card */}
                     <div className="p-2.5 rounded-xl bg-slate-900 border border-indigo-500/50 space-y-1">
                       <span className="text-[9px] font-bold text-indigo-300 uppercase tracking-wider block">Platinum</span>
-                      <p className="font-black text-white text-xs">{isFr ? '4,99 $' : '$4.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
-                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '39,99 $/an (3,33 $/mois) · -33 %' : '$39.99/year ($3.33/mo) · save 33%'}</p>
+                      <p className="font-black text-white text-xs">{isFr ? '4,99 $ CA' : 'CA$4.99'}<span className="text-[8px] text-slate-400 font-normal">{isFr ? '/mois' : '/mo'}</span></p>
+                      <p className="text-[8px] text-emerald-400 font-bold">{isFr ? '39,99 $ CA/an (3,33 $ CA/mois) · -33 %' : 'CA$39.99/year (CA$3.33/mo) · save 33%'}</p>
                       <ul className="space-y-0.5 text-[9px] text-slate-300 pt-1">
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Voyageurs illimités' : 'Unlimited travelers'}</li>
                         <li className="flex items-center gap-1"><Check className="w-2.5 h-2.5 text-indigo-400 shrink-0" /> {isFr ? 'Partage familial' : 'Family sharing'}</li>

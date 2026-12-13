@@ -6,7 +6,7 @@ export const TRIAL_DROP_NOTE_FR = 'Après 7 jours, vous passez au forfait Free �
 export const TRIAL_TERMS_EXACT_FR =
   'Un essai complet Platinum de 7 jours s’active automatiquement dès l’inscription gratuite, sans carte de crédit. Après 7 jours, vous passez au forfait Free — rien ne vous est facturé.';
 export const FEE_MATH_STATEMENT_FR =
-  'Un seul supplément pour bagage en surpoids coûte de 100 $ à 150 $. Le forfait Silver est à 19,99 $/an — un seul frais évité rembourse plus de 5 ans d’abonnement Silver.';
+  'Un seul supplément pour bagage en surpoids coûte de 100 $ à 150 $. Le forfait Silver est à 19,99 $ CA/an — un seul frais évité rembourse plus de 5 ans d’abonnement Silver.';
 export const FEE_MATH_YEARLY_FRAME_FR =
   'Même si vous ne voyagez qu’une fois par année, la couverture annuelle Silver est rentabilisée dès qu’elle vous évite un seul supplément pour excédent de poids de 100 $ à 150 $.';
 
@@ -37,7 +37,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment fonctionne le programme de parrainage ?',
     answer:
-      'GateReady propose un programme de parrainage simple et transparent : partagez votre lien de parrainage unique avec d’autres voyageurs. Lorsque votre ami crée un compte gratuit, il reçoit immédiatement 1 mois gratuit du forfait Platinum (une valeur de 4,99 $). Vous recevez également 1 mois gratuit de Platinum crédité automatiquement à votre compte. Ni vous ni votre ami n’avez besoin d’entrer une carte de paiement ou d’acheter un forfait pour obtenir le crédit de parrainage.'
+      'GateReady propose un programme de parrainage simple et transparent : partagez votre lien de parrainage unique avec d’autres voyageurs. Lorsque votre ami crée un compte gratuit, il reçoit immédiatement 1 mois gratuit du forfait Platinum (une valeur de 4,99 $ CA). Vous recevez également 1 mois gratuit de Platinum crédité automatiquement à votre compte. Ni vous ni votre ami n’avez besoin d’entrer une carte de paiement ou d’acheter un forfait pour obtenir le crédit de parrainage.'
   },
   {
     question: 'Comment annuler un abonnement et comment fonctionne la garantie de 14 jours ?',
@@ -189,6 +189,7 @@ export const PACKING_7_DAY_CAPSULE_FR: CapsulePackingItem[] = [
     item: 'T-shirts respirants / polos / chemisiers',
     quantity: 5,
     unitWeightLbs: 0.4,
+    unitVolumeLiters: 1.2,
     notes: 'Tissus à séchage rapide ou couleurs neutres assorties à chaque bas'
   },
   {
@@ -196,27 +197,31 @@ export const PACKING_7_DAY_CAPSULE_FR: CapsulePackingItem[] = [
     item: 'Pantalons chino de voyage, jeans et shorts / jupes',
     quantity: 4,
     unitWeightLbs: 1.0,
-    notes: 'Portez le pantalon le plus lourd (jeans) dans l’avion'
+    unitVolumeLiters: 1.8,
+    notes: 'Portez le pantalon le plus lourd (jeans) dans l’avion (~1,8 L économisés)'
   },
   {
     category: 'Couches (3)',
     item: 'Veste compressible, cardigan et pull',
     quantity: 3,
     unitWeightLbs: 0.9,
-    notes: 'Portez votre manteau ou veste à l’embarquement pour alléger la valise'
+    unitVolumeLiters: 2.2,
+    notes: 'Portez votre veste ou manteau à l’embarquement (~2,2 L économisés)'
   },
   {
     category: 'Chaussures (2)',
     item: 'Espadrilles de marche + chaussures habillées décontractées',
     quantity: 2,
     unitWeightLbs: 1.6,
-    notes: 'Portez les espadrilles les plus lourdes le jour du départ ; rangez la paire légère à l’intérieur'
+    unitVolumeLiters: 3.5,
+    notes: 'Portez les espadrilles les plus lourdes le jour du vol (~3,5 L économisés)'
   },
   {
     category: 'Essentiels (1+)',
     item: 'Sous-vêtements et chaussettes (7 paires)',
     quantity: 7,
     unitWeightLbs: 0.12,
+    unitVolumeLiters: 0.3,
     notes: 'Roulez-les ou rangez-les dans un seul cube de compression'
   },
   {
@@ -224,6 +229,7 @@ export const PACKING_7_DAY_CAPSULE_FR: CapsulePackingItem[] = [
     item: 'Sac 3-1-1 / 1 L (shampoing, dentifrice, nettoyant ≤ 100 mL)',
     quantity: 1,
     unitWeightLbs: 1.1,
+    unitVolumeLiters: 1.0,
     notes: 'À garder accessible sur le dessus du bagage pour le contrôle de sûreté'
   },
   {
@@ -231,6 +237,7 @@ export const PACKING_7_DAY_CAPSULE_FR: CapsulePackingItem[] = [
     item: 'Passeport, chargeur, adaptateur et batterie externe',
     quantity: 1,
     unitWeightLbs: 1.4,
+    unitVolumeLiters: 1.0,
     notes: 'Les batteries externes au lithium doivent voyager en cabine, jamais en bagage enregistré'
   }
 ];
@@ -239,12 +246,12 @@ export const PACKING_LIST_7_DAY_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Qu’est-ce que la méthode de garde-robe capsule 5-4-3-2-1 pour un voyage de 7 jours en cabine ?',
     answer:
-      'La capsule 5-4-3-2-1 regroupe 5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures et 1 maillot de bain ou tenue habillée (plus 7 paires de chaussettes et sous-vêtements). Multiplier les hauts, bas et couches génère jusqu’à 40 tenues distinctes à partir de seulement 14 pièces principales.'
+      'La capsule 5-4-3-2-1 regroupe 5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures et 1 maillot de bain ou tenue habillée (plus 7 paires de chaussettes et sous-vêtements). Multiplier les hauts, bas et couches génère jusqu’à 60 tenues distinctes à partir de seulement 14 pièces principales.'
   },
   {
-    question: 'Combien pèse une capsule de 7 jours en bagage de cabine avec la tare de la valise ?',
+    question: 'Combien pèse et quel volume occupe une capsule de 7 jours en cabine ?',
     answer:
-      'Le tableau complet 5-4-3-2-1 totalise 15,2 lb avant les vêtements portés le jour du voyage. En portant vos espadrilles les plus lourdes, vos jeans et votre couche extérieure dans l’avion, vous retirez ~3,5 lb, soit ~11,7 lb emballées dans le bagage. Avec une valise souple de 5,5 lb (17,2 lb brut) ou rigide de 7,0 lb (18,7 lb brut), vous restez bien sous les limites de cabine de 20 à 22 lb.'
+      'Le tableau complet 5-4-3-2-1 totalise ~15,2 lb et un volume estimé d’environ 30,9 L avant les vêtements portés le jour du voyage. En portant vos espadrilles les plus lourdes, vos jeans et votre couche extérieure dans l’avion, vous retirez ~3,5 lb et ~7,5 L, soit ~11,7 lb et ~23,4 L estimés dans la valise — environ 62 % d’un bagage souple de 38 L (17,2 lb brut) ou 67 % d’une valise rigide de 35 L (18,7 lb brut), sous les limites de cabine de 20 à 22 lb.'
   },
   {
     question: 'Que faire si ma compagnie limite le bagage de cabine à 15,4 lb (7 kg) ?',

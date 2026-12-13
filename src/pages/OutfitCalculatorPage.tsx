@@ -4,16 +4,19 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { OUTFIT_CALCULATOR_FAQS } from '../data/faqData';
 import { OUTFIT_CALCULATOR_FAQS_FR } from '../i18n/faqFr';
 import {
+  OutfitPackMode,
   OutfitRotationDay,
   OutfitTripType,
+  TravelDayWornOptions,
   buildSlotOptions,
   clampNights,
   computeOutfitLadder,
+  computeOutfitTravelDayPackSummary,
   computeRotationCounts,
   createDefaultRotationDays,
-  estimateOutfitCountsWeightLbs,
   formatSlotLabel
 } from '../utils/outfitLadder';
+import { BAG_VOLUME_PRESETS, CHECKED_VOLUME_PRESETS } from '../types/travel';
 import { LBS_TO_KG, round1 } from '../utils/bagWeightAnalysis';
 import {
   ArrowRight,
@@ -42,6 +45,12 @@ export const OutfitCalculatorPage: React.FC = () => {
   const [hasLaundry, setHasLaundry] = useState<boolean>(false);
   const [tripType, setTripType] = useState<OutfitTripType>('casual');
   const [unit, setUnit] = useState<'LBS' | 'KG'>('LBS');
+  const [packMode, setPackMode] = useState<OutfitPackMode>('CARRY_ON_ONLY');
+  const [wornOptions, setWornOptions] = useState<TravelDayWornOptions>({
+    bottom: true,
+    layer: true,
+    shoes: true
+  });
   const [customDays, setCustomDays] = useState<OutfitRotationDay[] | null>(null);
 
   const ladder = useMemo(
@@ -61,10 +70,13 @@ export const OutfitCalculatorPage: React.FC = () => {
     return computeRotationCounts(rotationDays, ladder.counts);
   }, [customDays, rotationDays, ladder.counts]);
 
-  const effectiveWeightLbs = useMemo(
-    () => estimateOutfitCountsWeightLbs(effectiveCounts),
-    [effectiveCounts]
+  const packSummary = useMemo(
+    () => computeOutfitTravelDayPackSummary(effectiveCounts, wornOptions),
+    [effectiveCounts, wornOptions]
   );
+
+  const effectiveWeightLbs = packSummary.totalWeightLbs;
+  const effectiveVolumeL = packSummary.totalVolumeL;
 
   const formatWeight = (lbs: number) => {
     if (unit === 'KG') {
@@ -304,7 +316,7 @@ export const OutfitCalculatorPage: React.FC = () => {
         </div>
 
         {/* Recommended Counts Output Cards */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-7 gap-3">
           <div className="p-3.5 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
             <span className="text-[10px] font-bold uppercase text-slate-400 block">
               {isFr ? 'Hauts' : 'Tops'}
@@ -353,7 +365,122 @@ export const OutfitCalculatorPage: React.FC = () => {
               ~{formatWeight(effectiveWeightLbs)}
             </span>
           </div>
+          <div className="p-3.5 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800">
+            <span className="text-[10px] font-bold uppercase text-purple-700 dark:text-purple-300 block">
+              {isFr ? 'Volume emballé est.' : 'Est. Clothing Volume'}
+            </span>
+            <span className="text-xl font-black text-purple-700 dark:text-purple-300 tabular-nums">
+              ~{effectiveVolumeL.toFixed(1)} L
+            </span>
+          </div>
         </div>
+
+        {/* Travel-Day Worn vs Packed Bag Fit Breakdown */}
+        {(() => {
+          const targetCapL =
+            packMode === 'CARRY_ON_ONLY'
+              ? BAG_VOLUME_PRESETS.CARRY_ON.HARD_SHELL
+              : CHECKED_VOLUME_PRESETS.medium;
+          const fillPct = targetCapL > 0 ? Math.round((packSummary.packedVolumeL / targetCapL) * 100) : 0;
+          const isOver = packSummary.packedVolumeL > targetCapL;
+          return (
+            <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                    {isFr ? 'Total vs porté à bord vs emballé dans le sac' : 'Total vs. Worn on Travel Day vs. Packed in Bag'}
+                  </h3>
+                  <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                    {isFr
+                      ? 'Estimations basées sur des volumes standards de garde-robe — comparez un départ en cabine seule ou avec bagage enregistré.'
+                      : 'Estimates based on typical folded garment volumes — compare carry-on only vs. carry-on + checked.'}
+                  </p>
+                </div>
+                <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1 gap-1">
+                  <button
+                    type="button"
+                    onClick={() => setPackMode('CARRY_ON_ONLY')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                      packMode === 'CARRY_ON_ONLY' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {isFr ? 'Cabine seule (35–38 L)' : 'Carry-on only (35–38 L)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setPackMode('CARRY_ON_PLUS_CHECKED')}
+                    className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                      packMode === 'CARRY_ON_PLUS_CHECKED' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {isFr ? 'Cabine + enregistrée (65 L)' : 'Carry-on + checked (65 L)'}
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                <span className="font-semibold text-slate-600 dark:text-slate-300 mr-1">
+                  {isFr ? 'Portés à l’embarquement :' : 'Worn at boarding:'}
+                </span>
+                {[
+                  { key: 'bottom' as const, en: '1 Bottom (−1.8 L)', fr: '1 Bas (−1,8 L)', disabled: effectiveCounts.bottoms === 0 },
+                  { key: 'layer' as const, en: '1 Layer (−2.2 L)', fr: '1 Couche (−2,2 L)', disabled: effectiveCounts.layers === 0 },
+                  { key: 'shoes' as const, en: '1 Pair Shoes (−3.5 L)', fr: '1 Chaussures (−3,5 L)', disabled: effectiveCounts.shoes === 0 }
+                ].map((opt) => {
+                  const active = wornOptions[opt.key] && !opt.disabled;
+                  return (
+                    <button
+                      key={opt.key}
+                      type="button"
+                      disabled={opt.disabled}
+                      onClick={() => setWornOptions((prev) => ({ ...prev, [opt.key]: !prev[opt.key] }))}
+                      className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer disabled:opacity-40 ${
+                        active
+                          ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-700 text-emerald-800 dark:text-emerald-200'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-500'
+                      }`}
+                    >
+                      {isFr ? opt.fr : opt.en}
+                    </button>
+                  );
+                })}
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs tabular-nums">
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                  <span className="text-[10px] font-bold uppercase text-slate-400 block">
+                    {isFr ? 'Total (est.)' : 'Total (est.)'}
+                  </span>
+                  <span className="font-black text-slate-900 dark:text-white">
+                    ~{formatWeight(packSummary.totalWeightLbs)} · ~{packSummary.totalVolumeL.toFixed(1)} L
+                  </span>
+                </div>
+                <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
+                  <span className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300 block">
+                    {isFr ? 'Portés le jour du vol (est.)' : 'Worn Travel Day (est.)'}
+                  </span>
+                  <span className="font-black text-emerald-700 dark:text-emerald-300">
+                    −{formatWeight(packSummary.wornWeightLbs)} · −{packSummary.wornVolumeL.toFixed(1)} L
+                  </span>
+                </div>
+                <div className={`p-3 rounded-xl border ${isOver ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700' : 'bg-purple-50/70 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800'}`}>
+                  <span className={`text-[10px] font-bold uppercase block ${isOver ? 'text-rose-700 dark:text-rose-300' : 'text-purple-700 dark:text-purple-300'}`}>
+                    {isFr ? `Emballé / ${targetCapL} L utile (est.)` : `Packed / ${targetCapL} L Usable (est.)`}
+                  </span>
+                  <span className={`font-black ${isOver ? 'text-rose-700 dark:text-rose-300' : 'text-purple-700 dark:text-purple-300'}`}>
+                    ~{formatWeight(packSummary.packedWeightLbs)} · ~{packSummary.packedVolumeL.toFixed(1)} L ({fillPct}%)
+                  </span>
+                </div>
+              </div>
+              <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${isOver ? 'bg-rose-500' : fillPct >= 85 ? 'bg-amber-500' : 'bg-purple-600'}`}
+                  style={{ width: `${Math.min(fillPct, 100)}%` }}
+                />
+              </div>
+            </div>
+          );
+        })()}
       </section>
 
       {/* Per-Day Interactive Rotation Schedule */}
@@ -479,13 +606,13 @@ export const OutfitCalculatorPage: React.FC = () => {
                     {isFr ? row.frRange : row.enRange}
                   </td>
                   <td className="py-3 px-4 tabular-nums">
-                    {row.noLaundry.counts.tops} / {row.noLaundry.counts.bottoms} / {row.noLaundry.counts.layers} (~{formatWeight(row.noLaundry.estimatedWeightLbs)})
+                    {row.noLaundry.counts.tops} / {row.noLaundry.counts.bottoms} / {row.noLaundry.counts.layers} (~{formatWeight(row.noLaundry.estimatedWeightLbs)} · ~{row.noLaundry.estimatedVolumeLiters.toFixed(1)} L est.)
                   </td>
                   <td className="py-3 px-4 tabular-nums font-semibold text-emerald-700 dark:text-emerald-400">
-                    {row.withLaundry.counts.tops} / {row.withLaundry.counts.bottoms} / {row.withLaundry.counts.layers} (~{formatWeight(row.withLaundry.estimatedWeightLbs)})
+                    {row.withLaundry.counts.tops} / {row.withLaundry.counts.bottoms} / {row.withLaundry.counts.layers} (~{formatWeight(row.withLaundry.estimatedWeightLbs)} · ~{row.withLaundry.estimatedVolumeLiters.toFixed(1)} L est.)
                   </td>
                   <td className="py-3 px-4 tabular-nums">
-                    −{row.withLaundry.laundrySavedPieces} {isFr ? 'articles' : 'items'} (~{formatWeight(row.withLaundry.laundrySavedWeightLbs)})
+                    −{row.withLaundry.laundrySavedPieces} {isFr ? 'articles' : 'items'} (~{formatWeight(row.withLaundry.laundrySavedWeightLbs)} · ~{row.withLaundry.laundrySavedVolumeLiters.toFixed(1)} L est.)
                   </td>
                 </tr>
               ))}

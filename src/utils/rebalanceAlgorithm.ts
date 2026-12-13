@@ -4,7 +4,10 @@ import {
   LBS_TO_KG,
   round1,
   getBagWeightBreakdown,
+  getBagVolumeBreakdown,
+  getItemDisplayedVolumeLiters,
   computeBagWeightStatus,
+  computeBagVolumeStatus,
   computeCombinedCabinWeightStatus,
   CombinedCabinWeightStatus
 } from './bagWeightAnalysis';
@@ -29,6 +32,11 @@ export interface BagWeightSnapshot {
   isOverweight: boolean;
   isNearLimit: boolean;
   headroomPct: number;
+  volumeL: number;
+  volumeCapL: number;
+  volumePct: number;
+  isOverVolume: boolean;
+  isNearVolumeLimit: boolean;
 }
 
 export interface SuggestedMove {
@@ -41,6 +49,8 @@ export interface SuggestedMove {
   itemWeightLbs: number;
   unitWeightDisplay: number;
   itemWeightDisplay: number;
+  unitVolumeL: number;
+  itemVolumeL: number;
   sourceBagId: string;
   sourceBagLabel: string;
   sourceBagType: BagType;
@@ -50,6 +60,9 @@ export interface SuggestedMove {
   sourceBeforeDisplay: number;
   sourceAfterDisplay: number;
   sourceLimitDisplay: number | null;
+  sourceBeforeVolumeL: number;
+  sourceAfterVolumeL: number;
+  sourceVolumeCapL: number;
   destBagId: string;
   destBagLabel: string;
   destBagType: BagType;
@@ -59,6 +72,9 @@ export interface SuggestedMove {
   destBeforeDisplay: number;
   destAfterDisplay: number;
   destLimitDisplay: number | null;
+  destBeforeVolumeL: number;
+  destAfterVolumeL: number;
+  destVolumeCapL: number;
   isEssential: boolean;
 }
 
@@ -181,6 +197,13 @@ export function getItemUnitWeightLbs(item: PackingItem): number | null {
   return null;
 }
 
+export function getItemUnitVolumeLiters(item: PackingItem): number {
+  if (typeof item.customVolumeLiters === 'number' && Number.isFinite(item.customVolumeLiters) && item.customVolumeLiters > 0) {
+    return item.customVolumeLiters;
+  }
+  return DefaultSuggestions.getEstimatedVolumeLiters(item.name);
+}
+
 /**
  * Total item entry weight in lbs rounded to 1 decimal. Returns null if item has no valid weight.
  */
@@ -227,6 +250,7 @@ export function computeBagSnapshot(
   lang?: AppLang
 ): BagWeightSnapshot {
   const status = computeBagWeightStatus(bag, weightUnit, companyName, travelType || 'PLANE', lang);
+  const volStatus = computeBagVolumeStatus(bag, lang);
 
   return {
     bagId: bag.id,
@@ -245,7 +269,12 @@ export function computeBagSnapshot(
     hasNoLimit: status.hasNoWeightLimit,
     isOverweight: status.isOverweight,
     isNearLimit: status.isNearLimit,
-    headroomPct: status.pct
+    headroomPct: status.pct,
+    volumeL: volStatus.packedLiters,
+    volumeCapL: volStatus.capacityLiters,
+    volumePct: volStatus.pct,
+    isOverVolume: volStatus.isOverCapacity,
+    isNearVolumeLimit: volStatus.isNearCapacity
   };
 }
 
@@ -280,7 +309,9 @@ export function computeRebalanceSuggestions(
       snapshots: singleSnapshot,
       combinedCabinStatus,
       suggestedMoves: [],
-      allBagsBalanced: !singleSnapshot.some((s) => s.isOverweight) && !combinedCabinStatus?.isOverweight,
+      allBagsBalanced:
+        !singleSnapshot.some((s) => s.isOverweight || s.isOverVolume) &&
+        !combinedCabinStatus?.isOverweight,
       singleBagOnly: true,
       unweightedItemsCount: 0,
       noSafeMoveReason: isFr
@@ -294,13 +325,21 @@ export function computeRebalanceSuggestions(
     computeBagSnapshot(b, trip.companyName, trip.travelType, weightUnit, effectiveLang)
   );
   const overweightBags = snapshots.filter((s) => s.isOverweight);
-  const nearLimitBags = snapshots.filter((s) => s.isNearLimit && !s.isOverweight);
+  const overVolumeBags = snapshots.filter((s) => s.isOverVolume);
+  const nearLimitBags = snapshots.filter(
+    (s) => (s.isNearLimit || s.isNearVolumeLimit) && !s.isOverweight && !s.isOverVolume
+  );
   const combinedCabinTriggered = Boolean(
     combinedCabinStatus && (combinedCabinStatus.isOverweight || combinedCabinStatus.isNearLimit)
   );
 
-  // If no bag (nor combined cabin pool) is overweight or near limit, bags are already balanced!
-  if (overweightBags.length === 0 && nearLimitBags.length === 0 && !combinedCabinTriggered) {
+  // If no bag (nor combined cabin pool) is overweight, over capacity, or near limit, bags are balanced!
+  if (
+    overweightBags.length === 0 &&
+    overVolumeBags.length === 0 &&
+    nearLimitBags.length === 0 &&
+    !combinedCabinTriggered
+  ) {
     return {
       weightUnit,
       snapshots,
@@ -315,7 +354,11 @@ export function computeRebalanceSuggestions(
 
   let unweightedItemsCount = 0;
   const bagsToLightenMap = new Map<string, BagWeightSnapshot>();
-  for (const s of overweightBags.length > 0 ? overweightBags : nearLimitBags) {
+  const urgentBags =
+    overweightBags.length > 0 || overVolumeBags.length > 0
+      ? [...overweightBags, ...overVolumeBags]
+      : nearLimitBags;
+  for (const s of urgentBags) {
     bagsToLightenMap.set(s.bagId, s);
   }
   if (combinedCabinStatus && (combinedCabinStatus.isOverweight || (overweightBags.length === 0 && combinedCabinStatus.isNearLimit))) {
@@ -352,7 +395,8 @@ export function computeRebalanceSuggestions(
 
     const sourceLimitDisplay = sourceSnapshot.displayLimit;
     const sourceLimitLbs = sourceSnapshot.limitLbs;
-    if (sourceLimitDisplay === null || sourceLimitLbs === null) continue;
+    const sourceVolumeCapL = sourceSnapshot.volumeCapL;
+    if (sourceLimitDisplay === null && !sourceSnapshot.isOverVolume) continue;
 
     const isSourceCabin = sourceBag.type === 'CARRY_ON' || sourceBag.type === 'PERSONAL';
     let currentSourceItems = simulatedBagItems.get(sourceBag.id) || [...sourceBag.items];
@@ -361,20 +405,34 @@ export function computeRebalanceSuggestions(
       weightUnit
     );
     let currentSourceLbs = calculateBagTotalWeightLbs({ ...sourceBag, items: currentSourceItems });
+    let currentSourceVolumeL = getBagVolumeBreakdown({ ...sourceBag, items: currentSourceItems }).packedLiters;
 
     const needsLightening = () => {
-      const individualOver = currentSourceDisplay > sourceLimitDisplay;
+      const individualOverWeight =
+        sourceLimitDisplay !== null && currentSourceDisplay > sourceLimitDisplay;
+      const individualOverVolume = currentSourceVolumeL > sourceVolumeCapL;
       const combinedOver =
         Boolean(combinedCabinStatus) &&
         combinedLimitDisplay !== null &&
         isSourceCabin &&
         getSimulatedCombinedCabinDisplay() > combinedLimitDisplay;
-      return individualOver || combinedOver;
+      return individualOverWeight || individualOverVolume || combinedOver;
     };
 
     if (!needsLightening()) continue;
 
-    const candidateDestBags = snapshots.filter((d) => d.bagId !== sourceSnapshot.bagId);
+    // Sort candidate receiving bags so those with greater volume headroom & lower fill are considered first
+    const candidateDestBags = snapshots
+      .filter((d) => d.bagId !== sourceSnapshot.bagId)
+      .sort((a, b) => {
+        const aItems = simulatedBagItems.get(a.bagId) || [];
+        const bItems = simulatedBagItems.get(b.bagId) || [];
+        const aBagObj = bags.find((bag) => bag.id === a.bagId);
+        const bBagObj = bags.find((bag) => bag.id === b.bagId);
+        const aVolFree = aBagObj ? a.volumeCapL - getBagVolumeBreakdown({ ...aBagObj, items: aItems }).packedLiters : 0;
+        const bVolFree = bBagObj ? b.volumeCapL - getBagVolumeBreakdown({ ...bBagObj, items: bItems }).packedLiters : 0;
+        return bVolFree - aVolFree;
+      });
 
     const candidateItems: Array<{
       item: PackingItem;
@@ -382,6 +440,8 @@ export function computeRebalanceSuggestions(
       unitWeightDisplay: number;
       weightLbs: number;
       unitWeightLbs: number;
+      unitVolumeL: number;
+      volumeL: number;
       quantity: number;
       originalQuantity: number;
       isEssential: boolean;
@@ -397,19 +457,28 @@ export function computeRebalanceSuggestions(
       const quantity = typeof item.quantity === 'number' && item.quantity > 0 ? item.quantity : 1;
       const unitDisp = weightUnit === 'KG' ? unitLbs * LBS_TO_KG : unitLbs;
       const wDisplay = round1(unitDisp * quantity);
+      const unitVolL = round1(getItemUnitVolumeLiters(item));
+      const volL = getItemDisplayedVolumeLiters(item);
       candidateItems.push({
         item,
         weightDisplay: wDisplay,
         unitWeightDisplay: round1(unitDisp),
         weightLbs: wLbs,
         unitWeightLbs: unitLbs,
+        unitVolumeL: unitVolL,
+        volumeL: volL,
         quantity,
         originalQuantity: quantity,
         isEssential: isEssentialItem(item)
       });
     }
 
-    candidateItems.sort((a, b) => b.weightDisplay - a.weightDisplay);
+    const sortOverVolumeOnly =
+      currentSourceVolumeL > sourceVolumeCapL &&
+      (sourceLimitDisplay === null || currentSourceDisplay <= sourceLimitDisplay);
+    candidateItems.sort((a, b) =>
+      sortOverVolumeOnly ? b.volumeL - a.volumeL : b.weightDisplay - a.weightDisplay
+    );
 
     for (const cand of candidateItems) {
       if (!needsLightening()) break;
@@ -434,8 +503,10 @@ export function computeRebalanceSuggestions(
           weightUnit
         );
         const currentDestLbs = calculateBagTotalWeightLbs({ ...destBag, items: currentDestItems });
+        const currentDestVolumeL = getBagVolumeBreakdown({ ...destBag, items: currentDestItems }).packedLiters;
         const destLimitDisplay = destSnapshot.displayLimit;
         const destLimitLbs = destSnapshot.limitLbs;
+        const destVolumeCapL = destSnapshot.volumeCapL;
 
         // RULE 1: Prohibited cabin liquids (> 100 ml / 3.4 oz) MUST NEVER move into CARRY_ON or PERSONAL bags!
         if (destBag.type === 'CARRY_ON' || destBag.type === 'PERSONAL') {
@@ -455,20 +526,30 @@ export function computeRebalanceSuggestions(
           combinedCabinStatus && combinedLimitDisplay !== null && isSourceCabin
             ? Math.max(0, round1(currentCombinedDisplay - combinedLimitDisplay))
             : 0;
-        const individualExcess = Math.max(0, round1(currentSourceDisplay - sourceLimitDisplay));
+        const individualExcess =
+          sourceLimitDisplay !== null ? Math.max(0, round1(currentSourceDisplay - sourceLimitDisplay)) : 0;
         const excessDisplay = Math.max(individualExcess, combinedExcess);
+        const excessVolumeL = Math.max(0, round1(currentSourceVolumeL - sourceVolumeCapL));
 
         const stepUnitDisplay = Math.max(
           0.1,
           round1(weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs)
         );
+        const stepUnitVolumeL = Math.max(0.1, cand.unitVolumeL);
+        const unitsForWeight =
+          excessDisplay > 0 ? Math.max(1, Math.ceil(excessDisplay / stepUnitDisplay)) : 0;
+        const unitsForVolume =
+          excessVolumeL > 0 ? Math.max(1, Math.ceil(excessVolumeL / stepUnitVolumeL)) : 0;
         const unitsNeeded =
-          cand.quantity > 1 ? Math.max(1, Math.ceil(excessDisplay / stepUnitDisplay)) : 1;
+          cand.quantity > 1 ? Math.max(1, unitsForWeight, unitsForVolume) : 1;
 
-        let maxDestUnits =
+        let maxDestUnitsWeight =
           destLimitDisplay === null
             ? cand.quantity
             : Math.floor((destLimitDisplay - currentDestDisplay + 1e-6) / stepUnitDisplay);
+        const maxDestUnitsVolume =
+          Math.floor((destVolumeCapL - currentDestVolumeL + 1e-6) / stepUnitVolumeL);
+        let maxDestUnits = Math.min(maxDestUnitsWeight, maxDestUnitsVolume);
 
         // If moving from CHECKED into a cabin bag under ANA/JAL combined rule, enforce combined cabin headroom
         if (combinedCabinStatus && combinedLimitDisplay !== null && !isSourceCabin && isDestCabin) {
@@ -493,9 +574,16 @@ export function computeRebalanceSuggestions(
           { ...destBag, items: prospectiveDestItems },
           weightUnit
         );
+        let prospectiveDestVolumeL = getBagVolumeBreakdown({
+          ...destBag,
+          items: prospectiveDestItems
+        }).packedLiters;
 
         const exceedsDestOrCombined = () => {
           if (destLimitDisplay !== null && prospectiveDestDisplay > destLimitDisplay) {
+            return true;
+          }
+          if (prospectiveDestVolumeL > destVolumeCapL) {
             return true;
           }
           if (combinedCabinStatus && combinedLimitDisplay !== null && !isSourceCabin && isDestCabin) {
@@ -515,6 +603,10 @@ export function computeRebalanceSuggestions(
             { ...destBag, items: prospectiveDestItems },
             weightUnit
           );
+          prospectiveDestVolumeL = getBagVolumeBreakdown({
+            ...destBag,
+            items: prospectiveDestItems
+          }).packedLiters;
         }
 
         if (exceedsDestOrCombined()) {
@@ -536,6 +628,10 @@ export function computeRebalanceSuggestions(
           ...sourceBag,
           items: prospectiveSourceItems
         });
+        const prospectiveSourceVolumeL = getBagVolumeBreakdown({
+          ...sourceBag,
+          items: prospectiveSourceItems
+        }).packedLiters;
         const prospectiveDestLbs = calculateBagTotalWeightLbs({
           ...destBag,
           items: prospectiveDestItems
@@ -548,6 +644,7 @@ export function computeRebalanceSuggestions(
         const unitWeightDisplay = round1(
           weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs
         );
+        const movedVolumeL = round1(moveQty * cand.unitVolumeL);
 
         const displayName =
           moveQty < cand.originalQuantity
@@ -568,6 +665,8 @@ export function computeRebalanceSuggestions(
           itemWeightLbs: movedWeightLbs,
           unitWeightDisplay,
           itemWeightDisplay: movedWeightDisplay,
+          unitVolumeL: cand.unitVolumeL,
+          itemVolumeL: movedVolumeL,
           sourceBagId: sourceBag.id,
           sourceBagLabel: sourceBag.label,
           sourceBagType: sourceBag.type,
@@ -577,6 +676,9 @@ export function computeRebalanceSuggestions(
           sourceBeforeDisplay: currentSourceDisplay,
           sourceAfterDisplay: prospectiveSourceDisplay,
           sourceLimitDisplay,
+          sourceBeforeVolumeL: currentSourceVolumeL,
+          sourceAfterVolumeL: prospectiveSourceVolumeL,
+          sourceVolumeCapL,
           destBagId: destBag.id,
           destBagLabel: destBag.label,
           destBagType: destBag.type,
@@ -586,6 +688,9 @@ export function computeRebalanceSuggestions(
           destBeforeDisplay: currentDestDisplay,
           destAfterDisplay: prospectiveDestDisplay,
           destLimitDisplay,
+          destBeforeVolumeL: currentDestVolumeL,
+          destAfterVolumeL: prospectiveDestVolumeL,
+          destVolumeCapL,
           isEssential: cand.isEssential
         });
 
@@ -594,9 +699,11 @@ export function computeRebalanceSuggestions(
         cand.weightDisplay = round1(
           remainingQty * (weightUnit === 'KG' ? cand.unitWeightLbs * LBS_TO_KG : cand.unitWeightLbs)
         );
+        cand.volumeL = round1(remainingQty * cand.unitVolumeL);
         currentSourceItems = prospectiveSourceItems;
         currentSourceDisplay = prospectiveSourceDisplay;
         currentSourceLbs = prospectiveSourceLbs;
+        currentSourceVolumeL = prospectiveSourceVolumeL;
         simulatedBagItems.set(sourceBag.id, prospectiveSourceItems);
         simulatedBagItems.set(destBag.id, prospectiveDestItems);
 

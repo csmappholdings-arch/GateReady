@@ -42,7 +42,7 @@ import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 import { useLanguage } from '../i18n/LanguageContext';
 import { scanItemForLiquids } from '../utils/liquidScanner';
-import { computeBagWeightStatus, computeTripWeightStatus, getItemDisplayedWeight } from '../utils/bagWeightAnalysis';
+import { computeBagWeightStatus, computeBagVolumeStatus, computeTripWeightStatus, computeTripVolumeStatus, getItemDisplayedWeight, getItemDisplayedVolumeLiters } from '../utils/bagWeightAnalysis';
 import { getLiquidsPassLabel } from '../constants/uiLabels';
 import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
@@ -94,9 +94,11 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
   const packedItemsCount = trip.bags.reduce((acc, b) => acc + b.items.filter(i => i.isPacked).length, 0);
   const packingPct = totalItemsCount > 0 ? Math.round((packedItemsCount / totalItemsCount) * 100) : 0;
 
-  // Total weight (sum of displayed bag weights)
+  // Total weight & estimated volume (sum of displayed bag totals)
   const tripWeightSummary = computeTripWeightStatus(trip, weightUnit, lang);
+  const tripVolumeSummary = computeTripVolumeStatus(trip, lang);
   const displayTotalWeight = tripWeightSummary.displayTotalTripWeight;
+  const displayTotalVolume = tripVolumeSummary.displayTotalPackedVolume;
 
   const getBagTypeLabel = (type: string) => {
     if (!isFr) return type.replace('_', ' ');
@@ -178,8 +180,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
     }
     summary += `${isFr ? 'Voyageurs' : 'Travelers'}: ${familyMembers.join(', ')}\n`;
     summary += isFr
-      ? `Total des bagages : ${trip.bags.length} ${trip.bags.length === 1 ? 'bagage' : 'bagages'} • ${displayTotalWeight} • ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'article emballé' : 'articles emballés'} (${packingPct} %)\n\n`
-      : `Total Luggage: ${trip.bags.length} ${trip.bags.length === 1 ? 'bag' : 'bags'} • ${displayTotalWeight} • ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'item' : 'items'} packed (${packingPct}%)\n\n`;
+      ? `Total des bagages : ${trip.bags.length} ${trip.bags.length === 1 ? 'bagage' : 'bagages'} • ${displayTotalWeight} est. • ${displayTotalVolume} est. • ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'article emballé' : 'articles emballés'} (${packingPct} %)\n\n`
+      : `Total Luggage: ${trip.bags.length} ${trip.bags.length === 1 ? 'bag' : 'bags'} • ${displayTotalWeight} est. • ${displayTotalVolume} est. • ${packedItemsCount}/${totalItemsCount} ${totalItemsCount === 1 ? 'item' : 'items'} packed (${packingPct}%)\n\n`;
 
     filteredBags.forEach((bag) => {
       summary += `🎒 ${isFr ? 'BAGAGE' : 'BAG'}: ${bag.label} (${getBagTypeLabel(bag.type)})\n`;
@@ -265,7 +267,8 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
         <div style="padding:20px;background:#ffffff;border:1px solid #e2e8f0;border-top:none;">
           <div style="display:flex;gap:12px;background:#f1f5f9;padding:12px;border-radius:10px;margin-bottom:20px;font-size:12px;">
             <div><strong>${isFr ? 'Bagages :' : 'Luggage:'}</strong> ${trip.bags.length} ${isFr ? (trip.bags.length === 1 ? 'bagage' : 'bagages') : (trip.bags.length === 1 ? 'bag' : 'bags')}</div>
-            <div><strong>${isFr ? 'Poids total :' : 'Total Weight:'}</strong> ${escapeHtml(displayTotalWeight)}</div>
+            <div><strong>${isFr ? 'Poids total est. :' : 'Est. Total Weight:'}</strong> ${escapeHtml(displayTotalWeight)}</div>
+            <div><strong>${isFr ? 'Volume est. :' : 'Est. Volume:'}</strong> ${escapeHtml(displayTotalVolume)}</div>
             <div><strong>${isFr ? 'Progression :' : 'Progress:'}</strong> ${packedItemsCount}/${totalItemsCount} ${isFr ? 'emballés' : 'packed'} (${packingPct}%)</div>
           </div>
 
@@ -821,10 +824,10 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                   <div className="text-2xl font-black text-purple-700 dark:text-purple-300 tabular-nums">
                     {packedItemsCount} / {totalItemsCount}
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5">
+                  <div className="text-[10px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
                     {isFr
-                      ? `${packingPct} % emballés • ${displayTotalWeight} au total`
-                      : `${packingPct}% Packed • ${displayTotalWeight} Total`}
+                      ? `${packingPct} % emballés • ${displayTotalWeight} • ${displayTotalVolume} est.`
+                      : `${packingPct}% Packed • ${displayTotalWeight} • ${displayTotalVolume} est.`}
                   </div>
                 </div>
               </div>
@@ -861,6 +864,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
 
             {filteredBags.map((bag, bagIdx) => {
               const weightStatus = computeBagWeightStatus(bag, weightUnit, trip.companyName, trip.travelType, lang);
+              const volumeStatus = computeBagVolumeStatus(bag, lang);
               const bagPackedCount = bag.items.filter(i => i.isPacked).length;
               const displayBagWeight = weightStatus.displayTotalWeight;
               const displayLimit = weightStatus.displayLimit;
@@ -890,7 +894,7 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                       )}
                     </div>
 
-                    <div className="flex items-center gap-3 text-xs font-bold text-slate-700 dark:text-slate-300 self-end sm:self-center">
+                    <div className="flex items-center gap-3 text-xs font-bold text-slate-700 dark:text-slate-300 self-end sm:self-center flex-wrap">
                       <span className="flex items-center gap-1">
                         <Scale className="w-3.5 h-3.5 text-purple-600" />
                         {bagHasNoWeightLimit ? (
@@ -906,6 +910,10 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                 : `${displayBagWeight} / ${displayLimit} cap`}
                           </span>
                         )}
+                      </span>
+                      <span className="text-slate-400">•</span>
+                      <span className="tabular-nums text-indigo-700 dark:text-indigo-300">
+                        {volumeStatus.displayPackedVolume} / {volumeStatus.displayCapacityVolume} est.
                       </span>
                       <span className="text-slate-400">•</span>
                       <span className="text-purple-700 dark:text-purple-300 font-extrabold">
@@ -932,13 +940,15 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                               <th className="py-2 px-2 w-14 text-center font-bold">{isFr ? 'Qté' : 'Qty'}</th>
                               <th className="py-2 px-2 font-bold">{isFr ? 'Pochette / Emplacement' : 'Pocket / Location in Bag'}</th>
                               <th className="py-2 px-2 font-bold">{isFr ? 'Pour le voyageur' : 'For Traveler'}</th>
-                              <th className="py-2 px-2 w-20 text-right font-bold">{isFr ? 'Poids est.' : 'Est. Weight'}</th>
+                              <th className="py-2 px-2 w-28 text-right font-bold">{isFr ? 'Poids · Vol est.' : 'Est. Wt · Vol'}</th>
                             </tr>
                           </thead>
                           <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {bag.filteredItems.map((item, itemIdx) => {
                               const dispNum = getItemDisplayedWeight(item, weightUnit);
+                              const dispVol = getItemDisplayedVolumeLiters(item);
                               const displayItemWeight = `${dispNum.toFixed(1)} ${weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs'}`;
+                              const displayItemVol = `${dispVol.toFixed(1)} L`;
 
                               return (
                                 <tr 
@@ -1028,9 +1038,9 @@ export const PrintPackingListModal: React.FC<PrintPackingListModalProps> = ({
                                     {item.packedFor || bag.assignedTo || (isFr ? 'Moi' : 'Me')}
                                   </td>
 
-                                  {/* Item Weight */}
-                                  <td className="py-2.5 px-2 text-right align-middle font-mono font-bold text-slate-600 dark:text-slate-400">
-                                    {displayItemWeight}
+                                  {/* Item Weight & Volume */}
+                                  <td className="py-2.5 px-2 text-right align-middle font-mono font-bold text-slate-600 dark:text-slate-400 whitespace-nowrap">
+                                    {displayItemWeight} · {displayItemVol}
                                   </td>
                                 </tr>
                               );

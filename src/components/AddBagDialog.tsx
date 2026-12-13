@@ -3,8 +3,8 @@ import { createPortal } from 'react-dom';
 import { usePacking } from '../context/PackingContext';
 import { useSubscription } from '../context/SubscriptionContext';
 import { useLanguage } from '../i18n/LanguageContext';
-import { BagType, BagMaterial, Trip, getUserPresetWeightLbs } from '../types/travel';
-import { X, Backpack, Briefcase, Luggage, User, Crown, AlertTriangle, Shield, Layers, Scale, Check } from 'lucide-react';
+import { BagType, BagMaterial, Trip, getUserPresetWeightLbs, getDefaultBagVolumeLiters, CHECKED_VOLUME_PRESETS } from '../types/travel';
+import { X, Backpack, Briefcase, Luggage, User, Crown, AlertTriangle, Shield, Layers, Scale, Check, Box } from 'lucide-react';
 import { TRIAL_CTA_LABEL, TRIAL_SECONDARY_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_SECONDARY_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
 
@@ -57,6 +57,9 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
   const [emptyBagWeight, setEmptyBagWeight] = useState<string>(
     String(getUserPresetWeightLbs(defaultInitialType, defaultMaterial))
   );
+  const [maxVolumeLiters, setMaxVolumeLiters] = useState<string>(
+    String(getDefaultBagVolumeLiters(defaultInitialType, defaultMaterial))
+  );
   const [label, setLabel] = useState(getDefaultNameForBag(familyMembers[0], defaultInitialType));
   const [assignedTo, setAssignedTo] = useState<string>(familyMembers[0] || defaultFallbackTraveler);
 
@@ -67,6 +70,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
     setMaterial(mat);
     const preset = getUserPresetWeightLbs(bagType, mat);
     setEmptyBagWeight(String(preset));
+    setMaxVolumeLiters(String(getDefaultBagVolumeLiters(bagType, mat)));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -86,7 +90,12 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
       ? parsedEmpty
       : getUserPresetWeightLbs(bagType, material);
 
-    addBagToTrip(trip.id, bagType, label, assignedTo, material, finalEmptyLbs);
+    const parsedVolume = parseFloat(maxVolumeLiters);
+    const finalVolumeLiters = !isNaN(parsedVolume) && parsedVolume > 0
+      ? Math.round(parsedVolume * 10) / 10
+      : getDefaultBagVolumeLiters(bagType, material);
+
+    addBagToTrip(trip.id, bagType, label, assignedTo, material, finalEmptyLbs, finalVolumeLiters);
     onClose();
   };
 
@@ -109,6 +118,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
     setBagType(type);
     const newPreset = getUserPresetWeightLbs(type, material);
     setEmptyBagWeight(String(newPreset));
+    setMaxVolumeLiters(String(getDefaultBagVolumeLiters(type, material)));
     setLabel(getDefaultNameForBag(assignedTo, type));
   };
 
@@ -342,7 +352,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
             <div className="pt-1 flex items-center justify-between gap-2 text-xs">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <Scale className="w-3 h-3 text-purple-600" />
-                <span>{isFr ? 'Poids à vide du bagage (tare) :' : 'Empty Suitcase Tare Weight:'}</span>
+                <span>{isFr ? 'Poids à vide estimé (tare) :' : 'Empty Suitcase Tare (est.):'}</span>
               </span>
               <div className="flex items-center gap-1">
                 <input
@@ -356,6 +366,54 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                 />
                 <span className="text-[11px] font-bold text-slate-400">{unitLb}</span>
               </div>
+            </div>
+
+            {/* Estimated Usable Volume Capacity (Litres) */}
+            <div className="pt-1 space-y-1.5 border-t border-purple-100/80 dark:border-purple-900/50">
+              <div className="flex items-center justify-between gap-2 text-xs">
+                <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
+                  <Box className="w-3 h-3 text-purple-600" />
+                  <span>{isFr ? 'Capacité utile estimée :' : 'Estimated Usable Volume:'}</span>
+                </span>
+                <div className="flex items-center gap-1">
+                  <input
+                    type="number"
+                    step="1"
+                    min="5"
+                    max="250"
+                    value={maxVolumeLiters}
+                    onChange={(e) => setMaxVolumeLiters(e.target.value)}
+                    className="w-16 h-7 px-2 text-center text-xs font-black rounded-lg border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
+                  />
+                  <span className="text-[11px] font-bold text-slate-400">L</span>
+                </div>
+              </div>
+              {bagType === 'CHECKED' && (
+                <div className="flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setMaxVolumeLiters(String(CHECKED_VOLUME_PRESETS.medium))}
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors cursor-pointer ${
+                      Number(maxVolumeLiters) === CHECKED_VOLUME_PRESETS.medium
+                        ? 'bg-purple-600 border-purple-600 text-white'
+                        : 'bg-white dark:bg-slate-800 border-purple-200 dark:border-purple-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {isFr ? '65 L (Moyen)' : '65 L (Medium)'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setMaxVolumeLiters(String(CHECKED_VOLUME_PRESETS.large))}
+                    className={`px-2 py-0.5 rounded-md text-[10px] font-bold border transition-colors cursor-pointer ${
+                      Number(maxVolumeLiters) === CHECKED_VOLUME_PRESETS.large
+                        ? 'bg-purple-600 border-purple-600 text-white'
+                        : 'bg-white dark:bg-slate-800 border-purple-200 dark:border-purple-800 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {isFr ? '85 L (Grand)' : '85 L (Large)'}
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

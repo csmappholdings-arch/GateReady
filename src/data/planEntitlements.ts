@@ -5,7 +5,7 @@ export const TRIAL_DROP_NOTE = 'After day 7 you drop to Free — nothing is char
 export const TRIAL_TERMS_EXACT =
   '7-day full Platinum trial auto-activates on free signup, no card. After day 7 you drop to Free — nothing is charged.';
 export const FEE_MATH_STATEMENT =
-  'One overweight bag fee is $100–$150. Silver is $19.99/year — one avoided fee pays for 5+ years of Silver.';
+  'One overweight bag fee is $100–$150. Silver is CA$19.99/year — one avoided fee pays for 5+ years of Silver.';
 export const FEE_MATH_YEARLY_FRAME =
   'Even if you only travel once a year, year-round Silver coverage pays for itself the moment it prevents one $100–$150 overweight bag fee.';
 
@@ -32,8 +32,8 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
     badge: 'Starter',
     monthlyPrice: 0,
     yearlyPrice: 0,
-    formattedMonthly: '$0',
-    formattedYearly: '$0',
+    formattedMonthly: 'CA$0',
+    formattedYearly: 'CA$0',
     travelersCount: 1,
     activeTripsCount: 1,
     maxBags: 2,
@@ -54,8 +54,8 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
     badge: 'Individual Travelers',
     monthlyPrice: 1.99,
     yearlyPrice: 19.99,
-    formattedMonthly: '$1.99',
-    formattedYearly: '$19.99',
+    formattedMonthly: 'CA$1.99',
+    formattedYearly: 'CA$19.99',
     travelersCount: 1,
     activeTripsCount: 2,
     maxBags: 999,
@@ -79,8 +79,8 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
     badge: 'Couples & Small Families',
     monthlyPrice: 3.99,
     yearlyPrice: 29.99,
-    formattedMonthly: '$3.99',
-    formattedYearly: '$29.99',
+    formattedMonthly: 'CA$3.99',
+    formattedYearly: 'CA$29.99',
     travelersCount: 2,
     activeTripsCount: 999,
     maxBags: 999,
@@ -100,8 +100,8 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
     badge: 'All-Inclusive',
     monthlyPrice: 4.99,
     yearlyPrice: 39.99,
-    formattedMonthly: '$4.99',
-    formattedYearly: '$39.99',
+    formattedMonthly: 'CA$4.99',
+    formattedYearly: 'CA$39.99',
     travelersCount: 999,
     activeTripsCount: 999,
     maxBags: 999,

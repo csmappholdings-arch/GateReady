@@ -300,8 +300,8 @@ export const TermsPage: React.FC = () => {
         <ul className="list-disc list-inside space-y-1 text-xs">
           <li>
             {isFr
-              ? 'Votre proche reçoit 1 mois gratuit du forfait Platinum (une valeur de 4,99 $) dès la vérification de son compte.'
-              : 'Your friend receives 1 free month of the Platinum Plan (a $4.99 value) upon verified account creation.'}
+              ? 'Votre proche reçoit 1 mois gratuit du forfait Platinum (une valeur de 4,99 $ CA) dès la vérification de son compte.'
+              : 'Your friend receives 1 free month of the Platinum Plan (a CA$4.99 value) upon verified account creation.'}
           </li>
           <li>
             {isFr

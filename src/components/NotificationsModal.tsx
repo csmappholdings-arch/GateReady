@@ -157,13 +157,22 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
   if (!isOpen) return null;
 
   const getTriggerLabel = (trigger: InAppNotification['trigger']) => {
-    if (!isFr) return trigger.replace('_', ' ');
+    if (!isFr) {
+      switch (trigger) {
+        case '14_DAYS': return '14-day alert';
+        case '7_DAYS': return '7-day alert';
+        case '3_DAYS': return '3-day alert';
+        case '24_HOURS': return '24-hour alert';
+        case 'DEPARTURE_DAY': return 'Departure-day alert';
+        default: return trigger.replace('_', ' ');
+      }
+    }
     switch (trigger) {
-      case '14_DAYS': return '14 JOURS';
-      case '7_DAYS': return '7 JOURS';
-      case '3_DAYS': return '3 JOURS';
-      case '24_HOURS': return '24 HEURES';
-      case 'DEPARTURE_DAY': return 'JOUR DU DÉPART';
+      case '14_DAYS': return 'Rappel 14 j';
+      case '7_DAYS': return 'Rappel 7 j';
+      case '3_DAYS': return 'Rappel 3 j';
+      case '24_HOURS': return 'Rappel 24 h';
+      case 'DEPARTURE_DAY': return 'Rappel jour J';
       default: return trigger.replace('_', ' ');
     }
   };
@@ -199,8 +208,14 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       status: resolveNotificationDisplayStatus(row, nowMs)
     }));
 
-  const scheduledActiveCount = scheduledAlerts.filter((a) => a.status === 'SCHEDULED').length;
-  const awaitingSignInCount = scheduledAlerts.filter((a) => a.status === 'NO_EMAIL').length;
+  const activeScheduledAlerts = scheduledAlerts.filter(
+    (a) => a.status === 'SCHEDULED' || a.status === 'NO_EMAIL'
+  );
+  const historyScheduledAlerts = scheduledAlerts.filter(
+    (a) => a.status !== 'SCHEDULED' && a.status !== 'NO_EMAIL'
+  );
+  const scheduledActiveCount = activeScheduledAlerts.filter((a) => a.status === 'SCHEDULED').length;
+  const awaitingSignInCount = activeScheduledAlerts.filter((a) => a.status === 'NO_EMAIL').length;
   const hasAnyListItems = notifications.length > 0 || scheduledAlerts.length > 0;
   const headerSubtitle = getRemindersHeaderStatus({
     isFr,
@@ -317,13 +332,59 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     ? (isFr
         ? `${scheduledActiveCount} ${scheduledActiveCount === 1 ? 'alerte courriel planifiée' : 'alertes courriel planifiées'}`
         : `${scheduledActiveCount} Scheduled Email ${scheduledActiveCount === 1 ? 'Alert' : 'Alerts'}`)
-    : awaitingSignInCount > 0
-      ? (isFr
-          ? `${awaitingSignInCount} ${awaitingSignInCount === 1 ? 'alerte courriel' : 'alertes courriel'} (connexion requise)`
-          : `${awaitingSignInCount} Email ${awaitingSignInCount === 1 ? 'Alert' : 'Alerts'} (Sign In Required)`)
-      : (isFr
-          ? `Historique des alertes courriel (${scheduledAlerts.length})`
-          : `Email Alert History (${scheduledAlerts.length})`);
+    : (isFr
+        ? `${awaitingSignInCount} ${awaitingSignInCount === 1 ? 'alerte courriel' : 'alertes courriel'} (connexion requise)`
+        : `${awaitingSignInCount} Email ${awaitingSignInCount === 1 ? 'Alert' : 'Alerts'} (Sign In Required)`);
+
+  const historySectionTitle = isFr
+    ? `Fenêtre passée et historique (${historyScheduledAlerts.length})`
+    : `Past Window & History (${historyScheduledAlerts.length})`;
+
+  const renderScheduledAlertRow = (item: ScheduledDepartureAlert) => {
+    const badge = getScheduleStatusBadge(item.status);
+    return (
+      <div
+        key={item.markKey}
+        className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-1.5 text-xs"
+      >
+        <div className="flex items-center justify-between gap-2">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 flex-wrap">
+              <span className="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[170px]">
+                {item.tripName}
+              </span>
+              <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
+                {getTriggerLabel(item.trigger)}
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
+              <Clock className="w-3 h-3 shrink-0" />
+              <span>
+                {item.status === 'SENT' && item.sentAt
+                  ? (isFr ? `Envoyé le ${formatAlertDateTime(item.sentAt)}` : `Sent ${formatAlertDateTime(item.sentAt)}`)
+                  : item.status === 'FAILED' && item.failedAt
+                    ? (isFr ? `Tentative le ${formatAlertDateTime(item.failedAt)}` : `Attempted ${formatAlertDateTime(item.failedAt)}`)
+                    : item.status === 'MISSED'
+                      ? (isFr ? `Prévu le ${formatAlertDateTime(item.scheduledAtIso)} (fenêtre passée)` : `Scheduled ${formatAlertDateTime(item.scheduledAtIso)} (past window)`)
+                      : formatAlertDateTime(item.scheduledAtIso)}
+              </span>
+              <span>·</span>
+              <span>{isFr ? 'Courriel' : 'Email'}</span>
+            </p>
+          </div>
+          <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${badge.cls}`}>
+            {badge.label}
+          </span>
+        </div>
+        {item.status === 'FAILED' && (
+          <p className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 rounded-lg px-2 py-1 flex items-start gap-1.5">
+            <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+            <span>{localizeFailureReason(item.failureReason)}</span>
+          </p>
+        )}
+      </div>
+    );
+  };
 
   return createPortal(
     <div
@@ -479,8 +540,8 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 ))
               )}
 
-              {/* Scheduled Server Email Departure Alerts */}
-              {scheduledAlerts.length > 0 && (
+              {/* Upcoming Scheduled Server Email Departure Alerts */}
+              {activeScheduledAlerts.length > 0 && (
                 <div className={notifications.length > 0 ? 'pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5' : 'space-y-2.5'}>
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5">
@@ -507,51 +568,30 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                   )}
 
                   <div className="space-y-1.5">
-                    {scheduledAlerts.map((item) => {
-                      const badge = getScheduleStatusBadge(item.status);
-                      return (
-                        <div
-                          key={item.markKey}
-                          className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-800/40 flex flex-col gap-1.5 text-xs"
-                        >
-                          <div className="flex items-center justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="flex items-center gap-1.5 flex-wrap">
-                                <span className="font-bold text-slate-800 dark:text-slate-100 truncate max-w-[170px]">
-                                  {item.tripName}
-                                </span>
-                                <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
-                                  {getTriggerLabel(item.trigger)}
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
-                                <Clock className="w-3 h-3 shrink-0" />
-                                <span>
-                                  {item.status === 'SENT' && item.sentAt
-                                    ? (isFr ? `Envoyé le ${formatAlertDateTime(item.sentAt)}` : `Sent ${formatAlertDateTime(item.sentAt)}`)
-                                    : item.status === 'FAILED' && item.failedAt
-                                      ? (isFr ? `Tentative le ${formatAlertDateTime(item.failedAt)}` : `Attempted ${formatAlertDateTime(item.failedAt)}`)
-                                      : item.status === 'MISSED'
-                                        ? (isFr ? `Prévu le ${formatAlertDateTime(item.scheduledAtIso)} (fenêtre passée)` : `Scheduled ${formatAlertDateTime(item.scheduledAtIso)} (past due)`)
-                                        : formatAlertDateTime(item.scheduledAtIso)}
-                                </span>
-                                <span>·</span>
-                                <span>{isFr ? 'Courriel' : 'Email'}</span>
-                              </p>
-                            </div>
-                            <span className={`px-2 py-0.5 rounded-lg text-[10px] font-bold shrink-0 ${badge.cls}`}>
-                              {badge.label}
-                            </span>
-                          </div>
-                          {item.status === 'FAILED' && (
-                            <p className="text-[11px] text-rose-700 dark:text-rose-300 bg-rose-50/90 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800/50 rounded-lg px-2 py-1 flex items-start gap-1.5">
-                              <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
-                              <span>{localizeFailureReason(item.failureReason)}</span>
-                            </p>
-                          )}
-                        </div>
-                      );
-                    })}
+                    {activeScheduledAlerts.map(renderScheduledAlertRow)}
+                  </div>
+                </div>
+              )}
+
+              {/* Past-Window, Sent, Failed & Paused History */}
+              {historyScheduledAlerts.length > 0 && (
+                <div className={notifications.length > 0 || activeScheduledAlerts.length > 0 ? 'pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2.5' : 'space-y-2.5'}>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5">
+                      <Clock className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+                      <h4 className="text-[11px] font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
+                        {historySectionTitle}
+                      </h4>
+                    </div>
+                    {activeScheduledAlerts.length === 0 && (
+                      <span className="text-[10px] text-slate-500 dark:text-slate-400 truncate max-w-[200px]">
+                        {hasEmail ? userEmail : (isFr ? 'Aucun courriel associé' : 'No email attached')}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    {historyScheduledAlerts.map(renderScheduledAlertRow)}
                   </div>
                 </div>
               )}

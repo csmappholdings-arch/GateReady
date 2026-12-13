@@ -102,8 +102,8 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
           </h3>
           <p className="text-xs text-purple-200/90 mt-1 max-w-sm mx-auto leading-relaxed">
             {isFr
-              ? 'Offrez à un ami 1 mois gratuit de GateReady Platinum (valeur de 4,99 $). Lorsqu’il crée un compte et se connecte, vous recevez tous les deux 1 mois de Platinum automatiquement crédité (valeur de 4,99 $ chacun) et suivi !'
-              : 'Give a friend 1 free month of GateReady Platinum ($4.99 value). When they create an account and sign in, you both get 1 month of Platinum automatically credited ($4.99 value each) and tracked!'}
+              ? 'Offrez à un ami 1 mois gratuit de GateReady Platinum (valeur de 4,99 $ CA). Lorsqu’il crée un compte et se connecte, vous recevez tous les deux 1 mois de Platinum automatiquement crédité (valeur de 4,99 $ CA chacun) et suivi !'
+              : 'Give a friend 1 free month of GateReady Platinum (CA$4.99 value). When they create an account and sign in, you both get 1 month of Platinum automatically credited (CA$4.99 value each) and tracked!'}
           </p>
         </div>
 
@@ -124,8 +124,8 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                 </h4>
                 <p className="text-xs text-slate-600 dark:text-slate-300 mt-1.5 max-w-sm mx-auto leading-relaxed">
                   {isFr
-                    ? 'Les crédits de parrainage sont liés exclusivement aux comptes authentifiés. Vous devez créer un compte et vous connecter afin d’appliquer et de suivre votre mois gratuit de Platinum (valeur de 4,99 $).'
-                    : 'Referral bonuses are tied strictly to authenticated accounts. You must create an account and sign in so the 1 Free Month of Platinum ($4.99 value) can be applied and accurately tracked.'}
+                    ? 'Les crédits de parrainage sont liés exclusivement aux comptes authentifiés. Vous devez créer un compte et vous connecter afin d’appliquer et de suivre votre mois gratuit de Platinum (valeur de 4,99 $ CA).'
+                    : 'Referral bonuses are tied strictly to authenticated accounts. You must create an account and sign in so the 1 Free Month of Platinum (CA$4.99 value) can be applied and accurately tracked.'}
                 </p>
               </div>
 
@@ -135,11 +135,11 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                   <p className="text-slate-700 dark:text-slate-200">
                     {isFr ? (
                       <>
-                        <strong className="text-slate-900 dark:text-white font-bold">Vos amis reçoivent 1 mois gratuit</strong> de GateReady Platinum (valeur de 4,99 $) dès qu’ils créent leur compte.
+                        <strong className="text-slate-900 dark:text-white font-bold">Vos amis reçoivent 1 mois gratuit</strong> de GateReady Platinum (valeur de 4,99 $ CA) dès qu’ils créent leur compte.
                       </>
                     ) : (
                       <>
-                        <strong className="text-slate-900 dark:text-white font-bold">Your friends get 1 month free</strong> of GateReady Platinum ($4.99 value) as soon as they create their account.
+                        <strong className="text-slate-900 dark:text-white font-bold">Your friends get 1 month free</strong> of GateReady Platinum (CA$4.99 value) as soon as they create their account.
                       </>
                     )}
                   </p>
@@ -311,11 +311,11 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                   <span>
                     {isFr ? (
                       <>
-                        <strong>Création de compte requise :</strong> lorsqu’ils créent un compte gratuit et se connectent, leur mois gratuit de Platinum (valeur de 4,99 $) est immédiatement appliqué.
+                        <strong>Création de compte requise :</strong> lorsqu’ils créent un compte gratuit et se connectent, leur mois gratuit de Platinum (valeur de 4,99 $ CA) est immédiatement appliqué.
                       </>
                     ) : (
                       <>
-                        <strong>Mandatory Account Creation:</strong> When they create a free account and sign in, their 1 Free Month of Platinum ($4.99 value) is immediately applied.
+                        <strong>Mandatory Account Creation:</strong> When they create a free account and sign in, their 1 Free Month of Platinum (CA$4.99 value) is immediately applied.
                       </>
                     )}
                   </span>
@@ -326,8 +326,8 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                   </span>
                   <span>
                     {isFr
-                      ? 'Vous recevez automatiquement 1 mois gratuit de Platinum (valeur de 4,99 $) par inscription, suivi avec un décompte actif jusqu’à l’expiration du mois.'
-                      : 'You automatically receive 1 Month of Free Platinum ($4.99 value) per signup, tracked with an active countdown until the month ends and is removed.'}
+                      ? 'Vous recevez automatiquement 1 mois gratuit de Platinum (valeur de 4,99 $ CA) par inscription, suivi avec un décompte actif jusqu’à l’expiration du mois.'
+                      : 'You automatically receive 1 Month of Free Platinum (CA$4.99 value) per signup, tracked with an active countdown until the month ends and is removed.'}
                   </span>
                 </div>
               </div>

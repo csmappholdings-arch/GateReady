@@ -198,8 +198,8 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
             {isFr
-              ? `Estimez vos frais ${guide.name} avant de réserver ou de passer à l’aéroport : 1er bagage enregistré ${fmt(guide.fees.firstCheckedFee)} (${firstBagContext}), 2e bagage ${fmt(guide.fees.secondCheckedFee)}, ${guide.fees.carryOnFee === 0 ? 'cabine incluse sur tarifs standards' : `cabine dès ${fmt(guide.fees.carryOnFee)}`} et supplément excédent +${fmt(guide.fees.overweightFee51to70lbs)} (${overweightTierLabel}).`
-              : `Calculate ${guide.name} bag costs before booking or heading to the airport: 1st checked bag ${fmt(guide.fees.firstCheckedFee)} (${firstBagContext}), 2nd checked bag ${fmt(guide.fees.secondCheckedFee)}, ${guide.fees.carryOnFee === 0 ? 'standard carry-on included free' : `carry-on from ${fmt(guide.fees.carryOnFee)}`}, and +${fmt(guide.fees.overweightFee51to70lbs)} overweight fee (${overweightTierLabel}).`}
+              ? `Estimez vos frais ${guide.name} avant de réserver ou de passer à l’aéroport : 1er bagage enregistré ${fmt(guide.fees.firstCheckedFee)} — ${firstBagContext}, 2e bagage ${fmt(guide.fees.secondCheckedFee)}, ${guide.fees.carryOnFee === 0 ? 'cabine incluse sur tarifs standards' : `cabine dès ${fmt(guide.fees.carryOnFee)}`} et supplément excédent +${fmt(guide.fees.overweightFee51to70lbs)} pour ${overweightTierLabel}.`
+              : `Calculate ${guide.name} bag costs before booking or heading to the airport: 1st checked bag ${fmt(guide.fees.firstCheckedFee)} — ${firstBagContext}; 2nd checked bag ${fmt(guide.fees.secondCheckedFee)}; ${guide.fees.carryOnFee === 0 ? 'standard carry-on included free' : `carry-on from ${fmt(guide.fees.carryOnFee)}`}; and +${fmt(guide.fees.overweightFee51to70lbs)} overweight fee for ${overweightTierLabel}.`}
           </p>
         </div>
       </section>

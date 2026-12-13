@@ -80,8 +80,20 @@ ${itemsText}${readOnlyShareUrl ? `\n\nRead-only link: ${readOnlyShareUrl}` : ''}
     setBusyAction(regenerate ? 'regenerate' : 'create');
     try {
       await createOrRegenerateShareLink(trip.id, { regenerate });
-    } catch (err: any) {
-      setLinkError(err?.message || (isFr ? 'Impossible de créer le lien.' : 'Failed to update link.'));
+    } catch (err) {
+      console.warn('Share packing list update failed:', err);
+      const safeError = !user
+        ? (isFr
+            ? 'Veuillez vous connecter pour créer un lien de partage en lecture seule.'
+            : 'Please sign in to create a read-only share link.')
+        : !isTripOwner
+        ? (isFr
+            ? 'Seul le propriétaire du voyage peut gérer ce lien de partage.'
+            : 'Only the trip owner can manage this share link.')
+        : (isFr
+            ? 'Impossible de mettre à jour le lien de partage pour le moment. Veuillez réessayer dans un instant.'
+            : 'Unable to update the share link right now. Please try again in a moment.');
+      setLinkError(safeError);
     } finally {
       setBusyAction(null);
     }
@@ -92,8 +104,13 @@ ${itemsText}${readOnlyShareUrl ? `\n\nRead-only link: ${readOnlyShareUrl}` : ''}
     setBusyAction('revoke');
     try {
       await revokeShareLink(trip.id);
-    } catch (err: any) {
-      setLinkError(err?.message || (isFr ? 'Impossible de révoquer le lien.' : 'Failed to revoke link.'));
+    } catch (err) {
+      console.warn('Share packing list revoke failed:', err);
+      setLinkError(
+        isFr
+          ? 'Impossible de révoquer le lien de partage pour le moment. Veuillez réessayer dans un instant.'
+          : 'Unable to revoke the share link right now. Please try again in a moment.'
+      );
     } finally {
       setBusyAction(null);
     }

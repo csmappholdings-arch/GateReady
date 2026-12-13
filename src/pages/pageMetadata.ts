@@ -155,7 +155,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker/',
-    title: 'Carry-On Size & Weight Checker (56 Policies) | GateReady',
+    title: 'Carry-On Size & Weight Checker (55+1) | GateReady',
     description: 'Check carry-on sizer dimensions, cabin weight caps, Basic/UltraBasic restrictions, and tare weight across 55 active airlines (+1 archived).',
     keywords: 'carry on size checker, carry on weight limit by airline, airline carry on sizer dimensions, personal item vs carry on, Air Canada WestJet Delta carry on limit',
     heading: 'Carry-On Size & Weight Checker',
@@ -164,7 +164,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/personal-item-checker': {
     path: '/personal-item-checker/',
-    title: 'Personal Item Size Checker (56 Airlines) | GateReady',
+    title: 'Personal Item Size Checker (55 Active + 1) | GateReady',
     description: 'Check if your backpack or tote fits underseat personal-item limits across 55 active airlines (+1 archived) in inches or cm before boarding.',
     keywords: 'personal item size checker, airline personal item dimensions, underseat bag sizer, Flair personal item size, WestJet UltraBasic personal item, Air Transat underseat bag, Sun Country personal item limit',
     heading: 'Personal-Item Size Checker (55 Active Airlines + 1 Archived)',
@@ -177,7 +177,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     description: 'Practical 7-day carry-on capsule packing list using the 5-4-3-2-1 method with item weights and suitcase tare math under 20–22 lb airline limits.',
     keywords: '7 day carry on packing list, 5-4-3-2-1 capsule wardrobe, one bag travel packing list, 7 day packing weight breakdown, carry on luggage weight math',
     heading: '7-Day Carry-On Packing List & Capsule Matrix',
-    subheading: 'Pack 40 outfits into one carry-on bag using GateReady’s 5-4-3-2-1 capsule matrix and tare weight math.',
+    subheading: 'Pack 60 outfits into one carry-on bag using GateReady’s 5-4-3-2-1 capsule matrix and tare weight math.',
     schemaType: 'FAQPage'
   },
   '/outfit-calculator': {

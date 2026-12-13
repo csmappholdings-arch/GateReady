@@ -163,7 +163,7 @@ export const JAL_CABIN_BREAKDOWN_FR: CabinBreakdownRow[] = [
 export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSectionData> = {
   flair: {
     heading: 'Limite de poids du bagage de cabine chez Flair Airlines',
-    verifiedDate: '27 novembre 2026',
+    verifiedDate: '26 novembre 2026',
     officialLimitText:
       'Flair Airlines applique une limite stricte de 22 lb (10 kg) pour le bagage de cabine payant en coffre supérieur (jusqu’à 21,5 x 15,5 x 9 po / 55 x 40 x 23 cm) et une limite de 15,5 lb (7 kg) pour votre article personnel gratuit sous le siège (17 x 13 x 6 po / 43 x 33 x 15 cm).',
     enforcementText:
@@ -1462,7 +1462,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   }
 
   if (id === 'flair') {
-    return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} en ligne sur les billets Bare Fare sur les vols Canada, É.-U. et Soleil (inclus avec les forfaits Bundle). Pour le 1er bagage enregistré (jusqu’à 50 lb / 23 kg et 62 po linéaires / 158 cm), les frais commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne sur Tarif Bare (${getBaselineFirstBagContext('flair', 'fr-CA')} ; ${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} excédent 51–70 lb). Vérifié le ${fees.lastVerified}.`;
+    return `Flair Airlines autorise un article personnel gratuit (sac personnel sous le siège) jusqu’à 17 x 13 x 6 po (43 x 33 x 15 cm), max 15,5 lb (7 kg). Un bagage de cabine en coffre supérieur (21,5 x 15,5 x 9 po / 55 x 40 x 23 cm, max 22 lb / 10 kg) commence à ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} en ligne sur les billets Bare Fare sur les vols Canada, É.-U. et Soleil (inclus avec les forfaits Bundle). Pour le 1er bagage enregistré (jusqu’à 50 lb / 23 kg et 62 po linéaires / 158 cm), les frais commencent à ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne — ${getBaselineFirstBagContext('flair', 'fr-CA')} ; ${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} excédent 51–70 lb. Vérifié le ${fees.lastVerified}.`;
   }
 
   if (id === 'westjet') {
@@ -1474,7 +1474,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
   }
 
   if (id === 'suncountry') {
-    return `La franchise Sun Country Airlines inclut un article personnel gratuit sous le siège jusqu’à ${limits.personalLimit.split(' — ')[0].trim()}. Le bagage de cabine en coffre supérieur (${limits.carryOnLimit.replace(' — FRAIS APPLICABLES', '')}) entraîne un supplément à partir d’env. 30 $ USD en ligne sur les billets sans options. Sur ${getBaselineFirstBagContext('suncountry', 'fr-CA')}, les frais de base pour le 1er bagage enregistré (jusqu’à 50 lb / 23 kg) sont de ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} selon le barème standard 51–70 lb, ~60 $ USD pour 51–60 lb en ligne). Vérifié le ${fees.lastVerified}.`;
+    return `La franchise Sun Country Airlines inclut un article personnel gratuit sous le siège jusqu’à ${limits.personalLimit.split(' — ')[0].trim()}. Le bagage de cabine en coffre supérieur jusqu’à ${limits.carryOnLimit.replace(' — FRAIS APPLICABLES', '')} entraîne un supplément à partir d’env. 30 $ USD en ligne sur les billets sans options. Sur ${getBaselineFirstBagContext('suncountry', 'fr-CA')}, les frais de base pour le 1er bagage enregistré (jusqu’à 50 lb / 23 kg) sont de ${formatAirlineFeeFr(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} en ligne (${formatAirlineFeeFr(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} pour le 2e ; +${formatAirlineFeeFr(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} selon le barème standard 51–70 lb, ~60 $ USD pour 51–60 lb en ligne). Vérifié le ${fees.lastVerified}.`;
   }
 
   if (id === 'finnair') {
@@ -1508,7 +1508,7 @@ export function buildAirlineDirectSummaryFr(guide: AirlineGuideItem): string {
     ? ` Les bagages de cabine en coffre entraînent des frais de ${formatAirlineFeeFr(fees.carryOnFee, fees.currencySymbol, fees.currency)} sur les billets sans options.`
     : '';
 
-  return `${name} autorise un bagage de cabine jusqu’à ${limits.carryOnLimit} et ${weightText}.${carryOnFeeNote} Chaque passager peut aussi apporter un article personnel gratuit sous le siège (${personalText}). Les frais de base pour le 1er bagage enregistré (${firstBagContext}) sont de ${firstChecked}, et les bagages pesant ${overweightRangeLabel} entraînent un supplément pour excédent de poids de ${overweightText}. Vérifié le ${fees.lastVerified}.`;
+  return `${name} autorise un bagage de cabine jusqu’à ${limits.carryOnLimit} et ${weightText}.${carryOnFeeNote} Chaque passager peut aussi apporter un article personnel gratuit sous le siège : ${personalText}. Les frais de base pour le 1er bagage enregistré — ${firstBagContext} — sont de ${firstChecked}, et les bagages pesant ${overweightRangeLabel} entraînent un supplément pour excédent de poids de ${overweightText}. Vérifié le ${fees.lastVerified}.`;
 }
 
 export function getLocalizedSplitBagUsdNotes(
@@ -1517,6 +1517,18 @@ export function getLocalizedSplitBagUsdNotes(
 ): { firstBagNote: string; secondBagNote: string } {
   const split = getSplitBagUsdNotes(feeData);
   const routeFareContext = getBaselineFirstBagContext(feeData.airlineId, lang);
+
+  if (feeData.airlineId === 'flair') {
+    return lang === 'en-CA'
+      ? {
+          firstBagNote: `${routeFareContext} · approx ~$36 USD (1st bag)`,
+          secondBagNote: 'approx ~$50 USD (2nd bag)'
+        }
+      : {
+          firstBagNote: `${routeFareContext} · env. ~36 $ USD (1er bagage)`,
+          secondBagNote: 'env. ~50 $ USD (2e bagage)'
+        };
+  }
 
   if (lang === 'en-CA') {
     const firstBagNote =

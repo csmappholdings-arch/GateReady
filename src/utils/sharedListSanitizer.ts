@@ -43,12 +43,17 @@ export function buildSharedPackingListPayload(
     }))
   }));
 
+  const validTravelTypes = ['PLANE', 'TRAIN', 'CAR', 'CRUISE', 'BUS'] as const;
+  const normalizedTravelType = (validTravelTypes as readonly string[]).includes(trip.travelType)
+    ? trip.travelType
+    : 'PLANE';
+
   return {
     token,
     ownerUid,
     tripId: trip.id,
     tripName: String(trip.name || 'Trip').slice(0, 200),
-    travelType: trip.travelType || 'PLANE',
+    travelType: normalizedTravelType,
     companyName: String(trip.companyName || '').slice(0, 200),
     ...(trip.destinationCity ? { destinationCity: String(trip.destinationCity).slice(0, 160) } : {}),
     ...(trip.departureDate ? { departureDate: String(trip.departureDate).slice(0, 32) } : {}),

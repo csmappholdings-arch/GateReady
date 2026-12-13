@@ -37,16 +37,23 @@ import {
 } from '../src/constants/uiLabels';
 import {
   computeBagWeightStatus,
+  computeBagVolumeStatus,
+  computeTripVolumeStatus,
   computeCombinedCabinWeightStatus,
   getBagWeightBreakdown,
+  getBagVolumeBreakdown,
   getCarrierCarryOnPolicy
 } from '../src/utils/bagWeightAnalysis';
 import {
   computeOutfitLadder,
   createDefaultRotationDays,
   computeRotationCounts,
-  buildCapsuleBagEntries
+  buildCapsuleBagEntries,
+  estimateOutfitCountsWeightLbs,
+  estimateOutfitCountsVolumeLiters,
+  computeOutfitTravelDayPackSummary
 } from '../src/utils/outfitLadder';
+import { createAirCanadaSampleTrip } from '../src/data/sampleTrip';
 import {
   buildSharedPackingListPayload,
   generateShareToken,
@@ -69,8 +76,9 @@ import { getAirlineCalculatorPath, getAirlineGuideByCalculatorSlug } from '../sr
 import { getPageHtmlContent } from '../src/pages/serverPagesHtml';
 import { STATIC_PAGES } from '../src/pages/pageMetadata';
 import { localizePath, stripLangPrefix, getAlternateUrls, type AppLang } from '../src/i18n/config';
-import { PLAN_DEFINITIONS } from '../src/data/planEntitlements';
+import { PLAN_DEFINITIONS, FEE_MATH_STATEMENT } from '../src/data/planEntitlements';
 import { PLAN_DEFINITIONS_FR } from '../src/i18n/appFr';
+import { FEE_MATH_STATEMENT_FR } from '../src/i18n/faqFr';
 import { resolveSingleHopCanonicalRedirect } from '../src/utils/canonicalRedirects';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import { getDaysUntilDeparture } from '../src/utils/countdown';
@@ -1505,6 +1513,284 @@ check('Dec 12 JetKit gap planning-layer features (outfit ladder, /outfit-calcula
   const frChangelogHtml = getPageHtmlContent('/fr/changelog/', 'fr-CA');
   assert.ok(enChangelogHtml?.bodyHtml.includes('Outfit-Count Ladder') && enChangelogHtml?.bodyHtml.includes('/outfit-calculator/'));
   assert.ok(frChangelogHtml?.bodyHtml.includes('/fr/outfit-calculator/') && frChangelogHtml?.bodyHtml.includes('Mes articles'));
+});
+
+// 25. Final Production Polish: CA$ / $ CA Pricing Clarity, Airline Count Wording, Redirects & CAD JSON-LD
+check('Final production polish (CA$ EN / $ CA FR pricing clarity, 55+1 airline wording, legacy redirects & CAD JSON-LD)', () => {
+  // 1. Authoritative PLAN_DEFINITIONS (EN) and PLAN_DEFINITIONS_FR (FR)
+  assert.equal(PLAN_DEFINITIONS.FREE.formattedMonthly, 'CA$0');
+  assert.equal(PLAN_DEFINITIONS.FREE.formattedYearly, 'CA$0');
+  assert.equal(PLAN_DEFINITIONS.SILVER.formattedMonthly, 'CA$1.99');
+  assert.equal(PLAN_DEFINITIONS.SILVER.formattedYearly, 'CA$19.99');
+  assert.equal(PLAN_DEFINITIONS.GOLD.formattedMonthly, 'CA$3.99');
+  assert.equal(PLAN_DEFINITIONS.GOLD.formattedYearly, 'CA$29.99');
+  assert.equal(PLAN_DEFINITIONS.PLATINUM.formattedMonthly, 'CA$4.99');
+  assert.equal(PLAN_DEFINITIONS.PLATINUM.formattedYearly, 'CA$39.99');
+  assert.ok(FEE_MATH_STATEMENT.includes('CA$19.99/year'));
+
+  assert.equal(PLAN_DEFINITIONS_FR.FREE.formattedMonthly, '0 $ CA');
+  assert.equal(PLAN_DEFINITIONS_FR.SILVER.formattedMonthly, '1,99 $ CA');
+  assert.equal(PLAN_DEFINITIONS_FR.SILVER.formattedYearly, '19,99 $ CA');
+  assert.equal(PLAN_DEFINITIONS_FR.GOLD.formattedMonthly, '3,99 $ CA');
+  assert.equal(PLAN_DEFINITIONS_FR.GOLD.formattedYearly, '29,99 $ CA');
+  assert.equal(PLAN_DEFINITIONS_FR.PLATINUM.formattedMonthly, '4,99 $ CA');
+  assert.equal(PLAN_DEFINITIONS_FR.PLATINUM.formattedYearly, '39,99 $ CA');
+  assert.ok(FEE_MATH_STATEMENT_FR.includes('19,99 $ CA/an'));
+
+  // 2. SSR EN pages (/, /pricing/, /terms/, /faq/) must use CA$ cleanly with zero CA$CA$ or missing-$ CA1.99
+  for (const route of ['/', '/pricing/', '/terms/', '/faq/']) {
+    const html = getPageHtmlContent(route, 'en-CA');
+    assert.ok(html, `Missing EN SSR HTML for ${route}`);
+    assert.equal(html.bodyHtml.includes('CA$CA$'), false, `${route} contains duplicated CA$CA$`);
+    assert.equal(/\bCA\d/.test(html.bodyHtml), false, `${route} contains malformed CA<digit> pricing`);
+    const text = html.bodyHtml.replace(/<[^>]+>/g, ' ');
+    assert.equal(
+      /(?<!CA)\$(?:1\.99|19\.99|3\.99|29\.99|4\.99|39\.99)\b/.test(text),
+      false,
+      `${route} contains bare EN subscription price without CA$`
+    );
+  }
+  const enPricing = getPageHtmlContent('/pricing/', 'en-CA')!;
+  const enHome = getPageHtmlContent('/', 'en-CA')!;
+  for (const expectedPrice of ['CA$0', 'CA$1.99', 'CA$19.99', 'CA$3.99', 'CA$29.99', 'CA$4.99', 'CA$39.99']) {
+    assert.ok(enPricing.bodyHtml.includes(expectedPrice), `/pricing/ missing ${expectedPrice}`);
+    assert.ok(enHome.bodyHtml.includes(expectedPrice), `/ missing ${expectedPrice}`);
+  }
+
+  // 3. SSR FR pages (/fr/, /fr/pricing/, /fr/terms/, /fr/faq/) must use $ CA cleanly
+  for (const route of ['/fr/', '/fr/pricing/', '/fr/terms/', '/fr/faq/']) {
+    const html = getPageHtmlContent(route, 'fr-CA');
+    assert.ok(html, `Missing FR SSR HTML for ${route}`);
+    const text = html.bodyHtml.replace(/<[^>]+>/g, ' ');
+    assert.equal(
+      /(?:1,99|19,99|3,99|29,99|4,99|39,99) \$(?!\s*CA)/.test(text),
+      false,
+      `${route} contains FR subscription price without $ CA`
+    );
+  }
+  const frPricing = getPageHtmlContent('/fr/pricing/', 'fr-CA')!;
+  const frHome = getPageHtmlContent('/fr/', 'fr-CA')!;
+  for (const expectedFrPrice of ['0 $ CA', '1,99 $ CA', '19,99 $ CA', '3,99 $ CA', '29,99 $ CA', '4,99 $ CA', '39,99 $ CA']) {
+    assert.ok(frPricing.bodyHtml.includes(expectedFrPrice), `/fr/pricing/ missing ${expectedFrPrice}`);
+    assert.ok(frHome.bodyHtml.includes(expectedFrPrice), `/fr/ missing ${expectedFrPrice}`);
+  }
+
+  // 4. Key EN/FR TSX pricing & referral components must not emit bare subscription prices
+  const pricingUiFiles = [
+    'src/components/Header.tsx',
+    'src/components/TravelDashboard.tsx',
+    'src/components/BaggageScreen.tsx',
+    'src/components/WalkthroughVideoModal.tsx',
+    'src/components/ReferralModal.tsx',
+    'src/components/AccountSyncModal.tsx',
+    'src/components/SubscriptionModal.tsx',
+    'src/pages/PricingPage.tsx',
+    'src/pages/TermsPage.tsx',
+    'src/App.tsx'
+  ];
+  for (const filePath of pricingUiFiles) {
+    const src = readRepoFile(filePath);
+    assert.equal(
+      /(?<!CA)\$(?:1\.99|19\.99|3\.99|29\.99|4\.99|39\.99)\b/.test(src),
+      false,
+      `${filePath} still contains bare subscription/referral price without CA$`
+    );
+    assert.equal(
+      /(?:1,99|19,99|3,99|29,99|4,99|39,99) \$(?!\s*CA)/.test(src),
+      false,
+      `${filePath} still contains FR subscription/referral price without $ CA`
+    );
+  }
+
+  // 5. Airline count wording consistency (55 active + 1 archived, zero misleading active "56 airlines")
+  assert.equal(ACTIVE_AIRLINE_COUNT, 55);
+  assert.equal(ARCHIVED_AIRLINE_COUNT, 1);
+  for (const filePath of [
+    'public/llms.txt',
+    'src/pages/PersonalItemCheckerPage.tsx',
+    'src/pages/serverGuidesHtml.ts',
+    'src/pages/AirlineGuidePage.tsx',
+    'src/pages/pageMetadata.ts',
+    'src/i18n/pagesFr.ts'
+  ]) {
+    const src = readRepoFile(filePath);
+    assert.equal(
+      /across 56 airlines\b|Across All 56 Airlines|Personal Item Size Checker \(56 Airlines\)|Comparez 56 compagnies/i.test(src),
+      false,
+      `${filePath} still implies 56 active airlines`
+    );
+  }
+
+  // 6. Legacy /plans & /checkout redirects (single-hop + query preservation)
+  const expectedRedirects: Array<[string, string | undefined, string]> = [
+    ['/plans', undefined, '/pricing/'],
+    ['/plans/', undefined, '/pricing/'],
+    ['/PLANS/', undefined, '/pricing/'],
+    ['/checkout', undefined, '/pricing/'],
+    ['/checkout/', undefined, '/pricing/'],
+    ['/checkout', '?tier=GOLD', '/pricing/?tier=GOLD'],
+    ['/fr/plans', undefined, '/fr/pricing/'],
+    ['/fr/plans/', undefined, '/fr/pricing/'],
+    ['/fr/checkout', undefined, '/fr/pricing/'],
+    ['/fr/checkout/', undefined, '/fr/pricing/']
+  ];
+  for (const [pathname, search, to] of expectedRedirects) {
+    assert.equal(resolveSingleHopCanonicalRedirect(pathname, search), to, `Redirect mismatch for ${pathname}${search || ''}`);
+  }
+  const redirectsFile = readRepoFile('public/_redirects');
+  assert.ok(redirectsFile.includes('/plans /pricing/ 301'));
+  assert.ok(redirectsFile.includes('/checkout /pricing/ 301'));
+  assert.ok(redirectsFile.includes('/fr/plans /fr/pricing/ 301'));
+  assert.ok(redirectsFile.includes('/fr/checkout /fr/pricing/ 301'));
+
+  // 7. Structured data JSON-LD offers are CAD only (zero USD)
+  for (const [pathKey, lang] of [
+    ['/', 'en-CA'],
+    ['/pricing', 'en-CA'],
+    ['/pricing', 'fr-CA']
+  ] as const) {
+    const graph = buildStructuredDataGraph(STATIC_PAGES[pathKey] || {
+      path: '/',
+      title: 'GateReady',
+      description: 'GateReady',
+      keywords: '',
+      heading: '',
+      subheading: ''
+    }, lang);
+    const json = JSON.stringify(graph);
+    assert.equal(json.includes('"USD"'), false, `JSON-LD for ${lang} ${pathKey} must not emit USD`);
+    if (pathKey === '/pricing') {
+      assert.ok(json.includes('"priceCurrency":"CAD"'), `JSON-LD for ${lang} /pricing must declare CAD`);
+    }
+  }
+});
+
+// 17. Outfit Ladder Layer 3 Rotation Parity, Site-Wide Litre Volume Model, YYZ->LHR Sample Trip, Share/Alerts & Flair Polish
+check('Layer 3 rotation parity, volume model (L) + rebalance headroom, YYZ->LHR demo, Share/Alerts, Flair & Dec 13 changelog', () => {
+  // A. Outfit ladder Layer 3 rotation & public/in-app parity across 2, 4, 5, and 7 nights
+  for (const nights of [2, 4, 5, 7]) {
+    const res = computeOutfitLadder({ nights, hasLaundry: false, tripType: 'casual' });
+    const rotation = createDefaultRotationDays(nights, res.counts);
+    const derived = computeRotationCounts(rotation, res.counts);
+    assert.deepEqual(derived, res.counts, `Rotation derived counts must match ladder counts at ${nights} nights`);
+    assert.equal(estimateOutfitCountsWeightLbs(derived), estimateOutfitCountsWeightLbs(res.counts));
+    assert.equal(estimateOutfitCountsVolumeLiters(derived), estimateOutfitCountsVolumeLiters(res.counts));
+  }
+  const sevenNight = computeOutfitLadder({ nights: 7, hasLaundry: false, tripType: 'casual' });
+  assert.equal(sevenNight.tier, '5-4-3-2-1');
+  assert.equal(sevenNight.combinationsCount, 60, '5 tops x 4 bottoms x 3 layers must equal 60 combinations');
+  const sevenPackSummary = computeOutfitTravelDayPackSummary(sevenNight.counts);
+  assert.equal(sevenPackSummary.totalVolumeL, 30.4);
+  assert.equal(sevenPackSummary.wornVolumeL, 7.5);
+  assert.equal(sevenPackSummary.packedVolumeL, 22.9);
+
+  // Check SSR /outfit-calculator/ & /fr/outfit-calculator/ emit 60 combinations
+  const outfitCalcEn = getPageHtmlContent('/outfit-calculator', 'en-CA');
+  const outfitCalcFr = getPageHtmlContent('/outfit-calculator', 'fr-CA');
+  assert.ok(outfitCalcEn?.bodyHtml.includes('60'), 'SSR EN /outfit-calculator/ must render 60 combinations');
+  assert.ok(outfitCalcFr?.bodyHtml.includes('60'), 'SSR FR /outfit-calculator/ must render 60 combinations');
+
+  // Check SSR /packing-list-7-day/ & /fr/packing-list-7-day/ emit 30.9 L / 7.5 L / 23.4 L worn deduction
+  const capsule7En = getPageHtmlContent('/packing-list-7-day', 'en-CA');
+  const capsule7Fr = getPageHtmlContent('/packing-list-7-day', 'fr-CA');
+  assert.ok(
+    capsule7En?.bodyHtml.includes('30.9') && capsule7En.bodyHtml.includes('7.5') && capsule7En.bodyHtml.includes('23.4'),
+    'SSR EN /packing-list-7-day/ must show 30.9 L total, 7.5 L worn, 23.4 L packed'
+  );
+  assert.ok(
+    capsule7Fr?.bodyHtml.includes('30,9') && capsule7Fr.bodyHtml.includes('7,5') && capsule7Fr.bodyHtml.includes('23,4'),
+    'SSR FR /packing-list-7-day/ must show 30,9 L total, 7,5 L worn, 23,4 L packed'
+  );
+
+  // B. Volume status & rebalance headroom lockout
+  const tightCarryOn: Bag = {
+    id: 'carry-tight',
+    type: 'CARRY_ON',
+    label: 'Carry-On Roller',
+    material: 'HARD_SHELL',
+    emptyBagWeightLbs: 7.0,
+    maxWeightLimitLbs: 35,
+    maxVolumeLiters: 35,
+    items: [
+      { id: 'heavy-coat', name: 'Winter Coat', location: 'Main', quantity: 1, isPacked: true, customWeightLbs: 15, customVolumeLiters: 34, category: 'Clothing' }
+    ]
+  };
+  const checkedOverweight: Bag = {
+    id: 'checked-heavy',
+    type: 'CHECKED',
+    label: 'Checked Bag',
+    material: 'HARD_SHELL',
+    emptyBagWeightLbs: 10.5,
+    maxWeightLimitLbs: 50,
+    maxVolumeLiters: 85,
+    items: [
+      { id: 'boots', name: 'Hiking Boots', location: 'Base', quantity: 1, isPacked: true, customWeightLbs: 42, customVolumeLiters: 8.0, category: 'Footwear' }
+    ]
+  };
+  const tightCarryVol = computeBagVolumeStatus(tightCarryOn, 'en-CA');
+  assert.equal(tightCarryVol.packedLiters, 34);
+  assert.equal(tightCarryVol.capacityLiters, 35);
+  const volumeLockedTrip: Trip = {
+    ...createAirCanadaSampleTrip('vol-lock-trip', 'en-CA'),
+    name: 'Volume Headroom Test',
+    bags: [tightCarryOn, checkedOverweight]
+  };
+  const blockedResult = computeRebalanceSuggestions(volumeLockedTrip, 'en-CA');
+  const moveIntoTightCarry = blockedResult.suggestedMoves.find((s) => s.destBagId === 'carry-tight');
+  assert.equal(moveIntoTightCarry, undefined, 'Rebalance must never suggest moving an 8 L item into a carry-on with only 1 L remaining volume');
+
+  // C. Canonical YYZ -> LHR 3-bag Sample Trip (EN + FR)
+  const sampleEn = createAirCanadaSampleTrip('test-demo', 'en-CA');
+  const sampleFr = createAirCanadaSampleTrip('test-demo', 'fr-CA');
+  assert.ok((sampleEn.destinationCity || '').includes('London (LHR)'), 'Sample trip EN destination must be London (LHR)');
+  assert.ok((sampleFr.destinationCity || '').includes('Londres (LHR)'), 'Sample trip FR destination must be Londres (LHR)');
+  assert.equal(sampleEn.bags.length, 3, 'Sample trip must include 3 realistic bags (Carry-On, Checked, Personal Item)');
+  const roller = sampleEn.bags.find((b) => b.type === 'CARRY_ON')!;
+  assert.equal(roller.emptyBagWeightLbs, 7.0);
+  const rollerVol = computeBagVolumeStatus(roller, 'en-CA');
+  assert.ok(rollerVol.packedLiters <= 35, 'Sample trip Carry-On volume must fit within 35 L');
+  const sampleVolSummary = computeTripVolumeStatus(sampleEn, 'en-CA');
+  assert.ok(sampleVolSummary.totalPackedLiters > 0 && sampleVolSummary.bagVolumes.length === 3);
+
+  // D. Share dialog error sanitization, Firestore personal item volumeLiters, and Alerts Bell separation
+  const shareSrc = readRepoFile('src/components/SharePackingListModal.tsx');
+  assert.equal(/err\?\.message/.test(shareSrc), false, 'SharePackingListModal must never surface raw err?.message in UI');
+  const firebaseSrc = readRepoFile('src/lib/firebase.ts');
+  assert.ok(firebaseSrc.includes('volumeLiters'), 'firebase.ts must persist optional volumeLiters on PersonalItem');
+  const notifSrc = readRepoFile('src/components/NotificationsModal.tsx');
+  assert.ok(notifSrc.includes('14-day alert') && notifSrc.includes('Rappel 14 j'), 'NotificationsModal must use clean EN/FR cadence labels');
+  assert.ok(notifSrc.includes('activeScheduledAlerts') && notifSrc.includes('historyScheduledAlerts'), 'NotificationsModal must separate active vs past-window alerts');
+
+  // E. Flair EN/FR cleanups (zero double parens, consistent verified date, accurate 1st/2nd bag USD notes)
+  const flair = getAirlineGuideById('flair')!;
+  const flairGuideEn = getPageHtmlContent(flair.canonicalPath, 'en-CA');
+  const flairGuideFr = getPageHtmlContent(flair.canonicalPath, 'fr-CA');
+  const flairCalcEn = getPageHtmlContent(getAirlineCalculatorPath(flair), 'en-CA');
+  const flairCalcFr = getPageHtmlContent(getAirlineCalculatorPath(flair), 'fr-CA');
+  for (const [label, page] of [
+    ['Flair EN guide', flairGuideEn],
+    ['Flair FR guide', flairGuideFr],
+    ['Flair EN calc', flairCalcEn],
+    ['Flair FR calc', flairCalcFr]
+  ] as const) {
+    assert.ok(page, `${label} SSR HTML missing`);
+    assert.equal(/\)\)/.test(page!.bodyHtml), false, `${label} must not emit double closing parens`);
+  }
+  assert.equal(flairGuideEn!.bodyHtml.includes('November 27, 2026'), false, 'Flair EN guide must consistently show November 26, 2026');
+  assert.equal(flairGuideFr!.bodyHtml.includes('27 novembre 2026'), false, 'Flair FR guide must consistently show 26 novembre 2026');
+  const flairSplitEn = getLocalizedSplitBagUsdNotes(flair.fees, 'en-CA');
+  const flairSplitFr = getLocalizedSplitBagUsdNotes(flair.fees, 'fr-CA');
+  assert.equal(flairSplitEn.firstBagNote.includes('carry-on'), false, 'Flair 1st checked bag note must not mention carry-on');
+  assert.ok(flairSplitEn.secondBagNote.includes('2nd bag'), 'Flair 2nd checked bag EN note must describe 2nd bag');
+  assert.ok(flairSplitFr.secondBagNote.includes('2e bagage'), 'Flair 2nd checked bag FR note must describe 2e bagage');
+
+  // F. Dec 13 Changelog present in React & SSR EN + FR
+  const changelogSrc = readRepoFile('src/pages/ChangelogPage.tsx');
+  assert.ok(changelogSrc.includes('December 13, 2026') && changelogSrc.includes('13 décembre 2026'), 'ChangelogPage must include Dec 13 EN+FR entries');
+  const enChangelog = getPageHtmlContent('/changelog', 'en-CA');
+  const frChangelog = getPageHtmlContent('/changelog', 'fr-CA');
+  assert.ok(enChangelog?.bodyHtml.includes('December 13, 2026'), 'SSR EN changelog must include Dec 13 entry');
+  assert.ok(frChangelog?.bodyHtml.includes('13 décembre 2026'), 'SSR FR changelog must include Dec 13 entry');
 });
 
 let failed = 0;

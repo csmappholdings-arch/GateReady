@@ -32,7 +32,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'How does the referral program work?',
-    answer: `GateReady has a straightforward, transparent referral program: Share your unique referral link with fellow travelers. When your friend signs up for a free account, they immediately receive 1 free month of the Platinum Plan (a $4.99 value). You also receive 1 free month of Platinum credited automatically to your account. Neither you nor your friend needs to enter a payment card or buy a plan to receive the referral credit.`
+    answer: `GateReady has a straightforward, transparent referral program: Share your unique referral link with fellow travelers. When your friend signs up for a free account, they immediately receive 1 free month of the Platinum Plan (a CA$4.99 value). You also receive 1 free month of Platinum credited automatically to your account. Neither you nor your friend needs to enter a payment card or buy a plan to receive the referral credit.`
   },
   {
     question: 'How do I cancel a subscription, and how does the 14-day guarantee work?',
@@ -167,27 +167,28 @@ export interface CapsulePackingItem {
   item: string;
   quantity: number;
   unitWeightLbs: number;
+  unitVolumeLiters: number;
   notes: string;
 }
 
 export const PACKING_7_DAY_CAPSULE: CapsulePackingItem[] = [
-  { category: 'Tops (5)', item: 'Breathable T-Shirts / Polos / Blouses', quantity: 5, unitWeightLbs: 0.4, notes: 'Quick-dry or neutral colors mix with every bottom' },
-  { category: 'Bottoms (4)', item: 'Travel Chinos, Jeans & Shorts / Skirts', quantity: 4, unitWeightLbs: 1.0, notes: 'Wear the heaviest pair (jeans) on the plane' },
-  { category: 'Layers (3)', item: 'Packable Jacket, Cardigan & Sweater', quantity: 3, unitWeightLbs: 0.9, notes: 'Wear outerwear onto the aircraft to save bag weight' },
-  { category: 'Footwear (2)', item: 'Walking Sneakers + Casual Dinner Shoes', quantity: 2, unitWeightLbs: 1.6, notes: 'Wear heaviest sneakers on travel day; pack lighter pair inside' },
-  { category: 'Essentials (1+)', item: 'Undergarments & Socks (7 pairs)', quantity: 7, unitWeightLbs: 0.12, notes: 'Roll or store in a single compression cube' },
-  { category: 'TSA Liquids', item: '3-1-1 Quart Bag (Shampoo, Toothpaste, Cleanser ≤ 3.4 oz)', quantity: 1, unitWeightLbs: 1.1, notes: 'Kept accessible at top of bag for screening' },
-  { category: 'Tech & Docs', item: 'Passport, Charger, Adapter & Power Bank', quantity: 1, unitWeightLbs: 1.4, notes: 'Lithium power banks must travel in cabin carry-on, never checked' }
+  { category: 'Tops (5)', item: 'Breathable T-Shirts / Polos / Blouses', quantity: 5, unitWeightLbs: 0.4, unitVolumeLiters: 1.2, notes: 'Quick-dry or neutral colors mix with every bottom' },
+  { category: 'Bottoms (4)', item: 'Travel Chinos, Jeans & Shorts / Skirts', quantity: 4, unitWeightLbs: 1.0, unitVolumeLiters: 1.8, notes: 'Wear the heaviest pair (jeans) on the plane (~1.8 L saved)' },
+  { category: 'Layers (3)', item: 'Packable Jacket, Cardigan & Sweater', quantity: 3, unitWeightLbs: 0.9, unitVolumeLiters: 2.2, notes: 'Wear outerwear onto the aircraft to save bag weight & ~2.2 L' },
+  { category: 'Footwear (2)', item: 'Walking Sneakers + Casual Dinner Shoes', quantity: 2, unitWeightLbs: 1.6, unitVolumeLiters: 3.5, notes: 'Wear heaviest sneakers on travel day (~3.5 L saved); pack lighter pair' },
+  { category: 'Essentials (1+)', item: 'Undergarments & Socks (7 pairs)', quantity: 7, unitWeightLbs: 0.12, unitVolumeLiters: 0.3, notes: 'Roll or store in a single compression cube' },
+  { category: 'TSA Liquids', item: '3-1-1 Quart Bag (Shampoo, Toothpaste, Cleanser ≤ 3.4 oz)', quantity: 1, unitWeightLbs: 1.1, unitVolumeLiters: 1.0, notes: 'Kept accessible at top of bag for screening' },
+  { category: 'Tech & Docs', item: 'Passport, Charger, Adapter & Power Bank', quantity: 1, unitWeightLbs: 1.4, unitVolumeLiters: 1.0, notes: 'Lithium power banks must travel in cabin carry-on, never checked' }
 ];
 
 export const PACKING_LIST_7_DAY_FAQS: PlainFaqItem[] = [
   {
     question: 'What is the 5-4-3-2-1 packing method for a 7-day carry-on trip?',
-    answer: 'The 5-4-3-2-1 capsule packs 5 tops, 4 bottoms, 3 layering pieces, 2 pairs of shoes, and 1 swimwear or dressy set (plus 7 pairs of socks and underwear). Multiplying tops by bottoms by layers yields up to 40 distinct outfit combinations from just 14 core clothing items.'
+    answer: 'The 5-4-3-2-1 capsule packs 5 tops, 4 bottoms, 3 layering pieces, 2 pairs of shoes, and 1 swimwear or dressy set (plus 7 pairs of socks and underwear). Multiplying tops by bottoms by layers yields up to 60 distinct outfit combinations from just 14 core clothing items.'
   },
   {
-    question: 'How much does a 7-day carry-on capsule weigh with suitcase tare included?',
-    answer: 'The 5-4-3-2-1 capsule table totals 15.2 lbs before travel-day worn items. Wearing your heaviest sneakers, jeans, and outerwear on the plane removes ~3.5 lbs, leaving ~11.7 lbs packed inside the bag. Combined with a 5.5 lb fabric carry-on (17.2 lbs gross) or 7.0 lb hard-shell spinner (18.7 lbs gross), it stays well under 20 to 22 lb airline cabin caps.'
+    question: 'How much does a 7-day carry-on capsule weigh and pack by volume?',
+    answer: 'The 5-4-3-2-1 capsule table totals ~15.2 lbs and ~30.9 L estimated volume before travel-day worn items. Wearing your heaviest sneakers, jeans, and outerwear on the plane removes ~3.5 lbs and ~7.5 L, leaving ~11.7 lbs and ~23.4 L estimated packed inside the bag—fitting at ~62% of a 38 L fabric carry-on (17.2 lbs gross with 5.5 lb tare) or ~67% of a 35 L hard-shell spinner (18.7 lbs gross with 7.0 lb tare), well under 20 to 22 lb airline cabin caps.'
   },
   {
     question: 'What if my airline limits carry-ons to 15.4 lbs (7 kg)?',

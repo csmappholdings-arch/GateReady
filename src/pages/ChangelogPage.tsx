@@ -18,6 +18,48 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 13 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              13 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Modèle de volume (L), rotation 3e couche, démo YYZ → LHR, liens de partage et finition Flair
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Modèle complet de volume estimé en litres (L) et rééquilibrage conscient de l’espace</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Ajout d’estimations de volume (L) sur les bagages (coque rigide vs sac souple), les articles, Mes articles et la déduction portée au départ sur la liste capsule 7 jours (30,9 L au total &minus; 7,5 L portés = 23,4 L estimés dans la valise). Les suggestions de rééquilibrage vérifient désormais l’espace volumétrique disponible du bagage cible sans jamais dépasser le plafond de poids ni les règles de liquides.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Parité de la 3e couche de l’échelle de tenues et nouveau voyage démo YYZ → LHR</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Correction de la rotation quotidienne pour inclure toutes les couches du palier actif (60 combinaisons en 5-4-3-2-1, comptes et poids identiques entre l’application et /fr/outfit-calculator/ à 2, 4, 5 et 7 nuits), et refonte du voyage démo d’accueil à 3 bagages (Toronto YYZ &rarr; Londres LHR, tare réaliste de 7,0 lb sur la valise cabine, 1 article sur la soute pour illustrer un rééquilibrage sûr en un clic).
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Fiabilité des liens de partage, libellés des rappels de départ et guide Flair Airlines</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Résolution d’un conflit de concurrence sur l’horodatage de création lors de la publication des liens de partage en lecture seule avec messages d’erreur simplifiés, séparation claire des rappels planifiés et des envois passés (ex. « Rappel 14 j ») dans la cloche de l’en-tête, et harmonisation des dates vérifiées, parenthèses et notes USD par rangée sur Flair Airlines.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 12 décembre 2026 */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -396,6 +438,48 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Dec 13, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 13, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Litre Volume Model, 3rd-Layer Rotation Parity, YYZ → LHR Demo, Share Reliability &amp; Flair Polish
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Site-Wide Estimated Volume (L) Tracking &amp; Volume-Aware Rebalancing</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Added estimated packing volume in litres across bags (hard-shell vs soft-sided fill limits), checklist items, custom My Items weights/volumes, and worn travel-day deductions on the 7-day capsule (30.9 L total &minus; 7.5 L worn = 23.4 L packed). Auto-rebalance checks receiving bag volume headroom alongside weight limits and TSA liquids compliance.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Outfit Ladder 3rd-Layer Rotation Fix &amp; 3-Bag YYZ → LHR Sample Trip</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Fixed daily capsule rotation so multi-day trips cycle every layer in the tier (60 combinations for 5-4-3-2-1, matching /outfit-calculator/ across 2, 4, 5, and 7 nights in EN and FR), and refreshed the interactive homepage demo and sample trip to a realistic 3-bag Toronto YYZ &rarr; London LHR itinerary with a 7.0 lb roller tare weight and safe 1-click rebalance.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Share-Link Write Race Fix, Clean Alerts Bell Sections &amp; Flair Guide Copy Polish</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Fixed a concurrent write race on share-link creation timestamps and sanitized share dialog error messages, partitioned header Departure Reminders cleanly between active alerts (e.g., &ldquo;14-day alert&rdquo;) and past-window history, and cleaned Flair Airlines guide verified-date parity, nested parentheses, and per-row checked bag USD notes.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Dec 12, 2026 */}

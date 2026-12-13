@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
-import { Trip, Bag, BagType, BagMaterial, WeightUnit, DepartureReminder, JoinedOwner, PersonalItem, TripOutfitPlan, getBagEmptyWeightLbs, getUpdatedBagLabelForType, TravelType } from '../types/travel';
+import { Trip, Bag, BagType, BagMaterial, WeightUnit, DepartureReminder, JoinedOwner, PersonalItem, TripOutfitPlan, getBagEmptyWeightLbs, getDefaultBagVolumeLiters, getUpdatedBagLabelForType, TravelType } from '../types/travel';
 import { initialTrips } from '../data/seedTrips';
 import { getDefaultDepartureReminders } from '../data/defaultReminders';
 import { useAuth } from './AuthContext';
@@ -96,7 +96,8 @@ interface PackingContextType {
     quantity: number,
     packedFor?: string,
     customWeightLbs?: number,
-    personalItemId?: string
+    personalItemId?: string,
+    customVolumeLiters?: number
   ) => void;
   toggleItemPacked: (tripId: string, bagId: string, itemId: string) => void;
   removeItem: (tripId: string, bagId: string, itemId: string) => void;
@@ -110,11 +111,13 @@ interface PackingContextType {
     mergeIntoItemId?: string
   ) => void;
   updateItemCustomWeight: (tripId: string, bagId: string, itemId: string, customWeightLbs: number | undefined) => void;
+  updateItemCustomVolume: (tripId: string, bagId: string, itemId: string, customVolumeLiters: number | undefined) => void;
   updateItemQuantity: (tripId: string, bagId: string, itemId: string, quantity: number) => void;
   updateItemPacker: (tripId: string, bagId: string, itemId: string, packedFor: string) => void;
   updateTripDetails: (
     tripId: string,
-    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>
+    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>,
+    options?: { skipShareSync?: boolean }
   ) => Promise<Trip>;
   personalItems: PersonalItem[];
   personalItemsLoading: boolean;
@@ -122,6 +125,7 @@ interface PackingContextType {
     id?: string;
     name: string;
     weightLbs: number;
+    volumeLiters?: number;
     category?: string;
     notes?: string;
   }) => Promise<PersonalItem>;
@@ -138,7 +142,7 @@ interface PackingContextType {
   updateBag: (
     tripId: string,
     bagId: string,
-    updates: Partial<Pick<Bag, 'label' | 'type' | 'assignedTo' | 'maxWeightLimitLbs' | 'material' | 'emptyBagWeightLbs'>>
+    updates: Partial<Pick<Bag, 'label' | 'type' | 'assignedTo' | 'maxWeightLimitLbs' | 'material' | 'emptyBagWeightLbs' | 'maxVolumeLiters'>>
   ) => void;
   addBagToTrip: (
     tripId: string, 
@@ -146,7 +150,8 @@ interface PackingContextType {
     label: string, 
     assignedTo?: string, 
     material?: BagMaterial, 
-    emptyBagWeightLbs?: number
+    emptyBagWeightLbs?: number,
+    maxVolumeLiters?: number
   ) => void;
   removeBagFromTrip: (tripId: string, bagId: string) => void;
   addFamilyMember: (tripId: string, memberName: string) => void;
@@ -1085,6 +1090,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const newBags: Bag[] = resolvedBagConfig.map((cfg, idx) => {
       const mat: BagMaterial = (cfg as any).material || (cfg.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL');
       const emptyLbs: number = (cfg as any).emptyBagWeightLbs ?? getBagEmptyWeightLbs({ type: cfg.type, material: mat });
+      const volLiters: number = (cfg as any).maxVolumeLiters ?? getDefaultBagVolumeLiters(cfg.type, mat);
       return {
         id: `bag-${Date.now()}-${idx}`,
         type: cfg.type,
@@ -1093,7 +1099,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         material: mat,
         emptyBagWeightLbs: emptyLbs,
         items: [],
-        maxWeightLimitLbs: cfg.type === 'CHECKED' ? 50 : cfg.type === 'CARRY_ON' ? 22 : 15
+        maxWeightLimitLbs: cfg.type === 'CHECKED' ? 50 : cfg.type === 'CARRY_ON' ? 22 : 15,
+        maxVolumeLiters: volLiters
       };
     });
 
@@ -1285,7 +1292,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     quantity: number,
     packedFor?: string,
     customWeightLbs?: number,
-    personalItemId?: string
+    personalItemId?: string,
+    customVolumeLiters?: number
   ) => {
     if (!name.trim()) return;
 
@@ -1303,6 +1311,9 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           packedFor: targetPacker,
           ...(typeof customWeightLbs === 'number' && Number.isFinite(customWeightLbs) && customWeightLbs >= 0
             ? { customWeightLbs }
+            : {}),
+          ...(typeof customVolumeLiters === 'number' && Number.isFinite(customVolumeLiters) && customVolumeLiters >= 0
+            ? { customVolumeLiters }
             : {}),
           ...(personalItemId ? { personalItemId } : {})
         };
@@ -1454,6 +1465,26 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     }));
   };
 
+  const updateItemCustomVolume = (
+    tripId: string,
+    bagId: string,
+    itemId: string,
+    customVolumeLiters: number | undefined
+  ) => {
+    applyTripMutation(tripId, (trip) => ({
+      ...trip,
+      bags: trip.bags.map((bag) => {
+        if (bag.id !== bagId) return bag;
+        return {
+          ...bag,
+          items: bag.items.map((item) =>
+            item.id === itemId ? { ...item, customVolumeLiters } : item
+          )
+        };
+      })
+    }));
+  };
+
   const updateItemQuantity = (
     tripId: string,
     bagId: string,
@@ -1505,12 +1536,17 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     label: string, 
     assignedTo?: string, 
     material?: BagMaterial, 
-    emptyBagWeightLbs?: number
+    emptyBagWeightLbs?: number,
+    maxVolumeLiters?: number
   ) => {
     const trip = tripsRef.current.find((t) => t.id === tripId) || sharedTripsRef.current.find((t) => t.id === tripId);
     const defaultOwner = assignedTo || trip?.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
     const mat: BagMaterial = material || (type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL');
     const emptyLbs: number = emptyBagWeightLbs ?? getBagEmptyWeightLbs({ type, material: mat });
+    const volLiters: number =
+      typeof maxVolumeLiters === 'number' && Number.isFinite(maxVolumeLiters) && maxVolumeLiters > 0
+        ? Math.round(maxVolumeLiters * 10) / 10
+        : getDefaultBagVolumeLiters(type, mat);
     const newBag: Bag = {
       id: 'bag-' + Date.now(),
       type,
@@ -1519,7 +1555,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       material: mat,
       emptyBagWeightLbs: emptyLbs,
       items: [],
-      maxWeightLimitLbs: type === 'CHECKED' ? 50 : type === 'CARRY_ON' ? 22 : 15
+      maxWeightLimitLbs: type === 'CHECKED' ? 50 : type === 'CARRY_ON' ? 22 : 15,
+      maxVolumeLiters: volLiters
     };
 
     applyTripMutation(tripId, (t) => ({
@@ -1582,7 +1619,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateTripDetails = async (
     tripId: string,
-    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>
+    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>,
+    options?: { skipShareSync?: boolean }
   ): Promise<Trip> => {
     const isSharedTrip = sharedTripsRef.current.some((t) => t.id === tripId);
     let targetTrip =
@@ -1672,6 +1710,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       try {
         await saveTripToCloud(targetOwnerUid, updated);
         if (
+          !options?.skipShareSync &&
           updated.shareToken &&
           isValidShareTokenFormat(updated.shareToken) &&
           targetOwnerUid === user.uid
@@ -1746,7 +1785,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const updateBag = (
     tripId: string,
     bagId: string,
-    updates: Partial<Pick<Bag, 'label' | 'type' | 'assignedTo' | 'maxWeightLimitLbs' | 'material' | 'emptyBagWeightLbs'>>
+    updates: Partial<Pick<Bag, 'label' | 'type' | 'assignedTo' | 'maxWeightLimitLbs' | 'material' | 'emptyBagWeightLbs' | 'maxVolumeLiters'>>
   ) => {
     applyTripMutation(tripId, (trip) => ({
       ...trip,
@@ -1754,13 +1793,26 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         if (b.id !== bagId) return b;
         let resolvedMaxWeight = updates.maxWeightLimitLbs !== undefined ? updates.maxWeightLimitLbs : b.maxWeightLimitLbs;
         let resolvedLabel = updates.label !== undefined ? updates.label.trim() : b.label;
+        const nextType = updates.type !== undefined ? updates.type : b.type;
+        const nextMat = updates.material !== undefined ? updates.material : b.material;
+        let resolvedMaxVolume = updates.maxVolumeLiters !== undefined ? updates.maxVolumeLiters : b.maxVolumeLiters;
         if (updates.type !== undefined && updates.type !== b.type) {
           if (updates.maxWeightLimitLbs === undefined || (updates.type !== 'CHECKED' && (resolvedMaxWeight ?? 0) >= 40)) {
             resolvedMaxWeight = updates.type === 'CHECKED' ? 50 : updates.type === 'CARRY_ON' ? 22 : 15;
           }
+          if (updates.maxVolumeLiters === undefined) {
+            resolvedMaxVolume = getDefaultBagVolumeLiters(updates.type, nextMat);
+          }
           if (updates.label === undefined) {
             resolvedLabel = getUpdatedBagLabelForType(b.label, updates.type);
           }
+        } else if (
+          updates.material !== undefined &&
+          updates.material !== b.material &&
+          updates.maxVolumeLiters === undefined &&
+          (b.maxVolumeLiters === undefined || b.maxVolumeLiters === getDefaultBagVolumeLiters(b.type, b.material))
+        ) {
+          resolvedMaxVolume = getDefaultBagVolumeLiters(nextType, updates.material);
         }
         return {
           ...b,
@@ -1768,6 +1820,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ...(updates.type !== undefined ? { type: updates.type } : {}),
           ...(updates.assignedTo !== undefined ? { assignedTo: updates.assignedTo } : {}),
           ...(resolvedMaxWeight !== undefined ? { maxWeightLimitLbs: resolvedMaxWeight } : {}),
+          ...(resolvedMaxVolume !== undefined ? { maxVolumeLiters: resolvedMaxVolume } : {}),
           ...(updates.material !== undefined ? { material: updates.material } : {}),
           ...(updates.emptyBagWeightLbs !== undefined ? { emptyBagWeightLbs: updates.emptyBagWeightLbs } : {})
         };
@@ -1879,6 +1932,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     id?: string;
     name: string;
     weightLbs: number;
+    volumeLiters?: number;
     category?: string;
     notes?: string;
   }): Promise<PersonalItem> => {
@@ -1890,6 +1944,10 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       throw new Error(isFr ? 'Veuillez entrer un nom d’article.' : 'Please enter an item name.');
     }
     const cleanWeight = Math.max(0, Math.min(500, Number(input.weightLbs) || 0));
+    const cleanVolume =
+      typeof input.volumeLiters === 'number' && Number.isFinite(input.volumeLiters) && input.volumeLiters >= 0
+        ? Math.max(0, Math.min(500, Math.round(input.volumeLiters * 10) / 10))
+        : undefined;
     const nowIso = new Date().toISOString();
     const existing = input.id ? personalItems.find((i) => i.id === input.id) : undefined;
     const itemId = existing?.id || input.id || `pitem-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
@@ -1899,6 +1957,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       userId: user.uid,
       name: cleanName,
       weightLbs: cleanWeight,
+      ...(cleanVolume !== undefined ? { volumeLiters: cleanVolume } : {}),
       ...(input.category?.trim() ? { category: input.category.trim() } : {}),
       ...(input.notes?.trim() ? { notes: input.notes.trim() } : {}),
       createdAt: existing?.createdAt || nowIso,
@@ -1916,7 +1975,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
     await savePersonalItemToCloud(user.uid, nextItem);
 
-    // Sync edited weight/name across any packed items referencing this personal item ID
+    // Sync edited weight/volume/name across any packed items referencing this personal item ID
     const affectedTrips = tripsRef.current.filter((t) =>
       t.bags.some((b) => b.items.some((it) => it.personalItemId === itemId))
     );
@@ -1927,7 +1986,12 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           ...bag,
           items: bag.items.map((it) =>
             it.personalItemId === itemId
-              ? { ...it, name: nextItem.name, customWeightLbs: nextItem.weightLbs }
+              ? {
+                  ...it,
+                  name: nextItem.name,
+                  customWeightLbs: nextItem.weightLbs,
+                  ...(nextItem.volumeLiters !== undefined ? { customVolumeLiters: nextItem.volumeLiters } : {})
+                }
               : it
           )
         }))
@@ -1961,7 +2025,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (targetTrip.ownerUid && targetTrip.ownerUid !== user.uid) {
       throw new Error(isFr ? 'Seul le propriétaire du voyage peut gérer ce lien.' : 'Only the trip owner can manage this share link.');
     }
-    const previousToken = targetTrip.shareToken;
+    const previousToken = targetTrip.shareToken || '';
     if (options?.regenerate && previousToken && isValidShareTokenFormat(previousToken)) {
       await revokeSharedPackingList(previousToken);
     }
@@ -1970,9 +2034,16 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         ? previousToken
         : generateShareToken();
 
-    const updatedTrip = await updateTripDetails(tripId, { shareToken: nextToken });
-    await publishSharedPackingList(nextToken, user.uid, updatedTrip);
-    return nextToken;
+    const updatedTrip = await updateTripDetails(tripId, { shareToken: nextToken }, { skipShareSync: true });
+    try {
+      await publishSharedPackingList(nextToken, user.uid, updatedTrip);
+      return nextToken;
+    } catch (err) {
+      if (nextToken !== previousToken) {
+        await updateTripDetails(tripId, { shareToken: options?.regenerate ? '' : previousToken }, { skipShareSync: true }).catch(() => {});
+      }
+      throw err;
+    }
   };
 
   const revokeShareLink = async (tripId: string): Promise<void> => {
@@ -1982,7 +2053,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     if (targetTrip.shareToken && isValidShareTokenFormat(targetTrip.shareToken)) {
       await revokeSharedPackingList(targetTrip.shareToken);
     }
-    await updateTripDetails(tripId, { shareToken: '' });
+    await updateTripDetails(tripId, { shareToken: '' }, { skipShareSync: true });
   };
 
   return (
@@ -2022,6 +2093,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         removeItem,
         moveItemBetweenBags,
         updateItemCustomWeight,
+        updateItemCustomVolume,
         updateItemQuantity,
         updateItemPacker,
         updateTripDetails,

@@ -995,7 +995,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 {isFr ? 'Calculateur multi-compagnies →' : 'All-Airlines Fee Calculator →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isFr ? 'Comparez les 56 fiches aériennes' : 'Compare all 56 airline fee tables side-by-side'}
+                {isFr ? 'Comparez 55 compagnies actives (+1 archivée)' : 'Compare 55 active airline fee tables (+1 archived)'}
               </div>
             </a>
             <a

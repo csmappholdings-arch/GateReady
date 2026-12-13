@@ -12,12 +12,20 @@ export const PackingList7DayPage: React.FC = () => {
   const tareLbs = bagShell === 'FABRIC' ? 5.5 : 7.0;
 
   const itemsTotalLbs = useMemo(() => {
-    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + row.quantity * row.unitWeightLbs, 0);
+    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0);
+    return Math.round(raw * 10) / 10;
+  }, []);
+  const itemsTotalVolL = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0);
     return Math.round(raw * 10) / 10;
   }, []);
 
+  const usableCapL = bagShell === 'FABRIC' ? 38 : 35;
   const wornTravelDayLbs = 3.5;
+  const wornTravelDayVolL = 7.5;
   const packedContentsLbs = Math.round((itemsTotalLbs - wornTravelDayLbs) * 10) / 10;
+  const packedContentsVolL = Math.round((itemsTotalVolL - wornTravelDayVolL) * 10) / 10;
+  const volumeFillPct = Math.round((packedContentsVolL / usableCapL) * 100);
   const grossTotalLbs = Math.round((tareLbs + packedContentsLbs) * 10) / 10;
 
   const capsuleRows = isFr ? PACKING_7_DAY_CAPSULE_FR : PACKING_7_DAY_CAPSULE;
@@ -38,27 +46,27 @@ export const PackingList7DayPage: React.FC = () => {
         <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
           {isFr ? (
             <>
-              Pour préparer 7 jours aisément dans un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 7 paires de sous-vêtements et chaussettes, un sac de liquides 3-1-1 / 1 L conforme et vos appareils en cabine). Le tableau complet totalise <strong>{itemsTotalLbs.toFixed(1)} lb</strong> ; porter vos espadrilles les plus lourdes, jeans et manteau à l’embarquement économise <strong>~{wornTravelDayLbs.toFixed(1)} lb</strong>, laissant <strong>~{packedContentsLbs.toFixed(1)} lb</strong> dans la valise — soit <strong>17,2 lb brut</strong> dans une valise souple de 5,5 lb ou <strong>18,7 lb brut</strong> dans une valise rigide de 7,0 lb, bien sous les limites de cabine de 20 à 22 lb.
+              Pour préparer 7 jours aisément dans un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 7 paires de sous-vêtements et chaussettes, un sac de liquides 3-1-1 / 1 L conforme et vos appareils en cabine). Le tableau complet totalise environ <strong>{itemsTotalLbs.toFixed(1)} lb</strong> et <strong>{itemsTotalVolL.toFixed(1)} L</strong> estimés ; porter vos espadrilles les plus lourdes, jeans et manteau à l’embarquement retire <strong>~{wornTravelDayLbs.toFixed(1)} lb</strong> et <strong>~{wornTravelDayVolL.toFixed(1)} L</strong>, laissant <strong>~{packedContentsLbs.toFixed(1)} lb</strong> et <strong>~{packedContentsVolL.toFixed(1)} L estimés</strong> dans la valise — soit <strong>17,2 lb brut · ~62 % d’un bagage souple de 38 L</strong> ou <strong>18,7 lb brut · ~67 % d’une valise rigide de 35 L</strong>, bien sous les limites de 20 à 22 lb.
             </>
           ) : (
             <>
-              To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 7 pairs of underwear and socks, a compliant 3-1-1 quart liquids bag, and carry-on tech). The full capsule table weighs <strong>{itemsTotalLbs.toFixed(1)} lbs</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~{wornTravelDayLbs.toFixed(1)} lbs</strong>, leaving <strong>~{packedContentsLbs.toFixed(1)} lbs</strong> packed inside the bag — <strong>17.2 lbs gross</strong> in a 5.5 lb fabric carry-on or <strong>18.7 lbs gross</strong> in a 7.0 lb hard-shell spinner, safely under 20–22 lb airline carry-on limits.
+              To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 7 pairs of underwear and socks, a compliant 3-1-1 quart liquids bag, and carry-on tech). The full capsule table totals an estimated <strong>{itemsTotalLbs.toFixed(1)} lbs</strong> and <strong>{itemsTotalVolL.toFixed(1)} L</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~{wornTravelDayLbs.toFixed(1)} lbs</strong> and <strong>~{wornTravelDayVolL.toFixed(1)} L</strong>, leaving <strong>~{packedContentsLbs.toFixed(1)} lbs</strong> and <strong>~{packedContentsVolL.toFixed(1)} L est.</strong> packed inside — <strong>17.2 lbs gross · ~62% of a 38 L fabric carry-on</strong> or <strong>18.7 lbs gross · ~67% of a 35 L hard-shell spinner</strong>, safely under 20–22 lb limits.
             </>
           )}
         </p>
       </section>
 
-      {/* Weight Math Toggle + Breakdown Cards */}
+      {/* Weight & Volume Math Toggle + Breakdown Cards */}
       <section className="p-6 rounded-3xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-              {isFr ? 'Ventilation du poids à vide (tare) — Capsule 7 jours' : '7-Day Carry-On Tare Weight Breakdown'}
+              {isFr ? 'Ventilation poids (tare) et volume estimé — Capsule 7 jours' : '7-Day Carry-On Tare Weight & Volume Breakdown'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr
-                ? 'Choisissez le type de coque de votre valise de cabine vide pour estimer le poids sur la balance d’enregistrement.'
-                : 'Toggle your empty carry-on suitcase shell preset to preview airport ticket counter weight.'}
+                ? 'Choisissez le type de coque pour estimer à la fois le poids sur la balance et le remplissage en litres.'
+                : 'Toggle your carry-on shell preset to preview estimated ticket counter weight and packed volume fill.'}
             </p>
           </div>
           <div className="inline-flex gap-1.5 bg-white dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700">
@@ -69,7 +77,7 @@ export const PackingList7DayPage: React.FC = () => {
                 bagShell === 'FABRIC' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              {isFr ? 'Cabine tissu (tare 5,5 lb)' : 'Fabric Carry-On (5.5 lb tare)'}
+              {isFr ? 'Cabine tissu (5,5 lb · 38 L)' : 'Fabric Carry-On (5.5 lb · 38 L)'}
             </button>
             <button
               type="button"
@@ -78,7 +86,7 @@ export const PackingList7DayPage: React.FC = () => {
                 bagShell === 'HARDSHELL' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'
               }`}
             >
-              {isFr ? 'Coque rigide (tare 7,0 lb)' : 'Hard-Shell (7.0 lb tare)'}
+              {isFr ? 'Coque rigide (7,0 lb · 35 L)' : 'Hard-Shell (7.0 lb · 35 L)'}
             </button>
           </div>
         </div>
@@ -86,28 +94,28 @@ export const PackingList7DayPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
             <span className="text-[10px] font-bold uppercase text-slate-400 block">
-              {isFr ? 'Poids à vide (tare)' : 'Empty Bag Tare'}
+              {isFr ? 'Tare et capacité utile est.' : 'Empty Tare & Est. Usable Volume'}
             </span>
             <span className="text-xl font-black text-purple-600 tabular-nums">
-              {tareLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'}
+              {tareLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'} · {usableCapL} L
             </span>
           </div>
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
             <span className="text-[10px] font-bold uppercase text-slate-400 block">
               {isFr
-                ? `Emballé dans le bagage (${itemsTotalLbs.toFixed(1)} − ~${wornTravelDayLbs.toFixed(1)} portés)`
-                : `Packed Inside Bag (${itemsTotalLbs.toFixed(1)} − ~${wornTravelDayLbs.toFixed(1)} worn)`}
+                ? `Emballé (${itemsTotalLbs.toFixed(1)}−${wornTravelDayLbs.toFixed(1)} lb · ${itemsTotalVolL.toFixed(1)}−${wornTravelDayVolL.toFixed(1)} L portés)`
+                : `Packed Inside (${itemsTotalLbs.toFixed(1)}−${wornTravelDayLbs.toFixed(1)} lb · ${itemsTotalVolL.toFixed(1)}−${wornTravelDayVolL.toFixed(1)} L worn)`}
             </span>
             <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
-              ~{packedContentsLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'}
+              ~{packedContentsLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'} · ~{packedContentsVolL.toFixed(1)} L
             </span>
           </div>
           <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800">
             <span className="text-[10px] font-bold uppercase text-emerald-700 dark:text-emerald-300 block">
-              {isFr ? 'Poids estimé sur balance d’aéroport' : 'Estimated Airport Scale Weight'}
+              {isFr ? 'Total estimé (poids et remplissage)' : 'Est. Airport Scale & Bag Fill'}
             </span>
             <span className="text-xl font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
-              {grossTotalLbs.toFixed(1)} {isFr ? 'lb brut' : 'lbs gross'}
+              {grossTotalLbs.toFixed(1)} {isFr ? 'lb brut' : 'lbs gross'} · ~{volumeFillPct}% ({usableCapL} L)
             </span>
           </div>
         </div>
@@ -122,8 +130,8 @@ export const PackingList7DayPage: React.FC = () => {
         </h2>
         <p className="text-xs text-slate-600 dark:text-slate-400">
           {isFr
-            ? 'Chaque ligne indique le poids unitaire de référence et sa part avant les vêtements portés le jour du départ (porter vos espadrilles les plus lourdes, jeans et manteau à bord retire ~3,5 lb de votre bagage).'
-            : 'Every line includes catalog unit weight and total contribution before travel-day worn items (wearing your heaviest sneakers, jeans, and outerwear onto the plane shaves another ~3.5 lbs off bag weight).'}
+            ? 'Chaque ligne indique le poids et le volume unitaires estimatifs avant les vêtements portés le jour du vol (~3,5 lb et ~7,5 L économisés en portant espadrilles, jeans et veste à bord).'
+            : 'Every line shows catalog unit weight and estimated packed volume before travel-day worn items (wearing your heaviest sneakers, jeans, and outerwear on the plane shaves ~3.5 lbs and ~7.5 L off bag space).'}
         </p>
 
         <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
@@ -133,21 +141,24 @@ export const PackingList7DayPage: React.FC = () => {
                 <th className="py-3 px-4">{isFr ? 'Catégorie' : 'Slot'}</th>
                 <th className="py-3 px-4">{isFr ? 'Article' : 'Item'}</th>
                 <th className="py-3 px-4">{isFr ? 'Qté' : 'Qty'}</th>
-                <th className="py-3 px-4">{isFr ? 'Poids unit. est.' : 'Unit Est.'}</th>
-                <th className="py-3 px-4">{isFr ? 'Poids total' : 'Line Weight'}</th>
+                <th className="py-3 px-4">{isFr ? 'Poids unit. est.' : 'Unit Wt Est.'}</th>
+                <th className="py-3 px-4">{isFr ? 'Poids ligne est.' : 'Line Wt Est.'}</th>
+                <th className="py-3 px-4">{isFr ? 'Vol. ligne est.' : 'Line Vol Est.'}</th>
                 <th className="py-3 px-4">{isFr ? 'Note de rangement' : 'Packing Note'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {capsuleRows.map((row) => {
-                const subtotal = (row.quantity * row.unitWeightLbs).toFixed(1);
+                const subtotalWt = (Math.round(row.quantity * row.unitWeightLbs * 10) / 10).toFixed(1);
+                const subtotalVol = (Math.round(row.quantity * row.unitVolumeLiters * 10) / 10).toFixed(1);
                 return (
                   <tr key={row.category}>
                     <td className="py-3 px-4 font-bold text-purple-700 dark:text-purple-400 whitespace-nowrap">{row.category}</td>
                     <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">{row.item}</td>
                     <td className="py-3 px-4 font-mono">{row.quantity}</td>
                     <td className="py-3 px-4 font-mono">{row.unitWeightLbs.toFixed(2)} lb</td>
-                    <td className="py-3 px-4 font-bold">{subtotal} {isFr ? 'lb' : 'lbs'}</td>
+                    <td className="py-3 px-4 font-bold tabular-nums">{subtotalWt} {isFr ? 'lb' : 'lbs'}</td>
+                    <td className="py-3 px-4 font-bold text-purple-700 dark:text-purple-300 tabular-nums">~{subtotalVol} L</td>
                     <td className="py-3 px-4 text-slate-500 dark:text-slate-400 text-[11px]">{row.notes}</td>
                   </tr>
                 );

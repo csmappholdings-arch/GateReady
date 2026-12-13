@@ -9,7 +9,7 @@ import {
   ShieldCheck
 } from 'lucide-react';
 import { Bag } from '../types/travel';
-import { computeBagWeightStatus } from '../utils/bagWeightAnalysis';
+import { computeBagWeightStatus, computeBagVolumeStatus } from '../utils/bagWeightAnalysis';
 import { scanItemForLiquids } from '../utils/liquidScanner';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { createAirCanadaSampleTrip } from '../data/sampleTrip';
@@ -403,12 +403,19 @@ export const Capsule7DayScaleShowcase: React.FC<{
 }> = ({ bagShell = 'FABRIC' }) => {
   const { lang, isFr } = useLanguage();
   const tareLbs = bagShell === 'FABRIC' ? 5.5 : 7.0;
+  const usableCapL = bagShell === 'FABRIC' ? 38 : 35;
   const tableTotalLbs = useMemo(() => {
-    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + row.quantity * row.unitWeightLbs, 0);
+    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0);
+    return Math.round(raw * 10) / 10;
+  }, []);
+  const tableTotalVolL = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0);
     return Math.round(raw * 10) / 10;
   }, []);
   const wornLbs = 3.5;
+  const wornVolL = 7.5;
   const packedInsideLbs = Math.round((tableTotalLbs - wornLbs) * 10) / 10;
+  const packedInsideVolL = Math.round((tableTotalVolL - wornVolL) * 10) / 10;
 
   const simulatedBag: Bag = useMemo(
     () => ({
@@ -417,14 +424,15 @@ export const Capsule7DayScaleShowcase: React.FC<{
       label:
         bagShell === 'FABRIC'
           ? isFr
-            ? 'Cabine en tissu (tare 5,5 lb)'
-            : 'Fabric Carry-On (5.5 lb tare)'
+            ? 'Cabine en tissu (tare 5,5 lb · 38 L)'
+            : 'Fabric Carry-On (5.5 lb tare · 38 L)'
           : isFr
-            ? 'Cabine rigide (tare 7,0 lb)'
-            : 'Hard-Shell Spinner (7.0 lb tare)',
+            ? 'Cabine rigide (tare 7,0 lb · 35 L)'
+            : 'Hard-Shell Spinner (7.0 lb tare · 35 L)',
       material: bagShell === 'FABRIC' ? 'FABRIC' : 'HARD_SHELL',
       emptyBagWeightLbs: tareLbs,
       maxWeightLimitLbs: 22,
+      maxVolumeLiters: usableCapL,
       items: [
         {
           id: 'cap-packed-net',
@@ -434,14 +442,16 @@ export const Capsule7DayScaleShowcase: React.FC<{
           location: 'Main Compartment',
           quantity: 1,
           isPacked: true,
-          customWeightLbs: packedInsideLbs
+          customWeightLbs: packedInsideLbs,
+          customVolumeLiters: packedInsideVolL
         }
       ]
     }),
-    [bagShell, tareLbs, packedInsideLbs, isFr]
+    [bagShell, tareLbs, usableCapL, packedInsideLbs, packedInsideVolL, isFr]
   );
 
   const status = computeBagWeightStatus(simulatedBag, 'LBS', 'Porter Airlines', 'PLANE', lang);
+  const volumeStatus = computeBagVolumeStatus(simulatedBag, lang);
 
   return (
     <div className="rounded-2xl border border-purple-200 dark:border-purple-800/70 bg-white dark:bg-slate-900 p-5 space-y-3 shadow-xs">
@@ -453,20 +463,20 @@ export const Capsule7DayScaleShowcase: React.FC<{
           <div>
             <h3 className="text-sm font-black text-slate-900 dark:text-white tracking-tight">
               {isFr
-                ? `Jauge capsule 5-4-3-2-1 (${bagShell === 'FABRIC' ? 'Tissu 5,5 lb' : 'Coque rigide 7,0 lb'})`
-                : `5-4-3-2-1 Capsule Meter (${bagShell === 'FABRIC' ? '5.5 lb Fabric' : '7.0 lb Hard-Shell'})`}
+                ? `Jauge capsule 5-4-3-2-1 (${bagShell === 'FABRIC' ? 'Tissu 5,5 lb · 38 L' : 'Coque rigide 7,0 lb · 35 L'})`
+                : `5-4-3-2-1 Capsule Meter (${bagShell === 'FABRIC' ? '5.5 lb Fabric · 38 L' : '7.0 lb Hard-Shell · 35 L'})`}
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
               {isFr
-                ? `Tableau ${tableTotalLbs.toFixed(1)} lb − ~${wornLbs.toFixed(1)} lb portés le jour du vol = ~${packedInsideLbs.toFixed(1)} lb emballés + ${tareLbs.toFixed(1)} lb tare`
-                : `${tableTotalLbs.toFixed(1)} lb table − ~${wornLbs.toFixed(1)} lb worn on travel day = ~${packedInsideLbs.toFixed(1)} lb packed + ${tareLbs.toFixed(1)} lb tare`}
+                ? `Tableau ${tableTotalLbs.toFixed(1)} lb / ${tableTotalVolL.toFixed(1)} L − ~${wornLbs.toFixed(1)} lb / ${wornVolL.toFixed(1)} L portés = ~${packedInsideLbs.toFixed(1)} lb / ~${packedInsideVolL.toFixed(1)} L est. emballés`
+                : `${tableTotalLbs.toFixed(1)} lb / ${tableTotalVolL.toFixed(1)} L table − ~${wornLbs.toFixed(1)} lb / ${wornVolL.toFixed(1)} L worn = ~${packedInsideLbs.toFixed(1)} lb / ~${packedInsideVolL.toFixed(1)} L est. packed`}
             </p>
           </div>
         </div>
         <span className="text-sm font-black text-emerald-700 dark:text-emerald-300 tabular-nums">
           {isFr
-            ? `${status.displayedWeightLbs.toFixed(1)} lb brut / plafond de réf. 22,0 lb`
-            : `${status.displayedWeightLbs.toFixed(1)} lbs gross / 22.0 lb reference cap`}
+            ? `${status.displayedWeightLbs.toFixed(1)} lb brut / plafond 22,0 lb`
+            : `${status.displayedWeightLbs.toFixed(1)} lbs gross / 22.0 lb cap`}
         </span>
       </div>
 
@@ -475,6 +485,23 @@ export const Capsule7DayScaleShowcase: React.FC<{
           className="h-full rounded-full bg-emerald-500 transition-all"
           style={{ width: `${Math.min((status.displayedWeightLbs / 22) * 100, 100)}%` }}
         />
+      </div>
+
+      <div className="pt-1 space-y-1.5">
+        <div className="flex items-center justify-between text-[11px] tabular-nums">
+          <span className="font-semibold text-slate-600 dark:text-slate-300">
+            {isFr ? 'Volume emballé estimé vs capacité utile' : 'Est. Packed Volume vs. Usable Capacity'}
+          </span>
+          <span className="font-black text-purple-700 dark:text-purple-300">
+            ~{volumeStatus.packedLiters.toFixed(1)} L / {volumeStatus.capacityLiters} L ({Math.round(volumeStatus.pct)}%)
+          </span>
+        </div>
+        <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+          <div
+            className="h-full rounded-full bg-purple-600 transition-all"
+            style={{ width: `${Math.min(volumeStatus.pct, 100)}%` }}
+          />
+        </div>
       </div>
     </div>
   );

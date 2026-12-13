@@ -349,17 +349,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
   const planLimits = (isFr
     ? {
-        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $/mois)' },
-        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Forfait Silver', nextUpgrade: 'Gold (3,99 $/mois)' },
-        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Forfait Gold (Le plus populaire)', nextUpgrade: 'Platinum (4,99 $/mois)' },
+        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $ CA/mois)' },
+        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Forfait Silver', nextUpgrade: 'Gold (3,99 $ CA/mois)' },
+        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Forfait Gold (Le plus populaire)', nextUpgrade: 'Platinum (4,99 $ CA/mois)' },
         PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum', nextUpgrade: null }
-      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $/mois)' }
+      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $ CA/mois)' }
     : {
-        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver ($1.99/mo)' },
-        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver Plan', nextUpgrade: 'Gold ($3.99/mo)' },
-        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Gold Plan (Most Popular)', nextUpgrade: 'Platinum ($4.99/mo)' },
+        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver (CA$1.99/mo)' },
+        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver Plan', nextUpgrade: 'Gold (CA$3.99/mo)' },
+        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Gold Plan (Most Popular)', nextUpgrade: 'Platinum (CA$4.99/mo)' },
         PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum All-Inclusive', nextUpgrade: null }
-      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver ($1.99/mo)' });
+      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver (CA$1.99/mo)' });
 
   const getRecTabLabel = (tab: string) => {
     if (!isFr) return tab;

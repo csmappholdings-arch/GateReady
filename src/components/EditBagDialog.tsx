@@ -6,7 +6,10 @@ import {
   BagMaterial, 
   WeightUnit, 
   BAG_MATERIAL_PRESETS, 
+  CHECKED_VOLUME_PRESETS,
   getBagEmptyWeightLbs,
+  getBagVolumeCapacityLiters,
+  getDefaultBagVolumeLiters,
   getUserPresetWeightLbs,
   setUserPresetWeightLbs,
   getUpdatedBagLabelForType
@@ -26,7 +29,8 @@ import {
   Edit3,
   Shield,
   Layers,
-  Info
+  Info,
+  Box
 } from 'lucide-react';
 
 interface EditBagDialogProps {
@@ -64,6 +68,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
   const [saveAsDefaultPreset, setSaveAsDefaultPreset] = useState(false);
   const [assignedTo, setAssignedTo] = useState<string>('');
   const [maxWeight, setMaxWeight] = useState<string>('');
+  const [maxVolumeLiters, setMaxVolumeLiters] = useState<string>('35');
 
   const isNoLimit = Boolean(
     activeTrip?.travelType === 'CAR' ||
@@ -91,6 +96,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
       );
 
       setAssignedTo(bag.assignedTo || '');
+      setMaxVolumeLiters(String(getBagVolumeCapacityLiters(bag)));
       if (isBagNoLimit) {
         setMaxWeight('');
       } else if (combinedCabinPolicy && (bag.type === 'CARRY_ON' || bag.type === 'PERSONAL')) {
@@ -116,7 +122,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
   if (!isOpen || !bag) return null;
   if (typeof document === 'undefined') return null;
 
-  // When changing material, auto-update the preset empty bag weight
+  // When changing material, auto-update the preset empty bag weight & volume preset
   const handleSelectMaterial = (newMat: BagMaterial) => {
     setMaterial(newMat);
     const newLbs = getUserPresetWeightLbs(type, newMat);
@@ -124,9 +130,10 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
       ? (newLbs * 0.45359237).toFixed(1)
       : newLbs.toFixed(1);
     setEmptyBagWeight(displayVal);
+    setMaxVolumeLiters(String(getDefaultBagVolumeLiters(type, newMat)));
   };
 
-  // When changing bag type, adjust material preset default and update max weight limit
+  // When changing bag type, adjust material preset default and update max weight limit & volume
   const handleSelectType = (newType: BagType) => {
     if (!isPro && newType !== bag.type) {
       const otherBags = (activeTrip?.bags || []).filter((b) => b.id !== bag.id);
@@ -144,6 +151,7 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
       ? (newLbs * 0.45359237).toFixed(1)
       : newLbs.toFixed(1);
     setEmptyBagWeight(displayVal);
+    setMaxVolumeLiters(String(getDefaultBagVolumeLiters(newType, material)));
 
     // Automatically update the max weight limit to the standard cap for the new bag type
     const isNewTypeNoLimit = Boolean(
@@ -195,11 +203,17 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
       setUserPresetWeightLbs(type, material, emptyLbs);
     }
 
+    const parsedVolume = parseFloat(maxVolumeLiters);
+    const finalVolumeLiters = !isNaN(parsedVolume) && parsedVolume > 0
+      ? Math.round(parsedVolume * 10) / 10
+      : getDefaultBagVolumeLiters(type, material);
+
     updateBag(tripId, bag.id, {
       label: trimmedLabel,
       type,
       material,
       emptyBagWeightLbs: Number(emptyLbs.toFixed(2)),
+      maxVolumeLiters: finalVolumeLiters,
       assignedTo: assignedTo ? assignedTo : undefined,
       maxWeightLimitLbs: weightLbs
     });
@@ -525,6 +539,65 @@ export const EditBagDialog: React.FC<EditBagDialogProps> = ({
                     <span>{combinedCabinPolicy.note}</span>
                   </p>
                 )}
+              </div>
+            )}
+          </div>
+
+          {/* Usable Volume Capacity (Litres) */}
+          <div>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <Box className="w-3.5 h-3.5 text-purple-600" />
+                <span>{isFr ? 'Capacité utile estimée (L)' : 'Estimated Usable Volume Capacity (L)'}</span>
+              </label>
+              <button
+                type="button"
+                onClick={() => setMaxVolumeLiters(String(getDefaultBagVolumeLiters(type, material)))}
+                className="text-[10px] text-purple-600 dark:text-purple-400 hover:underline font-semibold cursor-pointer"
+              >
+                {isFr
+                  ? `Préréglage (${getDefaultBagVolumeLiters(type, material)} L)`
+                  : `Preset (${getDefaultBagVolumeLiters(type, material)} L)`}
+              </button>
+            </div>
+
+            <div className="relative">
+              <input
+                type="number"
+                step="1"
+                min="5"
+                max="250"
+                value={maxVolumeLiters}
+                onChange={(e) => setMaxVolumeLiters(e.target.value)}
+                className="w-full h-10 pl-3.5 pr-12 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
+              />
+              <span className="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-400">L</span>
+            </div>
+
+            {type === 'CHECKED' && (
+              <div className="flex items-center gap-2 mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMaxVolumeLiters(String(CHECKED_VOLUME_PRESETS.medium))}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                    Number(maxVolumeLiters) === CHECKED_VOLUME_PRESETS.medium
+                      ? 'bg-purple-600 border-purple-600 text-white'
+                      : 'bg-white dark:bg-slate-800 border-purple-200 dark:border-purple-800 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {isFr ? '65 L (Moyen)' : '65 L (Medium)'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMaxVolumeLiters(String(CHECKED_VOLUME_PRESETS.large))}
+                  className={`px-2.5 py-1 rounded-lg text-[10px] font-bold border transition-colors cursor-pointer ${
+                    Number(maxVolumeLiters) === CHECKED_VOLUME_PRESETS.large
+                      ? 'bg-purple-600 border-purple-600 text-white'
+                      : 'bg-white dark:bg-slate-800 border-purple-200 dark:border-purple-800 text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {isFr ? '85 L (Grand)' : '85 L (Large)'}
+                </button>
               </div>
             )}
           </div>

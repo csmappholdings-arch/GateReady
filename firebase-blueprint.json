@@ -427,13 +427,14 @@
     },
     "PersonalItem": {
       "title": "PersonalItem",
-      "description": "User-saved personal gear item with custom weight for reuse across trips",
+      "description": "User-saved personal gear item with custom weight and optional estimated volume for reuse across trips",
       "type": "object",
       "properties": {
         "id": { "type": "string" },
         "userId": { "type": "string" },
         "name": { "type": "string" },
         "weightLbs": { "type": "number" },
+        "volumeLiters": { "type": "number" },
         "category": { "type": "string" },
         "notes": { "type": "string" },
         "createdAt": { "type": "string" },

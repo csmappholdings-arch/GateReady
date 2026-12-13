@@ -293,7 +293,7 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   }
 
   if (id === 'flair') {
-    return `Flair Airlines baggage allowance starts with one free under-seat personal item (personal bag) up to ${limits.personalLimit.replace(' - FREE', '')}. A standard overhead carry-on bag (${limits.carryOnLimit.replace(' - FEE APPLIES', '')}) starts at ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} online on Bare Fare tickets on Canada, US & Sun routes (included with Flair Bundle fares). For the 1st checked bag (up to 50 lbs / 23 kg and 62 linear in / 158 cm), fees start at ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} online on Bare Fare (${getBaselineFirstBagContext('flair', 'en-CA')}; ${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs). Verified ${fees.lastVerified}.`;
+    return `Flair Airlines baggage allowance starts with one free under-seat personal item (personal bag) up to ${limits.personalLimit.replace(' - FREE', '')}. A standard overhead carry-on bag up to ${limits.carryOnLimit.replace(' - FEE APPLIES', '')} starts at ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} online on Bare Fare tickets on Canada, US & Sun routes (included with Flair Bundle fares). For the 1st checked bag (up to 50 lbs / 23 kg and 62 linear in / 158 cm), fees start at ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} online — ${getBaselineFirstBagContext('flair', 'en-CA')}; ${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} overweight 51–70 lbs. Verified ${fees.lastVerified}.`;
   }
 
   if (id === 'westjet') {
@@ -305,7 +305,7 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
   }
 
   if (id === 'suncountry') {
-    return `Sun Country Airlines baggage allowance includes one free under-seat personal item up to ${limits.personalLimit.split(' - ')[0].trim()}. Overhead carry-on bags (${limits.carryOnLimit.replace(' - FEE APPLIES', '')}) require an added fee starting around $30 USD online on unbundled tickets. On ${getBaselineFirstBagContext('suncountry', 'en-CA')}, the baseline 1st checked bag fee (up to 50 lbs / 23 kg) is ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} online (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} standard table overweight 51–70 lbs, ~ $60 USD 51–60 lbs online). Verified ${fees.lastVerified}.`;
+    return `Sun Country Airlines baggage allowance includes one free under-seat personal item up to ${limits.personalLimit.split(' - ')[0].trim()}. Overhead carry-on bags up to ${limits.carryOnLimit.replace(' - FEE APPLIES', '')} require an added fee starting around $30 USD online on unbundled tickets. On ${getBaselineFirstBagContext('suncountry', 'en-CA')}, the baseline 1st checked bag fee (up to 50 lbs / 23 kg) is ${formatAirlineFee(fees.firstCheckedFee, fees.currencySymbol, fees.currency)} online (${formatAirlineFee(fees.secondCheckedFee, fees.currencySymbol, fees.currency)} 2nd bag; +${formatAirlineFee(fees.overweightFee51to70lbs, fees.currencySymbol, fees.currency)} standard table overweight 51–70 lbs, ~ $60 USD 51–60 lbs online). Verified ${fees.lastVerified}.`;
   }
 
   if (id === 'finnair') {
@@ -341,7 +341,7 @@ export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {
     ? ` Standard overhead carry-on bags incur a ${formatAirlineFee(fees.carryOnFee, fees.currencySymbol, fees.currency)} fee on unbundled tickets.`
     : '';
 
-  return `${name} permits carry-on bags up to ${limits.carryOnLimit} and ${weightText}.${carryOnFeeNote} Each passenger may also bring a free under-seat personal item (${personalText}). The baseline 1st checked bag fee (${firstBagContext}) is ${firstChecked}, and checked bags weighing ${overweightRangeLabel} incur a ${overweightText} overweight surcharge. Verified ${fees.lastVerified}.`;
+  return `${name} permits carry-on bags up to ${limits.carryOnLimit} and ${weightText}.${carryOnFeeNote} Each passenger may also bring a free under-seat personal item: ${personalText}. The baseline 1st checked bag fee — ${firstBagContext} — is ${firstChecked}, and checked bags weighing ${overweightRangeLabel} incur a ${overweightText} overweight surcharge. Verified ${fees.lastVerified}.`;
 }
 
 const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [

@@ -37,6 +37,7 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
   const [location, setLocation] = useState(defaultCompartment);
   const [quantity, setQuantity] = useState(1);
   const [customWeightInput, setCustomWeightInput] = useState('');
+  const [customVolumeInput, setCustomVolumeInput] = useState('');
   const [selectedPersonalItemId, setSelectedPersonalItemId] = useState<string | undefined>(undefined);
   const [packedFor, setPackedFor] = useState<string>(() => {
     if (activePackerFilter !== 'ALL' && familyMembers.includes(activePackerFilter)) {
@@ -63,6 +64,12 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
         : parsedCustomNum
       : undefined;
 
+  const parsedCustomVolNum = customVolumeInput.trim() !== '' ? Number(customVolumeInput) : NaN;
+  const customVolumeLiters =
+    Number.isFinite(parsedCustomVolNum) && parsedCustomVolNum >= 0
+      ? round1(parsedCustomVolNum)
+      : undefined;
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!itemName.trim()) return;
@@ -74,7 +81,8 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
       quantity,
       packedFor,
       customWeightLbs,
-      selectedPersonalItemId
+      selectedPersonalItemId,
+      customVolumeLiters
     );
     onClose();
   };
@@ -85,6 +93,14 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
       : DefaultSuggestions.getEstimatedWeightLbs(itemName || 'Item');
   const estimatedTotalWeight = estimatedSingleWeight * quantity;
   const formattedWeight = DefaultSuggestions.formatWeight(estimatedTotalWeight, weightUnit, lang);
+
+  const estimatedSingleVolume =
+    customVolumeLiters !== undefined
+      ? customVolumeLiters
+      : DefaultSuggestions.getEstimatedVolumeLiters(itemName || 'Item');
+  const estimatedTotalVolume = round1(estimatedSingleVolume * quantity);
+  const formattedVolume = DefaultSuggestions.formatVolumeLiters(estimatedTotalVolume);
+
   const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
   const liquidRegion = inferDepartureLiquidRegion(trip.originCity);
   const liquidScan = scanItemForLiquids(itemName, bag.type, liquidRegion, lang);
@@ -169,6 +185,7 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
                       onClick={() => {
                         setItemName(pi.name);
                         setCustomWeightInput(String(disp));
+                        setCustomVolumeInput(typeof pi.volumeLiters === 'number' ? String(round1(pi.volumeLiters)) : '');
                         setSelectedPersonalItemId(pi.id);
                       }}
                       className={`px-2.5 py-1 rounded-lg text-[11px] border shrink-0 transition-colors cursor-pointer tabular-nums ${
@@ -177,7 +194,7 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
                           : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-purple-50'
                       }`}
                     >
-                      {pi.name} ({disp.toFixed(1)} {unitLabel})
+                      {pi.name} ({disp.toFixed(1)} {unitLabel}{typeof pi.volumeLiters === 'number' ? ` · ${round1(pi.volumeLiters).toFixed(1)} L` : ''})
                     </button>
                   );
                 })}
@@ -185,8 +202,8 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
             </div>
           )}
 
-          {/* Item Name & Custom Weight */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          {/* Item Name, Custom Weight & Estimated Volume */}
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2.5">
             <div className="sm:col-span-2">
               <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
                 {isFr ? "Nom de l'article *" : 'Item Name *'}
@@ -217,6 +234,25 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
                 value={customWeightInput}
                 onChange={(e) => {
                   setCustomWeightInput(e.target.value);
+                  setSelectedPersonalItemId(undefined);
+                }}
+                placeholder={isFr ? 'Auto' : 'Auto'}
+                className="w-full h-11 px-3 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white tabular-nums focus:outline-hidden focus:border-purple-500 transition-colors"
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
+                {isFr ? 'Volume (L)' : 'Volume (L)'}
+              </label>
+              <input
+                type="number"
+                step="0.1"
+                min="0"
+                max="500"
+                value={customVolumeInput}
+                onChange={(e) => {
+                  setCustomVolumeInput(e.target.value);
                   setSelectedPersonalItemId(undefined);
                 }}
                 placeholder={isFr ? 'Auto' : 'Auto'}
@@ -336,14 +372,14 @@ export const AddItemDialog: React.FC<AddItemDialogProps> = ({
             ))}
           </div>
 
-          {/* Estimated Weight Preview */}
+          {/* Estimated Weight & Volume Preview */}
           <div className="p-3 rounded-xl bg-purple-50/50 dark:bg-slate-800/60 border border-purple-100 dark:border-slate-700 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2 text-slate-500">
               <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-              <span>{isFr ? 'Poids ajouté estimé :' : 'Estimated Added Weight:'}</span>
+              <span>{isFr ? 'Ajout estimé (poids · volume) :' : 'Estimated Added (weight · vol):'}</span>
             </div>
             <span className="font-bold text-purple-950 dark:text-white tabular-nums">
-              ~{formattedWeight}
+              {isFr ? `env. ${formattedWeight} (${formattedVolume})` : `est. ~${formattedWeight} (${formattedVolume})`}
             </span>
           </div>
 

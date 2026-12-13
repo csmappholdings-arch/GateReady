@@ -36,8 +36,10 @@ export interface OutfitLadderResult {
   combinationsCount: number;
   totalGarments: number;
   estimatedWeightLbs: number;
+  estimatedVolumeLiters: number;
   laundrySavedPieces: number;
   laundrySavedWeightLbs: number;
+  laundrySavedVolumeLiters: number;
   getSummaryAnswer: (lang: AppLang) => string;
   getLaundryExplanation: (lang: AppLang) => string;
   getTripTypeNote: (lang: AppLang) => string;
@@ -51,6 +53,32 @@ export const OUTFIT_ITEM_UNIT_WEIGHTS_LBS = {
   extraSet: 0.8,
   underwearAndSocksPair: 0.25
 } as const;
+
+export const OUTFIT_ITEM_UNIT_VOLUMES_L = {
+  top: 1.2,
+  bottom: 1.8,
+  layer: 2.2,
+  shoes: 3.5,
+  extraSet: 1.2,
+  underwearAndSocksPair: 0.3
+} as const;
+
+export interface TravelDayWornOptions {
+  bottom: boolean;
+  layer: boolean;
+  shoes: boolean;
+}
+
+export type OutfitPackMode = 'CARRY_ON_ONLY' | 'CARRY_ON_PLUS_CHECKED';
+
+export interface OutfitPackSummary {
+  totalWeightLbs: number;
+  wornWeightLbs: number;
+  packedWeightLbs: number;
+  totalVolumeL: number;
+  wornVolumeL: number;
+  packedVolumeL: number;
+}
 
 function round1(val: number): number {
   const rounded = Math.round((val + (val >= 0 ? 1e-9 : -1e-9)) * 10) / 10;
@@ -78,6 +106,46 @@ export function estimateOutfitCountsWeightLbs(counts: OutfitCounts): number {
     counts.extraSets * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.extraSet +
     counts.underwearAndSocks * OUTFIT_ITEM_UNIT_WEIGHTS_LBS.underwearAndSocksPair;
   return round1(total);
+}
+
+export function estimateOutfitCountsVolumeLiters(counts: OutfitCounts): number {
+  const lineTotals = [
+    round1(counts.tops * OUTFIT_ITEM_UNIT_VOLUMES_L.top),
+    round1(counts.bottoms * OUTFIT_ITEM_UNIT_VOLUMES_L.bottom),
+    round1(counts.layers * OUTFIT_ITEM_UNIT_VOLUMES_L.layer),
+    round1(counts.shoes * OUTFIT_ITEM_UNIT_VOLUMES_L.shoes),
+    round1(counts.extraSets * OUTFIT_ITEM_UNIT_VOLUMES_L.extraSet),
+    round1(counts.underwearAndSocks * OUTFIT_ITEM_UNIT_VOLUMES_L.underwearAndSocksPair)
+  ];
+  return round1(lineTotals.reduce((acc, v) => acc + v, 0));
+}
+
+export function computeOutfitTravelDayPackSummary(
+  counts: OutfitCounts,
+  worn: TravelDayWornOptions = { bottom: true, layer: true, shoes: true }
+): OutfitPackSummary {
+  const packedCounts: OutfitCounts = {
+    ...counts,
+    bottoms: worn.bottom && counts.bottoms > 0 ? counts.bottoms - 1 : counts.bottoms,
+    layers: worn.layer && counts.layers > 0 ? counts.layers - 1 : counts.layers,
+    shoes: worn.shoes && counts.shoes > 0 ? counts.shoes - 1 : counts.shoes
+  };
+  const totalWeightLbs = estimateOutfitCountsWeightLbs(counts);
+  const packedWeightLbs = estimateOutfitCountsWeightLbs(packedCounts);
+  const wornWeightLbs = Math.max(0, round1(totalWeightLbs - packedWeightLbs));
+
+  const totalVolumeL = estimateOutfitCountsVolumeLiters(counts);
+  const packedVolumeL = estimateOutfitCountsVolumeLiters(packedCounts);
+  const wornVolumeL = Math.max(0, round1(totalVolumeL - packedVolumeL));
+
+  return {
+    totalWeightLbs,
+    wornWeightLbs,
+    packedWeightLbs,
+    totalVolumeL,
+    wornVolumeL,
+    packedVolumeL
+  };
 }
 
 export function sumOutfitPieces(counts: OutfitCounts): number {
@@ -175,13 +243,16 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
     }
   }
 
-  const combinationsCount = counts.tops * counts.bottoms * (counts.layers > 0 ? 2 : 1);
+  const combinationsCount = counts.tops * counts.bottoms * Math.max(1, counts.layers);
   const baseWeight = estimateOutfitCountsWeightLbs(base);
   const finalWeight = estimateOutfitCountsWeightLbs(counts);
+  const baseVolumeL = estimateOutfitCountsVolumeLiters(base);
+  const finalVolumeL = estimateOutfitCountsVolumeLiters(counts);
   const baseTotal = sumOutfitPieces(base);
   const finalTotal = sumOutfitPieces(counts);
   const laundrySavedPieces = Math.max(0, baseTotal - finalTotal);
   const laundrySavedWeightLbs = Math.max(0, round1(baseWeight - finalWeight));
+  const laundrySavedVolumeLiters = Math.max(0, round1(baseVolumeL - finalVolumeL));
 
   const tierLabel = tier === '3-2-1'
     ? '3-2-1 Short Stay'
@@ -196,9 +267,9 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
       : `${counts.tops} tops, ${counts.bottoms} bottoms, ${counts.layers} ${counts.layers === 1 ? 'layer' : 'layers'}, ${counts.shoes} ${counts.shoes === 1 ? 'pair' : 'pairs'} of shoes${counts.extraSets > 0 ? `, ${counts.extraSets} dress/swim set` : ''}, and ${counts.underwearAndSocks} pairs of underwear & socks`;
 
     if (isFr) {
-      return `Pour ${nights} ${nights <= 1 ? 'nuit' : 'nuits'}${hasLaundry ? ' avec accès à la lessive' : ''}, utilisez la formule ${tier} : ${piecesList} — soit ${combinationsCount} combinaisons de tenues possibles (~${finalWeight.toFixed(1)} lb avant les articles portés à bord).`;
+      return `Pour ${nights} ${nights <= 1 ? 'nuit' : 'nuits'}${hasLaundry ? ' avec accès à la lessive' : ''}, utilisez la formule ${tier} : ${piecesList} — soit ${combinationsCount} combinaisons de tenues possibles (est. ~${finalWeight.toFixed(1)} lb / ~${finalVolumeL.toFixed(1)} L avant les vêtements portés à bord).`;
     }
-    return `For ${nights} ${nights === 1 ? 'night' : 'nights'}${hasLaundry ? ' with laundry access' : ''}, pack the ${tier} ladder: ${piecesList} — unlocking up to ${combinationsCount} outfit combinations (~${finalWeight.toFixed(1)} lbs before clothes worn on travel day).`;
+    return `For ${nights} ${nights === 1 ? 'night' : 'nights'}${hasLaundry ? ' with laundry access' : ''}, pack the ${tier} ladder: ${piecesList} — unlocking up to ${combinationsCount} outfit combinations (est. ~${finalWeight.toFixed(1)} lbs / ~${finalVolumeL.toFixed(1)} L before clothes worn on travel day).`;
   };
 
   const getLaundryExplanation = (lang: AppLang): string => {
@@ -227,9 +298,9 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
     }
     const joined = diffs.join(', ');
     if (isFr) {
-      return `Lessive à mi-parcours activée : une seule lessive en milieu de séjour réduit ${joined}, soit ${laundrySavedPieces} articles en moins et ~${laundrySavedWeightLbs.toFixed(1)} lb économisées.`;
+      return `Lessive à mi-parcours activée : une seule lessive en milieu de séjour réduit ${joined}, soit ${laundrySavedPieces} articles en moins (est. ~${laundrySavedWeightLbs.toFixed(1)} lb et ~${laundrySavedVolumeLiters.toFixed(1)} L économisés).`;
     }
-    return `Mid-trip laundry enabled: washing once halfway through trims ${joined}, cutting ${laundrySavedPieces} items and saving ~${laundrySavedWeightLbs.toFixed(1)} lbs of bag weight.`;
+    return `Mid-trip laundry enabled: washing once halfway through trims ${joined}, cutting ${laundrySavedPieces} items (est. ~${laundrySavedWeightLbs.toFixed(1)} lbs & ~${laundrySavedVolumeLiters.toFixed(1)} L saved).`;
   };
 
   const getTripTypeNote = (lang: AppLang): string => {
@@ -265,8 +336,10 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
     combinationsCount,
     totalGarments: finalTotal,
     estimatedWeightLbs: finalWeight,
+    estimatedVolumeLiters: finalVolumeL,
     laundrySavedPieces,
     laundrySavedWeightLbs,
+    laundrySavedVolumeLiters,
     getSummaryAnswer,
     getLaundryExplanation,
     getTripTypeNote
@@ -308,7 +381,7 @@ export function createDefaultRotationDays(
     const bottomIdx = (i % bottomsCount) + 1;
     const layerId =
       layersCount > 0
-        ? `layer-${((Math.floor(i / 2) + i) % layersCount) + 1}`
+        ? `layer-${(i % layersCount) + 1}`
         : null;
 
     days.push({
@@ -343,19 +416,21 @@ export function computeRotationCounts(
 export function buildCapsuleBagEntries(
   counts: OutfitCounts,
   lang: AppLang
-): Array<{ name: string; quantity: number; unitWeightLbs: number; category: string }> {
+): Array<{ name: string; quantity: number; unitWeightLbs: number; unitVolumeL: number; category: string }> {
   const isFr = lang === 'fr-CA';
-  const entries: Array<{ name: string; quantity: number; unitWeightLbs: number; category: string }> = [
+  const entries: Array<{ name: string; quantity: number; unitWeightLbs: number; unitVolumeL: number; category: string }> = [
     {
       name: isFr ? 'Hauts interchangeables (capsule)' : 'Mix-and-Match Capsule Tops',
       quantity: counts.tops,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.top,
+      unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.top,
       category: 'Clothing'
     },
     {
       name: isFr ? 'Bas neutres (pantalons / jupes)' : 'Neutral Bottoms (Pants / Skirts)',
       quantity: counts.bottoms,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.bottom,
+      unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.bottom,
       category: 'Clothing'
     }
   ];
@@ -365,6 +440,7 @@ export function buildCapsuleBagEntries(
       name: isFr ? 'Couches superposables (pull / veste)' : 'Versatile Layering Pieces (Sweater / Jacket)',
       quantity: counts.layers,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.layer,
+      unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.layer,
       category: 'Clothing'
     });
   }
@@ -373,6 +449,7 @@ export function buildCapsuleBagEntries(
     name: isFr ? 'Paires de chaussures de voyage' : 'Pairs Travel Footwear',
     quantity: counts.shoes,
     unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.shoes,
+    unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.shoes,
     category: 'Clothing'
   });
 
@@ -381,6 +458,7 @@ export function buildCapsuleBagEntries(
       name: isFr ? 'Tenue habillée / maillot de bain' : 'Dressy Outfit / Swimwear Set',
       quantity: counts.extraSets,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.extraSet,
+      unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.extraSet,
       category: 'Clothing'
     });
   }
@@ -389,6 +467,7 @@ export function buildCapsuleBagEntries(
     name: isFr ? 'Paires sous-vêtements et chaussettes' : 'Pairs Underwear & Socks',
     quantity: counts.underwearAndSocks,
     unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.underwearAndSocksPair,
+    unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.underwearAndSocksPair,
     category: 'Clothing'
   });
 

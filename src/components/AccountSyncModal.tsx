@@ -286,8 +286,8 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
               <Gift className="w-4 h-4 text-purple-900 shrink-0" />
               <span>
                 {isFr
-                  ? '🎁 Parrainage actif : 1 mois gratuit de Platinum (valeur de 4,99 $) sera appliqué à la création de votre compte !'
-                  : '🎁 Referral Active: 1 Free Month of Platinum ($4.99 value) will be applied upon account creation!'}
+                  ? '🎁 Parrainage actif : 1 mois gratuit de Platinum (valeur de 4,99 $ CA) sera appliqué à la création de votre compte !'
+                  : '🎁 Referral Active: 1 Free Month of Platinum (CA$4.99 value) will be applied upon account creation!'}
               </span>
             </div>
           )}

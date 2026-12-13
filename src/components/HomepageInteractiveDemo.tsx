@@ -15,7 +15,12 @@ import {
 } from 'lucide-react';
 import { Bag, PackingItem, Trip } from '../types/travel';
 import { createAirCanadaSampleTrip } from '../data/sampleTrip';
-import { computeBagWeightStatus, getItemDisplayedWeight } from '../utils/bagWeightAnalysis';
+import {
+  computeBagWeightStatus,
+  computeBagVolumeStatus,
+  getItemDisplayedWeight,
+  getItemDisplayedVolumeLiters
+} from '../utils/bagWeightAnalysis';
 import { computeRebalanceSuggestions, SuggestedMove } from '../utils/rebalanceAlgorithm';
 import { inferDepartureLiquidRegion, scanItemForLiquids } from '../utils/liquidScanner';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
@@ -58,7 +63,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
     () =>
       effectiveTrip.bags.map((bag) => ({
         bag,
-        status: computeBagWeightStatus(bag, 'LBS', effectiveTrip.companyName, effectiveTrip.travelType, lang)
+        status: computeBagWeightStatus(bag, 'LBS', effectiveTrip.companyName, effectiveTrip.travelType, lang),
+        volumeStatus: computeBagVolumeStatus(bag, lang)
       })),
     [effectiveTrip, lang]
   );
@@ -165,8 +171,8 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         movedItemId,
         movedQuantity: actualMoveQty,
         description: isFr
-          ? `Déplacé : ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lb) → ${move.destBagLabel}`
-          : `Moved ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lbs) → ${move.destBagLabel}`
+          ? `Déplacé : ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lb · ~${move.itemVolumeL.toFixed(1)} L) → ${move.destBagLabel}`
+          : `Moved ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lbs · ~${move.itemVolumeL.toFixed(1)} L) → ${move.destBagLabel}`
       }
     ]);
     markValueMomentReached('REBALANCE_APPLIED');
@@ -388,26 +394,31 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
           </div>
         )}
 
-        {/* Interactive Two-Bag Split Workspace */}
-        <div className="p-5 sm:p-7 grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {bagStatuses.map(({ bag, status }) => {
+        {/* Interactive Multi-Bag Split Workspace */}
+        <div
+          className={`p-5 sm:p-6 grid grid-cols-1 gap-4 ${
+            bagStatuses.length >= 3 ? 'lg:grid-cols-3' : 'lg:grid-cols-2'
+          }`}
+        >
+          {bagStatuses.map(({ bag, status, volumeStatus }) => {
             const rawBag = trip.bags.find((b) => b.id === bag.id) || bag;
             const packedCount = rawBag.items.filter((i) => i.isPacked).length;
             const totalCount = rawBag.items.length;
             const progressWidth = status.hasNoWeightLimit
               ? Math.min(Math.round((status.displayedWeightLbs / 25) * 100), 100)
               : Math.min(status.pct, 100);
+            const volWidth = Math.min(volumeStatus.pct, 100);
 
             return (
               <div
                 key={bag.id}
-                className={`rounded-2xl border p-4 sm:p-5 flex flex-col justify-between gap-4 ${
-                  status.isOverweight
+                className={`rounded-2xl border p-4 flex flex-col justify-between gap-4 ${
+                  status.isOverweight || volumeStatus.isOverCapacity
                     ? 'border-rose-300 dark:border-rose-800/80 bg-rose-50/30 dark:bg-rose-950/15'
                     : 'border-slate-200 dark:border-slate-800 bg-slate-50/60 dark:bg-slate-800/30'
                 }`}
               >
-                {/* Bag Header + Real computeBagWeightStatus Meter */}
+                {/* Bag Header + Real computeBagWeightStatus & computeBagVolumeStatus Meters */}
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
@@ -418,58 +429,100 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                         <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">{bag.label}</h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                           {isFr
-                            ? `${packedCount} sur ${totalCount} article${totalCount > 1 ? 's' : ''} préparé${packedCount > 1 ? 's' : ''} dans ce bagage · Tare ${status.displayTareNumber.toFixed(1)} lb`
-                            : `${packedCount} of ${totalCount} ${totalCount === 1 ? 'item' : 'items'} packed in this bag · Tare ${status.displayTareNumber.toFixed(1)} lbs`}
+                            ? `${packedCount}/${totalCount} préparés · Tare ${status.displayTareNumber.toFixed(1)} lb`
+                            : `${packedCount}/${totalCount} packed · Tare ${status.displayTareNumber.toFixed(1)} lbs`}
                         </p>
                       </div>
                     </div>
 
                     <span
                       className={`text-[10px] font-black uppercase px-2 py-1 rounded-lg shrink-0 ${
-                        status.hasNoWeightLimit
-                          ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
-                          : status.isOverweight
-                            ? 'bg-rose-600 text-white'
-                            : status.isNearLimit
-                              ? 'bg-amber-500 text-white'
-                              : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                        volumeStatus.isOverCapacity
+                          ? 'bg-rose-600 text-white'
+                          : status.hasNoWeightLimit
+                            ? 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
+                            : status.isOverweight
+                              ? 'bg-rose-600 text-white'
+                              : status.isNearLimit
+                                ? 'bg-amber-500 text-white'
+                                : 'bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300'
                       }`}
                     >
-                      {status.hasNoWeightLimit
-                        ? (isFr ? 'Sans limite de poids' : 'No weight limit')
-                        : status.isOverweight
-                          ? (isFr ? 'Dépasse 50 lb' : 'Over 50 lb limit')
-                          : status.isNearLimit
-                            ? (isFr ? 'Près de la limite' : 'Near limit')
-                            : (isFr ? 'Sous la limite' : 'Within limit')}
+                      {volumeStatus.isOverCapacity
+                        ? (isFr ? 'Volume dépassé' : 'Over volume')
+                        : status.hasNoWeightLimit
+                          ? (isFr ? 'Sans limite de poids' : 'No weight limit')
+                          : status.isOverweight
+                            ? (isFr ? 'Dépasse 50 lb' : 'Over 50 lb limit')
+                            : status.isNearLimit
+                              ? (isFr ? 'Près de la limite' : 'Near limit')
+                              : (isFr ? 'Sous la limite' : 'Within limit')}
                     </span>
                   </div>
 
-                  {/* Weight Meter Bar */}
-                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
-                    <div className="flex items-baseline justify-between gap-2 text-xs">
-                      <span className="font-black text-slate-900 dark:text-white text-base tabular-nums">
-                        {status.displayWeightNumber.toFixed(1)} {isFr ? 'lb' : 'lbs'}
-                      </span>
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                        {status.hasNoWeightLimit
-                          ? (isFr
-                              ? `Bagage cabine Air Canada (${status.displayTareNumber.toFixed(1)} lb tare + ${status.displayItemsNumber.toFixed(1)} lb articles)`
-                              : `Air Canada cabin bag (${status.displayTareNumber.toFixed(1)} lb tare + ${status.displayItemsNumber.toFixed(1)} lb items)`)
-                          : `/ ${status.limitLbs?.toFixed(0)} ${isFr ? 'lb max' : 'lb max'} (${status.pct.toFixed(1)}%)`}
-                      </span>
+                  {/* Weight + Volume Meter Box */}
+                  <div className="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-2.5">
+                    <div className="space-y-1">
+                      <div className="flex items-baseline justify-between gap-2 text-xs">
+                        <span className="font-black text-slate-900 dark:text-white text-sm tabular-nums">
+                          {status.displayWeightNumber.toFixed(1)} {isFr ? 'lb est.' : 'lbs est.'}
+                        </span>
+                        <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate">
+                          {status.hasNoWeightLimit
+                            ? (isFr
+                                ? `${status.displayTareNumber.toFixed(1)} tare + ${status.displayItemsNumber.toFixed(1)} articles`
+                                : `${status.displayTareNumber.toFixed(1)} tare + ${status.displayItemsNumber.toFixed(1)} items`)
+                            : `/ ${status.limitLbs?.toFixed(0)} ${isFr ? 'lb max' : 'lb max'} (${status.pct.toFixed(0)}%)`}
+                        </span>
+                      </div>
+                      <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            status.isOverweight
+                              ? 'bg-rose-500'
+                              : status.isNearLimit
+                                ? 'bg-amber-500'
+                                : 'bg-purple-600'
+                          }`}
+                          style={{ width: `${progressWidth}%` }}
+                        />
+                      </div>
                     </div>
-                    <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                      <div
-                        className={`h-full rounded-full transition-all duration-300 ${
-                          status.isOverweight
-                            ? 'bg-rose-500'
-                            : status.isNearLimit
-                              ? 'bg-amber-500'
-                              : 'bg-purple-600'
-                        }`}
-                        style={{ width: `${progressWidth}%` }}
-                      />
+
+                    <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 space-y-1">
+                      <div className="flex items-baseline justify-between gap-2 text-[11px] tabular-nums">
+                        <span className="font-semibold text-slate-600 dark:text-slate-300">
+                          {isFr ? 'Volume emballé est.' : 'Est. packed volume'}
+                        </span>
+                        <span
+                          className={`font-black ${
+                            volumeStatus.isOverCapacity
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : volumeStatus.isNearCapacity
+                                ? 'text-amber-600 dark:text-amber-400'
+                                : 'text-emerald-700 dark:text-emerald-300'
+                          }`}
+                        >
+                          ~{volumeStatus.packedLiters.toFixed(1)} L / {volumeStatus.capacityLiters} L ({Math.round(volumeStatus.pct)}%)
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            volumeStatus.isOverCapacity
+                              ? 'bg-rose-500'
+                              : volumeStatus.isNearCapacity
+                                ? 'bg-amber-500'
+                                : 'bg-emerald-500'
+                          }`}
+                          style={{ width: `${volWidth}%` }}
+                        />
+                      </div>
+                      {volumeStatus.isOverCapacity && (
+                        <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
+                          {isFr ? 'Capacité dépassée — risque de ne pas fermer' : 'Over capacity — likely won’t close'}
+                        </p>
+                      )}
                     </div>
                   </div>
 
@@ -478,6 +531,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     {rawBag.items.map((item) => {
                       const qty = typeof item.quantity === 'number' ? item.quantity : 1;
                       const lineWt = getItemDisplayedWeight(item, 'LBS').toFixed(1);
+                      const lineVol = getItemDisplayedVolumeLiters(item).toFixed(1);
                       const liquidScan = scanItemForLiquids(
                         item.name,
                         bag.type,
@@ -543,10 +597,11 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                             </div>
                           </div>
 
-                          {/* Quantity stepper updating real weight calculation */}
+                          {/* Quantity stepper updating real weight + estimated volume */}
                           <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 tabular-nums w-12 text-right">
-                              {lineWt} lb
+                            <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300 tabular-nums text-right leading-tight">
+                              <span className="block">{lineWt} lb</span>
+                              <span className="block text-slate-400 font-medium">~{lineVol} L</span>
                             </span>
                             <div className="inline-flex items-center rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800">
                               <button

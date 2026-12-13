@@ -1123,9 +1123,9 @@ function PackingAppContent() {
               </p>
               <p className="text-purple-100 text-[11px] leading-tight">
                 {isFr ? (
-                  <>Créez un compte et connectez-vous pour activer votre <strong>1 mois gratuit de Platinum</strong> (valeur de 4,99 $). Obligatoire pour l’activation.</>
+                  <>Créez un compte et connectez-vous pour activer votre <strong>1 mois gratuit de Platinum</strong> (valeur de 4,99 $ CA). Obligatoire pour l’activation.</>
                 ) : (
-                  <>Create an account &amp; sign in to apply your <strong>1 Free Month of Platinum</strong> ($4.99 value). Mandatory to activate.</>
+                  <>Create an account &amp; sign in to apply your <strong>1 Free Month of Platinum</strong> (CA$4.99 value). Mandatory to activate.</>
                 )}
               </p>
             </div>

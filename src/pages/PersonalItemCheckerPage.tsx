@@ -152,8 +152,8 @@ export const PersonalItemCheckerPage: React.FC = () => {
           <div className="space-y-1">
             <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
               {isFr
-                ? 'Testez les dimensions de votre sac sur 56 compagnies'
-                : 'Check Your Bag Dimensions Against All 56 Airlines'}
+                ? 'Testez les dimensions de votre sac (55 compagnies actives + 1 archivée)'
+                : 'Check Your Bag Dimensions (55 Active Airlines + 1 Archived)'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isFr
@@ -259,8 +259,8 @@ export const PersonalItemCheckerPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
             {isFr
-              ? 'Tableau complet des dimensions d’article personnel (56 fiches)'
-              : 'Complete Personal-Item Size Table Across All 56 Airlines'}
+              ? 'Tableau complet des dimensions d’article personnel (55 actives · 1 archivée)'
+              : 'Complete Personal-Item Size Table (55 Active Airlines + 1 Archived)'}
           </h2>
           <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

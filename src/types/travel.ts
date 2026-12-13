@@ -109,6 +109,43 @@ export function getBagEmptyWeightLbs(bag: { type: BagType; material?: BagMateria
   return getUserPresetWeightLbs(bag.type, mat);
 }
 
+export const BAG_VOLUME_PRESETS: Record<BagType, Record<BagMaterial, number>> = {
+  PERSONAL: {
+    FABRIC: 15,
+    HARD_SHELL: 15
+  },
+  CARRY_ON: {
+    FABRIC: 38,
+    HARD_SHELL: 35
+  },
+  CHECKED: {
+    FABRIC: 65,
+    HARD_SHELL: 85
+  }
+};
+
+export const CHECKED_VOLUME_PRESETS = {
+  medium: 65,
+  large: 85
+} as const;
+
+export function getDefaultBagVolumeLiters(type: BagType, material?: BagMaterial): number {
+  if (type === 'PERSONAL') return 15;
+  if (type === 'CARRY_ON') return material === 'FABRIC' ? 38 : 35;
+  return material === 'HARD_SHELL' ? CHECKED_VOLUME_PRESETS.large : CHECKED_VOLUME_PRESETS.medium;
+}
+
+export function getBagVolumeCapacityLiters(bag: {
+  type: BagType;
+  material?: BagMaterial;
+  maxVolumeLiters?: number;
+}): number {
+  if (typeof bag.maxVolumeLiters === 'number' && Number.isFinite(bag.maxVolumeLiters) && bag.maxVolumeLiters > 0) {
+    return Math.round(bag.maxVolumeLiters * 10) / 10;
+  }
+  return getDefaultBagVolumeLiters(bag.type, bag.material);
+}
+
 import { AppLang, detectLangFromPath } from '../i18n/config';
 
 export function getBagMaterialPresetForLang(type: BagType, material: BagMaterial, lang?: AppLang): BagMaterialPreset {
@@ -312,6 +349,7 @@ export interface PackingItem {
   isPacked: boolean;
   category?: string;
   customWeightLbs?: number;
+  customVolumeLiters?: number;
   personalItemId?: string;
   packedFor?: string; // e.g. "Mom", "Dad", "Emma (Child)", "Liam (Toddler)"
 }
@@ -321,6 +359,7 @@ export interface PersonalItem {
   userId?: string;
   name: string;
   weightLbs: number;
+  volumeLiters?: number;
   category?: string;
   notes?: string;
   createdAt: string;
@@ -383,6 +422,7 @@ export interface Bag {
   label: string;
   items: PackingItem[];
   maxWeightLimitLbs?: number;
+  maxVolumeLiters?: number; // Estimated usable internal volume capacity in litres (L)
   assignedTo?: string; // default packer / person this bag belongs to
   material?: BagMaterial; // 'HARD_SHELL' | 'FABRIC'
   emptyBagWeightLbs?: number; // tare weight of empty luggage in lbs

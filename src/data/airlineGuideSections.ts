@@ -170,7 +170,7 @@ export const JAL_CABIN_BREAKDOWN: CabinBreakdownRow[] = [
 export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSectionData> = {
   flair: {
     heading: 'Flair Airlines Carry-On Weight Limit',
-    verifiedDate: 'November 27, 2026',
+    verifiedDate: 'November 26, 2026',
     officialLimitText:
       'Flair Airlines enforces a strict 22 lbs (10 kg) weight limit on paid overhead carry-on bags (up to 21.5 x 15.5 x 9 in / 55 x 40 x 23 cm) and a 15.5 lbs (7 kg) weight limit on your free under-seat personal bag / personal item (17 x 13 x 6 in / 43 x 33 x 15 cm).',
     enforcementText:

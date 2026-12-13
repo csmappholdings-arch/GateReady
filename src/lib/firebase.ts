@@ -911,6 +911,9 @@ export function subscribeToPersonalItems(
           userId: d.userId || userId,
           name: String(d.name),
           weightLbs: Number(d.weightLbs),
+          ...(typeof d.volumeLiters === 'number' && Number.isFinite(d.volumeLiters) && d.volumeLiters >= 0
+            ? { volumeLiters: Math.round(d.volumeLiters * 10) / 10 }
+            : {}),
           ...(d.category ? { category: String(d.category) } : {}),
           ...(d.notes ? { notes: String(d.notes) } : {}),
           createdAt: String(d.createdAt || ''),
@@ -932,11 +935,16 @@ export async function savePersonalItemToCloud(userId: string, item: PersonalItem
   const path = `users/${userId}/personal_items/${item.id}`;
   try {
     const itemRef = doc(db, 'users', userId, 'personal_items', item.id);
+    const cleanVolume =
+      typeof item.volumeLiters === 'number' && Number.isFinite(item.volumeLiters) && item.volumeLiters >= 0
+        ? Math.max(0, Math.min(500, Math.round(item.volumeLiters * 10) / 10))
+        : undefined;
     const payload = stripUndefinedDeep({
       id: item.id,
       userId,
       name: item.name.trim().slice(0, 160),
       weightLbs: Math.max(0, Math.min(500, Number(item.weightLbs) || 0)),
+      ...(cleanVolume !== undefined ? { volumeLiters: cleanVolume } : {}),
       ...(item.category ? { category: item.category.trim().slice(0, 80) } : {}),
       ...(item.notes ? { notes: item.notes.trim().slice(0, 400) } : {}),
       createdAt: item.createdAt || new Date().toISOString(),
@@ -969,16 +977,31 @@ export async function publishSharedPackingList(
   createdAt?: string
 ): Promise<SharedPackingList> {
   if (!ownerUid || !isValidShareTokenFormat(token)) {
-    throw new Error('Invalid share token or owner.');
+    throw new Error('Unable to publish shared packing list.');
   }
   const path = `shared_packing_lists/${token}`;
-  const payload = buildSharedPackingListPayload(token, ownerUid, trip, createdAt);
+  const shareRef = doc(db, 'shared_packing_lists', token);
+  let preservedCreatedAt = createdAt;
+  if (!preservedCreatedAt) {
+    try {
+      const existingSnap = await getDocFromServer(shareRef).catch(() => getDoc(shareRef));
+      if (existingSnap.exists()) {
+        const existingData = existingSnap.data();
+        if (typeof existingData?.createdAt === 'string' && existingData.createdAt.trim()) {
+          preservedCreatedAt = existingData.createdAt;
+        }
+      }
+    } catch {
+      // Proceed with fresh createdAt if doc does not exist yet
+    }
+  }
+  const payload = buildSharedPackingListPayload(token, ownerUid, trip, preservedCreatedAt);
   try {
-    await setDoc(doc(db, 'shared_packing_lists', token), stripUndefinedDeep(payload));
+    await setDoc(shareRef, stripUndefinedDeep(payload));
     return payload;
   } catch (err) {
-    handleFirestoreError(err, OperationType.WRITE, path);
-    throw err;
+    handleFirestoreError(err, OperationType.WRITE, path, { rethrow: false });
+    throw new Error('Unable to publish shared packing list.');
   }
 }
 
@@ -1011,8 +1034,13 @@ export async function fetchSharedPackingListByToken(token: string): Promise<Shar
 export async function revokeSharedPackingList(token: string): Promise<void> {
   if (!isValidShareTokenFormat(token)) return;
   const path = `shared_packing_lists/${token}`;
+  const shareRef = doc(db, 'shared_packing_lists', token);
   try {
-    await deleteDoc(doc(db, 'shared_packing_lists', token));
+    const snap = await getDocFromServer(shareRef).catch(() => getDoc(shareRef)).catch(() => null);
+    if (snap && !snap.exists()) {
+      return;
+    }
+    await deleteDoc(shareRef);
   } catch (err) {
     handleFirestoreError(err, OperationType.DELETE, path, { rethrow: false });
   }
