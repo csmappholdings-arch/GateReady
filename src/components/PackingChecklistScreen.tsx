@@ -98,6 +98,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
   const [showPresetsModal, setShowPresetsModal] = useState(false);
   const [showPersonalItemsModal, setShowPersonalItemsModal] = useState(false);
   const [showLuggageQrModal, setShowLuggageQrModal] = useState(false);
+  const [isOutfitPlannerExpanded, setIsOutfitPlannerExpanded] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [filterMode, setFilterMode] = useState<'all' | 'unpacked' | 'packed'>('all');
   const [packerDropdownOpen, setPackerDropdownOpen] = useState(false);
@@ -889,7 +890,11 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
         <DepartureCountdownCard trip={trip} />
 
         {/* Capsule Outfit-Count Ladder & Per-Day Rotation Planner (All Tiers) */}
-        <OutfitPlannerSection trip={trip} targetBagId={currentBag?.id} />
+        <OutfitPlannerSection
+          trip={trip}
+          targetBagId={currentBag?.id}
+          onExpandedChange={setIsOutfitPlannerExpanded}
+        />
 
         {/* Return Flight Repack Banner (When in return trip mode) */}
         {trip.isReturnRepackMode && (
@@ -1538,8 +1543,8 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
         )}
       </div>
 
-      {/* Floating Action Button: Add Item */}
-      {currentBag && (
+      {/* Floating Action Button: Add Item (hidden while outfit planner is expanded so it never overlaps controls) */}
+      {currentBag && !isOutfitPlannerExpanded && (
         <div className="fixed bottom-20 right-6 z-20">
           <button
             onClick={() => onOpenAddItem(currentBag.id)}

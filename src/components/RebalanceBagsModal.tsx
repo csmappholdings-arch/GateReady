@@ -403,25 +403,39 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
               </div>
             )}
 
-            {/* Case B: All bags safely balanced and no suggestions */}
-            {!analysis.singleBagOnly && analysis.allBagsBalanced && analysis.suggestedMoves.length === 0 && (
+            {/* Case B: All bags safely balanced within limits and no pending suggestions */}
+            {!analysis.singleBagOnly &&
+              analysis.suggestedMoves.length === 0 &&
+              (analysis.allBagsBalanced ||
+                (!analysis.snapshots.some((s) => s.isOverweight || s.isOverVolume) &&
+                  !analysis.combinedCabinStatus?.isOverweight)) && (
               <div className="p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 flex items-start gap-3">
                 <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-emerald-950 dark:text-emerald-200 space-y-0.5">
                   <p className="font-black">
-                    {isFr ? 'Tous vos bagages respectent les limites de poids !' : 'All bags are safely balanced within limits!'}
+                    {appliedMoves.length > 0
+                      ? isFr
+                        ? 'Tout est en ordre — chaque bagage respecte ses limites.'
+                        : 'All set — every bag is within its limit.'
+                      : isFr
+                        ? 'Tous vos bagages respectent les limites de poids !'
+                        : 'All bags are safely balanced within limits!'}
                   </p>
                   <p className="text-[11px] text-emerald-800/90 dark:text-emerald-300/90">
                     {isFr
-                      ? 'Aucun bagage ne dépasse les limites du transporteur ni les seuils d’avertissement.'
-                      : 'No bag exceeds carrier caps or warning thresholds. Bag weights look within check-in limits.'}
+                      ? 'Aucun bagage ne dépasse les limites de poids du transporteur ni le volume estimé.'
+                      : 'No bag exceeds carrier weight caps or estimated volume limits.'}
                   </p>
                 </div>
               </div>
             )}
 
-            {/* Case C: No safe move could be found */}
-            {!analysis.singleBagOnly && !analysis.allBagsBalanced && analysis.suggestedMoves.length === 0 && (
+            {/* Case C: No safe move could be found while at least one bag still exceeds its limit */}
+            {!analysis.singleBagOnly &&
+              !analysis.allBagsBalanced &&
+              analysis.suggestedMoves.length === 0 &&
+              (analysis.snapshots.some((s) => s.isOverweight || s.isOverVolume) ||
+                Boolean(analysis.combinedCabinStatus?.isOverweight)) && (
               <div className="p-4 rounded-2xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 flex items-start gap-3">
                 <AlertTriangle className="w-5 h-5 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" />
                 <div className="text-xs text-rose-950 dark:text-rose-200 space-y-1">

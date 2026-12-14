@@ -333,12 +333,11 @@ export function computeRebalanceSuggestions(
     combinedCabinStatus && (combinedCabinStatus.isOverweight || combinedCabinStatus.isNearLimit)
   );
 
-  // If no bag (nor combined cabin pool) is overweight, over capacity, or near limit, bags are balanced!
+  // If no bag (nor combined cabin pool) exceeds weight or volume limits, every bag is within its limit!
   if (
     overweightBags.length === 0 &&
     overVolumeBags.length === 0 &&
-    nearLimitBags.length === 0 &&
-    !combinedCabinTriggered
+    !combinedCabinStatus?.isOverweight
   ) {
     return {
       weightUnit,

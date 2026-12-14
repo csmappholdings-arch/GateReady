@@ -2203,6 +2203,48 @@ check('Dec 13 Conversion Build (audited money-at-stake callouts EN+FR, null guar
   const frChangelogSsr = getPageHtmlContent('/fr/changelog', 'fr-CA');
   assert.ok(enChangelogSsr?.bodyHtml.includes('December 14, 2026 (Conversion Build)'), 'SSR EN changelog must include Dec 14 Conversion Build entry');
   assert.ok(frChangelogSsr?.bodyHtml.includes('14 décembre 2026 (Optimisation)'), 'SSR FR changelog must include Dec 14 Conversion Build entry');
+
+  // F. Section 4: Narrow-layout (540px/390px) outfit planner header, full rotation columns, FAB clearance & post-rebalance state parity
+  const plannerSrc = readRepoFile('src/components/OutfitPlannerSection.tsx');
+  assert.ok(
+    plannerSrc.includes('flex-col md:flex-row') && plannerSrc.includes('table-fixed') && plannerSrc.includes('min-[480px]:hidden'),
+    'OutfitPlannerSection must stack header below md, size rotation columns with table-fixed at 540px+, and adapt below 480px'
+  );
+  const checklistSrc = readRepoFile('src/components/PackingChecklistScreen.tsx');
+  assert.ok(
+    checklistSrc.includes('onExpandedChange={setIsOutfitPlannerExpanded}') &&
+      checklistSrc.includes('{currentBag && !isOutfitPlannerExpanded && ('),
+    'PackingChecklistScreen must hide floating + Add Item FAB while OutfitPlannerSection is expanded'
+  );
+  const rebalanceModalSrc = readRepoFile('src/components/RebalanceBagsModal.tsx');
+  assert.ok(
+    rebalanceModalSrc.includes('All set — every bag is within its limit.') &&
+      rebalanceModalSrc.includes('analysis.snapshots.some((s) => s.isOverweight || s.isOverVolume)'),
+    'RebalanceBagsModal must gate balanced vs no-safe-move banners on actual over-limit state without contradiction'
+  );
+  // Simulate applying suggested moves on canonical Air Canada sample trip -> post-rebalance state must report balanced & null noSafeMoveReason
+  const sampleBefore = createAirCanadaSampleTrip('rebalance-post-check', 'en-CA');
+  const initialPlan = computeRebalanceSuggestions(sampleBefore, 'en-CA', 'LBS');
+  assert.ok(initialPlan.suggestedMoves.length >= 1, 'Canonical sample trip must yield initial rebalance suggestion');
+  let postBags = sampleBefore.bags.map((b) => ({ ...b, items: [...b.items] }));
+  for (const mv of initialPlan.suggestedMoves) {
+    const src = postBags.find((b) => b.id === mv.sourceBagId)!;
+    const dst = postBags.find((b) => b.id === mv.destBagId)!;
+    const itemIdx = src.items.findIndex((i) => i.id === mv.itemId);
+    if (itemIdx >= 0) {
+      const orig = src.items[itemIdx];
+      const origQty = typeof orig.quantity === 'number' && orig.quantity > 0 ? orig.quantity : 1;
+      if (mv.quantity >= origQty) {
+        src.items.splice(itemIdx, 1);
+      } else {
+        src.items[itemIdx] = { ...orig, quantity: origQty - mv.quantity };
+      }
+      dst.items.push({ ...orig, id: `${orig.id}-moved`, quantity: mv.quantity });
+    }
+  }
+  const postPlan = computeRebalanceSuggestions({ ...sampleBefore, bags: postBags }, 'en-CA', 'LBS');
+  assert.equal(postPlan.allBagsBalanced, true, 'Post-rebalance trip with all bags within carrier limits must report allBagsBalanced=true');
+  assert.equal(postPlan.noSafeMoveReason, null, 'Post-rebalance balanced trip must NOT emit a noSafeMoveReason warning');
 });
 
 let failed = 0;

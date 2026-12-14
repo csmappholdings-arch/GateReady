@@ -36,6 +36,7 @@ interface OutfitPlannerSectionProps {
   trip: Trip;
   targetBagId?: string | null;
   compactDefault?: boolean;
+  onExpandedChange?: (expanded: boolean) => void;
 }
 
 const TRIP_OUTFIT_STORAGE_PREFIX = 'gateready_trip_outfit_prefs_v1_';
@@ -91,7 +92,8 @@ function inferTripNights(trip: Trip, stored?: Partial<StoredTripOutfitPrefs>): n
 export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
   trip,
   targetBagId,
-  compactDefault = false
+  compactDefault = false,
+  onExpandedChange
 }) => {
   const {
     weightUnit,
@@ -107,6 +109,10 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
   const initPrefs = useMemo(() => readStoredTripOutfitPrefs(trip), [trip.id]);
 
   const [isExpanded, setIsExpanded] = useState(!compactDefault);
+
+  useEffect(() => {
+    onExpandedChange?.(isExpanded);
+  }, [isExpanded, onExpandedChange]);
   const [nights, setNights] = useState<number>(() => inferTripNights(trip, initPrefs));
   const [hasLaundry, setHasLaundry] = useState<boolean>(
     () => initPrefs.hasLaundry ?? Boolean(trip.outfitPlan?.hasLaundry)
@@ -408,11 +414,11 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
       className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
     >
       {/* Header Row */}
-      <div className="px-4 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
+      <div className="px-4 sm:px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800">
         <button
           type="button"
           onClick={() => setIsExpanded((v) => !v)}
-          className="flex items-center gap-3 text-left cursor-pointer group min-w-0 flex-1"
+          className="flex items-center gap-3 text-left cursor-pointer group min-w-0 w-full md:w-auto md:flex-1"
         >
           <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200/80 dark:border-purple-800/70 text-purple-600 dark:text-purple-400 flex items-center justify-center shrink-0">
             <Shirt className="w-4 h-4" />
@@ -436,9 +442,9 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
           <button
             type="button"
             onClick={handlePackWardrobeIntoBag}
-            className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap shrink-0"
+            className="min-h-9 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-normal sm:whitespace-nowrap text-center w-full md:w-auto shrink-0"
           >
-            <PackageCheck className="w-3.5 h-3.5" />
+            <PackageCheck className="w-3.5 h-3.5 shrink-0" />
             <span>
               {packedFeedback
                 ? isFr ? 'Ajouté au bagage !' : 'Synced to Bag!'
@@ -587,14 +593,14 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                         : 'Items worn on travel day reduce estimated packed weight and bag litres.'}
                     </span>
                   </div>
-                  <div className="inline-flex rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5">
+                  <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 gap-0.5 sm:gap-0">
                     <button
                       type="button"
                       onClick={() => {
                         setPackMode('CARRY_ON_ONLY');
                         persistPlan(nights, hasLaundry, tripType, rotationDays, { packMode: 'CARRY_ON_ONLY' });
                       }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                      className={`px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-bold cursor-pointer text-center ${
                         packMode === 'CARRY_ON_ONLY'
                           ? 'bg-purple-600 text-white'
                           : 'text-slate-600 dark:text-slate-300'
@@ -608,7 +614,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                         setPackMode('CARRY_ON_PLUS_CHECKED');
                         persistPlan(nights, hasLaundry, tripType, rotationDays, { packMode: 'CARRY_ON_PLUS_CHECKED' });
                       }}
-                      className={`px-2.5 py-1 rounded-md text-[11px] font-bold cursor-pointer ${
+                      className={`px-2.5 py-1.5 sm:py-1 rounded-md text-[11px] font-bold cursor-pointer text-center ${
                         packMode === 'CARRY_ON_PLUS_CHECKED'
                           ? 'bg-purple-600 text-white'
                           : 'text-slate-600 dark:text-slate-300'
@@ -938,10 +944,10 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
           {/* Per-Day Rotation Planner */}
           <div className="space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                <span className="font-bold text-slate-800 dark:text-slate-100">
-                  {isFr ? 'Rotation quotidienne des tenues' : 'Per-Day Outfit Rotation'}
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
+                <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
+                  <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
+                  <span>{isFr ? 'Rotation quotidienne des tenues' : 'Per-Day Outfit Rotation'}</span>
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                   · {sumOutfitPieces(rotationCounts)} {isFr ? 'pièces totales' : 'total pieces'} ·{' '}
@@ -955,35 +961,106 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
               <button
                 type="button"
                 onClick={handleResetRotation}
-                className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer"
+                className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3 h-3" />
                 <span>{isFr ? 'Réinitialiser la rotation' : 'Reset rotation'}</span>
               </button>
             </div>
 
-            <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-700">
-              <table className="w-full text-left text-xs">
+            {/* Compact mobile cards below 480px (390px phones) */}
+            <div className="min-[480px]:hidden space-y-2">
+              {rotationDays.map((day) => (
+                <div
+                  key={`mob-${day.dayNumber}`}
+                  className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 space-y-1.5"
+                >
+                  <div className="font-bold text-slate-800 dark:text-slate-100 text-xs tabular-nums">
+                    {isFr ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`}
+                  </div>
+                  <div className="grid grid-cols-1 gap-1.5">
+                    <label className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="w-14 shrink-0 font-semibold text-slate-600 dark:text-slate-300">
+                        {isFr ? 'Haut' : 'Top'}
+                      </span>
+                      <select
+                        aria-label={isFr ? `Haut Jour ${day.dayNumber}` : `Day ${day.dayNumber} Top`}
+                        value={day.topId}
+                        onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'topId', e.target.value)}
+                        className="flex-1 min-w-0 h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                      >
+                        {topOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {formatSlotLabel(opt, lang)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="w-14 shrink-0 font-semibold text-slate-600 dark:text-slate-300">
+                        {isFr ? 'Bas' : 'Bottom'}
+                      </span>
+                      <select
+                        aria-label={isFr ? `Bas Jour ${day.dayNumber}` : `Day ${day.dayNumber} Bottom`}
+                        value={day.bottomId}
+                        onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'bottomId', e.target.value)}
+                        className="flex-1 min-w-0 h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                      >
+                        {bottomOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {formatSlotLabel(opt, lang)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="flex items-center justify-between gap-2 text-[11px]">
+                      <span className="w-14 shrink-0 font-semibold text-slate-600 dark:text-slate-300">
+                        {isFr ? 'Couche' : 'Layer'}
+                      </span>
+                      <select
+                        aria-label={isFr ? `Couche Jour ${day.dayNumber}` : `Day ${day.dayNumber} Layer`}
+                        value={day.layerId || ''}
+                        onChange={(e) =>
+                          handleDayAssignmentChange(day.dayNumber, 'layerId', e.target.value || null)
+                        }
+                        className="flex-1 min-w-0 h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                      >
+                        <option value="">{formatSlotLabel(null, lang)}</option>
+                        {layerOptions.map((opt) => (
+                          <option key={opt} value={opt}>
+                            {formatSlotLabel(opt, lang)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* 540px+ fixed-layout rotation table with zero clipped columns */}
+            <div className="hidden min-[480px]:block rounded-xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+              <table className="w-full table-fixed text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                   <tr>
-                    <th className="py-2 px-3">{isFr ? 'Jour' : 'Day'}</th>
-                    <th className="py-2 px-3">{isFr ? 'Haut' : 'Top'}</th>
-                    <th className="py-2 px-3">{isFr ? 'Bas' : 'Bottom'}</th>
-                    <th className="py-2 px-3">{isFr ? 'Couche' : 'Layer'}</th>
+                    <th className="py-2 px-2 sm:px-3 w-14 sm:w-20">{isFr ? 'Jour' : 'Day'}</th>
+                    <th className="py-2 px-1.5 sm:px-3">{isFr ? 'Haut' : 'Top'}</th>
+                    <th className="py-2 px-1.5 sm:px-3">{isFr ? 'Bas' : 'Bottom'}</th>
+                    <th className="py-2 px-1.5 sm:px-3">{isFr ? 'Couche' : 'Layer'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {rotationDays.map((day) => (
                     <tr key={day.dayNumber} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-                      <td className="py-2 px-3 font-semibold text-slate-800 dark:text-slate-200 tabular-nums whitespace-nowrap">
+                      <td className="py-2 px-2 sm:px-3 font-semibold text-slate-800 dark:text-slate-200 tabular-nums whitespace-nowrap">
                         {isFr ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`}
                       </td>
-                      <td className="py-1.5 px-3">
+                      <td className="py-1.5 px-1.5 sm:px-3">
                         <select
                           aria-label={isFr ? `Haut Jour ${day.dayNumber}` : `Day ${day.dayNumber} Top`}
                           value={day.topId}
                           onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'topId', e.target.value)}
-                          className="h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                          className="w-full min-w-0 h-8 px-1.5 sm:px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
                         >
                           {topOptions.map((opt) => (
                             <option key={opt} value={opt}>
@@ -992,12 +1069,12 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                           ))}
                         </select>
                       </td>
-                      <td className="py-1.5 px-3">
+                      <td className="py-1.5 px-1.5 sm:px-3">
                         <select
                           aria-label={isFr ? `Bas Jour ${day.dayNumber}` : `Day ${day.dayNumber} Bottom`}
                           value={day.bottomId}
                           onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'bottomId', e.target.value)}
-                          className="h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                          className="w-full min-w-0 h-8 px-1.5 sm:px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
                         >
                           {bottomOptions.map((opt) => (
                             <option key={opt} value={opt}>
@@ -1006,14 +1083,14 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                           ))}
                         </select>
                       </td>
-                      <td className="py-1.5 px-3">
+                      <td className="py-1.5 px-1.5 sm:px-3">
                         <select
                           aria-label={isFr ? `Couche Jour ${day.dayNumber}` : `Day ${day.dayNumber} Layer`}
                           value={day.layerId || ''}
                           onChange={(e) =>
                             handleDayAssignmentChange(day.dayNumber, 'layerId', e.target.value || null)
                           }
-                          className="h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
+                          className="w-full min-w-0 h-8 px-1.5 sm:px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
                         >
                           <option value="">{formatSlotLabel(null, lang)}</option>
                           {layerOptions.map((opt) => (

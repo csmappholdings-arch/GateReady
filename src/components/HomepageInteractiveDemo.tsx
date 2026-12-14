@@ -368,7 +368,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                   )}
                 </div>
               </>
-            ) : (
+            ) : rebalanceAnalysis.allBagsBalanced ? (
               <>
                 <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-bold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
@@ -384,6 +384,28 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     type="button"
                     onClick={handleUndoLast}
                     className="h-9 px-3.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-emerald-100/50 transition-colors cursor-pointer shrink-0"
+                  >
+                    <Undo2 className="w-3.5 h-3.5" />
+                    <span>{isFr ? 'Annuler le déplacement' : 'Undo move'}</span>
+                  </button>
+                )}
+              </>
+            ) : (
+              <>
+                <div className="flex items-center gap-2 text-rose-900 dark:text-rose-200 font-bold">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>
+                    {rebalanceAnalysis.noSafeMoveReason ||
+                      (isFr
+                        ? 'Aucun déplacement sécuritaire trouvé — retirez un article ou réinitialisez le voyage exemple.'
+                        : 'No safe move found — remove an item or reset the sample trip.')}
+                  </span>
+                </div>
+                {appliedHistory.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleUndoLast}
+                    className="h-9 px-3.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-800 text-rose-800 dark:text-rose-200 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-rose-100/50 transition-colors cursor-pointer shrink-0"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
                     <span>{isFr ? 'Annuler le déplacement' : 'Undo move'}</span>

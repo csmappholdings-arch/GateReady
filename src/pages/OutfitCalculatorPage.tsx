@@ -583,11 +583,11 @@ export const OutfitCalculatorPage: React.FC = () => {
                       : 'Estimates based on typical folded garment volumes — compare carry-on only vs. a real 2-bag carry-on + checked split.'}
                   </p>
                 </div>
-                <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1 gap-1">
+                <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1 gap-1">
                   <button
                     type="button"
                     onClick={() => setPackMode('CARRY_ON_ONLY')}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                    className={`px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold cursor-pointer text-center ${
                       packMode === 'CARRY_ON_ONLY' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -596,7 +596,7 @@ export const OutfitCalculatorPage: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setPackMode('CARRY_ON_PLUS_CHECKED')}
-                    className={`px-3 py-1 rounded-lg text-[11px] font-bold cursor-pointer ${
+                    className={`px-3 py-1.5 sm:py-1 rounded-lg text-[11px] font-bold cursor-pointer text-center ${
                       packMode === 'CARRY_ON_PLUS_CHECKED' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
@@ -1045,28 +1045,97 @@ export const OutfitCalculatorPage: React.FC = () => {
           )}
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
-          <table className="w-full text-left text-xs">
+        <div className="min-[480px]:hidden space-y-2">
+          {rotationDays.map((day) => (
+            <div
+              key={`calc-mob-${day.dayNumber}`}
+              className="p-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 space-y-2"
+            >
+              <div className="font-bold text-purple-700 dark:text-purple-400 text-xs tabular-nums">
+                {isFr ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`}
+              </div>
+              <div className="space-y-1.5">
+                <label className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="w-14 shrink-0 font-bold text-slate-600 dark:text-slate-300">
+                    {isFr ? 'Haut' : 'Top'}
+                  </span>
+                  <select
+                    aria-label={isFr ? `Haut Jour ${day.dayNumber}` : `Day ${day.dayNumber} Top`}
+                    value={day.topId}
+                    onChange={(e) => handleDayChange(day.dayNumber, 'topId', e.target.value)}
+                    className="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100"
+                  >
+                    {topOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {formatSlotLabel(opt, lang)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="w-14 shrink-0 font-bold text-slate-600 dark:text-slate-300">
+                    {isFr ? 'Bas' : 'Bottom'}
+                  </span>
+                  <select
+                    aria-label={isFr ? `Bas Jour ${day.dayNumber}` : `Day ${day.dayNumber} Bottom`}
+                    value={day.bottomId}
+                    onChange={(e) => handleDayChange(day.dayNumber, 'bottomId', e.target.value)}
+                    className="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100"
+                  >
+                    {bottomOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {formatSlotLabel(opt, lang)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="flex items-center justify-between gap-2 text-[11px]">
+                  <span className="w-14 shrink-0 font-bold text-slate-600 dark:text-slate-300">
+                    {isFr ? 'Couche' : 'Layer'}
+                  </span>
+                  <select
+                    aria-label={isFr ? `Couche Jour ${day.dayNumber}` : `Day ${day.dayNumber} Layer`}
+                    value={day.layerId || ''}
+                    onChange={(e) =>
+                      handleDayChange(day.dayNumber, 'layerId', e.target.value ? e.target.value : null)
+                    }
+                    className="flex-1 min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1.5 text-xs font-medium text-slate-800 dark:text-slate-100"
+                  >
+                    <option value="">{formatSlotLabel(null, lang)}</option>
+                    {layerOptions.map((opt) => (
+                      <option key={opt} value={opt}>
+                        {formatSlotLabel(opt, lang)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="hidden min-[480px]:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-700">
+          <table className="w-full table-fixed text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 uppercase font-black tracking-wider text-[10px]">
               <tr>
-                <th className="py-2.5 px-3">{isFr ? 'Jour' : 'Day'}</th>
-                <th className="py-2.5 px-3">{isFr ? 'Haut' : 'Top'}</th>
-                <th className="py-2.5 px-3">{isFr ? 'Bas' : 'Bottom'}</th>
-                <th className="py-2.5 px-3">{isFr ? 'Couche' : 'Layer'}</th>
+                <th className="py-2.5 px-2 sm:px-3 w-14 sm:w-20">{isFr ? 'Jour' : 'Day'}</th>
+                <th className="py-2.5 px-1.5 sm:px-3">{isFr ? 'Haut' : 'Top'}</th>
+                <th className="py-2.5 px-1.5 sm:px-3">{isFr ? 'Bas' : 'Bottom'}</th>
+                <th className="py-2.5 px-1.5 sm:px-3">{isFr ? 'Couche' : 'Layer'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               {rotationDays.map((day) => (
                 <tr key={day.dayNumber}>
-                  <td className="py-2 px-3 font-bold text-purple-700 dark:text-purple-400 tabular-nums whitespace-nowrap">
+                  <td className="py-2 px-2 sm:px-3 font-bold text-purple-700 dark:text-purple-400 tabular-nums whitespace-nowrap">
                     {isFr ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`}
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="py-2 px-1.5 sm:px-3">
                     <select
                       aria-label={isFr ? `Haut Jour ${day.dayNumber}` : `Day ${day.dayNumber} Top`}
                       value={day.topId}
                       onChange={(e) => handleDayChange(day.dayNumber, 'topId', e.target.value)}
-                      className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-100"
+                      className="w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 sm:px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-100"
                     >
                       {topOptions.map((opt) => (
                         <option key={opt} value={opt}>
@@ -1075,12 +1144,12 @@ export const OutfitCalculatorPage: React.FC = () => {
                       ))}
                     </select>
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="py-2 px-1.5 sm:px-3">
                     <select
                       aria-label={isFr ? `Bas Jour ${day.dayNumber}` : `Day ${day.dayNumber} Bottom`}
                       value={day.bottomId}
                       onChange={(e) => handleDayChange(day.dayNumber, 'bottomId', e.target.value)}
-                      className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-100"
+                      className="w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 sm:px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-100"
                     >
                       {bottomOptions.map((opt) => (
                         <option key={opt} value={opt}>
@@ -1089,14 +1158,14 @@ export const OutfitCalculatorPage: React.FC = () => {
                       ))}
                     </select>
                   </td>
-                  <td className="py-2 px-3">
+                  <td className="py-2 px-1.5 sm:px-3">
                     <select
                       aria-label={isFr ? `Couche Jour ${day.dayNumber}` : `Day ${day.dayNumber} Layer`}
                       value={day.layerId || ''}
                       onChange={(e) =>
                         handleDayChange(day.dayNumber, 'layerId', e.target.value ? e.target.value : null)
                       }
-                      className="rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-100"
+                      className="w-full min-w-0 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-1.5 sm:px-2 py-1 text-xs font-medium text-slate-800 dark:text-slate-100"
                     >
                       <option value="">{formatSlotLabel(null, lang)}</option>
                       {layerOptions.map((opt) => (

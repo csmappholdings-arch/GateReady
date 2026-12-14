@@ -48,6 +48,15 @@ export const ChangelogPage: React.FC = () => {
                 Affichage d’actions contextuelles uniquement après calcul (masquables pour toute la session, et transformées en « Enregistrer dans un voyage » lorsque vous êtes connecté) ainsi que d’un positionnement explicite de la synchronisation 2 voyageurs sur Gold (3,99 $ CA/mois) et du partage familial illimité sur Platinum (4,99 $ CA/mois) sur les pages Tarifs, Accueil et Partage — tout en gardant les liens en lecture seule gratuits et révocables sur tous les forfaits.
               </p>
             </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Ergonomie mobile du planificateur de tenues et message post-rééquilibrage cohérent</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Disposition sur largeur étroite (540 px et 390 px) corrigée pour l’en-tête et le tableau de rotation quotidienne du planificateur de tenues, masquage du bouton flottant « Ajouter un article » lorsque le planificateur est ouvert, et affichage d’un seul message de confirmation exact après un rééquilibrage réussi sans avis contradictoire.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -543,6 +552,15 @@ export const ChangelogPage: React.FC = () => {
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300">
               Rendered result-tied trial CTAs directly beneath calculated verdicts (dismissible across pages for the session and automatically switching to &ldquo;Save to trip&rdquo; for signed-in users without gating direct answers) and led Gold (CA$3.99/mo · 2 travelers synced) and Platinum (CA$4.99/mo · unlimited family sharing) surfaces with clear traveler outcomes while keeping read-only share links free and revocable on all tiers.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Narrow-Viewport Outfit Planner Layout &amp; Consistent Post-Rebalance State</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Fixed narrow-width (540px and 390px) header wrapping and per-day rotation column sizing so Top, Bottom, and Layer controls remain fully visible without right-edge clipping, hid the floating &ldquo;+ Add Item&rdquo; button whenever the planner is open, and ensured Rebalance Bags displays a single accurate confirmation once every bag is within its limit.
             </p>
           </div>
         </div>
