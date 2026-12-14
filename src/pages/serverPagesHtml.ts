@@ -506,7 +506,7 @@ export function getPageHtmlContent(
           </div>
         </div>
         <div class="text-center">
-          <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe.</span>
+          <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe — starting at CA$1.99/mo or CA$19.99/yr.</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
@@ -524,8 +524,8 @@ export function getPageHtmlContent(
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.SILVER.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly (CA$1.99/mo)</a>
-              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual (CA$19.99/yr)</a>
+              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choose Silver Monthly (${PLAN_DEFINITIONS.SILVER.formattedMonthly}/mo)</a>
+              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Or buy Annual (${PLAN_DEFINITIONS.SILVER.formattedYearly}/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
@@ -533,24 +533,26 @@ export function getPageHtmlContent(
             <div class="space-y-1.5">
               <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">MOST POPULAR</div>
               <h3 class="font-bold text-slate-900 mt-0.5">Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo · ${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr)</h3>
-              <p class="text-[11px] font-semibold text-amber-800">${PLAN_DEFINITIONS.GOLD.tagline}</p>
+              <p class="text-[11px] font-semibold text-amber-900">Pack the same trip together — 2 travelers with live companion sync and unlimited active trips.</p>
+              <p class="text-[11px] text-amber-800">${PLAN_DEFINITIONS.GOLD.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.GOLD.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly (CA$3.99/mo)</a>
-              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual (CA$29.99/yr)</a>
+              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choose Gold Monthly (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo)</a>
+              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Or buy Annual (${PLAN_DEFINITIONS.GOLD.formattedYearly}/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
               <h3 class="font-bold text-indigo-900">Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo · ${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr)</h3>
-              <p class="text-[11px] font-semibold text-indigo-700">${PLAN_DEFINITIONS.PLATINUM.tagline}</p>
+              <p class="text-[11px] font-semibold text-indigo-800">Unlimited travelers &amp; family sharing across devices — pack and rebalance everyone’s bags together.</p>
+              <p class="text-[11px] text-indigo-700">${PLAN_DEFINITIONS.PLATINUM.tagline}</p>
               <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS.PLATINUM.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly (CA$4.99/mo)</a>
-              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual (CA$39.99/yr)</a>
+              <a href="/pricing/" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choose Platinum Monthly (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo)</a>
+              <a href="/pricing/" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Or buy Annual (${PLAN_DEFINITIONS.PLATINUM.formattedYearly}/yr)</a>
               <div class="text-[10px] text-center text-slate-500">14-day money-back guarantee via Stripe.</div>
             </div>
           </div>
@@ -659,7 +661,23 @@ export function getPageHtmlContent(
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-400">
+            <div class="font-bold text-purple-900 text-sm">December 14, 2026 (Conversion Build) — Audited Money-at-Stake Fee Callouts, Result-Tied Trial CTAs &amp; Gold Companion Sync Framing</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Audited Fee-Impact Callouts (Zero Invented Figures):</strong> Added live airline, fare-family, and route-region fee callouts pulled directly from audited baggage tables on <a href="/personal-item-checker/" class="underline font-semibold">/personal-item-checker/</a>, <a href="/outfit-calculator/" class="underline font-semibold">/outfit-calculator/</a>, <a href="/baggage-fee-calculator/" class="underline font-semibold">/baggage-fee-calculator/</a>, and all 112 per-airline calculators (omitting money lines whenever an airline has no audited dims or zero applicable fees).</li>
+              <li><strong>Result-Tied Dismissible Trial &amp; Save-to-Trip CTAs:</strong> Rendered contextual actions only after a user calculates a result (dismissible once across sessions, showing &ldquo;Save to trip&rdquo; when signed in) without blocking direct answers.</li>
+              <li><strong>Gold Companion Sync &amp; Platinum Family Sharing Clarity:</strong> Highlighted live 2-traveler companion sync on Gold (${PLAN_DEFINITIONS.GOLD.formattedMonthly}/mo) and unlimited family sharing on Platinum (${PLAN_DEFINITIONS.PLATINUM.formattedMonthly}/mo) across Pricing, Homepage, and Share modals while keeping read-only share links free and revocable on all tiers.</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">December 14, 2026 — True 2-Bag Split Mode, &ldquo;Everything Else&rdquo; Allowance, 22.9 L 7-Day Reconciliation, Alerts Bell Sync &amp; Dual-Constraint Rebalance</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>True 2-Bag Split Mode &amp; Capacity Alerts:</strong> Split mode shows separate Carry-On (35 L / 38 L) and Checked (65 L / 85 L) cards with remaining litres across <a href="/outfit-calculator/" class="underline font-semibold">/outfit-calculator/</a> and workspace planners, removes phantom 3-2-1 slots, persists inputs across EN/FR reloads, and adds a 0 L / +5 L / +10 L &ldquo;Everything else&rdquo; selector with &ge;90% tight-fit and &gt;100% won&rsquo;t-fit guidance.</li>
+              <li><strong>7-Day Volume Parity, Demo Hygiene &amp; Alerts Bell:</strong> Reconciled <a href="/packing-list-7-day/" class="underline font-semibold">/packing-list-7-day/</a> to match the 7-night capsule (30.4 L wardrobe &minus; 7.5 L worn = 22.9 L clothing packed; +2.0 L kit = 24.9 L total), kept sample trip quantities &le;3 with camera gear in Carry-On without duplicate reloads, and fixed Alerts Bell EN/FR translation sync, row deduplication, badge parity, and departure-days chips.</li>
+              <li><strong>Dual-Constraint Weight &amp; Volume Rebalance Solver:</strong> Finds minimum-move safe combinations resolving bags over both weight and litre capacity while upholding destination caps, &gt;100 mL liquids lockouts, and cabin essentials, or returns an explicit blocker explanation.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 13, 2026 — Litre Volume Model, 3rd-Layer Rotation Parity, YYZ &rarr; LHR Demo, Share Links &amp; Flair Polish</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Site-Wide Estimated Volume (L) &amp; Volume-Aware Rebalance:</strong> Added estimated packing volume in litres across hard-shell vs soft bags, items, My Items, and travel-day worn deductions on the 7-day capsule (30.9 L total &minus; 7.5 L worn = 23.4 L packed), with rebalance checking receiving bag volume headroom alongside weight caps and liquids rules.</li>

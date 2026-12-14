@@ -328,12 +328,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <div className="p-3.5 sm:p-4 rounded-2xl bg-purple-50/90 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-800/70 shadow-2xs flex flex-col justify-between gap-2">
                 <div className="space-y-1">
                   <div className="text-[11px] font-black uppercase tracking-wider text-purple-800 dark:text-purple-300">
-                    {isFr ? 'Forfaits payants dès 1,99 $ CA/mois · Essai Platinum 7 jours' : 'Paid Plans from CA$1.99/mo · 7-Day Platinum Trial'}
+                    {isFr
+                      ? `Forfaits payants dès ${planDefs.SILVER.formattedMonthly}/mois · Essai Platinum 7 jours`
+                      : `Paid Plans from ${planDefs.SILVER.formattedMonthly}/mo · 7-Day Platinum Trial`}
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                     {isFr
-                      ? 'Débloquez les bagages et voyages illimités, le rééquilibrage des bagages, les manifestes PDF sans filigrane, les étiquettes QR et le partage famille/compagnon.'
-                      : 'Unlock unlimited bags & active trips, smart bag rebalance optimizer, clean PDF packing manifests, emergency QR tags, and companion/family sharing.'}
+                      ? `Débloquez bagages et voyages illimités, rééquilibrage et PDF sans filigrane — avec synchro compagnon pour 2 voyageurs sur Gold (${planDefs.GOLD.formattedMonthly}/mois) et partage familial illimité sur Platinum (${planDefs.PLATINUM.formattedMonthly}/mois).`
+                      : `Unlock unlimited bags & active trips, bag rebalance, and clean PDFs — plus live 2-traveler companion sync on Gold (${planDefs.GOLD.formattedMonthly}/mo) and unlimited family sharing on Platinum (${planDefs.PLATINUM.formattedMonthly}/mo).`}
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -1293,7 +1295,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>{isFr ? 'Synchronisation compagnon sur les forfaits Gold et Platinum' : 'Companion cloud sync on Gold and Platinum tiers'}</span>
+                    <span>
+                      {isFr
+                        ? `Synchro compagnon en direct pour 2 voyageurs sur Gold (${planDefs.GOLD.formattedMonthly}/mois · ${planDefs.GOLD.formattedYearly}/an) et partage familial illimité sur Platinum (${planDefs.PLATINUM.formattedMonthly}/mois · ${planDefs.PLATINUM.formattedYearly}/an)`
+                        : `Live companion sync for 2 travelers on Gold (${planDefs.GOLD.formattedMonthly}/mo · ${planDefs.GOLD.formattedYearly}/yr) and unlimited family sharing across devices on Platinum (${planDefs.PLATINUM.formattedMonthly}/mo · ${planDefs.PLATINUM.formattedYearly}/yr)`}
+                    </span>
                   </li>
                 </ul>
               </div>

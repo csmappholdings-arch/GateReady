@@ -13,10 +13,16 @@ import {
   NO_AUDITED_DIMENSIONS_EN,
   NO_AUDITED_DIMENSIONS_FR,
   PERSONAL_ITEM_SPECS,
+  PERSONAL_ITEM_SPEC_BY_ID,
   UNVERIFIED_DIMENSION_AIRLINE_COUNT,
   checkPersonalBagFit,
   formatPersonalItemDims
 } from '../utils/personalItemChecker';
+import { getAirlineBaseRegion, getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { ALL_CALCULATOR_REGIONS, BaggageRouteRegion, getRouteRegionLabel } from '../data/routeRegions';
+import { localizeFareFamily } from '../i18n/airlinesFr';
+import { buildAuditedMoneyCallout } from '../utils/auditedFeeCallout';
+import { ResultConversionCallout } from '../components/ResultConversionCallout';
 import {
   AlertCircle,
   ArrowRight,
@@ -45,6 +51,75 @@ export const PersonalItemCheckerPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [regionFilter, setRegionFilter] = useState<string>('ALL');
 
+  const [selectedAirlineId, setSelectedAirlineId] = useState<string>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('airline')?.trim().toLowerCase();
+      if (q) {
+        const matched = PERSONAL_ITEM_SPECS.find(
+          (s) =>
+            s.id.toLowerCase() === q ||
+            s.slug.toLowerCase() === q ||
+            s.name.toLowerCase() === q
+        );
+        if (matched) return matched.id;
+      }
+    }
+    return 'westjet';
+  });
+
+  const [selectedRouteRegion, setSelectedRouteRegion] = useState<BaggageRouteRegion>(() => {
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      const urlRegion = params.get('region') as BaggageRouteRegion | null;
+      if (urlRegion && ALL_CALCULATOR_REGIONS.includes(urlRegion)) {
+        return urlRegion;
+      }
+    }
+    return getAirlineBaseRegion('westjet');
+  });
+  const [regionManuallySelected, setRegionManuallySelected] = useState<boolean>(false);
+  const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>('');
+
+  const handleSelectAirline = (airlineId: string) => {
+    setSelectedAirlineId(airlineId);
+    setSelectedFareFamilyId('');
+    if (!regionManuallySelected && airlineId) {
+      setSelectedRouteRegion(getAirlineBaseRegion(airlineId));
+    }
+  };
+
+  const selectedSpec = useMemo(() => {
+    return selectedAirlineId ? PERSONAL_ITEM_SPEC_BY_ID[selectedAirlineId] : undefined;
+  }, [selectedAirlineId]);
+
+  const airlineFareFamilies = useMemo(() => {
+    if (!selectedSpec || selectedSpec.isArchived) return [];
+    return getAirlineFareFamilies(selectedSpec.id, selectedRouteRegion).map((fam) =>
+      localizeFareFamily(fam, selectedSpec.id, lang)
+    );
+  }, [selectedSpec, selectedRouteRegion, lang]);
+
+  React.useEffect(() => {
+    if (airlineFareFamilies.length === 0) {
+      if (selectedFareFamilyId !== '') setSelectedFareFamilyId('');
+      return;
+    }
+    if (!selectedFareFamilyId || !airlineFareFamilies.some((f) => f.id === selectedFareFamilyId)) {
+      const def = airlineFareFamilies.find((f) => f.isDefault) || airlineFareFamilies[0];
+      setSelectedFareFamilyId(def ? def.id : '');
+    }
+  }, [airlineFareFamilies, selectedFareFamilyId]);
+
+  const activeFareFamily = useMemo(() => {
+    if (airlineFareFamilies.length === 0) return undefined;
+    return (
+      airlineFareFamilies.find((f) => f.id === selectedFareFamilyId) ||
+      airlineFareFamilies.find((f) => f.isDefault) ||
+      airlineFareFamilies[0]
+    );
+  }, [airlineFareFamilies, selectedFareFamilyId]);
+
   const handleUnitToggle = (next: 'IN' | 'CM') => {
     if (next === unit) return;
     const l = parseFloat(lengthInput);
@@ -70,6 +145,25 @@ export const PersonalItemCheckerPage: React.FC = () => {
   const parsedL = parseFloat(lengthInput);
   const parsedW = parseFloat(widthInput);
   const parsedH = parseFloat(heightInput);
+  const hasValidDimsResult =
+    Number.isFinite(parsedL) && parsedL > 0 && Number.isFinite(parsedW) && parsedW > 0 && Number.isFinite(parsedH) && parsedH > 0;
+
+  const selectedFit = useMemo(() => {
+    if (!selectedSpec || !hasValidDimsResult) return null;
+    return checkPersonalBagFit(selectedSpec, parsedL, parsedW, parsedH, unit);
+  }, [selectedSpec, hasValidDimsResult, parsedL, parsedW, parsedH, unit]);
+
+  const moneyCallout = useMemo(() => {
+    if (!hasValidDimsResult || !selectedSpec || !selectedFit) return null;
+    return buildAuditedMoneyCallout({
+      airlineIdOrName: selectedSpec.id,
+      fareFamilyId: activeFareFamily?.id,
+      routeRegion: selectedRouteRegion,
+      context: selectedFit.verdict === 'TOO_BIG' ? 'personal-item-oversize' : 'personal-item-fits',
+      lang,
+      personalItemHasDims: selectedSpec.hasDimensions
+    });
+  }, [hasValidDimsResult, selectedSpec, selectedFit, activeFareFamily, selectedRouteRegion, lang]);
 
   const evaluatedRows = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -95,6 +189,26 @@ export const PersonalItemCheckerPage: React.FC = () => {
   }, [parsedL, parsedW, parsedH, unit]);
 
   const faqs = isFr ? PERSONAL_ITEM_FAQS_FR : PERSONAL_ITEM_FAQS;
+
+  const resultPromptEn =
+    selectedSpec && selectedFit?.verdict === 'TOO_BIG'
+      ? `Your bag exceeds ${selectedSpec.name}’s underseat sizer by ${selectedFit.overBy} ${unit === 'IN' ? 'in' : 'cm'} — save your bag dimensions and fare rules to a trip checklist.`
+      : selectedSpec && selectedFit?.verdict === 'FITS'
+        ? `Your bag fits ${selectedSpec.name}’s free underseat box — save it to a trip checklist with bag scales & TSA liquid checks.`
+        : `Your bag fits ${counts.fits} of ${AUDITED_DIMENSION_AIRLINE_COUNT} airlines with published underseat boxes — save these limits to a trip checklist.`;
+
+  const resultPromptFr =
+    selectedSpec && selectedFit?.verdict === 'TOO_BIG'
+      ? `Votre sac dépasse le gabarit sous le siège de ${selectedSpec.name} de ${selectedFit.overBy} ${unit === 'IN' ? 'po' : 'cm'} — enregistrez ce sac dans un voyage avant de réserver.`
+      : selectedSpec && selectedFit?.verdict === 'FITS'
+        ? `Votre sac respecte le gabarit gratuit sous le siège de ${selectedSpec.name} — enregistrez-le dans une liste de voyage avec balances et règles TSA.`
+        : `Votre sac convient à ${counts.fits} compagnies sur ${AUDITED_DIMENSION_AIRLINE_COUNT} avec gabarit publié — enregistrez ces limites dans un voyage.`;
+
+  const saveTripHref = lPath(
+    selectedSpec
+      ? `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(selectedSpec.name)}`
+      : '/?action=new_trip&mode=PLANE'
+  );
 
   return (
     <PageLayout pathname="/personal-item-checker/">
@@ -252,6 +366,91 @@ export const PersonalItemCheckerPage: React.FC = () => {
             </span>
           </div>
         </div>
+
+        {/* Airline / Fare / Region Selector for Audited Fee Context */}
+        <div className="pt-2 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3">
+          <div>
+            <label
+              htmlFor="personal-item-airline-select"
+              className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
+            >
+              {isFr ? 'Compagnie (impact tarifaire)' : 'Airline (for fee impact)'}
+            </label>
+            <select
+              id="personal-item-airline-select"
+              value={selectedAirlineId}
+              onChange={(e) => handleSelectAirline(e.target.value)}
+              className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
+            >
+              <option value="">{isFr ? 'Aucune (aperçu général seulement)' : 'None (general box check only)'}</option>
+              {[...PERSONAL_ITEM_SPECS]
+                .sort((a, b) => a.name.localeCompare(b.name))
+                .map((spec) => (
+                  <option key={spec.id} value={spec.id}>
+                    {spec.name}
+                    {spec.isArchived ? (isFr ? ' — Archivée' : ' — Archived') : !spec.hasDimensions ? (isFr ? ' — Sans boîte publiée' : ' — Unverified box') : ''}
+                  </option>
+                ))}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="personal-item-fare-select"
+              className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
+            >
+              {isFr ? 'Famille tarifaire' : 'Fare Tier'}
+            </label>
+            <select
+              id="personal-item-fare-select"
+              disabled={airlineFareFamilies.length === 0}
+              value={selectedFareFamilyId}
+              onChange={(e) => setSelectedFareFamilyId(e.target.value)}
+              className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
+            >
+              {airlineFareFamilies.length === 0 ? (
+                <option value="">{isFr ? 'Non applicable' : 'N/A'}</option>
+              ) : (
+                airlineFareFamilies.map((fam) => (
+                  <option key={fam.id} value={fam.id}>
+                    {fam.name}
+                  </option>
+                ))
+              )}
+            </select>
+          </div>
+          <div>
+            <label
+              htmlFor="personal-item-region-select"
+              className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
+            >
+              {isFr ? 'Région de l’itinéraire' : 'Route Region'}
+            </label>
+            <select
+              id="personal-item-region-select"
+              disabled={!selectedSpec || selectedSpec.isArchived}
+              value={selectedRouteRegion}
+              onChange={(e) => {
+                setSelectedRouteRegion(e.target.value as BaggageRouteRegion);
+                setRegionManuallySelected(true);
+              }}
+              className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
+            >
+              {ALL_CALCULATOR_REGIONS.map((reg) => (
+                <option key={reg} value={reg}>
+                  {getRouteRegionLabel(reg, lang)}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
+        <ResultConversionCallout
+          hasResult={hasValidDimsResult}
+          moneyCallout={moneyCallout}
+          resultPromptEn={resultPromptEn}
+          resultPromptFr={resultPromptFr}
+          saveTripHref={saveTripHref}
+        />
       </section>
 
       {/* Search + Region Filter + 56-Airline Table */}

@@ -115,6 +115,17 @@ export function createAirCanadaSampleTrip(customTripId?: string, lang?: AppLang)
           customVolumeLiters: 0.8,
           category: isFr ? 'Santé' : 'Health',
           packedFor: travelerLabel
+        },
+        {
+          id: `${idPrefix}-item-camera`,
+          name: isFr ? 'Appareil photo et objectif zoom' : 'Mirrorless Camera & Zoom Lens',
+          location: isFr ? 'Séparateur rembourré' : 'Padded Divider',
+          quantity: 1,
+          isPacked: true,
+          customWeightLbs: 4.1,
+          customVolumeLiters: 3.2,
+          category: isFr ? 'Électronique' : 'Electronics',
+          packedFor: travelerLabel
         }
       ]
     },
@@ -141,9 +152,20 @@ export function createAirCanadaSampleTrip(customTripId?: string, lang?: AppLang)
         },
         {
           id: `${idPrefix}-item-shirts`,
-          name: isFr ? 'Chemises et hauts respirants' : 'Button-Downs & Knit Tops',
+          name: isFr ? 'Chemises boutonnées' : 'Button-Down Shirts',
           location: isFr ? 'Coque droite' : 'Right Shell',
-          quantity: 5,
+          quantity: 3,
+          isPacked: true,
+          customWeightLbs: 0.7,
+          customVolumeLiters: 1.2,
+          category: isFr ? 'Vêtements' : 'Clothing',
+          packedFor: travelerLabel
+        },
+        {
+          id: `${idPrefix}-item-knittops`,
+          name: isFr ? 'Hauts respirants en tricot' : 'Breathable Knit Tops',
+          location: isFr ? 'Coque droite' : 'Right Shell',
+          quantity: 2,
           isPacked: true,
           customWeightLbs: 0.7,
           customVolumeLiters: 1.2,
@@ -178,7 +200,7 @@ export function createAirCanadaSampleTrip(customTripId?: string, lang?: AppLang)
           location: isFr ? 'Pochette latérale' : 'Side Pocket',
           quantity: 1,
           isPacked: true,
-          customWeightLbs: 3.4,
+          customWeightLbs: 3.8,
           customVolumeLiters: 2.0,
           category: isFr ? 'Articles de toilette' : 'Toiletries',
           packedFor: travelerLabel
@@ -211,7 +233,7 @@ export function createAirCanadaSampleTrip(customTripId?: string, lang?: AppLang)
           location: isFr ? 'Coussin central' : 'Center Pad',
           quantity: 1,
           isPacked: true,
-          customWeightLbs: 2.8,
+          customWeightLbs: 3.5,
           customVolumeLiters: 2.2,
           category: isFr ? 'Accessoires' : 'Accessories',
           packedFor: travelerLabel
@@ -239,14 +261,14 @@ export function createAirCanadaSampleTrip(customTripId?: string, lang?: AppLang)
           packedFor: travelerLabel
         },
         {
-          id: `${idPrefix}-item-camera`,
-          name: isFr ? 'Appareil photo et objectif zoom' : 'Mirrorless Camera & Zoom Lens',
-          location: isFr ? 'Coussin central' : 'Center Pad',
-          quantity: 1,
+          id: `${idPrefix}-item-souvenirs`,
+          name: isFr ? 'Livres reliés et cadeaux souvenirs' : 'Extra Hardcover Books & Souvenir Gifts',
+          location: isFr ? 'Coque gauche' : 'Left Shell',
+          quantity: 2,
           isPacked: true,
-          customWeightLbs: 4.1,
-          customVolumeLiters: 3.2,
-          category: isFr ? 'Électronique' : 'Electronics',
+          customWeightLbs: 1.5,
+          customVolumeLiters: 1.4,
+          category: isFr ? 'Accessoires' : 'Accessories',
           packedFor: travelerLabel
         },
         {

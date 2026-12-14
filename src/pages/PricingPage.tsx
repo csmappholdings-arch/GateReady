@@ -158,8 +158,8 @@ export const PricingPage: React.FC = () => {
         </div>
         <p className="text-xs font-bold text-purple-800 dark:text-purple-300">
           {isFr
-            ? 'Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe.'
-            : 'All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe.'}
+            ? 'Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe — dès 1,99 $ CA/mois ou 19,99 $ CA/an.'
+            : 'All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe — starting at CA$1.99/mo or CA$19.99/yr.'}
         </p>
       </section>
 
@@ -177,7 +177,7 @@ export const PricingPage: React.FC = () => {
             </div>
             <div className="flex items-baseline gap-1">
               <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tabular-nums">
-                {isFr ? '0 $ CA' : 'CA$0'}
+                {plans.FREE.formattedMonthly}
               </span>
               <span className="text-xs text-slate-500">{isFr ? '/ pour toujours' : '/ forever'}</span>
             </div>
@@ -217,18 +217,12 @@ export const PricingPage: React.FC = () => {
                 Silver
               </span>
               <span className="text-[10px] font-bold text-purple-600 bg-purple-50 dark:bg-purple-950 px-2 py-0.5 rounded-full">
-                {isFr ? 'Voyageurs solos' : 'Individual Travelers'}
+                {plans.SILVER.badge}
               </span>
             </div>
             <div className="flex items-baseline gap-1">
               <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tabular-nums">
-                {isFr
-                  ? billingCycle === 'monthly'
-                    ? '1,99 $ CA'
-                    : '19,99 $ CA'
-                  : billingCycle === 'monthly'
-                    ? 'CA$1.99'
-                    : 'CA$19.99'}
+                {billingCycle === 'monthly' ? plans.SILVER.formattedMonthly : plans.SILVER.formattedYearly}
               </span>
               <span className="text-xs text-slate-500">
                 {billingCycle === 'monthly' ? (isFr ? '/ mois' : '/ month') : (isFr ? '/ an' : '/ year')}
@@ -257,11 +251,11 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Silver mensuel (1,99 $ CA/mois)'
-                  : 'Choisir Silver annuel (19,99 $ CA/an)'
+                  ? `Choisir Silver mensuel (${plans.SILVER.formattedMonthly}/mois)`
+                  : `Choisir Silver annuel (${plans.SILVER.formattedYearly}/an)`
                 : billingCycle === 'monthly'
-                  ? 'Choose Silver Monthly (CA$1.99/mo)'
-                  : 'Choose Silver Annual (CA$19.99/yr)'}
+                  ? `Choose Silver Monthly (${plans.SILVER.formattedMonthly}/mo)`
+                  : `Choose Silver Annual (${plans.SILVER.formattedYearly}/yr)`}
             </button>
             <button
               type="button"
@@ -270,11 +264,11 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? alternateCycle === 'yearly'
-                  ? 'Ou opter pour l’annuel (19,99 $ CA/an)'
-                  : 'Ou opter pour le mensuel (1,99 $ CA/mois)'
+                  ? `Ou opter pour l’annuel (${plans.SILVER.formattedYearly}/an)`
+                  : `Ou opter pour le mensuel (${plans.SILVER.formattedMonthly}/mois)`
                 : alternateCycle === 'yearly'
-                  ? 'Or buy Annual (CA$19.99/yr)'
-                  : 'Or buy Monthly (CA$1.99/mo)'}
+                  ? `Or buy Annual (${plans.SILVER.formattedYearly}/yr)`
+                  : `Or buy Monthly (${plans.SILVER.formattedMonthly}/mo)`}
             </button>
             <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
               {guaranteeNote}
@@ -294,24 +288,23 @@ export const PricingPage: React.FC = () => {
                 Gold
               </span>
               <span className="text-[10px] font-bold text-amber-700 bg-amber-100 dark:bg-amber-950 px-2 py-0.5 rounded-full">
-                {isFr ? 'Couples et petites familles' : 'Couples & Small Families'}
+                {plans.GOLD.badge}
               </span>
             </div>
             <div className="flex items-baseline gap-1">
               <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tabular-nums">
-                {isFr
-                  ? billingCycle === 'monthly'
-                    ? '3,99 $ CA'
-                    : '29,99 $ CA'
-                  : billingCycle === 'monthly'
-                    ? 'CA$3.99'
-                    : 'CA$29.99'}
+                {billingCycle === 'monthly' ? plans.GOLD.formattedMonthly : plans.GOLD.formattedYearly}
               </span>
               <span className="text-xs text-slate-500">
                 {billingCycle === 'monthly' ? (isFr ? '/ mois' : '/ month') : (isFr ? '/ an' : '/ year')}
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+            <p className="text-xs text-slate-700 dark:text-slate-200 font-semibold leading-snug">
+              {isFr
+                ? 'Préparez vos valises à deux sans doublons — 2 voyageurs synchronisés en direct et voyages illimités.'
+                : 'Pack the same trip together — 2 travelers with live companion sync and unlimited active trips.'}
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               {plans.GOLD.tagline}
             </p>
             <div className="pt-3 border-t border-amber-200 dark:border-amber-900/60 space-y-2 text-xs">
@@ -334,11 +327,11 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Gold mensuel (3,99 $ CA/mois)'
-                  : 'Choisir Gold annuel (29,99 $ CA/an)'
+                  ? `Choisir Gold mensuel (${plans.GOLD.formattedMonthly}/mois)`
+                  : `Choisir Gold annuel (${plans.GOLD.formattedYearly}/an)`
                 : billingCycle === 'monthly'
-                  ? 'Choose Gold Monthly (CA$3.99/mo)'
-                  : 'Choose Gold Annual (CA$29.99/yr)'}
+                  ? `Choose Gold Monthly (${plans.GOLD.formattedMonthly}/mo)`
+                  : `Choose Gold Annual (${plans.GOLD.formattedYearly}/yr)`}
             </button>
             <button
               type="button"
@@ -347,11 +340,11 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? alternateCycle === 'yearly'
-                  ? 'Ou opter pour l’annuel (29,99 $ CA/an)'
-                  : 'Ou opter pour le mensuel (3,99 $ CA/mois)'
+                  ? `Ou opter pour l’annuel (${plans.GOLD.formattedYearly}/an)`
+                  : `Ou opter pour le mensuel (${plans.GOLD.formattedMonthly}/mois)`
                 : alternateCycle === 'yearly'
-                  ? 'Or buy Annual (CA$29.99/yr)'
-                  : 'Or buy Monthly (CA$3.99/mo)'}
+                  ? `Or buy Annual (${plans.GOLD.formattedYearly}/yr)`
+                  : `Or buy Monthly (${plans.GOLD.formattedMonthly}/mo)`}
             </button>
             <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
               {guaranteeNote}
@@ -365,24 +358,23 @@ export const PricingPage: React.FC = () => {
             <div className="flex items-center justify-between">
               <span className="text-xs font-black text-indigo-700 dark:text-indigo-400 uppercase tracking-wider">Platinum</span>
               <span className="text-[10px] font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-950 px-2 py-0.5 rounded-full">
-                {isFr ? 'Tout-Inclus' : 'All-Inclusive'}
+                {plans.PLATINUM.badge}
               </span>
             </div>
             <div className="flex items-baseline gap-1">
               <span className="text-3xl sm:text-4xl font-black text-slate-900 dark:text-white tabular-nums">
-                {isFr
-                  ? billingCycle === 'monthly'
-                    ? '4,99 $ CA'
-                    : '39,99 $ CA'
-                  : billingCycle === 'monthly'
-                    ? 'CA$4.99'
-                    : 'CA$39.99'}
+                {billingCycle === 'monthly' ? plans.PLATINUM.formattedMonthly : plans.PLATINUM.formattedYearly}
               </span>
               <span className="text-xs text-slate-500">
                 {billingCycle === 'monthly' ? (isFr ? '/ mois' : '/ month') : (isFr ? '/ an' : '/ year')}
               </span>
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
+            <p className="text-xs text-slate-700 dark:text-slate-200 font-semibold leading-snug">
+              {isFr
+                ? 'Partage familial complet — voyageurs illimités et tous les membres de la famille sur chaque appareil.'
+                : 'Unlimited travelers & family sharing across devices — pack and rebalance everyone’s bags together.'}
+            </p>
+            <p className="text-[11px] text-slate-600 dark:text-slate-400">
               {plans.PLATINUM.tagline}
             </p>
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
@@ -409,11 +401,11 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? billingCycle === 'monthly'
-                  ? 'Choisir Platinum mensuel (4,99 $ CA/mois)'
-                  : 'Choisir Platinum annuel (39,99 $ CA/an)'
+                  ? `Choisir Platinum mensuel (${plans.PLATINUM.formattedMonthly}/mois)`
+                  : `Choisir Platinum annuel (${plans.PLATINUM.formattedYearly}/an)`
                 : billingCycle === 'monthly'
-                  ? 'Choose Platinum Monthly (CA$4.99/mo)'
-                  : 'Choose Platinum Annual (CA$39.99/yr)'}
+                  ? `Choose Platinum Monthly (${plans.PLATINUM.formattedMonthly}/mo)`
+                  : `Choose Platinum Annual (${plans.PLATINUM.formattedYearly}/yr)`}
             </button>
             <button
               type="button"
@@ -422,11 +414,11 @@ export const PricingPage: React.FC = () => {
             >
               {isFr
                 ? alternateCycle === 'yearly'
-                  ? 'Ou opter pour l’annuel (39,99 $ CA/an)'
-                  : 'Ou opter pour le mensuel (4,99 $ CA/mois)'
+                  ? `Ou opter pour l’annuel (${plans.PLATINUM.formattedYearly}/an)`
+                  : `Ou opter pour le mensuel (${plans.PLATINUM.formattedMonthly}/mois)`
                 : alternateCycle === 'yearly'
-                  ? 'Or buy Annual (CA$39.99/yr)'
-                  : 'Or buy Monthly (CA$4.99/mo)'}
+                  ? `Or buy Annual (${plans.PLATINUM.formattedYearly}/yr)`
+                  : `Or buy Monthly (${plans.PLATINUM.formattedMonthly}/mo)`}
             </button>
             <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
               {guaranteeNote}
@@ -455,7 +447,7 @@ export const PricingPage: React.FC = () => {
             onClick={() => handlePaidCheckout('SILVER', 'yearly')}
             className="px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs sm:whitespace-nowrap text-center shadow-sm transition-colors cursor-pointer"
           >
-            {isFr ? 'Obtenir Silver (19,99 $ CA/an)' : 'Get Silver (CA$19.99/yr)'}
+            {isFr ? `Obtenir Silver (${plans.SILVER.formattedYearly}/an)` : `Get Silver (${plans.SILVER.formattedYearly}/yr)`}
           </button>
           <span className="text-[10px] text-slate-500 dark:text-slate-400 text-center sm:text-right">
             {guaranteeNote}
@@ -507,13 +499,19 @@ export const PricingPage: React.FC = () => {
                   Free
                 </th>
                 <th className="p-4 font-bold text-purple-700 dark:text-purple-300">
-                  {isFr ? 'Silver (1,99 $ CA/mois · 19,99 $ CA/an)' : 'Silver (CA$1.99/mo · CA$19.99/yr)'}
+                  {isFr
+                    ? `Silver (${plans.SILVER.formattedMonthly}/mois · ${plans.SILVER.formattedYearly}/an)`
+                    : `Silver (${plans.SILVER.formattedMonthly}/mo · ${plans.SILVER.formattedYearly}/yr)`}
                 </th>
                 <th className="p-4 font-bold text-amber-700 dark:text-amber-300">
-                  {isFr ? 'Gold (3,99 $ CA/mois · 29,99 $ CA/an)' : 'Gold (CA$3.99/mo · CA$29.99/yr)'}
+                  {isFr
+                    ? `Gold (${plans.GOLD.formattedMonthly}/mois · ${plans.GOLD.formattedYearly}/an)`
+                    : `Gold (${plans.GOLD.formattedMonthly}/mo · ${plans.GOLD.formattedYearly}/yr)`}
                 </th>
                 <th className="p-4 font-bold text-indigo-700 dark:text-indigo-300">
-                  {isFr ? 'Platinum (4,99 $ CA/mois · 39,99 $ CA/an)' : 'Platinum (CA$4.99/mo · CA$39.99/yr)'}
+                  {isFr
+                    ? `Platinum (${plans.PLATINUM.formattedMonthly}/mois · ${plans.PLATINUM.formattedYearly}/an)`
+                    : `Platinum (${plans.PLATINUM.formattedMonthly}/mo · ${plans.PLATINUM.formattedYearly}/yr)`}
                 </th>
               </tr>
             </thead>

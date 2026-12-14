@@ -1164,11 +1164,24 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const loadDemoTrip = (): Trip => {
     const demoTripId = 'trip-demo-' + Date.now();
     const demoTrip = createAirCanadaSampleTrip(demoTripId, lang);
+    const oldDemoTrips = tripsRef.current.filter(
+      (t) => t.isDemo || t.id.startsWith('trip-demo-') || t.name.includes('Paris & London')
+    );
 
-    setTrips((prev) => [demoTrip, ...prev]);
+    setTrips((prev) => {
+      const nonDemo = prev.filter(
+        (t) => !t.isDemo && !t.id.startsWith('trip-demo-') && !t.name.includes('Paris & London')
+      );
+      return [demoTrip, ...nonDemo];
+    });
     setCurrentTripId(demoTrip.id);
     setSelectedBagId(demoTrip.bags[0]?.id || null);
     setActivePackerFilter('ALL');
+    if (user && oldDemoTrips.length > 0) {
+      oldDemoTrips.forEach((old) => {
+        deleteTripFromCloud(user.uid, old.id).catch(() => {});
+      });
+    }
     persistTripToCloud(demoTrip);
     return demoTrip;
   };

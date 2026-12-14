@@ -11,20 +11,42 @@ export const PackingList7DayPage: React.FC = () => {
   const [bagShell, setBagShell] = useState<'FABRIC' | 'HARDSHELL'>('FABRIC');
   const tareLbs = bagShell === 'FABRIC' ? 5.5 : 7.0;
 
-  const itemsTotalLbs = useMemo(() => {
-    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0);
+  const wardrobeTotalLbs = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => !r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10,
+      0
+    );
     return Math.round(raw * 10) / 10;
   }, []);
-  const itemsTotalVolL = useMemo(() => {
-    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0);
+  const wardrobeTotalVolL = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => !r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10,
+      0
+    );
+    return Math.round(raw * 10) / 10;
+  }, []);
+  const kitTotalLbs = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10,
+      0
+    );
+    return Math.round(raw * 10) / 10;
+  }, []);
+  const kitTotalVolL = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10,
+      0
+    );
     return Math.round(raw * 10) / 10;
   }, []);
 
   const usableCapL = bagShell === 'FABRIC' ? 38 : 35;
   const wornTravelDayLbs = 3.5;
   const wornTravelDayVolL = 7.5;
-  const packedContentsLbs = Math.round((itemsTotalLbs - wornTravelDayLbs) * 10) / 10;
-  const packedContentsVolL = Math.round((itemsTotalVolL - wornTravelDayVolL) * 10) / 10;
+  const wardrobePackedLbs = Math.round((wardrobeTotalLbs - wornTravelDayLbs) * 10) / 10;
+  const wardrobePackedVolL = Math.round((wardrobeTotalVolL - wornTravelDayVolL) * 10) / 10;
+  const packedContentsLbs = Math.round((wardrobePackedLbs + kitTotalLbs) * 10) / 10;
+  const packedContentsVolL = Math.round((wardrobePackedVolL + kitTotalVolL) * 10) / 10;
   const volumeFillPct = Math.round((packedContentsVolL / usableCapL) * 100);
   const grossTotalLbs = Math.round((tareLbs + packedContentsLbs) * 10) / 10;
 
@@ -46,11 +68,11 @@ export const PackingList7DayPage: React.FC = () => {
         <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
           {isFr ? (
             <>
-              Pour préparer 7 jours aisément dans un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 7 paires de sous-vêtements et chaussettes, un sac de liquides 3-1-1 / 1 L conforme et vos appareils en cabine). Le tableau complet totalise environ <strong>{itemsTotalLbs.toFixed(1)} lb</strong> et <strong>{itemsTotalVolL.toFixed(1)} L</strong> estimés ; porter vos espadrilles les plus lourdes, jeans et manteau à l’embarquement retire <strong>~{wornTravelDayLbs.toFixed(1)} lb</strong> et <strong>~{wornTravelDayVolL.toFixed(1)} L</strong>, laissant <strong>~{packedContentsLbs.toFixed(1)} lb</strong> et <strong>~{packedContentsVolL.toFixed(1)} L estimés</strong> dans la valise — soit <strong>17,2 lb brut · ~62 % d’un bagage souple de 38 L</strong> ou <strong>18,7 lb brut · ~67 % d’une valise rigide de 35 L</strong>, bien sous les limites de 20 à 22 lb.
+              Pour préparer 7 jours aisément dans un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 8 paires de sous-vêtements et chaussettes). La garde-robe totalise environ <strong>{wardrobeTotalLbs.toFixed(1)} lb</strong> et <strong>{wardrobeTotalVolL.toFixed(1)} L</strong> estimés ; porter vos espadrilles, jeans et manteau à l’embarquement retire <strong>~{wornTravelDayLbs.toFixed(1)} lb</strong> et <strong>~{wornTravelDayVolL.toFixed(1)} L</strong>, laissant <strong>~{wardrobePackedVolL.toFixed(1)} L est. de vêtements</strong> — ou <strong>~{packedContentsLbs.toFixed(1)} lb</strong> et <strong>~{packedContentsVolL.toFixed(1)} L est.</strong> avec la trousse TSA 3-1-1 et tech de <strong>{kitTotalVolL.toFixed(1)} L</strong> (<strong>18,0 lb brut · ~66 % d’un bagage souple de 38 L</strong> ou <strong>19,5 lb brut · ~71 % d’une valise rigide de 35 L</strong>, bien sous les limites de 20 à 22 lb).
             </>
           ) : (
             <>
-              To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 7 pairs of underwear and socks, a compliant 3-1-1 quart liquids bag, and carry-on tech). The full capsule table totals an estimated <strong>{itemsTotalLbs.toFixed(1)} lbs</strong> and <strong>{itemsTotalVolL.toFixed(1)} L</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~{wornTravelDayLbs.toFixed(1)} lbs</strong> and <strong>~{wornTravelDayVolL.toFixed(1)} L</strong>, leaving <strong>~{packedContentsLbs.toFixed(1)} lbs</strong> and <strong>~{packedContentsVolL.toFixed(1)} L est.</strong> packed inside — <strong>17.2 lbs gross · ~62% of a 38 L fabric carry-on</strong> or <strong>18.7 lbs gross · ~67% of a 35 L hard-shell spinner</strong>, safely under 20–22 lb limits.
+              To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 8 pairs of underwear and socks). The clothing capsule totals an estimated <strong>{wardrobeTotalLbs.toFixed(1)} lbs</strong> and <strong>{wardrobeTotalVolL.toFixed(1)} L</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~{wornTravelDayLbs.toFixed(1)} lbs</strong> and <strong>~{wornTravelDayVolL.toFixed(1)} L</strong>, leaving <strong>~{wardrobePackedVolL.toFixed(1)} L est.</strong> of packed clothes—or <strong>~{packedContentsLbs.toFixed(1)} lbs</strong> and <strong>~{packedContentsVolL.toFixed(1)} L est.</strong> with the <strong>{kitTotalVolL.toFixed(1)} L</strong> TSA 3-1-1 &amp; tech kit (<strong>18.0 lbs gross · ~66% of a 38 L fabric carry-on</strong> or <strong>19.5 lbs gross · ~71% of a 35 L hard-shell spinner</strong>, safely under 20–22 lb limits).
             </>
           )}
         </p>
@@ -103,8 +125,8 @@ export const PackingList7DayPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
             <span className="text-[10px] font-bold uppercase text-slate-400 block">
               {isFr
-                ? `Emballé (${itemsTotalLbs.toFixed(1)}−${wornTravelDayLbs.toFixed(1)} lb · ${itemsTotalVolL.toFixed(1)}−${wornTravelDayVolL.toFixed(1)} L portés)`
-                : `Packed Inside (${itemsTotalLbs.toFixed(1)}−${wornTravelDayLbs.toFixed(1)} lb · ${itemsTotalVolL.toFixed(1)}−${wornTravelDayVolL.toFixed(1)} L worn)`}
+                ? `Emballé (${wardrobePackedVolL.toFixed(1)} L vêt. + ${kitTotalVolL.toFixed(1)} L trousse)`
+                : `Packed (${wardrobePackedVolL.toFixed(1)} L clothes + ${kitTotalVolL.toFixed(1)} L kit)`}
             </span>
             <span className="text-xl font-black text-slate-900 dark:text-white tabular-nums">
               ~{packedContentsLbs.toFixed(1)} {isFr ? 'lb' : 'lbs'} · ~{packedContentsVolL.toFixed(1)} L

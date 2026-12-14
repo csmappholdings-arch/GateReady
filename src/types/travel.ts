@@ -370,6 +370,15 @@ export interface TripOutfitPlan {
   nights: number;
   hasLaundry: boolean;
   tripType: 'casual' | 'business' | 'warm' | 'cool';
+  packMode?: 'CARRY_ON_ONLY' | 'CARRY_ON_PLUS_CHECKED';
+  carryOnShell?: 'HARD_SHELL' | 'FABRIC';
+  checkedSize?: 'medium' | 'large';
+  extrasLiters?: 0 | 5 | 10;
+  wornOptions?: {
+    bottom: boolean;
+    layer: boolean;
+    shoes: boolean;
+  };
   days: Array<{
     dayNumber: number;
     topId: string;

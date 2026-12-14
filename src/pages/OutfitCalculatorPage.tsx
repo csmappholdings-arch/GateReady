@@ -1,9 +1,11 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
 import { useLanguage } from '../i18n/LanguageContext';
 import { OUTFIT_CALCULATOR_FAQS } from '../data/faqData';
 import { OUTFIT_CALCULATOR_FAQS_FR } from '../i18n/faqFr';
 import {
+  EXTRAS_ALLOWANCE_WEIGHT_LBS,
+  ExtrasAllowanceLiters,
   OutfitPackMode,
   OutfitRotationDay,
   OutfitTripType,
@@ -13,12 +15,20 @@ import {
   computeOutfitLadder,
   computeOutfitTravelDayPackSummary,
   computeRotationCounts,
+  computeTwoBagSplitSummary,
   createDefaultRotationDays,
   formatSlotLabel
 } from '../utils/outfitLadder';
 import { BAG_VOLUME_PRESETS, CHECKED_VOLUME_PRESETS } from '../types/travel';
 import { LBS_TO_KG, round1 } from '../utils/bagWeightAnalysis';
+import { AIRLINE_GUIDES, isArchivedAirlineGuide } from '../data/airlineGuidesData';
+import { getAirlineBaseRegion, getAirlineFareFamilies } from '../data/airlineFareFamilies';
+import { ALL_CALCULATOR_REGIONS, BaggageRouteRegion, getRouteRegionLabel } from '../data/routeRegions';
+import { localizeFareFamily } from '../i18n/airlinesFr';
+import { buildAuditedMoneyCallout } from '../utils/auditedFeeCallout';
+import { ResultConversionCallout } from '../components/ResultConversionCallout';
 import {
+  AlertTriangle,
   ArrowRight,
   CalendarDays,
   CheckCircle2,
@@ -39,19 +49,160 @@ const TRIP_TYPES: Array<{ id: OutfitTripType; en: string; fr: string }> = [
   { id: 'cool', en: 'Cool Weather / Layering', fr: 'Climat frais / Superposition' }
 ];
 
+const OUTFIT_CALC_STORAGE_KEY = 'gateready_outfit_calc_state_v1';
+
+interface StoredCalcState {
+  nights: number;
+  hasLaundry: boolean;
+  tripType: OutfitTripType;
+  unit: 'LBS' | 'KG';
+  packMode: OutfitPackMode;
+  carryOnShell: 'HARD_SHELL' | 'FABRIC';
+  checkedSize: 'medium' | 'large';
+  extrasLiters: ExtrasAllowanceLiters;
+  wornOptions: TravelDayWornOptions;
+  customDays: OutfitRotationDay[] | null;
+  airlineId?: string;
+  fareFamilyId?: string;
+  routeRegion?: BaggageRouteRegion;
+}
+
+function readStoredCalcState(): Partial<StoredCalcState> {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(OUTFIT_CALC_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as Partial<StoredCalcState>;
+  } catch {
+    return {};
+  }
+}
+
 export const OutfitCalculatorPage: React.FC = () => {
   const { lang, isFr, lPath } = useLanguage();
-  const [nights, setNights] = useState<number>(4);
-  const [hasLaundry, setHasLaundry] = useState<boolean>(false);
-  const [tripType, setTripType] = useState<OutfitTripType>('casual');
-  const [unit, setUnit] = useState<'LBS' | 'KG'>('LBS');
-  const [packMode, setPackMode] = useState<OutfitPackMode>('CARRY_ON_ONLY');
-  const [wornOptions, setWornOptions] = useState<TravelDayWornOptions>({
-    bottom: true,
-    layer: true,
-    shoes: true
-  });
-  const [customDays, setCustomDays] = useState<OutfitRotationDay[] | null>(null);
+  const initialStored = useMemo(() => readStoredCalcState(), []);
+
+  const [nights, setNights] = useState<number>(() =>
+    typeof initialStored.nights === 'number' ? clampNights(initialStored.nights) : 4
+  );
+  const [hasLaundry, setHasLaundry] = useState<boolean>(() => Boolean(initialStored.hasLaundry));
+  const [tripType, setTripType] = useState<OutfitTripType>(() => initialStored.tripType || 'casual');
+  const [unit, setUnit] = useState<'LBS' | 'KG'>(() => initialStored.unit || 'LBS');
+  const [packMode, setPackMode] = useState<OutfitPackMode>(
+    () => initialStored.packMode || 'CARRY_ON_ONLY'
+  );
+  const [carryOnShell, setCarryOnShell] = useState<'HARD_SHELL' | 'FABRIC'>(
+    () => initialStored.carryOnShell || 'HARD_SHELL'
+  );
+  const [checkedSize, setCheckedSize] = useState<'medium' | 'large'>(
+    () => initialStored.checkedSize || 'medium'
+  );
+  const [extrasLiters, setExtrasLiters] = useState<ExtrasAllowanceLiters>(
+    () => initialStored.extrasLiters ?? 0
+  );
+  const [wornOptions, setWornOptions] = useState<TravelDayWornOptions>(
+    () =>
+      initialStored.wornOptions || {
+        bottom: true,
+        layer: true,
+        shoes: true
+      }
+  );
+  const [customDays, setCustomDays] = useState<OutfitRotationDay[] | null>(
+    () => initialStored.customDays || null
+  );
+  const [airlineId, setAirlineId] = useState<string>(() =>
+    typeof initialStored.airlineId === 'string' ? initialStored.airlineId : 'westjet'
+  );
+  const [routeRegion, setRouteRegion] = useState<BaggageRouteRegion>(() =>
+    initialStored.routeRegion && ALL_CALCULATOR_REGIONS.includes(initialStored.routeRegion)
+      ? initialStored.routeRegion
+      : getAirlineBaseRegion(
+          typeof initialStored.airlineId === 'string' && initialStored.airlineId
+            ? initialStored.airlineId
+            : 'westjet'
+        )
+  );
+  const [regionManuallySelected, setRegionManuallySelected] = useState<boolean>(
+    () => Boolean(initialStored.routeRegion)
+  );
+  const [fareFamilyId, setFareFamilyId] = useState<string>(() => initialStored.fareFamilyId || '');
+
+  const activeOutfitAirline = useMemo(
+    () => AIRLINE_GUIDES.find((g) => g.id === airlineId && !isArchivedAirlineGuide(g)),
+    [airlineId]
+  );
+
+  const outfitFareFamilies = useMemo(() => {
+    if (!activeOutfitAirline) return [];
+    return getAirlineFareFamilies(activeOutfitAirline.id, routeRegion).map((fam) =>
+      localizeFareFamily(fam, activeOutfitAirline.id, lang)
+    );
+  }, [activeOutfitAirline, routeRegion, lang]);
+
+  useEffect(() => {
+    if (outfitFareFamilies.length === 0) {
+      if (fareFamilyId !== '') setFareFamilyId('');
+      return;
+    }
+    if (!fareFamilyId || !outfitFareFamilies.some((f) => f.id === fareFamilyId)) {
+      const def = outfitFareFamilies.find((f) => f.isDefault) || outfitFareFamilies[0];
+      setFareFamilyId(def ? def.id : '');
+    }
+  }, [outfitFareFamilies, fareFamilyId]);
+
+  const activeOutfitFareFamily = useMemo(() => {
+    if (outfitFareFamilies.length === 0) return undefined;
+    return (
+      outfitFareFamilies.find((f) => f.id === fareFamilyId) ||
+      outfitFareFamilies.find((f) => f.isDefault) ||
+      outfitFareFamilies[0]
+    );
+  }, [outfitFareFamilies, fareFamilyId]);
+
+  const handleSelectOutfitAirline = (nextId: string) => {
+    setAirlineId(nextId);
+    setFareFamilyId('');
+    if (!regionManuallySelected && nextId) {
+      setRouteRegion(getAirlineBaseRegion(nextId));
+    }
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const payload: StoredCalcState = {
+        nights,
+        hasLaundry,
+        tripType,
+        unit,
+        packMode,
+        carryOnShell,
+        checkedSize,
+        extrasLiters,
+        wornOptions,
+        customDays,
+        airlineId,
+        fareFamilyId,
+        routeRegion
+      };
+      localStorage.setItem(OUTFIT_CALC_STORAGE_KEY, JSON.stringify(payload));
+    } catch {}
+  }, [
+    nights,
+    hasLaundry,
+    tripType,
+    unit,
+    packMode,
+    carryOnShell,
+    checkedSize,
+    extrasLiters,
+    wornOptions,
+    customDays,
+    airlineId,
+    fareFamilyId,
+    routeRegion
+  ]);
 
   const ladder = useMemo(
     () => computeOutfitLadder({ nights, hasLaundry, tripType }),
@@ -73,6 +224,35 @@ export const OutfitCalculatorPage: React.FC = () => {
   const packSummary = useMemo(
     () => computeOutfitTravelDayPackSummary(effectiveCounts, wornOptions),
     [effectiveCounts, wornOptions]
+  );
+
+  const extrasWeightLbs = EXTRAS_ALLOWANCE_WEIGHT_LBS[extrasLiters] || 0;
+  const totalPackedWithExtrasL = round1(packSummary.packedVolumeL + extrasLiters);
+  const totalPackedWithExtrasLbs = round1(packSummary.packedWeightLbs + extrasWeightLbs);
+
+  const carryOnCapL =
+    carryOnShell === 'FABRIC'
+      ? BAG_VOLUME_PRESETS.CARRY_ON.FABRIC
+      : BAG_VOLUME_PRESETS.CARRY_ON.HARD_SHELL;
+  const carryOnTareLbs = carryOnShell === 'FABRIC' ? 5.5 : 7.0;
+  const checkedCapL =
+    checkedSize === 'large'
+      ? CHECKED_VOLUME_PRESETS.large
+      : CHECKED_VOLUME_PRESETS.medium;
+  const checkedTareLbs = checkedSize === 'large' ? 10.5 : 8.5;
+
+  const twoBagSplit = useMemo(
+    () =>
+      computeTwoBagSplitSummary(
+        effectiveCounts,
+        wornOptions,
+        carryOnCapL,
+        carryOnTareLbs,
+        checkedCapL,
+        checkedTareLbs,
+        extrasLiters
+      ),
+    [effectiveCounts, wornOptions, carryOnCapL, carryOnTareLbs, checkedCapL, checkedTareLbs, extrasLiters]
   );
 
   const effectiveWeightLbs = packSummary.totalWeightLbs;
@@ -112,15 +292,15 @@ export const OutfitCalculatorPage: React.FC = () => {
   };
 
   const topOptions = useMemo(
-    () => buildSlotOptions('top', Math.max(ladder.counts.tops, effectiveCounts.tops), 1),
+    () => buildSlotOptions('top', Math.max(ladder.counts.tops, effectiveCounts.tops), 0),
     [ladder.counts.tops, effectiveCounts.tops]
   );
   const bottomOptions = useMemo(
-    () => buildSlotOptions('bottom', Math.max(ladder.counts.bottoms, effectiveCounts.bottoms), 1),
+    () => buildSlotOptions('bottom', Math.max(ladder.counts.bottoms, effectiveCounts.bottoms), 0),
     [ladder.counts.bottoms, effectiveCounts.bottoms]
   );
   const layerOptions = useMemo(
-    () => buildSlotOptions('layer', Math.max(ladder.counts.layers, effectiveCounts.layers), 1),
+    () => buildSlotOptions('layer', Math.max(1, Math.max(ladder.counts.layers, effectiveCounts.layers)), 0),
     [ladder.counts.layers, effectiveCounts.layers]
   );
 
@@ -377,12 +557,19 @@ export const OutfitCalculatorPage: React.FC = () => {
 
         {/* Travel-Day Worn vs Packed Bag Fit Breakdown */}
         {(() => {
-          const targetCapL =
-            packMode === 'CARRY_ON_ONLY'
-              ? BAG_VOLUME_PRESETS.CARRY_ON.HARD_SHELL
-              : CHECKED_VOLUME_PRESETS.medium;
-          const fillPct = targetCapL > 0 ? Math.round((packSummary.packedVolumeL / targetCapL) * 100) : 0;
-          const isOver = packSummary.packedVolumeL > targetCapL;
+          const singleFillPct = carryOnCapL > 0 ? Math.round((totalPackedWithExtrasL / carryOnCapL) * 100) : 0;
+          const singleRemainingL = Math.max(0, round1(carryOnCapL - totalPackedWithExtrasL));
+          const singleOverL = Math.max(0, round1(totalPackedWithExtrasL - carryOnCapL));
+          const singleIsOver = totalPackedWithExtrasL > carryOnCapL;
+          const singleIsTight = !singleIsOver && singleFillPct >= 90;
+
+          const anySplitOver = twoBagSplit.carryOn.overVolumeL > 0 || twoBagSplit.checked.overVolumeL > 0;
+          const anySplitTight =
+            !anySplitOver && (twoBagSplit.carryOn.fillPct >= 90 || twoBagSplit.checked.fillPct >= 90);
+
+          const showOverWarning = packMode === 'CARRY_ON_ONLY' ? singleIsOver : anySplitOver;
+          const showTightWarning = packMode === 'CARRY_ON_ONLY' ? singleIsTight : anySplitTight;
+
           return (
             <div className="p-4 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -392,8 +579,8 @@ export const OutfitCalculatorPage: React.FC = () => {
                   </h3>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFr
-                      ? 'Estimations basées sur des volumes standards de garde-robe — comparez un départ en cabine seule ou avec bagage enregistré.'
-                      : 'Estimates based on typical folded garment volumes — compare carry-on only vs. carry-on + checked.'}
+                      ? 'Estimations basées sur des volumes standards de garde-robe — comparez un départ en cabine seule ou en 2 bagages (cabine + enregistrée).'
+                      : 'Estimates based on typical folded garment volumes — compare carry-on only vs. a real 2-bag carry-on + checked split.'}
                   </p>
                 </div>
                 <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 p-1 gap-1">
@@ -413,8 +600,89 @@ export const OutfitCalculatorPage: React.FC = () => {
                       packMode === 'CARRY_ON_PLUS_CHECKED' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    {isFr ? 'Cabine + enregistrée (65 L)' : 'Carry-on + checked (65 L)'}
+                    {isFr ? 'Cabine + enregistrée (2 sacs)' : 'Carry-on + checked (2 bags)'}
                   </button>
+                </div>
+              </div>
+
+              {/* Bag size presets & "Everything else" allowance */}
+              <div className="flex flex-wrap items-center gap-3 text-[11px]">
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    {isFr ? 'Cabine :' : 'Carry-on:'}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCarryOnShell('HARD_SHELL')}
+                    className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
+                      carryOnShell === 'HARD_SHELL'
+                        ? 'bg-purple-600 text-white border-purple-600'
+                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {isFr ? 'Coque rigide 35 L' : '35 L Hard-shell'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCarryOnShell('FABRIC')}
+                    className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
+                      carryOnShell === 'FABRIC'
+                        ? 'bg-purple-600 text-white border-purple-600'
+                        : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {isFr ? 'Tissu 38 L' : '38 L Fabric'}
+                  </button>
+                </div>
+
+                {packMode === 'CARRY_ON_PLUS_CHECKED' && (
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className="font-semibold text-slate-600 dark:text-slate-300">
+                      {isFr ? 'Enregistrée :' : 'Checked:'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setCheckedSize('medium')}
+                      className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
+                        checkedSize === 'medium'
+                          ? 'bg-purple-600 text-white border-purple-600'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {isFr ? 'Moyenne 65 L' : '65 L Medium'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCheckedSize('large')}
+                      className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer ${
+                        checkedSize === 'large'
+                          ? 'bg-purple-600 text-white border-purple-600'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {isFr ? 'Grande 85 L' : '85 L Large'}
+                    </button>
+                  </div>
+                )}
+
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  <span className="font-semibold text-slate-600 dark:text-slate-300">
+                    {isFr ? 'Tout le reste (toilette/tech est.) :' : 'Everything else (toiletries/tech est.):'}
+                  </span>
+                  {([0, 5, 10] as const).map((liters) => (
+                    <button
+                      key={liters}
+                      type="button"
+                      onClick={() => setExtrasLiters(liters)}
+                      className={`px-2.5 py-1 rounded-lg font-bold border cursor-pointer tabular-nums ${
+                        extrasLiters === liters
+                          ? 'bg-purple-600 text-white border-purple-600'
+                          : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
+                      }`}
+                    >
+                      {liters === 0 ? (isFr ? '0 L (vêt. seuls)' : '0 L (clothes only)') : `+${liters} L`}
+                    </button>
+                  ))}
                 </div>
               </div>
 
@@ -449,10 +717,10 @@ export const OutfitCalculatorPage: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs tabular-nums">
                 <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
                   <span className="text-[10px] font-bold uppercase text-slate-400 block">
-                    {isFr ? 'Total (est.)' : 'Total (est.)'}
+                    {isFr ? 'Total + extras (est.)' : 'Total + Extras (est.)'}
                   </span>
                   <span className="font-black text-slate-900 dark:text-white">
-                    ~{formatWeight(packSummary.totalWeightLbs)} · ~{packSummary.totalVolumeL.toFixed(1)} L
+                    ~{formatWeight(round1(packSummary.totalWeightLbs + extrasWeightLbs))} · ~{round1(packSummary.totalVolumeL + extrasLiters).toFixed(1)} L
                   </span>
                 </div>
                 <div className="p-3 rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800">
@@ -463,20 +731,288 @@ export const OutfitCalculatorPage: React.FC = () => {
                     −{formatWeight(packSummary.wornWeightLbs)} · −{packSummary.wornVolumeL.toFixed(1)} L
                   </span>
                 </div>
-                <div className={`p-3 rounded-xl border ${isOver ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700' : 'bg-purple-50/70 dark:bg-purple-950/30 border-purple-200 dark:border-purple-800'}`}>
-                  <span className={`text-[10px] font-bold uppercase block ${isOver ? 'text-rose-700 dark:text-rose-300' : 'text-purple-700 dark:text-purple-300'}`}>
-                    {isFr ? `Emballé / ${targetCapL} L utile (est.)` : `Packed / ${targetCapL} L Usable (est.)`}
+                <div className="p-3 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800">
+                  <span className="text-[10px] font-bold uppercase text-purple-700 dark:text-purple-300 block">
+                    {isFr ? 'Charge nette emballée (est.)' : 'Net Packed Load (est.)'}
                   </span>
-                  <span className={`font-black ${isOver ? 'text-rose-700 dark:text-rose-300' : 'text-purple-700 dark:text-purple-300'}`}>
-                    ~{formatWeight(packSummary.packedWeightLbs)} · ~{packSummary.packedVolumeL.toFixed(1)} L ({fillPct}%)
+                  <span className="font-black text-purple-700 dark:text-purple-300">
+                    ~{formatWeight(totalPackedWithExtrasLbs)} · ~{totalPackedWithExtrasL.toFixed(1)} L
                   </span>
                 </div>
               </div>
-              <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all ${isOver ? 'bg-rose-500' : fillPct >= 85 ? 'bg-amber-500' : 'bg-purple-600'}`}
-                  style={{ width: `${Math.min(fillPct, 100)}%` }}
-                />
+
+              {packMode === 'CARRY_ON_ONLY' ? (
+                <div className="space-y-2 tabular-nums">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-slate-700 dark:text-slate-200">
+                      {isFr
+                        ? `Cabine (${carryOnCapL} L utile · tare ${formatWeight(carryOnTareLbs)})`
+                        : `Carry-On Fit (${carryOnCapL} L usable · ${formatWeight(carryOnTareLbs)} tare)`}
+                    </span>
+                    <span
+                      className={`font-black ${
+                        singleIsOver
+                          ? 'text-rose-700 dark:text-rose-300'
+                          : singleIsTight
+                            ? 'text-amber-700 dark:text-amber-300'
+                            : 'text-purple-700 dark:text-purple-300'
+                      }`}
+                    >
+                      ~{totalPackedWithExtrasL.toFixed(1)} L / {carryOnCapL} L ({singleFillPct}%) ·{' '}
+                      {singleIsOver
+                        ? isFr
+                          ? `+${singleOverL.toFixed(1)} L au-dessus`
+                          : `+${singleOverL.toFixed(1)} L over`
+                        : isFr
+                          ? `~${singleRemainingL.toFixed(1)} L libres`
+                          : `~${singleRemainingL.toFixed(1)} L left`}
+                    </span>
+                  </div>
+                  <div className="h-2.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                    <div
+                      className={`h-full rounded-full transition-all ${
+                        singleIsOver ? 'bg-rose-500' : singleIsTight ? 'bg-amber-500' : 'bg-purple-600'
+                      }`}
+                      style={{ width: `${Math.min(singleFillPct, 100)}%` }}
+                    />
+                  </div>
+                </div>
+              ) : (
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3 tabular-nums">
+                  {[
+                    {
+                      key: 'carryon',
+                      title: isFr
+                        ? `Bagage de cabine (${twoBagSplit.carryOn.capacityL} L)`
+                        : `Carry-On Bag (${twoBagSplit.carryOn.capacityL} L)`,
+                      desc: isFr
+                        ? `${twoBagSplit.carryOn.topCount} haut · ${twoBagSplit.carryOn.layerCount} couche · ${twoBagSplit.carryOn.underwearCount} sous-vêt.${twoBagSplit.carryOn.extrasVolumeL > 0 ? ` · ${twoBagSplit.carryOn.extrasVolumeL} L trousse/tech` : ''}`
+                        : `${twoBagSplit.carryOn.topCount} spare top · ${twoBagSplit.carryOn.layerCount} layer · ${twoBagSplit.carryOn.underwearCount} undergarments${twoBagSplit.carryOn.extrasVolumeL > 0 ? ` · ${twoBagSplit.carryOn.extrasVolumeL} L 3-1-1/tech` : ''}`,
+                      bag: twoBagSplit.carryOn
+                    },
+                    {
+                      key: 'checked',
+                      title: isFr
+                        ? `Valise enregistrée (${twoBagSplit.checked.capacityL} L)`
+                        : `Checked Suitcase (${twoBagSplit.checked.capacityL} L)`,
+                      desc: isFr
+                        ? `${twoBagSplit.checked.topCount} hauts · ${twoBagSplit.checked.bottomCount} bas · ${twoBagSplit.checked.layerCount} couches · ${twoBagSplit.checked.shoesCount} chaus.${twoBagSplit.checked.extraSetCount > 0 ? ` · ${twoBagSplit.checked.extraSetCount} tenue +` : ''}${twoBagSplit.checked.extrasVolumeL > 0 ? ` · ${twoBagSplit.checked.extrasVolumeL} L extras` : ''}`
+                        : `${twoBagSplit.checked.topCount} tops · ${twoBagSplit.checked.bottomCount} bottoms · ${twoBagSplit.checked.layerCount} layers · ${twoBagSplit.checked.shoesCount} shoes${twoBagSplit.checked.extraSetCount > 0 ? ` · ${twoBagSplit.checked.extraSetCount} extra set` : ''}${twoBagSplit.checked.extrasVolumeL > 0 ? ` · ${twoBagSplit.checked.extrasVolumeL} L extras` : ''}`,
+                      bag: twoBagSplit.checked
+                    }
+                  ].map((card) => {
+                    const isOver = card.bag.overVolumeL > 0;
+                    const isTight = !isOver && card.bag.fillPct >= 90;
+                    return (
+                      <div
+                        key={card.key}
+                        className={`p-3.5 rounded-xl border space-y-2 ${
+                          isOver
+                            ? 'bg-rose-50/70 dark:bg-rose-950/30 border-rose-300 dark:border-rose-700'
+                            : isTight
+                              ? 'bg-amber-50/70 dark:bg-amber-950/30 border-amber-300 dark:border-amber-700'
+                              : 'bg-slate-50 dark:bg-slate-800/60 border-slate-200 dark:border-slate-700'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2 text-xs">
+                          <span className="font-bold text-slate-900 dark:text-white">{card.title}</span>
+                          <span
+                            className={`font-black ${
+                              isOver
+                                ? 'text-rose-700 dark:text-rose-300'
+                                : isTight
+                                  ? 'text-amber-700 dark:text-amber-300'
+                                  : 'text-purple-700 dark:text-purple-300'
+                            }`}
+                          >
+                            ~{card.bag.packedVolumeL.toFixed(1)} L / {card.bag.capacityL} L ({card.bag.fillPct}%)
+                          </span>
+                        </div>
+                        <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all ${
+                              isOver ? 'bg-rose-500' : isTight ? 'bg-amber-500' : 'bg-purple-600'
+                            }`}
+                            style={{ width: `${Math.min(card.bag.fillPct, 100)}%` }}
+                          />
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-1 text-[11px] text-slate-600 dark:text-slate-400">
+                          <span>{card.desc}</span>
+                          <span className="font-bold text-slate-800 dark:text-slate-200">
+                            {isOver
+                              ? isFr
+                                ? `+${card.bag.overVolumeL.toFixed(1)} L dépassement`
+                                : `+${card.bag.overVolumeL.toFixed(1)} L over`
+                              : isFr
+                                ? `~${card.bag.remainingVolumeL.toFixed(1)} L libres`
+                                : `~${card.bag.remainingVolumeL.toFixed(1)} L left`}
+                            {' · '}~{formatWeight(card.bag.grossWeightLbs)} {isFr ? 'brut' : 'gross'}
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+
+              {showOverWarning && (
+                <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-300 dark:border-rose-700 text-rose-900 dark:text-rose-100 space-y-1 text-xs">
+                  <div className="flex items-center gap-1.5 font-black">
+                    <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" />
+                    <span>
+                      {isFr
+                        ? 'Ne fermera pas — capacité estimée dépassée (> 100 %)'
+                        : "Won't fit — estimated volume exceeds bag capacity (> 100%)"}
+                    </span>
+                  </div>
+                  <ul className="list-disc pl-5 text-[11px] space-y-0.5 text-rose-800 dark:text-rose-200">
+                    <li>
+                      {isFr
+                        ? 'Portez vos chaussures les plus lourdes, votre jean et votre couche extérieure le jour du vol (−7,5 L).'
+                        : 'Wear your heaviest shoes, bottom, and outer layer on travel day (−7.5 L saved).'}
+                    </li>
+                    <li>
+                      {isFr
+                        ? 'Activez la lessive à mi-parcours ou réduisez la marge « Tout le reste ».'
+                        : 'Enable mid-trip laundry or trim non-essential extras volume.'}
+                    </li>
+                    <li>
+                      {isFr
+                        ? 'Passez à une valise souple 38 L ou répartissez en mode Cabine + enregistrée.'
+                        : 'Switch to a 38 L soft carry-on or split into Carry-on + checked.'}
+                    </li>
+                  </ul>
+                </div>
+              )}
+
+              {!showOverWarning && showTightWarning && (
+                <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 flex items-start gap-2 text-xs">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>{isFr ? 'Remplissage serré (90–100 %) :' : 'Tight fit (90–100%):'}</strong>{' '}
+                    {isFr
+                      ? 'Peu de marge pour les fermetures éclair ou vos achats de retour. Songez à porter votre couche la plus volumineuse à bord.'
+                      : 'Very little margin left for zippers or return souvenirs. Consider wearing your heaviest layer on travel day.'}
+                  </span>
+                </div>
+              )}
+
+              {/* Optional Airline / Fare / Route Fee Impact Check */}
+              <div className="pt-3 border-t border-slate-200 dark:border-slate-700 space-y-3">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5 text-xs">
+                  <div>
+                    <label
+                      htmlFor="outfit-airline-select"
+                      className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
+                    >
+                      {isFr ? 'Compagnie (optionnel · frais bagages)' : 'Airline (optional · bag fee check)'}
+                    </label>
+                    <select
+                      id="outfit-airline-select"
+                      value={airlineId}
+                      onChange={(e) => handleSelectOutfitAirline(e.target.value)}
+                      className="w-full h-9 px-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
+                    >
+                      <option value="">{isFr ? 'Aucune (ignorer la vérif. des frais)' : 'None (skip fee check)'}</option>
+                      {AIRLINE_GUIDES.filter((g) => !isArchivedAirlineGuide(g))
+                        .sort((a, b) => a.name.localeCompare(b.name))
+                        .map((guide) => (
+                          <option key={guide.id} value={guide.id}>
+                            {guide.name}
+                          </option>
+                        ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="outfit-fare-select"
+                      className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
+                    >
+                      {isFr ? 'Famille tarifaire' : 'Fare Tier'}
+                    </label>
+                    <select
+                      id="outfit-fare-select"
+                      disabled={outfitFareFamilies.length === 0}
+                      value={fareFamilyId}
+                      onChange={(e) => setFareFamilyId(e.target.value)}
+                      className="w-full h-9 px-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
+                    >
+                      {outfitFareFamilies.length === 0 ? (
+                        <option value="">{isFr ? 'Non applicable' : 'N/A'}</option>
+                      ) : (
+                        outfitFareFamilies.map((fam) => (
+                          <option key={fam.id} value={fam.id}>
+                            {fam.name}
+                          </option>
+                        ))
+                      )}
+                    </select>
+                  </div>
+                  <div>
+                    <label
+                      htmlFor="outfit-region-select"
+                      className="block text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
+                    >
+                      {isFr ? 'Région de la liaison' : 'Route Region'}
+                    </label>
+                    <select
+                      id="outfit-region-select"
+                      disabled={!activeOutfitAirline}
+                      value={routeRegion}
+                      onChange={(e) => {
+                        setRouteRegion(e.target.value as BaggageRouteRegion);
+                        setRegionManuallySelected(true);
+                      }}
+                      className="w-full h-9 px-2.5 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
+                    >
+                      {ALL_CALCULATOR_REGIONS.map((reg) => (
+                        <option key={reg} value={reg}>
+                          {getRouteRegionLabel(reg, lang)}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                </div>
+
+                {(() => {
+                  const outfitCallout = activeOutfitAirline
+                    ? buildAuditedMoneyCallout({
+                        airlineIdOrName: activeOutfitAirline.id,
+                        fareFamilyId: activeOutfitFareFamily?.id,
+                        routeRegion,
+                        context: 'outfit-calculator',
+                        lang,
+                        outfitOverVolume: showOverWarning,
+                        outfitPackMode:
+                          packMode === 'CARRY_ON_PLUS_CHECKED' ? 'TWO_BAG_SPLIT' : 'CARRY_ON_ONLY',
+                        outfitGrossCheckedLbs:
+                          packMode === 'CARRY_ON_PLUS_CHECKED'
+                            ? twoBagSplit.checked.grossWeightLbs
+                            : round1(totalPackedWithExtrasLbs + carryOnTareLbs)
+                      })
+                    : null;
+
+                  const promptEn = showOverWarning
+                    ? `Your ${nights}-night ${ladder.tier} wardrobe exceeds ${carryOnCapL} L carry-on space — save this plan to a live trip to tune bags or swaps.`
+                    : `Your ${nights}-night ${ladder.tier} outfit plan (~${formatWeight(effectiveWeightLbs)}) is ready — save it to a live trip checklist with weight & TSA rules.`;
+                  const promptFr = showOverWarning
+                    ? `Votre garde-robe ${ladder.tier} (${nights} ${nights <= 1 ? 'nuit' : 'nuits'}) dépasse le volume cabine de ${carryOnCapL} L — enregistrez ce plan dans un voyage pour ajuster vos bagages.`
+                    : `Votre plan ${ladder.tier} (${nights} ${nights <= 1 ? 'nuit' : 'nuits'}, ~${formatWeight(effectiveWeightLbs)}) est prêt — enregistrez-le dans une liste de voyage avec balances et TSA.`;
+
+                  return (
+                    <ResultConversionCallout
+                      hasResult={true}
+                      moneyCallout={outfitCallout}
+                      resultPromptEn={promptEn}
+                      resultPromptFr={promptFr}
+                      saveTripHref={lPath(
+                        activeOutfitAirline
+                          ? `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeOutfitAirline.name)}`
+                          : '/?action=new_trip&mode=PLANE'
+                      )}
+                    />
+                  );
+                })()}
               </div>
             </div>
           );

@@ -18,6 +18,81 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 14 décembre 2026 (Optimisation) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+              14 décembre 2026 (Optimisation)
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Frais vérifiés en jeu, invitations liées aux résultats et mise en avant de la synchro compagnon Gold
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Barèmes financiers vérifiés sur chaque calculateur et vérificateur</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Ajout d’exemples tarifaires tirés exclusivement des tables auditées par compagnie, famille tarifaire et région sur /fr/personal-item-checker/, /fr/outfit-calculator/, /fr/baggage-fee-calculator/ et les 112 calculateurs par compagnie, sans aucun chiffre inventé ni ligne affichée lorsqu’une compagnie ne publie pas de dimensions ou n’applique aucuns frais.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Invitations masquables liées aux résultats et clarté familiale Gold / Platinum</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Affichage d’actions contextuelles uniquement après calcul (masquables pour toute la session, et transformées en « Enregistrer dans un voyage » lorsque vous êtes connecté) ainsi que d’un positionnement explicite de la synchronisation 2 voyageurs sur Gold (3,99 $ CA/mois) et du partage familial illimité sur Platinum (4,99 $ CA/mois) sur les pages Tarifs, Accueil et Partage — tout en gardant les liens en lecture seule gratuits et révocables sur tous les forfaits.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 14 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              14 décembre 2026
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Répartition 2 bagages (cabine + soute), marge « Tout le reste », rapprochement 7 jours (22,9 L), cloche d’alertes et rééquilibrage double contrainte
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Mode deux bagages réel, marge « Tout le reste » (+0 / +5 / +10 L) et alertes de capacité</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Le mode « Cabine + soute » affiche désormais deux fiches distinctes (Cabine 35 L rigide / 38 L souple vs Soute 65 L moyen / 85 L grand) avec litres restants sur /fr/outfit-calculator/ et dans l’espace voyage, sans créneau fantôme en palier 3-2-1 et avec conservation des choix lors du changement de langue ou d’onglet. L’ajout du sélecteur « Tout le reste » (+0 L, +5 L, +10 L) déclenche des avis explicites dès 90 % (« Remplissage serré ») et au-delà de 100 % (« Ne rentre pas ») avec 3 pistes concrètes d’ajustement.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Rapprochement exact de la liste 7 jours (22,9 L de vêtements), démo YYZ → LHR et cloche bilingue</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Alignement complet entre /fr/packing-list-7-day/ et le calculateur de tenues : 30,4 L de garde-robe &minus; 7,5 L portés = 22,9 L de vêtements rangés (+ 2,0 L trousse TSA/techno = 24,9 L au total). Le voyage démo YYZ → LHR garde chaque article à quantité ≤ 3, place l’appareil photo en cabine, évite les doublons au rechargement et synchronise la déduplication, la traduction dynamique et le compte à rebours des pastilles dans la cloche d’alertes.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Solveur de rééquilibrage double contrainte (poids et volume simultanés)</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Lorsqu’un bagage dépasse à la fois son plafond de poids et son volume en litres, l’optimiseur recherche la combinaison minimale de déplacements qui résout les deux limites sans dépasser les capacités de destination ni les règles sur les liquides et les articles essentiels, ou affiche clairement pourquoi aucun déplacement sécuritaire n’est possible.
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 13 décembre 2026 */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -438,6 +513,81 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Dec 14, 2026 (Conversion Build) */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+            December 14, 2026 (Conversion Build)
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Audited Money-at-Stake Callouts, Result-Tied Trial CTAs &amp; Gold Companion Sync Framing
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Audited Fee-Impact Lines Across Checkers &amp; Calculators (Zero Invented Figures)</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Added contextual money-at-stake callouts sourced strictly from GateReady’s audited carrier, fare-family, and route-region tables across /personal-item-checker/, /outfit-calculator/, /baggage-fee-calculator/, and all 112 per-airline calculators — rendering no fee line whenever a selected airline omits published sizer box dimensions or applies zero fees.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Result-Tied Dismissible CTAs &amp; Gold Companion / Platinum Family Outcomes</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Rendered result-tied trial CTAs directly beneath calculated verdicts (dismissible across pages for the session and automatically switching to &ldquo;Save to trip&rdquo; for signed-in users without gating direct answers) and led Gold (CA$3.99/mo · 2 travelers synced) and Platinum (CA$4.99/mo · unlimited family sharing) surfaces with clear traveler outcomes while keeping read-only share links free and revocable on all tiers.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Release Dec 14, 2026 */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+            December 14, 2026
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            True 2-Bag Split Mode, &ldquo;Everything Else&rdquo; Allowance, 7-Day 22.9 L Reconciliation, Alerts Bell Polish &amp; Dual-Limit Rebalance
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>True Carry-On + Checked Split, &ldquo;Everything Else&rdquo; Volume Allowance &amp; Fit Warnings</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Carry-On + Checked split mode now models two separate bags side by side (Carry-On 35 L hard-shell / 38 L fabric vs Checked 65 L medium / 85 L large) with remaining-litres readouts across /outfit-calculator/ and the workspace planner, removes the phantom 4th top slot in 3-2-1 mode, persists inputs across EN/FR reloads and tab switches, and adds a 0 L / +5 L / +10 L &ldquo;Everything else&rdquo; selector with explicit &ge;90% tight-fit and &gt;100% won&rsquo;t-fit guidance.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>7-Day Capsule Volume Parity (22.9 L Clothing), Demo YYZ → LHR Hygiene &amp; Alerts Bell Sync</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Reconciled /packing-list-7-day/ directly with the 7-night outfit calculator (30.4 L wardrobe &minus; 7.5 L worn = 22.9 L clothing packed; +2.0 L TSA/tech kit = 24.9 L total), kept every YYZ → LHR sample trip entry at qty &le;3 with the mirrorless camera in Carry-On without duplicate demo trips on reload, and fixed Alerts Bell language switching, duplicate row collapsing, badge parity, and departure-countdown trigger labels.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Dual-Constraint Weight &amp; Volume Rebalance Solver</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Upgraded Rebalance Bags to find minimum-move combinations that resolve bags exceeding both weight limits and litre volume capacity simultaneously while strictly enforcing destination headroom, TSA/CATSA &gt;100 mL cabin liquids lockouts, and protected essentials, or return an explicit reason when no safe combination fits.
+            </p>
+          </div>
+        </div>
       </section>
 
       {/* Release Dec 13, 2026 */}

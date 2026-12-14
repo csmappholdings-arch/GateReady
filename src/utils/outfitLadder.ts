@@ -70,6 +70,13 @@ export interface TravelDayWornOptions {
 }
 
 export type OutfitPackMode = 'CARRY_ON_ONLY' | 'CARRY_ON_PLUS_CHECKED';
+export type ExtrasAllowanceLiters = 0 | 5 | 10;
+
+export const EXTRAS_ALLOWANCE_WEIGHT_LBS: Record<ExtrasAllowanceLiters, number> = {
+  0: 0,
+  5: 2.0,
+  10: 4.0
+};
 
 export interface OutfitPackSummary {
   totalWeightLbs: number;
@@ -78,6 +85,33 @@ export interface OutfitPackSummary {
   totalVolumeL: number;
   wornVolumeL: number;
   packedVolumeL: number;
+}
+
+export interface TwoBagSplitBagSummary {
+  capacityL: number;
+  tareLbs: number;
+  wardrobeVolumeL: number;
+  extrasVolumeL: number;
+  packedVolumeL: number;
+  remainingVolumeL: number;
+  overVolumeL: number;
+  fillPct: number;
+  contentsWeightLbs: number;
+  grossWeightLbs: number;
+  topCount: number;
+  bottomCount: number;
+  layerCount: number;
+  shoesCount: number;
+  extraSetCount: number;
+  underwearCount: number;
+}
+
+export interface TwoBagSplitResult {
+  carryOn: TwoBagSplitBagSummary;
+  checked: TwoBagSplitBagSummary;
+  combinedPackedVolumeL: number;
+  combinedCapacityL: number;
+  combinedContentsWeightLbs: number;
 }
 
 function round1(val: number): number {
@@ -145,6 +179,109 @@ export function computeOutfitTravelDayPackSummary(
     totalVolumeL,
     wornVolumeL,
     packedVolumeL
+  };
+}
+
+export function computeTwoBagSplitSummary(
+  counts: OutfitCounts,
+  worn: TravelDayWornOptions,
+  carryOnCapL: number,
+  carryOnTareLbs: number,
+  checkedCapL: number,
+  checkedTareLbs: number,
+  extrasLiters: ExtrasAllowanceLiters = 0
+): TwoBagSplitResult {
+  const packedCounts: OutfitCounts = {
+    tops: counts.tops,
+    bottoms: worn.bottom && counts.bottoms > 0 ? counts.bottoms - 1 : counts.bottoms,
+    layers: worn.layer && counts.layers > 0 ? counts.layers - 1 : counts.layers,
+    shoes: worn.shoes && counts.shoes > 0 ? counts.shoes - 1 : counts.shoes,
+    extraSets: counts.extraSets,
+    underwearAndSocks: counts.underwearAndSocks
+  };
+
+  // Keep day-1 spare outfit + essentials in Carry-On; bulkier items + rest go into Checked
+  const carryTops = Math.min(1, packedCounts.tops);
+  const carryBottoms = 0;
+  const carryLayers = Math.min(1, packedCounts.layers);
+  const carryShoes = 0;
+  const carryExtraSets = 0;
+  const carryUnderwear = Math.min(2, packedCounts.underwearAndSocks);
+
+  const carryCounts: OutfitCounts = {
+    tops: carryTops,
+    bottoms: carryBottoms,
+    layers: carryLayers,
+    shoes: carryShoes,
+    extraSets: carryExtraSets,
+    underwearAndSocks: carryUnderwear
+  };
+
+  const checkedCounts: OutfitCounts = {
+    tops: Math.max(0, packedCounts.tops - carryTops),
+    bottoms: Math.max(0, packedCounts.bottoms - carryBottoms),
+    layers: Math.max(0, packedCounts.layers - carryLayers),
+    shoes: Math.max(0, packedCounts.shoes - carryShoes),
+    extraSets: Math.max(0, packedCounts.extraSets - carryExtraSets),
+    underwearAndSocks: Math.max(0, packedCounts.underwearAndSocks - carryUnderwear)
+  };
+
+  const carryExtrasL = Math.min(extrasLiters, 5);
+  const checkedExtrasL = Math.max(0, extrasLiters - carryExtrasL);
+  const totalExtrasWeightLbs = EXTRAS_ALLOWANCE_WEIGHT_LBS[extrasLiters] || 0;
+  const carryExtrasWeightLbs = extrasLiters > 0 ? round1(totalExtrasWeightLbs * (carryExtrasL / extrasLiters)) : 0;
+  const checkedExtrasWeightLbs = round1(totalExtrasWeightLbs - carryExtrasWeightLbs);
+
+  const carryWardrobeL = estimateOutfitCountsVolumeLiters(carryCounts);
+  const carryWardrobeWeightLbs = estimateOutfitCountsWeightLbs(carryCounts);
+  const carryPackedL = round1(carryWardrobeL + carryExtrasL);
+  const carryContentsLbs = round1(carryWardrobeWeightLbs + carryExtrasWeightLbs);
+
+  const checkedWardrobeL = estimateOutfitCountsVolumeLiters(checkedCounts);
+  const checkedWardrobeWeightLbs = estimateOutfitCountsWeightLbs(checkedCounts);
+  const checkedPackedL = round1(checkedWardrobeL + checkedExtrasL);
+  const checkedContentsLbs = round1(checkedWardrobeWeightLbs + checkedExtrasWeightLbs);
+
+  return {
+    carryOn: {
+      capacityL: carryOnCapL,
+      tareLbs: carryOnTareLbs,
+      wardrobeVolumeL: carryWardrobeL,
+      extrasVolumeL: carryExtrasL,
+      packedVolumeL: carryPackedL,
+      remainingVolumeL: Math.max(0, round1(carryOnCapL - carryPackedL)),
+      overVolumeL: Math.max(0, round1(carryPackedL - carryOnCapL)),
+      fillPct: carryOnCapL > 0 ? Math.round((carryPackedL / carryOnCapL) * 100) : 0,
+      contentsWeightLbs: carryContentsLbs,
+      grossWeightLbs: round1(carryOnTareLbs + carryContentsLbs),
+      topCount: carryCounts.tops,
+      bottomCount: carryCounts.bottoms,
+      layerCount: carryCounts.layers,
+      shoesCount: carryCounts.shoes,
+      extraSetCount: carryCounts.extraSets,
+      underwearCount: carryCounts.underwearAndSocks
+    },
+    checked: {
+      capacityL: checkedCapL,
+      tareLbs: checkedTareLbs,
+      wardrobeVolumeL: checkedWardrobeL,
+      extrasVolumeL: checkedExtrasL,
+      packedVolumeL: checkedPackedL,
+      remainingVolumeL: Math.max(0, round1(checkedCapL - checkedPackedL)),
+      overVolumeL: Math.max(0, round1(checkedPackedL - checkedCapL)),
+      fillPct: checkedCapL > 0 ? Math.round((checkedPackedL / checkedCapL) * 100) : 0,
+      contentsWeightLbs: checkedContentsLbs,
+      grossWeightLbs: round1(checkedTareLbs + checkedContentsLbs),
+      topCount: checkedCounts.tops,
+      bottomCount: checkedCounts.bottoms,
+      layerCount: checkedCounts.layers,
+      shoesCount: checkedCounts.shoes,
+      extraSetCount: checkedCounts.extraSets,
+      underwearCount: checkedCounts.underwearAndSocks
+    },
+    combinedPackedVolumeL: round1(carryPackedL + checkedPackedL),
+    combinedCapacityL: round1(carryOnCapL + checkedCapL),
+    combinedContentsWeightLbs: round1(carryContentsLbs + checkedContentsLbs)
   };
 }
 
@@ -349,7 +486,7 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
 export function buildSlotOptions(
   prefix: 'top' | 'bottom' | 'layer',
   count: number,
-  extraSelectable: number = 1
+  extraSelectable: number = 0
 ): string[] {
   const total = Math.max(1, count + extraSelectable);
   return Array.from({ length: total }, (_, idx) => `${prefix}-${idx + 1}`);

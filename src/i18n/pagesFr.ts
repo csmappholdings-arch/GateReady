@@ -20,6 +20,7 @@ import {
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import { PLAN_DEFINITIONS_FR } from './appFr';
 
 export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   '/about': {
@@ -611,51 +612,53 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
         </div>
         <div class="text-center">
-          <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe.</span>
+          <span class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-800 text-[11px] font-bold">Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe — dès 1,99 $ CA/mois ou 19,99 $ CA/an.</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-slate-900">Free (0 $ CA)</h3>
-              <p class="text-[11px] font-semibold text-slate-500">Idéal pour les voyageurs occasionnels qui préparent un voyage à la fois. ${TRIAL_DROP_NOTE_FR}</p>
-              <p class="text-xs text-slate-600 mt-1">1 voyageur, 1 voyage actif, max 2 bagages (1 enregistré + 1 bagage de cabine), balances intelligentes, vérificateur règle 3-1-1, franchises de 55 compagnies actives (+1 fiche archivée) et synchronisation infonuagique personnelle.</p>
+              <h3 class="font-bold text-slate-900">Free (${PLAN_DEFINITIONS_FR.FREE.formattedMonthly})</h3>
+              <p class="text-[11px] font-semibold text-slate-500">${PLAN_DEFINITIONS_FR.FREE.tagline} ${TRIAL_DROP_NOTE_FR}</p>
+              <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS_FR.FREE.features.join(', ')}.</p>
             </div>
             <a href="/fr/" class="block text-center py-2 rounded-xl border border-slate-300 text-slate-900 font-bold text-xs">${TRIAL_CTA_LABEL_FR}</a>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-purple-900">Silver (1,99 $ CA/mois · 19,99 $ CA/an)</h3>
-              <p class="text-[11px] font-semibold text-purple-700">Pour les voyageurs solos et d’affaires qui veulent bagages illimités, poids à vide (tare) et étiquettes QR.</p>
-              <p class="text-xs text-slate-600 mt-1">1 voyageur, 2 voyages actifs, bagages et balances illimités, déduction du poids à vide (tare), rééquilibrage des bagages, étiquettes de récupération QR, infos cabine d’avion, Portefeuille de voyage et listes PDF imprimables.</p>
+              <h3 class="font-bold text-purple-900">Silver (${PLAN_DEFINITIONS_FR.SILVER.formattedMonthly}/mois · ${PLAN_DEFINITIONS_FR.SILVER.formattedYearly}/an)</h3>
+              <p class="text-[11px] font-semibold text-purple-700">${PLAN_DEFINITIONS_FR.SILVER.tagline}</p>
+              <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS_FR.SILVER.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (1,99 $ CA/mois)</a>
-              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (19,99 $ CA/an)</a>
+              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-purple-600 text-white font-bold text-xs">Choisir Silver mensuel (${PLAN_DEFINITIONS_FR.SILVER.formattedMonthly}/mois)</a>
+              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-purple-300 text-purple-800 font-semibold text-[11px]">Ou forfait annuel (${PLAN_DEFINITIONS_FR.SILVER.formattedYearly}/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-amber-50 border-2 border-amber-500 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
               <div class="text-[10px] font-black uppercase tracking-wider text-amber-700">LE PLUS POPULAIRE</div>
-              <h3 class="font-bold text-slate-900 mt-0.5">Gold (3,99 $ CA/mois · 29,99 $ CA/an)</h3>
-              <p class="text-[11px] font-semibold text-amber-800">Pour les couples et petites familles souhaitant des voyages illimités et la synchronisation pour 2 voyageurs.</p>
-              <p class="text-xs text-slate-600 mt-1">2 voyageurs, voyages actifs illimités, bagages et balances illimités, synchronisation compagnon et tous les avantages Silver inclus.</p>
+              <h3 class="font-bold text-slate-900 mt-0.5">Gold (${PLAN_DEFINITIONS_FR.GOLD.formattedMonthly}/mois · ${PLAN_DEFINITIONS_FR.GOLD.formattedYearly}/an)</h3>
+              <p class="text-[11px] font-semibold text-amber-900">Préparez vos valises à deux sans doublons — 2 voyageurs synchronisés en direct et voyages illimités.</p>
+              <p class="text-[11px] text-amber-800">${PLAN_DEFINITIONS_FR.GOLD.tagline}</p>
+              <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS_FR.GOLD.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (3,99 $ CA/mois)</a>
-              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (29,99 $ CA/an)</a>
+              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-amber-500 text-white font-black text-xs">Choisir Gold mensuel (${PLAN_DEFINITIONS_FR.GOLD.formattedMonthly}/mois)</a>
+              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-amber-300 text-amber-900 font-semibold text-[11px]">Ou forfait annuel (${PLAN_DEFINITIONS_FR.GOLD.formattedYearly}/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
           <div class="p-4 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-2 flex flex-col justify-between">
             <div class="space-y-1.5">
-              <h3 class="font-bold text-indigo-900">Platinum (4,99 $ CA/mois · 39,99 $ CA/an)</h3>
-              <p class="text-[11px] font-semibold text-indigo-700">Pour les grands voyageurs et les familles nombreuses désirant une tranquillité d’esprit complète.</p>
-              <p class="text-xs text-slate-600 mt-1">Voyageurs illimités et membres de la famille, voyages actifs illimités, partage familial multi-appareils et tout Gold inclus.</p>
+              <h3 class="font-bold text-indigo-900">Platinum (${PLAN_DEFINITIONS_FR.PLATINUM.formattedMonthly}/mois · ${PLAN_DEFINITIONS_FR.PLATINUM.formattedYearly}/an)</h3>
+              <p class="text-[11px] font-semibold text-indigo-800">Partage familial complet — voyageurs illimités et tous les membres de la famille sur chaque appareil.</p>
+              <p class="text-[11px] text-indigo-700">${PLAN_DEFINITIONS_FR.PLATINUM.tagline}</p>
+              <p class="text-xs text-slate-600 mt-1">${PLAN_DEFINITIONS_FR.PLATINUM.features.join(', ')}.</p>
             </div>
             <div class="space-y-1.5 pt-2">
-              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (4,99 $ CA/mois)</a>
-              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (39,99 $ CA/an)</a>
+              <a href="/fr/pricing/" class="block text-center py-2 rounded-xl bg-indigo-600 text-white font-bold text-xs">Choisir Platinum mensuel (${PLAN_DEFINITIONS_FR.PLATINUM.formattedMonthly}/mois)</a>
+              <a href="/fr/pricing/" class="block text-center py-1.5 rounded-xl border border-indigo-300 text-indigo-800 font-semibold text-[11px]">Ou forfait annuel (${PLAN_DEFINITIONS_FR.PLATINUM.formattedYearly}/an)</a>
               <div class="text-[10px] text-center text-slate-500">Garantie de remboursement de 14 jours via Stripe.</div>
             </div>
           </div>
@@ -774,7 +777,23 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-400">
+            <div class="font-bold text-purple-900 text-sm">14 décembre 2026 (Optimisation) — Barèmes financiers en jeu, invitations liées aux résultats et synchro compagnon Gold</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Frais en jeu tirés des barèmes audités (zéro chiffre inventé) :</strong> Affichage en direct des frais exacts selon la compagnie, la famille tarifaire et la région sur <a href="/fr/personal-item-checker/" class="underline font-semibold">/fr/personal-item-checker/</a>, <a href="/fr/outfit-calculator/" class="underline font-semibold">/fr/outfit-calculator/</a>, <a href="/fr/baggage-fee-calculator/" class="underline font-semibold">/fr/baggage-fee-calculator/</a> et les 112 calculateurs par compagnie (aucune ligne tarifaire affichée lorsqu’aucun gabarit ou frais applicable n’existe).</li>
+              <li><strong>Appels à l’action liés au résultat et masquables :</strong> Actions contextuelles affichées uniquement après calcul (« Enregistrer dans un voyage » lorsque connecté, ou essai Platinum de 7 jours), masquables d’un clic pour la session sans bloquer la réponse directe.</li>
+              <li><strong>Synchro compagnon Gold et partage familial Platinum :</strong> Mise en avant claire de la synchro 2 voyageurs sur Gold (${PLAN_DEFINITIONS_FR.GOLD.formattedMonthly}/mois) et du partage familial illimité sur Platinum (${PLAN_DEFINITIONS_FR.PLATINUM.formattedMonthly}/mois), tout en conservant les liens en lecture seule gratuits et révocables sur chaque forfait.</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-300">
+            <div class="font-bold text-purple-900 text-sm">14 décembre 2026 — Répartition 2 bagages, marge « Tout le reste », liste 7 jours 22,9 L, cloche d’alertes et rééquilibrage double contrainte</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Mode deux bagages réel et alertes de capacité :</strong> Le mode « Cabine + soute » affiche deux cartes distinctes (Cabine 35 L / 38 L et Soute 65 L / 85 L) avec litres restants sur <a href="/fr/outfit-calculator/" class="underline font-semibold">/fr/outfit-calculator/</a> et l’espace voyage, supprime l’option fantôme 3-2-1, sauvegarde les choix au changement EN/FR et ajoute « Tout le reste » (0 / +5 / +10 L) avec avis dès 90 % et au-delà de 100 %.</li>
+              <li><strong>Parité 7 jours (22,9 L), démo YYZ &rarr; LHR et cloche d’alertes :</strong> Alignement de <a href="/fr/packing-list-7-day/" class="underline font-semibold">/fr/packing-list-7-day/</a> (30,4 L garde-robe &minus; 7,5 L portés = 22,9 L rangés ; +2,0 L trousse = 24,9 L), quantités &le;3 sur la démo avec appareil photo en cabine sans doublons au rechargement, et cloche bilingue dédupliquée avec compte à rebours de départ.</li>
+              <li><strong>Rééquilibrage double contrainte (poids + volume) :</strong> Solveur combinatoire minimal résolvant simultanément les dépassements de poids et de litres dans le respect des capacités cibles, liquides &gt;100 mL et essentiels, ou motif clair lorsque aucun déplacement sûr n’existe.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">13 décembre 2026 — Modèle de volume (L), rotation 3e couche, démo YYZ &rarr; LHR, partage et finition Flair</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Volume estimé en litres (L) et rééquilibrage conscient de l’espace :</strong> Estimations de volume sur bagages rigides/souples, articles, Mes articles et déduction portée au départ sur la liste capsule 7 jours (30,9 L au total &minus; 7,5 L portés = 23,4 L dans la valise), avec vérification de l’espace disponible lors du rééquilibrage.</li>

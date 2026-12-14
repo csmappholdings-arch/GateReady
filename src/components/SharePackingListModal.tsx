@@ -17,6 +17,7 @@ import {
 import { useAuth } from '../context/AuthContext';
 import { usePacking } from '../context/PackingContext';
 import { useLanguage } from '../i18n/LanguageContext';
+import { getPlanDefinitionsForLang } from '../i18n/appFr';
 
 interface SharePackingListModalProps {
   isOpen: boolean;
@@ -33,7 +34,8 @@ export const SharePackingListModal: React.FC<SharePackingListModalProps> = ({
 }) => {
   const { user } = useAuth();
   const { createOrRegenerateShareLink, revokeShareLink } = usePacking();
-  const { isFr } = useLanguage();
+  const { lang, isFr, lPath } = useLanguage();
+  const plans = getPlanDefinitionsForLang(lang);
 
   const [copiedLink, setCopiedLink] = useState(false);
   const [copiedSummary, setCopiedSummary] = useState(false);
@@ -282,6 +284,41 @@ ${itemsText}${readOnlyShareUrl ? `\n\nRead-only link: ${readOnlyShareUrl}` : ''}
               <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">{linkError}</p>
             )}
           </div>
+
+          {/* Quiet Companion / Family-Sharing Context (Share Links Remain Free on All Tiers) */}
+          <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed px-1">
+            {isFr ? (
+              <>
+                Les liens en lecture seule restent gratuits et révocables sur tous les forfaits. Vous emballez ensemble ?{' '}
+                <strong className="text-slate-700 dark:text-slate-200">
+                  Gold ({plans.GOLD.formattedMonthly}/mois · {plans.GOLD.formattedYearly}/an)
+                </strong>{' '}
+                synchronise 2 voyageurs en direct et{' '}
+                <strong className="text-slate-700 dark:text-slate-200">
+                  Platinum ({plans.PLATINUM.formattedMonthly}/mois · {plans.PLATINUM.formattedYearly}/an)
+                </strong>{' '}
+                couvre les voyageurs et la famille sans limite.{' '}
+                <a href={lPath('/pricing/')} className="text-purple-700 dark:text-purple-300 font-semibold hover:underline">
+                  Voir les forfaits →
+                </a>
+              </>
+            ) : (
+              <>
+                Read-only share links stay free and revocable on every plan. Packing together?{' '}
+                <strong className="text-slate-700 dark:text-slate-200">
+                  Gold ({plans.GOLD.formattedMonthly}/mo · {plans.GOLD.formattedYearly}/yr)
+                </strong>{' '}
+                syncs 2 travelers in real time, while{' '}
+                <strong className="text-slate-700 dark:text-slate-200">
+                  Platinum ({plans.PLATINUM.formattedMonthly}/mo · {plans.PLATINUM.formattedYearly}/yr)
+                </strong>{' '}
+                unlocks unlimited travelers &amp; family sharing.{' '}
+                <a href={lPath('/pricing/')} className="text-purple-700 dark:text-purple-300 font-semibold hover:underline">
+                  See plans →
+                </a>
+              </>
+            )}
+          </p>
 
           {/* Quick Share Buttons (WhatsApp & Email) */}
           <div className="grid grid-cols-2 gap-2.5">

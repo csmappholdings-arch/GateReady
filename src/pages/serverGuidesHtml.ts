@@ -1179,7 +1179,7 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           </div>
           <div class="p-3.5 rounded-2xl bg-purple-50 border border-purple-200 space-y-1">
             <strong class="block text-purple-900 uppercase tracking-wider text-[11px]">${isFr ? `Dès ${plans.SILVER.formattedMonthly}/mois · Essai Platinum 7 jours` : `From ${plans.SILVER.formattedMonthly}/mo · 7-Day Platinum Trial`}</strong>
-            <p class="text-slate-700">${isFr ? `Bagages illimités, déduction de tare, rééquilibrage intelligent, PDF sans filigrane, étiquettes QR et synchronisation famille. ` : `Unlimited bags, tare deduction, smart bag rebalance, unwatermarked PDFs, QR tags, and family sync. `}<a href="${localizePath('/pricing/', lang)}" class="text-purple-700 underline font-bold">${isFr ? 'Voir les tarifs →' : 'View pricing →'}</a></p>
+            <p class="text-slate-700">${isFr ? `Bagages illimités, déduction de tare, rééquilibrage, PDF sans filigrane — synchro compagnon 2 voyageurs sur Gold (${plans.GOLD.formattedMonthly}/mois) et partage familial illimité sur Platinum (${plans.PLATINUM.formattedMonthly}/mois). ` : `Unlimited bags, tare deduction, bag rebalance, clean PDFs — plus 2-traveler companion sync on Gold (${plans.GOLD.formattedMonthly}/mo) and unlimited family sharing on Platinum (${plans.PLATINUM.formattedMonthly}/mo). `}<a href="${localizePath('/pricing/', lang)}" class="text-purple-700 underline font-bold">${isFr ? 'Voir les tarifs →' : 'View pricing →'}</a></p>
           </div>
         </div>
         <div class="pt-3 border-t border-slate-200/80 space-y-2">
@@ -1700,16 +1700,23 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
   const capsuleData = isFr ? PACKING_7_DAY_CAPSULE_FR : PACKING_7_DAY_CAPSULE;
   const faqData = isFr ? PACKING_LIST_7_DAY_FAQS_FR : PACKING_LIST_7_DAY_FAQS;
 
-  const itemsTotalLbs = Math.round(
-    capsuleData.reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0) * 10
+  const wardrobeTotalLbs = Math.round(
+    capsuleData.filter((r) => !r.isKit).reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0) * 10
   ) / 10;
-  const itemsTotalVolL = Math.round(
-    capsuleData.reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0) * 10
+  const wardrobeTotalVolL = Math.round(
+    capsuleData.filter((r) => !r.isKit).reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0) * 10
+  ) / 10;
+  const kitTotalLbs = Math.round(
+    capsuleData.filter((r) => r.isKit).reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0) * 10
+  ) / 10;
+  const kitTotalVolL = Math.round(
+    capsuleData.filter((r) => r.isKit).reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0) * 10
   ) / 10;
   const wornTravelDayLbs = 3.5;
   const wornTravelDayVolL = 7.5;
-  const packedContentsLbs = Math.round((itemsTotalLbs - wornTravelDayLbs) * 10) / 10;
-  const packedContentsVolL = Math.round((itemsTotalVolL - wornTravelDayVolL) * 10) / 10;
+  const wardrobePackedVolL = Math.round((wardrobeTotalVolL - wornTravelDayVolL) * 10) / 10;
+  const packedContentsLbs = Math.round((wardrobeTotalLbs - wornTravelDayLbs + kitTotalLbs) * 10) / 10;
+  const packedContentsVolL = Math.round((wardrobePackedVolL + kitTotalVolL) * 10) / 10;
 
   const rows = capsuleData.map((row) => {
     const lineWt = (Math.round(row.quantity * row.unitWeightLbs * 10) / 10).toFixed(1);
@@ -1742,8 +1749,8 @@ export function getPackingList7DayHtml(lang: AppLang = 'en-CA'): string {
         }</div>
         <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
           ${isFr
-            ? `Pour partir 7 jours avec un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 7 paires de sous-vêtements/chaussettes, un sac de liquides 3-1-1 / 1 L conforme et vos appareils). Le tableau complet totalise <strong>~${itemsTotalLbs.toFixed(1)} lb</strong> et <strong>~${itemsTotalVolL.toFixed(1)} L estimés</strong> ; porter vos espadrilles, jeans et manteau dans l’avion retire <strong>~${wornTravelDayLbs.toFixed(1)} lb</strong> et <strong>~${wornTravelDayVolL.toFixed(1)} L</strong>, soit <strong>~${packedContentsLbs.toFixed(1)} lb</strong> et <strong>~${packedContentsVolL.toFixed(1)} L estimés</strong> dans le bagage — <strong>17,2 lb brut (~62 % d’un 38 L souple)</strong> ou <strong>18,7 lb brut (~67 % d’un 35 L rigide)</strong>, bien sous les limites de 20–22 lb.`
-            : `To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 7 pairs of underwear and socks, a compliant 3-1-1 quart liquids bag, and carry-on tech). The full capsule table totals an estimated <strong>${itemsTotalLbs.toFixed(1)} lbs</strong> and <strong>${itemsTotalVolL.toFixed(1)} L</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~${wornTravelDayLbs.toFixed(1)} lbs</strong> and <strong>~${wornTravelDayVolL.toFixed(1)} L</strong>, leaving <strong>~${packedContentsLbs.toFixed(1)} lbs</strong> and <strong>~${packedContentsVolL.toFixed(1)} L est.</strong> packed inside — <strong>17.2 lbs gross (~62% of a 38 L fabric bag)</strong> or <strong>18.7 lbs gross (~67% of a 35 L hard-shell)</strong>, safely under 20–22 lb airline carry-on limits.`}
+            ? `Pour partir 7 jours avec un seul bagage de cabine, GateReady recommande la <strong>matrice capsule 5-4-3-2-1</strong> : <strong>5 hauts, 4 bas, 3 couches, 2 paires de chaussures, 1 maillot ou tenue habillée</strong> (plus 8 paires de sous-vêtements/chaussettes). La garde-robe totalise <strong>~${wardrobeTotalLbs.toFixed(1)} lb</strong> et <strong>~${wardrobeTotalVolL.toFixed(1)} L estimés</strong> ; porter vos espadrilles, jeans et manteau dans l’avion retire <strong>~${wornTravelDayLbs.toFixed(1)} lb</strong> et <strong>~${wornTravelDayVolL.toFixed(1)} L</strong>, soit <strong>~${wardrobePackedVolL.toFixed(1)} L est. de vêtements</strong> — ou <strong>~${packedContentsLbs.toFixed(1)} lb</strong> et <strong>~${packedContentsVolL.toFixed(1)} L estimés</strong> avec la trousse TSA 3-1-1 et tech de <strong>${kitTotalVolL.toFixed(1)} L</strong> (<strong>18,0 lb brut · ~66 % d’un 38 L souple</strong> ou <strong>19,5 lb brut · ~71 % d’un 35 L rigide</strong>), bien sous les limites de 20–22 lb.`
+            : `To pack 7 days cleanly inside one carry-on suitcase, GateReady recommends the <strong>5-4-3-2-1 capsule matrix</strong>: <strong>5 tops, 4 bottoms, 3 layers, 2 pairs of shoes, 1 swimwear/dressy set</strong> (plus 8 pairs of underwear and socks). The clothing capsule totals an estimated <strong>${wardrobeTotalLbs.toFixed(1)} lbs</strong> and <strong>${wardrobeTotalVolL.toFixed(1)} L</strong>; wearing your heaviest sneakers, jeans, and outerwear on travel day saves <strong>~${wornTravelDayLbs.toFixed(1)} lbs</strong> and <strong>~${wornTravelDayVolL.toFixed(1)} L</strong>, leaving <strong>~${wardrobePackedVolL.toFixed(1)} L est.</strong> of packed clothes—or <strong>~${packedContentsLbs.toFixed(1)} lbs</strong> and <strong>~${packedContentsVolL.toFixed(1)} L est.</strong> with the <strong>${kitTotalVolL.toFixed(1)} L</strong> TSA 3-1-1 &amp; tech kit (<strong>18.0 lbs gross · ~66% of a 38 L fabric bag</strong> or <strong>19.5 lbs gross · ~71% of a 35 L hard-shell</strong>), safely under 20–22 lb airline carry-on limits.`}
         </p>
       </section>
 

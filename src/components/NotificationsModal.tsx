@@ -30,6 +30,186 @@ import {
 } from '../utils/notifications';
 import { trackEvent } from '../utils/analytics';
 import { useLanguage } from '../i18n/LanguageContext';
+import { AppLang } from '../i18n/config';
+import { getDaysUntilDeparture } from '../utils/countdown';
+
+export interface LocalizedInAppNotification extends InAppNotification {
+  duplicateIds?: string[];
+  daysRemaining?: number | null;
+}
+
+function normalizeTripIdentityForAlert(tripName: string, destination?: string, departureDate?: string): string {
+  const raw = `${tripName || ''}::${destination || ''}`
+    .toLowerCase()
+    .replace(/\blondres\b/g, 'london')
+    .replace(/\s+/g, ' ')
+    .trim();
+  const datePart = (departureDate || '').slice(0, 10);
+  return `${raw}::${datePart}`;
+}
+
+export function localizeDemoTripNameForDisplay(tripName: string, isFr: boolean): string {
+  if (!tripName) return tripName;
+  if (isFr) {
+    return tripName.replace(/Toronto\s*\(YYZ\)\s*→\s*London\s*\(LHR\)/i, 'Toronto (YYZ) → Londres (LHR)');
+  }
+  return tripName.replace(/Toronto\s*\(YYZ\)\s*→\s*Londres\s*\(LHR\)/i, 'Toronto (YYZ) → London (LHR)');
+}
+
+function buildLocalizedNotificationCopy(
+  trip: Trip,
+  trigger: InAppNotification['trigger'],
+  daysRemaining: number,
+  isFr: boolean
+): Pick<InAppNotification, 'title' | 'message' | 'actionLabel' | 'targetTab'> {
+  const carrierWord = isFr
+    ? (trip.travelType === 'PLANE' || !trip.travelType ? 'compagnie aérienne' : 'transporteur')
+    : (trip.travelType === 'PLANE' || !trip.travelType ? 'airline' : 'carrier');
+  const terminalWord = isFr
+    ? (trip.travelType === 'PLANE' || !trip.travelType ? 'l’aéroport' : trip.travelType === 'TRAIN' ? 'la gare' : trip.travelType === 'CRUISE' ? 'le terminal de croisière' : trip.travelType === 'BUS' ? 'le terminus d’autobus' : 'la route')
+    : (trip.travelType === 'PLANE' || !trip.travelType ? 'airport' : trip.travelType === 'TRAIN' ? 'train station' : trip.travelType === 'CRUISE' ? 'cruise terminal' : trip.travelType === 'BUS' ? 'bus terminal' : 'road');
+
+  const safeDays = Math.max(0, daysRemaining);
+  const dayLabel = isFr ? (safeDays === 1 ? 'jour' : 'jours') : (safeDays === 1 ? 'day' : 'days');
+  const dayTitleLabel = isFr ? (safeDays === 1 ? 'jour' : 'jours') : (safeDays === 1 ? 'Day' : 'Days');
+  const destLabel = localizeDemoTripNameForDisplay(trip.destinationCity || trip.name, isFr);
+
+  if (trigger === '14_DAYS') {
+    return {
+      title: isFr
+        ? `${safeDays} ${dayTitleLabel} avant le départ : ${destLabel}`
+        : `${safeDays} ${dayTitleLabel} Until Departure: ${destLabel}`,
+      message: isFr
+        ? `Votre départ est dans ${safeDays} ${dayLabel}. C’est le bon moment pour vérifier la franchise de bagages de votre ${carrierWord} et commencer votre liste de vérification des bagages.`
+        : `Your departure is ${safeDays} ${dayLabel} away. Now is a great time to review your ${carrierWord} baggage allowance and begin preparing your packing list.`,
+      actionLabel: isFr ? 'Revoir mon voyage' : 'Review My Trip',
+      targetTab: 'Overview'
+    };
+  }
+  if (trigger === '7_DAYS') {
+    return {
+      title: isFr
+        ? `${safeDays} ${dayTitleLabel} avant le départ : dernière semaine !`
+        : `${safeDays} ${dayTitleLabel} Until Departure: One Week to Travel!`,
+      message: isFr
+        ? `Votre départ est dans ${safeDays} ${dayLabel}. Vérifiez le poids, les dimensions et les restrictions de votre ${carrierWord}.`
+        : `Your departure is ${safeDays} ${dayLabel} away. Check your luggage weights, dimensions, and ${carrierWord} baggage restrictions.`,
+      actionLabel: isFr ? 'Vérifier mes bagages' : 'Check My Luggage',
+      targetTab: 'Luggage'
+    };
+  }
+  if (trigger === '3_DAYS') {
+    return {
+      title: isFr
+        ? `${safeDays} ${dayTitleLabel} avant le départ : finalisez vos valises !`
+        : `${safeDays} ${dayTitleLabel} Until Departure: Finalize Packing!`,
+      message: isFr
+        ? `Votre départ approche (${safeDays} ${dayLabel}). Complétez votre liste de vérification des bagages et assurez-vous de respecter les limites de votre ${carrierWord}.`
+        : `Your trip is only ${safeDays} ${dayLabel} away. Complete your packing checklist and make sure your luggage is within your ${carrierWord}'s limits.`,
+      actionLabel: isFr ? 'Terminer mes valises' : 'Complete My Packing',
+      targetTab: 'Checklist'
+    };
+  }
+
+  const departurePassText = isFr
+    ? (!trip.travelType || trip.travelType === 'PLANE'
+        ? 'Gardez votre carte d’embarquement, pièce d’identité avec photo et essentiels à portée de main.'
+        : trip.travelType === 'CRUISE'
+          ? 'Gardez vos documents d’embarquement de croisière, passeport et essentiels à portée de main.'
+          : trip.travelType === 'TRAIN'
+            ? 'Gardez votre billet de train, pièce d’identité avec photo et essentiels à portée de main.'
+            : trip.travelType === 'BUS'
+              ? 'Gardez votre billet d’autobus, pièce d’identité avec photo et essentiels à portée de main.'
+              : 'Gardez votre permis de conduire, immatriculation et essentiels de route à portée de main.')
+    : (!trip.travelType || trip.travelType === 'PLANE'
+        ? 'Have your boarding pass, photo ID, and essentials ready.'
+        : trip.travelType === 'CRUISE'
+          ? 'Have your cruise embarkation docs, passport, and essentials ready.'
+          : trip.travelType === 'TRAIN'
+            ? 'Have your rail ticket, photo ID, and essentials ready.'
+            : trip.travelType === 'BUS'
+              ? 'Have your bus ticket, photo ID, and essentials ready.'
+              : 'Have your driver’s license, registration, and road essentials ready.');
+
+  return {
+    title: isFr
+      ? (safeDays === 0 ? 'C’est le jour du départ !' : '1 jour avant le départ : vérification finale')
+      : (safeDays === 0 ? 'Today is Departure Day!' : '1 Day Until Departure: Final Check'),
+    message: isFr
+      ? (safeDays === 0
+          ? `Bon voyage vers ${destLabel} ! ${departurePassText}`
+          : trip.travelType === 'CAR'
+            ? 'Votre escapade routière commence demain ! Passez en revue votre liste, l’espace coffre et vos documents avant de partir.'
+            : `Votre voyage est demain ! Vérifiez votre liste de vérification des bagages, vos restrictions et vos documents avant de vous rendre à ${terminalWord}.`)
+      : (safeDays === 0
+          ? `Safe travels to ${destLabel}! ${departurePassText}`
+          : trip.travelType === 'CAR'
+            ? 'Your road trip starts tomorrow! Review your packing checklist, cargo space, and travel documents before heading out.'
+            : `Your trip is tomorrow! Review your packing checklist, luggage restrictions, and travel documents before heading to the ${terminalWord}.`),
+    actionLabel: isFr ? 'Vérifier mon indice de préparation' : 'Review My Travel Readiness',
+    targetTab: 'Documents'
+  };
+}
+
+export function localizeAndDedupeNotifications(
+  rawNotifications: InAppNotification[],
+  trips: Trip[],
+  lang: AppLang
+): LocalizedInAppNotification[] {
+  const isFr = lang === 'fr-CA';
+  const tripsById = new Map(trips.map((t) => [t.id, t]));
+  const dedupeMap = new Map<string, LocalizedInAppNotification>();
+
+  for (const raw of rawNotifications) {
+    const trip = tripsById.get(raw.tripId);
+    if (!trip || trip.isArchived) continue;
+
+    const daysRemaining = trip.departureDate
+      ? getDaysUntilDeparture(trip.departureDate, trip.departureTime)
+      : null;
+
+    if (daysRemaining !== null && daysRemaining < 0) continue;
+
+    const fallbackDays =
+      raw.trigger === '14_DAYS' ? 14 : raw.trigger === '7_DAYS' ? 7 : raw.trigger === '3_DAYS' ? 3 : 1;
+    const effectiveDays = daysRemaining ?? fallbackDays;
+    const copy = buildLocalizedNotificationCopy(trip, raw.trigger, effectiveDays, isFr);
+    const displayTripName = localizeDemoTripNameForDisplay(trip.name || raw.tripName, isFr);
+    const dedupeKey = `${normalizeTripIdentityForAlert(
+      trip.name || raw.tripName,
+      trip.destinationCity,
+      trip.departureDate
+    )}::${raw.trigger}`;
+
+    const existing = dedupeMap.get(dedupeKey);
+    if (existing) {
+      const ids = Array.from(new Set([...(existing.duplicateIds || [existing.id]), raw.id]));
+      existing.duplicateIds = ids;
+      existing.isRead = existing.isRead && raw.isRead;
+      if (trip.isDemo === false && !existing.isRead) {
+        existing.tripId = trip.id;
+      }
+    } else {
+      dedupeMap.set(dedupeKey, {
+        ...raw,
+        tripName: displayTripName,
+        title: copy.title,
+        message: copy.message,
+        actionLabel: copy.actionLabel,
+        targetTab: copy.targetTab,
+        duplicateIds: [raw.id],
+        daysRemaining
+      });
+    }
+  }
+
+  return Array.from(dedupeMap.values()).sort((a, b) => {
+    const da = a.daysRemaining ?? 999;
+    const db = b.daysRemaining ?? 999;
+    if (da !== db) return da - db;
+    return Number(a.isRead) - Number(b.isRead);
+  });
+}
 
 interface NotificationsModalProps {
   isOpen: boolean;
@@ -177,6 +357,24 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     }
   };
 
+  const formatTriggerWithDeparture = (
+    trigger: InAppNotification['trigger'],
+    daysRemaining?: number | null
+  ) => {
+    const base = getTriggerLabel(trigger);
+    if (daysRemaining === null || daysRemaining === undefined || !Number.isFinite(daysRemaining)) {
+      return base;
+    }
+    if (daysRemaining > 0) {
+      return isFr ? `${base} · départ dans ${daysRemaining} j` : `${base} · departs in ${daysRemaining}d`;
+    }
+    if (daysRemaining === 0) {
+      return isFr ? `${base} · départ aujourd’hui` : `${base} · departs today`;
+    }
+    const pastDays = Math.abs(daysRemaining);
+    return isFr ? `${base} · parti il y a ${pastDays} j` : `${base} · departed ${pastDays}d ago`;
+  };
+
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
   const handleTogglePref = (key: keyof NotificationPreferences) => {
@@ -195,7 +393,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
   const hasEmail = Boolean(userEmail && userEmail.includes('@'));
   const nowMs = Date.now();
-  const scheduledAlerts: ScheduledDepartureAlert[] = computeDepartureAlertSchedule(
+  const rawScheduledAlerts: ScheduledDepartureAlert[] = computeDepartureAlertSchedule(
     trips,
     prefs,
     sentMarks,
@@ -207,6 +405,28 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
       ...row,
       status: resolveNotificationDisplayStatus(row, nowMs)
     }));
+
+  const statusPriority: Record<ScheduledDepartureAlert['status'], number> = {
+    SENT: 6,
+    FAILED: 5,
+    SCHEDULED: 4,
+    NO_EMAIL: 3,
+    MISSED: 2,
+    DISABLED: 1,
+    PAST: 0
+  };
+  const dedupedScheduleMap = new Map<string, ScheduledDepartureAlert>();
+  for (const row of rawScheduledAlerts) {
+    const key = `${normalizeTripIdentityForAlert(row.tripName, row.destination, row.departureIso)}::${row.trigger}`;
+    const existing = dedupedScheduleMap.get(key);
+    if (!existing || statusPriority[row.status] > statusPriority[existing.status]) {
+      dedupedScheduleMap.set(key, {
+        ...row,
+        tripName: localizeDemoTripNameForDisplay(row.tripName, isFr)
+      });
+    }
+  }
+  const scheduledAlerts = Array.from(dedupedScheduleMap.values());
 
   const activeScheduledAlerts = scheduledAlerts.filter(
     (a) => a.status === 'SCHEDULED' || a.status === 'NO_EMAIL'
@@ -311,8 +531,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
     onRefreshNotifications();
   };
 
-  const handleAction = (n: InAppNotification) => {
-    markNotificationAsRead(n.id);
+  const handleAction = (n: LocalizedInAppNotification) => {
+    const ids = n.duplicateIds && n.duplicateIds.length > 0 ? n.duplicateIds : [n.id];
+    ids.forEach((id) => markNotificationAsRead(id));
     onRefreshNotifications();
     onClose();
     onSelectNotificationAction(n);
@@ -324,7 +545,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
   const handleDismiss = (id: string, e: React.MouseEvent) => {
     e.stopPropagation();
-    dismissNotification(id);
+    const target = notifications.find((item) => item.id === id) as LocalizedInAppNotification | undefined;
+    const ids = target?.duplicateIds && target.duplicateIds.length > 0 ? target.duplicateIds : [id];
+    ids.forEach((rawId) => dismissNotification(rawId));
     onRefreshNotifications();
   };
 
@@ -342,6 +565,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
 
   const renderScheduledAlertRow = (item: ScheduledDepartureAlert) => {
     const badge = getScheduleStatusBadge(item.status);
+    const depDays = item.departureIso ? getDaysUntilDeparture(item.departureIso.slice(0, 10)) : null;
     return (
       <div
         key={item.markKey}
@@ -354,7 +578,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                 {item.tripName}
               </span>
               <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-700 text-slate-700 dark:text-slate-200">
-                {getTriggerLabel(item.trigger)}
+                {formatTriggerWithDeparture(item.trigger, depDays)}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 flex items-center gap-1.5">
@@ -488,7 +712,7 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
               )}
 
               {notifications.length > 0 && (
-                notifications.map((n) => (
+                (notifications as LocalizedInAppNotification[]).map((n) => (
                   <div
                     key={n.id}
                     onClick={() => handleAction(n)}
@@ -499,9 +723,9 @@ export const NotificationsModal: React.FC<NotificationsModalProps> = ({
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-1.5 min-w-0">
+                      <div className="flex items-center gap-1.5 min-w-0 flex-wrap">
                         <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-200 dark:bg-purple-900 text-purple-900 dark:text-purple-200 shrink-0">
-                          {getTriggerLabel(n.trigger)}
+                          {formatTriggerWithDeparture(n.trigger, n.daysRemaining)}
                         </span>
                         <span className="text-[11px] font-bold text-slate-500 dark:text-slate-400 truncate">
                           {n.tripName}

@@ -404,18 +404,40 @@ export const Capsule7DayScaleShowcase: React.FC<{
   const { lang, isFr } = useLanguage();
   const tareLbs = bagShell === 'FABRIC' ? 5.5 : 7.0;
   const usableCapL = bagShell === 'FABRIC' ? 38 : 35;
-  const tableTotalLbs = useMemo(() => {
-    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10, 0);
+  const wardrobeTotalLbs = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => !r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10,
+      0
+    );
     return Math.round(raw * 10) / 10;
   }, []);
-  const tableTotalVolL = useMemo(() => {
-    const raw = PACKING_7_DAY_CAPSULE.reduce((acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10, 0);
+  const wardrobeTotalVolL = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => !r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10,
+      0
+    );
+    return Math.round(raw * 10) / 10;
+  }, []);
+  const kitTotalLbs = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitWeightLbs * 10) / 10,
+      0
+    );
+    return Math.round(raw * 10) / 10;
+  }, []);
+  const kitTotalVolL = useMemo(() => {
+    const raw = PACKING_7_DAY_CAPSULE.filter((r) => r.isKit).reduce(
+      (acc, row) => acc + Math.round(row.quantity * row.unitVolumeLiters * 10) / 10,
+      0
+    );
     return Math.round(raw * 10) / 10;
   }, []);
   const wornLbs = 3.5;
   const wornVolL = 7.5;
-  const packedInsideLbs = Math.round((tableTotalLbs - wornLbs) * 10) / 10;
-  const packedInsideVolL = Math.round((tableTotalVolL - wornVolL) * 10) / 10;
+  const wardrobePackedLbs = Math.round((wardrobeTotalLbs - wornLbs) * 10) / 10;
+  const wardrobePackedVolL = Math.round((wardrobeTotalVolL - wornVolL) * 10) / 10;
+  const packedInsideLbs = Math.round((wardrobePackedLbs + kitTotalLbs) * 10) / 10;
+  const packedInsideVolL = Math.round((wardrobePackedVolL + kitTotalVolL) * 10) / 10;
 
   const simulatedBag: Bag = useMemo(
     () => ({
@@ -437,8 +459,8 @@ export const Capsule7DayScaleShowcase: React.FC<{
         {
           id: 'cap-packed-net',
           name: isFr
-            ? 'Capsule 5-4-3-2-1 dans le sac (15,2 − ~3,5 lb portés)'
-            : '5-4-3-2-1 Capsule Inside Bag (15.2 − ~3.5 worn)',
+            ? `Capsule 5-4-3-2-1 dans le sac (${wardrobePackedVolL.toFixed(1)} L vêtements + ${kitTotalVolL.toFixed(1)} L trousse)`
+            : `5-4-3-2-1 Capsule Inside Bag (${wardrobePackedVolL.toFixed(1)} L clothes + ${kitTotalVolL.toFixed(1)} L kit)`,
           location: 'Main Compartment',
           quantity: 1,
           isPacked: true,
@@ -447,7 +469,7 @@ export const Capsule7DayScaleShowcase: React.FC<{
         }
       ]
     }),
-    [bagShell, tareLbs, usableCapL, packedInsideLbs, packedInsideVolL, isFr]
+    [bagShell, tareLbs, usableCapL, packedInsideLbs, packedInsideVolL, wardrobePackedVolL, kitTotalVolL, isFr]
   );
 
   const status = computeBagWeightStatus(simulatedBag, 'LBS', 'Porter Airlines', 'PLANE', lang);
@@ -468,8 +490,8 @@ export const Capsule7DayScaleShowcase: React.FC<{
             </h3>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
               {isFr
-                ? `Tableau ${tableTotalLbs.toFixed(1)} lb / ${tableTotalVolL.toFixed(1)} L − ~${wornLbs.toFixed(1)} lb / ${wornVolL.toFixed(1)} L portés = ~${packedInsideLbs.toFixed(1)} lb / ~${packedInsideVolL.toFixed(1)} L est. emballés`
-                : `${tableTotalLbs.toFixed(1)} lb / ${tableTotalVolL.toFixed(1)} L table − ~${wornLbs.toFixed(1)} lb / ${wornVolL.toFixed(1)} L worn = ~${packedInsideLbs.toFixed(1)} lb / ~${packedInsideVolL.toFixed(1)} L est. packed`}
+                ? `Vêtements ${wardrobeTotalVolL.toFixed(1)} L − ${wornVolL.toFixed(1)} L portés = ${wardrobePackedVolL.toFixed(1)} L est. (+${kitTotalVolL.toFixed(1)} L 3-1-1/tech = ~${packedInsideVolL.toFixed(1)} L)`
+                : `Clothes ${wardrobeTotalVolL.toFixed(1)} L − ${wornVolL.toFixed(1)} L worn = ${wardrobePackedVolL.toFixed(1)} L est. (+${kitTotalVolL.toFixed(1)} L 3-1-1/tech = ~${packedInsideVolL.toFixed(1)} L)`}
             </p>
           </div>
         </div>

@@ -49,6 +49,8 @@ import {
   Info
 } from 'lucide-react';
 import { BagType } from '../types/travel';
+import { buildAuditedMoneyCallout } from '../utils/auditedFeeCallout';
+import { ResultConversionCallout } from '../components/ResultConversionCallout';
 
 export interface InteractiveBaggageCalculatorCardProps {
   initialAirlineName?: string;
@@ -259,6 +261,30 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
   const sortedAirlines = useMemo(() => {
     return [...AIRLINE_BAGGAGE_FEES].sort((a, b) => a.airlineName.localeCompare(b.airlineName));
   }, []);
+
+  const hasFeeCalcResult = Boolean(feeResult && checkedCount + carryOnCount > 0);
+  const feeMoneyCallout = useMemo(() => {
+    if (!hasFeeCalcResult) return null;
+    return buildAuditedMoneyCallout({
+      airlineIdOrName: activeRecord.airlineName,
+      fareFamilyId: activeFareFamily?.id,
+      routeRegion: selectedRouteRegion,
+      context: 'fee-calculator',
+      lang,
+      hasFeeResult: Boolean(feeResult?.hasFeeData),
+      checkedCount,
+      carryOnCount
+    });
+  }, [
+    hasFeeCalcResult,
+    activeRecord.airlineName,
+    activeFareFamily?.id,
+    selectedRouteRegion,
+    lang,
+    feeResult?.hasFeeData,
+    checkedCount,
+    carryOnCount
+  ]);
 
   const handleStartTripWithBags = () => {
     if (onOpenTripBuilder) {
@@ -584,6 +610,17 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
                   : 'Estimate from published airline fee tables. Airlines change fees — confirm at booking.'}
               </span>
             </div>
+
+            <ResultConversionCallout
+              hasResult={hasFeeCalcResult}
+              moneyCallout={feeMoneyCallout}
+              resultPromptEn={`Lock in ${activeRecord.airlineName} (${activeFareFamily?.name || 'Standard'}) bag fees and weight limits for your ${feeSummaryBagCountText} inside a saved trip.`}
+              resultPromptFr={`Enregistrez les frais ${activeRecord.airlineName} (${activeFareFamily?.name || 'Standard'}) et plafonds de poids pour ${feeSummaryBagCountText} dans un voyage.`}
+              saveTripHref={lPath(
+                `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`
+              )}
+              onSaveToTrip={handleStartTripWithBags}
+            />
           </div>
         )}
       </div>

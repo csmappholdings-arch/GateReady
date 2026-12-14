@@ -169,6 +169,7 @@ export interface CapsulePackingItem {
   unitWeightLbs: number;
   unitVolumeLiters: number;
   notes: string;
+  isKit?: boolean;
 }
 
 export const PACKING_7_DAY_CAPSULE: CapsulePackingItem[] = [
@@ -176,19 +177,20 @@ export const PACKING_7_DAY_CAPSULE: CapsulePackingItem[] = [
   { category: 'Bottoms (4)', item: 'Travel Chinos, Jeans & Shorts / Skirts', quantity: 4, unitWeightLbs: 1.0, unitVolumeLiters: 1.8, notes: 'Wear the heaviest pair (jeans) on the plane (~1.8 L saved)' },
   { category: 'Layers (3)', item: 'Packable Jacket, Cardigan & Sweater', quantity: 3, unitWeightLbs: 0.9, unitVolumeLiters: 2.2, notes: 'Wear outerwear onto the aircraft to save bag weight & ~2.2 L' },
   { category: 'Footwear (2)', item: 'Walking Sneakers + Casual Dinner Shoes', quantity: 2, unitWeightLbs: 1.6, unitVolumeLiters: 3.5, notes: 'Wear heaviest sneakers on travel day (~3.5 L saved); pack lighter pair' },
-  { category: 'Essentials (1+)', item: 'Undergarments & Socks (7 pairs)', quantity: 7, unitWeightLbs: 0.12, unitVolumeLiters: 0.3, notes: 'Roll or store in a single compression cube' },
-  { category: 'TSA Liquids', item: '3-1-1 Quart Bag (Shampoo, Toothpaste, Cleanser ≤ 3.4 oz)', quantity: 1, unitWeightLbs: 1.1, unitVolumeLiters: 1.0, notes: 'Kept accessible at top of bag for screening' },
-  { category: 'Tech & Docs', item: 'Passport, Charger, Adapter & Power Bank', quantity: 1, unitWeightLbs: 1.4, unitVolumeLiters: 1.0, notes: 'Lithium power banks must travel in cabin carry-on, never checked' }
+  { category: 'Dress / Swim (1)', item: 'Swimwear or Dressy Outfit Set', quantity: 1, unitWeightLbs: 0.6, unitVolumeLiters: 1.2, notes: 'Completes the 5-4-3-2-1 capsule without adding bulk' },
+  { category: 'Essentials (8)', item: 'Undergarments & Socks (8 pairs)', quantity: 8, unitWeightLbs: 0.125, unitVolumeLiters: 0.3, notes: 'Nights + 1 spare set rolled in a single compression cube' },
+  { category: 'TSA Liquids', item: '3-1-1 Quart Bag (Shampoo, Toothpaste, Cleanser ≤ 3.4 oz)', quantity: 1, unitWeightLbs: 1.1, unitVolumeLiters: 1.0, notes: 'Kept accessible at top of bag for screening (+1.0 L kit)', isKit: true },
+  { category: 'Tech & Docs', item: 'Passport, Charger, Adapter & Power Bank', quantity: 1, unitWeightLbs: 1.4, unitVolumeLiters: 1.0, notes: 'Lithium power banks must travel in cabin carry-on, never checked (+1.0 L kit)', isKit: true }
 ];
 
 export const PACKING_LIST_7_DAY_FAQS: PlainFaqItem[] = [
   {
     question: 'What is the 5-4-3-2-1 packing method for a 7-day carry-on trip?',
-    answer: 'The 5-4-3-2-1 capsule packs 5 tops, 4 bottoms, 3 layering pieces, 2 pairs of shoes, and 1 swimwear or dressy set (plus 7 pairs of socks and underwear). Multiplying tops by bottoms by layers yields up to 60 distinct outfit combinations from just 14 core clothing items.'
+    answer: 'The 5-4-3-2-1 capsule packs 5 tops, 4 bottoms, 3 layering pieces, 2 pairs of shoes, and 1 swimwear or dressy set (plus 8 pairs of socks and underwear). Multiplying tops by bottoms by layers yields up to 60 distinct outfit combinations from just 14 core clothing items.'
   },
   {
     question: 'How much does a 7-day carry-on capsule weigh and pack by volume?',
-    answer: 'The 5-4-3-2-1 capsule table totals ~15.2 lbs and ~30.9 L estimated volume before travel-day worn items. Wearing your heaviest sneakers, jeans, and outerwear on the plane removes ~3.5 lbs and ~7.5 L, leaving ~11.7 lbs and ~23.4 L estimated packed inside the bag—fitting at ~62% of a 38 L fabric carry-on (17.2 lbs gross with 5.5 lb tare) or ~67% of a 35 L hard-shell spinner (18.7 lbs gross with 7.0 lb tare), well under 20 to 22 lb airline cabin caps.'
+    answer: 'The 5-4-3-2-1 wardrobe totals ~13.5 lbs and ~30.4 L estimated before travel-day worn items. Wearing your heaviest sneakers, jeans, and outerwear on the plane removes ~3.5 lbs and ~7.5 L, leaving ~10.0 lbs and ~22.9 L est. of packed clothing—or ~12.5 lbs and ~24.9 L est. with the 2.0 L TSA 3-1-1 & Tech kit (~66% of a 38 L fabric carry-on at 18.0 lbs gross with 5.5 lb tare, or ~71% of a 35 L hard-shell at 19.5 lbs gross with 7.0 lb tare), safely under 20 to 22 lb airline cabin caps.'
   },
   {
     question: 'What if my airline limits carry-ons to 15.4 lbs (7 kg)?',

@@ -345,7 +345,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
   };
 
   return (
-    <div className="flex flex-col pb-24">
+    <div className="flex flex-col pb-40 sm:pb-28">
       {/* ============================================================== */}
       {/* NO TRAVELER SETUP PROMPT (If trip has no travelers defined)    */}
       {/* ============================================================== */}

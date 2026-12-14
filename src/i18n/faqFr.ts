@@ -217,12 +217,20 @@ export const PACKING_7_DAY_CAPSULE_FR: CapsulePackingItem[] = [
     notes: 'Portez les espadrilles les plus lourdes le jour du vol (~3,5 L économisés)'
   },
   {
-    category: 'Essentiels (1+)',
-    item: 'Sous-vêtements et chaussettes (7 paires)',
-    quantity: 7,
-    unitWeightLbs: 0.12,
+    category: 'Habillé / bain (1)',
+    item: 'Maillot de bain ou tenue habillée',
+    quantity: 1,
+    unitWeightLbs: 0.6,
+    unitVolumeLiters: 1.2,
+    notes: 'Complète la formule 5-4-3-2-1 sans encombrer'
+  },
+  {
+    category: 'Essentiels (8)',
+    item: 'Sous-vêtements et chaussettes (8 paires)',
+    quantity: 8,
+    unitWeightLbs: 0.125,
     unitVolumeLiters: 0.3,
-    notes: 'Roulez-les ou rangez-les dans un seul cube de compression'
+    notes: 'Nuits + 1 ensemble de rechange dans un cube de compression'
   },
   {
     category: 'Liquides TSA / ACSTA',
@@ -230,7 +238,8 @@ export const PACKING_7_DAY_CAPSULE_FR: CapsulePackingItem[] = [
     quantity: 1,
     unitWeightLbs: 1.1,
     unitVolumeLiters: 1.0,
-    notes: 'À garder accessible sur le dessus du bagage pour le contrôle de sûreté'
+    notes: 'À garder accessible sur le dessus du bagage (+1,0 L trousse)',
+    isKit: true
   },
   {
     category: 'Tech et documents',
@@ -238,7 +247,8 @@ export const PACKING_7_DAY_CAPSULE_FR: CapsulePackingItem[] = [
     quantity: 1,
     unitWeightLbs: 1.4,
     unitVolumeLiters: 1.0,
-    notes: 'Les batteries externes au lithium doivent voyager en cabine, jamais en bagage enregistré'
+    notes: 'Les batteries externes au lithium doivent voyager en cabine (+1,0 L trousse)',
+    isKit: true
   }
 ];
 
@@ -246,12 +256,12 @@ export const PACKING_LIST_7_DAY_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Qu’est-ce que la méthode de garde-robe capsule 5-4-3-2-1 pour un voyage de 7 jours en cabine ?',
     answer:
-      'La capsule 5-4-3-2-1 regroupe 5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures et 1 maillot de bain ou tenue habillée (plus 7 paires de chaussettes et sous-vêtements). Multiplier les hauts, bas et couches génère jusqu’à 60 tenues distinctes à partir de seulement 14 pièces principales.'
+      'La capsule 5-4-3-2-1 regroupe 5 hauts, 4 bas, 3 couches superposables, 2 paires de chaussures et 1 maillot de bain ou tenue habillée (plus 8 paires de chaussettes et sous-vêtements). Multiplier les hauts, bas et couches génère jusqu’à 60 tenues distinctes à partir de seulement 14 pièces principales.'
   },
   {
     question: 'Combien pèse et quel volume occupe une capsule de 7 jours en cabine ?',
     answer:
-      'Le tableau complet 5-4-3-2-1 totalise ~15,2 lb et un volume estimé d’environ 30,9 L avant les vêtements portés le jour du voyage. En portant vos espadrilles les plus lourdes, vos jeans et votre couche extérieure dans l’avion, vous retirez ~3,5 lb et ~7,5 L, soit ~11,7 lb et ~23,4 L estimés dans la valise — environ 62 % d’un bagage souple de 38 L (17,2 lb brut) ou 67 % d’une valise rigide de 35 L (18,7 lb brut), sous les limites de cabine de 20 à 22 lb.'
+      'La garde-robe 5-4-3-2-1 totalise ~13,5 lb et ~30,4 L estimés avant les vêtements portés le jour du voyage. En portant vos espadrilles les plus lourdes, vos jeans et votre couche extérieure dans l’avion, vous retirez ~3,5 lb et ~7,5 L, soit ~10,0 lb et ~22,9 L estimés de vêtements dans la valise — ou ~12,5 lb et ~24,9 L avec la trousse TSA 3-1-1 et tech de 2,0 L (~66 % d’un bagage souple de 38 L à 18,0 lb brut ou ~71 % d’une valise rigide de 35 L à 19,5 lb brut), sous les limites de cabine de 20 à 22 lb.'
   },
   {
     question: 'Que faire si ma compagnie limite le bagage de cabine à 15,4 lb (7 kg) ?',

@@ -49,9 +49,12 @@ import {
   createDefaultRotationDays,
   computeRotationCounts,
   buildCapsuleBagEntries,
+  buildSlotOptions,
   estimateOutfitCountsWeightLbs,
   estimateOutfitCountsVolumeLiters,
-  computeOutfitTravelDayPackSummary
+  computeOutfitTravelDayPackSummary,
+  computeTwoBagSplitSummary,
+  EXTRAS_ALLOWANCE_WEIGHT_LBS
 } from '../src/utils/outfitLadder';
 import { createAirCanadaSampleTrip } from '../src/data/sampleTrip';
 import {
@@ -60,6 +63,7 @@ import {
   isValidShareTokenFormat
 } from '../src/utils/sharedListSanitizer';
 import { computeRebalanceSuggestions } from '../src/utils/rebalanceAlgorithm';
+import { buildAuditedMoneyCallout } from '../src/utils/auditedFeeCallout';
 import { scanItemForLiquids } from '../src/utils/liquidScanner';
 import { FLAIR_BAGGAGE_FAQS } from '../src/data/airlineGuideSections';
 import { MAIN_FAQS, POPULAR_BAGGAGE_FAQS } from '../src/data/faqData';
@@ -88,6 +92,7 @@ import { FUNNEL_EVENT_NAMES, sanitizeAnalyticsParams } from '../src/utils/analyt
 import { computeConversionFunnelReport } from '../src/utils/conversionReport';
 import {
   getRemindersHeaderStatus,
+  localizeAndDedupeNotifications,
   resolveNotificationDisplayStatus
 } from '../src/components/NotificationsModal';
 import type { ScheduledDepartureAlert } from '../src/utils/notifications';
@@ -1690,16 +1695,22 @@ check('Layer 3 rotation parity, volume model (L) + rebalance headroom, YYZ->LHR 
   assert.ok(outfitCalcEn?.bodyHtml.includes('60'), 'SSR EN /outfit-calculator/ must render 60 combinations');
   assert.ok(outfitCalcFr?.bodyHtml.includes('60'), 'SSR FR /outfit-calculator/ must render 60 combinations');
 
-  // Check SSR /packing-list-7-day/ & /fr/packing-list-7-day/ emit 30.9 L / 7.5 L / 23.4 L worn deduction
+  // Check SSR /packing-list-7-day/ & /fr/packing-list-7-day/ emit 30.4 L / 7.5 L / 22.9 L clothing packed (& 24.9 L with kit)
   const capsule7En = getPageHtmlContent('/packing-list-7-day', 'en-CA');
   const capsule7Fr = getPageHtmlContent('/packing-list-7-day', 'fr-CA');
   assert.ok(
-    capsule7En?.bodyHtml.includes('30.9') && capsule7En.bodyHtml.includes('7.5') && capsule7En.bodyHtml.includes('23.4'),
-    'SSR EN /packing-list-7-day/ must show 30.9 L total, 7.5 L worn, 23.4 L packed'
+    capsule7En?.bodyHtml.includes('30.4') &&
+      capsule7En.bodyHtml.includes('7.5') &&
+      capsule7En.bodyHtml.includes('22.9') &&
+      capsule7En.bodyHtml.includes('24.9'),
+    'SSR EN /packing-list-7-day/ must show 30.4 L total, 7.5 L worn, 22.9 L clothing packed, and 24.9 L with 2 L kit'
   );
   assert.ok(
-    capsule7Fr?.bodyHtml.includes('30,9') && capsule7Fr.bodyHtml.includes('7,5') && capsule7Fr.bodyHtml.includes('23,4'),
-    'SSR FR /packing-list-7-day/ must show 30,9 L total, 7,5 L worn, 23,4 L packed'
+    capsule7Fr?.bodyHtml.includes('30,4') &&
+      capsule7Fr.bodyHtml.includes('7,5') &&
+      capsule7Fr.bodyHtml.includes('22,9') &&
+      capsule7Fr.bodyHtml.includes('24,9'),
+    'SSR FR /packing-list-7-day/ must show 30,4 L total, 7,5 L worn, 22,9 L clothing packed, and 24,9 L with 2 L kit'
   );
 
   // B. Volume status & rebalance headroom lockout
@@ -1791,6 +1802,407 @@ check('Layer 3 rotation parity, volume model (L) + rebalance headroom, YYZ->LHR 
   const frChangelog = getPageHtmlContent('/changelog', 'fr-CA');
   assert.ok(enChangelog?.bodyHtml.includes('December 13, 2026'), 'SSR EN changelog must include Dec 13 entry');
   assert.ok(frChangelog?.bodyHtml.includes('13 décembre 2026'), 'SSR FR changelog must include Dec 13 entry');
+});
+
+// 18. Dec 13 Send-Back: True 2-Bag Split, Everything Else Capacity Warnings, Sample Trip Hygiene, Alerts Bell Sync & Dual-Limit Rebalance
+check('Dec 13 send-back (2-bag split, extras warnings, 3-2-1 slot fix, sample qty <=3, alerts sync & dual weight+volume rebalance)', () => {
+  // A. True 2-bag split calculation
+  const sevenNightCounts = computeOutfitLadder({ nights: 7, hasLaundry: false, tripType: 'casual' }).counts;
+  const split7 = computeTwoBagSplitSummary(
+    sevenNightCounts,
+    { bottom: true, layer: true, shoes: true },
+    35,
+    7.0,
+    85,
+    10.5,
+    5
+  );
+  assert.equal(split7.carryOn.capacityL, 35);
+  assert.equal(split7.checked.capacityL, 85);
+  assert.equal(split7.combinedCapacityL, 120);
+  assert.ok(split7.carryOn.packedVolumeL > 0 && split7.checked.packedVolumeL > 0, 'Split mode must place items into both Carry-On and Checked');
+  assert.equal(split7.carryOn.remainingVolumeL, Number((35 - split7.carryOn.packedVolumeL).toFixed(1)));
+  assert.equal(split7.checked.remainingVolumeL, Number((85 - split7.checked.packedVolumeL).toFixed(1)));
+  assert.equal(split7.combinedPackedVolumeL, Number((split7.carryOn.packedVolumeL + split7.checked.packedVolumeL).toFixed(1)));
+
+  // B. 14 nights cool + nothing worn + 5 L Everything else triggers >100% hard-shell & fabric warning
+  const fourteenCool = computeOutfitLadder({ nights: 14, hasLaundry: false, tripType: 'cool' });
+  const nothingWornSummary = computeOutfitTravelDayPackSummary(fourteenCool.counts, {
+    bottom: false,
+    layer: false,
+    shoes: false
+  });
+  assert.equal(nothingWornSummary.packedVolumeL, 33.2);
+  const packedWith5L = Number((nothingWornSummary.packedVolumeL + 5).toFixed(1));
+  assert.equal(packedWith5L, 38.2, '14 nights cool + nothing worn + 5 L extras must equal 38.2 L');
+  assert.ok(packedWith5L > 35 && packedWith5L > 38, '38.2 L must trigger >100% over-capacity on both 35 L hard-shell and 38 L fabric');
+  assert.equal(EXTRAS_ALLOWANCE_WEIGHT_LBS[5], 2.0);
+  assert.equal(EXTRAS_ALLOWANCE_WEIGHT_LBS[10], 4.0);
+
+  // C. No phantom 4th slot in 3-2-1 mode
+  const threeTopOptions = buildSlotOptions('top', 3);
+  assert.equal(threeTopOptions.length, 3, '3-2-1 tier must expose exactly 3 top slots (no phantom 4th slot)');
+  assert.equal(threeTopOptions.includes('top-4'), false);
+
+  // D. Persistence, FAB clearance, and header text wrapping in planner/checklist/calculator
+  const plannerSrc = readRepoFile('src/components/OutfitPlannerSection.tsx');
+  const calcPageSrc = readRepoFile('src/pages/OutfitCalculatorPage.tsx');
+  const checklistSrc = readRepoFile('src/components/PackingChecklistScreen.tsx');
+  assert.ok(plannerSrc.includes('gateready_trip_outfit_prefs_v1_'), 'OutfitPlannerSection must persist trip planner preferences');
+  assert.ok(calcPageSrc.includes('gateready_outfit_calc_state_v1'), 'OutfitCalculatorPage must persist inputs across EN/FR reloads');
+  assert.ok(checklistSrc.includes('pb-40'), 'PackingChecklistScreen must provide bottom padding clearing floating Add Item FAB');
+  assert.ok(plannerSrc.includes('<h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug">'), 'OutfitPlannerSection h3 must wrap cleanly without truncate');
+  assert.equal(/<h3[^>]*truncate/.test(plannerSrc), false, 'OutfitPlannerSection heading must never truncate on narrow screens');
+
+  // E. Sample Trip YYZ -> LHR qty <= 3, camera in Carry-On, demo de-dupe in PackingContext
+  const demo = createAirCanadaSampleTrip('demo-check', 'en-CA');
+  for (const bag of demo.bags) {
+    for (const item of bag.items) {
+      assert.ok(item.quantity <= 3, `Sample item "${item.name}" has quantity ${item.quantity} > 3`);
+    }
+  }
+  const demoCarryOn = demo.bags.find((b) => b.type === 'CARRY_ON')!;
+  const demoChecked = demo.bags.find((b) => b.type === 'CHECKED')!;
+  assert.ok(demoCarryOn.items.some((i) => i.name.includes('Mirrorless Camera')), 'Camera must be inside Carry-On');
+  assert.equal(demoChecked.items.some((i) => i.name.includes('Mirrorless Camera')), false, 'Camera must NOT be inside Checked Bag');
+  const demoCarryWeight = computeBagWeightStatus(demoCarryOn, 'LBS', demo.companyName, demo.travelType);
+  const demoCheckedWeight = computeBagWeightStatus(demoChecked, 'LBS', demo.companyName, demo.travelType);
+  const demoCheckedVol = computeBagVolumeStatus(demoChecked, 'en-CA');
+  assert.ok(demoCarryWeight.displayedWeightLbs <= 22 && demoCarryWeight.displayedWeightLbs > 15, 'Sample Carry-On must stay under 22 lb');
+  assert.ok(demoCheckedWeight.isOverweight && demoCheckedWeight.displayedWeightLbs > 50, 'Sample Checked Bag must trigger Air Canada >50 lb overweight');
+  assert.ok(!demoCheckedVol.isOverCapacity && demoCheckedVol.packedLiters < 85, 'Sample Checked Bag must stay under 85 L');
+  const contextSrc = readRepoFile('src/context/PackingContext.tsx');
+  assert.ok(contextSrc.includes('deleteTripFromCloud') && contextSrc.includes('const nonDemo = prev.filter'), 'loadDemoTrip must replace prior demo trips rather than duplicating them');
+
+  // F. Alerts bell display-layer localization, dedupe & badge parity
+  const tomorrowIso = new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+  const demoTripA: Trip = { ...demo, id: 'demo-a', name: 'Toronto (YYZ) → London (LHR)', departureDate: tomorrowIso, isDemo: true };
+  const demoTripB: Trip = { ...demo, id: 'demo-b', name: 'Toronto (YYZ) → London (LHR)', departureDate: tomorrowIso, isDemo: true };
+  const staleRawNotifs = [
+    {
+      id: 'n1',
+      tripId: 'demo-a',
+      tripName: 'Toronto (YYZ) → London (LHR)',
+      trigger: '14_DAYS' as const,
+      title: '10 Days Until Departure: London (LHR)',
+      message: 'Your departure is 10 days away.',
+      scheduledDate: new Date().toISOString(),
+      isRead: false,
+      actionLabel: 'Review My Trip',
+      targetTab: 'Overview' as const,
+      createdAt: new Date().toISOString()
+    },
+    {
+      id: 'n2',
+      tripId: 'demo-b',
+      tripName: 'Toronto (YYZ) → London (LHR)',
+      trigger: '14_DAYS' as const,
+      title: '10 Days Until Departure: London (LHR)',
+      message: 'Your departure is 10 days away.',
+      scheduledDate: new Date().toISOString(),
+      isRead: false,
+      actionLabel: 'Review My Trip',
+      targetTab: 'Overview' as const,
+      createdAt: new Date().toISOString()
+    }
+  ];
+  const dedupedFr = localizeAndDedupeNotifications(staleRawNotifs, [demoTripA, demoTripB], 'fr-CA');
+  assert.equal(dedupedFr.length, 1, 'Duplicate YYZ -> LHR route alerts must deduplicate into 1 entry');
+  assert.ok(dedupedFr[0].title.includes('avant le départ') && dedupedFr[0].actionLabel === 'Revoir mon voyage', 'Stored EN notification must dynamically render in FR on fr-CA');
+  assert.equal(dedupedFr[0].duplicateIds?.length, 2, 'Deduplicated notification must track underlying IDs for clean dismiss/read');
+  const modalSrc = readRepoFile('src/components/NotificationsModal.tsx');
+  assert.ok(modalSrc.includes('departs in') && modalSrc.includes('départ dans'), 'NotificationsModal trigger badges must show departure day context');
+
+  // G. Stressed rebalance: dual overweight + over-volume solver & impossibility reason
+  const dualTrip: Trip = {
+    ...demo,
+    id: 'dual-stress',
+    companyName: 'Flair Airlines', // Carry-on 22 lb / 35 L, Checked 50 lb / 85 L
+    bags: [
+      {
+        id: 'carry-dual',
+        type: 'CARRY_ON',
+        label: 'Carry-On',
+        material: 'HARD_SHELL',
+        emptyBagWeightLbs: 6,
+        maxWeightLimitLbs: 22,
+        maxVolumeLiters: 35,
+        items: [
+          // Total weight = 6 + 6 + 5 + 3 + 4 = 24 lbs (over 22 by 2 lbs), Total vol = 1 + 12 + 12 + 12 = 37 L (over 35 by 2 L)
+          { id: 'heavy-brick', name: 'Tripod Stand', location: 'Main', quantity: 1, isPacked: true, customWeightLbs: 6, customVolumeLiters: 1, category: 'Tech' },
+          { id: 'coat-dual', name: 'Down Parka', location: 'Main', quantity: 1, isPacked: true, customWeightLbs: 5, customVolumeLiters: 12, category: 'Clothing' },
+          { id: 'hoodie-dual', name: 'Wool Hoodie', location: 'Main', quantity: 1, isPacked: true, customWeightLbs: 3, customVolumeLiters: 12, category: 'Clothing' },
+          { id: 'boots-dual', name: 'Boots Pair', location: 'Main', quantity: 1, isPacked: true, customWeightLbs: 4, customVolumeLiters: 12, category: 'Footwear' }
+        ]
+      },
+      {
+        id: 'checked-tight',
+        type: 'CHECKED',
+        label: 'Checked Bag',
+        material: 'HARD_SHELL',
+        emptyBagWeightLbs: 10,
+        maxWeightLimitLbs: 50,
+        maxVolumeLiters: 85,
+        items: [
+          // 44 lbs / 50 lbs -> 6 lbs free; 72 L / 85 L -> 13 L free. Moving heavy-brick (6 lbs, 1 L) would starve weight headroom!
+          { id: 'base-tight', name: 'Base Gear', location: 'Main', quantity: 1, isPacked: true, customWeightLbs: 34, customVolumeLiters: 72, category: 'Clothing' }
+        ]
+      }
+    ]
+  };
+  const dualSolved = computeRebalanceSuggestions(dualTrip, 'en-CA', 'LBS');
+  assert.ok(dualSolved.suggestedMoves.length > 0, 'Dual overload with valid safe solution must emit resolving move(s)');
+  const finalCarryWeight = dualSolved.suggestedMoves[dualSolved.suggestedMoves.length - 1].sourceAfterDisplay;
+  const finalCarryVol = dualSolved.suggestedMoves[dualSolved.suggestedMoves.length - 1].sourceAfterVolumeL;
+  assert.ok(finalCarryWeight <= 22 && finalCarryVol <= 35, `Dual overload must finish under BOTH caps (got ${finalCarryWeight} lbs, ${finalCarryVol} L)`);
+
+  const impossibleDualTrip: Trip = {
+    ...dualTrip,
+    id: 'dual-impossible',
+    bags: [
+      dualTrip.bags[0],
+      {
+        id: 'checked-full',
+        type: 'CHECKED',
+        label: 'Checked Bag',
+        material: 'HARD_SHELL',
+        emptyBagWeightLbs: 10,
+        maxWeightLimitLbs: 50,
+        maxVolumeLiters: 85,
+        items: [
+          // 49 lbs / 50 lbs (only 1 lb free), 83 L / 85 L (only 2 L free)
+          { id: 'base-full', name: 'Base Gear', location: 'Main', quantity: 1, isPacked: true, customWeightLbs: 39, customVolumeLiters: 83, category: 'Clothing' }
+        ]
+      }
+    ]
+  };
+  const impossibleEn = computeRebalanceSuggestions(impossibleDualTrip, 'en-CA', 'LBS');
+  const impossibleFr = computeRebalanceSuggestions(impossibleDualTrip, 'fr-CA', 'LBS');
+  assert.equal(impossibleEn.suggestedMoves.length, 0, 'Impossible dual overload must return 0 suggestions');
+  assert.ok(impossibleEn.noSafeMoveReason && impossibleEn.noSafeMoveReason.length > 10, 'Impossible overload must include clear EN noSafeMoveReason');
+  assert.ok(impossibleFr.noSafeMoveReason && impossibleFr.noSafeMoveReason.length > 10, 'Impossible overload must include clear FR noSafeMoveReason');
+
+  // H. Dec 14 Changelog present in React & SSR EN + FR
+  const changelogSrc = readRepoFile('src/pages/ChangelogPage.tsx');
+  assert.ok(changelogSrc.includes('December 14, 2026') && changelogSrc.includes('14 décembre 2026'), 'ChangelogPage must include Dec 14 EN+FR entries');
+  const enChangelog14 = getPageHtmlContent('/changelog', 'en-CA');
+  const frChangelog14 = getPageHtmlContent('/changelog', 'fr-CA');
+  assert.ok(enChangelog14?.bodyHtml.includes('December 14, 2026'), 'SSR EN changelog must include Dec 14 entry');
+  assert.ok(frChangelog14?.bodyHtml.includes('14 décembre 2026'), 'SSR FR changelog must include Dec 14 entry');
+});
+
+// 27. Dec 13 Conversion Build (audited fee callouts, zero invented figures, result-tied dismissible CTAs, Gold companion/family hooks)
+check('Dec 13 Conversion Build (audited money-at-stake callouts EN+FR, null guards, result CTA wiring, Gold companion hooks)', () => {
+  // A. Audited fee figures match baggage/fare tables identically in EN and FR
+  for (const [airlineId, fareFamilyId, region] of [
+    ['flair', undefined, 'NORTH_AMERICA_SUN'],
+    ['westjet', undefined, 'NORTH_AMERICA_SUN'],
+    ['airtransat', undefined, 'NORTH_AMERICA_SUN'],
+    ['airtransat', 'ecobudget', 'TRANSATLANTIC'],
+    ['suncountry', undefined, 'NORTH_AMERICA_SUN'],
+    ['aircanada', 'basic', 'TRANSATLANTIC']
+  ] as const) {
+    const enOversize = buildAuditedMoneyCallout({
+      airlineIdOrName: airlineId,
+      fareFamilyId,
+      routeRegion: region,
+      context: 'personal-item-oversize',
+      lang: 'en-CA',
+      personalItemHasDims: true
+    });
+    const frOversize = buildAuditedMoneyCallout({
+      airlineIdOrName: airlineId,
+      fareFamilyId,
+      routeRegion: region,
+      context: 'personal-item-oversize',
+      lang: 'fr-CA',
+      personalItemHasDims: true
+    });
+    assert.ok(enOversize && frOversize, `Expected audited oversize callout for ${airlineId} (${region})`);
+    assert.deepEqual(enOversize.numbers, frOversize.numbers, `EN/FR money numbers must match identically for ${airlineId} (${region})`);
+    assert.ok(enOversize.numbers.length > 0 && enOversize.lastVerified.length > 0, `Audited callout must include numbers & lastVerified for ${airlineId}`);
+  }
+
+  // Zero-fee fare/route combinations must return null rather than invent numbers (e.g., Air Transat Eco Standard Transatlantic includes 1 free checked bag & carry-on)
+  assert.equal(
+    buildAuditedMoneyCallout({
+      airlineIdOrName: 'airtransat',
+      fareFamilyId: 'standard',
+      routeRegion: 'TRANSATLANTIC',
+      context: 'personal-item-oversize',
+      lang: 'en-CA',
+      personalItemHasDims: true
+    }),
+    null,
+    'Air Transat Eco Standard Transatlantic (free carry-on + 1st checked included) must return null'
+  );
+
+  // Specific table-matched checks: Flair Base Fare (39 carry-on, 49 1st checked, 99 overweight) & Air Transat Transatlantic
+  const flairEn = buildAuditedMoneyCallout({
+    airlineIdOrName: 'flair',
+    context: 'personal-item-oversize',
+    lang: 'en-CA',
+    personalItemHasDims: true
+  });
+  assert.deepEqual(flairEn?.numbers, [39, 49, 99], 'Flair personal-item oversize callout must cite audited 39/49/99 fees');
+
+  // Changing fare family or route region updates callout values dynamically
+  const wjEcono = buildAuditedMoneyCallout({
+    airlineIdOrName: 'westjet',
+    fareFamilyId: 'econo',
+    routeRegion: 'NORTH_AMERICA_SUN',
+    context: 'personal-item-oversize',
+    lang: 'en-CA',
+    personalItemHasDims: true
+  });
+  const wjUltra = buildAuditedMoneyCallout({
+    airlineIdOrName: 'westjet',
+    fareFamilyId: 'ultrabasic',
+    routeRegion: 'NORTH_AMERICA_SUN',
+    context: 'personal-item-oversize',
+    lang: 'en-CA',
+    personalItemHasDims: true
+  });
+  const wjTransatlantic = buildAuditedMoneyCallout({
+    airlineIdOrName: 'westjet',
+    fareFamilyId: 'ultrabasic',
+    routeRegion: 'TRANSATLANTIC',
+    context: 'personal-item-oversize',
+    lang: 'en-CA',
+    personalItemHasDims: true
+  });
+  const wjTranspacific = buildAuditedMoneyCallout({
+    airlineIdOrName: 'westjet',
+    fareFamilyId: 'econo',
+    routeRegion: 'TRANSPACIFIC',
+    context: 'personal-item-oversize',
+    lang: 'en-CA',
+    personalItemHasDims: true
+  });
+  assert.ok(wjEcono && wjUltra && wjTransatlantic, 'WestJet fare/region variants must return audited fee callouts when fees apply');
+  assert.notEqual(wjUltra.headline, wjEcono.headline, 'Switching WestJet fare family must update callout headline');
+  assert.notEqual(wjTransatlantic.headline, wjUltra.headline, 'Switching WestJet route region must update callout headline');
+  assert.equal(wjTranspacific, null, 'WestJet Econo Transpacific (0 carry-on, 0 1st checked) must return null rather than invent fees');
+
+  // B. Strict null-safety (unverified dims, unknown airline, archived carrier, no result, zero bags)
+  assert.equal(
+    buildAuditedMoneyCallout({
+      airlineIdOrName: 'turkish',
+      context: 'personal-item-oversize',
+      lang: 'en-CA'
+    }),
+    null,
+    'Unverified personal-item carrier (turkish) must return null'
+  );
+  assert.equal(
+    buildAuditedMoneyCallout({
+      airlineIdOrName: 'spirit',
+      context: 'personal-item-oversize',
+      lang: 'en-CA',
+      personalItemHasDims: true
+    }),
+    null,
+    'Archived carrier (spirit) must return null'
+  );
+  assert.equal(
+    buildAuditedMoneyCallout({
+      airlineIdOrName: 'NonExistentAirlines',
+      context: 'fee-calculator',
+      lang: 'en-CA',
+      hasFeeResult: true,
+      checkedCount: 1,
+      carryOnCount: 1
+    }),
+    null,
+    'Unknown carrier must return null'
+  );
+  assert.equal(
+    buildAuditedMoneyCallout({
+      airlineIdOrName: 'westjet',
+      context: 'fee-calculator',
+      lang: 'en-CA',
+      hasFeeResult: false,
+      checkedCount: 1,
+      carryOnCount: 1
+    }),
+    null,
+    'Fee calculator with hasFeeResult=false must return null'
+  );
+  assert.equal(
+    buildAuditedMoneyCallout({
+      airlineIdOrName: 'westjet',
+      context: 'fee-calculator',
+      lang: 'en-CA',
+      hasFeeResult: true,
+      checkedCount: 0,
+      carryOnCount: 0
+    }),
+    null,
+    'Fee calculator with zero bags selected must return null'
+  );
+
+  // C. ResultConversionCallout compliance & wiring on all 4 tool surfaces
+  const ctaSrc = readRepoFile('src/components/ResultConversionCallout.tsx');
+  assert.ok(
+    ctaSrc.includes('TRIAL_CTA_LABEL') && ctaSrc.includes('TRIAL_DROP_NOTE'),
+    'ResultConversionCallout must source trial labels directly from planEntitlements/faqFr'
+  );
+  assert.ok(
+    ctaSrc.includes('gateready_result_cta_dismissed_v1') && ctaSrc.includes('sessionStorage'),
+    'ResultConversionCallout must persist dismissal across pages in sessionStorage'
+  );
+  assert.ok(
+    ctaSrc.includes('Save to trip') && ctaSrc.includes('Enregistrer dans un voyage') && ctaSrc.includes('useAuthOptional'),
+    'ResultConversionCallout must show Save to trip for signed-in users via useAuthOptional'
+  );
+  assert.equal(/trackEvent|trackEventOnce|setInterval|setTimeout/.test(ctaSrc), false, 'ResultConversionCallout must NOT fire analytics events or timers');
+  assert.equal(/most travelers/i.test(ctaSrc), false, 'ResultConversionCallout must NOT use invented social-proof copy');
+
+  for (const toolFile of [
+    'src/pages/PersonalItemCheckerPage.tsx',
+    'src/pages/OutfitCalculatorPage.tsx',
+    'src/pages/BaggageFeeCalculatorPage.tsx'
+  ]) {
+    const src = readRepoFile(toolFile);
+    assert.ok(src.includes('<ResultConversionCallout'), `${toolFile} must render <ResultConversionCallout>`);
+    assert.ok(src.includes('buildAuditedMoneyCallout'), `${toolFile} must compute fee impact via buildAuditedMoneyCallout`);
+  }
+  assert.ok(
+    readRepoFile('src/pages/AirlineFeeCalculatorPage.tsx').includes('<InteractiveBaggageCalculatorCard'),
+    'AirlineFeeCalculatorPage must render InteractiveBaggageCalculatorCard'
+  );
+
+  // D. Gold companion sync + Platinum family sharing hooks (React + SSR EN/FR), share links remain free & revocable
+  const shareSrc = readRepoFile('src/components/SharePackingListModal.tsx');
+  assert.ok(shareSrc.includes('plans.GOLD.formattedMonthly') && shareSrc.includes('plans.PLATINUM.formattedMonthly'), 'SharePackingListModal must show Gold & Platinum family/companion sync context from plan definitions');
+  assert.equal(/isPro|subscriptionStatus.*disabled/i.test(shareSrc), false, 'SharePackingListModal must keep read-only share links un-gated and free');
+
+  const pricingSrc = readRepoFile('src/pages/PricingPage.tsx');
+  assert.ok(pricingSrc.includes('plans.GOLD.formattedMonthly') && pricingSrc.includes('plans.PLATINUM.formattedYearly'), 'PricingPage must pull Gold/Platinum prices dynamically from plans');
+  assert.ok(pricingSrc.includes('live companion sync') && pricingSrc.includes('2 voyageurs synchronisés en direct'), 'PricingPage must highlight Gold 2-traveler companion sync in EN and FR');
+
+  const heroSrc = readRepoFile('src/components/LandingHero.tsx');
+  assert.ok(heroSrc.includes('planDefs.GOLD.formattedMonthly') && heroSrc.includes('planDefs.PLATINUM.formattedMonthly'), 'LandingHero must connect companion/family sync copy directly to Gold & Platinum pricing');
+
+  const enPricing = getPageHtmlContent('/pricing', 'en-CA');
+  const frPricing = getPageHtmlContent('/fr/pricing', 'fr-CA');
+  const enHomeSsr = getPageHtmlContent('/', 'en-CA');
+  const frHomeSsr = getPageHtmlContent('/fr/', 'fr-CA');
+  assert.ok(enPricing?.bodyHtml.includes('2 travelers with live companion sync'), 'SSR EN /pricing must state Gold 2-traveler companion sync');
+  assert.ok(frPricing?.bodyHtml.includes('2 voyageurs synchronisés en direct'), 'SSR FR /pricing must state Gold 2-traveler companion sync');
+  assert.ok(enHomeSsr?.bodyHtml.includes('2-traveler companion sync on Gold') && enHomeSsr?.bodyHtml.includes('unlimited family sharing on Platinum'), 'SSR EN homepage must surface Gold companion sync & Platinum family sharing');
+  assert.ok(frHomeSsr?.bodyHtml.includes('synchro compagnon 2 voyageurs sur Gold') && frHomeSsr?.bodyHtml.includes('partage familial illimité sur Platinum'), 'SSR FR homepage must surface Gold companion sync & Platinum family sharing');
+
+  // E. Dec 14 Conversion Build changelog presence in React + SSR EN + FR
+  const changelogSrc = readRepoFile('src/pages/ChangelogPage.tsx');
+  assert.ok(
+    changelogSrc.includes('December 14, 2026 (Conversion Build)') && changelogSrc.includes('14 décembre 2026 (Optimisation)'),
+    'ChangelogPage must include Dec 14 Conversion Build EN+FR entries'
+  );
+  const enChangelogSsr = getPageHtmlContent('/changelog', 'en-CA');
+  const frChangelogSsr = getPageHtmlContent('/fr/changelog', 'fr-CA');
+  assert.ok(enChangelogSsr?.bodyHtml.includes('December 14, 2026 (Conversion Build)'), 'SSR EN changelog must include Dec 14 Conversion Build entry');
+  assert.ok(frChangelogSsr?.bodyHtml.includes('14 décembre 2026 (Optimisation)'), 'SSR FR changelog must include Dec 14 Conversion Build entry');
 });
 
 let failed = 0;

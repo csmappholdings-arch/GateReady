@@ -264,24 +264,28 @@ export const RebalanceBagsModal: React.FC<RebalanceBagsModalProps> = ({
                 const isOver = snap.isOverweight || snap.isOverVolume;
                 const isNear = !isOver && (snap.isNearLimit || snap.isNearVolumeLimit);
                 const statusBadgeLabel = isFr
-                  ? (snap.isOverVolume && !snap.isOverweight
-                      ? 'Capacité dépassée'
-                      : snap.isOverweight
-                        ? 'Au-dessus de la limite'
-                        : snap.hasNoLimit && !isNear
-                          ? 'Aucune limite de poids'
-                          : isNear
-                            ? '85 %+ de la limite'
-                            : 'Dans la limite')
-                  : (snap.isOverVolume && !snap.isOverweight
-                      ? 'Over Volume'
-                      : snap.isOverweight
-                        ? 'Over Limit'
-                        : snap.hasNoLimit && !isNear
-                          ? 'No Weight Limit'
-                          : isNear
-                            ? '85%+ Limit'
-                            : 'Within Limit');
+                  ? (snap.isOverweight && snap.isOverVolume
+                      ? 'Poids et volume dépassés'
+                      : snap.isOverVolume
+                        ? 'Capacité dépassée'
+                        : snap.isOverweight
+                          ? 'Au-dessus de la limite'
+                          : snap.hasNoLimit && !isNear
+                            ? 'Aucune limite de poids'
+                            : isNear
+                              ? '85 %+ de la limite'
+                              : 'Dans la limite')
+                  : (snap.isOverweight && snap.isOverVolume
+                      ? 'Over Weight & Volume'
+                      : snap.isOverVolume
+                        ? 'Over Volume'
+                        : snap.isOverweight
+                          ? 'Over Limit'
+                          : snap.hasNoLimit && !isNear
+                            ? 'No Weight Limit'
+                            : isNear
+                              ? '85%+ Limit'
+                              : 'Within Limit');
                 return (
                   <div
                     key={snap.bagId}

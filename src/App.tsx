@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SubscriptionProvider, useSubscription } from './context/SubscriptionContext';
 import { PackingProvider, usePacking } from './context/PackingContext';
@@ -37,7 +37,7 @@ const HomepageInteractiveDemo = React.lazy(() =>
 );
 import { TravelDashboard } from './components/TravelDashboard';
 import { TripWorkspace, WorkspaceTab } from './components/TripWorkspace';
-import { NotificationsModal } from './components/NotificationsModal';
+import { NotificationsModal, localizeAndDedupeNotifications } from './components/NotificationsModal';
 import { LuggageLibraryModal } from './components/LuggageLibraryModal';
 import { OnboardingModal, isOnboardingCompleted, setOnboardingCompleted, saveUserPreferences } from './components/OnboardingModal';
 import { InAppNotification, LuggageProfile } from './types/travel';
@@ -478,9 +478,14 @@ function PackingAppContent() {
 
   useEffect(() => {
     setNotifications(generateTripNotifications(trips, lang));
-  }, [trips, lang]);
+  }, [trips, lang, notifPrefsTick]);
 
-  const unreadNotificationsCount = notifications.filter((n) => !n.isRead).length;
+  const displayedNotifications = useMemo(
+    () => localizeAndDedupeNotifications(notifications, trips, lang),
+    [notifications, trips, lang]
+  );
+
+  const unreadNotificationsCount = displayedNotifications.filter((n) => !n.isRead).length;
 
   const handleLoadDemo = () => {
     trackEventOnce('sample_demo_started', { source: 'load_demo_workspace' }, 'sample_demo_started');
@@ -1060,7 +1065,7 @@ function PackingAppContent() {
         onOpenDashboard={handleOpenDashboard}
         onGoHome={handleGoHome}
         onOpenNotifications={() => setShowNotificationsModal(true)}
-        unreadNotificationsCount={notifications.filter((n) => !n.isRead).length}
+        unreadNotificationsCount={unreadNotificationsCount}
         currentView={appView}
         onOpenOnboarding={() => setShowOnboardingModal(true)}
       />
@@ -1619,7 +1624,7 @@ function PackingAppContent() {
       <NotificationsModal
         isOpen={showNotificationsModal}
         onClose={() => setShowNotificationsModal(false)}
-        notifications={notifications}
+        notifications={displayedNotifications}
         trips={trips}
         userEmail={user?.email || ''}
         sentMarks={sentDepartureMarks}
