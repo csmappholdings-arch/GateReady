@@ -20,37 +20,39 @@ export const ALL_CALCULATOR_REGIONS: BaggageRouteRegion[] = [
 
 export function getRouteRegionLabel(region: BaggageRouteRegion, lang: AppLang = 'en-CA'): string {
   const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
   switch (region) {
     case 'NORTH_AMERICA_SUN':
-      return isFr ? 'Amérique du Nord et destinations soleil' : 'Within North America & Sun destinations';
+      return isFr ? 'Amérique du Nord et Soleil' : isZh ? '北美与阳光航线' : 'North America & Sun';
     case 'TRANSATLANTIC':
-      return isFr ? 'Canada / É.-U. ↔ Europe (Transatlantique)' : 'Canada / US ↔ Europe (Transatlantic)';
+      return isFr ? 'Canada/É.-U. ↔ Europe' : isZh ? '加拿大/美国 ↔ 欧洲' : 'Canada/US ↔ Europe';
     case 'TRANSPACIFIC':
-      return isFr ? 'Canada / É.-U. ↔ Asie et Pacifique (Transpacifique)' : 'Canada / US ↔ Asia & Pacific (Transpacific)';
+      return isFr ? 'Canada/É.-U. ↔ Asie & Pacifique' : isZh ? '加拿大/美国 ↔ 亚太地区' : 'Canada/US ↔ Asia & Pacific';
     case 'LATIN_AMERICA':
-      return isFr ? 'Canada / É.-U. ↔ Amérique du Sud' : 'Canada / US ↔ South America';
+      return isFr ? 'Canada/É.-U. ↔ Amérique du Sud' : isZh ? '加拿大/美国 ↔ 南美洲' : 'Canada/US ↔ South America';
     case 'WITHIN_EUROPE':
-      return isFr ? 'Intra-Europe (court-courrier)' : 'Within Europe (Short-Haul)';
+      return isFr ? 'Intra-Europe (court-courrier)' : isZh ? '欧洲区内（短途）' : 'Within Europe (Short-Haul)';
     case 'DOMESTIC_OTHER':
-      return isFr ? 'Régional / court-courrier local (îles / intérieur)' : 'Within Region / Local Short-Haul';
+      return isFr ? 'Régional / court-courrier local' : isZh ? '区域 / 本地短途航线' : 'Regional / Local Short-Haul';
   }
 }
 
 export function getRouteRegionShortLabel(region: BaggageRouteRegion, lang: AppLang = 'en-CA'): string {
   const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
   switch (region) {
     case 'NORTH_AMERICA_SUN':
-      return isFr ? 'Amérique du Nord et Soleil' : 'North America & Sun';
+      return isFr ? 'Amérique du Nord et Soleil' : isZh ? '北美与阳光航线' : 'North America & Sun';
     case 'TRANSATLANTIC':
-      return isFr ? 'Canada / É.-U. ↔ Europe' : 'Canada / US ↔ Europe';
+      return isFr ? 'Canada / É.-U. ↔ Europe' : isZh ? '加拿大 / 美国 ↔ 欧洲' : 'Canada / US ↔ Europe';
     case 'TRANSPACIFIC':
-      return isFr ? 'Canada / É.-U. ↔ Asie et Pacifique' : 'Canada / US ↔ Asia & Pacific';
+      return isFr ? 'Canada / É.-U. ↔ Asie et Pacifique' : isZh ? '加拿大 / 美国 ↔ 亚太地区' : 'Canada / US ↔ Asia & Pacific';
     case 'LATIN_AMERICA':
-      return isFr ? 'Canada / É.-U. ↔ Amérique du Sud' : 'Canada / US ↔ South America';
+      return isFr ? 'Canada / É.-U. ↔ Amérique du Sud' : isZh ? '加拿大 / 美国 ↔ 南美洲' : 'Canada / US ↔ South America';
     case 'WITHIN_EUROPE':
-      return isFr ? 'Intra-Europe' : 'Within Europe';
+      return isFr ? 'Intra-Europe' : isZh ? '欧洲区内' : 'Within Europe';
     case 'DOMESTIC_OTHER':
-      return isFr ? 'Régional / Local' : 'Within Region / Local';
+      return isFr ? 'Régional / Local' : isZh ? '区域 / 本地' : 'Within Region / Local';
   }
 }
 

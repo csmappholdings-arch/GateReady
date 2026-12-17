@@ -7,6 +7,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { getFrequentTravelerTemplates, PackingTemplate } from '../data/packingTemplates';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { TRIAL_CTA_LABEL_ZH, TRIAL_TERMS_EXACT_ZH } from '../i18n/faqZh';
 import { 
   Check, 
   Plus, 
@@ -32,10 +33,10 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
 }) => {
   const { addItemToBag } = usePacking();
   const { isPro, openPaywall } = useSubscription();
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
 
-  const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
-  const trialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
+  const trialCta = isFr ? TRIAL_CTA_LABEL_FR : isZh ? TRIAL_CTA_LABEL_ZH : TRIAL_CTA_LABEL;
+  const trialTerms = isFr ? TRIAL_TERMS_EXACT_FR : isZh ? TRIAL_TERMS_EXACT_ZH : TRIAL_TERMS_EXACT;
 
   const builtInTemplates = getFrequentTravelerTemplates(lang);
   const [selectedTemplate, setSelectedTemplate] = useState<PackingTemplate>(builtInTemplates[0]);
@@ -72,7 +73,9 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
     openPaywall(
       isFr
         ? `Le chargement en 1 clic des modèles et l’enregistrement de trousses personnalisées sont débloqués sur les forfaits Silver+. ${trialCta} — ${trialTerms}`
-        : `1-click preset loading and custom packing templates are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`,
+        : isZh
+          ? `Silver 及以上方案可解锁 1 键套用打包预设及保存自定义装备模板。${trialCta} — ${trialTerms}`
+          : `1-click preset loading and custom packing templates are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`,
       { bypassValueMoment: true, defaultShowPlans: true, context: 'feature_unlock' }
     );
   };
@@ -114,15 +117,17 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
       name: customName.trim(),
       description: isFr
         ? `Enregistré depuis « ${targetBag.label} » avec ${targetBag.items.length} ${targetBag.items.length === 1 ? 'article' : 'articles'}.`
-        : `Saved from "${targetBag.label}" with ${targetBag.items.length} ${targetBag.items.length === 1 ? 'item' : 'items'}.`,
+        : isZh
+          ? `从“${targetBag.label}”保存，共包含 ${targetBag.items.length} 件物品。`
+          : `Saved from "${targetBag.label}" with ${targetBag.items.length} ${targetBag.items.length === 1 ? 'item' : 'items'}.`,
       recommendedBagType: targetBag.type,
       idealTripLengthDays: 3,
-      badge: isFr ? 'Perso' : 'Custom',
+      badge: isFr ? 'Perso' : isZh ? '自定义' : 'Custom',
       items: targetBag.items.map((i) => ({
         name: i.name,
-        category: i.category || (isFr ? 'Général' : 'General'),
+        category: i.category || (isFr ? 'Général' : isZh ? '常规' : 'General'),
         quantity: i.quantity,
-        location: i.location || (isFr ? 'Compartiment principal' : 'Main Compartment'),
+        location: i.location || (isFr ? 'Compartiment principal' : isZh ? '主隔层' : 'Main Compartment'),
         estimatedWeightLbs: i.customWeightLbs || 0.5
       }))
     };
@@ -162,18 +167,20 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <h2 className="text-base font-bold text-slate-900 dark:text-white">
-                  {isFr ? 'Modèles de bagages pour voyageurs fréquents' : 'Frequent Traveler Packing Presets'}
+                  {isFr ? 'Modèles de bagages pour voyageurs fréquents' : isZh ? '常旅客打包预设模板' : 'Frequent Traveler Packing Presets'}
                 </h2>
                 {!isPro && (
                   <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-2 py-0.5 rounded-full">
                     <Crown className="w-2.5 h-2.5 fill-purple-950" />
-                    <span>{isFr ? 'Chargement Silver+' : 'Silver+ to Load'}</span>
+                    <span>{isFr ? 'Chargement Silver+' : isZh ? 'Silver+ 解锁加载' : 'Silver+ to Load'}</span>
                   </span>
                 )}
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isFr ? (
                   <>Parcourez chaque modèle ou chargez ses articles en 1 clic dans <strong>{targetBag.label}</strong>.</>
+                ) : isZh ? (
+                  <>浏览各类预设清单，或一键将其预设物品导入 <strong>{targetBag.label}</strong>。</>
                 ) : (
                   <>Browse each kit or 1-click load its pre-configured items into <strong>{targetBag.label}</strong>.</>
                 )}
@@ -183,7 +190,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
 
           <button
             onClick={onClose}
-            aria-label={isFr ? 'Fermer' : 'Close'}
+            aria-label={isFr ? 'Fermer' : isZh ? '关闭' : 'Close'}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -243,7 +250,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                 <>
                   <Check className="w-4 h-4 stroke-[3]" />
                   <span>
-                    {isFr ? `Ajouté dans ${targetBag.label} !` : `Loaded to ${targetBag.label}!`}
+                    {isFr ? `Ajouté dans ${targetBag.label} !` : isZh ? `已加载至 ${targetBag.label}！` : `Loaded to ${targetBag.label}!`}
                   </span>
                 </>
               ) : !isPro ? (
@@ -252,7 +259,9 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                   <span>
                     {isFr
                       ? `Ajouter ${selectedTemplate.items.length} articles (Silver+)`
-                      : `Load ${selectedTemplate.items.length} Items (Silver+)`}
+                      : isZh
+                        ? `加载 ${selectedTemplate.items.length} 件物品 (Silver+)`
+                        : `Load ${selectedTemplate.items.length} Items (Silver+)`}
                   </span>
                 </>
               ) : (
@@ -261,7 +270,9 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                   <span>
                     {isFr
                       ? `Ajouter ${selectedTemplate.items.length} articles`
-                      : `Load ${selectedTemplate.items.length} Items`}
+                      : isZh
+                        ? `加载 ${selectedTemplate.items.length} 件物品`
+                        : `Load ${selectedTemplate.items.length} Items`}
                   </span>
                 </>
               )}
@@ -274,7 +285,9 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
           <p className="text-[11px] font-bold text-purple-700 dark:text-purple-400 uppercase tracking-wider px-1">
             {isFr
               ? `Articles inclus dans ce modèle (${selectedTemplate.items.length})`
-              : `Items Included in this Template (${selectedTemplate.items.length})`}
+              : isZh
+                ? `此模板包含的物品 (${selectedTemplate.items.length})`
+                : `Items Included in this Template (${selectedTemplate.items.length})`}
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
             {selectedTemplate.items.map((item, idx) => (
@@ -305,7 +318,9 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
               <span className="text-xs text-slate-400">
                 {isFr
                   ? `Enregistrer les ${targetBag.items.length} ${targetBag.items.length === 1 ? 'article actuel' : 'articles actuels'} de ${targetBag.label} comme modèle ?`
-                  : `Want to save ${targetBag.label}'s ${targetBag.items.length} current ${targetBag.items.length === 1 ? 'item' : 'items'} as a template?`}
+                  : isZh
+                    ? `是否将 ${targetBag.label} 当前的 ${targetBag.items.length} 件物品保存为模板？`
+                    : `Want to save ${targetBag.label}'s ${targetBag.items.length} current ${targetBag.items.length === 1 ? 'item' : 'items'} as a template?`}
               </span>
               <button
                 type="button"
@@ -323,7 +338,9 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                 <span>
                   {isFr
                     ? `Enregistrer comme modèle perso${!isPro ? ' (Silver+)' : ''}`
-                    : `Save Bag as My Preset${!isPro ? ' (Silver+)' : ''}`}
+                    : isZh
+                      ? `保存为我的自定义预设${!isPro ? ' (Silver+)' : ''}`
+                      : `Save Bag as My Preset${!isPro ? ' (Silver+)' : ''}`}
                 </span>
               </button>
             </div>
@@ -333,7 +350,7 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                 type="text"
                 required
                 autoFocus
-                placeholder={isFr ? 'Nom du modèle perso (ex. Trousse sport et affaires)' : 'Custom Preset Name (e.g. My Gym & Business Kit)'}
+                placeholder={isFr ? 'Nom du modèle perso (ex. Trousse sport et affaires)' : isZh ? '自定义预设名称（例如：健身与商务套装）' : 'Custom Preset Name (e.g. My Gym & Business Kit)'}
                 value={customName}
                 onChange={(e) => setCustomName(e.target.value)}
                 className="flex-1 h-9 px-3 text-xs font-medium rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
@@ -343,13 +360,13 @@ export const PackingPresetsModal: React.FC<PackingPresetsModalProps> = ({
                 onClick={() => setShowSaveCustom(false)}
                 className="h-9 px-3 rounded-xl text-xs font-semibold text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer"
               >
-                {isFr ? 'Annuler' : 'Cancel'}
+                {isFr ? 'Annuler' : isZh ? '取消' : 'Cancel'}
               </button>
               <button
                 type="submit"
                 className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-xs cursor-pointer"
               >
-                {isFr ? 'Enregistrer' : 'Save'}
+                {isFr ? 'Enregistrer' : isZh ? '保存' : 'Save'}
               </button>
             </form>
           )}

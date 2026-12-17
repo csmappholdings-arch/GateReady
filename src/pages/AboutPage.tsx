@@ -16,16 +16,20 @@ import { SocialLinks } from '../components/SocialLinks';
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const AboutPage: React.FC = () => {
-  const { isFr, lPath } = useLanguage();
+  const { isFr, isZh, pick, lPath } = useLanguage();
 
   return (
     <PageLayout pathname="/about">
       <section className="space-y-4">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-          {isFr ? 'À qui s’adresse GateReady' : 'Who GateReady Is For'}
+          {pick('Who GateReady Is For', 'À qui s’adresse GateReady', 'GateReady 适合哪些旅客')}
         </h2>
         <p className="text-base text-slate-600 dark:text-slate-300">
-          {isFr ? (
+          {isZh ? (
+            <>
+              GateReady（<strong>gateready.ca</strong>）是一款专注于出行打包的网页应用，专为希望避免超重行李费、防止液体用品在 TSA / CATSA 安检被没收、以及杜绝登机口临时加价的旅客打造。
+            </>
+          ) : isFr ? (
             <>
               GateReady (<strong>gateready.ca</strong>) est une application Web dédiée à la préparation des bagages, conçue pour les voyageurs qui souhaitent éliminer les suppléments pour excédent de poids, éviter les confiscations de liquides au contrôle de sûreté TSA / ACSTA et prévenir les surprises à la porte d’embarquement.
             </>
@@ -36,98 +40,138 @@ export const AboutPage: React.FC = () => {
           )}
         </p>
         <p>
-          {isFr
-            ? 'Que vous preniez l’avion avec un transporteur économique aux règles strictes, que vous partiez en vacances familiales internationales avec plusieurs valises enregistrées ou que vous voyagiez léger avec un simple article personnel, GateReady vous donne une confiance structurée avant même de quitter la maison.'
-            : 'Whether you are flying on a budget carrier with strict 15-lb carry-on restrictions, embarking on an international family vacation with multiple checked suitcases, or taking a weekend trip with only a personal backpack, GateReady gives you structured luggage confidence before you leave home.'}
+          {pick(
+            'Whether you are flying on a budget carrier with strict 15-lb carry-on restrictions, embarking on an international family vacation with multiple checked suitcases, or taking a weekend trip with only a personal backpack, GateReady gives you structured luggage confidence before you leave home.',
+            'Que vous preniez l’avion avec un transporteur économique aux règles strictes, que vous partiez en vacances familiales internationales avec plusieurs valises enregistrées ou que vous voyagiez léger avec un simple article personnel, GateReady vous donne une confiance structurée avant même de quitter la maison.',
+            '无论您乘坐限重严苛的低成本航空、携全家出行携带多件托运行李，还是只背随身背包轻装出行，GateReady 都能让您在出门前把每件行李的重量、尺寸与额度算得清清楚楚。'
+          )}
         </p>
       </section>
 
       <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-          {isFr ? 'Ce que fait GateReady (en termes clairs)' : 'What GateReady Does (In Plain Language)'}
+          {pick('What GateReady Does (In Plain Language)', 'Ce que fait GateReady (en termes clairs)', 'GateReady 核心功能一览')}
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <Scale className="w-4 h-4 text-purple-600" />
-              <span>{isFr ? 'Balances à bagages et déduction du poids à vide (tare)' : 'Per-Bag Weight Meters & Tare Deduction'}</span>
+              <span>
+                {pick(
+                  'Per-Bag Weight Meters & Tare Deduction',
+                  'Balances à bagages et déduction du poids à vide (tare)',
+                  '分件重量仪表与空箱自重（皮重）扣除'
+                )}
+              </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Tient compte du poids à vide (tare) de votre valise (ex. 7,0 lb en cabine, 10,5 lb en soute) plus vos articles emballés pour modéliser le poids réel sur le pèse-bagages de l’aéroport.'
-                : 'Accounts for empty luggage shell weight (e.g. 7.0 lbs carry-on, 10.5 lbs checked hardcase) plus individual packed items to model actual airport scale readings.'}
+              {pick(
+                'Accounts for empty luggage shell weight (e.g. 7.0 lbs carry-on, 10.5 lbs checked hardcase) plus individual packed items to model actual airport scale readings.',
+                'Tient compte du poids à vide (tare) de votre valise (ex. 7,0 lb en cabine, 10,5 lb en soute) plus vos articles emballés pour modéliser le poids réel sur le pèse-bagages de l’aéroport.',
+                '把行李箱本身空箱自重（皮重，例如登机箱约 3.2 kg / 7.0 lb、硬壳托运箱约 4.8 kg / 10.5 lb）与逐件物品相加，提前模拟机场柜台秤真实读数。'
+              )}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <Droplets className="w-4 h-4 text-sky-500" />
-              <span>{isFr ? 'Règle 3-1-1 de la TSA / ACSTA sur les liquides' : 'US TSA 3-1-1 & Canadian CATSA Liquids Compliance'}</span>
+              <span>
+                {pick(
+                  'US TSA 3-1-1 & Canadian CATSA Liquids Compliance',
+                  'Règle 3-1-1 de la TSA / ACSTA sur les liquides',
+                  'TSA / CATSA 3-1-1 液体规则合规检查'
+                )}
+              </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Évalue vos contenants et aliments non solides selon les règles du pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL en sac de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g en sac de 1 L). La décision finale appartient aux agents de contrôle.'
-                : 'Evaluates toiletry bottles and non-solid food sizes against departure-country rules (US TSA ≤ 3.4 fl oz / 100 mL in 1 quart zip bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag). Final clearance rests with airport screening officers.'}
+              {pick(
+                'Evaluates toiletry bottles and non-solid food sizes against departure-country rules (US TSA ≤ 3.4 fl oz / 100 mL in 1 quart zip bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag). Final clearance rests with airport screening officers.',
+                'Évalue vos contenants et aliments non solides selon les règles du pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL en sac de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g en sac de 1 L). La décision finale appartient aux agents de contrôle.',
+                '依据出发地安检标准核对洗漱品容器与非固体食品规格（美国 TSA ≤ 3.4 fl oz / 100 mL 装入 1 夸脱密封袋；加拿大 CATSA ≤ 100 mL / 100 g 装入 1 升密封袋）。最终放行决定权归机场安检人员所有。'
+              )}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>{isFr ? '56 fiches de politiques aériennes (55 actives · 1 archivée)' : '56 Airline Policy Entries (55 Active · 1 Archived)'}</span>
+              <span>
+                {pick(
+                  '56 Airline Policy Entries (55 Active · 1 Archived)',
+                  '56 fiches de politiques aériennes (55 actives · 1 archivée)',
+                  '56 条航司政策条目（55 家在飞 · 1 家已归档）'
+                )}
+              </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, vols cessés le 2 mai 2026), dont Air Canada, WestJet, Delta, United et British Airways.'
-                : 'Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps across 56 airline policy entries covering 55 active carriers, plus one archived historical airline guide (Spirit Airlines, flight operations ceased May 2, 2026), including Air Canada, WestJet, Delta, United, and British Airways.'}
+              {pick(
+                'Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps across 56 airline policy entries covering 55 active carriers, plus one archived historical airline guide (Spirit Airlines, flight operations ceased May 2, 2026), including Air Canada, WestJet, Delta, United, and British Airways.',
+                'Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, vols cessés le 2 mai 2026), dont Air Canada, WestJet, Delta, United et British Airways.',
+                '预设 56 条航空公司政策条目中的随身行李尺寸（英寸与厘米）与托运行李限重，覆盖 55 家在飞航空公司及 1 份历史归档指南（Spirit Airlines，已于 2026年5月2日停飞），包含 Air Canada、WestJet、Delta、United 与 British Airways 等主要航司。'
+              )}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <FileText className="w-4 h-4 text-indigo-500" />
-              <span>{isFr ? 'Suivi de l’indice de préparation avant le départ' : 'Departure Readiness Tracking'}</span>
+              <span>{pick('Departure Readiness Tracking', 'Suivi de l’indice de préparation avant le départ', '出发准备度实时追踪')}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Listes de vérification article par article, rappels de sûreté (batteries externes, pièces d’identité, médicaments) et compte à rebours avant le départ.'
-                : 'Item-by-item packing checklists, gate-check safety reminders (power banks, IDs, medications), and departure countdown schedules.'}
+              {pick(
+                'Item-by-item packing checklists, gate-check safety reminders (power banks, IDs, medications), and departure countdown schedules.',
+                'Listes de vérification article par article, rappels de sûreté (batteries externes, pièces d’identité, médicaments) et compte à rebours avant le départ.',
+                '逐项行李打包清单核对、安检安全提醒（充电宝、护照证件、随身药品）以及出发倒计时提醒日程。'
+              )}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <Printer className="w-4 h-4 text-purple-600" />
-              <span>{isFr ? 'Listes PDF imprimables et partageables' : 'Printable & Shareable Lists'}</span>
+              <span>{pick('Printable & Shareable Lists', 'Listes PDF imprimables et partageables', '可打印 PDF 与一键分享清单')}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Générez des manifestes PDF clairs ou partagez le résumé des bagages avec les membres de la famille en un clic.'
-                : 'Generate clean, physical PDF manifests or share packing summaries with family travelers in a single click.'}
+              {pick(
+                'Generate clean, physical PDF manifests or share packing summaries with family travelers in a single click.',
+                'Générez des manifestes PDF clairs ou partagez le résumé des bagages avec les membres de la famille en un clic.',
+                '一键生成整洁的可打印 PDF 打包清单，或通过只读链接与同行家人分享行李摘要。'
+              )}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <QrCode className="w-4 h-4 text-amber-500" />
-              <span>{isFr ? 'Étiquettes de récupération QR d’urgence (Silver+)' : 'Emergency QR Bag Recovery Tags (Silver+)'}</span>
+              <span>{pick('Emergency QR Bag Recovery Tags (Silver+)', 'Étiquettes de récupération QR d’urgence (Silver+)', '行李防丢二维码标签（Silver 及以上）')}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Étiquettes à imprimer contenant vos coordonnées d’urgence encodées pour faciliter le retour d’une valise égarée sans exposer votre adresse domiciliaire.'
-                : 'Printable luggage tags containing encoded emergency contact information to help baggage handlers return lost bags without exposing your home address.'}
+              {pick(
+                'Printable luggage tags containing encoded emergency contact information to help baggage handlers return lost bags without exposing your home address.',
+                'Étiquettes à imprimer contenant vos coordonnées d’urgence encodées pour faciliter le retour d’une valise égarée sans exposer votre adresse domiciliaire.',
+                '可打印的紧急联系二维码行李牌，帮助机场工作人员在行李遗失时联系到您，同时隐藏您的家庭住址以保护隐私。'
+              )}
             </p>
           </div>
 
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <ArrowRightLeft className="w-4 h-4 text-purple-600" />
-              <span>{isFr ? 'Rééquilibrer les bagages — sur suggestion uniquement (Silver+)' : 'Rebalance Bags Luggage Optimizer (Silver+)'}</span>
+              <span>
+                {pick(
+                  'Rebalance Bags Luggage Optimizer (Silver+)',
+                  'Rééquilibrer les bagages — sur suggestion uniquement (Silver+)',
+                  '重新分配行李优化器（仅建议模式，Silver+）'
+                )}
+              </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Propose des transferts sécuritaires entre vos bagages lorsqu’une valise dépasse la limite. Fonctionne uniquement sur suggestion avec application en 1 clic et annulation complète, sans jamais déplacer clés, médicaments ou batteries au lithium en soute.'
-                : 'Suggests safe item relocations across your bags when a suitcase is overweight. Strictly suggest-first with 1-click apply and complete undo. Enforces airline safety guardrails (never moving keys, medications, or lithium power banks into checked luggage) and gives an honest notice if no safe move exists.'}
+              {pick(
+                'Suggests safe item relocations across your bags when a suitcase is overweight. Strictly suggest-first with 1-click apply and complete undo. Enforces airline safety guardrails (never moving keys, medications, or lithium power banks into checked luggage) and gives an honest notice if no safe move exists.',
+                'Propose des transferts sécuritaires entre vos bagages lorsqu’une valise dépasse la limite. Fonctionne uniquement sur suggestion avec application en 1 clic et annulation complète, sans jamais déplacer clés, médicaments ou batteries au lithium en soute.',
+                '当箱包超重或超出容积时自动建议安全的跨包移动方案：坚持“先建议、一键应用、支持完整撤销”，严守航司安全底线（绝不将钥匙、药品或锂电池充电宝移入托运行李），若无安全移位方案也会如实提示。'
+              )}
             </p>
           </div>
         </div>
@@ -136,14 +180,31 @@ export const AboutPage: React.FC = () => {
       <section className="p-6 rounded-3xl bg-amber-500/10 dark:bg-amber-950/30 border border-amber-500/30 space-y-3">
         <div className="flex items-center gap-2 text-amber-900 dark:text-amber-200 font-black text-base sm:text-lg">
           <AlertTriangle className="w-5 h-5 text-amber-600 dark:text-amber-400 shrink-0" />
-          <span>{isFr ? 'Ce que GateReady NE fait PAS (politique de transparence)' : 'What GateReady Does NOT Do (Honesty Policy)'}</span>
+          <span>
+            {pick(
+              'What GateReady Does NOT Do (Honesty Policy)',
+              'Ce que GateReady NE fait PAS (politique de transparence)',
+              'GateReady 不提供的功能（坦诚透明原则）'
+            )}
+          </span>
         </div>
         <p className="text-xs text-amber-950 dark:text-amber-200/90 leading-relaxed">
-          {isFr
-            ? 'Un logiciel honnête ne fait pas de fausses promesses. GateReady est un outil de planification autonome :'
-            : 'We believe software should never make false promises. GateReady is a self-service planning tool. To be completely transparent:'}
+          {pick(
+            'We believe software should never make false promises. GateReady is a self-service planning tool. To be completely transparent:',
+            'Un logiciel honnête ne fait pas de fausses promesses. GateReady est un outil de planification autonome :',
+            '我们认为软件绝不应作出虚假承诺。GateReady 是一款自助出行打包规划工具，现诚实说明以下边界：'
+          )}
         </p>
-        {isFr ? (
+        {isZh ? (
+          <ul className="space-y-1.5 text-xs text-amber-950 dark:text-amber-200/90 list-disc list-inside">
+            <li><strong>不提供登机口变更或登机通知：</strong>GateReady 不接入空管系统或机场实时广播。</li>
+            <li><strong>不提供实时航班动态数据：</strong>我们不串流实时航班轨迹或机号信息。</li>
+            <li><strong>不提供 GPS 行李追踪：</strong>GateReady 不是 Apple AirTag 或实体定位信标硬件。</li>
+            <li><strong>不通过摄像头扫描测算：</strong>软件不读取相机画面；行李自重与物品由您自选并由系统测算。</li>
+            <li><strong>不包含实体蓝牙秤硬件：</strong>应用依据空箱自重（皮重）与物品目录标准重量进行估算。</li>
+            <li><strong>费用结果为参考估算：</strong>所有行李费用均依据航空公司公开费率表计算。航司费率与票价规则时常变动，出行前请务必以航司官方确认信息为准。</li>
+          </ul>
+        ) : isFr ? (
           <ul className="space-y-1.5 text-xs text-amber-950 dark:text-amber-200/90 list-disc list-inside">
             <li><strong>Aucun avis de changement de porte ou d’embarquement :</strong> GateReady ne surveille pas le contrôle aérien ni les systèmes aéroportuaires.</li>
             <li><strong>Aucune donnée de vol en temps réel :</strong> Nous ne diffusons pas de télémétrie ni d’horaires en continu.</li>
@@ -166,10 +227,14 @@ export const AboutPage: React.FC = () => {
 
       <section className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-          {isFr ? 'Qui exploite GateReady' : 'Who Makes GateReady'}
+          {pick('Who Makes GateReady', 'Qui exploite GateReady', '谁开发并运营 GateReady')}
         </h2>
         <p>
-          {isFr ? (
+          {isZh ? (
+            <>
+              GateReady 由 <strong>CSM App Holdings</strong> 开发并运营。
+            </>
+          ) : isFr ? (
             <>
               GateReady est conçu et exploité par <strong>CSM App Holdings</strong>.
             </>
@@ -185,7 +250,11 @@ export const AboutPage: React.FC = () => {
             <div>
               <div className="font-bold text-slate-900 dark:text-white text-xs">CSM App Holdings</div>
               <div className="text-[11px] text-slate-500">
-                {isFr ? 'Soutien officiel : csmappholdings@gmail.com' : 'Sole Support Contact: csmappholdings@gmail.com'}
+                {pick(
+                  'Sole Support Contact: csmappholdings@gmail.com',
+                  'Soutien officiel : csmappholdings@gmail.com',
+                  '唯一官方联系邮箱：csmappholdings@gmail.com'
+                )}
               </div>
             </div>
           </div>
@@ -196,7 +265,7 @@ export const AboutPage: React.FC = () => {
               className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5"
             >
               <Mail className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Contacter l’équipe' : 'Contact Team'}</span>
+              <span>{pick('Contact Team', 'Contacter l’équipe', '联系支持团队')}</span>
             </a>
           </div>
         </div>

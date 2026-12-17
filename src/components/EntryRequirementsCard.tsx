@@ -18,6 +18,7 @@ import {
 import { checkPassportValidity } from '../utils/passportValidity';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeEntryRequirement, formatDestinationTravelHeadingFr } from '../i18n/appFr';
+import { formatDestinationTravelHeadingZh } from '../i18n/appZh';
 import { formatLocalizedLocation } from '../data/transitStationsData';
 
 interface EntryRequirementsCardProps {
@@ -31,7 +32,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
   onOpenEditDestination,
   className = ''
 }) => {
-  const { lang, isFr, lPath } = useLanguage();
+  const { lang, isFr, isZh, lPath } = useLanguage();
 
   // Canadian-first default per brand guidelines, persisted in localStorage across edits & re-renders
   const [nationality, setNationalityState] = useState<PassportNationality>(() => {
@@ -86,8 +87,8 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
 
   // Guaranteed matching official source label and URL for the selected passport
   const officialSourceLabel = nationality === 'CA'
-    ? (isFr ? 'Avis voyage.gc.ca' : 'travel.gc.ca Advisory')
-    : (isFr ? 'Avis travel.state.gov' : 'travel.state.gov Advisory');
+    ? (isZh ? '加拿大政府 travel.gc.ca 出行公告' : isFr ? 'Avis voyage.gc.ca' : 'travel.gc.ca Advisory')
+    : (isZh ? '美国国务院 travel.state.gov 公告' : isFr ? 'Avis travel.state.gov' : 'travel.state.gov Advisory');
   const officialSourceUrl = useMemo(() => {
     if (nationality === 'CA') {
       if (entryData.officialSourceUrl && entryData.officialSourceUrl.includes('travel.gc.ca')) {
@@ -118,13 +119,15 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 block">
-                {isFr ? "Exigences d'entrée" : 'Entry Requirements'}
+                {isZh ? '出入境要求' : isFr ? "Exigences d'entrée" : 'Entry Requirements'}
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                {isFr ? 'Indiquez une destination pour voir les règles de passeport et de visa' : 'Set a destination to see passport validity & visa rules'}
+                {isZh ? '设置目的地以查看护照有效期与签证规定' : isFr ? 'Indiquez une destination pour voir les règles de passeport et de visa' : 'Set a destination to see passport validity & visa rules'}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {isFr
+                {isZh
+                  ? '提供加拿大与美国护照持有人经核实的出入境建议，包含 6 个月护照有效期检查与电子授权/签证规定。'
+                  : isFr
                   ? 'Avis aux voyageurs vérifiés pour les passeports canadiens et américains, incluant le contrôle de validité de 6 mois et les règles d’AVE/visa.'
                   : 'Verified travel advisories for Canadian and US passport holders, including 6-month passport validity checks and eTA/visa regulations.'}
               </p>
@@ -137,7 +140,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
               onClick={onOpenEditDestination}
               className="h-8.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
             >
-              <span>{isFr ? 'Ajouter une destination' : 'Add Destination'}</span>
+              <span>{isZh ? '添加目的地' : isFr ? 'Ajouter une destination' : 'Add Destination'}</span>
             </button>
           )}
         </div>
@@ -173,15 +176,17 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                  {isFr ? "Exigences d'entrée" : 'Entry Requirements'}
+                  {isZh ? '出入境要求' : isFr ? "Exigences d'entrée" : 'Entry Requirements'}
                 </span>
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                  {isFr ? 'Avis gouvernementaux officiels' : 'Official Government Advisories'}
+                  {isZh ? '官方政府出行公告' : isFr ? 'Avis gouvernementaux officiels' : 'Official Government Advisories'}
                 </span>
               </div>
               <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight mt-0.5">
-                {isFr
+                {isZh
+                  ? formatDestinationTravelHeadingZh(formatLocalizedLocation(entryData.matchedDestinationName, lang))
+                  : isFr
                   ? formatDestinationTravelHeadingFr(formatLocalizedLocation(entryData.matchedDestinationName, lang))
                   : `Traveling to ${entryData.matchedDestinationName}`}
               </h3>
@@ -191,7 +196,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
           {/* Nationality Selector: Canada / United States (Default Canada) */}
           <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-800 rounded-xl self-start sm:self-auto border border-slate-200 dark:border-slate-700">
             <span className="text-[10px] font-bold text-slate-500 uppercase px-1.5">
-              {isFr ? 'Passeport :' : 'Passport:'}
+              {isZh ? '护照：' : isFr ? 'Passeport :' : 'Passport:'}
             </span>
             <button
               type="button"
@@ -202,7 +207,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>🇨🇦 Canada</span>
+              <span>{isZh ? '🇨🇦 加拿大' : '🇨🇦 Canada'}</span>
             </button>
             <button
               type="button"
@@ -213,7 +218,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
                   : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
               }`}
             >
-              <span>{isFr ? '🇺🇸 États-Unis' : '🇺🇸 United States'}</span>
+              <span>{isZh ? '🇺🇸 美国' : isFr ? '🇺🇸 États-Unis' : '🇺🇸 United States'}</span>
             </button>
           </div>
         </div>
@@ -225,7 +230,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
           <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <div className="min-w-0 flex-1">
             <span className="font-extrabold uppercase tracking-wider text-[11px] text-amber-800 dark:text-amber-300 block">
-              {isFr ? 'Avertissement sur la validité du passeport' : 'Passport Validity Warning'}
+              {isZh ? '护照有效期预警' : isFr ? 'Avertissement sur la validité du passeport' : 'Passport Validity Warning'}
             </span>
             <p className="mt-0.5 leading-snug">
               {passportValidity.message}
@@ -234,7 +239,9 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
               href={lPath('/entry-requirements')}
               className="inline-block mt-1 font-bold text-amber-950 dark:text-amber-100 underline hover:no-underline"
             >
-              {isFr
+              {isZh
+                ? '详细了解 6 个月护照有效期规定 →'
+                : isFr
                 ? 'En savoir plus sur la règle des 6 mois de validité du passeport →'
                 : 'Learn more about 6-Month Passport Validity Rules →'}
             </a>
@@ -249,7 +256,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
           <div className="flex items-center gap-2.5 sm:w-1/3">
             <Calendar className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
             <span className="font-black uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
-              {isFr ? 'Validité du passeport' : 'Passport Validity'}
+              {isZh ? '护照有效期要求' : isFr ? 'Validité du passeport' : 'Passport Validity'}
             </span>
           </div>
           <div className="sm:w-2/3 sm:text-right">
@@ -258,7 +265,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
             </span>
             {trip.passportExpiryDate && (
               <span className="text-[11px] text-purple-600 dark:text-purple-300 block mt-0.5">
-                {isFr ? `Votre passeport expire le : ${trip.passportExpiryDate}` : `Your passport expires: ${trip.passportExpiryDate}`}
+                {isZh ? `您的护照到期日：${trip.passportExpiryDate}` : isFr ? `Votre passeport expire le : ${trip.passportExpiryDate}` : `Your passport expires: ${trip.passportExpiryDate}`}
               </span>
             )}
           </div>
@@ -269,7 +276,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
           <div className="flex items-center gap-2.5 sm:w-1/3">
             <FileCheck className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
             <span className="font-black uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
-              {isFr ? 'Exigence de visa' : 'Visa Requirement'}
+              {isZh ? '签证 / 电子授权要求' : isFr ? 'Exigence de visa' : 'Visa Requirement'}
             </span>
           </div>
           <div className="sm:w-2/3 sm:text-right">
@@ -284,7 +291,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
           <div className="flex items-center gap-2.5 sm:w-1/3">
             <Clock className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
             <span className="font-black uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
-              {isFr ? 'Séjour maximal' : 'Maximum Stay'}
+              {isZh ? '最长停留期' : isFr ? 'Séjour maximal' : 'Maximum Stay'}
             </span>
           </div>
           <div className="sm:w-2/3 sm:text-right">
@@ -299,7 +306,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
           <div className="flex items-center gap-2.5 sm:w-1/3">
             <Globe2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
             <span className="font-black uppercase tracking-wider text-[10px] text-slate-500 dark:text-slate-400">
-              {isFr ? 'Source officielle' : 'Official Source'}
+              {isZh ? '官方来源' : isFr ? 'Source officielle' : 'Official Source'}
             </span>
           </div>
           <div className="sm:w-2/3 sm:text-right">
@@ -319,7 +326,7 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
       {/* Advisory Notes if present */}
       {entryData.notes && (
         <div className="p-3.5 sm:px-5 bg-purple-50/50 dark:bg-purple-950/20 border-t border-purple-100 dark:border-purple-900/40 text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-          <strong className="text-purple-900 dark:text-purple-200">{isFr ? 'Avis aux voyageurs : ' : 'Traveler Notice: '}</strong>
+          <strong className="text-purple-900 dark:text-purple-200">{isZh ? '旅客提醒：' : isFr ? 'Avis aux voyageurs : ' : 'Traveler Notice: '}</strong>
           {entryData.notes}
         </div>
       )}

@@ -14,25 +14,33 @@ export interface PublicHeaderProps {
 
 export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAction }) => {
   const auth = useAuthOptional();
-  const { isFr, lPath } = useLanguage();
+  const { isFr, isZh, lPath } = useLanguage();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [cachedSignedIn, setCachedSignedIn] = useState(false);
 
-  const navItems: Array<{ label: string; href: string }> = isFr
+  const navItems: Array<{ label: string; href: string }> = isZh
     ? [
-        { label: 'Accueil', href: '/' },
-        { label: 'Fonctionnement', href: '/how-it-works/' },
-        { label: 'Démo interactive', href: '/demo/' },
-        { label: 'Tarifs', href: '/pricing/' },
-        { label: 'FAQ / Aide', href: '/faq/' },
+        { label: '首页', href: '/' },
+        { label: '工作原理', href: '/how-it-works/' },
+        { label: '交互演示', href: '/demo/' },
+        { label: '方案定价', href: '/pricing/' },
+        { label: '常见问题', href: '/faq/' },
       ]
-    : [
-        { label: 'Home', href: '/' },
-        { label: 'How It Works', href: '/how-it-works/' },
-        { label: 'Interactive Demo', href: '/demo/' },
-        { label: 'Pricing', href: '/pricing/' },
-        { label: 'FAQ / Help', href: '/faq/' },
-      ];
+    : isFr
+      ? [
+          { label: 'Accueil', href: '/' },
+          { label: 'Fonctionnement', href: '/how-it-works/' },
+          { label: 'Démo interactive', href: '/demo/' },
+          { label: 'Tarifs', href: '/pricing/' },
+          { label: 'FAQ / Aide', href: '/faq/' },
+        ]
+      : [
+          { label: 'Home', href: '/' },
+          { label: 'How It Works', href: '/how-it-works/' },
+          { label: 'Interactive Demo', href: '/demo/' },
+          { label: 'Pricing', href: '/pricing/' },
+          { label: 'FAQ / Help', href: '/faq/' },
+        ];
 
   const resolvedPath = getCanonicalBasePath(
     activePath || (typeof window !== 'undefined' ? window.location.pathname : '/')
@@ -55,12 +63,16 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
   }, [auth?.user]);
 
   const isSignedIn = Boolean(auth?.user || auth?.hasCachedAuth || cachedSignedIn);
-  const brandLabel = isFr ? 'GateReady – Page d’accueil publique' : 'GateReady – Public homepage';
+  const brandLabel = isZh
+    ? 'GateReady – 公开首页'
+    : isFr
+      ? 'GateReady – Page d’accueil publique'
+      : 'GateReady – Public homepage';
 
   return (
     <header className="sticky top-0 z-40 w-full backdrop-blur-md bg-white/95 dark:bg-slate-900/95 border-b border-purple-100 dark:border-purple-950/80 shadow-2xs transition-colors">
       <div className="max-w-[1550px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
-        {/* Left: GateReady Brand — ALWAYS navigates to public homepage (/ or /fr/) */}
+        {/* Left: GateReady Brand — ALWAYS navigates to public homepage (/ or /fr/ or /zh/) */}
         <div className="flex items-center gap-3 sm:gap-6 min-w-0">
           <a
             href={lPath('/')}
@@ -82,7 +94,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
           {/* Primary Desktop Navigation */}
           <nav
             className="hidden lg:flex items-center gap-1"
-            aria-label={isFr ? 'Navigation du site public' : 'Public site navigation'}
+            aria-label={isZh ? '公开网站导航' : isFr ? 'Navigation du site public' : 'Public site navigation'}
           >
             {navItems.map((item) => {
               const normHref = getCanonicalBasePath(item.href);
@@ -117,7 +129,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
               className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
             >
               <LayoutDashboard className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
+              <span>{isZh ? '打开应用' : isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
             </a>
           ) : (
             <div className="flex items-center gap-1.5 sm:gap-2">
@@ -126,13 +138,13 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
                 className="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:border-purple-300 dark:hover:border-purple-700 text-slate-700 dark:text-slate-200 hover:text-purple-700 font-bold text-xs items-center gap-1.5 transition-colors whitespace-nowrap"
               >
                 <LogIn className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Connexion' : 'Log In'}</span>
+                <span>{isZh ? '登录' : isFr ? 'Connexion' : 'Log In'}</span>
               </a>
               <a
                 href={lPath('/?action=new_trip&mode=PLANE')}
                 className="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shadow-purple-600/20 transition-all whitespace-nowrap"
               >
-                <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
+                <span>{isZh ? '打开应用' : isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </a>
             </div>
@@ -144,12 +156,16 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={
               mobileMenuOpen
-                ? isFr
-                  ? 'Fermer le menu de navigation'
-                  : 'Close navigation menu'
-                : isFr
-                  ? 'Ouvrir le menu de navigation'
-                  : 'Open navigation menu'
+                ? isZh
+                  ? '关闭导航菜单'
+                  : isFr
+                    ? 'Fermer le menu de navigation'
+                    : 'Close navigation menu'
+                : isZh
+                  ? '打开导航菜单'
+                  : isFr
+                    ? 'Ouvrir le menu de navigation'
+                    : 'Open navigation menu'
             }
             aria-expanded={mobileMenuOpen}
             className="lg:hidden w-9 h-9 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center hover:bg-purple-50 dark:hover:bg-slate-700 cursor-pointer"
@@ -162,7 +178,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
       {/* Mobile Navigation Drawer */}
       {mobileMenuOpen && (
         <nav
-          aria-label={isFr ? 'Navigation mobile' : 'Mobile navigation'}
+          aria-label={isZh ? '移动端导航' : isFr ? 'Navigation mobile' : 'Mobile navigation'}
           className="lg:hidden border-t border-purple-100 dark:border-slate-800 bg-white dark:bg-slate-900 px-4 py-3 space-y-1.5 shadow-md"
         >
           <LanguageSwitcher variant="mobile" className="mb-2" />
@@ -192,7 +208,7 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
                 className="flex-1 h-10 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5"
               >
                 <LayoutDashboard className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
+                <span>{isZh ? '打开应用' : isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
               </a>
             ) : (
               <>
@@ -201,13 +217,13 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
                   className="flex-1 h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center justify-center gap-1.5"
                 >
                   <LogIn className="w-3.5 h-3.5" />
-                  <span>{isFr ? 'Connexion' : 'Log In'}</span>
+                  <span>{isZh ? '登录' : isFr ? 'Connexion' : 'Log In'}</span>
                 </a>
                 <a
                   href={lPath('/?action=new_trip&mode=PLANE')}
                   className="flex-1 h-10 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center gap-1.5"
                 >
-                  <span>{isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
+                  <span>{isZh ? '打开应用' : isFr ? 'Ouvrir l’appli' : 'Open App'}</span>
                   <ArrowRight className="w-3.5 h-3.5" />
                 </a>
               </>

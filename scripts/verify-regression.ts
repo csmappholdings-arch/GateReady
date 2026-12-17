@@ -20,6 +20,11 @@ import {
   getLocalizedAirlineGuide,
   getLocalizedSplitBagUsdNotes
 } from '../src/i18n/airlinesFr';
+import {
+  buildAirlineDirectSummaryZh,
+  getLocalizedAirlineGuideZh,
+  getLocalizedSplitBagUsdNotesZh
+} from '../src/i18n/airlinesZh';
 import { getAirlineAuditProfile } from '../src/data/airlineAuditMetadata';
 import {
   computeMarksForSubscriber,
@@ -63,15 +68,25 @@ import {
   isValidShareTokenFormat
 } from '../src/utils/sharedListSanitizer';
 import { computeRebalanceSuggestions } from '../src/utils/rebalanceAlgorithm';
-import { buildAuditedMoneyCallout } from '../src/utils/auditedFeeCallout';
+import { buildAuditedMoneyCallout, resolveAirlineGuideFromParam } from '../src/utils/auditedFeeCallout';
+import { ALL_CALCULATOR_REGIONS, getRouteRegionLabel } from '../src/data/routeRegions';
+import { getAirlineCalculatorPageHtml, getAirlinePageHtml, getEntryRequirementsHtml } from '../src/pages/serverGuidesHtml';
 import { scanItemForLiquids } from '../src/utils/liquidScanner';
 import { FLAIR_BAGGAGE_FAQS } from '../src/data/airlineGuideSections';
 import { MAIN_FAQS, POPULAR_BAGGAGE_FAQS } from '../src/data/faqData';
 import { FLAIR_BAGGAGE_FAQS_FR, MAIN_FAQS_FR, POPULAR_BAGGAGE_FAQS_FR } from '../src/i18n/faqFr';
 import {
+  FLAIR_BAGGAGE_FAQS_ZH,
+  MAIN_FAQS_ZH,
+  OUTFIT_CALCULATOR_FAQS_ZH,
+  POPULAR_BAGGAGE_FAQS_ZH,
+  FEE_MATH_STATEMENT_ZH
+} from '../src/i18n/faqZh';
+import {
   AUDITED_DIMENSION_AIRLINE_COUNT,
   NO_AUDITED_DIMENSIONS_EN,
   NO_AUDITED_DIMENSIONS_FR,
+  NO_AUDITED_DIMENSIONS_ZH,
   PERSONAL_ITEM_SPECS,
   UNVERIFIED_DIMENSION_AIRLINE_COUNT,
   checkPersonalBagFit
@@ -79,12 +94,21 @@ import {
 import { getAirlineCalculatorPath, getAirlineGuideByCalculatorSlug } from '../src/data/airlineGuidesData';
 import { getPageHtmlContent } from '../src/pages/serverPagesHtml';
 import { STATIC_PAGES } from '../src/pages/pageMetadata';
-import { localizePath, stripLangPrefix, getAlternateUrls, type AppLang } from '../src/i18n/config';
+import {
+  ZH_HANS_GLOSSARY,
+  buildHreflangHtml,
+  localizePath,
+  stripLangPrefix,
+  getAlternateUrls,
+  type AppLang
+} from '../src/i18n/config';
 import { PLAN_DEFINITIONS, FEE_MATH_STATEMENT } from '../src/data/planEntitlements';
 import { PLAN_DEFINITIONS_FR } from '../src/i18n/appFr';
+import { PLAN_DEFINITIONS_ZH } from '../src/i18n/appZh';
 import { FEE_MATH_STATEMENT_FR } from '../src/i18n/faqFr';
 import { resolveSingleHopCanonicalRedirect } from '../src/utils/canonicalRedirects';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
+import { ADS_CONFIG } from '../src/config/adsConfig';
 import { getDaysUntilDeparture } from '../src/utils/countdown';
 import { computeCountdown } from '../src/utils/countdownUtils';
 import type { Bag, Trip } from '../src/types/travel';
@@ -299,10 +323,18 @@ check('Canonical Liquids Pass, Cloud Sync labels & non-Google avatar protection'
 
   const headerSrc = readRepoFile('src/components/Header.tsx');
   assert.ok(headerSrc.includes("providerId === 'google.com'"), 'Header.tsx must gate "Google Account" strictly by google.com provider');
-  assert.ok(headerSrc.includes('getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, isFr)'), 'Header.tsx must use canonical cloud sync status label instead of raw Synced fallback');
+  assert.ok(
+    headerSrc.includes('getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, lang)') ||
+      headerSrc.includes('getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, isFr)'),
+    'Header.tsx must use canonical cloud sync status label instead of raw Synced fallback'
+  );
 
   const dashSrc = readRepoFile('src/components/TravelDashboard.tsx');
-  assert.ok(dashSrc.includes("getCloudSyncLabel(isFr)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', isFr)}"), 'TravelDashboard.tsx must display canonical sync label and status');
+  assert.ok(
+    dashSrc.includes("getCloudSyncLabel(lang)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', lang)}") ||
+      dashSrc.includes("getCloudSyncLabel(isFr)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', isFr)}"),
+    'TravelDashboard.tsx must display canonical sync label and status'
+  );
 });
 
 // 5. ANA / JAL Combined 22 lb / 10 kg Cabin Pool
@@ -968,7 +1000,7 @@ check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique title
   assert.equal(baseRoutes.length, 138, `Expected 138 base routes, got ${baseRoutes.length}`);
 
   const canonicalUrlPaths = new Set<string>();
-  for (const l of ['en-CA', 'fr-CA'] as AppLang[]) {
+  for (const l of ['en-CA', 'fr-CA', 'zh-Hans'] as AppLang[]) {
     for (const r of baseRoutes) {
       canonicalUrlPaths.add(localizePath(r, l));
     }
@@ -1153,17 +1185,32 @@ check('Phase 4 EN/FR parity (PLAN_DEFINITIONS CAD/FR parity, route switcher roun
 
   // 4. Component/utility source localization assertions
   assert.ok(readRepoFile('src/context/AuthContext.tsx').includes('localizeFirebaseAuthError'), 'AuthContext.tsx must localize Firebase Auth errors');
-  assert.ok(readRepoFile('src/lib/firebase.ts').includes('isFrPath'), 'firebase.ts must localize validation and reauthentication errors');
+  assert.ok(
+    readRepoFile('src/lib/firebase.ts').includes('getPathLang') || readRepoFile('src/lib/firebase.ts').includes('isFrPath'),
+    'firebase.ts must localize validation and reauthentication errors'
+  );
   assert.ok(readRepoFile('src/lib/stripeCheckout.ts').includes('localizeStripeError'), 'stripeCheckout.ts must localize Stripe error messages');
   assert.ok(readRepoFile('src/pages/ReturnPage.tsx').includes('fetchCheckoutSessionStatus(sessionId, lang)'), 'ReturnPage.tsx must pass lang to fetchCheckoutSessionStatus');
   const dpSrc = readRepoFile('src/components/DatePickerInput.tsx');
   assert.ok(dpSrc.includes('normalizedPlaceholder') && dpSrc.includes("'AAAA-MM-JJ'") && dpSrc.includes("'YYYY-MM-DD'"), 'DatePickerInput.tsx must normalize date placeholders by language');
   assert.ok(readRepoFile('src/pages/AirlineFeeCalculatorPage.tsx').includes("isFr ? 'Fil d’Ariane' : 'Breadcrumb'"), 'AirlineFeeCalculatorPage.tsx must localize Breadcrumb aria-label');
-  assert.ok(readRepoFile('src/components/AirlineSearchInput.tsx').includes("isFr ? 'Drapeau' : 'Flag'"), 'AirlineSearchInput.tsx must localize flag aria-label');
-  assert.ok(readRepoFile('src/components/CarrierSearchInput.tsx').includes("isFr ? 'Drapeau' : 'Flag'"), 'CarrierSearchInput.tsx must localize flag aria-label');
+  assert.ok(
+    readRepoFile('src/components/AirlineSearchInput.tsx').includes("pick('Flag', 'Drapeau', '国旗')") ||
+      readRepoFile('src/components/AirlineSearchInput.tsx').includes("isFr ? 'Drapeau' : 'Flag'"),
+    'AirlineSearchInput.tsx must localize flag aria-label'
+  );
+  assert.ok(
+    readRepoFile('src/components/CarrierSearchInput.tsx').includes("pick('Flag', 'Drapeau', '国旗')") ||
+      readRepoFile('src/components/CarrierSearchInput.tsx').includes("isFr ? 'Drapeau' : 'Flag'"),
+    'CarrierSearchInput.tsx must localize flag aria-label'
+  );
   assert.ok(readRepoFile('src/components/NotificationsModal.tsx').includes('Échec temporaire de l’envoi du courriel'), 'NotificationsModal.tsx must guard against raw English failure strings');
   assert.ok(readRepoFile('src/components/PrintPackingListModal.tsx').includes('1,99 $ CA/MOIS'), 'PrintPackingListModal.tsx must use CAD watermark formatting');
-  assert.ok(readRepoFile('src/components/LuggageQrTagModal.tsx').includes("isFr ? 'nom@exemple.com' : 'name@example.com'"), 'LuggageQrTagModal.tsx must localize email placeholder');
+  assert.ok(
+    readRepoFile('src/components/LuggageQrTagModal.tsx').includes("isFr ? 'nom@exemple.com'") &&
+      readRepoFile('src/components/LuggageQrTagModal.tsx').includes("'name@example.com'"),
+    'LuggageQrTagModal.tsx must localize email placeholder'
+  );
 
   // 5. No remaining en-US locale formatting across src/
   const srcFiles = listAllSourceFiles('src', ['.ts', '.tsx']);
@@ -2023,19 +2070,19 @@ check('Dec 13 Conversion Build (audited money-at-stake callouts EN+FR, null guar
     assert.ok(enOversize.numbers.length > 0 && enOversize.lastVerified.length > 0, `Audited callout must include numbers & lastVerified for ${airlineId}`);
   }
 
-  // Zero-fee fare/route combinations must return null rather than invent numbers (e.g., Air Transat Eco Standard Transatlantic includes 1 free checked bag & carry-on)
-  assert.equal(
-    buildAuditedMoneyCallout({
-      airlineIdOrName: 'airtransat',
-      fareFamilyId: 'standard',
-      routeRegion: 'TRANSATLANTIC',
-      context: 'personal-item-oversize',
-      lang: 'en-CA',
-      personalItemHasDims: true
-    }),
-    null,
-    'Air Transat Eco Standard Transatlantic (free carry-on + 1st checked included) must return null'
-  );
+  // Zero-fee fare/route combinations must render a positive "Included on this fare" verdict with zero fee numbers (never null, never invented amounts)
+  const airTransatStdTransatlantic = buildAuditedMoneyCallout({
+    airlineIdOrName: 'airtransat',
+    fareFamilyId: 'standard',
+    routeRegion: 'TRANSATLANTIC',
+    context: 'personal-item-oversize',
+    lang: 'en-CA',
+    personalItemHasDims: true
+  });
+  assert.ok(airTransatStdTransatlantic, 'Air Transat Eco Standard Transatlantic must return an included-fare verdict');
+  assert.equal(airTransatStdTransatlantic.isIncludedFare, true, 'Air Transat Eco Standard Transatlantic must set isIncludedFare=true');
+  assert.deepEqual(airTransatStdTransatlantic.numbers, [], 'Included-fare verdict must not attach invented fee numbers');
+  assert.ok(airTransatStdTransatlantic.headline.includes('Included on this fare') && airTransatStdTransatlantic.headline.includes('Air Transat'));
 
   // Specific table-matched checks: Flair Base Fare (39 carry-on, 49 1st checked, 99 overweight) & Air Transat Transatlantic
   const flairEn = buildAuditedMoneyCallout({
@@ -2082,17 +2129,29 @@ check('Dec 13 Conversion Build (audited money-at-stake callouts EN+FR, null guar
   assert.ok(wjEcono && wjUltra && wjTransatlantic, 'WestJet fare/region variants must return audited fee callouts when fees apply');
   assert.notEqual(wjUltra.headline, wjEcono.headline, 'Switching WestJet fare family must update callout headline');
   assert.notEqual(wjTransatlantic.headline, wjUltra.headline, 'Switching WestJet route region must update callout headline');
-  assert.equal(wjTranspacific, null, 'WestJet Econo Transpacific (0 carry-on, 0 1st checked) must return null rather than invent fees');
+  assert.ok(wjTranspacific, 'WestJet Econo Transpacific (0 carry-on, 0 1st checked) must return an included-fare verdict');
+  assert.equal(wjTranspacific.isIncludedFare, true, 'WestJet Econo Transpacific must set isIncludedFare=true');
+  assert.deepEqual(wjTranspacific.numbers, [], 'WestJet Econo Transpacific included-fare verdict must have zero fee figures');
 
   // B. Strict null-safety (unverified dims, unknown airline, archived carrier, no result, zero bags)
   assert.equal(
     buildAuditedMoneyCallout({
-      airlineIdOrName: 'turkish',
+      airlineIdOrName: 'alaska',
       context: 'personal-item-oversize',
       lang: 'en-CA'
     }),
     null,
-    'Unverified personal-item carrier (turkish) must return null'
+    'Unverified personal-item carrier (alaska) must return null'
+  );
+  assert.equal(
+    buildAuditedMoneyCallout({
+      airlineIdOrName: 'turkish',
+      context: 'personal-item-oversize',
+      lang: 'en-CA',
+      personalItemHasDims: false
+    }),
+    null,
+    'Explicit personalItemHasDims=false must return null even if carrier has default dimensions'
   );
   assert.equal(
     buildAuditedMoneyCallout({
@@ -2245,6 +2304,368 @@ check('Dec 13 Conversion Build (audited money-at-stake callouts EN+FR, null guar
   const postPlan = computeRebalanceSuggestions({ ...sampleBefore, bags: postBags }, 'en-CA', 'LBS');
   assert.equal(postPlan.allBagsBalanced, true, 'Post-rebalance trip with all bags within carrier limits must report allBagsBalanced=true');
   assert.equal(postPlan.noSafeMoveReason, null, 'Post-rebalance balanced trip must NOT emit a noSafeMoveReason warning');
+});
+
+check('28. Dec 15 Send-Back: included fares, CTA gating, ?airline= resolution, software scales, UK ETA & Add Item toolbar', () => {
+  // A. Included-fare verdicts EN + FR across contexts (Flair Bundle, personal-item-fits, fee-calculator)
+  const flairBundleEn = buildAuditedMoneyCallout({
+    airlineIdOrName: 'flair',
+    fareFamilyId: 'bundle',
+    routeRegion: 'NORTH_AMERICA_SUN',
+    context: 'fee-calculator',
+    lang: 'en-CA',
+    hasFeeResult: true,
+    carryOnCount: 1,
+    checkedCount: 1
+  });
+  const flairBundleFr = buildAuditedMoneyCallout({
+    airlineIdOrName: 'flair',
+    fareFamilyId: 'bundle',
+    routeRegion: 'NORTH_AMERICA_SUN',
+    context: 'fee-calculator',
+    lang: 'fr-CA',
+    hasFeeResult: true,
+    carryOnCount: 1,
+    checkedCount: 1
+  });
+  assert.ok(flairBundleEn?.isIncludedFare && flairBundleFr?.isIncludedFare, 'Flair Bundle fee-calculator verdict must be flagged as included fare in EN and FR');
+  assert.deepEqual(flairBundleEn.numbers, [], 'Flair Bundle included-fare verdict must have zero numbers');
+  assert.deepEqual(flairBundleFr.numbers, [], 'Flair Bundle FR included-fare verdict must have zero numbers');
+  assert.ok(flairBundleEn.headline.includes('Included on this fare') && flairBundleEn.headline.includes('Bundle'));
+  assert.ok(flairBundleFr.headline.includes('Inclus dans ce tarif') && flairBundleFr.headline.includes('Bundle'));
+
+  const transatFits = buildAuditedMoneyCallout({
+    airlineIdOrName: 'airtransat',
+    fareFamilyId: 'standard',
+    routeRegion: 'TRANSATLANTIC',
+    context: 'personal-item-fits',
+    lang: 'en-CA',
+    personalItemHasDims: true
+  });
+  assert.ok(transatFits?.isIncludedFare && transatFits.numbers.length === 0, 'personal-item-fits on zero-fee fare must also surface included-fare verdict');
+
+  // B. Result CTA interaction gating & signed-in Save to trip bypass
+  const ctaSrc = readRepoFile('src/components/ResultConversionCallout.tsx');
+  assert.ok(
+    ctaSrc.includes('hasUserInteracted = true') &&
+      ctaSrc.includes('const showActionCta = isSignedIn ? true : hasUserInteracted && !effectiveDismissed;') &&
+      ctaSrc.includes('included-fare-badge'),
+    'ResultConversionCallout must gate guest trial CTA behind hasUserInteracted and keep Save to trip always visible when signed in'
+  );
+
+  // C. ?action=new_trip hydration & ?airline= resolution across all 3 tools
+  assert.equal(resolveAirlineGuideFromParam('flair-airlines')?.id, 'flair', 'flair-airlines slug must resolve to Flair');
+  assert.equal(resolveAirlineGuideFromParam('air-transat-baggage')?.id, 'airtransat', 'air-transat-baggage slug must resolve to Air Transat');
+  assert.equal(resolveAirlineGuideFromParam('sun-country')?.id, 'suncountry', 'sun-country alias must resolve to Sun Country');
+
+  const appSrc = readRepoFile('src/App.tsx');
+  assert.ok(
+    appSrc.includes('resolveAirlineGuideFromParam') &&
+      appSrc.includes("params.get('fare')") &&
+      appSrc.includes("params.get('checked')") &&
+      appSrc.includes("params.get('carryon')"),
+    'App.tsx ?action=new_trip handler must hydrate carrier slug, fare, checked, and carryon query params'
+  );
+  for (const pagePath of [
+    'src/pages/BaggageFeeCalculatorPage.tsx',
+    'src/pages/PersonalItemCheckerPage.tsx',
+    'src/pages/OutfitCalculatorPage.tsx'
+  ]) {
+    const src = readRepoFile(pagePath);
+    assert.ok(
+      src.includes('resolveAirlineGuideFromParam') && src.includes('hasUserInteracted={hasInteracted}'),
+      `${pagePath} must resolve ?airline= slugs via resolveAirlineGuideFromParam and pass hasUserInteracted`
+    );
+  }
+
+  // D. Honest software weight meter wording EN + FR
+  for (const rel of [
+    'src/data/airlineGuideSections.ts',
+    'src/i18n/airlinesFr.ts',
+    'src/pages/PersonalItemCheckerPage.tsx',
+    'src/pages/OutfitCalculatorPage.tsx'
+  ]) {
+    const content = readRepoFile(rel);
+    assert.equal(
+      /at-home scales|balances maison|balances GateReady/i.test(content),
+      false,
+      `${rel} must use honest software weight meter wording rather than at-home/balances claims`
+    );
+  }
+
+  // E. UK ETA across Entry Requirements, Travel Documents Checklist, and SSR EN/FR
+  const entryPageSrc = readRepoFile('src/pages/EntryRequirementsPage.tsx');
+  const docsChecklistSrc = readRepoFile('src/components/TravelDocumentsChecklist.tsx');
+  assert.ok(entryPageSrc.includes('UK ETA:') && entryPageSrc.includes('ETA (Royaume-Uni)'), 'EntryRequirementsPage must display UK ETA card in EN and FR');
+  assert.ok(docsChecklistSrc.includes('UK ETA'), 'TravelDocumentsChecklist must include UK ETA');
+  assert.ok(getEntryRequirementsHtml('en-CA').includes('UK ETA'), 'SSR EN Entry Requirements must include UK ETA');
+  assert.ok(getEntryRequirementsHtml('fr-CA').includes('UK ETA'), 'SSR FR Entry Requirements must include UK ETA');
+
+  // F. Compact route-region labels & 540px min-w-0 select wrappers + normalized packed counts
+  for (const reg of ALL_CALCULATOR_REGIONS) {
+    assert.ok(getRouteRegionLabel(reg, 'en-CA').length <= 28, `EN route label too long for 540px select: ${reg}`);
+    assert.ok(getRouteRegionLabel(reg, 'fr-CA').length <= 32, `FR route label too long for 540px select: ${reg}`);
+  }
+  const baggageSrc = readRepoFile('src/components/BaggageScreen.tsx');
+  assert.ok(baggageSrc.includes('packed in this bag`') && !baggageSrc.includes("activeBag.items.length}{' '}"), 'BaggageScreen must use template literal packed counts without 0of1item adjacency risks');
+
+  // G. Explicit + Add Item toolbar button alongside FAB guard & Dec 15 changelog
+  const checklistSrc = readRepoFile('src/components/PackingChecklistScreen.tsx');
+  assert.ok(
+    checklistSrc.includes('data-testid="checklist-add-item-btn"') &&
+      checklistSrc.includes('{currentBag && !isOutfitPlannerExpanded && ('),
+    'PackingChecklistScreen must render explicit toolbar Add Item button even while outfit planner hides the floating FAB'
+  );
+  assert.ok(
+    readRepoFile('src/pages/ChangelogPage.tsx').includes('December 15, 2026 (Send-Back)') &&
+      getPageHtmlContent('/changelog', 'en-CA')?.bodyHtml.includes('December 15, 2026 (Send-Back)') &&
+      getPageHtmlContent('/fr/changelog', 'fr-CA')?.bodyHtml.includes('15 décembre 2026 (Suivi)'),
+    'ChangelogPage and SSR EN/FR changelogs must include Dec 15 send-back entries'
+  );
+
+  // H. Porter Airlines Transatlantic one-number parity across tables, callout, and EN/FR guides
+  const porterNaBasic = buildAuditedMoneyCallout({
+    airlineIdOrName: 'porter',
+    fareFamilyId: 'basic',
+    routeRegion: 'NORTH_AMERICA_SUN',
+    context: 'fee-calculator',
+    lang: 'en-CA',
+    hasFeeResult: true,
+    checkedCount: 2,
+    carryOnCount: 1
+  });
+  const porterTaBasicEn = buildAuditedMoneyCallout({
+    airlineIdOrName: 'porter',
+    fareFamilyId: 'basic',
+    routeRegion: 'TRANSATLANTIC',
+    context: 'fee-calculator',
+    lang: 'en-CA',
+    hasFeeResult: true,
+    checkedCount: 2,
+    carryOnCount: 1
+  });
+  const porterTaBasicFr = buildAuditedMoneyCallout({
+    airlineIdOrName: 'porter',
+    fareFamilyId: 'basic',
+    routeRegion: 'TRANSATLANTIC',
+    context: 'fee-calculator',
+    lang: 'fr-CA',
+    hasFeeResult: true,
+    checkedCount: 2,
+    carryOnCount: 1
+  });
+  assert.ok(porterNaBasic && porterTaBasicEn && porterTaBasicFr, 'Porter North America and Transatlantic callouts must resolve');
+  assert.deepEqual(porterNaBasic.numbers, [35, 50, 100], 'Porter North America Basic 2-bag callout must cite 35/50/100');
+  assert.deepEqual(porterTaBasicEn.numbers, [85, 100, 100], 'Porter Transatlantic Basic 2-bag callout must cite audited 85/100 + 100 overweight');
+  assert.deepEqual(porterTaBasicFr.numbers, porterTaBasicEn.numbers, 'Porter Transatlantic Basic numbers must match identically in EN and FR');
+});
+
+// 29. Dec 15 Simplified Chinese (/zh/ / zh-Hans) Parity, Sitemap, Unit Defaults, Ads-Off & Backend Lock
+check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 414-URL sitemap, glossary, CAD pricing, unit defaults & backend handlers', () => {
+  // A. Fixed Mainland Simplified Chinese glossary & UI labels
+  assert.ok(Object.keys(ZH_HANS_GLOSSARY).length >= 16, 'ZH_HANS_GLOSSARY must define canonical terminology');
+  assert.equal(ZH_HANS_GLOSSARY.checkedBag, '托运行李');
+  assert.equal(ZH_HANS_GLOSSARY.carryOn, '随身行李');
+  assert.equal(ZH_HANS_GLOSSARY.personalItem, '个人物品');
+  assert.equal(getLiquidsPassLabel('zh-Hans'), '液体符合规定');
+
+  // B. Currency stays CAD only across PLAN_DEFINITIONS_ZH, FEE_MATH_STATEMENT_ZH, and JSON-LD
+  assert.equal(PLAN_DEFINITIONS_ZH.FREE.formattedMonthly, 'CA$0');
+  assert.equal(PLAN_DEFINITIONS_ZH.SILVER.formattedMonthly, 'CA$1.99');
+  assert.equal(PLAN_DEFINITIONS_ZH.SILVER.formattedYearly, 'CA$19.99');
+  assert.equal(PLAN_DEFINITIONS_ZH.GOLD.formattedMonthly, 'CA$3.99');
+  assert.equal(PLAN_DEFINITIONS_ZH.GOLD.formattedYearly, 'CA$29.99');
+  assert.equal(PLAN_DEFINITIONS_ZH.PLATINUM.formattedMonthly, 'CA$4.99');
+  assert.equal(PLAN_DEFINITIONS_ZH.PLATINUM.formattedYearly, 'CA$39.99');
+  assert.ok(FEE_MATH_STATEMENT_ZH.includes('CA$19.99'), 'FEE_MATH_STATEMENT_ZH must quote CA$19.99');
+
+  const pricingZhPage = getPageHtmlContent('/zh/pricing/', 'zh-Hans');
+  assert.ok(pricingZhPage, 'SSR /zh/pricing/ page must exist');
+  const pricingZhGraph = buildStructuredDataGraph(pricingZhPage.meta, 'zh-Hans');
+  const softwareNode = (pricingZhGraph['@graph'] as Array<Record<string, unknown>>).find((n) => n['@type'] === 'SoftwareApplication') as
+    | { offers?: Array<{ price?: string; priceCurrency?: string }> }
+    | undefined;
+  assert.ok(softwareNode?.offers && softwareNode.offers.length === 4, 'Pricing ZH SoftwareApplication must have 4 offers');
+  for (const offer of softwareNode.offers) {
+    assert.equal(offer.priceCurrency, 'CAD', 'All ZH JSON-LD offers must remain CAD');
+  }
+
+  // C. Sitemaps & reciprocal hreflang across EN (138) + FR (138) + ZH (138) = 414 URLs
+  const extractLocs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
+  const enLocs = extractLocs(readRepoFile('public/sitemap-en.xml'));
+  const frLocs = extractLocs(readRepoFile('public/sitemap-fr.xml'));
+  const zhLocs = extractLocs(readRepoFile('public/sitemap-zh.xml'));
+  assert.equal(enLocs.length, 138, `sitemap-en.xml must have 138 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 138, `sitemap-fr.xml must have 138 URLs, got ${frLocs.length}`);
+  assert.equal(zhLocs.length, 138, `sitemap-zh.xml must have 138 URLs, got ${zhLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs, ...zhLocs]).size, 414, 'Combined EN+FR+ZH sitemaps must have 414 unique URLs');
+  for (const url of zhLocs) {
+    assert.ok(url.startsWith('https://gateready.ca/zh/') && url.endsWith('/'), `ZH sitemap URL must start with /zh/ and end with /: ${url}`);
+  }
+  const expectedZhFromEn = enLocs.map((u) => u.replace('https://gateready.ca/', 'https://gateready.ca/zh/'));
+  assert.deepEqual(zhLocs, expectedZhFromEn, 'sitemap-zh.xml must 1:1 mirror sitemap-en.xml');
+  assert.ok(readRepoFile('public/sitemap.xml').includes('https://gateready.ca/sitemap-zh.xml'), 'sitemap.xml index must reference sitemap-zh.xml');
+
+  for (const checkPath of ['/', '/pricing/', '/airlines/air-canada-baggage/']) {
+    const alts = getAlternateUrls(checkPath);
+    const hreflang = buildHreflangHtml(checkPath);
+    assert.ok(alts.zhUrl.includes('/zh/'), `getAlternateUrls zhUrl missing /zh/ for ${checkPath}`);
+    assert.ok(
+      hreflang.includes('hreflang="en-CA"') &&
+        hreflang.includes('hreflang="fr-CA"') &&
+        hreflang.includes('hreflang="zh-Hans"') &&
+        hreflang.includes('hreflang="x-default"'),
+      `Reciprocal hreflang missing one of en-CA/fr-CA/zh-Hans/x-default on ${checkPath}`
+    );
+  }
+
+  // D. Zero ads rendered, zero /es/, zero Lemon Squeezy, and zero Traditional-only CJK characters
+  assert.equal(ADS_CONFIG.publisherId, '', 'ADS_CONFIG.publisherId must remain empty in zh build (no AdSense)');
+  assert.equal(ADS_CONFIG.showPlaceholderFrames, false, 'ADS_CONFIG.showPlaceholderFrames must remain false (no blank ad boxes)');
+
+  const scanFiles = [...listAllSourceFiles('src', ['.ts', '.tsx']), ...listAllSourceFiles('functions', ['.ts'])];
+  // Use strict Traditional-only subset that never overlaps Simplified forms:
+  const strictTraditionalRe = /[體國機萬與專業東兩嚴個豐舉義樂亂亞產親億僅從優會傳傷倫偽餘來俠侶偵側僑僕儲兒黨蘭關興養內冊寫軍農決況凍淨準涼減處擊創刪劑劍勳勵勞勝區]/;
+  for (const rel of scanFiles) {
+    const text = readRepoFile(rel);
+    assert.equal(/\/es\/|lemon\s*squeezy|googlesyndication/i.test(text), false, `Forbidden /es/, Lemon Squeezy, or AdSense reference in ${rel}`);
+    // Skip checking English/French files with zero CJK, and check zh/CJK lines for strict Traditional characters
+    const cjkLines = text.split('\n').filter((l) => /[\u4e00-\u9fff]/.test(l) && !/Traditional|繁体|繁體/.test(l));
+    for (const line of cjkLines) {
+      // Allow legitimate Simplified words like 化繁为简 or 频繁 if 繁/處 etc. are not in strictTraditionalRe
+      const match = line.match(strictTraditionalRe);
+      assert.equal(match, null, `Strict Traditional Chinese character "${match?.[0]}" found in ${rel}: ${line.trim().slice(0, 100)}`);
+    }
+  }
+
+  // E. 27-FAQ ZH parity & full 138-route ZH SSR HTML / title / link parity
+  assert.equal(MAIN_FAQS_ZH.length + POPULAR_BAGGAGE_FAQS_ZH.length, 27, 'ZH FAQ hub must total 27 questions');
+  assert.equal(FLAIR_BAGGAGE_FAQS_ZH.length, FLAIR_BAGGAGE_FAQS.length, 'Flair ZH FAQs count must match EN');
+  assert.equal(OUTFIT_CALCULATOR_FAQS_ZH.length, 3, 'Outfit Calculator ZH FAQs must mirror 3 questions');
+  const faqZhPage = getPageHtmlContent('/zh/faq/', 'zh-Hans');
+  assert.ok(faqZhPage, 'SSR /zh/faq/ page must exist');
+  const faqZhGraph = buildStructuredDataGraph(faqZhPage.meta, 'zh-Hans');
+  const faqZhSchema = (faqZhGraph['@graph'] as Array<Record<string, unknown>>).find((n) => n['@type'] === 'FAQPage') as
+    | { mainEntity?: unknown[] }
+    | undefined;
+  assert.equal(faqZhSchema?.mainEntity?.length, 27, 'ZH FAQPage JSON-LD must contain 27 questions');
+
+  const zhBaseRoutes = [
+    '/',
+    ...Object.keys(STATIC_PAGES),
+    '/airlines/',
+    '/baggage-fee-calculator/',
+    '/tare-weight/',
+    '/entry-requirements/',
+    '/requirements/',
+    ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
+    ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
+  ];
+  assert.equal(zhBaseRoutes.length, 138, 'Expected 138 base routes for ZH mirror');
+  const zhCanonicalSet = new Set(zhLocs.map((u) => new URL(u).pathname));
+  const zhTitles = new Set<string>();
+  for (const base of zhBaseRoutes) {
+    const loc = localizePath(base, 'zh-Hans');
+    const page = getPageHtmlContent(loc, 'zh-Hans');
+    assert.ok(page, `Missing ZH SSR content for ${loc}`);
+    assert.ok(page.meta.path.endsWith('/') && getCanonicalUrl(page.meta.path, 'zh-Hans').includes('/zh/'), `ZH meta.path/canonical invalid: ${page.meta.path}`);
+    assert.ok(page.meta.title.length >= 8 && page.meta.title.length <= 70, `ZH title length out of bounds (${page.meta.title.length}) on ${loc}: ${page.meta.title}`);
+    assert.ok(page.meta.description.length >= 30, `ZH description too short on ${loc}`);
+    assert.equal(zhTitles.has(page.meta.title), false, `Duplicate ZH title on ${loc}: ${page.meta.title}`);
+    zhTitles.add(page.meta.title);
+    for (const m of page.bodyHtml.matchAll(/href="(\/zh\/[^"#?]*)"/g)) {
+      assert.ok(zhCanonicalSet.has(m[1]), `Non-canonical or broken ZH SSR href="${m[1]}" inside ${loc}`);
+    }
+  }
+
+  // F. All 56 ZH airline guides + 56 ZH calculators render & match audited Dec-14 figures
+  assert.equal(AIRLINE_GUIDES.length, 56);
+  for (const g of AIRLINE_GUIDES) {
+    const loc = getLocalizedAirlineGuideZh(g);
+    assert.ok(loc.title.length > 0 && loc.h1.length > 0, `ZH localized guide missing title/h1 for ${g.id}`);
+    const guideHtml = getAirlinePageHtml(g, 'zh-Hans');
+    const calcHtml = getAirlineCalculatorPageHtml(g, 'zh-Hans');
+    assert.ok(guideHtml.includes('/zh/airlines/'), `ZH SSR airline page missing /zh/ link for ${g.id}`);
+    assert.ok(calcHtml.includes('/zh/airlines/'), `ZH SSR calculator page missing /zh/ link for ${g.id}`);
+    assert.ok(buildAirlineDirectSummaryZh(g).length > 20, `ZH direct summary empty for ${g.id}`);
+  }
+  const porterFeeRecord = AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'porter');
+  assert.ok(porterFeeRecord, 'Porter fee record must exist in AIRLINE_BAGGAGE_FEES');
+  const porterSplitNotesZh = getLocalizedSplitBagUsdNotesZh(porterFeeRecord);
+  assert.ok(porterSplitNotesZh.firstBagNote.length > 0, 'getLocalizedSplitBagUsdNotesZh must return localized firstBagNote');
+
+  // Porter Transatlantic Basic & NA Basic callout parity in zh-Hans + Flair Bundle + UK ETA
+  const porterTaZh = buildAuditedMoneyCallout({
+    airlineIdOrName: 'porter',
+    fareFamilyId: 'basic',
+    routeRegion: 'TRANSATLANTIC',
+    context: 'fee-calculator',
+    lang: 'zh-Hans',
+    hasFeeResult: true,
+    checkedCount: 2,
+    carryOnCount: 1
+  });
+  assert.ok(porterTaZh, 'Porter Transatlantic callout must resolve for zh-Hans');
+  assert.deepEqual(porterTaZh.numbers, [85, 100, 100], 'Porter Transatlantic Basic numbers must match 85/100/100 in zh-Hans');
+
+  const flairBundleZh = buildAuditedMoneyCallout({
+    airlineIdOrName: 'flair',
+    fareFamilyId: 'bundle',
+    routeRegion: 'NORTH_AMERICA_SUN',
+    context: 'fee-calculator',
+    lang: 'zh-Hans',
+    hasFeeResult: true,
+    carryOnCount: 1,
+    checkedCount: 1
+  });
+  assert.ok(flairBundleZh?.isIncludedFare && flairBundleZh.numbers.length === 0, 'Flair Bundle included-fare verdict must resolve in zh-Hans with zero numbers');
+  assert.ok(getEntryRequirementsHtml('zh-Hans').includes('UK ETA'), 'SSR ZH Entry Requirements must include UK ETA');
+  assert.equal(AUDITED_DIMENSION_AIRLINE_COUNT, 39, 'Personal item checker audited count must remain 39');
+  assert.equal(UNVERIFIED_DIMENSION_AIRLINE_COUNT, 17, 'Personal item checker unverified count must remain 17');
+  assert.ok(NO_AUDITED_DIMENSIONS_ZH.includes('暂无已核查尺寸记录'), 'NO_AUDITED_DIMENSIONS_ZH must provide Simplified Chinese no-audited-dimensions notice');
+  const picZhBody = getPageHtmlContent('/zh/personal-item-checker/', 'zh-Hans')?.bodyHtml || '';
+  assert.ok(picZhBody.includes('39') && picZhBody.includes('17'), 'SSR /zh/personal-item-checker/ must display 39 audited and 17 unverified counts');
+
+  // G. ZH default units (KG / CM / C) & saved preference preservation across locale switches
+  const packingCtxSrc = readRepoFile('src/context/PackingContext.tsx');
+  assert.ok(
+    packingCtxSrc.includes('readSavedWeightUnit') &&
+      packingCtxSrc.includes("lang === 'zh-Hans' ? 'KG' : 'LBS'") &&
+      packingCtxSrc.includes("lang === 'zh-Hans' ? 'C' : 'F'"),
+    'PackingContext must default weightUnit to KG and tempUnit to C for zh-Hans when unsaved without overwriting explicit preferences'
+  );
+  const personalCheckerSrc = readRepoFile('src/pages/PersonalItemCheckerPage.tsx');
+  assert.ok(
+    personalCheckerSrc.includes('PERSONAL_CHECKER_UNIT_KEY') &&
+      personalCheckerSrc.includes("getInitialPersonalCheckerUnit(isZh)"),
+    'PersonalItemCheckerPage must default to CM on zh-Hans while honoring saved preference across locale switches'
+  );
+  const outfitCalcSrc = readRepoFile('src/pages/OutfitCalculatorPage.tsx');
+  assert.ok(
+    outfitCalcSrc.includes("isZh ? 'KG' : 'LBS'") &&
+      outfitCalcSrc.includes('!hasInteracted && !initialStored.unit'),
+    'OutfitCalculatorPage must default to KG on zh-Hans and preserve explicit unit choice'
+  );
+
+  // H. Backend Workers zh-Hans localization (Email, Stripe Checkout/Portal, Departure Alerts)
+  const emailHandlersSrc = readRepoFile('functions/lib/emailHandlers.ts');
+  const stripeWorkerSrc = readRepoFile('functions/lib/stripeWorker.ts');
+  const alertsEngineSrc = readRepoFile('functions/lib/departureAlertsEngine.ts');
+  assert.ok(
+    emailHandlersSrc.includes("'zh-Hans'") && emailHandlersSrc.includes('/zh/dashboard'),
+    'emailHandlers.ts must support zh-Hans subjects/bodies and /zh/dashboard links'
+  );
+  assert.ok(
+    stripeWorkerSrc.includes("lang === 'zh-Hans'") &&
+      stripeWorkerSrc.includes("lang === 'zh-Hans' ? 'zh'") &&
+      stripeWorkerSrc.includes("lang === 'zh-Hans' ? '/zh'") &&
+      stripeWorkerSrc.includes("form.set('currency', 'cad')"),
+    'stripeWorker.ts must support zh-Hans Checkout/Portal locale & /zh URLs while preserving CAD currency'
+  );
+  assert.ok(
+    alertsEngineSrc.includes("'zh-Hans'") && alertsEngineSrc.includes("isZh ? 'zh-Hans'"),
+    'departureAlertsEngine.ts must render zh-Hans alert emails'
+  );
 });
 
 let failed = 0;

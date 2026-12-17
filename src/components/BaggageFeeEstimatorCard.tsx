@@ -28,7 +28,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
   onOpenTripSettings,
   className = ''
 }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
   const [isExpanded, setIsExpanded] = useState(false);
 
   const isFlight = (trip.travelType === 'PLANE' || !trip.travelType) && !['CAR', 'TRAIN', 'CRUISE', 'BUS'].includes(trip.travelType || '');
@@ -88,30 +88,36 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
     const parts: string[] = [];
     if (checkedBagsCount > 0) {
       parts.push(
-        isFr
-          ? `${checkedBagsCount} ${checkedBagsCount === 1 ? 'bagage enregistré' : 'bagages enregistrés'}`
-          : `${checkedBagsCount} ${checkedBagsCount === 1 ? 'checked bag' : 'checked bags'}`
+        isZh
+          ? `${checkedBagsCount} 件托运行李`
+          : isFr
+            ? `${checkedBagsCount} ${checkedBagsCount === 1 ? 'bagage enregistré' : 'bagages enregistrés'}`
+            : `${checkedBagsCount} ${checkedBagsCount === 1 ? 'checked bag' : 'checked bags'}`
       );
     }
     if (carryOnBagsCount > 0) {
       parts.push(
-        isFr
-          ? `${carryOnBagsCount} ${carryOnBagsCount === 1 ? 'bagage de cabine' : 'bagages de cabine'}`
-          : `${carryOnBagsCount} ${carryOnBagsCount === 1 ? 'carry-on' : 'carry-ons'}`
+        isZh
+          ? `${carryOnBagsCount} 件随身行李`
+          : isFr
+            ? `${carryOnBagsCount} ${carryOnBagsCount === 1 ? 'bagage de cabine' : 'bagages de cabine'}`
+            : `${carryOnBagsCount} ${carryOnBagsCount === 1 ? 'carry-on' : 'carry-ons'}`
       );
     }
     if (personalBagsCount > 0) {
       parts.push(
-        isFr
-          ? `${personalBagsCount} ${personalBagsCount === 1 ? 'article personnel' : 'articles personnels'}`
-          : `${personalBagsCount} ${personalBagsCount === 1 ? 'personal item' : 'personal items'}`
+        isZh
+          ? `${personalBagsCount} 件个人物品`
+          : isFr
+            ? `${personalBagsCount} ${personalBagsCount === 1 ? 'article personnel' : 'articles personnels'}`
+            : `${personalBagsCount} ${personalBagsCount === 1 ? 'personal item' : 'personal items'}`
       );
     }
     if (parts.length === 0) {
-      return isFr ? 'aucun bagage configuré' : 'no bags configured';
+      return isZh ? '暂未配置行李' : isFr ? 'aucun bagage configuré' : 'no bags configured';
     }
     return parts.join(' + ');
-  }, [checkedBagsCount, carryOnBagsCount, personalBagsCount, isFr]);
+  }, [checkedBagsCount, carryOnBagsCount, personalBagsCount, isFr, isZh]);
 
   // Non-flight trips (Train, Bus, Cruise, Car) do not have airline baggage fees
   if (!isFlight) {
@@ -129,15 +135,17 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 block">
-                {isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'}
+                {isZh ? '行李费用估算' : isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'}
               </span>
               <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                {isFr ? 'Sélectionnez votre compagnie aérienne pour estimer les frais de bagages' : 'Select your airline to estimate baggage fees'}
+                {isZh ? '选择您的航空公司以估算行李费用' : isFr ? 'Sélectionnez votre compagnie aérienne pour estimer les frais de bagages' : 'Select your airline to estimate baggage fees'}
               </p>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                {isFr
-                  ? 'Calculez les frais estimés des 1er et 2e bagages enregistrés et les suppléments pour surpoids afin d’éviter les surprises au comptoir.'
-                  : 'Calculate estimated 1st & 2nd checked bag costs, overweight fees, and avoid unexpected airport counter charges.'}
+                {isZh
+                  ? '提前测算第 1 件与第 2 件托运行李费用及超重罚金，避免机场柜台产生意外支出。'
+                  : isFr
+                    ? 'Calculez les frais estimés des 1er et 2e bagages enregistrés et les suppléments pour surpoids afin d’éviter les surprises au comptoir.'
+                    : 'Calculate estimated 1st & 2nd checked bag costs, overweight fees, and avoid unexpected airport counter charges.'}
               </p>
             </div>
           </div>
@@ -148,7 +156,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
               onClick={onOpenTripSettings}
               className="h-8.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer self-start sm:self-auto shrink-0 shadow-xs"
             >
-              <span>{isFr ? 'Choisir la compagnie' : 'Set Airline'}</span>
+              <span>{isZh ? '选择航司' : isFr ? 'Choisir la compagnie' : 'Set Airline'}</span>
             </button>
           )}
         </div>
@@ -168,16 +176,18 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
             <div className="flex-1 min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'} · {airlineName}
+                  {isZh ? '行李费用估算' : isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'} · {airlineName}
                 </span>
               </div>
               <h4 className="text-sm font-bold text-slate-900 dark:text-white mt-0.5">
-                {isFr ? 'Estimation non disponible — vérifiez la politique de la compagnie aérienne' : "Estimate unavailable — check the airline's policy"}
+                {isZh ? '暂无法提供费用估算 — 请以航空公司官网政策为准' : isFr ? 'Estimation non disponible — vérifiez la politique de la compagnie aérienne' : "Estimate unavailable — check the airline's policy"}
               </h4>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {isFr
-                  ? `Nous n’inventons jamais de tarifs. Les frais publiés officiellement pour ${airlineName} n’ont pas pu être estimés pour cette liaison.`
-                  : `We never invent fee numbers. Official published baggage fees for ${airlineName} could not be estimated for this route.`}
+                {isZh
+                  ? `我们从不捏造费率。${airlineName} 针对该航线的公开托运收费暂无法自动估算。`
+                  : isFr
+                    ? `Nous n’inventons jamais de tarifs. Les frais publiés officiellement pour ${airlineName} n’ont pas pu être estimés pour cette liaison.`
+                    : `We never invent fee numbers. Official published baggage fees for ${airlineName} could not be estimated for this route.`}
               </p>
               <p className="text-[10px] text-slate-400 dark:text-slate-500 mt-2">
                 {feeResult.disclaimer}
@@ -192,7 +202,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
               rel="noopener noreferrer"
               className="h-8.5 px-3 rounded-xl border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 self-start sm:self-auto"
             >
-              <span>{isFr ? 'Politique officielle' : 'Official Policy'}</span>
+              <span>{isZh ? '官网行李政策' : isFr ? 'Politique officielle' : 'Official Policy'}</span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
           )}
@@ -219,7 +229,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
             <div>
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400">
-                  {isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'}
+                  {isZh ? '行李费用估算' : isFr ? 'Estimation des frais de bagages' : 'Bag Fee Estimate'}
                 </span>
                 <span className="text-slate-300 dark:text-slate-700">·</span>
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200">
@@ -254,7 +264,7 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                   {feeResult.totalEstimatedFeeFormatted}
                 </span>
                 <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
-                  {isFr ? 'total estimé' : 'estimated total'} · {feeSummaryBagCountText}
+                  {isZh ? '预估合计' : isFr ? 'total estimé' : 'estimated total'} · {feeSummaryBagCountText}
                 </span>
               </div>
 
@@ -271,9 +281,11 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                 <div className="mt-1.5 inline-flex items-center gap-1.5 text-xs font-bold text-rose-700 dark:text-rose-400 bg-rose-50 dark:bg-rose-950/60 px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/60">
                   <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
                   <span>
-                    {isFr
-                      ? `${feeResult.overweightBagCount} ${feeResult.overweightBagCount === 1 ? 'bagage en surpoids' : 'bagages en surpoids'} → +${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
-                      : `${feeResult.overweightBagCount} ${feeResult.overweightBagCount === 1 ? 'bag' : 'bags'} overweight → +${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
+                    {isZh
+                      ? `${feeResult.overweightBagCount} 件行李超重 → +${feeResult.currencySymbol}${feeResult.totalOverweightFee}`
+                      : isFr
+                        ? `${feeResult.overweightBagCount} ${feeResult.overweightBagCount === 1 ? 'bagage en surpoids' : 'bagages en surpoids'} → +${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
+                        : `${feeResult.overweightBagCount} ${feeResult.overweightBagCount === 1 ? 'bag' : 'bags'} overweight → +${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
                   </span>
                 </div>
               )}
@@ -287,9 +299,9 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                 target="_blank"
                 rel="noopener noreferrer"
                 className="h-8.5 px-3 rounded-xl border border-purple-200 dark:border-purple-800 hover:bg-purple-50 dark:hover:bg-slate-800 text-purple-700 dark:text-purple-300 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                title={isFr ? 'Voir la page officielle des frais de la compagnie' : 'View official published airline fee page'}
+                title={isZh ? '前往航空公司官方行李费率页面' : isFr ? 'Voir la page officielle des frais de la compagnie' : 'View official published airline fee page'}
               >
-                <span>{isFr ? 'Politique officielle' : 'Official Policy'}</span>
+                <span>{isZh ? '官网政策' : isFr ? 'Politique officielle' : 'Official Policy'}</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             )}
@@ -301,8 +313,8 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
             >
               <span>
                 {isExpanded
-                  ? (isFr ? 'Masquer le détail' : 'Hide Breakdown')
-                  : (isFr ? 'Détail par bagage' : 'Per-Bag Breakdown')}
+                  ? (isZh ? '收起明细' : isFr ? 'Masquer le détail' : 'Hide Breakdown')
+                  : (isZh ? '逐件费用明细' : isFr ? 'Détail par bagage' : 'Per-Bag Breakdown')}
               </span>
               {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
             </button>
@@ -320,9 +332,11 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
       {isExpanded && (
         <div className="p-4 sm:p-5 bg-white dark:bg-slate-900 border-b border-purple-100 dark:border-purple-900/40 space-y-3 animate-in fade-in duration-150">
           <div className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-400">
-            {isFr
-              ? `Détail des coûts par bagage (${trip.bags.length} ${trip.bags.length === 1 ? 'configuré' : 'configurés'}) :`
-              : `Per-Bag Cost Breakdown (${trip.bags.length} configured):`}
+            {isZh
+              ? `各件行李费用明细（共 ${trip.bags.length} 件）：`
+              : isFr
+                ? `Détail des coûts par bagage (${trip.bags.length} ${trip.bags.length === 1 ? 'configuré' : 'configurés'}) :`
+                : `Per-Bag Cost Breakdown (${trip.bags.length} configured):`}
           </div>
 
           <div className="divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden">
@@ -345,10 +359,10 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                     </p>
                     <span className="text-[10px] text-slate-500 dark:text-slate-400">
                       {item.bagType === 'CHECKED'
-                        ? (isFr ? 'Bagage enregistré' : 'Checked Luggage')
+                        ? (isZh ? '托运行李' : isFr ? 'Bagage enregistré' : 'Checked Luggage')
                         : item.bagType === 'CARRY_ON'
-                        ? (isFr ? 'Bagage de cabine' : 'Carry-On Overhead')
-                        : (isFr ? 'Article personnel' : 'Personal Item')}
+                        ? (isZh ? '随身行李（头顶架）' : isFr ? 'Bagage de cabine' : 'Carry-On Overhead')
+                        : (isZh ? '个人物品' : isFr ? 'Article personnel' : 'Personal Item')}
                     </span>
                   </div>
                 </div>
@@ -360,9 +374,11 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
                     </span>
                     {item.isOverweight && (
                       <p className="text-[10px] text-rose-600 dark:text-rose-400 font-bold">
-                        {isFr
-                          ? `+${formatFeeAmountFr(item.overweightFee, feeResult.currencySymbol, feeResult.currency)} frais d’excédent de poids (${item.overweightReason})`
-                          : `+${feeResult.currencySymbol}${item.overweightFee} overweight fee (${item.overweightReason})`}
+                        {isZh
+                          ? `+${feeResult.currencySymbol}${item.overweightFee} 超重附加费（${item.overweightReason}）`
+                          : isFr
+                            ? `+${formatFeeAmountFr(item.overweightFee, feeResult.currencySymbol, feeResult.currency)} frais d’excédent de poids (${item.overweightReason})`
+                            : `+${feeResult.currencySymbol}${item.overweightFee} overweight fee (${item.overweightReason})`}
                       </p>
                     )}
                   </div>
@@ -374,12 +390,14 @@ export const BaggageFeeEstimatorCard: React.FC<BaggageFeeEstimatorCardProps> = (
           {/* Quick summary inline */}
           <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 pt-1">
             <span>
-              {isFr
-                ? `Enregistrés : ${checkedBags.length} · Cabine : ${carryOnBags.length}${personalBags.length > 0 ? ` · Pers. : ${personalBags.length}` : ''} · Supplément surpoids : ${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
-                : `Checked: ${checkedBags.length} · Carry-ons: ${carryOnBags.length}${personalBags.length > 0 ? ` · Personal: ${personalBags.length}` : ''} · Overweight penalty: ${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
+              {isZh
+                ? `托运行李：${checkedBags.length} · 随身行李：${carryOnBags.length}${personalBags.length > 0 ? ` · 个人物品：${personalBags.length}` : ''} · 超重附加费：${feeResult.currencySymbol}${feeResult.totalOverweightFee}`
+                : isFr
+                  ? `Enregistrés : ${checkedBags.length} · Cabine : ${carryOnBags.length}${personalBags.length > 0 ? ` · Pers. : ${personalBags.length}` : ''} · Supplément surpoids : ${formatFeeAmountFr(feeResult.totalOverweightFee, feeResult.currencySymbol, feeResult.currency)}`
+                  : `Checked: ${checkedBags.length} · Carry-ons: ${carryOnBags.length}${personalBags.length > 0 ? ` · Personal: ${personalBags.length}` : ''} · Overweight penalty: ${feeResult.currencySymbol}${feeResult.totalOverweightFee}`}
             </span>
             <span className="font-bold text-purple-700 dark:text-purple-300">
-              {isFr ? 'Total estimé :' : 'Total estimated fee:'} {feeResult.totalEstimatedFeeFormatted}
+              {isZh ? '预估合计费用：' : isFr ? 'Total estimé :' : 'Total estimated fee:'} {feeResult.totalEstimatedFeeFormatted}
             </span>
           </div>
         </div>

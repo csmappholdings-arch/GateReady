@@ -210,6 +210,66 @@ export function cleanDuplicateCitySuffix(location?: string): string {
  */
 export function formatLocalizedLocation(location: string | undefined, lang: string): string {
   if (!location) return '';
+
+  if (lang === 'zh-Hans') {
+    let out = location;
+    const zhHubReplacements: Array<[string, string]> = [
+      ['Union Station (Toronto)', '多伦多联合车站（Union Station）'],
+      ['Gare Centrale (Montreal Central Station)', '蒙特利尔中央火车站（Gare Centrale）'],
+      ['Montreal Central Station', '蒙特利尔中央火车站'],
+      ['Pacific Central Station (Vancouver)', '温哥华太平洋中央车站'],
+      ['Canada Place Cruise Ship Terminal', '温哥华加拿大广场邮轮码头'],
+      ['Grand Quay of the Port of Montreal', '蒙特利尔港大码头'],
+      ['Port of Québec (Ross Gaudreault Terminal)', '魁北克港邮轮码头'],
+      ['Port of Quebec (Ross Gaudreault Terminal)', '魁北克港邮轮码头'],
+      ['Gare du Palais (Quebec City)', '魁北克市宫殿车站'],
+      ['St Pancras International (Eurostar Hub)', '伦敦圣潘克拉斯国际车站（欧洲之星）'],
+      ['Penn Station (New York / Moynihan Train Hall)', '纽约宾夕法尼亚车站（Penn Station）'],
+      ['Grand Central Terminal (New York)', '纽约中央车站（Grand Central）'],
+      ['Tokyo Station (Shinkansen Bullet Train Hub)', '东京站（新干线枢纽）'],
+      ['Kyoto Station (Shinkansen)', '京都站（新干线）']
+    ];
+    for (const [enLabel, zhLabel] of zhHubReplacements) {
+      if (out.includes(enLabel)) {
+        out = out.split(enLabel).join(zhLabel);
+      }
+    }
+
+    const zhCityReplacements: Array<[RegExp, string]> = [
+      [/\bQuebec City\b/gi, '魁北克市'],
+      [/\bToronto\b/gi, '多伦多'],
+      [/\bMontreal\b/gi, '蒙特利尔'],
+      [/\bMontréal\b/gi, '蒙特利尔'],
+      [/\bVancouver\b/gi, '温哥华'],
+      [/\bOttawa\b/gi, '渥太华'],
+      [/\bCalgary\b/gi, '卡尔加里'],
+      [/\bEdmonton\b/gi, '埃德蒙顿'],
+      [/\bNew York\b/gi, '纽约'],
+      [/\bLos Angeles\b/gi, '洛杉矶'],
+      [/\bChicago\b/gi, '芝加哥'],
+      [/\bMiami\b/gi, '迈阿密'],
+      [/\bOrlando\b/gi, '奥兰多'],
+      [/\bSeattle\b/gi, '西雅图'],
+      [/\bBoston\b/gi, '波士顿'],
+      [/\bSan Francisco\b/gi, '旧金山'],
+      [/\bLondon\b/gi, '伦敦'],
+      [/\bParis\b/gi, '巴黎'],
+      [/\bTokyo\b/gi, '东京'],
+      [/\bKyoto\b/gi, '京都'],
+      [/\bOsaka\b/gi, '大阪'],
+      [/\bSingapore\b/gi, '新加坡'],
+      [/\bHong Kong\b/gi, '香港'],
+      [/\bBeijing\b/gi, '北京'],
+      [/\bShanghai\b/gi, '上海'],
+      [/\bCancun\b/gi, '坎昆'],
+      [/\bCancún\b/gi, '坎昆']
+    ];
+    for (const [pattern, zhCity] of zhCityReplacements) {
+      out = out.replace(pattern, zhCity);
+    }
+    return out;
+  }
+
   if (lang !== 'fr-CA') return location;
 
   let out = location;

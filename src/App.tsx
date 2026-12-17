@@ -58,6 +58,8 @@ import { AirlineGuidesModal } from './components/AirlineGuidesModal';
 import { FreeLimitCheckerModal } from './components/FreeLimitCheckerModal';
 import { AdPlacement } from './components/AdPlacement';
 import { TravelType, BagType, BagMaterial, getUserPresetWeightLbs } from './types/travel';
+import { deriveSeatClassFromFareFamily } from './data/airlineFareFamilies';
+import { resolveAirlineGuideFromParam } from './utils/auditedFeeCallout';
 import { AboutPage } from './pages/AboutPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
@@ -92,7 +94,7 @@ import { applySeoHead } from './pages/PageLayout';
 import { getPageMetaForLang } from './i18n/pagesFr';
 import { getAirlineGuideByCalculatorSlug } from './data/airlineGuidesData';
 import { LanguageProvider, useLanguage } from './i18n/LanguageContext';
-import { getCanonicalBasePath, localizePath } from './i18n/config';
+import { getCanonicalBasePath, localizePath, stripLangPrefix } from './i18n/config';
 import { 
   CheckCircle2, 
   Info, 
@@ -191,7 +193,7 @@ function PackingAppContent() {
   // Feature 1: Save Gate state
   const [showSaveGateModal, setShowSaveGateModal] = useState(false);
 
-  const { lang, isFr, lPath } = useLanguage();
+  const { lang, isFr, isZh, lPath } = useLanguage();
 
   const [sharedLinkTarget, setSharedLinkTarget] = useState<{ tripId: string; ownerUid: string } | null>(() => {
     if (typeof window !== 'undefined') {
@@ -324,19 +326,21 @@ function PackingAppContent() {
     applySeoHead(
       {
         path: '/dashboard/',
-        title: isFr ? 'Tableau de bord de voyage – GateReady' : 'Trip Dashboard – GateReady',
-        description: isFr
-          ? 'Gérez vos voyages, bagages et listes de vérification dans GateReady.'
-          : 'Manage your trips, bags, and packing checklists inside GateReady.',
+        title: isZh ? '行程控制台 – GateReady' : isFr ? 'Tableau de bord de voyage – GateReady' : 'Trip Dashboard – GateReady',
+        description: isZh
+          ? '在 GateReady 中管理您的行程、行李箱和打包清单。'
+          : isFr
+            ? 'Gérez vos voyages, bagages et listes de vérification dans GateReady.'
+            : 'Manage your trips, bags, and packing checklists inside GateReady.',
         keywords: 'GateReady dashboard',
-        heading: isFr ? 'Tableau de bord de voyage' : 'Trip Dashboard',
+        heading: isZh ? '行程控制台' : isFr ? 'Tableau de bord de voyage' : 'Trip Dashboard',
         subheading: '',
         schemaType: 'WebPage',
         robots: 'noindex, nofollow'
       },
       lang
     );
-  }, [appView, lang, isFr]);
+  }, [appView, lang, isFr, isZh]);
 
   const handleGoHome = () => {
     clearSharedAccessRevoked();
@@ -558,14 +562,84 @@ function PackingAppContent() {
         localStorage.setItem('gateready_referred_by_code', refCode.trim().toUpperCase());
       }
 
-      // Feature: Allow deep links from Airline Guides or Standalone Calculator to start a trip
+      // Feature: Allow deep links from Airline Guides or Standalone Calculators/Checkers to start a prefilled trip
       if (params.get('action') === 'new_trip') {
-        const mode = (params.get('mode') as TravelType) || 'PLANE';
-        const carrier = params.get('carrier') || undefined;
+        const modeParam = (params.get('mode') || 'PLANE').toUpperCase();
+        const validModes: TravelType[] = ['PLANE', 'CAR', 'TRAIN', 'CRUISE', 'BUS'];
+        const mode: TravelType = validModes.includes(modeParam as TravelType) ? (modeParam as TravelType) : 'PLANE';
+        const rawCarrier = params.get('carrier')?.trim() || '';
+        const resolvedCarrier = rawCarrier
+          ? (resolveAirlineGuideFromParam(rawCarrier)?.name || rawCarrier)
+          : undefined;
+        const destination = params.get('destination')?.trim() || undefined;
+        const fare = params.get('fare')?.trim() || undefined;
+        const hasBagParams = params.has('checked') || params.has('carryon');
+        const checkedRaw = Number.parseInt(params.get('checked') || '0', 10);
+        const carryOnRaw = Number.parseInt(params.get('carryon') || '0', 10);
+        const checkedCount = Number.isFinite(checkedRaw) ? Math.max(0, Math.min(3, checkedRaw)) : 0;
+        const carryOnCount = Number.isFinite(carryOnRaw) ? Math.max(0, Math.min(2, carryOnRaw)) : 0;
+
         setSelectedTravelTypeForAdd(mode);
-        if (carrier) {
-          setAddTripPreFill({ carrier });
+        if (destination) {
+          setSelectedDestinationForAdd(destination);
         }
+
+        const defaultTraveler = user?.displayName ? user.displayName.split(' ')[0] : (isZh ? '我' : isFr ? 'Moi' : 'Me');
+        const prefilledBags: Array<{
+          type: BagType;
+          label: string;
+          assignedTo?: string;
+          material?: BagMaterial;
+          emptyBagWeightLbs?: number;
+        }> = [];
+        if (hasBagParams) {
+          for (let i = 0; i < checkedCount; i++) {
+            prefilledBags.push({
+              type: 'CHECKED',
+              label: isZh
+                ? (checkedCount === 1 ? '托运行李' : `托运行李 ${i + 1}`)
+                : isFr
+                  ? (checkedCount === 1 ? 'Bagage enregistré' : `Bagage enregistré ${i + 1}`)
+                  : (checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`),
+              assignedTo: defaultTraveler,
+              material: 'HARD_SHELL',
+              emptyBagWeightLbs: getUserPresetWeightLbs('CHECKED', 'HARD_SHELL')
+            });
+          }
+          for (let i = 0; i < carryOnCount; i++) {
+            prefilledBags.push({
+              type: 'CARRY_ON',
+              label: isZh
+                ? (carryOnCount === 1 ? '登机拉杆箱' : `随身行李 ${i + 1}`)
+                : isFr
+                  ? (carryOnCount === 1 ? 'Valise de cabine' : `Bagage de cabine ${i + 1}`)
+                  : (carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`),
+              assignedTo: defaultTraveler,
+              material: 'HARD_SHELL',
+              emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
+            });
+          }
+          if (prefilledBags.length === 0) {
+            prefilledBags.push({
+              type: 'PERSONAL',
+              label: isZh ? '个人背包' : isFr ? 'Sac à dos personnel' : 'Personal Backpack',
+              assignedTo: defaultTraveler,
+              material: 'FABRIC',
+              emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC')
+            });
+          }
+        }
+
+        const nextPreFill: NonNullable<typeof addTripPreFill> = {};
+        if (resolvedCarrier) nextPreFill.carrier = resolvedCarrier;
+        if (fare) {
+          nextPreFill.fareFamily = fare;
+          nextPreFill.seatClass = deriveSeatClassFromFareFamily(fare);
+        }
+        if (prefilledBags.length > 0) {
+          nextPreFill.bags = prefilledBags;
+        }
+        setAddTripPreFill(Object.keys(nextPreFill).length > 0 ? nextPreFill : null);
         setAddTripKey((prev) => prev + 1);
         setShowAddTripModal(true);
         // Clean query parameters so modal dismissal doesn't re-trigger
@@ -624,25 +698,37 @@ function PackingAppContent() {
   const isCruise = currentTravelType === 'CRUISE';
   const isBus = currentTravelType === 'BUS';
 
-  const tab1Title = isFr
-    ? (isCar ? 'Bagages et coffre' : 'Bagages et liste d’emballage')
-    : (isCar ? 'Luggage & Trunk Manifest' : 'Luggage & Packing Manifest');
-  const tab2Title = isFr
-    ? (isTrain ? 'Gares et infos train' : isBus ? 'Terminus et infos autocar' : isCruise ? 'Ports et croisière' : isCar ? 'Trajet et route' : 'Aéroport et voyage')
-    : (isTrain ? 'Station & Rail Intel' : isBus ? 'Terminal & Bus Intel' : isCruise ? 'Port & Cruise Intel' : isCar ? 'Route & Road Trip Intel' : 'Airport & Trip Intel');
-  const tab3Title = isFr
-    ? (isTrain ? 'Voitures et prises au siège' : isBus ? 'Sièges et commodités' : isCruise ? 'Cabine et navire' : isCar ? 'Coffre et alimentation 12 V' : 'Cabine avion et prises')
-    : (isTrain ? 'Train Coach & In-Seat Power' : isBus ? 'Bus Seating & Amenities' : isCruise ? 'Stateroom & Ship Amenities' : isCar ? 'Vehicle Cargo & 12V Power' : 'Aircraft Cabin & In-Seat Power');
-  const tab4Title = isFr
-    ? (isTrain ? 'Règles bagages train' : isBus ? 'Règles bagages autocar' : isCruise ? 'Règles bagages croisière' : isCar ? 'Guide voiture' : 'Franchises (55 actives +1)')
-    : (isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : 'Airline Allowances (55+1)');
-  const tab5Title = isFr
-    ? (isTrain ? 'Liste départ train' : isBus ? 'Liste départ autocar' : isCruise ? 'Liste d’embarquement' : isCar ? 'Liste départ route' : 'Contrôle à la porte')
-    : (isTrain ? 'Train Departure Checklist' : isBus ? 'Bus Departure Checklist' : isCruise ? 'Embarkation Checklist' : isCar ? 'Road Departure Checklist' : 'Gate Clearance Checklist');
+  const tab1Title = isZh
+    ? (isCar ? '行李与后备箱清单' : '行李箱与打包清单')
+    : isFr
+      ? (isCar ? 'Bagages et coffre' : 'Bagages et liste d’emballage')
+      : (isCar ? 'Luggage & Trunk Manifest' : 'Luggage & Packing Manifest');
+  const tab2Title = isZh
+    ? (isTrain ? '车站与铁路情报' : isBus ? '客运站与巴士情报' : isCruise ? '港口与邮轮情报' : isCar ? '路线与自驾情报' : '机场与行程情报')
+    : isFr
+      ? (isTrain ? 'Gares et infos train' : isBus ? 'Terminus et infos autocar' : isCruise ? 'Ports et croisière' : isCar ? 'Trajet et route' : 'Aéroport et voyage')
+      : (isTrain ? 'Station & Rail Intel' : isBus ? 'Terminal & Bus Intel' : isCruise ? 'Port & Cruise Intel' : isCar ? 'Route & Road Trip Intel' : 'Airport & Trip Intel');
+  const tab3Title = isZh
+    ? (isTrain ? '车厢与座位电源' : isBus ? '客车座位与设施' : isCruise ? '客舱与邮轮设施' : isCar ? '车载空间与 12V 电源' : '机型客舱与座椅电源')
+    : isFr
+      ? (isTrain ? 'Voitures et prises au siège' : isBus ? 'Sièges et commodités' : isCruise ? 'Cabine et navire' : isCar ? 'Coffre et alimentation 12 V' : 'Cabine avion et prises')
+      : (isTrain ? 'Train Coach & In-Seat Power' : isBus ? 'Bus Seating & Amenities' : isCruise ? 'Stateroom & Ship Amenities' : isCar ? 'Vehicle Cargo & 12V Power' : 'Aircraft Cabin & In-Seat Power');
+  const tab4Title = isZh
+    ? (isTrain ? '铁路行李规定' : isBus ? '巴士行李规定' : isCruise ? '邮轮行李政策' : isCar ? '自驾打包指南' : '航司额度（55+1）')
+    : isFr
+      ? (isTrain ? 'Règles bagages train' : isBus ? 'Règles bagages autocar' : isCruise ? 'Règles bagages croisière' : isCar ? 'Guide voiture' : 'Franchises (55 actives +1)')
+      : (isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : 'Airline Allowances (55+1)');
+  const tab5Title = isZh
+    ? (isTrain ? '乘车出发清单' : isBus ? '乘车出发清单' : isCruise ? '登船准备清单' : isCar ? '自驾出发清单' : '登机口安检准备清单')
+    : isFr
+      ? (isTrain ? 'Liste départ train' : isBus ? 'Liste départ autocar' : isCruise ? 'Liste d’embarquement' : isCar ? 'Liste départ route' : 'Contrôle à la porte')
+      : (isTrain ? 'Train Departure Checklist' : isBus ? 'Bus Departure Checklist' : isCruise ? 'Embarkation Checklist' : isCar ? 'Road Departure Checklist' : 'Gate Clearance Checklist');
 
-  const tab5MobileLabel = isFr
-    ? (isCruise ? 'Embarq.' : isFlight ? 'Prêt porte' : 'Départ')
-    : (isCruise ? 'Embark' : isFlight ? 'Gate Ready' : 'Departure');
+  const tab5MobileLabel = isZh
+    ? (isCruise ? '登船' : isFlight ? '登机准备' : '出发')
+    : isFr
+      ? (isCruise ? 'Embarq.' : isFlight ? 'Prêt porte' : 'Départ')
+      : (isCruise ? 'Embark' : isFlight ? 'Gate Ready' : 'Departure');
   const Tab5IconComponent = isTrain ? Train : isBus ? Bus : isCruise ? Ship : isCar ? Car : PlaneTakeoff;
 
   // Fix 1: Plan-limit notice must die with its trip. Deleting a trip clears its notice immediately.
@@ -796,9 +882,11 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: isFr
-          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
-          : 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isZh
+          ? '请先完成当前行程打包——第二个行程需升级方案后解锁。'
+          : isFr
+            ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+            : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
@@ -823,14 +911,16 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: isFr
-          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
-          : 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isZh
+          ? '请先完成当前行程打包——第二个行程需升级方案后解锁。'
+          : isFr
+            ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+            : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
 
-    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
+    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isZh ? '我' : isFr ? 'Moi' : 'Me');
     
     // Construct prefilled bags from the preview
     const prefilledBags: Array<{
@@ -844,9 +934,11 @@ function PackingAppContent() {
     for (let i = 0; i < config.checkedCount; i++) {
       prefilledBags.push({
         type: 'CHECKED',
-        label: isFr
-          ? (config.checkedCount === 1 ? 'Bagage enregistré' : `Bagage enregistré ${i + 1}`)
-          : (config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`),
+        label: isZh
+          ? (config.checkedCount === 1 ? '托运行李' : `托运行李 ${i + 1}`)
+          : isFr
+            ? (config.checkedCount === 1 ? 'Bagage enregistré' : `Bagage enregistré ${i + 1}`)
+            : (config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CHECKED', 'HARD_SHELL')
@@ -856,9 +948,11 @@ function PackingAppContent() {
     for (let i = 0; i < config.carryOnCount; i++) {
       prefilledBags.push({
         type: 'CARRY_ON',
-        label: isFr
-          ? (config.carryOnCount === 1 ? 'Valise de cabine' : `Bagage de cabine ${i + 1}`)
-          : (config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`),
+        label: isZh
+          ? (config.carryOnCount === 1 ? '登机拉杆箱' : `随身行李 ${i + 1}`)
+          : isFr
+            ? (config.carryOnCount === 1 ? 'Valise de cabine' : `Bagage de cabine ${i + 1}`)
+            : (config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
@@ -868,7 +962,7 @@ function PackingAppContent() {
     if (prefilledBags.length === 0) {
       prefilledBags.push({
         type: 'CARRY_ON',
-        label: isFr ? 'Valise de cabine' : 'Carry-On Roller',
+        label: isZh ? '登机拉杆箱' : isFr ? 'Valise de cabine' : 'Carry-On Roller',
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
@@ -877,7 +971,7 @@ function PackingAppContent() {
 
     const travelers = [defaultUser];
     for (let t = 2; t <= Math.min(config.travelersCount, 4); t++) {
-      travelers.push(isFr ? `Voyageur ${t}` : `Traveler ${t}`);
+      travelers.push(isZh ? `同行旅客 ${t}` : isFr ? `Voyageur ${t}` : `Traveler ${t}`);
     }
 
     setSelectedTravelTypeForAdd('PLANE');
@@ -910,9 +1004,11 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: isFr
-          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
-          : 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isZh
+          ? '请先完成当前行程打包——第二个行程需升级方案后解锁。'
+          : isFr
+            ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+            : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
@@ -923,7 +1019,7 @@ function PackingAppContent() {
       return;
     }
 
-    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
+    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isZh ? '我' : isFr ? 'Moi' : 'Me');
     const prefilledBags: Array<{
       type: BagType;
       label: string;
@@ -935,9 +1031,11 @@ function PackingAppContent() {
     for (let i = 0; i < config.checkedCount; i++) {
       prefilledBags.push({
         type: 'CHECKED',
-        label: isFr
-          ? (config.checkedCount === 1 ? 'Bagage enregistré' : `Bagage enregistré ${i + 1}`)
-          : (config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`),
+        label: isZh
+          ? (config.checkedCount === 1 ? '托运行李' : `托运行李 ${i + 1}`)
+          : isFr
+            ? (config.checkedCount === 1 ? 'Bagage enregistré' : `Bagage enregistré ${i + 1}`)
+            : (config.checkedCount === 1 ? 'Checked Bag' : `Checked Bag ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CHECKED', 'HARD_SHELL')
@@ -947,9 +1045,11 @@ function PackingAppContent() {
     for (let i = 0; i < config.carryOnCount; i++) {
       prefilledBags.push({
         type: 'CARRY_ON',
-        label: isFr
-          ? (config.carryOnCount === 1 ? 'Valise de cabine' : `Bagage de cabine ${i + 1}`)
-          : (config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`),
+        label: isZh
+          ? (config.carryOnCount === 1 ? '登机拉杆箱' : `随身行李 ${i + 1}`)
+          : isFr
+            ? (config.carryOnCount === 1 ? 'Valise de cabine' : `Bagage de cabine ${i + 1}`)
+            : (config.carryOnCount === 1 ? 'Carry-On Roller' : `Carry-On ${i + 1}`),
         assignedTo: defaultUser,
         material: 'HARD_SHELL',
         emptyBagWeightLbs: getUserPresetWeightLbs('CARRY_ON', 'HARD_SHELL')
@@ -959,14 +1059,14 @@ function PackingAppContent() {
     if (prefilledBags.length === 0) {
       prefilledBags.push({
         type: 'PERSONAL',
-        label: isFr ? 'Sac à dos personnel' : 'Personal Backpack',
+        label: isZh ? '个人背包' : isFr ? 'Sac à dos personnel' : 'Personal Backpack',
         assignedTo: defaultUser,
         material: 'FABRIC',
         emptyBagWeightLbs: getUserPresetWeightLbs('PERSONAL', 'FABRIC')
       });
     }
 
-    const tripTitle = isFr ? `Voyage ${config.carrier}` : `${config.carrier} Journey`;
+    const tripTitle = isZh ? `${config.carrier} 行程` : isFr ? `Voyage ${config.carrier}` : `${config.carrier} Journey`;
     addTrip(
       tripTitle,
       'PLANE',
@@ -996,9 +1096,9 @@ function PackingAppContent() {
     leftOutNote: string
   ) => {
     if (!pendingCheckerConfig) return;
-    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isFr ? 'Moi' : 'Me');
+    const defaultUser = user?.displayName ? user.displayName.split(' ')[0] : (isZh ? '我' : isFr ? 'Moi' : 'Me');
     const finalBags = allowedBags.map((b) => ({ ...b, assignedTo: defaultUser }));
-    const tripTitle = isFr ? `Voyage ${pendingCheckerConfig.carrier}` : `${pendingCheckerConfig.carrier} Journey`;
+    const tripTitle = isZh ? `${pendingCheckerConfig.carrier} 行程` : isFr ? `Voyage ${pendingCheckerConfig.carrier}` : `${pendingCheckerConfig.carrier} Journey`;
     const createdTrip = addTrip(
       tripTitle,
       'PLANE',
@@ -1026,9 +1126,11 @@ function PackingAppContent() {
     if (!tripCheck.allowed) {
       openPaywall(tripCheck.reason, {
         context: 'second_trip',
-        preValueNotice: isFr
-          ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
-          : 'Finish packing this trip first — your second trip unlocks with a plan.'
+        preValueNotice: isZh
+          ? '请先完成当前行程打包——第二个行程需升级方案后解锁。'
+          : isFr
+            ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
+            : 'Finish packing this trip first — your second trip unlocks with a plan.'
       });
       return;
     }
@@ -1083,7 +1185,7 @@ function PackingAppContent() {
             type="button"
             onClick={() => setSoftLimitNotice(null)}
             className="p-1 rounded-lg text-slate-300 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer shrink-0"
-            aria-label={isFr ? 'Fermer l’avis' : 'Dismiss notice'}
+            aria-label={isZh ? '关闭提示' : isFr ? 'Fermer l’avis' : 'Dismiss notice'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -1108,7 +1210,7 @@ function PackingAppContent() {
               setTripNotice(null);
             }}
             className="p-1 rounded-lg text-purple-300 hover:text-white hover:bg-purple-900 transition-colors cursor-pointer shrink-0"
-            aria-label={isFr ? 'Fermer l’avis' : 'Dismiss notice'}
+            aria-label={isZh ? '关闭提示' : isFr ? 'Fermer l’avis' : 'Dismiss notice'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -1124,10 +1226,12 @@ function PackingAppContent() {
             </div>
             <div className="min-w-0">
               <p className="font-black text-amber-200">
-                {isFr ? '🎁 Prime de parrainage détectée !' : '🎁 Referral Bonus Detected!'}
+                {isZh ? '🎁 已检测到好友推荐奖励！' : isFr ? '🎁 Prime de parrainage détectée !' : '🎁 Referral Bonus Detected!'}
               </p>
               <p className="text-purple-100 text-[11px] leading-tight">
-                {isFr ? (
+                {isZh ? (
+                  <>创建账户并登录即可领取 <strong>1 个月免费 Platinum 会员</strong>（价值 CA$4.99）。需登录后激活。</>
+                ) : isFr ? (
                   <>Créez un compte et connectez-vous pour activer votre <strong>1 mois gratuit de Platinum</strong> (valeur de 4,99 $ CA). Obligatoire pour l’activation.</>
                 ) : (
                   <>Create an account &amp; sign in to apply your <strong>1 Free Month of Platinum</strong> (CA$4.99 value). Mandatory to activate.</>
@@ -1144,13 +1248,13 @@ function PackingAppContent() {
               }}
               className="px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs transition-all cursor-pointer shadow-sm active:scale-95"
             >
-              {isFr ? 'Réclamer 1 mois Platinum' : 'Claim 1-Mo Platinum'}
+              {isZh ? '领取 1 个月 Platinum' : isFr ? 'Réclamer 1 mois Platinum' : 'Claim 1-Mo Platinum'}
             </button>
             <button
               type="button"
               onClick={clearPendingReferralCode}
               className="w-7 h-7 rounded-lg hover:bg-white/20 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
-              title={isFr ? 'Ignorer l’offre de parrainage' : 'Dismiss referral offer'}
+              title={isZh ? '关闭推荐优惠' : isFr ? 'Ignorer l’offre de parrainage' : 'Dismiss referral offer'}
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -1164,7 +1268,9 @@ function PackingAppContent() {
           <div className="flex items-center gap-2 min-w-0">
             <Mail className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
             <span className="truncate">
-              {isFr ? (
+              {isZh ? (
+                <>请验证您的电子邮箱（<strong>{user.email}</strong>）。确认链接已发送至您的收件箱。</>
+              ) : isFr ? (
                 <>Veuillez vérifier votre adresse courriel (<strong>{user.email}</strong>). Un lien de confirmation a été envoyé à votre boîte de réception.</>
               ) : (
                 <>Please verify your email address (<strong>{user.email}</strong>). We sent a verification link to your inbox.</>
@@ -1184,15 +1290,15 @@ function PackingAppContent() {
               className="px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-700 text-white font-bold text-[11px] transition-colors cursor-pointer shrink-0"
             >
               {resentEmailNotice
-                ? (isFr ? 'Lien envoyé !' : 'Verification link sent!')
-                : (isFr ? 'Renvoyer le lien' : 'Resend link')}
+                ? (isZh ? '验证链接已发送！' : isFr ? 'Lien envoyé !' : 'Verification link sent!')
+                : (isZh ? '重新发送链接' : isFr ? 'Renvoyer le lien' : 'Resend link')}
             </button>
             <button
               type="button"
               onClick={handleDismissEmailVerify}
               className="p-1 rounded-lg hover:bg-amber-500/20 text-amber-800 dark:text-amber-300 transition-colors cursor-pointer"
-              title={isFr ? 'Masquer le rappel' : 'Dismiss verification reminder'}
-              aria-label={isFr ? 'Masquer le rappel de vérification' : 'Dismiss verification banner'}
+              title={isZh ? '关闭验证提醒' : isFr ? 'Masquer le rappel' : 'Dismiss verification reminder'}
+              aria-label={isZh ? '关闭邮箱验证横幅' : isFr ? 'Masquer le rappel de vérification' : 'Dismiss verification banner'}
             >
               <X className="w-4 h-4" />
             </button>
@@ -1223,12 +1329,14 @@ function PackingAppContent() {
                 <Info className="w-6 h-6" />
               </div>
               <h1 className="text-xl font-black text-slate-900 dark:text-white">
-                {isFr ? 'Vous n’avez plus accès à ce voyage' : 'You no longer have access to this trip'}
+                {isZh ? '您已无权访问此行程' : isFr ? 'Vous n’avez plus accès à ce voyage' : 'You no longer have access to this trip'}
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {isFr
-                  ? 'Ce voyage partagé n’est plus accessible depuis votre compte. L’accès a été révoqué par son propriétaire ou le partage a pris fin.'
-                  : 'This shared trip is no longer available to your account. Access was revoked by the owner or sharing has ended.'}
+                {isZh
+                  ? '此共享行程已无法从您的账户访问，行程所有者已撤销权限或已停止共享。'
+                  : isFr
+                    ? 'Ce voyage partagé n’est plus accessible depuis votre compte. L’accès a été révoqué par son propriétaire ou le partage a pris fin.'
+                    : 'This shared trip is no longer available to your account. Access was revoked by the owner or sharing has ended.'}
               </p>
               <div className="pt-2 flex items-center justify-center">
                 <button
@@ -1236,7 +1344,7 @@ function PackingAppContent() {
                   onClick={handleOpenDashboard}
                   className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer transition-colors"
                 >
-                  {isFr ? 'Retour au tableau de bord' : 'Return to Dashboard'}
+                  {isZh ? '返回控制台' : isFr ? 'Retour au tableau de bord' : 'Return to Dashboard'}
                 </button>
               </div>
             </div>
@@ -1245,12 +1353,14 @@ function PackingAppContent() {
           <div className="max-w-lg mx-auto my-12 px-4">
             <div className="rounded-3xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-900/60 p-8 text-center shadow-xl space-y-4">
               <h1 className="text-xl font-black text-slate-900 dark:text-white">
-                {isFr ? 'Connexion requise pour ce voyage partagé' : 'Sign in to access this shared trip'}
+                {isZh ? '登录以访问此共享行程' : isFr ? 'Connexion requise pour ce voyage partagé' : 'Sign in to access this shared trip'}
               </h1>
               <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                {isFr
-                  ? 'Connectez-vous avec le compte compagnon invité pour vérifier votre accès.'
-                  : 'Sign in with your invited companion account to verify access.'}
+                {isZh
+                  ? '请使用受邀的同行旅客账户登录以验证访问权限。'
+                  : isFr
+                    ? 'Connectez-vous avec le compte compagnon invité pour vérifier votre accès.'
+                    : 'Sign in with your invited companion account to verify access.'}
               </p>
               <div className="pt-2 flex items-center justify-center gap-3">
                 <button
@@ -1262,14 +1372,14 @@ function PackingAppContent() {
                   }}
                   className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer transition-colors"
                 >
-                  {isFr ? 'Se connecter' : 'Log In'}
+                  {isZh ? '登录' : isFr ? 'Se connecter' : 'Log In'}
                 </button>
                 <button
                   type="button"
                   onClick={handleGoHome}
                   className="h-10 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold cursor-pointer"
                 >
-                  {isFr ? 'Accueil' : 'Home'}
+                  {isZh ? '首页' : isFr ? 'Accueil' : 'Home'}
                 </button>
               </div>
             </div>
@@ -1278,7 +1388,7 @@ function PackingAppContent() {
           <div className="max-w-lg mx-auto my-16 px-4">
             <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-8 text-center shadow-sm space-y-2">
               <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
-                {isFr ? 'Vérification de l’accès au voyage partagé…' : 'Verifying shared trip access…'}
+                {isZh ? '正在验证共享行程权限…' : isFr ? 'Vérification de l’accès au voyage partagé…' : 'Verifying shared trip access…'}
               </p>
             </div>
           </div>
@@ -1323,17 +1433,21 @@ function PackingAppContent() {
                   <div className="space-y-2 max-w-2xl">
                     <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-[11px] font-black uppercase tracking-wider text-amber-200">
                       <Users className="w-3.5 h-3.5" />
-                      <span>{isFr ? 'Invitation à un voyage partagé' : 'Shared Trip Invitation Ready'}</span>
+                      <span>{isZh ? '共享行程邀请已就绪' : isFr ? 'Invitation à un voyage partagé' : 'Shared Trip Invitation Ready'}</span>
                     </div>
                     <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-                      {isFr
-                        ? 'Connectez-vous ou créez un compte gratuit pour accepter votre invitation'
-                        : 'Sign in or create a free account to accept your shared trip invitation'}
+                      {isZh
+                        ? '登录或创建免费账户即可接受共享行程邀请'
+                        : isFr
+                          ? 'Connectez-vous ou créez un compte gratuit pour accepter votre invitation'
+                          : 'Sign in or create a free account to accept your shared trip invitation'}
                     </h2>
                     <p className="text-xs sm:text-sm text-purple-100 leading-relaxed">
-                      {isFr
-                        ? 'Utilisez l’adresse courriel exacte qui a reçu le courriel d’invitation. Dès votre connexion, vous pourrez accepter et ouvrir le voyage partagé en un clic.'
-                        : 'Use the exact email address your invitation was sent to. Once signed in, you can accept and open the shared trip in one click.'}
+                      {isZh
+                        ? '请使用收到邀请邮件的同一邮箱登录。登录后即可一键接受并打开共享行程。'
+                        : isFr
+                          ? 'Utilisez l’adresse courriel exacte qui a reçu le courriel d’invitation. Dès votre connexion, vous pourrez accepter et ouvrir le voyage partagé en un clic.'
+                          : 'Use the exact email address your invitation was sent to. Once signed in, you can accept and open the shared trip in one click.'}
                     </p>
                   </div>
                   <div className="flex items-center gap-2.5 flex-wrap shrink-0">
@@ -1346,7 +1460,7 @@ function PackingAppContent() {
                       }}
                       className="h-10 px-5 rounded-xl bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs sm:text-sm shadow-md active:scale-95 transition-all cursor-pointer"
                     >
-                      {isFr ? 'Se connecter pour accepter' : 'Log In to Accept'}
+                      {isZh ? '登录以接受邀请' : isFr ? 'Se connecter pour accepter' : 'Log In to Accept'}
                     </button>
                     <button
                       type="button"
@@ -1357,14 +1471,14 @@ function PackingAppContent() {
                       }}
                       className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm border border-white/25 transition-colors cursor-pointer"
                     >
-                      {isFr ? 'Créer un compte gratuit' : 'Create Free Account'}
+                      {isZh ? '创建免费账户' : isFr ? 'Créer un compte gratuit' : 'Create Free Account'}
                     </button>
                     <button
                       type="button"
                       onClick={clearPendingInvite}
                       className="p-2 rounded-xl text-purple-200 hover:text-white hover:bg-white/15 transition-colors cursor-pointer"
-                      aria-label={isFr ? 'Ignorer l’invitation' : 'Dismiss invitation'}
-                      title={isFr ? 'Ignorer l’invitation' : 'Dismiss invitation'}
+                      aria-label={isZh ? '忽略邀请' : isFr ? 'Ignorer l’invitation' : 'Dismiss invitation'}
+                      title={isZh ? '忽略邀请' : isFr ? 'Ignorer l’invitation' : 'Dismiss invitation'}
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -1463,33 +1577,39 @@ function PackingAppContent() {
               <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
                 <div>
                   <span className="text-[11px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                    {isFr ? 'Calculateurs GateReady authentiques' : 'Real GateReady Calculators'}
+                    {isZh ? '真实可用 GateReady 计算工具' : isFr ? 'Calculateurs GateReady authentiques' : 'Real GateReady Calculators'}
                   </span>
                   <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-                    {isFr
-                      ? 'Poids, liquides et préparation — calculés selon les règles publiées'
-                      : 'Weights, Liquids & Readiness — Computed From Published Rules'}
+                    {isZh
+                      ? '重量、液体与准备度 — 均按航司与安检公开规则实时计算'
+                      : isFr
+                        ? 'Poids, liquides et préparation — calculés selon les règles publiées'
+                        : 'Weights, Liquids & Readiness — Computed From Published Rules'}
                   </h2>
                 </div>
                 <a
                   href={lPath('/airlines/')}
                   className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline shrink-0"
                 >
-                  {isFr ? 'Parcourir 55 compagnies actives (+1 guide archivé) →' : 'Browse 55 Active Airlines (+1 Archived Guide) →'}
+                  {isZh
+                    ? '浏览 55 家在营航司（+1 份归档指南）→'
+                    : isFr
+                      ? 'Parcourir 55 compagnies actives (+1 guide archivé) →'
+                      : 'Browse 55 Active Airlines (+1 Archived Guide) →'}
                 </a>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                 <SmartLuggageScalesPanel
                   linkHref={lPath('/carry-on-checker')}
-                  linkLabel={isFr ? 'Explorer le vérificateur de format cabine' : 'Explore Carry-On Size Checker'}
+                  linkLabel={isZh ? '查看随身行李尺寸检查器' : isFr ? 'Explorer le vérificateur de format cabine' : 'Explore Carry-On Size Checker'}
                 />
                 <TsaCheckerShowcasePanel
                   linkHref={lPath('/tsa-liquids-checker')}
-                  linkLabel={isFr ? 'Essayer le vérificateur TSA / ACSTA 3-1-1' : 'Try the TSA 3-1-1 Checker'}
+                  linkLabel={isZh ? '试用 TSA 3-1-1 液体检查器' : isFr ? 'Essayer le vérificateur TSA / ACSTA 3-1-1' : 'Try the TSA 3-1-1 Checker'}
                 />
                 <DepartureReadinessShowcasePanel
                   onAction={() => handleOpenAddTrip()}
-                  actionLabel={isFr ? 'Créer votre voyage gratuit' : 'Create your free trip'}
+                  actionLabel={isZh ? '创建免费行程' : isFr ? 'Créer votre voyage gratuit' : 'Create your free trip'}
                 />
               </div>
             </section>
@@ -1612,9 +1732,11 @@ function PackingAppContent() {
         onSeePlans={() => {
           setPendingCheckerConfig(null);
           openPaywall(
-            isFr
-              ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.'
-              : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
+            isZh
+              ? '免费方案每个行程支持 1 件托运行李（总计最多 2 件行李）。免费试用全功能 7 天——注册免费账户即自动开启 7 天完整 Platinum 试用，无需信用卡，第 7 天自动恢复为 Free 方案。'
+              : isFr
+                ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.'
+                : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
             { defaultShowPlans: true, context: 'bag_limit' }
           );
         }}
@@ -1728,12 +1850,7 @@ function AppRouter() {
     return <SharedPackingListView token={sharedListToken} />;
   }
 
-  const withoutLang =
-    /^\/fr$/i.test(pathname) || /^\/fr\/$/i.test(pathname)
-      ? '/'
-      : /^\/fr\//i.test(pathname)
-        ? pathname.slice(3)
-        : pathname;
+  const withoutLang = stripLangPrefix(pathname);
   const normalized = (withoutLang.replace(/\/+$/, '') || '/').toLowerCase();
 
   if (normalized === '/about') return <AboutPage />;
@@ -1805,7 +1922,7 @@ function AppRouter() {
   if (normalized === '/outfit-calculator') return <OutfitCalculatorPage />;
   if (normalized === '/terminal-maps' || normalized.startsWith('/terminal-maps/')) {
     if (typeof window !== 'undefined') {
-      window.location.replace(lang === 'fr-CA' ? '/fr/' : '/');
+      window.location.replace(localizePath('/', lang));
     }
     return null;
   }

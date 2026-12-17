@@ -16,14 +16,18 @@ export interface PersonalItemSpec {
   dimsCm: [number, number, number] | null;
   weightLabelEn: string;
   weightLabelFr: string;
+  weightLabelZh: string;
   rawPolicyEn: string;
   rawPolicyFr: string;
+  rawPolicyZh: string;
 }
 
 export const NO_AUDITED_DIMENSIONS_EN =
   "No audited dimensions on file — check the airline's policy directly before travel";
 export const NO_AUDITED_DIMENSIONS_FR =
   'Aucune dimension vérifiée au dossier — consultez directement la politique de la compagnie avant votre départ';
+export const NO_AUDITED_DIMENSIONS_ZH =
+  '暂无已核查尺寸记录 — 出行前请直接向航空公司确认政策';
 
 function roundOneDecimal(val: number): number {
   return Math.round(val * 10) / 10;
@@ -41,7 +45,7 @@ function parseCmTriplet(raw: string): [number, number, number] | null {
   return [parseFloat(m[1]), parseFloat(m[2]), parseFloat(m[3])];
 }
 
-function extractPersonalWeightLabels(guide: AirlineGuideItem): { en: string; fr: string } {
+function extractPersonalWeightLabels(guide: AirlineGuideItem): { en: string; fr: string; zh: string } {
   const p = guide.limits.personalLimit || '';
   const c = guide.limits.carryOnWeightLimit || '';
   const lowerP = p.toLowerCase();
@@ -51,7 +55,8 @@ function extractPersonalWeightLabels(guide: AirlineGuideItem): { en: string; fr:
   if (guide.id === 'aeromexico') {
     return {
       en: '22 lbs (10 kg) Basic / 33 lbs (15 kg) Classic combined cabin pool',
-      fr: '22 lb (10 kg) Basic / 33 lb (15 kg) Classic (total combiné cabine)'
+      fr: '22 lb (10 kg) Basic / 33 lb (15 kg) Classic (total combiné cabine)',
+      zh: 'Basic 合并限重 22 lb (10 kg) / Classic 33 lb (15 kg)'
     };
   }
   if (lowerP.includes('combined') || lowerC.includes('combined')) {
@@ -60,17 +65,19 @@ function extractPersonalWeightLabels(guide: AirlineGuideItem): { en: string; fr:
     if (match) {
       return {
         en: `${match[1]} lbs (${match[2]} kg) combined cabin pool`,
-        fr: `${match[1].replace('.', ',')} lb (${match[2].replace('.', ',')} kg) combinés en cabine`
+        fr: `${match[1].replace('.', ',')} lb (${match[2].replace('.', ',')} kg) combinés en cabine`,
+        zh: `客舱合并限重 ${match[1]} lb (${match[2]} kg)`
       };
     }
   }
 
-  // Direct personal-item weight cap inside personalLimit (e.g., Flair, BA, Etihad, Air India, IndiGo, Turkish, TAP, Wizz, EVA, LOT, LATAM, easyJet)
+  // Direct personal-item weight cap inside personalLimit
   const personalWeightMatch = p.match(/(\d+(?:\.\d+)?)\s*lbs?\s*\(\s*(\d+(?:\.\d+)?)\s*kg\s*\)/i);
   if (personalWeightMatch) {
     return {
       en: `${personalWeightMatch[1]} lbs (${personalWeightMatch[2]} kg) max`,
-      fr: `${personalWeightMatch[1].replace('.', ',')} lb (${personalWeightMatch[2].replace('.', ',')} kg) max.`
+      fr: `${personalWeightMatch[1].replace('.', ',')} lb (${personalWeightMatch[2].replace('.', ',')} kg) max.`,
+      zh: `上限 ${personalWeightMatch[1]} lb (${personalWeightMatch[2]} kg)`
     };
   }
 
@@ -80,18 +87,21 @@ function extractPersonalWeightLabels(guide: AirlineGuideItem): { en: string; fr:
     const lbs = roundOneDecimal(kg * 2.20462);
     return {
       en: `${lbs} lbs (${kg} kg) max`,
-      fr: `${String(lbs).replace('.', ',')} lb (${String(kg).replace('.', ',')} kg) max.`
+      fr: `${String(lbs).replace('.', ',')} lb (${String(kg).replace('.', ',')} kg) max.`,
+      zh: `上限 ${lbs} lb (${kg} kg)`
     };
   }
 
   return {
     en: 'No separate personal-item weight cap published',
-    fr: 'Aucun plafond de poids distinct publié'
+    fr: 'Aucun plafond de poids distinct publié',
+    zh: '未公布单独个人物品限重'
   };
 }
 
 export const PERSONAL_ITEM_SPECS: PersonalItemSpec[] = AIRLINE_GUIDES.map((guide) => {
   const frGuide = getLocalizedAirlineGuide(guide, 'fr-CA');
+  const zhGuide = getLocalizedAirlineGuide(guide, 'zh-Hans');
   const rawPersonal = guide.limits.personalLimit;
   const dimsInRaw = parseInchesTriplet(rawPersonal);
   const dimsCmRaw = parseCmTriplet(rawPersonal);
@@ -130,8 +140,10 @@ export const PERSONAL_ITEM_SPECS: PersonalItemSpec[] = AIRLINE_GUIDES.map((guide
     dimsCm,
     weightLabelEn: weightLabels.en,
     weightLabelFr: weightLabels.fr,
+    weightLabelZh: weightLabels.zh,
     rawPolicyEn: guide.limits.personalLimit,
-    rawPolicyFr: frGuide.limits.personalLimit
+    rawPolicyFr: frGuide.limits.personalLimit,
+    rawPolicyZh: zhGuide.limits.personalLimit
   };
 });
 
@@ -194,7 +206,9 @@ export function formatPersonalItemDims(
   lang: AppLang
 ): string {
   if (!spec.hasDimensions || !spec.dimsIn || !spec.dimsCm) {
-    return lang === 'fr-CA' ? NO_AUDITED_DIMENSIONS_FR : NO_AUDITED_DIMENSIONS_EN;
+    if (lang === 'fr-CA') return NO_AUDITED_DIMENSIONS_FR;
+    if (lang === 'zh-Hans') return NO_AUDITED_DIMENSIONS_ZH;
+    return NO_AUDITED_DIMENSIONS_EN;
   }
   const dims = unit === 'IN' ? spec.dimsIn : spec.dimsCm;
   if (lang === 'fr-CA') {

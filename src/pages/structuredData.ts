@@ -27,6 +27,16 @@ import {
   FLAIR_BAGGAGE_FAQS_FR
 } from '../i18n/faqFr';
 import {
+  MAIN_FAQS_ZH,
+  POPULAR_BAGGAGE_FAQS_ZH,
+  PERSONAL_ITEM_FAQS_ZH,
+  TSA_LIQUIDS_FAQS_ZH,
+  CARRY_ON_FAQS_ZH,
+  PACKING_LIST_7_DAY_FAQS_ZH,
+  OUTFIT_CALCULATOR_FAQS_ZH,
+  FLAIR_BAGGAGE_FAQS_ZH
+} from '../i18n/faqZh';
+import {
   AppLang,
   SITE_ORIGIN,
   getCanonicalPathForLang,
@@ -52,6 +62,16 @@ export const FAQ_BY_PATH_FR: Record<string, PlainFaqItem[]> = {
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_FR,
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_FR,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_FR
+};
+
+export const FAQ_BY_PATH_ZH: Record<string, PlainFaqItem[]> = {
+  '/faq': [...MAIN_FAQS_ZH, ...POPULAR_BAGGAGE_FAQS_ZH],
+  '/tsa-liquids-checker': TSA_LIQUIDS_FAQS_ZH,
+  '/carry-on-checker': CARRY_ON_FAQS_ZH,
+  '/personal-item-checker': PERSONAL_ITEM_FAQS_ZH,
+  '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_ZH,
+  '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_ZH,
+  '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_ZH
 };
 
 /**
@@ -83,6 +103,7 @@ export function buildStructuredDataGraph(
   const airlinesHubUrl = getCanonicalUrl('/airlines/', lang);
   const isUtilityNoindex = normalized === '/dashboard' || normalized === '/return' || normalized === '/404';
   const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
 
   const organizationNode = {
     '@type': 'Organization',
@@ -96,7 +117,7 @@ export function buildStructuredDataGraph(
     contactPoint: {
       '@type': 'ContactPoint',
       email: 'csmappholdings@gmail.com',
-      contactType: isFr ? 'soutien à la clientèle' : 'customer support'
+      contactType: isZh ? '客户支持' : isFr ? 'soutien à la clientèle' : 'customer support'
     }
   };
 
@@ -141,7 +162,40 @@ export function buildStructuredDataGraph(
         description: meta.description,
         inLanguage: lang,
         publisher: { '@id': `${SITE_ORIGIN}/#organization` },
-        step: isFr
+        step: isZh
+          ? [
+              {
+                '@type': 'HowToStep',
+                position: 1,
+                name: '创建行程并设置出发日期',
+                text: '输入行程名称、出发日期和目的地，开启专属出发倒计时与行李打包清单工作区。'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 2,
+                name: '选择出行方式与执飞航空公司',
+                text: '从 55 家现役全球航空公司中选择承运航司与票价类型，自动加载公开尺寸与限重标准。'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 3,
+                name: '添加行李箱并校准空箱自重（皮重）',
+                text: '选择空箱自重（皮重）预设或自定义箱包规格，让系统自动扣除行李箱自身重量。'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 4,
+                name: '软件重量仪表与 TSA / CATSA 3-1-1 液体规则审核',
+                text: '添加物品即可实时估算累计重量，并按出发国家规则核对随身行李液体是否合规。'
+              },
+              {
+                '@type': 'HowToStep',
+                position: 5,
+                name: '查看出发准备度并重新分配行李',
+                text: '通过重新分配行李建议解决超重或超容问题，并打印打包清单或行李防丢二维码标签。'
+              }
+            ]
+          : isFr
           ? [
               {
                 '@type': 'HowToStep',
@@ -238,13 +292,13 @@ export function buildStructuredDataGraph(
       offers: [
         {
           '@type': 'Offer',
-          name: isFr ? 'Free' : 'Free Starter',
+          name: isZh ? 'Free Starter' : isFr ? 'Free' : 'Free Starter',
           price: '0',
           priceCurrency: 'CAD'
         },
         {
           '@type': 'Offer',
-          name: isFr ? 'Silver mensuel' : 'Silver Monthly',
+          name: isZh ? 'Silver 月度方案' : isFr ? 'Silver mensuel' : 'Silver Monthly',
           price: '1.99',
           priceCurrency: 'CAD',
           priceSpecification: {
@@ -256,7 +310,7 @@ export function buildStructuredDataGraph(
         },
         {
           '@type': 'Offer',
-          name: isFr ? 'Gold mensuel' : 'Gold Monthly',
+          name: isZh ? 'Gold 月度方案' : isFr ? 'Gold mensuel' : 'Gold Monthly',
           price: '3.99',
           priceCurrency: 'CAD',
           priceSpecification: {
@@ -268,7 +322,7 @@ export function buildStructuredDataGraph(
         },
         {
           '@type': 'Offer',
-          name: isFr ? 'Platinum mensuel' : 'Platinum Monthly',
+          name: isZh ? 'Platinum 月度方案' : isFr ? 'Platinum mensuel' : 'Platinum Monthly',
           price: '4.99',
           priceCurrency: 'CAD',
           priceSpecification: {
@@ -323,9 +377,11 @@ export function buildStructuredDataGraph(
 
   const faqs = resolvedAirlineGuide
     ? getAirlineGuideFaqs(resolvedAirlineGuide, lang)
-    : isFr
-      ? FAQ_BY_PATH_FR[normalized]
-      : FAQ_BY_PATH[normalized];
+    : isZh
+      ? FAQ_BY_PATH_ZH[normalized]
+      : isFr
+        ? FAQ_BY_PATH_FR[normalized]
+        : FAQ_BY_PATH[normalized];
   if (faqs && faqs.length > 0) {
     graph.push({
       '@type': 'FAQPage',
@@ -351,13 +407,13 @@ export function buildStructuredDataGraph(
         {
           '@type': 'ListItem',
           position: 1,
-          name: isFr ? 'Accueil' : 'Home',
+          name: isZh ? '首页' : isFr ? 'Accueil' : 'Home',
           item: homeUrl
         },
         {
           '@type': 'ListItem',
           position: 2,
-          name: isFr ? 'Compagnies aériennes' : 'Airlines',
+          name: isZh ? '航空公司' : isFr ? 'Compagnies aériennes' : 'Airlines',
           item: airlinesHubUrl
         },
         {
@@ -376,7 +432,7 @@ export function buildStructuredDataGraph(
         {
           '@type': 'ListItem',
           position: 1,
-          name: isFr ? 'Accueil' : 'Home',
+          name: isZh ? '首页' : isFr ? 'Accueil' : 'Home',
           item: homeUrl
         },
         {

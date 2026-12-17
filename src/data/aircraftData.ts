@@ -1,4 +1,5 @@
 import { AppLang } from '../i18n/config';
+import { AIRCRAFT_ZH } from '../i18n/aircraftZh';
 
 export interface AircraftSeatSpecs {
   economyPitch: string;
@@ -46,11 +47,13 @@ export interface AircraftInfo {
 export const CABIN_INTEL_VERIFIED_STAMP = {
   en: 'Reference data verified December 2026',
   fr: 'Données de référence vérifiées en décembre 2026',
+  zh: '参考数据已于 2026 年 12 月核查',
 };
 
 export const CABIN_SEAT_DISCLAIMER = {
   en: 'typical — varies by airline and configuration',
   fr: 'typique — varie selon la compagnie et la configuration',
+  zh: '典型参考值 — 随执飞航司及具体客舱布局而异',
 };
 
 export const AIRCRAFT_DATABASE: AircraftInfo[] = [
@@ -499,6 +502,15 @@ export function findAircraftInfo(query: string): AircraftInfo | null {
 }
 
 export function getAircraftCategoryFr(category: AircraftInfo['category'], lang: AppLang): string {
+  if (lang === 'zh-Hans') {
+    const mapZh: Record<AircraftInfo['category'], string> = {
+      'Narrowbody (Single Aisle)': '窄体客机（单通道）',
+      'Widebody (Twin Aisle)': '宽体客机（双通道）',
+      'Regional Jet': '支线喷气客机',
+      'Turboprop': '涡桨支线客机'
+    };
+    return mapZh[category] || category;
+  }
   if (lang !== 'fr-CA') return category;
   const map: Record<AircraftInfo['category'], string> = {
     'Narrowbody (Single Aisle)': 'Monocouloir (allée centrale unique)',
@@ -876,6 +888,14 @@ const AIRCRAFT_FR: Record<string, Omit<AircraftInfo, 'id' | 'name' | 'manufactur
 };
 
 export function localizeAircraftInfo(ac: AircraftInfo, lang: AppLang): AircraftInfo {
+  if (lang === 'zh-Hans') {
+    const zh = AIRCRAFT_ZH[ac.id];
+    if (!zh) return ac;
+    return {
+      ...ac,
+      ...zh
+    };
+  }
   if (lang !== 'fr-CA') return ac;
   const fr = AIRCRAFT_FR[ac.id];
   if (!fr) return ac;

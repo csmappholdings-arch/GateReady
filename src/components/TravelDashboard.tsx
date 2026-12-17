@@ -52,6 +52,7 @@ import { useSubscription } from '../context/SubscriptionContext';
 import { useLanguage } from '../i18n/LanguageContext';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { TRIAL_CTA_LABEL_ZH, TRIAL_TERMS_EXACT_ZH } from '../i18n/faqZh';
 import { usePacking } from '../context/PackingContext';
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
@@ -115,9 +116,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   const isAccountResolving = Boolean(authLoading || isResolvingTier);
   const { clearDemoData, weightUnit, sharedTrips, selectTrip, refreshSharedTrips } = usePacking();
   const { openWalletModal, accounts: walletAccounts } = useTravelWallet();
-  const { lang, isFr, lPath } = useLanguage();
-  const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
-  const trialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
+  const { lang, isFr, isZh, pick, lPath } = useLanguage();
+  const trialCta = pick(TRIAL_CTA_LABEL, TRIAL_CTA_LABEL_FR, TRIAL_CTA_LABEL_ZH);
+  const trialTerms = pick(TRIAL_TERMS_EXACT, TRIAL_TERMS_EXACT_FR, TRIAL_TERMS_EXACT_ZH);
 
   const [tripToDelete, setTripToDelete] = useState<Trip | null>(null);
   const [shareModalTrip, setShareModalTrip] = useState<Trip | null>(null);
@@ -188,17 +189,21 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
       } else {
         setInviteBannerMsg({
           type: 'success',
-          message: isFr
-            ? `Invitation acceptée ! Vous êtes maintenant synchronisé(e) avec ${invite.ownerName || invite.ownerEmail}. Ses voyages partagés apparaîtront ci-dessous dès qu’il en créera un.`
-            : `Invitation accepted! You are now linked with ${invite.ownerName || invite.ownerEmail}. Their shared trips will appear under Shared Trips automatically.`
+          message: pick(
+            `Invitation accepted! You are now linked with ${invite.ownerName || invite.ownerEmail}. Their shared trips will appear under Shared Trips automatically.`,
+            `Invitation acceptée ! Vous êtes maintenant synchronisé(e) avec ${invite.ownerName || invite.ownerEmail}. Ses voyages partagés apparaîtront ci-dessous dès qu’il en créera un.`,
+            `已接受邀请！您已与 ${invite.ownerName || invite.ownerEmail} 建立关联，其共享行程创建后将自动显示在下方“共享行程”中。`
+          )
         });
       }
     } catch {
       setInviteBannerMsg({
         type: 'error',
-        message: isFr
-          ? 'Impossible d’accepter l’invitation pour le moment. Veuillez réessayer.'
-          : 'Unable to accept this invitation right now. Please try again.'
+        message: pick(
+          'Unable to accept this invitation right now. Please try again.',
+          'Impossible d’accepter l’invitation pour le moment. Veuillez réessayer.',
+          '暂时无法接受此邀请，请重试。'
+        )
       });
     } finally {
       setBusyInviteId(null);
@@ -216,7 +221,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     } catch {
       setInviteBannerMsg({
         type: 'error',
-        message: isFr ? 'Impossible de refuser l’invitation.' : 'Unable to decline this invitation.'
+        message: pick(
+          'Unable to decline this invitation.',
+          'Impossible de refuser l’invitation.',
+          '无法拒绝此邀请。'
+        )
       });
     } finally {
       setBusyInviteId(null);
@@ -247,7 +256,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           daysRemaining: 999, 
           isToday: false, 
           isTomorrow: false,
-          formattedCountdown: isFr ? 'Brouillon' : 'Draft Trip' 
+          formattedCountdown: pick('Draft Trip', 'Brouillon', '行程草稿')
         });
         return;
       }
@@ -271,7 +280,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     past.sort((a, b) => a.daysPassed - b.daysPassed);
 
     return { upcomingTrips: upcoming, pastTrips: past, hasDemoTrip: foundDemo };
-  }, [trips, lang, isFr]);
+  }, [trips, lang, isFr, isZh]);
 
   const primaryTripItem = upcomingTrips[0];
   const primaryTrip = primaryTripItem?.trip;
@@ -347,30 +356,37 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
   const totalBagsCount = trips.reduce((acc, t) => acc + t.bags.length, 0);
   const totalTravelersCount = primaryTrip?.familyMembers?.length || 1;
 
-  const planLimits = (isFr
+  const planLimits = (isZh
     ? {
-        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $ CA/mois)' },
-        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Forfait Silver', nextUpgrade: 'Gold (3,99 $ CA/mois)' },
-        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Forfait Gold (Le plus populaire)', nextUpgrade: 'Platinum (4,99 $ CA/mois)' },
-        PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum', nextUpgrade: null }
-      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $ CA/mois)' }
-    : {
-        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver (CA$1.99/mo)' },
-        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver Plan', nextUpgrade: 'Gold (CA$3.99/mo)' },
-        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Gold Plan (Most Popular)', nextUpgrade: 'Platinum (CA$4.99/mo)' },
+        FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free 免费版', nextUpgrade: 'Silver（CA$1.99/月）' },
+        SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver 方案', nextUpgrade: 'Gold（CA$3.99/月）' },
+        GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Gold 方案（最受欢迎）', nextUpgrade: 'Platinum（CA$4.99/月）' },
         PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum All-Inclusive', nextUpgrade: null }
-      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver (CA$1.99/mo)' });
+      }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Free 免费版', nextUpgrade: 'Silver（CA$1.99/月）' }
+    : isFr
+      ? {
+          FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $ CA/mois)' },
+          SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Forfait Silver', nextUpgrade: 'Gold (3,99 $ CA/mois)' },
+          GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Forfait Gold (Le plus populaire)', nextUpgrade: 'Platinum (4,99 $ CA/mois)' },
+          PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum', nextUpgrade: null }
+        }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Forfait Free', nextUpgrade: 'Silver (1,99 $ CA/mois)' }
+      : {
+          FREE: { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver (CA$1.99/mo)' },
+          SILVER: { travelers: 1, activeTrips: 2, bags: 999, label: 'Silver Plan', nextUpgrade: 'Gold (CA$3.99/mo)' },
+          GOLD: { travelers: 2, activeTrips: 999, bags: 999, label: 'Gold Plan (Most Popular)', nextUpgrade: 'Platinum (CA$4.99/mo)' },
+          PLATINUM: { travelers: 999, activeTrips: 999, bags: 999, label: 'Platinum All-Inclusive', nextUpgrade: null }
+        }[tier] || { travelers: 1, activeTrips: 1, bags: 2, label: 'Free Plan', nextUpgrade: 'Silver (CA$1.99/mo)' });
 
   const getRecTabLabel = (tab: string) => {
-    if (!isFr) return tab;
+    if (!isFr && !isZh) return tab;
     switch (tab) {
-      case 'Overview': return 'Aperçu';
-      case 'Travellers': return 'Voyageurs';
-      case 'Luggage': return 'Bagages';
-      case 'Checklist': return 'Liste de bagages';
-      case 'AirlineRules': return 'Règles';
-      case 'Documents': return 'Documents';
-      case 'Summary': return 'Résumé';
+      case 'Overview': return pick('Overview', 'Aperçu', '概览');
+      case 'Travellers': return pick('Travellers', 'Voyageurs', '同行人');
+      case 'Luggage': return pick('Luggage', 'Bagages', '行李箱');
+      case 'Checklist': return pick('Checklist', 'Liste de bagages', '打包清单');
+      case 'AirlineRules': return pick('AirlineRules', 'Règles', '航司规定');
+      case 'Documents': return pick('Documents', 'Documents', '旅行证件');
+      case 'Summary': return pick('Summary', 'Résumé', '总结');
       default: return tab;
     }
   };
@@ -379,7 +395,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
     <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-10 py-6 sm:py-8 space-y-8 animate-in fade-in duration-200">
       {/* ================= 0. INCOMING COMPANION INVITATIONS & DEEP-LINK DIAGNOSTICS ================= */}
       {user && (incomingInvites.length > 0 || inviteBannerMsg || (pendingInviteId && pendingInspection)) && (
-        <section className="space-y-3" aria-label={isFr ? 'Invitations de compagnons' : 'Companion invitations'}>
+        <section className="space-y-3" aria-label={pick('Companion invitations', 'Invitations de compagnons', '同行伙伴邀请')}>
           {inviteBannerMsg && (
             <div
               role="status"
@@ -401,7 +417,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 type="button"
                 onClick={() => setInviteBannerMsg(null)}
                 className="p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer shrink-0"
-                aria-label={isFr ? 'Fermer' : 'Dismiss'}
+                aria-label={pick('Dismiss', 'Fermer', '关闭')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -417,15 +433,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                   </div>
                   <div>
                     <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                      <span>{isFr ? 'Invitations de voyage partagé en attente' : 'Pending Shared Trip Invitations'}</span>
+                      <span>{pick('Pending Shared Trip Invitations', 'Invitations de voyage partagé en attente', '待处理的共享行程邀请')}</span>
                       <span className="px-2 py-0.5 rounded-full text-[11px] font-black bg-purple-600 text-white">
                         {incomingInvites.length}
                       </span>
                     </h2>
                     <p className="text-xs text-slate-600 dark:text-slate-300">
-                      {isFr
-                        ? 'Acceptez l’invitation pour ouvrir et synchroniser les bagages du groupe en direct.'
-                        : 'Accept an invitation below to open and collaborate live on your companion’s trip.'}
+                      {pick(
+                        'Accept an invitation below to open and collaborate live on your companion’s trip.',
+                        'Acceptez l’invitation pour ouvrir et synchroniser les bagages du groupe en direct.',
+                        '接受下方邀请，即可打开并与同行伙伴实时协同管理行程行李。'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -456,16 +474,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                           )}
                           {isHighlighted && (
                             <span className="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 text-[10px] font-black uppercase">
-                              {isFr ? 'Lien ouvert' : 'From Your Link'}
+                              {pick('From Your Link', 'Lien ouvert', '来自您的链接')}
                             </span>
                           )}
                         </div>
                         <p className="text-xs text-slate-600 dark:text-slate-300 flex items-center gap-1.5">
                           <Mail className="w-3.5 h-3.5 text-purple-600 shrink-0" />
                           <span>
-                            {isFr
-                              ? `Invitation envoyée à ${inv.inviteeEmail}`
-                              : `Invited ${inv.inviteeEmail} to collaborate on shared trips`}
+                            {pick(
+                              `Invited ${inv.inviteeEmail} to collaborate on shared trips`,
+                              `Invitation envoyée à ${inv.inviteeEmail}`,
+                              `已邀请 ${inv.inviteeEmail} 协同管理共享行程`
+                            )}
                           </span>
                         </p>
                       </div>
@@ -480,8 +500,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                           <Check className="w-4 h-4 stroke-[2.5]" />
                           <span>
                             {isBusy
-                              ? (isFr ? 'Synchronisation…' : 'Linking…')
-                              : (isFr ? 'Accepter et ouvrir le voyage' : 'Accept & Open Shared Trip')}
+                              ? pick('Linking…', 'Synchronisation…', '关联中…')
+                              : pick('Accept & Open Shared Trip', 'Accepter et ouvrir le voyage', '接受并打开共享行程')}
                           </span>
                         </button>
                         <button
@@ -490,7 +510,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                           disabled={isBusy}
                           className="h-10 px-3.5 rounded-xl border border-slate-300 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-bold transition-colors disabled:opacity-50 cursor-pointer"
                         >
-                          {isFr ? 'Refuser' : 'Decline'}
+                          {pick('Decline', 'Refuser', '拒绝')}
                         </button>
                       </div>
                     </div>
@@ -507,25 +527,33 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <div className="text-xs sm:text-sm text-amber-950 dark:text-amber-100 space-y-1">
                   <p className="font-black">
                     {pendingInspection.state === 'already_accepted'
-                      ? (isFr ? 'Invitation déjà acceptée' : 'Invitation already accepted')
+                      ? pick('Invitation already accepted', 'Invitation déjà acceptée', '邀请已接受')
                       : pendingInspection.state === 'inactive'
-                        ? (isFr ? 'Cette invitation n’est plus active' : 'This invitation is no longer active')
-                        : (isFr
-                            ? 'Aucune invitation active trouvée pour ce compte'
-                            : 'This invitation link does not match your signed-in email')}
+                        ? pick('This invitation is no longer active', 'Cette invitation n’est plus active', '此邀请已失效')
+                        : pick(
+                            'This invitation link does not match your signed-in email',
+                            'Aucune invitation active trouvée pour ce compte',
+                            '该邀请链接与您当前登录的邮箱不匹配'
+                          )}
                   </p>
                   <p className="text-xs text-amber-800 dark:text-amber-200 leading-relaxed">
                     {pendingInspection.state === 'already_accepted'
-                      ? (isFr
-                          ? 'Vos voyages partagés sont déjà disponibles dans la section Voyages partagés ci-dessous.'
-                          : 'Your shared trips are already available in the Shared Trips section below.')
+                      ? pick(
+                          'Your shared trips are already available in the Shared Trips section below.',
+                          'Vos voyages partagés sont déjà disponibles dans la section Voyages partagés ci-dessous.',
+                          '您的共享行程已显示在下方的“共享行程”栏目中。'
+                        )
                       : pendingInspection.state === 'inactive'
-                        ? (isFr
-                            ? 'Le propriétaire a annulé ou modifié cette invitation, ou celle-ci a déjà été refusée.'
-                            : 'The trip owner revoked this invite or it was already declined.')
-                        : (isFr
-                            ? `Vous êtes connecté(e) avec ${user.email}. Connectez-vous ou créez un compte avec l’adresse courriel exacte qui a reçu l’invitation.`
-                            : `You are signed in as ${user.email}. Please sign in or create an account with the exact email address that received the invitation.`)}
+                        ? pick(
+                            'The trip owner revoked this invite or it was already declined.',
+                            'Le propriétaire a annulé ou modifié cette invitation, ou celle-ci a déjà été refusée.',
+                            '行程创建者已撤销此邀请，或您此前已拒绝该邀请。'
+                          )
+                        : pick(
+                            `You are signed in as ${user.email}. Please sign in or create an account with the exact email address that received the invitation.`,
+                            `Vous êtes connecté(e) avec ${user.email}. Connectez-vous ou créez un compte avec l’adresse courriel exacte qui a reçu l’invitation.`,
+                            `您当前登录的邮箱为 ${user.email}。请使用收到邀请的准确邮箱登录或创建账户。`
+                          )}
                   </p>
                 </div>
               </div>
@@ -540,7 +568,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     className="h-9 px-3.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'Changer de compte' : 'Switch Account'}</span>
+                    <span>{pick('Switch Account', 'Changer de compte', '切换账户')}</span>
                   </button>
                 )}
                 <button
@@ -548,7 +576,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                   onClick={() => onClearPendingInvite?.()}
                   className="h-9 px-3 rounded-xl border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 text-xs font-bold hover:bg-amber-100 dark:hover:bg-amber-900/40 cursor-pointer"
                 >
-                  {isFr ? 'Fermer' : 'Dismiss'}
+                  {pick('Dismiss', 'Fermer', '关闭')}
                 </button>
               </div>
             </div>
@@ -561,27 +589,35 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         <div className="space-y-3 max-w-2xl relative z-10">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[11px] font-bold text-purple-200 border border-white/15">
             <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>{isFr ? 'Centre de commande voyage' : 'Travel Command Center'}</span>
+            <span>{pick('Travel Command Center', 'Centre de commande voyage', '出行指挥中心')}</span>
           </div>
 
           <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
             {authLoading
-              ? isFr
-                ? 'Votre centre de commande voyage GateReady'
-                : 'Your GateReady Travel Command Center'
-              : isFr
-                ? hasCreatedTrips
-                  ? `Bon retour sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
-                  : `Bienvenue sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
-                : hasCreatedTrips
-                  ? `Welcome Back to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`
-                  : `Welcome to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`}
+              ? pick(
+                  'Your GateReady Travel Command Center',
+                  'Votre centre de commande voyage GateReady',
+                  '您的 GateReady 出行指挥中心'
+                )
+              : pick(
+                  hasCreatedTrips
+                    ? `Welcome Back to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`
+                    : `Welcome to GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''}!`,
+                  hasCreatedTrips
+                    ? `Bon retour sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`
+                    : `Bienvenue sur GateReady${user?.displayName ? `, ${user.displayName.split(' ')[0]}` : ''} !`,
+                  hasCreatedTrips
+                    ? `欢迎回到 GateReady${user?.displayName ? `，${user.displayName.split(' ')[0]}` : ''}！`
+                    : `欢迎来到 GateReady${user?.displayName ? `，${user.displayName.split(' ')[0]}` : ''}！`
+                )}
           </h1>
 
           <p className="text-sm sm:text-base text-purple-100/90 font-medium leading-relaxed">
-            {isFr
-              ? 'Préparez votre prochain voyage. Suivez les limites de bagages, déduisez le poids à vide (tare) des valises et vérifiez votre état de préparation.'
-              : "Let's get your next trip ready. Track baggage limits, deduct empty suitcase tare weight, and monitor departure readiness."}
+            {pick(
+              "Let's get your next trip ready. Track baggage limits, deduct empty suitcase tare weight, and monitor departure readiness.",
+              'Préparez votre prochain voyage. Suivez les limites de bagages, déduisez le poids à vide (tare) des valises et vérifiez votre état de préparation.',
+              '开始规划您的下一段旅程。追踪行李限额、扣除空箱自重（皮重）并实时掌握登机准备就绪度。'
+            )}
           </p>
 
           <div className="pt-2 flex items-center gap-3 flex-wrap">
@@ -591,7 +627,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               className="h-10 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-purple-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-md shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
             >
               <Plus className="w-4 h-4 stroke-[3]" />
-              <span>{isFr ? 'Créer mon prochain voyage' : 'Create My Next Trip'}</span>
+              <span>{pick('Create My Next Trip', 'Créer mon prochain voyage', '创建下一个行程')}</span>
             </button>
 
             <button
@@ -600,7 +636,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer border border-white/20"
             >
               <Luggage className="w-4 h-4 text-purple-200" />
-              <span>{isFr ? 'Bibliothèque de bagages' : 'Luggage Library'}</span>
+              <span>{pick('Luggage Library', 'Bibliothèque de bagages', '行李箱库')}</span>
             </button>
 
             <button
@@ -609,7 +645,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer border border-white/20"
             >
               <Scale className="w-4 h-4 text-purple-200" />
-              <span>{isFr ? 'Mes articles' : 'My items'}</span>
+              <span>{pick('My items', 'Mes articles', '我的物品')}</span>
             </button>
 
             {onOpenOnboarding && (
@@ -619,7 +655,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 className="h-10 px-3.5 rounded-xl text-purple-200 hover:text-white hover:bg-white/10 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Guide de démarrage' : 'Onboarding Guide'}</span>
+                <span>{pick('Onboarding Guide', 'Guide de démarrage', '新手引导')}</span>
               </button>
             )}
 
@@ -629,10 +665,10 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 onClick={handleClearDemo}
                 disabled={clearingDemo}
                 className="h-10 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-rose-400/30"
-                title={isFr ? 'Supprimer le voyage exemple et les valises de démonstration' : 'Remove sample demo trip and demo suitcases'}
+                title={pick('Remove sample demo trip and demo suitcases', 'Supprimer le voyage exemple et les valises de démonstration', '移除示例行程与演示行李箱')}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${clearingDemo ? 'animate-spin' : ''}`} />
-                <span>{isFr ? 'Effacer la démo' : 'Clear Demo Data'}</span>
+                <span>{pick('Clear Demo Data', 'Effacer la démo', '清除演示数据')}</span>
               </button>
             )}
           </div>
@@ -645,17 +681,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               <span className="font-black uppercase tracking-wider text-purple-200 text-[10px] flex items-center gap-1.5">
                 <span>
                   {heroIsShared
-                    ? (isFr ? 'Voyage partagé' : 'Shared Trip')
-                    : (isFr ? 'Prochain départ' : 'Next Departure')}
+                    ? pick('Shared Trip', 'Voyage partagé', '共享行程')
+                    : pick('Next Departure', 'Prochain départ', '即将出发')}
                 </span>
                 {heroTrip.isDemo && (
                   <span className="px-1.5 py-0.2 rounded bg-amber-400 text-purple-950 font-black text-[9px]">
-                    {isFr ? 'DÉMO' : 'DEMO'}
+                    {pick('DEMO', 'DÉMO', '示例')}
                   </span>
                 )}
                 {heroIsShared && (
                   <span className="px-1.5 py-0.2 rounded bg-emerald-400 text-emerald-950 font-black text-[9px]">
-                    {isFr ? 'PARTAGÉ' : 'SHARED'}
+                    {pick('SHARED', 'PARTAGÉ', '已共享')}
                   </span>
                 )}
               </span>
@@ -668,7 +704,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               <span className="text-4xl font-black text-white">
                 {heroScore.totalScore}
               </span>
-              <span className="text-sm font-semibold text-purple-200">/ 100 PTS</span>
+              <span className="text-sm font-semibold text-purple-200">{pick('/ 100 PTS', '/ 100 PTS', '/ 100 分')}</span>
             </div>
 
             <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
@@ -681,13 +717,13 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
 
             <div className="text-[11px] text-purple-100 flex items-center justify-between">
-              <span className="truncate">{formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.originCity), lang) || (isFr ? 'Départ' : 'Origin')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.destinationCity), lang) || heroTrip.name}</span>
+              <span className="truncate">{formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.originCity), lang) || pick('Origin', 'Départ', '出发地')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.destinationCity), lang) || heroTrip.name}</span>
               <button
                 type="button"
                 onClick={() => onOpenTripWorkspace(heroTrip, 'Overview')}
                 className="font-bold text-amber-300 hover:underline flex items-center gap-1 shrink-0 ml-2 cursor-pointer"
               >
-                <span>{isFr ? 'Gérer' : 'Manage'}</span>
+                <span>{pick('Manage', 'Gérer', '管理')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
               </button>
             </div>
@@ -695,11 +731,13 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         ) : (
           <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shrink-0 w-full md:w-80 space-y-3 text-center relative z-10">
             <Compass className="w-8 h-8 text-amber-300 mx-auto" />
-            <div className="text-xs font-bold text-white">{isFr ? 'Aucun voyage à venir' : 'No Upcoming Trips Planned'}</div>
+            <div className="text-xs font-bold text-white">{pick('No Upcoming Trips Planned', 'Aucun voyage à venir', '暂无即将出发的行程')}</div>
             <p className="text-[11px] text-purple-200">
-              {isFr
-                ? 'Créez votre premier voyage pour calculer les frais de bagages et préparer vos listes.'
-                : 'Create your first trip to unlock baggage fee calculations and packing checklists.'}
+              {pick(
+                'Create your first trip to unlock baggage fee calculations and packing checklists.',
+                'Créez votre premier voyage pour calculer les frais de bagages et préparer vos listes.',
+                '创建您的第一个行程，即可使用行李费用估算与打包清单功能。'
+              )}
             </p>
             <button
               type="button"
@@ -707,7 +745,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               className="w-full h-8 rounded-lg bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs flex items-center justify-center gap-1 shadow-xs cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5 stroke-[3]" />
-              <span>{isFr ? 'Créer mon premier voyage' : 'Create My First Trip'}</span>
+              <span>{pick('Create My First Trip', 'Créer mon premier voyage', '创建第一个行程')}</span>
             </button>
           </div>
         )}
@@ -720,11 +758,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             <div className="space-y-2">
               <div className="flex items-center gap-2">
                 <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-                  {isFr ? 'Votre forfait actuel' : 'Your Subscription Plan'}
+                  {pick('Your Subscription Plan', 'Votre forfait actuel', '您当前的方案')}
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
                   <span className="w-2 h-2 rounded-full bg-slate-400" />
-                  <span>{isFr ? 'Vérification du forfait…' : 'Checking plan…'}</span>
+                  <span>{pick('Checking plan…', 'Vérification du forfait…', '正在核验方案…')}</span>
                 </span>
               </div>
               <div className="h-3.5 w-64 rounded bg-slate-100 dark:bg-slate-800" />
@@ -736,7 +774,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           <div className="space-y-1.5">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-black uppercase tracking-wider text-slate-500">
-                {isFr ? 'Votre forfait actuel' : 'Your Subscription Plan'}
+                {pick('Your Subscription Plan', 'Votre forfait actuel', '您当前的方案')}
               </span>
               <span className="inline-flex items-center gap-1 text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
                 <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
@@ -745,32 +783,32 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
               {isTrialActive && (
                 <span className="text-xs font-bold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 border border-amber-200 dark:border-amber-800 px-2.5 py-0.5 rounded-full flex items-center gap-1">
-                  <span>⏳ {isFr ? 'Essai Platinum 7 jours' : '7-Day Platinum Trial'} · {trialTimeLeftText}</span>
+                  <span>⏳ {pick('7-Day Platinum Trial', 'Essai Platinum 7 jours', '7 天 Platinum 试用')} · {trialTimeLeftText}</span>
                 </span>
               )}
 
               {isReferralPlatinumActive && (
                 <span className="text-xs font-bold text-fuchsia-700 dark:text-fuchsia-300 bg-fuchsia-50 dark:bg-fuchsia-950/60 border border-fuchsia-200 dark:border-fuchsia-800 px-2.5 py-0.5 rounded-full">
-                  🎁 {isFr ? 'Platinum parrainage' : 'Referral Platinum'} · {referralTimeLeftText}
+                  🎁 {pick('Referral Platinum', 'Platinum parrainage', '推荐奖励 Platinum')} · {referralTimeLeftText}
                 </span>
               )}
             </div>
 
             <div className="flex items-center gap-4 text-xs text-slate-600 dark:text-slate-300 pt-1 flex-wrap">
               <span>
-                <strong>{isFr ? 'Voyageurs :' : 'Travelers:'}</strong> {totalTravelersCount} / {planLimits.travelers === 999 ? (isFr ? 'Illimité' : 'Unlimited') : planLimits.travelers}
+                <strong>{pick('Travelers:', 'Voyageurs :', '出行人数：')}</strong> {totalTravelersCount} / {planLimits.travelers === 999 ? pick('Unlimited', 'Illimité', '不限') : planLimits.travelers}
               </span>
               <span>·</span>
               <span>
-                <strong>{isFr ? 'Voyages actifs :' : 'Active Trips:'}</strong> {activeTripsCount} / {planLimits.activeTrips === 999 ? (isFr ? 'Illimité' : 'Unlimited') : planLimits.activeTrips}
+                <strong>{pick('Active Trips:', 'Voyages actifs :', '进行中行程：')}</strong> {activeTripsCount} / {planLimits.activeTrips === 999 ? pick('Unlimited', 'Illimité', '不限') : planLimits.activeTrips}
               </span>
               <span>·</span>
               <span>
-                <strong>{isFr ? 'Bagages permis :' : 'Bags Allowed:'}</strong> {totalBagsCount} / {planLimits.bags === 999 ? (isFr ? 'Illimité' : 'Unlimited') : `${planLimits.bags} max`}
+                <strong>{pick('Bags Allowed:', 'Bagages permis :', '可添加行李：')}</strong> {totalBagsCount} / {planLimits.bags === 999 ? pick('Unlimited', 'Illimité', '不限') : pick(`${planLimits.bags} max`, `${planLimits.bags} max`, `最多 ${planLimits.bags} 件`)}
               </span>
               <span>·</span>
               <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                ✓ {getCloudSyncLabel(isFr)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', isFr)}
+                ✓ {getCloudSyncLabel(lang)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', lang)}
               </span>
             </div>
           </div>
@@ -784,34 +822,46 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     trackEvent('premium_feature_clicked', { feature: 'plan_card_upgrade', target_tier: planLimits.nextUpgrade });
                     trackEvent('upgrade_button_clicked', { source: 'dashboard_plan_card' });
                     openPaywall(
-                      isFr
-                        ? tier === 'FREE'
-                          ? `Le forfait Free inclut 1 voyage actif et 2 bagages. ${trialCta} — ${trialTerms}`
-                          : `Passez à ${planLimits.nextUpgrade} pour débloquer plus de voyages actifs et le partage de bagages.`
-                        : tier === 'FREE'
+                      pick(
+                        tier === 'FREE'
                           ? `Free plan includes 1 active trip and 2 bags. ${trialCta} — ${trialTerms}`
                           : `Upgrade to ${planLimits.nextUpgrade} for more active trips and companion luggage sharing.`,
+                        tier === 'FREE'
+                          ? `Le forfait Free inclut 1 voyage actif et 2 bagages. ${trialCta} — ${trialTerms}`
+                          : `Passez à ${planLimits.nextUpgrade} pour débloquer plus de voyages actifs et le partage de bagages.`,
+                        tier === 'FREE'
+                          ? `Free 免费版包含 1 个进行中行程和 2 件行李。${trialCta} — ${trialTerms}`
+                          : `升级至 ${planLimits.nextUpgrade}，解锁更多进行中行程及同行伙伴行李共享。`
+                      ),
                       {
                         context: 'plans',
                         userInitiated: true,
                         defaultShowPlans: true,
-                        preValueNotice: isFr
-                          ? 'Terminez d’abord de préparer ce voyage — ou consultez tous les forfaits sur la page Tarifs.'
-                          : 'Finish packing this trip first — or view all plans on the Pricing page.'
+                        preValueNotice: pick(
+                          'Finish packing this trip first — or view all plans on the Pricing page.',
+                          'Terminez d’abord de préparer ce voyage — ou consultez tous les forfaits sur la page Tarifs.',
+                          '您可以先完成当前行程打包 — 或前往价格页面查看全部方案。'
+                        )
                       }
                     );
                   }}
                   className="h-9 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/20 active:scale-95 transition-all cursor-pointer"
                 >
                   <Crown className="w-3.5 h-3.5 text-amber-300" />
-                  <span>{isFr ? (tier === 'FREE' ? 'Essayer 7 jours gratuits' : `Passer à : ${planLimits.nextUpgrade}`) : (tier === 'FREE' ? 'Try 7 days free' : `Upgrade: ${planLimits.nextUpgrade}`)}</span>
+                  <span>
+                    {pick(
+                      tier === 'FREE' ? 'Try 7 days free' : `Upgrade: ${planLimits.nextUpgrade}`,
+                      tier === 'FREE' ? 'Essayer 7 jours gratuits' : `Passer à : ${planLimits.nextUpgrade}`,
+                      tier === 'FREE' ? '免费试用 7 天' : `升级：${planLimits.nextUpgrade}`
+                    )}
+                  </span>
                 </button>
               )}
               <a
                 href={lPath('/pricing')}
                 className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 text-xs font-bold flex items-center transition-colors cursor-pointer"
               >
-                {isFr ? 'Voir tous les forfaits' : 'View All Plans'}
+                {pick('View All Plans', 'Voir tous les forfaits', '查看全部方案')}
               </a>
             </div>
           )}
@@ -824,12 +874,14 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight">
-              {isFr ? 'Outils de voyage rapides' : 'Quick Travel Tools'}
+              {pick('Quick Travel Tools', 'Outils de voyage rapides', '实用出行工具')}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400">
-              {isFr
-                ? 'Accès immédiat aux calculateurs de bagages et outils pratiques de GateReady.'
-                : "Immediate access to GateReady's real luggage calculators and travel tools."}
+              {pick(
+                "Immediate access to GateReady's real luggage calculators and travel tools.",
+                'Accès immédiat aux calculateurs de bagages et outils pratiques de GateReady.',
+                '快速直达 GateReady 真实行李计算器与行前工具箱。'
+              )}
             </p>
           </div>
         </div>
@@ -846,16 +898,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Calculator className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
+                {pick('Baggage Fee Calculator', 'Calculateur de frais de bagages', '行李费用计算器')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? 'Calculez les frais de bagages de cabine et enregistrés pour 55 compagnies aériennes actives (+1 fiche archivée) selon votre classe tarifaire.'
-                  : 'Calculate carry-on and checked luggage fees across 55 active airlines (+1 archived guide) by fare family (Basic Economy, Standard, Flex).'}
+                {pick(
+                  'Calculate carry-on and checked luggage fees across 55 active airlines (+1 archived guide) by fare family (Basic Economy, Standard, Flex).',
+                  'Calculez les frais de bagages de cabine et enregistrés pour 55 compagnies aériennes actives (+1 fiche archivée) selon votre classe tarifaire.',
+                  '按舱位票价类型（如 Basic Economy、Standard、Flex）估算 55 家现役航司（另含 1 份归档参考指南）的随身及托运行李费用。'
+                )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? 'Ouvrir le calculateur' : 'Open Calculator'}</span>
+              <span>{pick('Open Calculator', 'Ouvrir le calculateur', '打开计算器')}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -870,16 +924,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Plane className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Guides de 55 compagnies (+1 archivée)' : '55 Active Airline Guides (+1 Archived)'}
+                {pick('55 Active Airline Guides (+1 Archived)', 'Guides de 55 compagnies (+1 archivée)', '55 家现役航司指南（+1 归档参考）')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? 'Consultez les dimensions des gabarits de cabine, les limites de poids et les barèmes publiés 2026.'
-                  : 'Check published carry-on sizer box dimensions, weight caps, and static published 2026 fee & allowance tables.'}
+                {pick(
+                  'Check published carry-on sizer box dimensions, weight caps, and static published 2026 fee & allowance tables.',
+                  'Consultez les dimensions des gabarits de cabine, les limites de poids et les barèmes publiés 2026.',
+                  '查询公开登机箱测量架尺寸、重量上限及 2026 年公布的行李费用与额度表。'
+                )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? 'Parcourir les guides' : 'Browse Airline Guides'}</span>
+              <span>{pick('Browse Airline Guides', 'Parcourir les guides', '浏览航司指南')}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -894,16 +950,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Luggage className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Bibliothèque de bagages et tare' : 'Luggage Library & Tare Scales'}
+                {pick('Luggage Library & Tare Scales', 'Bibliothèque de bagages et tare', '行李箱库与空箱自重设置')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? 'Soustrayez le poids à vide (tare : 5,5–7,0 lb en cabine, 8,5–10,5 lb enregistré) et calibrez vos valises avant de faire vos bagages.'
-                  : 'Subtract empty suitcase tare weight (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) and calibrate your bags before packing.'}
+                {pick(
+                  'Subtract empty suitcase tare weight (5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) and calibrate your bags before packing.',
+                  'Soustrayez le poids à vide (tare : 5,5–7,0 lb en cabine, 8,5–10,5 lb enregistré) et calibrez vos valises avant de faire vos bagages.',
+                  '在打包前扣除空箱自重（皮重：登机箱 5.5–7.0 磅 / 2.5–3.2 公斤，托运箱 8.5–10.5 磅 / 3.9–4.8 公斤），精准校准每件行李。'
+                )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? 'Gérer mes valises' : 'Manage Luggage Profiles'}</span>
+              <span>{pick('Manage Luggage Profiles', 'Gérer mes valises', '管理我的行李箱档案')}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -918,19 +976,23 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Wallet className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Portefeuille de voyage et PNR' : 'Travel Wallet & PNRs'}
+                {pick('Travel Wallet & PNRs', 'Portefeuille de voyage et PNR', '出行卡包与预订编号')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? 'Conservez vos codes de réservation, numéros de fidélité aérienne et dates d’expiration de passeport hors ligne.'
-                  : 'Store airline reservation codes, frequent flyer accounts, and passport expiry reminders offline.'}
+                {pick(
+                  'Store airline reservation codes, frequent flyer accounts, and passport expiry reminders offline.',
+                  'Conservez vos codes de réservation, numéros de fidélité aérienne et dates d’expiration de passeport hors ligne.',
+                  '离线保存航司预订编号（PNR）、常旅客卡号及护照有效期提醒。'
+                )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
               <span>
-                {isFr
-                  ? `Ouvrir le portefeuille (${walletAccounts.length} enregistré${walletAccounts.length > 1 ? 's' : ''})`
-                  : `Open Travel Wallet (${walletAccounts.length} saved)`}
+                {pick(
+                  `Open Travel Wallet (${walletAccounts.length} saved)`,
+                  `Ouvrir le portefeuille (${walletAccounts.length} enregistré${walletAccounts.length > 1 ? 's' : ''})`,
+                  `打开出行卡包（已存 ${walletAccounts.length} 项）`
+                )}
               </span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
@@ -946,16 +1008,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <ShieldCheck className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Vérificateur entrée et cabine' : 'Carry-On & Entry Quick-Check'}
+                {pick('Carry-On & Entry Quick-Check', 'Vérificateur entrée et cabine', '随身液体与入境速查')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? 'Vérifiez la règle des 6 mois de passeport, les autorisations AVE/ESTA et les règles 3-1-1 de l’ACSTA/TSA sur les liquides.'
-                  : 'Check 6-month passport validity buffers, electronic travel authorizations, and CATSA/TSA liquids rules.'}
+                {pick(
+                  'Check 6-month passport validity buffers, electronic travel authorizations, and CATSA/TSA liquids rules.',
+                  'Vérifiez la règle des 6 mois de passeport, les autorisations AVE/ESTA et les règles 3-1-1 de l’ACSTA/TSA sur les liquides.',
+                  '核查 6 个月护照有效期要求、电子旅行许可（eTA / ESTA / UK ETA）及 CATSA / TSA 液体 3-1-1 规则。'
+                )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? 'Vérifier les exigences' : 'Check Requirements'}</span>
+              <span>{pick('Check Requirements', 'Vérifier les exigences', '核查入境与携带规定')}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -976,19 +1040,23 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <CheckCircle2 className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr ? 'Liste de bagages et préparation' : 'Packing & Departure Checklist'}
+                {pick('Packing & Departure Checklist', 'Liste de bagages et préparation', '打包与行前准备清单')}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? 'Listes personnalisées par voyageur et par valise avec déduction du poids à vide (tare) et rééquilibrage des bagages.'
-                  : 'Customized checklists organized by traveler and suitcase with tare weight subtraction and bag rebalancing.'}
+                {pick(
+                  'Customized checklists organized by traveler and suitcase with tare weight subtraction and bag rebalancing.',
+                  'Listes personnalisées par voyageur et par valise avec déduction du poids à vide (tare) et rééquilibrage des bagages.',
+                  '按同行人与行李箱分类的定制清单，支持空箱皮重扣除与行李配重平衡建议。'
+                )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
               <span>
-                {isFr
-                  ? primaryTrip ? 'Ouvrir la liste active' : 'Créer un voyage pour commencer'
-                  : primaryTrip ? 'Open Active Checklist' : 'Create Trip to Start Checklist'}
+                {pick(
+                  primaryTrip ? 'Open Active Checklist' : 'Create Trip to Start Checklist',
+                  primaryTrip ? 'Ouvrir la liste active' : 'Créer un voyage pour commencer',
+                  primaryTrip ? '打开当前清单' : '创建行程以开始打包'
+                )}
               </span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
@@ -1004,26 +1072,34 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Plane className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr
-                  ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)`
-                  : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}
+                {pick(
+                  `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`,
+                  `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)`,
+                  `客舱机型空间指南（${CABIN_INTEL_FAMILY_COUNT} 类机型）`
+                )}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {isAccountResolving
-                  ? (isFr
-                      ? 'Capacité des coffres à bagages, dimensions des sièges et prises USB/CA.'
-                      : 'Overhead bin space, seat pitch/width, and USB/AC outlets.')
+                  ? pick(
+                      'Overhead bin space, seat pitch/width, and USB/AC outlets.',
+                      'Capacité des coffres à bagages, dimensions des sièges et prises USB/CA.',
+                      '头顶行李架空间、座椅间距/宽度及 USB/AC 充电接口信息。'
+                    )
                   : isPro
-                    ? (isFr
-                        ? `Les ${CABIN_INTEL_FAMILY_COUNT} familles incluses — capacité des coffres, dimensions des sièges et prises USB/CA.`
-                        : `All ${CABIN_INTEL_FAMILY_COUNT} families included — overhead bin space, seat pitch/width, and USB/AC outlets.`)
-                    : (isFr
-                        ? `Capacité des coffres, dimensions des sièges et prises USB/CA. Boeing 737 gratuit ; ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+.`
-                        : `Overhead bin space, seat pitch/width, and USB/AC outlets. Boeing 737 free preview; all ${CABIN_INTEL_FAMILY_COUNT} on Silver+.`)}
+                    ? pick(
+                        `All ${CABIN_INTEL_FAMILY_COUNT} families included — overhead bin space, seat pitch/width, and USB/AC outlets.`,
+                        `Les ${CABIN_INTEL_FAMILY_COUNT} familles incluses — capacité des coffres, dimensions des sièges et prises USB/CA.`,
+                        `全部 ${CABIN_INTEL_FAMILY_COUNT} 类机型均已包含 — 头顶行李架空间、座椅间距/宽度与电源接口详情。`
+                      )
+                    : pick(
+                        `Overhead bin space, seat pitch/width, and USB/AC outlets. Boeing 737 free preview; all ${CABIN_INTEL_FAMILY_COUNT} on Silver+.`,
+                        `Capacité des coffres, dimensions des sièges et prises USB/CA. Boeing 737 gratuit ; ${CABIN_INTEL_FAMILY_COUNT} familles sur Silver+.`,
+                        `头顶行李架空间、座椅尺寸与电源插座。Boeing 737 免费开放；Silver 及以上方案可查全部 ${CABIN_INTEL_FAMILY_COUNT} 类机型。`
+                      )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? 'Consulter les cabines' : 'Open Cabin Intel'}</span>
+              <span>{pick('Open Cabin Intel', 'Consulter les cabines', '查看客舱信息')}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -1038,18 +1114,22 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Wallet className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {isFr
-                  ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
-                  : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
+                {pick(
+                  `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
+                  `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`,
+                  `现金与刷卡指南（${CASH_OR_CARD_COUNTRY_COUNT} 个国家/地区）`
+                )}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-                {isFr
-                  ? 'Acceptation des cartes, comptant quotidien conseillé, pourboires et conseils guichet/DCC — gratuit.'
-                  : 'Card acceptance, daily cash pocket guides, tipping norms, and ATM/DCC traps — free for everyone.'}
+                {pick(
+                  'Card acceptance, daily cash pocket guides, tipping norms, and ATM/DCC traps — free for everyone.',
+                  'Acceptation des cartes, comptant quotidien conseillé, pourboires et conseils guichet/DCC — gratuit.',
+                  '银行卡受理情况、每日备用现金建议、小费习惯及 ATM/DCC 动态货币转换避坑提示 — 免费开放。'
+                )}
               </p>
             </div>
             <div className="pt-2 flex items-center justify-between text-xs font-bold text-purple-600 dark:text-purple-400 border-t border-slate-100 dark:border-slate-800">
-              <span>{isFr ? `Voir les ${CASH_OR_CARD_COUNTRY_COUNT} pays` : `Browse ${CASH_OR_CARD_COUNTRY_COUNT} Countries`}</span>
+              <span>{pick(`Browse ${CASH_OR_CARD_COUNTRY_COUNT} Countries`, `Voir les ${CASH_OR_CARD_COUNTRY_COUNT} pays`, `浏览 ${CASH_OR_CARD_COUNTRY_COUNT} 个国家/地区`)}</span>
               <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-0.5 transition-transform" />
             </div>
           </div>
@@ -1064,15 +1144,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             <div>
               <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                 <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <span>{isFr ? 'Voyages partagés' : 'Shared Trips'}</span>
+                <span>{pick('Shared Trips', 'Voyages partagés', '共享行程')}</span>
                 <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-                  {sharedTrips.length} {isFr ? (sharedTrips.length === 1 ? 'voyage' : 'voyages') : (sharedTrips.length === 1 ? 'Trip' : 'Trips')}
+                  {sharedTrips.length} {pick(sharedTrips.length === 1 ? 'Trip' : 'Trips', sharedTrips.length === 1 ? 'voyage' : 'voyages', '个行程')}
                 </span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {isFr
-                  ? 'Voyages partagés avec vous par vos compagnons pour une préparation en direct.'
-                  : 'Collaborative trips shared with you by your companions.'}
+                {pick(
+                  'Collaborative trips shared with you by your companions.',
+                  'Voyages partagés avec vous par vos compagnons pour une préparation en direct.',
+                  '同行伙伴与您共享的协作行程，可实时同步打包进度。'
+                )}
               </p>
             </div>
           </div>
@@ -1092,8 +1174,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 originLabel && destLabel
                   ? `${originLabel} → ${destLabel}`
                   : destLabel || originLabel || '';
-              const cardTitle = trip.name?.trim() || routeText || (isFr ? 'Voyage partagé' : 'Shared Trip');
-              const ownerLabel = trip.ownerName || trip.ownerEmail || (isFr ? 'Compagnon' : 'Companion');
+              const cardTitle = trip.name?.trim() || routeText || pick('Shared Trip', 'Voyage partagé', '共享行程');
+              const ownerLabel = trip.ownerName || trip.ownerEmail || pick('Companion', 'Compagnon', '同行伙伴');
 
               return (
                 <div
@@ -1112,7 +1194,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               {cardTitle}
                             </h3>
                             <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] shrink-0">
-                              {isFr ? `Partagé par ${ownerLabel}` : `Shared by ${ownerLabel}`}
+                              {pick(`Shared by ${ownerLabel}`, `Partagé par ${ownerLabel}`, `由 ${ownerLabel} 共享`)}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
@@ -1140,18 +1222,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                           <span>
-                            {isFr ? 'Avancement :' : 'Packing Progress:'}{' '}
+                            {pick('Packing Progress:', 'Avancement :', '打包进度：')}{' '}
                             {totalItems > 0
-                              ? isFr
-                                ? `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`
-                                : `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`
-                              : isFr
-                                ? 'Aucun article ajouté'
-                                : 'No items added yet'}
+                              ? pick(
+                                  `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`,
+                                  `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`,
+                                  `已打包 ${packedItems} / ${totalItems} 项（${packingPercent}%）`
+                                )
+                              : pick('No items added yet', 'Aucun article ajouté', '暂未添加物品')}
                           </span>
                         </span>
                         <span className="font-black text-slate-900 dark:text-white">
-                          {isFr ? 'Indice :' : 'Score:'} {score.totalScore}/100
+                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -1163,12 +1245,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Users className="w-3 h-3 text-emerald-600" />
-                          {travelersCount} {isFr ? (travelersCount === 1 ? 'voyageur' : 'voyageurs') : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
+                          {travelersCount} {pick(travelersCount === 1 ? 'Traveler' : 'Travelers', travelersCount === 1 ? 'voyageur' : 'voyageurs', '位同行人')}
                         </span>
                         <span>·</span>
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Luggage className="w-3 h-3 text-emerald-600" />
-                          {bagsCount} {isFr ? (bagsCount === 1 ? 'valise' : 'valises') : (bagsCount === 1 ? 'Suitcase' : 'Suitcases')}
+                          {bagsCount} {pick(bagsCount === 1 ? 'Suitcase' : 'Suitcases', bagsCount === 1 ? 'valise' : 'valises', '件行李箱')}
                         </span>
                       </div>
                     </div>
@@ -1181,21 +1263,21 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         onClick={() => onOpenTripWorkspace(trip, 'Checklist')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Liste' : 'Checklist'}
+                        {pick('Checklist', 'Liste', '清单')}
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'Luggage')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Bagages' : 'Luggage'} ({trip.bags.length})
+                        {pick('Luggage', 'Bagages', '行李箱')} ({trip.bags.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'AirlineRules')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Franchises' : 'Allowances'}
+                        {pick('Allowances', 'Franchises', '限额')}
                       </button>
                     </div>
 
@@ -1204,7 +1286,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       onClick={() => onOpenTripWorkspace(trip, 'Overview')}
                       className="h-8.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
                     >
-                      <span>{isFr ? 'Ouvrir l’espace' : 'Open Workspace'}</span>
+                      <span>{pick('Open Workspace', 'Ouvrir l’espace', '进入工作台')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1222,23 +1304,27 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
               <span>
                 {upcomingTrips.length === 0 && sharedTrips.length > 0
-                  ? (isFr ? 'Vos voyages personnels' : 'Your Personal Trips')
-                  : (isFr ? 'Vos prochains voyages' : 'Your Upcoming Travel')}
+                  ? pick('Your Personal Trips', 'Vos voyages personnels', '您的个人行程')
+                  : pick('Your Upcoming Travel', 'Vos prochains voyages', '您即将出发的行程')}
               </span>
               {(upcomingTrips.length > 0 || sharedTrips.length === 0) && (
                 <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-                  {upcomingTrips.length} {isFr ? (upcomingTrips.length === 1 ? 'voyage' : 'voyages') : (upcomingTrips.length === 1 ? 'Trip' : 'Trips')}
+                  {upcomingTrips.length} {pick(upcomingTrips.length === 1 ? 'Trip' : 'Trips', upcomingTrips.length === 1 ? 'voyage' : 'voyages', '个行程')}
                 </span>
               )}
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {upcomingTrips.length === 0 && sharedTrips.length > 0
-                ? (isFr
-                    ? 'Vous pouvez ouvrir vos voyages partagés ci-dessus ou créer votre propre voyage personnel.'
-                    : 'Open any shared trip above or create your own personal trip anytime.')
-                : (isFr
-                    ? 'Sélectionnez un voyage pour ouvrir son espace de préparation dédié.'
-                    : 'Select a trip to enter the dedicated preparation workspace.')}
+                ? pick(
+                    'Open any shared trip above or create your own personal trip anytime.',
+                    'Vous pouvez ouvrir vos voyages partagés ci-dessus ou créer votre propre voyage personnel.',
+                    '您可以随时打开上方的共享行程，或创建自己的个人行程。'
+                  )
+                : pick(
+                    'Select a trip to enter the dedicated preparation workspace.',
+                    'Sélectionnez un voyage pour ouvrir son espace de préparation dédié.',
+                    '选择一个行程进入专属行前准备空间。'
+                  )}
             </p>
           </div>
 
@@ -1248,7 +1334,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             className="h-8.5 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 cursor-pointer shadow-xs active:scale-95 transition-all"
           >
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
-            <span>{isFr ? 'Ajouter un voyage' : 'Add Trip'}</span>
+            <span>{pick('Add Trip', 'Ajouter un voyage', '添加行程')}</span>
           </button>
         </div>
 
@@ -1257,9 +1343,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           sharedTrips.length > 0 ? (
             <div className="p-5 rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex items-center justify-between gap-4 flex-wrap">
               <p className="text-xs text-slate-600 dark:text-slate-300">
-                {isFr
-                  ? 'Aucun voyage personnel pour l’instant. Vous pouvez créer un voyage séparé pour vos propres déplacements.'
-                  : 'You have not created a separate personal trip yet. Create one whenever you plan solo travel.'}
+                {pick(
+                  'You have not created a separate personal trip yet. Create one whenever you plan solo travel.',
+                  'Aucun voyage personnel pour l’instant. Vous pouvez créer un voyage séparé pour vos propres déplacements.',
+                  '您尚未创建单独的个人行程。计划独自出行时可随时新建。'
+                )}
               </p>
               <button
                 type="button"
@@ -1267,7 +1355,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 className="h-9 px-4 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-700 dark:text-purple-300 font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Créer un voyage personnel' : 'Create My Own Trip'}</span>
+                <span>{pick('Create My Own Trip', 'Créer un voyage personnel', '创建我的行程')}</span>
               </button>
             </div>
           ) : (
@@ -1277,12 +1365,14 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </div>
               <div className="max-w-md mx-auto space-y-1.5">
                 <h3 className="font-black text-base sm:text-lg text-slate-900 dark:text-white">
-                  {isFr ? 'Aucun voyage pour l’instant — prêt pour le départ ?' : 'No Trips Yet — Ready for Your Next Adventure?'}
+                  {pick('No Trips Yet — Ready for Your Next Adventure?', 'Aucun voyage pour l’instant — prêt pour le départ ?', '暂无行程 — 准备好规划下一趟旅程了吗？')}
                 </h3>
                 <p className="text-xs text-slate-500 leading-relaxed">
-                  {isFr
-                    ? 'Créez votre premier voyage pour organiser vos préparatifs, soustraire le poids à vide des valises et vérifier les franchises des transporteurs.'
-                    : 'Create your first trip to start organizing your travel plans, deducting empty suitcase tare, and checking published airline baggage limits.'}
+                  {pick(
+                    'Create your first trip to start organizing your travel plans, deducting empty suitcase tare, and checking published airline baggage limits.',
+                    'Créez votre premier voyage pour organiser vos préparatifs, soustraire le poids à vide des valises et vérifier les franchises des transporteurs.',
+                    '创建您的第一个行程，开始整理行装、扣除空箱皮重并查询公布的航司行李限额。'
+                  )}
                 </p>
               </div>
               <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
@@ -1292,7 +1382,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                   className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm inline-flex items-center gap-2 cursor-pointer shadow-md"
                 >
                   <Plus className="w-4 h-4" />
-                  <span>{isFr ? 'Créer mon premier voyage' : 'Create My First Trip'}</span>
+                  <span>{pick('Create My First Trip', 'Créer mon premier voyage', '创建第一个行程')}</span>
                 </button>
                 {onLoadDemoTrip && (
                   <button
@@ -1300,7 +1390,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     onClick={onLoadDemoTrip}
                     className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs cursor-pointer"
                   >
-                    {isFr ? 'Commencer avec un voyage exemple' : 'Start with a sample trip'}
+                    {pick('Start with a sample trip', 'Commencer avec un voyage exemple', '先体验示例行程')}
                   </button>
                 )}
               </div>
@@ -1346,7 +1436,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               originLabel && destLabel
                                 ? `${originLabel} → ${destLabel}`
                                 : destLabel || originLabel || '';
-                            const cardTitle = trip.name?.trim() || routeText || (isFr ? 'Voyage sans titre' : 'Untitled Trip');
+                            const cardTitle = trip.name?.trim() || routeText || pick('Untitled Trip', 'Voyage sans titre', '未命名行程');
                             return (
                               <>
                                 <div className="flex items-center gap-2">
@@ -1355,7 +1445,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                                   </h3>
                                   {trip.isDemo && (
                                     <span className="px-1.5 py-0.2 rounded bg-amber-400 text-purple-950 font-black text-[9px] shrink-0">
-                                      {isFr ? 'Voyage exemple' : 'Sample trip'}
+                                      {pick('Sample trip', 'Voyage exemple', '示例行程')}
                                     </span>
                                   )}
                                 </div>
@@ -1392,7 +1482,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         </span>
                         {trip.departureDate && (
                           <p className="text-[10px] text-slate-400 mt-1">
-                            {trip.departureDate} {trip.departureTime ? `${isFr ? 'à' : 'at'} ${trip.departureTime}` : ''}
+                            {trip.departureDate} {trip.departureTime ? `${pick('at', 'à', '')} ${trip.departureTime}` : ''}
                           </p>
                         )}
                       </div>
@@ -1404,18 +1494,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-purple-600" />
                           <span>
-                            {isFr ? 'Avancement :' : 'Packing Progress:'}{' '}
+                            {pick('Packing Progress:', 'Avancement :', '打包进度：')}{' '}
                             {totalItems > 0
-                              ? isFr
-                                ? `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`
-                                : `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`
-                              : isFr
-                                ? 'Aucun article ajouté'
-                                : 'No items added yet'}
+                              ? pick(
+                                  `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`,
+                                  `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`,
+                                  `已打包 ${packedItems} / ${totalItems} 项（${packingPercent}%）`
+                                )
+                              : pick('No items added yet', 'Aucun article ajouté', '暂未添加物品')}
                           </span>
                         </span>
                         <span className="font-black text-slate-900 dark:text-white">
-                          {isFr ? 'Indice :' : 'Score:'} {score.totalScore}/100
+                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100
                         </span>
                       </div>
 
@@ -1432,25 +1522,25 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Users className="w-3 h-3 text-purple-600" />
-                          {travelersCount} {isFr ? (travelersCount === 1 ? 'voyageur' : 'voyageurs') : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
+                          {travelersCount} {pick(travelersCount === 1 ? 'Traveler' : 'Travelers', travelersCount === 1 ? 'voyageur' : 'voyageurs', '位同行人')}
                         </span>
                         <span>·</span>
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Luggage className="w-3 h-3 text-purple-600" />
-                          {bagsCount} {isFr ? (bagsCount === 1 ? 'valise' : 'valises') : (bagsCount === 1 ? 'Suitcase' : 'Suitcases')}
+                          {bagsCount} {pick(bagsCount === 1 ? 'Suitcase' : 'Suitcases', bagsCount === 1 ? 'valise' : 'valises', '件行李箱')}
                         </span>
                         <span>·</span>
                         {hasOverweight ? (
                           <span className="inline-flex items-center gap-1 text-rose-600 dark:text-rose-400 font-bold">
-                            <AlertCircle className="w-3 h-3" /> {isFr ? 'Dépasse la limite de poids' : 'Exceeds Weight Limit'}
+                            <AlertCircle className="w-3 h-3" /> {pick('Exceeds Weight Limit', 'Dépasse la limite de poids', '超出重量限额')}
                           </span>
                         ) : hasApproaching ? (
                           <span className="inline-flex items-center gap-1 text-amber-600 font-bold">
-                            <AlertCircle className="w-3 h-3" /> {isFr ? 'Près de la limite' : 'Approaching Limit'}
+                            <AlertCircle className="w-3 h-3" /> {pick('Approaching Limit', 'Près de la limite', '接近重量上限')}
                           </span>
                         ) : (
                           <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-bold">
-                            <Check className="w-3 h-3" /> {isFr ? 'Tous les bagages conformes' : 'All Bags Within Limits'}
+                            <Check className="w-3 h-3" /> {pick('All Bags Within Limits', 'Tous les bagages conformes', '全部行李均未超重')}
                           </span>
                         )}
                       </div>
@@ -1465,21 +1555,21 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         onClick={() => onOpenTripWorkspace(trip, 'Checklist')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Liste' : 'Checklist'}
+                        {pick('Checklist', 'Liste', '清单')}
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'Luggage')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Bagages' : 'Luggage'} ({trip.bags.length})
+                        {pick('Luggage', 'Bagages', '行李箱')} ({trip.bags.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'AirlineRules')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Franchises' : 'Allowances'}
+                        {pick('Allowances', 'Franchises', '限额')}
                       </button>
                     </div>
 
@@ -1489,16 +1579,16 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         onClick={() => setShareModalTrip(trip)}
                         data-testid="dashboard-share-trip-btn"
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 dark:hover:bg-purple-900/60 transition-colors cursor-pointer flex items-center gap-1"
-                        title={isFr ? 'Partager ou envoyer la liste sans connexion' : 'Share or email list without signing in'}
+                        title={pick('Share or email list without signing in', 'Partager ou envoyer la liste sans connexion', '无需登录即可分享或通过邮件发送清单')}
                       >
                         <Share2 className="w-3.5 h-3.5" />
-                        <span>{isFr ? 'Partager' : 'Share'}</span>
+                        <span>{pick('Share', 'Partager', '分享')}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setTripToDelete(trip)}
                         className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                        title={isFr ? 'Supprimer le voyage' : 'Delete Trip'}
+                        title={pick('Delete Trip', 'Supprimer le voyage', '删除行程')}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -1508,7 +1598,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         onClick={() => onOpenTripWorkspace(trip, 'Overview')}
                         className="h-8.5 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
                       >
-                        <span>{isFr ? 'Ouvrir l’espace' : 'Open Workspace'}</span>
+                        <span>{pick('Open Workspace', 'Ouvrir l’espace', '进入工作台')}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -1527,15 +1617,17 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             <div>
               <h2 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
                 <Users className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                <span>{isFr ? 'Voyages partagés' : 'Shared Trips'}</span>
+                <span>{pick('Shared Trips', 'Voyages partagés', '共享行程')}</span>
                 <span className="text-xs font-black px-2.5 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300">
-                  {sharedTrips.length} {isFr ? (sharedTrips.length === 1 ? 'voyage' : 'voyages') : (sharedTrips.length === 1 ? 'Trip' : 'Trips')}
+                  {sharedTrips.length} {pick(sharedTrips.length === 1 ? 'Trip' : 'Trips', sharedTrips.length === 1 ? 'voyage' : 'voyages', '个行程')}
                 </span>
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                {isFr
-                  ? 'Voyages partagés avec vous par vos compagnons pour une préparation en direct.'
-                  : 'Collaborative trips shared with you by your companions.'}
+                {pick(
+                  'Collaborative trips shared with you by your companions.',
+                  'Voyages partagés avec vous par vos compagnons pour une préparation en direct.',
+                  '同行伙伴与您共享的协作行程，可实时同步打包进度。'
+                )}
               </p>
             </div>
           </div>
@@ -1555,8 +1647,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 originLabel && destLabel
                   ? `${originLabel} → ${destLabel}`
                   : destLabel || originLabel || '';
-              const cardTitle = trip.name?.trim() || routeText || (isFr ? 'Voyage partagé' : 'Shared Trip');
-              const ownerLabel = trip.ownerName || trip.ownerEmail || (isFr ? 'Compagnon' : 'Companion');
+              const cardTitle = trip.name?.trim() || routeText || pick('Shared Trip', 'Voyage partagé', '共享行程');
+              const ownerLabel = trip.ownerName || trip.ownerEmail || pick('Companion', 'Compagnon', '同行伙伴');
 
               return (
                 <div
@@ -1575,7 +1667,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               {cardTitle}
                             </h3>
                             <span className="px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/80 text-emerald-800 dark:text-emerald-300 font-bold text-[10px] shrink-0">
-                              {isFr ? `Partagé par ${ownerLabel}` : `Shared by ${ownerLabel}`}
+                              {pick(`Shared by ${ownerLabel}`, `Partagé par ${ownerLabel}`, `由 ${ownerLabel} 共享`)}
                             </span>
                           </div>
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
@@ -1603,18 +1695,18 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         <span className="font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                           <span>
-                            {isFr ? 'Avancement :' : 'Packing Progress:'}{' '}
+                            {pick('Packing Progress:', 'Avancement :', '打包进度：')}{' '}
                             {totalItems > 0
-                              ? isFr
-                                ? `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`
-                                : `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`
-                              : isFr
-                                ? 'Aucun article ajouté'
-                                : 'No items added yet'}
+                              ? pick(
+                                  `${packedItems} of ${totalItems} ${totalItems === 1 ? 'item' : 'items'} (${packingPercent}%)`,
+                                  `${packedItems} sur ${totalItems} ${totalItems === 1 ? 'article' : 'articles'} (${packingPercent} %)`,
+                                  `已打包 ${packedItems} / ${totalItems} 项（${packingPercent}%）`
+                                )
+                              : pick('No items added yet', 'Aucun article ajouté', '暂未添加物品')}
                           </span>
                         </span>
                         <span className="font-black text-slate-900 dark:text-white">
-                          {isFr ? 'Indice :' : 'Score:'} {score.totalScore}/100
+                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -1626,12 +1718,12 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       <div className="flex items-center gap-2 pt-1 text-[11px] text-slate-600 dark:text-slate-300 flex-wrap">
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Users className="w-3 h-3 text-emerald-600" />
-                          {travelersCount} {isFr ? (travelersCount === 1 ? 'voyageur' : 'voyageurs') : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
+                          {travelersCount} {pick(travelersCount === 1 ? 'Traveler' : 'Travelers', travelersCount === 1 ? 'voyageur' : 'voyageurs', '位同行人')}
                         </span>
                         <span>·</span>
                         <span className="inline-flex items-center gap-1 font-semibold">
                           <Luggage className="w-3 h-3 text-emerald-600" />
-                          {bagsCount} {isFr ? (bagsCount === 1 ? 'valise' : 'valises') : (bagsCount === 1 ? 'Suitcase' : 'Suitcases')}
+                          {bagsCount} {pick(bagsCount === 1 ? 'Suitcase' : 'Suitcases', bagsCount === 1 ? 'valise' : 'valises', '件行李箱')}
                         </span>
                       </div>
                     </div>
@@ -1644,21 +1736,21 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                         onClick={() => onOpenTripWorkspace(trip, 'Checklist')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Liste' : 'Checklist'}
+                        {pick('Checklist', 'Liste', '清单')}
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'Luggage')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Bagages' : 'Luggage'} ({trip.bags.length})
+                        {pick('Luggage', 'Bagages', '行李箱')} ({trip.bags.length})
                       </button>
                       <button
                         type="button"
                         onClick={() => onOpenTripWorkspace(trip, 'AirlineRules')}
                         className="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-600 hover:bg-purple-50 dark:hover:bg-purple-950/60 transition-colors cursor-pointer"
                       >
-                        {isFr ? 'Franchises' : 'Allowances'}
+                        {pick('Allowances', 'Franchises', '限额')}
                       </button>
                     </div>
 
@@ -1667,7 +1759,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       onClick={() => onOpenTripWorkspace(trip, 'Overview')}
                       className="h-8.5 px-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs flex items-center gap-1 shadow-sm active:scale-95 transition-all cursor-pointer"
                     >
-                      <span>{isFr ? 'Ouvrir l’espace' : 'Open Workspace'}</span>
+                      <span>{pick('Open Workspace', 'Ouvrir l’espace', '进入工作台')}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   </div>
@@ -1686,19 +1778,23 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
                 <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
                 <span>
-                  {isFr
-                    ? `Prochaines actions recommandées pour ${primaryTrip.name}`
-                    : `Recommended Next Actions for ${primaryTrip.name}`}
+                  {pick(
+                    `Recommended Next Actions for ${primaryTrip.name}`,
+                    `Prochaines actions recommandées pour ${primaryTrip.name}`,
+                    `“${primaryTrip.name}”的推荐下一步操作`
+                  )}
                 </span>
               </h3>
               <p className="text-xs text-slate-500">
-                {isFr
-                  ? 'Complétez ces étapes prioritaires pour porter votre indice de préparation à 100 %.'
-                  : 'Complete these high-priority steps to raise your Travel Readiness Score to 100%.'}
+                {pick(
+                  'Complete these high-priority steps to raise your Travel Readiness Score to 100%.',
+                  'Complétez ces étapes prioritaires pour porter votre indice de préparation à 100 %.',
+                  '完成这些高优先级步骤，将您的出行准备就绪度提升至 100%。'
+                )}
               </p>
             </div>
             <span className="text-[10px] font-black uppercase tracking-wider px-2.5 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300">
-              {primaryScore.recommendedNextActions.length} {isFr ? 'en attente' : 'Pending'}
+              {primaryScore.recommendedNextActions.length} {pick('Pending', 'en attente', '项待处理')}
             </span>
           </div>
 
@@ -1714,9 +1810,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                     <span className={`text-[9px] font-black uppercase tracking-wider px-2 py-0.2 rounded ${
                       rec.priority === 'HIGH' ? 'bg-rose-100 text-rose-700' : 'bg-purple-100 text-purple-700'
                     }`}>
-                      {isFr
-                        ? `Priorité ${rec.priority === 'HIGH' ? 'haute' : rec.priority === 'MEDIUM' ? 'moyenne' : 'basse'}`
-                        : `${rec.priority} Priority`}
+                      {pick(
+                        `${rec.priority} Priority`,
+                        `Priorité ${rec.priority === 'HIGH' ? 'haute' : rec.priority === 'MEDIUM' ? 'moyenne' : 'basse'}`,
+                        `${rec.priority === 'HIGH' ? '高' : rec.priority === 'MEDIUM' ? '中' : '低'}优先级`
+                      )}
                     </span>
                     <span className="text-[10px] font-bold text-slate-400 group-hover:text-purple-600 transition-colors">
                       {getRecTabLabel(rec.targetTab)}
@@ -1749,7 +1847,13 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             className="flex items-center gap-2 text-xs font-bold text-slate-500 hover:text-slate-900 dark:hover:text-white cursor-pointer select-none"
           >
             <ChevronDown className={`w-4 h-4 transition-transform ${showPastTrips ? 'rotate-180' : ''}`} />
-            <span>{isFr ? `Voyages passés (${pastTrips.length})` : `Past Departed Trips (${pastTrips.length})`}</span>
+            <span>
+              {pick(
+                `Past Departed Trips (${pastTrips.length})`,
+                `Voyages passés (${pastTrips.length})`,
+                `已出发 / 历史行程（${pastTrips.length}）`
+              )}
+            </span>
           </button>
 
           {showPastTrips && (
@@ -1764,11 +1868,22 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       {trip.name}
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      {isFr ? `Parti (${trip.departureDate || 'passé'})` : `Departed ${trip.departureDate || 'past'}`}
+                      {pick(
+                        `Departed ${trip.departureDate || 'past'}`,
+                        `Parti (${trip.departureDate || 'passé'})`,
+                        `已出发（${trip.departureDate || '已结束'}）`
+                      )}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500">
-                    {trip.companyName} · {trip.bags.length} {isFr ? (trip.bags.length === 1 ? 'bagage' : 'bagages') : (trip.bags.length === 1 ? 'bag' : 'bags')} · {trip.bags.flatMap((b) => b.items).length} {isFr ? (trip.bags.flatMap((b) => b.items).length === 1 ? 'article' : 'articles') : (trip.bags.flatMap((b) => b.items).length === 1 ? 'item' : 'items')}
+                    {trip.companyName} · {trip.bags.length}{' '}
+                    {pick(trip.bags.length === 1 ? 'bag' : 'bags', trip.bags.length === 1 ? 'bagage' : 'bagages', '件行李')} ·{' '}
+                    {trip.bags.flatMap((b) => b.items).length}{' '}
+                    {pick(
+                      trip.bags.flatMap((b) => b.items).length === 1 ? 'item' : 'items',
+                      trip.bags.flatMap((b) => b.items).length === 1 ? 'article' : 'articles',
+                      '项物品'
+                    )}
                   </p>
                   <div className="pt-2 flex items-center justify-between">
                     <button
@@ -1776,7 +1891,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       onClick={() => onOpenTripWorkspace(trip, 'Overview')}
                       className="text-purple-600 dark:text-purple-400 font-bold hover:underline"
                     >
-                      {isFr ? 'Voir la fiche du voyage' : 'View Trip Record'}
+                      {pick('View Trip Record', 'Voir la fiche du voyage', '查看行程记录')}
                     </button>
                     <button
                       type="button"
@@ -1803,19 +1918,25 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </div>
               <div>
                 <h3 className="font-black text-sm text-slate-900 dark:text-white">
-                  {isFr ? `Supprimer « ${tripToDelete.name} » ?` : <>Delete &ldquo;{tripToDelete.name}&rdquo;?</>}
+                  {pick(
+                    <>Delete &ldquo;{tripToDelete.name}&rdquo;?</>,
+                    <>Supprimer « {tripToDelete.name} » ?</>,
+                    <>确认删除“{tripToDelete.name}”吗？</>
+                  )}
                 </h3>
                 <p className="text-[11px] text-slate-500">
                   {(() => {
                     const allDeleteItems = tripToDelete.bags.flatMap((b) => b.items || []);
                     const packedDeleteCount = allDeleteItems.filter((i) => i.isPacked).length;
-                    return isFr ? (
-                      <>
-                        Ce voyage contient {tripToDelete.bags.length} {tripToDelete.bags.length === 1 ? 'bagage' : 'bagages'} et {packedDeleteCount} {packedDeleteCount === 1 ? 'article emballé' : 'articles emballés'} ({allDeleteItems.length} au total).
-                      </>
-                    ) : (
+                    return pick(
                       <>
                         This trip contains {tripToDelete.bags.length} {tripToDelete.bags.length === 1 ? 'bag' : 'bags'} and {packedDeleteCount} {packedDeleteCount === 1 ? 'packed item' : 'packed items'} ({allDeleteItems.length} total).
+                      </>,
+                      <>
+                        Ce voyage contient {tripToDelete.bags.length} {tripToDelete.bags.length === 1 ? 'bagage' : 'bagages'} et {packedDeleteCount} {packedDeleteCount === 1 ? 'article emballé' : 'articles emballés'} ({allDeleteItems.length} au total).
+                      </>,
+                      <>
+                        此行程包含 {tripToDelete.bags.length} 件行李及 {packedDeleteCount} 项已打包物品（共 {allDeleteItems.length} 项）。
                       </>
                     );
                   })()}
@@ -1824,9 +1945,11 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              {isFr
-                ? 'Voulez-vous vraiment supprimer ce voyage ? Tous les réglages de tare, articles emballés et vérifications de documents pour ce voyage seront supprimés.'
-                : 'Are you sure you want to delete this trip? All baggage tare settings, packed items, and travel document checks for this trip will be removed.'}
+              {pick(
+                'Are you sure you want to delete this trip? All baggage tare settings, packed items, and travel document checks for this trip will be removed.',
+                'Voulez-vous vraiment supprimer ce voyage ? Tous les réglages de tare, articles emballés et vérifications de documents pour ce voyage seront supprimés.',
+                '确定要删除此行程吗？该行程下的所有行李皮重设置、已打包物品与旅行证件核查记录将被永久清除。'
+              )}
             </p>
 
             <div className="flex items-center justify-end gap-2 pt-2">
@@ -1835,7 +1958,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 onClick={() => setTripToDelete(null)}
                 className="h-9 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 cursor-pointer"
               >
-                {isFr ? 'Annuler' : 'Cancel'}
+                {pick('Cancel', 'Annuler', '取消')}
               </button>
               <button
                 type="button"
@@ -1846,7 +1969,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 }}
                 className="h-9 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs cursor-pointer"
               >
-                {isFr ? 'Confirmer la suppression' : 'Confirm Delete'}
+                {pick('Confirm Delete', 'Confirmer la suppression', '确认删除')}
               </button>
             </div>
           </div>

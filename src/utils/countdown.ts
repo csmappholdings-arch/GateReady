@@ -39,6 +39,7 @@ export function computeDepartureCountdown(
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
   const isFr = activeLang === 'fr-CA';
+  const isZh = activeLang === 'zh-Hans';
 
   if (!departureDate) {
     return {
@@ -46,7 +47,7 @@ export function computeDepartureCountdown(
       isToday: false,
       isTomorrow: false,
       isPast: false,
-      formattedCountdown: isFr ? 'Aucun départ défini' : 'No departure set'
+      formattedCountdown: isZh ? '尚未设置出发日期' : isFr ? 'Aucun départ défini' : 'No departure set'
     };
   }
 
@@ -59,9 +60,11 @@ export function computeDepartureCountdown(
       isToday: false,
       isTomorrow: false,
       isPast: true,
-      formattedCountdown: isFr
-        ? `Départ il y a ${abs} jour${abs === 1 ? '' : 's'}`
-        : `Departed ${abs} day${abs === 1 ? '' : 's'} ago`
+      formattedCountdown: isZh
+        ? `已于 ${abs} 天前出发`
+        : isFr
+          ? `Départ il y a ${abs} jour${abs === 1 ? '' : 's'}`
+          : `Departed ${abs} day${abs === 1 ? '' : 's'} ago`
     };
   }
 
@@ -71,7 +74,7 @@ export function computeDepartureCountdown(
       isToday: true,
       isTomorrow: false,
       isPast: false,
-      formattedCountdown: isFr ? 'DÉPART AUJOURD’HUI' : 'DEPARTING TODAY'
+      formattedCountdown: isZh ? '今日出发' : isFr ? 'DÉPART AUJOURD’HUI' : 'DEPARTING TODAY'
     };
   }
 
@@ -81,7 +84,7 @@ export function computeDepartureCountdown(
       isToday: false,
       isTomorrow: true,
       isPast: false,
-      formattedCountdown: isFr ? '1 JOUR AVANT LE DÉPART' : '1 DAY UNTIL DEPARTURE'
+      formattedCountdown: isZh ? '距出发还有 1 天' : isFr ? '1 JOUR AVANT LE DÉPART' : '1 DAY UNTIL DEPARTURE'
     };
   }
 
@@ -90,6 +93,10 @@ export function computeDepartureCountdown(
     isToday: false,
     isTomorrow: false,
     isPast: false,
-    formattedCountdown: isFr ? `${days} JOURS AVANT LE DÉPART` : `${days} DAYS UNTIL DEPARTURE`
+    formattedCountdown: isZh
+      ? `距出发还有 ${days} 天`
+      : isFr
+        ? `${days} JOURS AVANT LE DÉPART`
+        : `${days} DAYS UNTIL DEPARTURE`
   };
 }

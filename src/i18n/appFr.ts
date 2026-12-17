@@ -4,6 +4,14 @@ import { CarSpaceCapacity, getDefaultChecklistForMode, tsa311Rules } from '../da
 import { PLAN_DEFINITIONS, PlanDefinition } from '../data/planEntitlements';
 import { ResolvedEntryRequirement } from '../data/entryRequirementsData';
 import { AIRLINE_LIMITS_FR, formatVerifiedDateFr } from './airlinesFr';
+import {
+  PLAN_DEFINITIONS_ZH,
+  CAR_CAPACITIES_ZH,
+  tsa311RulesZh,
+  localizeAllowanceLimitZh,
+  getDefaultChecklistForModeZh,
+  localizeEntryRequirementZh
+} from './appZh';
 
 export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', PlanDefinition> = {
   FREE: {
@@ -78,6 +86,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
 export function getPlanDefinitionsForLang(
   lang: AppLang
 ): Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', PlanDefinition> {
+  if (lang === 'zh-Hans') return PLAN_DEFINITIONS_ZH;
   return lang === 'fr-CA' ? PLAN_DEFINITIONS_FR : PLAN_DEFINITIONS;
 }
 
@@ -184,6 +193,7 @@ const OTHER_LIMITS_FR: Record<
 
 export function localizeAllowanceLimit(limit: BaggageLimitInfo, lang: AppLang): BaggageLimitInfo {
   if (lang === 'en-CA') return limit;
+  if (lang === 'zh-Hans') return localizeAllowanceLimitZh(limit);
   const fr = AIRLINE_LIMITS_FR[limit.id] || OTHER_LIMITS_FR[limit.id];
   if (!fr) return limit;
   return {
@@ -248,6 +258,7 @@ export const CAR_CAPACITIES_FR: CarSpaceCapacity[] = [
 ];
 
 export function localizeCarCapacities(lang: AppLang, raw: CarSpaceCapacity[]): CarSpaceCapacity[] {
+  if (lang === 'zh-Hans') return CAR_CAPACITIES_ZH;
   return lang === 'fr-CA' ? CAR_CAPACITIES_FR : raw;
 }
 
@@ -266,12 +277,16 @@ export const tsa311RulesFr = {
 };
 
 export function getTsa311RulesForLang(lang: AppLang) {
+  if (lang === 'zh-Hans') return tsa311RulesZh;
   return lang === 'fr-CA' ? tsa311RulesFr : tsa311Rules;
 }
 
 export function getDefaultChecklistForModeLocalized(travelType: TravelType, lang: AppLang): GateCheckItem[] {
   if (lang === 'en-CA') {
     return getDefaultChecklistForMode(travelType);
+  }
+  if (lang === 'zh-Hans') {
+    return getDefaultChecklistForModeZh(travelType);
   }
   const ts = Date.now();
   switch (travelType) {
@@ -820,6 +835,7 @@ const ENTRY_NOTES_EXACT_FR: Record<string, string> = {
 
 export function localizeEntryRequirement(res: ResolvedEntryRequirement, lang: AppLang): ResolvedEntryRequirement {
   if (lang === 'en-CA') return res;
+  if (lang === 'zh-Hans') return localizeEntryRequirementZh(res);
 
   const translateRule = (txt: string): string => {
     const exact = ENTRY_RULE_EXACT_FR[txt.trim()];

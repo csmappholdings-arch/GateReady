@@ -147,7 +147,7 @@ export const MAX_FREE_ACTIVE_TRIPS = 1;
 
 export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, cachedUser, loading: authLoading, hasCachedAuth } = useAuth();
-  const { isFr } = useLanguage();
+  const { isFr, isZh, pick } = useLanguage();
 
   // 7-day Platinum trial state - strictly tied to account creation
   const [trialExpiresAt, setTrialExpiresAt] = useState<string | null>(() => {
@@ -357,11 +357,17 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         : referralDiffMs > 3600000
           ? `${referralHoursRemaining} h ${referralMinutesRemaining} min`
           : `${referralMinutesRemaining} min ${referralSecondsRemaining} s`)
-    : (referralDiffMs > 86400000
-        ? `${referralDaysRemaining}d ${referralHoursRemaining}h left`
-        : referralDiffMs > 3600000
-          ? `${referralHoursRemaining}h ${referralMinutesRemaining}m left`
-          : `${referralMinutesRemaining}m ${referralSecondsRemaining}s left`);
+    : isZh
+      ? (referralDiffMs > 86400000
+          ? `剩余 ${referralDaysRemaining} 天 ${referralHoursRemaining} 小时`
+          : referralDiffMs > 3600000
+            ? `剩余 ${referralHoursRemaining} 小时 ${referralMinutesRemaining} 分钟`
+            : `剩余 ${referralMinutesRemaining} 分 ${referralSecondsRemaining} 秒`)
+      : (referralDiffMs > 86400000
+          ? `${referralDaysRemaining}d ${referralHoursRemaining}h left`
+          : referralDiffMs > 3600000
+            ? `${referralHoursRemaining}h ${referralMinutesRemaining}m left`
+            : `${referralMinutesRemaining}m ${referralSecondsRemaining}s left`);
 
   const isReferralExpiringSoon = isReferralPlatinumActive && referralDiffMs <= 3 * 24 * 60 * 60 * 1000;
 
@@ -395,11 +401,17 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         : trialDiffMs > 3600000
           ? `${trialHoursRemaining} h ${trialMinutesRemaining} min`
           : `${trialMinutesRemaining} min ${trialSecondsRemaining} s`)
-    : (trialDiffMs > 86400000
-        ? `${trialDaysRemaining}d ${trialHoursRemaining}h left`
-        : trialDiffMs > 3600000
-          ? `${trialHoursRemaining}h ${trialMinutesRemaining}m left`
-          : `${trialMinutesRemaining}m ${trialSecondsRemaining}s left`);
+    : isZh
+      ? (trialDiffMs > 86400000
+          ? `剩余 ${trialDaysRemaining} 天 ${trialHoursRemaining} 小时`
+          : trialDiffMs > 3600000
+            ? `剩余 ${trialHoursRemaining} 小时 ${trialMinutesRemaining} 分钟`
+            : `剩余 ${trialMinutesRemaining} 分 ${trialSecondsRemaining} 秒`)
+      : (trialDiffMs > 86400000
+          ? `${trialDaysRemaining}d ${trialHoursRemaining}h left`
+          : trialDiffMs > 3600000
+            ? `${trialHoursRemaining}h ${trialMinutesRemaining}m left`
+            : `${trialMinutesRemaining}m ${trialSecondsRemaining}s left`);
 
   const isTrialExpiringSoon = isTrialActive && trialDiffMs <= 2 * 24 * 60 * 60 * 1000;
   const isResolvingTier = Boolean(
@@ -688,9 +700,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const claimReferralBonus = () => {
     if (!user) {
       openPaywall(
-        isFr
-          ? 'Connectez-vous ou créez un compte gratuit pour appliquer vos primes de parrainage à votre profil.'
-          : 'Sign in or create a free account to track and apply referral bonuses to your account.'
+        pick(
+          'Sign in or create a free account to track and apply referral bonuses to your account.',
+          'Connectez-vous ou créez un compte gratuit pour appliquer vos primes de parrainage à votre profil.',
+          '请登录或创建免费账户，以记录并将推荐奖励应用至您的个人资料。'
+        )
       );
       return;
     }
@@ -915,12 +929,16 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
         const neutralNotice =
           options?.preValueNotice ||
           (options?.context === 'second_trip'
-            ? (isFr
-                ? 'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.'
-                : 'Finish packing this trip first — your second trip unlocks with a plan.')
-            : (isFr
-                ? 'Terminez d’abord de préparer votre voyage actuel — les forfaits payants se débloquent après votre premier article emballé ou contrôle de préparation.'
-                : 'Finish packing your current trip first — plan upgrades unlock after your first packed item or readiness check.'));
+            ? pick(
+                'Finish packing this trip first — your second trip unlocks with a plan.',
+                'Terminez d’abord de préparer ce voyage — votre deuxième voyage se débloque avec un forfait.',
+                '请先完成当前行程的打包规划 — 升级会员套餐即可解锁多行程。'
+              )
+            : pick(
+                'Finish packing your current trip first — plan upgrades unlock after your first packed item or readiness check.',
+                'Terminez d’abord de préparer votre voyage actuel — les forfaits payants se débloquent après votre premier article emballé ou contrôle de préparation.',
+                '请先规划当前行程 — 添加首件物品或完成一次出发准备度检查后即可查看升级方案。'
+              ));
         window.dispatchEvent(
           new CustomEvent('gateready:soft-limit-notice', {
             detail: { message: neutralNotice }
@@ -1036,7 +1054,10 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
   const applyLicenseKey = (rawKey: string): { success: boolean; message: string } => {
     const trimmed = rawKey.trim();
     if (!trimmed) {
-      return { success: false, message: isFr ? 'Veuillez saisir une clé de licence.' : 'Please enter a license key.' };
+      return {
+        success: false,
+        message: pick('Please enter a license key.', 'Veuillez saisir une clé de licence.', '请输入授权码。')
+      };
     }
 
     const match = findMatchingLicense(trimmed);
@@ -1044,7 +1065,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (!match) {
       return {
         success: false,
-        message: isFr ? 'Clé de licence invalide. Vérifiez votre code et réessayez.' : 'Invalid license key. Please check your code and try again.'
+        message: pick(
+          'Invalid license key. Please check your code and try again.',
+          'Clé de licence invalide. Vérifiez votre code et réessayez.',
+          '授权码无效，请核对后重试。'
+        )
       };
     }
 
@@ -1087,9 +1112,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
       return {
         success: true,
-        message: isFr
-          ? 'Licence maître vérifiée ! Accès permanent GateReady Platinum débloqué à vie.'
-          : 'Master license verified! Permanent Gate Ready Platinum unlocked with lifetime, non-expiring access.'
+        message: pick(
+          'Master license verified! Permanent Gate Ready Platinum unlocked with lifetime, non-expiring access.',
+          'Licence maître vérifiée ! Accès permanent GateReady Platinum débloqué à vie.',
+          '主授权码验证成功！已永久解锁 GateReady Platinum 全享会员权益。'
+        )
       };
     }
 
@@ -1134,7 +1161,7 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       });
     }
 
-    const formattedExpiry = expiryDate.toLocaleDateString(isFr ? 'fr-CA' : undefined, {
+    const formattedExpiry = expiryDate.toLocaleDateString(isFr ? 'fr-CA' : isZh ? 'zh-CN' : undefined, {
       month: 'short',
       day: 'numeric',
       year: 'numeric'
@@ -1142,9 +1169,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
 
     return {
       success: true,
-      message: isFr
-        ? `Licence Pro vérifiée ! 1 mois de GateReady Platinum activé (valide jusqu’au ${formattedExpiry}).`
-        : `Pro license verified! 1 month of Gate Ready Platinum activated (valid until ${formattedExpiry}).`
+      message: pick(
+        `Pro license verified! 1 month of Gate Ready Platinum activated (valid until ${formattedExpiry}).`,
+        `Licence Pro vérifiée ! 1 mois de GateReady Platinum activé (valide jusqu’au ${formattedExpiry}).`,
+        `会员授权码验证成功！已激活 1 个月 GateReady Platinum 会员（有效期至 ${formattedExpiry}）。`
+      )
     };
   };
 
@@ -1196,9 +1225,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (currentCount >= 2) {
         return {
           allowed: false,
-          reason: isFr
-            ? 'Le forfait Gold inclut jusqu’à 2 voyageurs. Passez à Platinum pour des voyageurs illimités et le partage familial.'
-            : 'Gold plan includes up to 2 travelers. Upgrade to Platinum for unlimited travelers and family sharing.'
+          reason: pick(
+            'Gold plan includes up to 2 travelers. Upgrade to Platinum for unlimited travelers and family sharing.',
+            'Le forfait Gold inclut jusqu’à 2 voyageurs. Passez à Platinum pour des voyageurs illimités et le partage familial.',
+            'Gold 套餐最多包含 2 位旅客。升级至 Platinum 即可畅享无限旅客人数与家庭共享。'
+          )
         };
       }
       return { allowed: true };
@@ -1207,9 +1238,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (currentCount >= 1) {
         return {
           allowed: false,
-          reason: isFr
-            ? 'Le forfait Silver inclut 1 voyageur. Passez à Gold (2 voyageurs) ou Platinum (illimité) pour vos accompagnateurs.'
-            : 'Silver plan includes 1 traveler. Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for companions.'
+          reason: pick(
+            'Silver plan includes 1 traveler. Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for companions.',
+            'Le forfait Silver inclut 1 voyageur. Passez à Gold (2 voyageurs) ou Platinum (illimité) pour vos accompagnateurs.',
+            'Silver 套餐包含 1 位旅客。升级至 Gold（2 位旅客）或 Platinum（无限旅客）即可为同行旅伴规划行李。'
+          )
         };
       }
       return { allowed: true };
@@ -1218,9 +1251,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (currentCount >= MAX_FREE_TRAVELERS) {
       return {
         allowed: false,
-        reason: isFr
-          ? 'Le forfait Free autorise 1 voyageur. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour — ou consultez Gold (2 voyageurs) et Platinum (illimité).'
-          : 'Free plan allows 1 traveler. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7 — or see plans for Gold (2 travelers) or Platinum (unlimited).'
+        reason: pick(
+          'Free plan allows 1 traveler. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7 — or see plans for Gold (2 travelers) or Platinum (unlimited).',
+          'Le forfait Free autorise 1 voyageur. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour — ou consultez Gold (2 voyageurs) et Platinum (illimité).',
+          'Free 免费版允许添加 1 位旅客。免费注册即可畅享 7 天完整版 Platinum 试用 — 无需绑定银行卡，第 7 天自动恢复为 Free 免费版 — 或查看 Gold（2 位旅客）与 Platinum（无限旅客）方案。'
+        )
       };
     }
     return { allowed: true };
@@ -1239,9 +1274,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       if (currentCount >= 2) {
         return {
           allowed: false,
-          reason: isFr
-            ? 'Le forfait Silver inclut 2 voyages actifs. Passez à Gold ou Platinum pour des voyages actifs illimités.'
-            : 'Silver plan includes 2 active trips. Upgrade to Gold or Platinum for unlimited active trips.'
+          reason: pick(
+            'Silver plan includes 2 active trips. Upgrade to Gold or Platinum for unlimited active trips.',
+            'Le forfait Silver inclut 2 voyages actifs. Passez à Gold ou Platinum pour des voyages actifs illimités.',
+            'Silver 套餐包含 2 个当前行程。升级至 Gold 或 Platinum 即可解锁无限当前行程。'
+          )
         };
       }
       return { allowed: true };
@@ -1250,9 +1287,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (currentCount >= MAX_FREE_ACTIVE_TRIPS) {
       return {
         allowed: false,
-        reason: isFr
-          ? 'Le forfait Free inclut 1 voyage actif. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.'
-          : 'Free plan includes 1 active trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
+        reason: pick(
+          'Free plan includes 1 active trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
+          'Le forfait Free inclut 1 voyage actif. Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum de 7 jours s’active à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.',
+          'Free 免费版包含 1 个当前行程。免费注册即可自动激活 7 天完整版 Platinum 试用 — 无需绑定银行卡，第 7 天自动恢复为 Free 免费版。'
+        )
       };
     }
     return { allowed: true };
@@ -1270,9 +1309,11 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
     if (newBagType === 'CHECKED' && existingBags.some((b) => b.type === 'CHECKED')) {
       return {
         allowed: false,
-        reason: isFr
-          ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum s’active à l’inscription gratuite, sans carte requise.'
-          : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.'
+        reason: pick(
+          'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
+          'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — l’essai complet Platinum s’active à l’inscription gratuite, sans carte requise.',
+          'Free 免费版每个行程仅限 1 件托运行李（最多共 2 件行李）。免费注册即可自动激活 7 天完整版 Platinum 试用 — 无需绑定银行卡，第 7 天自动恢复为 Free 免费版。'
+        )
       };
     }
 
@@ -1281,26 +1322,34 @@ export const SubscriptionProvider: React.FC<{ children: React.ReactNode }> = ({ 
       return {
         allowed: false,
         reason: newBagType === 'CHECKED'
-          ? (isFr
-              ? 'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.'
-              : 'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.')
-          : (isFr
-              ? 'Le forfait Free inclut jusqu’à 2 bagages par voyage. Essayez tout gratuitement pendant 7 jours — sans carte requise.'
-              : 'Free plan includes up to 2 bags per trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.')
+          ? pick(
+              'Free plan allows 1 Checked Bag per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
+              'Le forfait Free autorise 1 bagage enregistré par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.',
+              'Free 免费版每个行程仅限 1 件托运行李（最多共 2 件行李）。免费注册即可畅享 7 天完整版试用 — 无需绑定银行卡。'
+            )
+          : pick(
+              'Free plan includes up to 2 bags per trip. Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.',
+              'Le forfait Free inclut jusqu’à 2 bagages par voyage. Essayez tout gratuitement pendant 7 jours — sans carte requise.',
+              'Free 免费版每个行程最多包含 2 件行李。免费注册即可畅享 7 天完整版试用 — 无需绑定银行卡。'
+            )
       };
     }
 
     // 3. Max 1 of any bag type on Free Plan
     const hasSameType = existingBags.some((b) => b.type === newBagType);
     if (hasSameType) {
-      const bagLabel = isFr
-        ? (newBagType === 'PERSONAL' ? 'article personnel' : newBagType === 'CARRY_ON' ? 'bagage de cabine' : 'bagage enregistré')
-        : (newBagType === 'PERSONAL' ? 'Personal Item' : newBagType === 'CARRY_ON' ? 'Carry-On' : 'Checked Bag');
+      const bagLabel = pick(
+        newBagType === 'PERSONAL' ? 'Personal Item' : newBagType === 'CARRY_ON' ? 'Carry-On' : 'Checked Bag',
+        newBagType === 'PERSONAL' ? 'article personnel' : newBagType === 'CARRY_ON' ? 'bagage de cabine' : 'bagage enregistré',
+        newBagType === 'PERSONAL' ? '个人物品' : newBagType === 'CARRY_ON' ? '随身行李' : '托运行李'
+      );
       return {
         allowed: false,
-        reason: isFr
-          ? `Le forfait Free autorise 1 ${bagLabel} par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.`
-          : `Free plan allows 1 ${bagLabel} per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.`
+        reason: pick(
+          `Free plan allows 1 ${bagLabel} per trip (up to 2 bags total). Try everything free for 7 days — the 7-day full Platinum trial auto-activates on free signup, no card, drops back to Free at day 7.`,
+          `Le forfait Free autorise 1 ${bagLabel} par voyage (jusqu’à 2 bagages au total). Essayez tout gratuitement pendant 7 jours — sans carte requise.`,
+          `Free 免费版每个行程限添 1 件${bagLabel}（最多共 2 件行李）。免费注册即可畅享 7 天完整版试用 — 无需绑定银行卡。`
+        )
       };
     }
 

@@ -4,6 +4,7 @@ import { Plane, Train, Ship, Bus, Car, Search, X, Check } from 'lucide-react';
 import { TravelType } from '../types/travel';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR } from '../i18n/appFr';
+import { COUNTRY_NAME_ZH } from '../i18n/appZh';
 
 export interface CarrierItem {
   name: string;
@@ -30,7 +31,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
   className = '',
   autoFocus = false
 }) => {
-  const { isFr } = useLanguage();
+  const { isFr, isZh, pick } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -55,6 +56,20 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
   // Dynamic default placeholder
   const dynamicPlaceholder = useMemo(() => {
     if (placeholder) return placeholder;
+    if (isZh) {
+      switch (travelType) {
+        case 'TRAIN':
+          return '搜索铁路运营商（如 VIA Rail、Amtrak、Eurostar）...';
+        case 'CRUISE':
+          return '搜索邮轮公司（如 Royal Caribbean、Carnival、Disney）...';
+        case 'BUS':
+          return '搜索长途巴士公司（如 FlixBus、Megabus、Greyhound）...';
+        case 'CAR':
+          return '搜索或输入车型（如 Toyota RAV4、租赁 SUV、轿车）...';
+        default:
+          return '搜索航空公司（如 Air Canada、Porter、Delta、China Eastern）...';
+      }
+    }
     if (isFr) {
       switch (travelType) {
         case 'TRAIN':
@@ -81,7 +96,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
       default:
         return 'Search airline (e.g. Porter, Delta, Air Canada, WestJet)...';
     }
-  }, [placeholder, travelType, isFr]);
+  }, [placeholder, travelType, isFr, isZh]);
 
   // List of suggestions filtered as user types
   const suggestions: CarrierItem[] = useMemo(() => {
@@ -168,6 +183,15 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
   };
 
   const dropdownHeaderLabel = useMemo(() => {
+    if (isZh) {
+      switch (travelType) {
+        case 'TRAIN': return '铁路与高速列车运营商';
+        case 'CRUISE': return '邮轮与渡轮公司';
+        case 'BUS': return '长途巴士与客运线路';
+        case 'CAR': return '车型与租车推荐';
+        default: return '航空公司与承运商（自动补全）';
+      }
+    }
     if (isFr) {
       switch (travelType) {
         case 'TRAIN': return 'Opérateurs ferroviaires et trains';
@@ -184,7 +208,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
       case 'CAR': return 'Vehicle & Rental Suggestions';
       default: return 'Airlines & Carriers (Auto-complete)';
     }
-  }, [travelType, isFr]);
+  }, [travelType, isFr, isZh]);
 
   return (
     <div className={`relative ${className}`} ref={containerRef}>
@@ -218,7 +242,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
               inputRef.current?.focus();
             }}
             className="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-            aria-label={isFr ? 'Effacer la recherche' : 'Clear carrier search'}
+            aria-label={pick('Clear carrier search', 'Effacer la recherche', '清除承运商搜索')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -231,16 +255,18 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
           <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950/60 border-b border-purple-100 dark:border-purple-900/40 flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider">
             <span>{dropdownHeaderLabel}</span>
             <span className="text-purple-600 dark:text-purple-400 font-semibold">
-              {suggestions.length} {isFr ? 'choix' : 'choices'}
+              {suggestions.length} {pick('choices', 'choix', '个选项')}
             </span>
           </div>
 
           <div className="max-h-60 overflow-y-auto py-1">
             {suggestions.length === 0 ? (
               <div className="p-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                {isFr
-                  ? `Aucune suggestion trouvée. Vous pouvez continuer à saisir « ${value} » comme nom personnalisé.`
-                  : `No matching suggestions found. You can keep typing "${value}" as a custom name.`}
+                {pick(
+                  `No matching suggestions found. You can keep typing "${value}" as a custom name.`,
+                  `Aucune suggestion trouvée. Vous pouvez continuer à saisir « ${value} » comme nom personnalisé.`,
+                  `未找到匹配建议。您可继续输入“${value}”作为自定义名称。`
+                )}
               </div>
             ) : (
               suggestions.map((item, idx) => {
@@ -264,7 +290,7 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       {item.flag ? (
-                        <span className="text-base select-none shrink-0" role="img" aria-label={isFr ? 'Drapeau' : 'Flag'}>
+                        <span className="text-base select-none shrink-0" role="img" aria-label={pick('Flag', 'Drapeau', '国旗')}>
                           {item.flag}
                         </span>
                       ) : (
@@ -277,13 +303,13 @@ export const CarrierSearchInput: React.FC<CarrierSearchInputProps> = ({
                           <span>{item.name}</span>
                           {item.isRegional && (
                             <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-semibold">
-                              {isFr ? 'Régional' : 'Regional'}
+                              {pick('Regional', 'Régional', '支线/区域')}
                             </span>
                           )}
                         </p>
                         {item.country && (
                           <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                            {isFr ? (COUNTRY_NAME_FR[item.country] || item.country) : item.country}
+                            {isZh ? (COUNTRY_NAME_ZH[item.country] || item.country) : isFr ? (COUNTRY_NAME_FR[item.country] || item.country) : item.country}
                           </p>
                         )}
                       </div>

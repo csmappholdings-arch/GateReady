@@ -48,7 +48,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   const { user } = useAuth();
   const { tier, isPro, isMasterKey, isTrialActive, isReferralPlatinumActive, canAddTraveler, openPaywall } = useSubscription();
   const { trips } = usePacking();
-  const { lang, isFr, lPath } = useLanguage();
+  const { lang, isFr, isZh, pick, lPath } = useLanguage();
   const [newTravelerName, setNewTravelerName] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<TravelerCategory>('ADULT');
   const [showShareModal, setShowShareModal] = useState(false);
@@ -78,7 +78,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
     return () => unsub();
   }, [user, isSharedMemberViewing]);
 
-  const primaryTravelerFallback = isFr ? 'Voyageur principal (Vous)' : 'Primary Traveler (You)';
+  const primaryTravelerFallback = pick('Primary Traveler (You)', 'Voyageur principal (Vous)', '主要出行人（本人）');
 
   const travelers = trip.familyMembers && trip.familyMembers.length > 0
     ? trip.familyMembers
@@ -90,13 +90,14 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   const travelerStats = travelers.map((name) => {
     const lower = name.toLowerCase();
     let cat: TravelerCategory = 'ADULT';
-    if (lower.includes('child') || lower.includes('kid') || lower.includes('enfant')) cat = 'CHILD';
+    if (lower.includes('child') || lower.includes('kid') || lower.includes('enfant') || name.includes('儿童')) cat = 'CHILD';
     if (
       lower.includes('infant') ||
       lower.includes('baby') ||
       lower.includes('toddler') ||
       lower.includes('bébé') ||
-      lower.includes('nourrisson')
+      lower.includes('nourrisson') ||
+      name.includes('婴儿')
     ) {
       cat = 'INFANT';
     }
@@ -118,10 +119,9 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
   });
 
   const getCategoryLabel = (cat: TravelerCategory) => {
-    if (!isFr) return cat;
-    if (cat === 'CHILD') return 'Enfant';
-    if (cat === 'INFANT') return 'Bébé';
-    return 'Adulte';
+    if (cat === 'CHILD') return pick('CHILD', 'Enfant', '儿童');
+    if (cat === 'INFANT') return pick('INFANT', 'Bébé', '婴儿');
+    return pick('ADULT', 'Adulte', '成人');
   };
 
   const handleAddTraveler = (e: React.FormEvent) => {
@@ -134,18 +134,22 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
       if (isPro) {
         setTravelerLimitError(
           check.reason ||
-            (isFr
-              ? 'Limite de voyageurs atteinte pour votre forfait actuel.'
-              : 'Traveler limit reached for your current plan.')
+            pick(
+              'Traveler limit reached for your current plan.',
+              'Limite de voyageurs atteinte pour votre forfait actuel.',
+              '已达到当前方案的同行人数上限。'
+            )
         );
         return;
       }
       if (openPaywall) {
         openPaywall(
           check.reason ||
-            (isFr
-              ? 'Passez à Gold (2 voyageurs) ou Platinum (illimité) pour préparer les bagages des membres de votre famille.'
-              : 'Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for family members.')
+            pick(
+              'Upgrade to Gold (2 travelers) or Platinum (unlimited) to pack for family members.',
+              'Passez à Gold (2 voyageurs) ou Platinum (illimité) pour préparer les bagages des membres de votre famille.',
+              '升级至 Gold（最多 2 位同行人）或 Platinum（不限人数），即可为全家成员分别管理行李。'
+            )
         );
       }
       return;
@@ -154,9 +158,9 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
     setTravelerLimitError(null);
     const tag =
       selectedCategory === 'CHILD'
-        ? isFr ? ' (Enfant)' : ' (Child)'
+        ? pick(' (Child)', ' (Enfant)', '（儿童）')
         : selectedCategory === 'INFANT'
-          ? isFr ? ' (Bébé)' : ' (Infant)'
+          ? pick(' (Infant)', ' (Bébé)', '（婴儿）')
           : '';
     const formattedName = `${newTravelerName.trim()}${tag}`;
     onAddFamilyMember(trip.id, formattedName);
@@ -173,9 +177,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
 
     if (!user) {
       setInviteError(
-        isFr
-          ? 'Connectez-vous à votre compte GateReady pour envoyer une invitation synchronisée.'
-          : 'Please sign in to your GateReady account to send a cloud-synced collaboration invite.'
+        pick(
+          'Please sign in to your GateReady account to send a cloud-synced collaboration invite.',
+          'Connectez-vous à votre compte GateReady pour envoyer une invitation synchronisée.',
+          '请先登录您的 GateReady 账户，再发送云端同步的同行协作邀请。'
+        )
       );
       if (typeof window !== 'undefined') {
         window.dispatchEvent(
@@ -189,9 +195,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
 
     if (isSharedMemberViewing) {
       setInviteError(
-        isFr
-          ? 'Seul le propriétaire du voyage peut inviter ou gérer les compagnons.'
-          : 'Only the trip owner can invite or manage collaborators.'
+        pick(
+          'Only the trip owner can invite or manage collaborators.',
+          'Seul le propriétaire du voyage peut inviter ou gérer les compagnons.',
+          '仅行程创建者可以邀请或管理同行协作者。'
+        )
       );
       return;
     }
@@ -199,9 +207,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
     if (!canInviteCompanions) {
       if (openPaywall) {
         openPaywall(
-          isFr
-            ? 'La collaboration familiale et avec vos compagnons de voyage est débloquée avec Gold (3,99 $ CA/mois) et Platinum.'
-            : 'Family & companion trip collaboration is unlocked with Gold (CA$3.99/mo) and Platinum.',
+          pick(
+            'Family & companion trip collaboration is unlocked with Gold (CA$3.99/mo) and Platinum.',
+            'La collaboration familiale et avec vos compagnons de voyage est débloquée avec Gold (3,99 $ CA/mois) et Platinum.',
+            '家庭与同行协作功能由 Gold（CA$3.99/月）及 Platinum 方案解锁。'
+          ),
           { bypassValueMoment: true, context: 'traveler_limit', defaultShowPlans: true }
         );
       }
@@ -318,33 +328,45 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
       trackEvent('trip_share_invite_create', { role: inviteRole });
     } catch (err: any) {
       const code = err?.message || '';
-      let msg = isFr
-        ? 'Impossible d’enregistrer l’invitation sur le serveur. Veuillez réessayer.'
-        : 'Unable to save the collaboration invite to the server. Please try again.';
+      let msg = pick(
+        'Unable to save the collaboration invite to the server. Please try again.',
+        'Impossible d’enregistrer l’invitation sur le serveur. Veuillez réessayer.',
+        '无法将协作邀请保存至服务器，请稍后重试。'
+      );
       if (code === 'INVALID_EMAIL') {
-        msg = isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.';
+        msg = pick('Please enter a valid email address.', 'Veuillez entrer une adresse courriel valide.', '请输入有效的电子邮箱地址。');
       } else if (code === 'SELF_INVITE') {
-        msg = isFr ? 'Vous ne pouvez pas vous inviter vous-même.' : 'You cannot invite your own email address.';
+        msg = pick('You cannot invite your own email address.', 'Vous ne pouvez pas vous inviter vous-même.', '不能邀请您自己的邮箱。');
       } else if (code === 'ALREADY_INVITED') {
-        msg = isFr
-          ? 'Cette adresse courriel possède déjà une invitation active.'
-          : 'This email address already has an active invitation.';
+        msg = pick(
+          'This email address already has an active invitation.',
+          'Cette adresse courriel possède déjà une invitation active.',
+          '该邮箱已有有效邀请，无需重复发送。'
+        );
       } else if (code === 'GOLD_LIMIT_REACHED') {
-        msg = isFr
-          ? 'Votre forfait Gold comprend 1 place de compagnon. Passez à Platinum pour en ajouter davantage.'
-          : 'Your Gold plan includes 1 companion slot. Upgrade to Platinum for unlimited companions.';
+        msg = pick(
+          'Your Gold plan includes 1 companion slot. Upgrade to Platinum for unlimited companions.',
+          'Votre forfait Gold comprend 1 place de compagnon. Passez à Platinum pour en ajouter davantage.',
+          'Gold 方案包含 1 个同行协作名额。升级至 Platinum 即可不限名额邀请。'
+        );
       } else if (code === 'PLAN_REQUIRED') {
-        msg = isFr
-          ? 'Passez à Gold ou Platinum pour inviter des compagnons.'
-          : 'Upgrade to Gold or Platinum to invite companions.';
+        msg = pick(
+          'Upgrade to Gold or Platinum to invite companions.',
+          'Passez à Gold ou Platinum pour inviter des compagnons.',
+          '升级至 Gold 或 Platinum 即可邀请同行伙伴。'
+        );
       } else if (code === 'INVITE_PERSISTENCE_FAILED') {
-        msg = isFr
-          ? 'La sauvegarde serveur de l’invitation a échoué. Veuillez réessayer.'
-          : 'Server confirmation for the invitation failed. Please try again.';
+        msg = pick(
+          'Server confirmation for the invitation failed. Please try again.',
+          'La sauvegarde serveur de l’invitation a échoué. Veuillez réessayer.',
+          '服务器确认邀请失败，请重试。'
+        );
       } else if (code.startsWith('EMAIL_DELIVERY_FAILED:')) {
-        msg = isFr
-          ? 'Le courriel d’invitation n’a pas pu être envoyé. L’invitation n’a pas été conservée — veuillez vérifier l’adresse ou réessayer.'
-          : 'The invitation email could not be delivered, so the invitation was not saved. Please verify the email address and try again.';
+        msg = pick(
+          'The invitation email could not be delivered, so the invitation was not saved. Please verify the email address and try again.',
+          'Le courriel d’invitation n’a pas pu être envoyé. L’invitation n’a pas été conservée — veuillez vérifier l’adresse ou réessayer.',
+          '邀请邮件未能成功投递，因此系统未保留该邀请。请核对邮箱地址后重试。'
+        );
       }
       setInviteError(msg);
     } finally {
@@ -365,9 +387,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
       await onUpdateTripDetails(trip.id, { sharedWith: remainingShares });
     } catch {
       setInviteError(
-        isFr
-          ? 'Erreur lors de la révocation de l’accès du compagnon.'
-          : 'Failed to revoke companion access.'
+        pick(
+          'Failed to revoke companion access.',
+          'Erreur lors de la révocation de l’accès du compagnon.',
+          '取消同行协作权限时出错，请稍后重试。'
+        )
       );
     } finally {
       setRevokingSlotId(null);
@@ -396,16 +420,18 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               <Users className="w-4 h-4" />
             </span>
             <span className="text-xs font-black uppercase tracking-wider text-purple-300">
-              {isFr ? 'Espace voyage en famille et en groupe' : 'Family & Group Travel Workspace'}
+              {pick('Family & Group Travel Workspace', 'Espace voyage en famille et en groupe', '家庭与多人同行工作区')}
             </span>
           </div>
           <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-            {isFr ? 'Préparation des voyageurs et bagages partagés' : 'Traveller Preparation & Shared Packing'}
+            {pick('Traveller Preparation & Shared Packing', 'Préparation des voyageurs et bagages partagés', '同行人分工与共享行李打包')}
           </h2>
           <p className="text-xs text-purple-100/90 leading-relaxed">
-            {isFr
-              ? 'Gérez la garde-robe de chaque adulte, enfant et bébé. Suivez qui est prêt pour le départ.'
-              : 'Manage individual wardrobes for adults, children, and infants. Track who is ready to depart.'}
+            {pick(
+              'Manage individual wardrobes for adults, children, and infants. Track who is ready to depart.',
+              'Gérez la garde-robe de chaque adulte, enfant et bébé. Suivez qui est prêt pour le départ.',
+              '分别管理成人、儿童与婴儿的个人物品与箱包，随时查看每位成员的打包就绪进度。'
+            )}
           </p>
         </div>
 
@@ -420,7 +446,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
             className="h-10 px-4 rounded-xl bg-white hover:bg-purple-50 text-purple-950 font-black text-xs flex items-center gap-2 shadow-md active:scale-95 transition-all cursor-pointer"
           >
             <Share2 className="w-4 h-4 text-purple-600" />
-            <span>{isFr ? 'Inviter un membre de la famille' : 'Invite Family Member'}</span>
+            <span>{pick('Invite Family Member', 'Inviter un membre de la famille', '邀请家人或同行伙伴')}</span>
           </button>
         </div>
       </div>
@@ -430,14 +456,16 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
         <form onSubmit={handleAddTraveler} className="space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <span className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
-              {isFr ? 'Ajouter un voyageur au voyage' : 'Add Traveler to Trip'}
+              {pick('Add Traveler to Trip', 'Ajouter un voyageur au voyage', '向本行程添加同行人')}
             </span>
             {tier === 'FREE' && travelers.length >= 1 && (
               <span className="text-[10px] font-bold text-amber-600 bg-amber-50 dark:bg-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1">
                 <Crown className="w-3 h-3" />{' '}
-                {isFr
-                  ? 'Gold débloque 2 voyageurs · Platinum débloque l’illimité'
-                  : 'Gold unlocks 2 travelers · Platinum unlocks unlimited'}
+                {pick(
+                  'Gold unlocks 2 travelers · Platinum unlocks unlimited',
+                  'Gold débloque 2 voyageurs · Platinum débloque l’illimité',
+                  'Gold 解锁 2 位同行人 · Platinum 不限人数'
+                )}
               </span>
             )}
           </div>
@@ -448,7 +476,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               required
               value={newTravelerName}
               onChange={(e) => setNewTravelerName(e.target.value)}
-              placeholder={isFr ? 'ex. Sarah, Liam, Mamie Rose' : 'e.g. Sarah, Liam, Grandma Rose'}
+              placeholder={pick('e.g. Sarah, Liam, Grandma Rose', 'ex. Sarah, Liam, Mamie Rose', '例如：小明、妈妈、Leo')}
               className="flex-1 h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500"
             />
 
@@ -464,7 +492,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Adulte' : 'Adult'}</span>
+                <span>{pick('Adult', 'Adulte', '成人')}</span>
               </button>
               <button
                 type="button"
@@ -476,7 +504,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 }`}
               >
                 <Users className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Enfant' : 'Child'}</span>
+                <span>{pick('Child', 'Enfant', '儿童')}</span>
               </button>
               <button
                 type="button"
@@ -488,7 +516,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 }`}
               >
                 <Baby className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Bébé' : 'Infant'}</span>
+                <span>{pick('Infant', 'Bébé', '婴儿')}</span>
               </button>
             </div>
 
@@ -497,7 +525,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               className="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shrink-0 shadow-sm cursor-pointer"
             >
               <UserPlus className="w-4 h-4" />
-              <span>{isFr ? 'Ajouter un voyageur' : 'Add Traveler'}</span>
+              <span>{pick('Add Traveler', 'Ajouter un voyageur', '添加同行人')}</span>
             </button>
           </div>
           {travelerLimitError && (
@@ -517,17 +545,19 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
             </div>
             <div className="min-w-0">
               <p className="text-xs font-black text-emerald-900 dark:text-emerald-200">
-                {isFr ? 'Compte synchronisé avec le voyage partagé' : 'Account Linked to Shared Trip'}
+                {pick('Account Linked to Shared Trip', 'Compte synchronisé avec le voyage partagé', '账户已关联至此共享行程')}
               </p>
               <p className="text-[11px] text-emerald-700 dark:text-emerald-300 truncate">
-                {isFr
-                  ? `Partagé en direct par ${trip.ownerName || trip.ownerEmail || 'le propriétaire du voyage'}`
-                  : `Live collaboration with ${trip.ownerName || trip.ownerEmail || 'trip owner'}`}
+                {pick(
+                  `Live collaboration with ${trip.ownerName || trip.ownerEmail || 'trip owner'}`,
+                  `Partagé en direct par ${trip.ownerName || trip.ownerEmail || 'le propriétaire du voyage'}`,
+                  `正在与 ${trip.ownerName || trip.ownerEmail || '行程创建者'} 实时协作`
+                )}
               </p>
             </div>
           </div>
           <span className="px-2.5 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-800 dark:text-emerald-200 text-[10px] font-black uppercase">
-            {isFr ? 'Synchronisé' : 'Linked'}
+            {pick('Linked', 'Synchronisé', '已同步')}
           </span>
         </div>
       ) : companions.filter((c) => c.status === 'PENDING' || c.status === 'ACCEPTED').length > 0 ? (
@@ -536,7 +566,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
             <div className="flex items-center gap-2">
               <Mail className="w-4 h-4 text-purple-600" />
               <span className="font-bold text-xs text-slate-900 dark:text-white uppercase tracking-wider">
-                {isFr ? 'Compagnons et état de synchronisation' : 'Collaborators & Sync Status'}
+                {pick('Collaborators & Sync Status', 'Compagnons et état de synchronisation', '同行协作者与同步状态')}
               </span>
             </div>
             <button
@@ -548,7 +578,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               }}
               className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
             >
-              {isFr ? '+ Inviter un compagnon' : '+ Invite Companion'}
+              {pick('+ Invite Companion', '+ Inviter un compagnon', '+ 邀请同行人')}
             </button>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -581,8 +611,8 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                           {isAccepted ? <Check className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
                           <span>
                             {isAccepted
-                              ? (isFr ? 'Accepté · Synchronisé' : 'Accepted · Linked')
-                              : (isFr ? 'En attente' : 'Pending')}
+                              ? pick('Accepted · Linked', 'Accepté · Synchronisé', '已接受 · 已同步')
+                              : pick('Pending', 'En attente', '待接受')}
                           </span>
                         </span>
                       </div>
@@ -598,7 +628,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                       onClick={() => handleRevokeCollaborator(c)}
                       className="px-2.5 py-1 rounded-lg border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 font-bold text-[11px] shrink-0 cursor-pointer disabled:opacity-50"
                     >
-                      {isBusy ? (isFr ? 'Révocation…' : 'Revoking…') : (isFr ? 'Révoquer' : 'Revoke')}
+                      {isBusy ? pick('Revoking…', 'Révocation…', '移除中…') : pick('Revoke', 'Révoquer', '取消协作')}
                     </button>
                   </div>
                 );
@@ -638,12 +668,13 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
 
                 {travelers.length > 1 &&
                   stat.name !== 'Primary Traveler (You)' &&
-                  stat.name !== 'Voyageur principal (Vous)' && (
+                  stat.name !== 'Voyageur principal (Vous)' &&
+                  stat.name !== '主要出行人（本人）' && (
                   <button
                     type="button"
                     onClick={() => onRemoveFamilyMember(trip.id, stat.name)}
                     className="p-1 rounded-lg text-slate-400 hover:text-rose-600 transition-colors cursor-pointer"
-                    title={isFr ? `Retirer ${stat.name}` : `Remove ${stat.name}`}
+                    title={pick(`Remove ${stat.name}`, `Retirer ${stat.name}`, `移除 ${stat.name}`)}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -654,7 +685,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-slate-600 dark:text-slate-400">
-                    {isFr ? 'Préparation des bagages' : 'Packing Readiness'}
+                    {pick('Packing Readiness', 'Préparation des bagages', '打包就绪度')}
                   </span>
                   <span className="font-black text-slate-900 dark:text-white">
                     {isFr ? `${stat.percent} %` : `${stat.percent}%`}
@@ -670,21 +701,23 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 </div>
                 <p className="text-[11px] text-slate-500">
                   {stat.itemsCount === 0 
-                    ? (isFr ? 'Aucun article assigné pour l’instant' : 'No packing items assigned yet')
-                    : isFr
-                      ? `${stat.packedCount} sur ${stat.itemsCount} ${stat.itemsCount === 1 ? 'article emballé' : 'articles emballés'}`
-                      : `${stat.packedCount} of ${stat.itemsCount} ${stat.itemsCount === 1 ? 'item' : 'items'} packed`}
+                    ? pick('No packing items assigned yet', 'Aucun article assigné pour l’instant', '暂未分配专属物品')
+                    : isZh
+                      ? `已打包 ${stat.packedCount} / ${stat.itemsCount} 件物品`
+                      : isFr
+                        ? `${stat.packedCount} sur ${stat.itemsCount} ${stat.itemsCount === 1 ? 'article emballé' : 'articles emballés'}`
+                        : `${stat.packedCount} of ${stat.itemsCount} ${stat.itemsCount === 1 ? 'item' : 'items'} packed`}
                 </p>
               </div>
 
               {/* Assigned Luggage */}
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 text-xs">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block mb-1">
-                  {isFr ? 'Bagages assignés :' : 'Assigned Bags:'}
+                  {pick('Assigned Bags:', 'Bagages assignés :', '名下行李：')}
                 </span>
                 {stat.assignedBags.length === 0 ? (
                   <p className="text-slate-400 italic text-[11px]">
-                    {isFr ? 'Aucun bagage assigné en particulier' : 'No bags specifically assigned'}
+                    {pick('No bags specifically assigned', 'Aucun bagage assigné en particulier', '暂未单独指定行李')}
                   </p>
                 ) : (
                   <div className="flex items-center gap-1.5 flex-wrap">
@@ -710,9 +743,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 className="w-full py-2 rounded-xl bg-purple-50 hover:bg-purple-100 dark:bg-purple-950/60 dark:hover:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-bold text-xs flex items-center justify-center gap-1 transition-colors cursor-pointer"
               >
                 <span>
-                  {isFr
-                    ? `Voir la liste de ${stat.name}`
-                    : `View ${stat.name}'s Checklist`}
+                  {pick(
+                    `View ${stat.name}'s Checklist`,
+                    `Voir la liste de ${stat.name}`,
+                    `查看 ${stat.name} 的物品清单`
+                  )}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </button>
@@ -729,13 +764,13 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               <div className="flex items-center gap-2">
                 <Share2 className="w-4 h-4 text-purple-600" />
                 <h3 className="font-black text-sm text-slate-900 dark:text-white">
-                  {isFr ? 'Collaborer sur ce voyage' : 'Collaborate on Trip'}
+                  {pick('Collaborate on Trip', 'Collaborer sur ce voyage', '共享与协作规划行程')}
                 </h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowShareModal(false)}
-                aria-label={isFr ? 'Fermer' : 'Close'}
+                aria-label={pick('Close', 'Fermer', '关闭')}
                 className="w-7 h-7 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -743,29 +778,31 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
             </div>
 
             <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-              {isFr
-                ? 'Invitez un compagnon de voyage ou un membre de votre famille à cocher des articles et coordonner les valises.'
-                : 'Invite a travel companion or family member to check off items and coordinate suitcases.'}
+              {pick(
+                'Invite a travel companion or family member to check off items and coordinate suitcases.',
+                'Invitez un compagnon de voyage ou un membre de votre famille à cocher des articles et coordonner les valises.',
+                '邀请同行伙伴或家人共同勾选行李物品，协同分配行李箱空间。'
+              )}
             </p>
 
             <form onSubmit={handleCreateShareInvite} className="space-y-3">
               <div>
                 <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                  {isFr ? 'Adresse courriel du compagnon' : 'Companion Email Address'}
+                  {pick('Companion Email Address', 'Adresse courriel du compagnon', '同行人电子邮箱')}
                 </label>
                 <input
                   type="email"
                   required
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  placeholder={isFr ? 'compagnon@exemple.com' : 'companion@example.com'}
+                  placeholder={pick('companion@example.com', 'compagnon@exemple.com', 'companion@example.com')}
                   className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 />
               </div>
 
               <div>
                 <label className="block text-[11px] font-bold uppercase text-slate-500 mb-1">
-                  {isFr ? 'Niveau d’accès' : 'Access Level'}
+                  {pick('Access Level', 'Niveau d’accès', '协作权限')}
                 </label>
                 <select
                   value={inviteRole}
@@ -773,10 +810,18 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                   className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
                 >
                   <option value="EDITOR">
-                    {isFr ? 'Éditeur (Peut cocher les articles et ajouter des bagages)' : 'Editor (Can check off items & add luggage)'}
+                    {pick(
+                      'Editor (Can check off items & add luggage)',
+                      'Éditeur (Peut cocher les articles et ajouter des bagages)',
+                      '编辑者（可勾选物品及添加行李）'
+                    )}
                   </option>
                   <option value="VIEWER">
-                    {isFr ? 'Lecteur (Itinéraire et liste en lecture seule)' : 'Viewer (Read-only itinerary & checklist)'}
+                    {pick(
+                      'Viewer (Read-only itinerary & checklist)',
+                      'Lecteur (Itinéraire et liste en lecture seule)',
+                      '查看者（仅查看行程与清单）'
+                    )}
                   </option>
                 </select>
               </div>
@@ -789,8 +834,8 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 <Mail className="w-3.5 h-3.5" />
                 <span>
                   {inviteSubmitting
-                    ? (isFr ? 'Enregistrement de l’invitation…' : 'Sending invitation…')
-                    : (isFr ? 'Envoyer l’invitation de collaboration' : 'Send Collaboration Invite')}
+                    ? pick('Sending invitation…', 'Enregistrement de l’invitation…', '正在发送邀请…')
+                    : pick('Send Collaboration Invite', 'Envoyer l’invitation de collaboration', '发送协作邀请')}
                 </span>
               </button>
             </form>
@@ -806,9 +851,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
               <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-800 dark:text-emerald-200 border border-emerald-200 dark:border-emerald-800 text-xs flex items-center gap-2">
                 <Check className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                 <span>
-                  {isFr
-                    ? 'Invitation enregistrée et courriel envoyé ! Votre compagnon verra ce voyage dès sa connexion.'
-                    : 'Invitation saved and email sent! Your companion will see this shared trip when they sign in.'}
+                  {pick(
+                    'Invitation saved and email sent! Your companion will see this shared trip when they sign in.',
+                    'Invitation enregistrée et courriel envoyé ! Votre compagnon verra ce voyage dès sa connexion.',
+                    '邀请已保存并发送邮件！对方登录 GateReady 后即可看到该共享行程。'
+                  )}
                 </span>
               </div>
             )}
@@ -816,7 +863,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
             {!isSharedMemberViewing && companions.filter((c) => c.status === 'PENDING' || c.status === 'ACCEPTED').length > 0 && (
               <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  {isFr ? 'Compagnons actifs et en attente' : 'Active & Pending Collaborators'}
+                  {pick('Active & Pending Collaborators', 'Compagnons actifs et en attente', '已加入及待接受的协作者')}
                 </p>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto">
                   {companions
@@ -839,7 +886,11 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                               }`}
                             >
                               {isAccepted ? <Check className="w-3 h-3" /> : <Clock className="w-3 h-3" />}
-                              <span>{isAccepted ? (isFr ? 'Accepté · Synchronisé' : 'Accepted · Linked') : (isFr ? 'En attente' : 'Pending')}</span>
+                              <span>
+                                {isAccepted
+                                  ? pick('Accepted · Linked', 'Accepté · Synchronisé', '已接受 · 已同步')
+                                  : pick('Pending', 'En attente', '待接受')}
+                              </span>
                             </span>
                           </div>
                           <button
@@ -849,7 +900,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                             className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 font-bold text-[11px] flex items-center gap-1 shrink-0 cursor-pointer disabled:opacity-50"
                           >
                             <Trash2 className="w-3 h-3" />
-                            <span>{isBusy ? (isFr ? 'Révocation…' : 'Revoking…') : (isFr ? 'Révoquer' : 'Revoke')}</span>
+                            <span>{isBusy ? pick('Revoking…', 'Révocation…', '移除中…') : pick('Revoke', 'Révoquer', '取消协作')}</span>
                           </button>
                         </div>
                       );
@@ -860,7 +911,7 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
 
             <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <span className="text-[11px] text-slate-400">
-                {isFr ? 'Ou partager un lien direct :' : 'Or share direct trip link:'}
+                {pick('Or share direct trip link:', 'Ou partager un lien direct :', '或分享直达行程链接：')}
               </span>
               <button
                 type="button"
@@ -870,8 +921,8 @@ export const FamilyTravelManager: React.FC<FamilyTravelManagerProps> = ({
                 {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Copy className="w-3.5 h-3.5" />}
                 <span>
                   {copiedLink
-                    ? (isFr ? 'Lien copié !' : 'Link Copied!')
-                    : (isFr ? 'Copier le lien de partage' : 'Copy Share Link')}
+                    ? pick('Link Copied!', 'Lien copié !', '链接已复制！')
+                    : pick('Copy Share Link', 'Copier le lien de partage', '复制分享链接')}
                 </span>
               </button>
             </div>

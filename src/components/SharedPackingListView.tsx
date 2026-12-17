@@ -3,6 +3,7 @@ import { SharedPackingList } from '../types/travel';
 import { fetchSharedPackingListByToken } from '../lib/firebase';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getBagTypeLabelFr } from '../i18n/appFr';
+import { getBagTypeLabelZh } from '../i18n/appZh';
 import { Luggage, Briefcase, CheckSquare, Square, ShieldAlert, ArrowRight, Eye } from 'lucide-react';
 
 interface SharedPackingListViewProps {
@@ -10,7 +11,7 @@ interface SharedPackingListViewProps {
 }
 
 export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ token }) => {
-  const { isFr, lPath } = useLanguage();
+  const { isFr, isZh, lPath } = useLanguage();
   const [loading, setLoading] = useState(true);
   const [sharedList, setSharedList] = useState<SharedPackingList | null>(null);
 
@@ -38,6 +39,9 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
   const homeHref = lPath('/');
 
   const bagTypeLabel = (type: string) => {
+    if (isZh) {
+      return getBagTypeLabelZh(type as any);
+    }
     if (isFr) {
       return getBagTypeLabelFr(type as any);
     }
@@ -64,10 +68,12 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
         <div className="max-w-xl mx-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center space-y-4">
           <ShieldAlert className="w-8 h-8 text-rose-500 mx-auto" />
           <h1 className="text-xl font-bold tracking-tight">
-            {isFr ? 'Lien de liste introuvable ou révoqué' : 'Packing List Link Unavailable'}
+            {isZh ? '打包清单链接不可用或已撤销' : isFr ? 'Lien de liste introuvable ou révoqué' : 'Packing List Link Unavailable'}
           </h1>
           <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-            {isFr
+            {isZh
+              ? '此只读行李清单链接已被分享者撤销或已不存在。'
+              : isFr
               ? 'Cette liste de vérification partagée a été révoquée par son propriétaire ou n’existe plus.'
               : 'This read-only packing list link was revoked by its owner or no longer exists.'}
           </p>
@@ -75,7 +81,7 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
             href={homeHref}
             className="inline-flex items-center gap-2 h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-colors"
           >
-            <span>{isFr ? 'Retour à GateReady' : 'Return to GateReady'}</span>
+            <span>{isZh ? '返回 GateReady 首页' : isFr ? 'Retour à GateReady' : 'Return to GateReady'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>
@@ -99,7 +105,7 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
           </a>
           <div className="flex items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
             <Eye className="w-3.5 h-3.5" />
-            <span>{isFr ? 'Liste en lecture seule' : 'Read-Only Packing List'}</span>
+            <span>{isZh ? '只读行李清单' : isFr ? 'Liste en lecture seule' : 'Read-Only Packing List'}</span>
           </div>
         </div>
 
@@ -120,7 +126,7 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
             )}
             <span aria-hidden="true">·</span>
             <span>
-              {packedItems}/{totalItems} {isFr ? 'emballés' : 'packed'}
+              {packedItems}/{totalItems} {isZh ? '已装入' : isFr ? 'emballés' : 'packed'}
             </span>
           </div>
         </section>
@@ -128,7 +134,7 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
         {/* Bags & Read-Only Item Lists */}
         {sharedList.bags.length === 0 ? (
           <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-8 text-center text-sm text-slate-500 dark:text-slate-400">
-            {isFr ? 'Aucun bagage dans cette liste pour le moment.' : 'No bags have been added to this list yet.'}
+            {isZh ? '此清单中暂未添加任何行李。' : isFr ? 'Aucun bagage dans cette liste pour le moment.' : 'No bags have been added to this list yet.'}
           </div>
         ) : (
           <div className="space-y-4">
@@ -157,7 +163,7 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
 
                   {bag.items.length === 0 ? (
                     <div className="px-5 py-4 text-xs text-slate-500 dark:text-slate-400">
-                      {isFr ? 'Aucun article dans ce bagage.' : 'No items listed in this bag.'}
+                      {isZh ? '此行李暂无物品。' : isFr ? 'Aucun article dans ce bagage.' : 'No items listed in this bag.'}
                     </div>
                   ) : (
                     <ul className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
@@ -201,7 +207,9 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
         {/* Footer CTA */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500 dark:text-slate-400">
           <span>
-            {isFr
+            {isZh
+              ? '通过 GateReady 分享的只读行李打包清单。'
+              : isFr
               ? 'Aperçu en lecture seule partagé via GateReady.'
               : 'Read-only packing list shared via GateReady.'}
           </span>
@@ -209,7 +217,7 @@ export const SharedPackingListView: React.FC<SharedPackingListViewProps> = ({ to
             href={homeHref}
             className="inline-flex items-center gap-1.5 font-bold text-purple-600 dark:text-purple-400 hover:underline"
           >
-            <span>{isFr ? 'Créer votre propre liste GateReady' : 'Build your own GateReady packing list'}</span>
+            <span>{isZh ? '创建您自己的 GateReady 行李清单' : isFr ? 'Créer votre propre liste GateReady' : 'Build your own GateReady packing list'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </a>
         </div>

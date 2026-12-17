@@ -3,6 +3,7 @@ import { Plane, MapPin, Search, Check, Globe } from 'lucide-react';
 import { AirportCity, searchAirportsAndCities, findAirportByCode } from '../data/airportsData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR } from '../i18n/appFr';
+import { COUNTRY_NAME_ZH } from '../i18n/appZh';
 import { formatLocalizedLocation } from '../data/transitStationsData';
 
 interface AirportCitySearchInputProps {
@@ -34,21 +35,23 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
   inputClassName = '',
   hideLabel = false
 }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh, pick } = useLanguage();
   const effectivePlaceholder =
     placeholder ??
-    (isFr
-      ? 'Rechercher par ville, pays ou code (ex. YUL, Tokyo, Paris)...'
-      : 'Search by city, country or code (e.g. JFK, Tokyo, Paris)...');
+    pick(
+      'Search by city, country or code (e.g. JFK, Tokyo, Paris)...',
+      'Rechercher par ville, pays ou code (ex. YUL, Tokyo, Paris)...',
+      '按城市、国家/地区或机场代码搜索（例如 PVG、东京、巴黎）...'
+    );
   const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState(() => (isFr ? formatLocalizedLocation(value, lang) : value));
+  const [query, setQuery] = useState(() => (isFr || isZh ? formatLocalizedLocation(value, lang) : value));
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Sync internal query if value prop changes externally
   useEffect(() => {
-    setQuery(isFr ? formatLocalizedLocation(value, lang) : value);
-  }, [value, isFr, lang]);
+    setQuery(isFr || isZh ? formatLocalizedLocation(value, lang) : value);
+  }, [value, isFr, isZh, lang]);
 
   // Compute live search suggestions
   const suggestions = React.useMemo(() => {
@@ -172,7 +175,7 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
           {detectedCountry && (
             <span className="text-[10px] font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md flex items-center gap-1">
               <span>{detectedAirport?.flag || '🌐'}</span>
-              <span>{isFr ? (COUNTRY_NAME_FR[detectedCountry] || detectedCountry) : detectedCountry}</span>
+              <span>{isZh ? (COUNTRY_NAME_ZH[detectedCountry] || detectedCountry) : isFr ? (COUNTRY_NAME_FR[detectedCountry] || detectedCountry) : detectedCountry}</span>
             </span>
           )}
         </div>
@@ -213,9 +216,9 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
           <div className="px-3 py-1.5 bg-purple-50/80 dark:bg-purple-950/50 text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300 flex items-center justify-between">
             <span className="flex items-center gap-1.5">
               <Globe className="w-3 h-3 text-purple-600" />
-              <span>{isFr ? 'Villes, pays et codes d’aéroport correspondants' : 'Matching Cities, Countries & Airport Codes'}</span>
+              <span>{pick('Matching Cities, Countries & Airport Codes', 'Villes, pays et codes d’aéroport correspondants', '匹配的城市、国家/地区与机场代码')}</span>
             </span>
-            <span className="text-slate-400 font-normal">{isFr ? 'Flèches ou clic' : 'Use arrows or click'}</span>
+            <span className="text-slate-400 font-normal">{pick('Use arrows or click', 'Flèches ou clic', '方向键选择或点击')}</span>
           </div>
 
           <div className="max-h-60 overflow-y-auto divide-y divide-slate-50 dark:divide-slate-800/60">
@@ -258,7 +261,7 @@ export const AirportCitySearchInput: React.FC<AirportCitySearchInputProps> = ({
                   <div className="flex items-center gap-1.5 shrink-0 text-right">
                     <span className="text-sm">{item.flag}</span>
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      {isFr ? (COUNTRY_NAME_FR[item.country] || item.country) : item.country}
+                      {isZh ? (COUNTRY_NAME_ZH[item.country] || item.country) : isFr ? (COUNTRY_NAME_FR[item.country] || item.country) : item.country}
                     </span>
                     {isSelected && <Check className="w-3.5 h-3.5 text-emerald-500 ml-1 shrink-0" />}
                   </div>

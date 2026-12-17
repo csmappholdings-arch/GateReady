@@ -1,6 +1,6 @@
 // PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
 export type DepartureTrigger = '14_DAYS' | '7_DAYS' | '3_DAYS' | '24_HOURS';
-export type AlertLang = 'en-CA' | 'fr-CA';
+export type AlertLang = 'en-CA' | 'fr-CA' | 'zh-Hans';
 
 export interface ServerNotificationPrefs {
   enabled: boolean;
@@ -294,18 +294,20 @@ export function buildDepartureAlertEmailContent(params: {
   trigger: DepartureTrigger;
 }): { subject: string; html: string; text: string } {
   const isFr = params.lang === 'fr-CA';
-  const tripName = params.trip.name || (isFr ? 'Votre voyage' : 'Your Trip');
+  const isZh = params.lang === 'zh-Hans';
+  const tripName = params.trip.name || (isFr ? 'Votre voyage' : isZh ? '您的行程' : 'Your Trip');
   const destination = params.trip.destinationCity || tripName;
-  const carrier = params.trip.companyName || (isFr ? 'votre transporteur' : 'your carrier');
+  const carrier = params.trip.companyName || (isFr ? 'votre transporteur' : isZh ? '您的承运航司' : 'your carrier');
   const depDate = params.trip.departureDate;
   const depTime = params.trip.departureTime || '09:00';
-  const appLink = `https://gateready.ca${isFr ? '/fr/dashboard' : '/dashboard'}`;
+  const appLink = `https://gateready.ca${isFr ? '/fr/dashboard' : isZh ? '/zh/dashboard' : '/dashboard'}`;
 
   const copyMap: Record<
     DepartureTrigger,
     {
       en: { tag: string; title: string; lead: string; bullets: string[] };
       fr: { tag: string; title: string; lead: string; bullets: string[] };
+      zh: { tag: string; title: string; lead: string; bullets: string[] };
     }
   > = {
     '14_DAYS': {
@@ -327,6 +329,16 @@ export function buildDepartureAlertEmailContent(params: {
           `Vérifiez les franchises cabine et soute auprès de ${carrier}.`,
           'Validez la durée de votre passeport et les exigences d’entrée.',
           'Commencez à répartir vos articles par bagage dans GateReady.'
+        ]
+      },
+      zh: {
+        tag: '出发前 14 天提醒',
+        title: `距离前往 ${destination} 还有 2 周`,
+        lead: `您的行程“${tripName}”将于 ${depDate} ${depTime} 出发。现在是核对 ${carrier} 行李限额并开始准备打包清单的最佳时机。`,
+        bullets: [
+          `核实 ${carrier} 的随身携带与托运行李官方件数和重量上限。`,
+          '检查护照有效期及目的地入境证件 / 电子签证要求。',
+          '在 GateReady 中开始为每件行李建立物品清单。'
         ]
       }
     },
@@ -350,6 +362,16 @@ export function buildDepartureAlertEmailContent(params: {
           'Vérifiez la météo prévue à destination et ajustez vos vêtements.',
           'Passez en revue les règles d’électronique et de cabine.'
         ]
+      },
+      zh: {
+        tag: '出发前 7 天提醒',
+        title: `距离前往 ${destination} 还有 1 周`,
+        lead: `距离“${tripName}”出发（${depDate} ${depTime}）仅剩 1 周，建议现在复核箱包重量与尺寸。`,
+        bullets: [
+          '确认空箱皮重及各件行李的剩余可装载重量余量。',
+          '查看目的地历史季节性气候规律并相应增减衣物。',
+          '复核客舱电源规格及随身电子设备携带规定。'
+        ]
       }
     },
     '3_DAYS': {
@@ -371,6 +393,16 @@ export function buildDepartureAlertEmailContent(params: {
           'Vérifiez que tous vos liquides 3-1-1 tiennent dans un sac transparent de 1 L.',
           'Gardez les piles au lithium et batteries externes en cabine uniquement.',
           'Imprimez ou enregistrez vos étiquettes de bagages QR.'
+        ]
+      },
+      zh: {
+        tag: '出发前 3 天提醒',
+        title: `还剩 3 天 — 请确认前往 ${destination} 的打包清单`,
+        lead: `“${tripName}”将于 3 天后（${depDate} ${depTime}）出发，请抓紧完成打包核查清单。`,
+        bullets: [
+          '确认所有随身 3-1-1 液体均已装入 1 个 1 升透明密封袋（单瓶 ≤ 100 mL）。',
+          '锂电池与移动电源务必放在随身行李中，切勿托运。',
+          '打印或保存您的隐私保护二维码行李牌，以便必要时核验找回。'
         ]
       }
     },
@@ -394,15 +426,35 @@ export function buildDepartureAlertEmailContent(params: {
           'Préparez cartes d’embarquement, pièce d’identité, passeport et moyens de paiement.',
           'Passez en revue la liste de contrôle à la porte dans GateReady.'
         ]
+      },
+      zh: {
+        tag: '出发前 24 小时提醒',
+        title: `行前最后核对：${destination}`,
+        lead: `您的“${tripName}”将于明天（${depDate} ${depTime}）启程，请完成最后的登机前检查。`,
+        bullets: [
+          '称重确认已打包行李并再次核对登机箱尺寸限制。',
+          '备好登机牌、身份证件、护照及目的地所需现金与银行卡。',
+          '在 GateReady 中逐项确认登机口通关准备清单。'
+        ]
       }
     }
   };
 
-  const localized = isFr ? copyMap[params.trigger].fr : copyMap[params.trigger].en;
+  const localized = isFr
+    ? copyMap[params.trigger].fr
+    : isZh
+    ? copyMap[params.trigger].zh
+    : copyMap[params.trigger].en;
   const subject = `GateReady · ${localized.tag}: ${destination}`;
-  const ctaLabel = isFr ? 'Ouvrir mon voyage dans GateReady' : 'Open My Trip in GateReady';
+  const ctaLabel = isFr
+    ? 'Ouvrir mon voyage dans GateReady'
+    : isZh
+    ? '在 GateReady 中打开我的行程'
+    : 'Open My Trip in GateReady';
   const footerNote = isFr
     ? 'Vous recevez ce courriel car les alertes de départ GateReady sont activées pour votre compte.'
+    : isZh
+    ? '您收到此电子邮件是因为您的 GateReady 账户已开启行前电子邮件提醒服务。'
     : 'You are receiving this email because GateReady departure reminders are enabled for your account.';
 
   const bulletHtml = localized.bullets
@@ -410,7 +462,7 @@ export function buildDepartureAlertEmailContent(params: {
     .join('');
 
   const html = `<!doctype html>
-<html lang="${isFr ? 'fr-CA' : 'en-CA'}">
+<html lang="${isFr ? 'fr-CA' : isZh ? 'zh-Hans' : 'en-CA'}">
 <body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
     <div style="background:linear-gradient(135deg,#4c1d95,#312e81);padding:20px 24px;color:#ffffff;">
@@ -683,7 +735,7 @@ function firestoreDocToRecord(docJson: any): SubscriberAlertRecord | null {
   const record: SubscriberAlertRecord = {
     subscriberKey: plain.subscriberKey,
     email: typeof plain.email === 'string' ? plain.email : '',
-    lang: plain.lang === 'fr-CA' ? 'fr-CA' : 'en-CA',
+    lang: plain.lang === 'fr-CA' ? 'fr-CA' : plain.lang === 'zh-Hans' ? 'zh-Hans' : 'en-CA',
     tzOffsetMinutes: typeof plain.tzOffsetMinutes === 'number' ? plain.tzOffsetMinutes : 0,
     prefs: {
       enabled: plain.prefs?.enabled !== false,
@@ -1001,7 +1053,7 @@ export function normalizeSyncPayload(body: any): {
   const rawKey = typeof body?.subscriberKey === 'string' ? body.subscriberKey.trim() : 'default';
   const subscriberKey = (rawKey || 'default').slice(0, 128);
   const email = typeof body?.email === 'string' ? body.email.trim().slice(0, 200) : '';
-  const lang: AlertLang = body?.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
+  const lang: AlertLang = body?.lang === 'fr-CA' ? 'fr-CA' : body?.lang === 'zh-Hans' ? 'zh-Hans' : 'en-CA';
   const tzOffsetMinutes =
     typeof body?.tzOffsetMinutes === 'number' && Number.isFinite(body.tzOffsetMinutes)
       ? Math.max(-840, Math.min(840, Math.round(body.tzOffsetMinutes)))

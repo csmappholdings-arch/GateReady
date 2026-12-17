@@ -9,6 +9,7 @@ import {
 } from '../data/airlineGuidesData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR, localizeAllowanceLimit } from '../i18n/appFr';
+import { COUNTRY_NAME_ZH } from '../i18n/appZh';
 import { 
   X, 
   Plane, 
@@ -33,7 +34,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
   onClose,
   onSelectAirline
 }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
   const [search, setSearch] = useState('');
   const [regionFilter, setRegionFilter] = useState<'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa'>('ALL');
 
@@ -55,9 +56,15 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
   });
 
   const getRegionLabel = (region: 'ALL' | 'USA' | 'Canada' | 'Europe' | 'Asia' | 'Latin America' | 'Africa') => {
-    if (!isFr) return region === 'ALL' ? `All (${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT} Archived)` : region;
-    if (region === 'ALL') return `Toutes (${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT} archivée)`;
-    return COUNTRY_NAME_FR[region] || region;
+    if (isFr) {
+      if (region === 'ALL') return `Toutes (${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT} archivée)`;
+      return COUNTRY_NAME_FR[region] || region;
+    }
+    if (isZh) {
+      if (region === 'ALL') return `全部 (${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT} 归档)`;
+      return COUNTRY_NAME_ZH[region] || region;
+    }
+    return region === 'ALL' ? `All (${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT} Archived)` : region;
   };
 
   return createPortal(
@@ -77,7 +84,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
             type="button"
             onClick={onClose}
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label={isFr ? 'Fermer' : 'Close'}
+            aria-label={isFr ? 'Fermer' : isZh ? '关闭' : 'Close'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -87,19 +94,23 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
               <Plane className="w-4 h-4 text-purple-200" />
             </div>
             <span className="text-[10px] font-black uppercase tracking-wider bg-purple-500/40 text-purple-200 px-2.5 py-0.5 rounded-full">
-              {isFr ? 'Données bagages 2026' : '2026 Baggage Intelligence'}
+              {isFr ? 'Données bagages 2026' : isZh ? '2026 行李规则数据库' : '2026 Baggage Intelligence'}
             </span>
           </div>
 
           <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
             {isFr
               ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé)`
-              : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide)`}
+              : isZh
+                ? `${ACTIVE_AIRLINE_COUNT} 家现役航空公司（+${ARCHIVED_AIRLINE_COUNT} 份已归档指南）`
+                : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide)`}
           </h3>
           <p className="text-xs text-purple-200/90 mt-1 max-w-2xl leading-relaxed">
             {isFr
               ? 'Dimensions exactes des gabarits, formats d’articles personnels et limites de poids enregistrées chez les transporteurs d’Amérique du Nord, d’Europe, d’Asie, d’Amérique latine et d’Afrique.'
-              : 'Exact sizer bin measurements, personal item dimensions, and checked weight limits across North America, Europe, Asia, Latin America, and Africa.'}
+              : isZh
+                ? '涵盖北美、欧洲、亚洲、拉美及非洲航空公司的精确行李测量框尺寸、个人随身物品规格及托运行李限重标准。'
+                : 'Exact sizer bin measurements, personal item dimensions, and checked weight limits across North America, Europe, Asia, Latin America, and Africa.'}
           </p>
         </div>
 
@@ -111,7 +122,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={isFr ? 'Rechercher Air Canada, Delta, United...' : 'Search Air Canada, Delta, United...'}
+              placeholder={isFr ? 'Rechercher Air Canada, Delta, United...' : isZh ? '搜索 Air Canada、Delta、United...' : 'Search Air Canada, Delta, United...'}
               className="w-full h-9 pl-9 pr-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-purple-500"
             />
           </div>
@@ -155,13 +166,17 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                       <span>{airline.company}</span>
                       {isArchived && (
                         <span className="text-[9px] font-black uppercase tracking-wider px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">
-                          {isFr ? 'Archivée' : 'Archived'}
+                          {isFr ? 'Archivée' : isZh ? '已归档' : 'Archived'}
                         </span>
                       )}
                     </h4>
                     {airline.region && (
                       <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800">
-                        {isFr ? (COUNTRY_NAME_FR[airline.region] || airline.region) : airline.region}
+                        {isFr
+                          ? (COUNTRY_NAME_FR[airline.region] || airline.region)
+                          : isZh
+                            ? (COUNTRY_NAME_ZH[airline.region] || airline.region)
+                            : airline.region}
                       </span>
                     )}
                   </div>
@@ -175,7 +190,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                   <div className="grid grid-cols-2 gap-2 mt-3 pt-3 border-t border-slate-100 dark:border-slate-700/60 text-[11px]">
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-750">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                        {isFr ? 'Limite en cabine :' : 'Carry-On Bin Limit:'}
+                        {isFr ? 'Limite en cabine :' : isZh ? '登机箱尺寸限制：' : 'Carry-On Bin Limit:'}
                       </span>
                       <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
                         {airline.carryOnLimit}
@@ -184,7 +199,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
 
                     <div className="p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-755">
                       <span className="text-[10px] font-bold text-slate-400 block uppercase">
-                        {isFr ? 'Article personnel :' : 'Personal Item:'}
+                        {isFr ? 'Article personnel :' : isZh ? '个人随身物品：' : 'Personal Item:'}
                       </span>
                       <span className="font-bold text-slate-800 dark:text-slate-200 font-mono">
                         {airline.personalLimit}
@@ -194,11 +209,11 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
 
                   <div className="flex items-center justify-between text-[11px] text-slate-600 dark:text-slate-400 mt-2 px-1 gap-2">
                     <span>
-                      {isFr ? 'Poids en cabine :' : 'Carry-on weight:'}{' '}
+                      {isFr ? 'Poids en cabine :' : isZh ? '登机箱限重：' : 'Carry-on weight:'}{' '}
                       <strong>{airline.carryOnWeightLimit}</strong>
                     </span>
                     <span>
-                      {isFr ? 'Bagage enregistré :' : 'Checked bag:'}{' '}
+                      {isFr ? 'Bagage enregistré :' : isZh ? '托运行李：' : 'Checked bag:'}{' '}
                       <strong>{airline.checkedWeightLimit}</strong>
                     </span>
                   </div>
@@ -214,7 +229,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                       }}
                       className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 transition-all cursor-pointer shadow-2xs"
                     >
-                      <span>{isFr ? 'Préparer pour cette compagnie' : 'Pack for this Airline'}</span>
+                      <span>{isFr ? 'Préparer pour cette compagnie' : isZh ? '按此航司打包' : 'Pack for this Airline'}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </button>
                   )}
@@ -228,7 +243,11 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
             <div className="py-12 text-center text-slate-400 space-y-2">
               <Plane className="w-8 h-8 mx-auto opacity-50" />
               <p className="font-bold">
-                {isFr ? `Aucune compagnie trouvée pour « ${search} »` : `No airlines found matching "${search}"`}
+                {isFr
+                  ? `Aucune compagnie trouvée pour « ${search} »`
+                  : isZh
+                    ? `未找到匹配“${search}”的航空公司`
+                    : `No airlines found matching "${search}"`}
               </p>
               <button
                 type="button"
@@ -238,7 +257,7 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
                 }}
                 className="text-purple-600 font-bold hover:underline"
               >
-                {isFr ? 'Effacer les filtres' : 'Clear filters'}
+                {isFr ? 'Effacer les filtres' : isZh ? '清除筛选条件' : 'Clear filters'}
               </button>
             </div>
           )}
@@ -247,14 +266,18 @@ export const AirlineGuidesModal: React.FC<AirlineGuidesModalProps> = ({
         {/* Footer */}
         <div className="p-4 bg-slate-50 dark:bg-slate-900/80 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-400">
           <span>
-            {isFr ? 'Mis à jour pour les gabarits 2026 · GateReady.ca' : 'Updated for 2026 sizer regulations · GateReady.ca'}
+            {isFr
+              ? 'Mis à jour pour les gabarits 2026 · GateReady.ca'
+              : isZh
+                ? '已按 2026 年行李测量框规则更新 · GateReady.ca'
+                : 'Updated for 2026 sizer regulations · GateReady.ca'}
           </span>
           <button
             type="button"
             onClick={onClose}
             className="h-9 px-5 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 text-slate-700 dark:text-slate-200 font-bold transition-colors cursor-pointer"
           >
-            {isFr ? 'Fermer' : 'Close'}
+            {isFr ? 'Fermer' : isZh ? '关闭' : 'Close'}
           </button>
         </div>
       </div>

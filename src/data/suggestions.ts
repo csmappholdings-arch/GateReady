@@ -131,17 +131,82 @@ export const itemWeightsLbs: Record<string, number> = {
   'Sac à linge pliable': 0.3,
   'Ceintures et accessoires': 0.6,
   'Pochette à bijoux': 0.5,
-  'Petit sac à dos pliable': 0.5
+  'Petit sac à dos pliable': 0.5,
+
+  // Electronics (ZH)
+  '笔记本电脑与充电器': 4.6,
+  '笔记本电脑': 3.5,
+  '笔记本电脑电源线': 0.9,
+  '平板电脑 / 电子阅读器': 1.1,
+  '手机与充电器': 0.6,
+  '手机充电器': 0.2,
+  '主动降噪耳机': 0.6,
+  '无线蓝牙耳机': 0.15,
+  '便携充电宝（移动电源）': 0.7,
+  '相机与镜头': 2.8,
+  '智能手表与充电线': 0.25,
+  '全球通用旅行转换插头': 0.4,
+  // Documents & Essentials (ZH)
+  '护照 / 身份证件': 0.1,
+  '钱包与银行卡': 0.3,
+  '行程单与证件收纳袋': 0.2,
+  '家门 / 汽车钥匙': 0.2,
+  '签字笔与笔记本': 0.3,
+  // Comfort & Health (ZH)
+  '日常处方药品': 0.4,
+  '便携急救包': 0.8,
+  '旅行颈枕与遮光眼罩': 0.7,
+  '便携空水壶': 0.5,
+  '旅途零食 / 薄荷糖': 0.5,
+  '润唇膏与免洗洗手液': 0.2,
+  'TSA 3-1-1 透明液体袋': 1.2,
+  '太阳镜与硬壳眼镜盒': 0.3,
+  // Clothing & Footwear (ZH)
+  '休闲 T 恤': 0.4,
+  '正装衬衫 / 女士衬衣': 0.5,
+  '牛仔裤 / 休闲长裤': 1.4,
+  '毛衣 / 抓绒保暖衣': 1.1,
+  '轻便外套 / 防风衣': 1.2,
+  '厚重冬装羽绒大衣': 3.8,
+  '内衣裤与袜子': 0.3,
+  '睡衣 / 家居服': 0.7,
+  '运动鞋 / 步行鞋': 2.0,
+  '正装皮鞋 / 短靴': 3.2,
+  '凉鞋 / 人字拖': 0.7,
+  '泳衣与防晒霜': 0.8,
+  '防水雨衣 / 雨披': 0.9,
+  '西装 / 西服套装': 2.2,
+  '运动健身服饰': 0.8,
+  '户外徒步靴': 3.2,
+  '备用替换衣物与毛衣': 1.8,
+  '换洗衣物': 1.5,
+  // Toiletries & Grooming (ZH)
+  '全套洗漱收纳包': 2.2,
+  '电动牙刷': 0.4,
+  '吹风机 / 卷发造型器': 1.6,
+  '正装大容量洗护用品': 3.0,
+  '随身化妆包': 1.4,
+  '男士剃须套装': 0.6,
+  '沙滩大浴巾': 1.2,
+  '日常洗漱用品': 1.5,
+  // Misc & Accessories (ZH)
+  '折叠晴雨伞': 0.8,
+  '礼品 / 伴手礼纪念品': 2.5,
+  '便携挂烫机 / 旅行熨斗': 1.4,
+  '可折叠脏衣收纳袋': 0.3,
+  '腰带与随身配饰': 0.6,
+  '便携首饰收纳盒': 0.5,
+  '可折叠轻便双肩包 / 托特包': 0.5
 };
 
-// Keyword based fallback weights (EN & FR)
+// Keyword based fallback weights (EN, FR & ZH)
 const keywordWeights: { pattern: RegExp; weight: number }[] = [
-  { pattern: /boot|heavy coat|winter coat|suit|botte|manteau d['’]hiver|manteau épais|complet|veston/i, weight: 3.5 },
-  { pattern: /shoe|sneaker|dryer|steamer|iron|gift|chaussure|espadrille|soulier|sèche-cheveux|défroisseur|fer|cadeau|souvenir/i, weight: 2.0 },
-  { pattern: /jean|pant|trouser|sweater|jacket|hoodie|makeup|kit|pantalon|chandail|pull|veste|maquillage|trousse/i, weight: 1.4 },
-  { pattern: /t-shirt|shirt|blouse|pajama|towel|umbrella|chemise|chemisier|pyjama|serviette|parapluie/i, weight: 0.8 },
-  { pattern: /charger|adapter|phone|book|medication|pillow|bottle|chargeur|adaptateur|téléphone|livre|médicament|oreiller|bouteille|gourde/i, weight: 0.6 },
-  { pattern: /under|sock|glasses|passport|wallet|card|pen|lip|sous-vêtement|chaussette|lunette|passeport|portefeuille|carte|stylo|baume/i, weight: 0.25 }
+  { pattern: /boot|heavy coat|winter coat|suit|botte|manteau d['’]hiver|manteau épais|complet|veston|靴|大衣|羽绒服|西装/i, weight: 3.5 },
+  { pattern: /shoe|sneaker|trainer|dryer|steamer|iron|gift|chaussure|espadrille|soulier|sèche-cheveux|défroisseur|fer|cadeau|souvenir|鞋|吹风机|挂烫机|熨斗|伴手礼|纪念品/i, weight: 2.0 },
+  { pattern: /jean|pant|trouser|sweater|jacket|hoodie|makeup|kit|pantalon|chandail|pull|veste|maquillage|trousse|裤|毛衣|卫衣|外套|夹克|化妆|收纳包/i, weight: 1.4 },
+  { pattern: /t-shirt|shirt|blouse|pajama|towel|umbrella|chemise|chemisier|pyjama|serviette|parapluie|衬衫|睡衣|浴巾|毛巾|雨伞|t\s*恤/i, weight: 0.8 },
+  { pattern: /charger|adapter|phone|book|medication|pillow|bottle|chargeur|adaptateur|téléphone|livre|médicament|oreiller|bouteille|gourde|充电|转换插头|手机|书|药|颈枕|水壶|水瓶/i, weight: 0.6 },
+  { pattern: /under|sock|glasses|passport|wallet|card|pen|lip|sous-vêtement|chaussette|lunette|passeport|portefeuille|carte|stylo|baume|内衣|袜|眼镜|太阳镜|护照|钱包|卡|笔|唇膏/i, weight: 0.25 }
 ];
 
 // Volume estimation database in litres (L) — EN & FR keys (estimated packed space)
@@ -291,25 +356,97 @@ export const itemVolumesLiters: Record<string, number> = {
   'Sac à linge pliable': 0.4,
   'Ceintures et accessoires': 0.6,
   'Pochette à bijoux': 0.4,
-  'Petit sac à dos pliable': 0.8
+  'Petit sac à dos pliable': 0.8,
+
+  // Electronics (ZH)
+  '笔记本电脑与充电器': 3.0,
+  '笔记本电脑': 2.5,
+  '笔记本电脑电源线': 0.5,
+  '平板电脑 / 电子阅读器': 0.8,
+  '手机与充电器': 0.4,
+  '手机充电器': 0.2,
+  '主动降噪耳机': 1.2,
+  '无线蓝牙耳机': 0.2,
+  '便携充电宝（移动电源）': 0.4,
+  '相机与镜头': 2.5,
+  '智能手表与充电线': 0.2,
+  '全球通用旅行转换插头': 0.4,
+  // Documents & Essentials (ZH)
+  '护照 / 身份证件': 0.1,
+  '钱包与银行卡': 0.2,
+  '行程单与证件收纳袋': 0.4,
+  '家门 / 汽车钥匙': 0.1,
+  '签字笔与笔记本': 0.4,
+  // Comfort & Health (ZH)
+  '日常处方药品': 0.3,
+  '便携急救包': 0.8,
+  '旅行颈枕与遮光眼罩': 2.5,
+  '便携空水壶': 1.0,
+  '旅途零食 / 薄荷糖': 0.5,
+  '润唇膏与免洗洗手液': 0.2,
+  'TSA 3-1-1 透明液体袋': 1.0,
+  '太阳镜与硬壳眼镜盒': 0.4,
+  // Clothing & Footwear (ZH)
+  '休闲 T 恤': 1.2,
+  '正装衬衫 / 女士衬衣': 1.2,
+  '牛仔裤 / 休闲长裤': 1.8,
+  '毛衣 / 抓绒保暖衣': 2.2,
+  '轻便外套 / 防风衣': 2.2,
+  '厚重冬装羽绒大衣': 6.0,
+  '内衣裤与袜子': 0.3,
+  '睡衣 / 家居服': 1.2,
+  '运动鞋 / 步行鞋': 3.5,
+  '正装皮鞋 / 短靴': 4.5,
+  '凉鞋 / 人字拖': 1.2,
+  '泳衣与防晒霜': 0.8,
+  '防水雨衣 / 雨披': 1.5,
+  '西装 / 西服套装': 3.5,
+  '运动健身服饰': 1.4,
+  '户外徒步靴': 5.0,
+  '备用替换衣物与毛衣': 3.5,
+  '换洗衣物': 2.5,
+  // Capsule items (ZH)
+  '百搭胶囊上衣': 1.2,
+  '中性色下装（长裤 / 半身裙）': 1.8,
+  '可叠穿保暖外套（针织衫 / 夹克）': 2.2,
+  '双旅行鞋履': 3.5,
+  '正装 / 泳衣备用套': 1.2,
+  '双内衣裤与袜子': 0.3,
+  // Toiletries & Grooming (ZH)
+  '全套洗漱收纳包': 1.5,
+  '电动牙刷': 0.4,
+  '吹风机 / 卷发造型器': 2.2,
+  '正装大容量洗护用品': 2.5,
+  '随身化妆包': 1.2,
+  '男士剃须套装': 1.0,
+  '沙滩大浴巾': 2.5,
+  '日常洗漱用品': 1.5,
+  // Misc & Accessories (ZH)
+  '折叠晴雨伞': 0.8,
+  '礼品 / 伴手礼纪念品': 2.5,
+  '便携挂烫机 / 旅行熨斗': 1.8,
+  '可折叠脏衣收纳袋': 0.4,
+  '腰带与随身配饰': 0.6,
+  '便携首饰收纳盒': 0.4,
+  '可折叠轻便双肩包 / 托特包': 0.8
 };
 
-// Keyword based fallback volumes in litres (EN & FR)
+// Keyword based fallback volumes in litres (EN, FR & ZH)
 const keywordVolumesL: { pattern: RegExp; volumeL: number }[] = [
-  { pattern: /heavy winter coat|winter coat|parka|manteau d['’]hiver|manteau épais/i, volumeL: 6.0 },
-  { pattern: /packing cube|cube de compression|compression cube/i, volumeL: 4.0 },
-  { pattern: /boot|botte/i, volumeL: 4.5 },
-  { pattern: /shoe|sneaker|trainer|chaussure|espadrille|soulier/i, volumeL: 3.5 },
-  { pattern: /suit|blazer|complet|veston|beach towel|serviette de plage|pillow|oreiller/i, volumeL: 2.5 },
-  { pattern: /laptop|ordinateur/i, volumeL: 2.5 },
-  { pattern: /sweater|fleece|jacket|hoodie|cardigan|pull|chandail|veste|couche|dryer|sèche-cheveux/i, volumeL: 2.2 },
-  { pattern: /jean|pant|trouser|chino|skirt|short|pantalon|bas\b|jupe/i, volumeL: 1.8 },
-  { pattern: /wash kit|dopp|toiletry|toiletries|trousse de toilette|articles de toilette/i, volumeL: 1.5 },
-  { pattern: /t-shirt|shirt|blouse|polo|top\b|haut\b|chemise|chemisier|pajama|pyjama|dress|robe/i, volumeL: 1.2 },
-  { pattern: /3-1-1|quart bag|sac de liquides|1 l bag|bottle|gourde|bouteille/i, volumeL: 1.0 },
-  { pattern: /under|sock|sous-vêtement|chaussette/i, volumeL: 0.3 },
-  { pattern: /charger|adapter|phone|cable|power bank|chargeur|adaptateur|téléphone|batterie/i, volumeL: 0.4 },
-  { pattern: /passport|wallet|card|key|lip|glasses|passeport|portefeuille|carte|clé|baume|lunette/i, volumeL: 0.2 }
+  { pattern: /heavy winter coat|winter coat|parka|manteau d['’]hiver|manteau épais|厚重冬装|羽绒大衣|冬装外套/i, volumeL: 6.0 },
+  { pattern: /packing cube|cube de compression|compression cube|压缩收纳袋/i, volumeL: 4.0 },
+  { pattern: /boot|botte|靴/i, volumeL: 4.5 },
+  { pattern: /shoe|sneaker|trainer|chaussure|espadrille|soulier|鞋|球鞋/i, volumeL: 3.5 },
+  { pattern: /suit|blazer|complet|veston|beach towel|serviette de plage|pillow|oreiller|西装|沙滩浴巾|颈枕/i, volumeL: 2.5 },
+  { pattern: /laptop|ordinateur|笔记本电脑/i, volumeL: 2.5 },
+  { pattern: /sweater|fleece|jacket|hoodie|cardigan|pull|chandail|veste|couche|dryer|sèche-cheveux|毛衣|抓绒|外套|防风衣|卫衣|吹风机/i, volumeL: 2.2 },
+  { pattern: /jean|pant|trouser|chino|skirt|short|pantalon|bas\b|jupe|长裤|牛仔裤|短裤|裙/i, volumeL: 1.8 },
+  { pattern: /wash kit|dopp|toiletry|toiletries|trousse de toilette|articles de toilette|洗漱|洗护/i, volumeL: 1.5 },
+  { pattern: /t-shirt|shirt|blouse|polo|top\b|haut\b|chemise|chemisier|pajama|pyjama|dress|robe|t\s*恤|衬衫|衬衣|上衣|睡衣|连衣裙/i, volumeL: 1.2 },
+  { pattern: /3-1-1|quart bag|sac de liquides|1 l bag|bottle|gourde|bouteille|液体袋|水壶|水瓶/i, volumeL: 1.0 },
+  { pattern: /under|sock|sous-vêtement|chaussette|内衣|袜/i, volumeL: 0.3 },
+  { pattern: /charger|adapter|phone|cable|power bank|chargeur|adaptateur|téléphone|batterie|充电|转换插头|手机|数据线|充电宝/i, volumeL: 0.4 },
+  { pattern: /passport|wallet|card|key|lip|glasses|passeport|portefeuille|carte|clé|baume|lunette|护照|钱包|银行卡|钥匙|唇膏|太阳镜|眼镜/i, volumeL: 0.2 }
 ];
 
 export const DefaultSuggestions = {
@@ -381,6 +518,68 @@ export const DefaultSuggestions = {
     const activeLang =
       lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
     const isFr = activeLang === 'fr-CA';
+    const isZh = activeLang === 'zh-Hans';
+
+    if (isZh) {
+      switch (bagType) {
+        case 'PERSONAL':
+          return [
+            '护照 / 身份证件',
+            '手机与充电器',
+            '笔记本电脑与充电器',
+            '主动降噪耳机',
+            '便携充电宝（移动电源）',
+            'TSA 3-1-1 透明液体袋',
+            '日常处方药品',
+            '钱包与银行卡',
+            '旅行颈枕与遮光眼罩',
+            '便携空水壶',
+            '太阳镜与硬壳眼镜盒',
+            '签字笔与笔记本',
+            '润唇膏与免洗洗手液',
+            '旅途零食 / 薄荷糖'
+          ];
+        case 'CARRY_ON':
+          return [
+            '休闲 T 恤',
+            '牛仔裤 / 休闲长裤',
+            '内衣裤与袜子',
+            '运动鞋 / 步行鞋',
+            '轻便外套 / 防风衣',
+            '全套洗漱收纳包',
+            '睡衣 / 家居服',
+            '电动牙刷',
+            '腰带与随身配饰',
+            '泳衣与防晒霜',
+            '正装衬衫 / 女士衬衣',
+            '可折叠轻便双肩包 / 托特包',
+            '折叠晴雨伞',
+            '可折叠脏衣收纳袋'
+          ];
+        case 'CHECKED':
+          return [
+            '厚重冬装羽绒大衣',
+            '正装皮鞋 / 短靴',
+            '正装大容量洗护用品',
+            '吹风机 / 卷发造型器',
+            '西装 / 西服套装',
+            '备用替换衣物与毛衣',
+            '便携挂烫机 / 旅行熨斗',
+            '沙滩大浴巾',
+            '礼品 / 伴手礼纪念品',
+            '男士剃须套装',
+            '运动健身服饰',
+            '户外徒步靴'
+          ];
+        default:
+          return [
+            '护照 / 身份证件',
+            '手机与充电器',
+            '换洗衣物',
+            '日常洗漱用品'
+          ];
+      }
+    }
 
     if (isFr) {
       switch (bagType) {
@@ -517,6 +716,19 @@ export const DefaultSuggestions = {
         'Compartiment inférieur pour chaussures',
         'Rabat supérieur accès rapide',
         'Pochette passeport dissimulée'
+      ];
+    }
+    if (activeLang === 'zh-Hans') {
+      return [
+        '主隔层',
+        '前置拉链袋',
+        '防震电脑夹层',
+        '侧边网袋',
+        '内部网眼收纳袋',
+        '洗漱包隔层',
+        '底部独立鞋舱',
+        '顶部快取袋',
+        '贴身隐藏护照袋'
       ];
     }
     return this.suggestedLocations;

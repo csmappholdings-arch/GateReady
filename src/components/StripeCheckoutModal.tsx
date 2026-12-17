@@ -23,7 +23,8 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
   cycle,
   onClose
 }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
+  const pick = <T,>(en: T, fr: T, zh: T): T => (isZh ? zh : isFr ? fr : en);
   const auth = useAuthOptional();
   const user = auth?.user ?? null;
   const authLoading = auth?.loading ?? false;
@@ -54,13 +55,15 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
       const message =
         err instanceof Error
           ? err.message
-          : isFr
-            ? 'Échec de l’initialisation de la session de paiement Stripe.'
-            : 'Failed to initialize Stripe checkout session.';
+          : pick(
+              'Failed to initialize Stripe checkout session.',
+              'Échec de l’initialisation de la session de paiement Stripe.',
+              '无法初始化 Stripe 结账会话。'
+            );
       setErrorMsg(message);
       setLoading(false);
     }
-  }, [user, tier, cycle, lang, isFr]);
+  }, [user, tier, cycle, lang, isFr, isZh]);
 
   useEffect(() => {
     if (!isOpen) {
@@ -132,13 +135,17 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
   if (!isOpen || typeof document === 'undefined') return null;
 
   const meta = STRIPE_PLAN_METADATA[tier];
-  const priceLabel = isFr
+  const priceLabel = isZh
     ? cycle === 'yearly'
-      ? meta.yearlyFr
-      : meta.monthlyFr
-    : cycle === 'yearly'
-      ? meta.yearlyEn
-      : meta.monthlyEn;
+      ? meta.yearlyZh
+      : meta.monthlyZh
+    : isFr
+      ? cycle === 'yearly'
+        ? meta.yearlyFr
+        : meta.monthlyFr
+      : cycle === 'yearly'
+        ? meta.yearlyEn
+        : meta.monthlyEn;
 
   return createPortal(
     <>
@@ -152,7 +159,7 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
           <div className="flex items-center justify-between gap-3 px-5 py-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90">
             <div>
               <p className="text-[11px] font-extrabold uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                {isFr ? 'Paiement sécurisé Stripe' : 'Secure Stripe Checkout'}
+                {pick('Secure Stripe Checkout', 'Paiement sécurisé Stripe', 'Stripe 安全结账')}
               </p>
               <h2
                 id="stripe-checkout-modal-title"
@@ -165,7 +172,7 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
               type="button"
               onClick={onClose}
               className="w-8 h-8 rounded-full bg-slate-200/70 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
-              aria-label={isFr ? 'Fermer le paiement' : 'Close checkout'}
+              aria-label={pick('Close checkout', 'Fermer le paiement', '关闭结账窗口')}
             >
               <X className="w-4 h-4" />
             </button>
@@ -179,12 +186,14 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
                 </div>
                 <div className="space-y-1.5">
                   <h3 className="text-sm font-black text-slate-900 dark:text-white">
-                    {isFr ? 'Connectez-vous pour continuer' : 'Sign in to continue to checkout'}
+                    {pick('Sign in to continue to checkout', 'Connectez-vous pour continuer', '登录以继续前往结账')}
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {isFr
-                      ? 'Votre abonnement GateReady est lié directement à votre compte afin de synchroniser votre forfait et vos voyages sur tous vos appareils.'
-                      : 'Your GateReady subscription links directly to your account so your plan and trips sync across all your devices.'}
+                    {pick(
+                      'Your GateReady subscription links directly to your account so your plan and trips sync across all your devices.',
+                      'Votre abonnement GateReady est lié directement à votre compte afin de synchroniser votre forfait et vos voyages sur tous vos appareils.',
+                      '您的 GateReady 订阅将直接关联至您的账户，以便在所有设备上自动同步方案权限与行程数据。'
+                    )}
                   </p>
                 </div>
                 <button
@@ -194,7 +203,7 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
                 >
                   <LogIn className="w-4 h-4" />
                   <span>
-                    {isFr ? 'Se connecter ou créer un compte gratuit' : 'Sign in or Create Free Account'}
+                    {pick('Sign in or Create Free Account', 'Se connecter ou créer un compte gratuit', '登录或创建免费账户')}
                   </span>
                 </button>
               </div>
@@ -204,9 +213,11 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
               <div className="py-10 flex flex-col items-center justify-center gap-2.5 text-slate-600 dark:text-slate-300">
                 <Loader2 className="w-7 h-7 animate-spin text-purple-600" />
                 <p className="text-xs font-semibold text-center">
-                  {isFr
-                    ? 'Redirection vers la page de paiement sécurisée Stripe…'
-                    : 'Redirecting to secure Stripe Checkout…'}
+                  {pick(
+                    'Redirecting to secure Stripe Checkout…',
+                    'Redirection vers la page de paiement sécurisée Stripe…',
+                    '正在跳转至 Stripe 安全结账页面…'
+                  )}
                 </p>
               </div>
             )}
@@ -217,7 +228,7 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
                   <AlertCircle className="w-4 h-4 shrink-0 mt-0.5 text-rose-600 dark:text-rose-400" />
                   <div className="space-y-1">
                     <p className="font-bold">
-                      {isFr ? 'Paiement momentanément indisponible' : 'Checkout Unavailable'}
+                      {pick('Checkout Unavailable', 'Paiement momentanément indisponible', '结账暂时不可用')}
                     </p>
                     <p className="leading-relaxed">{errorMsg}</p>
                   </div>
@@ -229,7 +240,7 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
                     className="w-full py-2.5 px-4 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-purple-700 text-white font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
                   >
                     <RefreshCw className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'Réessayer' : 'Try Again'}</span>
+                    <span>{pick('Try Again', 'Réessayer', '重试')}</span>
                   </button>
                 )}
               </div>
@@ -239,11 +250,11 @@ export const StripeCheckoutModal: React.FC<StripeCheckoutModalProps> = ({
           <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
             <span className="inline-flex items-center gap-1.5 font-semibold text-emerald-700 dark:text-emerald-400">
               <ShieldCheck className="w-3.5 h-3.5" />
-              {isFr ? 'Garantie de remboursement de 14 jours' : '14-day money-back guarantee'}
+              {pick('14-day money-back guarantee', 'Garantie de remboursement de 14 jours', '14 天退款保证')}
             </span>
             <span className="inline-flex items-center gap-1">
               <Lock className="w-3 h-3" />
-              {isFr ? 'Paiement hébergé via Stripe' : 'Hosted checkout via Stripe'}
+              {pick('Hosted checkout via Stripe', 'Paiement hébergé via Stripe', '由 Stripe 提供托管结账')}
             </span>
           </div>
         </div>

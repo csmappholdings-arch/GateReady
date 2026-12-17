@@ -302,10 +302,153 @@ export const PRESET_PACKING_TEMPLATES_FR: PackingTemplate[] = [
   }
 ];
 
+export const PRESET_PACKING_TEMPLATES_ZH: PackingTemplate[] = [
+  {
+    id: 'tpl_weekend_getaway',
+    title: '周末短途出行（3 天）',
+    description: '超轻个人物品与随身行李打包方案，适合 48–72 小时短途旅程。',
+    category: '短途旅行',
+    tag: '3 天 · 随身行李',
+    iconName: 'Compass',
+    items: [
+      { name: '休闲 T 恤', category: '服装衣物', defaultQty: 3, weightLbs: 0.4 },
+      { name: '牛仔裤 / 休闲长裤', category: '服装衣物', defaultQty: 1, weightLbs: 1.2 },
+      { name: '内衣裤与袜子', category: '服装衣物', defaultQty: 3, weightLbs: 0.15 },
+      { name: '轻薄针织衫 / 开衫', category: '服装衣物', defaultQty: 1, weightLbs: 0.9 },
+      { name: '睡衣 / 家居服', category: '服装衣物', defaultQty: 1, weightLbs: 0.5 },
+      { name: '牙刷与旅行装牙膏', category: '洗漱用品', defaultQty: 1, weightLbs: 0.2 },
+      { name: '旅行装止汗露', category: '洗漱用品', defaultQty: 1, weightLbs: 0.25 },
+      { name: '手机充电器与数据线', category: '数码电子', defaultQty: 1, weightLbs: 0.3 },
+      { name: '便携充电宝（< 100Wh）', category: '数码电子', defaultQty: 1, weightLbs: 0.5 },
+      { name: '驾照 / 身份证件及登机牌', category: '重要证件', defaultQty: 1, weightLbs: 0.05 }
+    ]
+  },
+  {
+    id: 'tpl_business_trip',
+    title: '商务出差清单（4 天）',
+    description: '抗皱商务穿搭、笔记本电脑与办公配件及酒店洗漱必用品。',
+    category: '商务办公',
+    tag: '4 天 · 智能随身行',
+    iconName: 'Briefcase',
+    items: [
+      { name: '正装衬衫 / 女士衬衣', category: '服装衣物', defaultQty: 3, weightLbs: 0.6 },
+      { name: '正装长裤 / 职业半身裙', category: '服装衣物', defaultQty: 2, weightLbs: 1.1 },
+      { name: '西装外套 / 休闲西服', category: '服装衣物', defaultQty: 1, weightLbs: 1.8 },
+      { name: '正装皮鞋', category: '鞋履', defaultQty: 1, weightLbs: 2.2 },
+      { name: '内衣与商务正装袜', category: '服装衣物', defaultQty: 4, weightLbs: 0.2 },
+      { name: '笔记本电脑与高功率电源适配器', category: '数码电子', defaultQty: 1, weightLbs: 3.5 },
+      { name: '演示翻页器与 HDMI 转接头', category: '数码电子', defaultQty: 1, weightLbs: 0.25 },
+      { name: 'TSA 3-1-1 透明液体袋', category: '洗漱用品', defaultQty: 1, weightLbs: 1.1 },
+      { name: '主动降噪耳机', category: '数码电子', defaultQty: 1, weightLbs: 0.7 },
+      { name: '商务名片与签字笔', category: '重要证件', defaultQty: 1, weightLbs: 0.1 }
+    ]
+  },
+  {
+    id: 'tpl_seven_day_vacation',
+    title: '7 天长途度假（1 周）',
+    description: '均衡的一周穿搭配置，预留备用鞋履及百搭叠穿外套空间。',
+    category: '休闲度假',
+    tag: '7 天 · 1 件托运行李',
+    iconName: 'Calendar',
+    items: [
+      { name: '日常上衣与 T 恤', category: '服装衣物', defaultQty: 7, weightLbs: 0.45 },
+      { name: '休闲长裤 / 短裤', category: '服装衣物', defaultQty: 4, weightLbs: 1.0 },
+      { name: '换洗内衣裤', category: '服装衣物', defaultQty: 8, weightLbs: 0.15 },
+      { name: '轻便外套 / 连帽卫衣', category: '服装衣物', defaultQty: 2, weightLbs: 1.2 },
+      { name: '舒适步行运动鞋', category: '鞋履', defaultQty: 1, weightLbs: 1.8 },
+      { name: '晚宴 / 外出穿搭', category: '服装衣物', defaultQty: 2, weightLbs: 1.0 },
+      { name: '洗发水与护发素小瓶（≤ 100 mL）', category: '洗漱用品', defaultQty: 2, weightLbs: 0.4 },
+      { name: '防晒霜与润唇膏', category: '洗漱用品', defaultQty: 1, weightLbs: 0.35 },
+      { name: '便携急救包与日常处方药品', category: '医疗药品', defaultQty: 1, weightLbs: 0.5 },
+      { name: '平板 / 电子阅读器及充电器', category: '数码电子', defaultQty: 1, weightLbs: 1.1 }
+    ]
+  },
+  {
+    id: 'tpl_international_holiday',
+    title: '国际长途旅行（10–14 天）',
+    description: '跨洲长途飞行必备：多国转换插头、外币现金、护照与机舱舒适装备。',
+    category: '国际旅行',
+    tag: '14 天 · 全球通用',
+    iconName: 'Globe',
+    items: [
+      { name: '有效护照（有效期 6 个月以上）', category: '重要证件', defaultQty: 1, weightLbs: 0.1 },
+      { name: '全球通用旅行转换插头（英规/欧规/澳规）', category: '数码电子', defaultQty: 2, weightLbs: 0.45 },
+      { name: '机舱充气颈枕与遮光眼罩', category: '出行必带', defaultQty: 1, weightLbs: 0.6 },
+      { name: '长途飞行防静脉曲张压缩袜', category: '服装衣物', defaultQty: 2, weightLbs: 0.2 },
+      { name: '带药房原包装标签的处方药品', category: '医疗药品', defaultQty: 1, weightLbs: 0.5 },
+      { name: '备用实体信用卡与目的国外币现金', category: '重要证件', defaultQty: 1, weightLbs: 0.1 },
+      { name: '适应多变气候的叠穿外套', category: '服装衣物', defaultQty: 2, weightLbs: 1.5 },
+      { name: '长距离暴走舒适徒步鞋', category: '鞋履', defaultQty: 1, weightLbs: 2.0 },
+      { name: '城市观光轻便双肩包', category: '配饰杂物', defaultQty: 1, weightLbs: 0.8 },
+      { name: '行李防丢识别挂牌', category: '出行必带', defaultQty: 2, weightLbs: 0.1 }
+    ]
+  },
+  {
+    id: 'tpl_family_vacation',
+    title: '亲子家庭度假（儿童与家长）',
+    description: '亲子出游全家清单：旅途小游戏、儿童零食、湿巾、备用换洗衣物与家庭药包。',
+    category: '亲子家庭',
+    tag: '多人同行 · 家庭',
+    iconName: 'Users',
+    items: [
+      { name: '儿童换洗衣物套装（多备上衣）', category: '母婴儿童用品', defaultQty: 8, weightLbs: 0.3 },
+      { name: '婴儿 / 幼童湿纸巾（符合安检规范）', category: '母婴儿童用品', defaultQty: 2, weightLbs: 0.8 },
+      { name: '儿童平板 + 安全限音耳机', category: '母婴儿童用品', defaultQty: 2, weightLbs: 1.4 },
+      { name: '便携桌游、涂色绘本与蜡笔', category: '母婴儿童用品', defaultQty: 1, weightLbs: 0.9 },
+      { name: '家庭急救包（创可贴、儿童退烧药）', category: '医疗药品', defaultQty: 1, weightLbs: 0.7 },
+      { name: '机场便携零食袋与可重复使用吸管', category: '出行必带', defaultQty: 4, weightLbs: 0.5 },
+      { name: '家长日常穿搭与运动装', category: '服装衣物', defaultQty: 10, weightLbs: 4.5 },
+      { name: '随身应急备用替换衣物（防弄脏）', category: '服装衣物', defaultQty: 2, weightLbs: 1.0 },
+      { name: '湿衣物防水密封自封袋', category: '其他杂物', defaultQty: 5, weightLbs: 0.1 },
+      { name: '便携夜灯 / 白噪音助眠机', category: '母婴儿童用品', defaultQty: 1, weightLbs: 0.4 }
+    ]
+  },
+  {
+    id: 'tpl_beach_holiday',
+    title: '海岛沙滩与阳光度假村',
+    description: '泳装、珊瑚礁友好型防晒霜、遮阳帽、人字拖与手机防水袋。',
+    category: '热带海岛',
+    tag: '阳光海滩 · 度假村',
+    iconName: 'Sun',
+    items: [
+      { name: '泳衣 / 沙滩短裤', category: '服装衣物', defaultQty: 3, weightLbs: 0.4 },
+      { name: '沙滩外搭防晒衫 / 亚麻衬衫', category: '服装衣物', defaultQty: 2, weightLbs: 0.6 },
+      { name: '高倍防水防晒霜', category: '洗漱用品', defaultQty: 2, weightLbs: 0.7 },
+      { name: '偏光太阳镜与镜盒', category: '配饰杂物', defaultQty: 1, weightLbs: 0.2 },
+      { name: '宽檐遮阳草帽', category: '配饰杂物', defaultQty: 1, weightLbs: 0.4 },
+      { name: '手机潜水防水袋', category: '配饰杂物', defaultQty: 1, weightLbs: 0.2 },
+      { name: '人字拖与涉水沙滩鞋', category: '鞋履', defaultQty: 2, weightLbs: 1.2 },
+      { name: '晒后修护芦荟胶', category: '洗漱用品', defaultQty: 1, weightLbs: 0.4 },
+      { name: '轻便沙滩托特手提包', category: '配饰杂物', defaultQty: 1, weightLbs: 0.6 }
+    ]
+  },
+  {
+    id: 'tpl_camping_trip',
+    title: '露营与户外徒步探险',
+    description: '户外专业装备、头灯、美利奴羊毛徒步袜、防雨层与防蚊用品。',
+    category: '户外露营',
+    tag: '徒步 · 户外探险',
+    iconName: 'Tent',
+    items: [
+      { name: '速干透气排汗打底衣', category: '服装衣物', defaultQty: 3, weightLbs: 0.6 },
+      { name: '美利奴羊毛徒步厚袜', category: '服装衣物', defaultQty: 4, weightLbs: 0.3 },
+      { name: '防水冲锋衣 / 雨披', category: '服装衣物', defaultQty: 1, weightLbs: 1.1 },
+      { name: '户外登山鞋 / 越野跑鞋', category: '鞋履', defaultQty: 1, weightLbs: 2.8 },
+      { name: 'LED 户外头灯 + 备用电池', category: '数码电子', defaultQty: 1, weightLbs: 0.35 },
+      { name: '户外驱蚊液 / 防蚊湿巾（非气雾剂）', category: '洗漱用品', defaultQty: 1, weightLbs: 0.4 },
+      { name: '速干超细纤维露营毛巾', category: '出行必带', defaultQty: 1, weightLbs: 0.4 },
+      { name: '保温水壶（安检前须倒空）', category: '出行必带', defaultQty: 1, weightLbs: 0.9 },
+      { name: '便携多功能折叠工具（须放入托运行李）', category: '其他杂物', defaultQty: 1, weightLbs: 0.5 }
+    ]
+  }
+];
+
 export function getPresetPackingTemplates(lang?: AppLang): PackingTemplate[] {
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
-  return activeLang === 'fr-CA' ? PRESET_PACKING_TEMPLATES_FR : PRESET_PACKING_TEMPLATES;
+  if (activeLang === 'fr-CA') return PRESET_PACKING_TEMPLATES_FR;
+  if (activeLang === 'zh-Hans') return PRESET_PACKING_TEMPLATES_ZH;
+  return PRESET_PACKING_TEMPLATES;
 }
 
 export function getCustomTemplates(): PackingTemplate[] {
@@ -324,13 +467,16 @@ export function saveCustomTemplate(title: string, description: string, items: Pa
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
   const isFr = activeLang === 'fr-CA';
+  const isZh = activeLang === 'zh-Hans';
   const current = getCustomTemplates();
   const newTemplate: PackingTemplate = {
     id: `custom_tpl_${Date.now()}`,
     title,
-    description: description || (isFr ? 'Modèle de liste personnalisé' : 'User-saved custom packing list template'),
-    category: isFr ? 'Mes modèles' : 'My Templates',
-    tag: isFr ? `${items.length} articles` : `${items.length} Items`,
+    description:
+      description ||
+      (isFr ? 'Modèle de liste personnalisé' : isZh ? '用户保存的自定义打包清单模板' : 'User-saved custom packing list template'),
+    category: isFr ? 'Mes modèles' : isZh ? '我的模板' : 'My Templates',
+    tag: isFr ? `${items.length} articles` : isZh ? `${items.length} 件物品` : `${items.length} Items`,
     iconName: 'Sparkles',
     isCustom: true,
     items

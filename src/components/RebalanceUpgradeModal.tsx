@@ -16,6 +16,13 @@ import {
   FEE_MATH_STATEMENT_FR,
   FEE_MATH_YEARLY_FRAME_FR
 } from '../i18n/faqFr';
+import {
+  TRIAL_CTA_LABEL_ZH,
+  TRIAL_SECONDARY_CTA_LABEL_ZH,
+  TRIAL_TERMS_EXACT_ZH,
+  FEE_MATH_STATEMENT_ZH,
+  FEE_MATH_YEARLY_FRAME_ZH
+} from '../i18n/faqZh';
 
 interface RebalanceUpgradeModalProps {
   isOpen: boolean;
@@ -28,16 +35,16 @@ export const RebalanceUpgradeModal: React.FC<RebalanceUpgradeModalProps> = ({
   onClose,
   onSeePlans
 }) => {
-  const { isFr } = useLanguage();
+  const { isFr, isZh } = useLanguage();
 
   if (!isOpen) return null;
   if (typeof document === 'undefined') return null;
 
-  const trialCtaLabel = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
-  const trialSecondaryCtaLabel = isFr ? TRIAL_SECONDARY_CTA_LABEL_FR : TRIAL_SECONDARY_CTA_LABEL;
-  const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
-  const feeMathStatement = isFr ? FEE_MATH_STATEMENT_FR : FEE_MATH_STATEMENT;
-  const feeMathYearlyFrame = isFr ? FEE_MATH_YEARLY_FRAME_FR : FEE_MATH_YEARLY_FRAME;
+  const trialCtaLabel = isFr ? TRIAL_CTA_LABEL_FR : isZh ? TRIAL_CTA_LABEL_ZH : TRIAL_CTA_LABEL;
+  const trialSecondaryCtaLabel = isFr ? TRIAL_SECONDARY_CTA_LABEL_FR : isZh ? TRIAL_SECONDARY_CTA_LABEL_ZH : TRIAL_SECONDARY_CTA_LABEL;
+  const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : isZh ? TRIAL_TERMS_EXACT_ZH : TRIAL_TERMS_EXACT;
+  const feeMathStatement = isFr ? FEE_MATH_STATEMENT_FR : isZh ? FEE_MATH_STATEMENT_ZH : FEE_MATH_STATEMENT;
+  const feeMathYearlyFrame = isFr ? FEE_MATH_YEARLY_FRAME_FR : isZh ? FEE_MATH_YEARLY_FRAME_ZH : FEE_MATH_YEARLY_FRAME;
 
   const handleStartTrial = () => {
     onClose();
@@ -70,10 +77,10 @@ export const RebalanceUpgradeModal: React.FC<RebalanceUpgradeModalProps> = ({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                {isFr ? 'Fonctionnalité payante · Rééquilibrer les bagages' : 'Plan Feature · Rebalance Bags'}
+                {isFr ? 'Fonctionnalité payante · Rééquilibrer les bagages' : isZh ? '付费功能 · 智能重新分配行李' : 'Plan Feature · Rebalance Bags'}
               </span>
               <h3 id="rebalance-upgrade-title" className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-                {isFr ? 'Débloquez le rééquilibrage pendant 7 jours' : 'Unlock Rebalance Bags Free for 7 Days'}
+                {isFr ? 'Débloquez le rééquilibrage pendant 7 jours' : isZh ? '免费试用 7 天“智能重新分配行李”' : 'Unlock Rebalance Bags Free for 7 Days'}
               </h3>
             </div>
           </div>
@@ -82,7 +89,7 @@ export const RebalanceUpgradeModal: React.FC<RebalanceUpgradeModalProps> = ({
             type="button"
             onClick={onClose}
             className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label={isFr ? 'Fermer la fenêtre' : 'Close dialog'}
+            aria-label={isFr ? 'Fermer la fenêtre' : isZh ? '关闭弹窗' : 'Close dialog'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -93,7 +100,9 @@ export const RebalanceUpgradeModal: React.FC<RebalanceUpgradeModalProps> = ({
           <p className="text-xs sm:text-sm font-semibold text-purple-950 dark:text-purple-200 leading-relaxed">
             {isFr
               ? 'Rééquilibrer les bagages calcule les meilleurs transferts d’articles entre vos bagages pour ramener ceux qui sont trop lourds sous les limites et éviter les frais de surpoids.'
-              : 'Rebalance Bags calculates optimal item shifts across your luggage to bring heavy bags under airline limits and avoid overweight baggage fees.'}
+              : isZh
+                ? '“智能重新分配行李”会为您计算跨行李箱的最优物品调整建议，将超重箱包降至航司限重以内，帮您避开高额超重行李费。'
+                : 'Rebalance Bags calculates optimal item shifts across your luggage to bring heavy bags under airline limits and avoid overweight baggage fees.'}
           </p>
         </div>
 
@@ -119,6 +128,12 @@ export const RebalanceUpgradeModal: React.FC<RebalanceUpgradeModalProps> = ({
                 <li>Ne déplace jamais vos articles sans votre accord : vous examinez chaque déplacement avec les poids avant et après.</li>
                 <li>Protège vos essentiels : les documents, médicaments, objets de valeur et appareils électroniques ne sont jamais suggérés en soute.</li>
                 <li>Annulation instantanée pour un seul déplacement ou tout un lot.</li>
+              </>
+            ) : isZh ? (
+              <>
+                <li>绝不私自移动物品：您可先查看每项建议调整前后的重量变化，再决定是否确认。</li>
+                <li>保护重要随身物品：证件、药品、贵重物品和电子设备绝不会被建议放入托运行李。</li>
+                <li>支持单次或批量调整即时撤销。</li>
               </>
             ) : (
               <>
@@ -160,7 +175,7 @@ export const RebalanceUpgradeModal: React.FC<RebalanceUpgradeModalProps> = ({
             onClick={onClose}
             className="h-9 px-4 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold transition-colors cursor-pointer"
           >
-            {isFr ? 'Continuer manuellement' : 'Continue manually'}
+            {isFr ? 'Continuer manuellement' : isZh ? '继续手动调整' : 'Continue manually'}
           </button>
         </div>
       </div>

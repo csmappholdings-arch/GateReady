@@ -20,6 +20,13 @@ import {
   TRIAL_TERMS_EXACT_FR,
   FEE_MATH_STATEMENT_FR
 } from '../i18n/faqFr';
+import {
+  TRIAL_CTA_LABEL_ZH,
+  TRIAL_SECONDARY_CTA_LABEL_ZH,
+  TRIAL_DROP_NOTE_ZH,
+  TRIAL_TERMS_EXACT_ZH,
+  FEE_MATH_STATEMENT_ZH
+} from '../i18n/faqZh';
 import { 
   Crown, 
   Check, 
@@ -50,13 +57,14 @@ export const SubscriptionModal: React.FC = () => {
     applyLicenseKey 
   } = useSubscription();
   const { user } = useAuth();
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
+  const pick = <T,>(en: T, fr: T, zh: T): T => (isZh ? zh : isFr ? fr : en);
   const plans = getPlanDefinitionsForLang(lang);
-  const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
-  const trialSecondaryCta = isFr ? TRIAL_SECONDARY_CTA_LABEL_FR : TRIAL_SECONDARY_CTA_LABEL;
-  const trialDropNote = isFr ? TRIAL_DROP_NOTE_FR : TRIAL_DROP_NOTE;
-  const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
-  const feeMathStmt = isFr ? FEE_MATH_STATEMENT_FR : FEE_MATH_STATEMENT;
+  const trialCta = pick(TRIAL_CTA_LABEL, TRIAL_CTA_LABEL_FR, TRIAL_CTA_LABEL_ZH);
+  const trialSecondaryCta = pick(TRIAL_SECONDARY_CTA_LABEL, TRIAL_SECONDARY_CTA_LABEL_FR, TRIAL_SECONDARY_CTA_LABEL_ZH);
+  const trialDropNote = pick(TRIAL_DROP_NOTE, TRIAL_DROP_NOTE_FR, TRIAL_DROP_NOTE_ZH);
+  const trialTermsExact = pick(TRIAL_TERMS_EXACT, TRIAL_TERMS_EXACT_FR, TRIAL_TERMS_EXACT_ZH);
+  const feeMathStmt = pick(FEE_MATH_STATEMENT, FEE_MATH_STATEMENT_FR, FEE_MATH_STATEMENT_ZH);
   const [selectedCycle, setSelectedCycle] = useState<BillingCycle>('yearly');
   const [checkoutTarget, setCheckoutTarget] = useState<{ tier: PaidTier; cycle: BillingCycle } | null>(null);
   const [showPlansGrid, setShowPlansGrid] = useState<boolean>(true);
@@ -118,7 +126,18 @@ export const SubscriptionModal: React.FC = () => {
     switch (paywallContext) {
       case 'second_trip':
         return tier === 'SILVER'
-          ? isFr
+          ? isZh
+            ? {
+                badge: '解锁无限行程',
+                heading: '添加更多当前行程',
+                subtitle:
+                  '您的 Silver 套餐包含 2 个当前行程。升级至 Gold（CA$3.99/月或 CA$29.99/年）或 Platinum（CA$4.99/月或 CA$39.99/年），即可同时追踪无限个当前行程。',
+                reasonTitle: '解锁无限个当前行程',
+                reasonCopy:
+                  paywallReason ||
+                  '同时追踪三个或更多当前行程，分别设置航司行李额度、行李皮重和出发前检查清单。'
+              }
+            : isFr
             ? {
                 badge: 'Voyages illimités',
                 heading: 'Ajoutez plus de voyages actifs',
@@ -139,7 +158,17 @@ export const SubscriptionModal: React.FC = () => {
                   paywallReason ||
                   'Track three or more active trips simultaneously with separate airline allowances, bag tare weights, and departure checklists.'
               }
-          : isFr
+          : isZh
+            ? {
+                badge: '解锁第 2 个行程',
+                heading: '解锁您的第二个当前行程',
+                subtitle:
+                  '您的 Free 套餐包含 1 个当前行程。开通 Silver（CA$1.99/月或 CA$19.99/年）可解锁第 2 个当前行程，Gold（CA$3.99/月或 CA$29.99/年）和 Platinum（CA$4.99/月或 CA$39.99/年）可享无限行程，也可立即开启 7 天全功能 Platinum 试用。',
+                reasonTitle: '添加第二个行程可解锁的功能',
+                reasonCopy:
+                  '与第一个行程并行管理您的第二个当前行程——拥有独立的航司行李额度、空箱皮重计算、TSA 3-1-1 液体检查以及打包准备度评分。Silver 解锁 2 个当前行程和无限行李件数；Gold 和 Platinum 解锁无限行程。'
+              }
+            : isFr
             ? {
                 badge: 'Débloquez le 2e voyage',
                 heading: 'Débloquez votre deuxième voyage actif',
@@ -159,7 +188,18 @@ export const SubscriptionModal: React.FC = () => {
                   'Manage your second active trip alongside your first — with its own airline baggage limits, empty suitcase tare math, TSA 3-1-1 checks, and packing readiness score. Silver unlocks 2 active trips & unlimited bags; Gold and Platinum unlock unlimited trips.'
               };
       case 'bag_limit':
-        return isFr
+        return isZh
+          ? {
+              badge: '多件行李打包',
+              heading: '解锁每个行程无限件行李',
+              subtitle:
+                '您的 Free 套餐每个行程最多包含 2 件行李（最多 1 件托运行李）。Silver（CA$1.99/月）、Gold（CA$3.99/月）和 Platinum（CA$4.99/月）均可解锁无限件行李。',
+              reasonTitle: '添加 3 件及以上行李与额外托运箱',
+              reasonCopy:
+                paywallReason ||
+                '管理多件托运行李箱、随身登机箱和个人物品，支持每件行李空箱皮重扣除与超重均衡建议。'
+            }
+          : isFr
           ? {
               badge: 'Bagages multiples',
               heading: 'Débloquez les bagages illimités par voyage',
@@ -181,7 +221,18 @@ export const SubscriptionModal: React.FC = () => {
                 'Pack multiple checked suitcases, carry-ons, and personal items with per-bag tare deduction and overweight balance suggestions.'
             };
       case 'traveler_limit':
-        return isFr
+        return isZh
+          ? {
+              badge: '多位同行人打包',
+              heading: '添加同行人与家庭成员',
+              subtitle:
+                '您的 Free 套餐支持 1 位旅客。Gold 解锁 2 位旅客，Platinum 解锁无限位旅客并支持按人分配行李。',
+              reasonTitle: '为多位旅客协同打包',
+              reasonCopy:
+                paywallReason ||
+                '为夫妻、伴侣或家庭出行按旅客分别指定行李箱与打包检查清单。'
+            }
+          : isFr
           ? {
               badge: 'Voyageurs multiples',
               heading: 'Ajoutez des accompagnateurs et votre famille',
@@ -203,7 +254,18 @@ export const SubscriptionModal: React.FC = () => {
                 'Assign suitcases and packing checklists per traveler across couples or family trips.'
             };
       case 'return_tracking':
-        return isFr
+        return isZh
+          ? {
+              badge: '往返行程追踪',
+              heading: '解锁返程追踪与倒计时',
+              subtitle:
+                '开通 Silver（CA$1.99/月）、Gold（CA$3.99/月）或 Platinum（CA$4.99/月），即可追踪返程日期、往返行李额度以及返程当日检查清单。',
+              reasonTitle: '统一管理去程与返程',
+              reasonCopy:
+                paywallReason ||
+                '在同一个行程工作区中管理返程航班时间、行李额度及返程打包清单。'
+            }
+          : isFr
           ? {
               badge: 'Suivi aller-retour',
               heading: 'Débloquez le suivi et le compte à rebours du retour',
@@ -225,7 +287,16 @@ export const SubscriptionModal: React.FC = () => {
                 'Keep return flight schedules, allowances, and return packing lists inside one trip workspace.'
             };
       case 'feature_unlock':
-        return isFr
+        return isZh
+          ? {
+              badge: '功能解锁',
+              heading: '解锁全套打包与出发准备工具',
+              subtitle:
+                '开启 7 天全功能 Platinum 试用（无需信用卡），或选择享有 14 天退款保证的付费套餐。',
+              reasonTitle: '解锁内容说明',
+              reasonCopy: paywallReason || ''
+            }
+          : isFr
           ? {
               badge: 'Déblocage de fonction',
               heading: 'Débloquez tous les outils d’emballage et de départ',
@@ -244,7 +315,16 @@ export const SubscriptionModal: React.FC = () => {
             };
       case 'plans':
       default:
-        return isFr
+        return isZh
+          ? {
+              badge: 'GateReady 套餐与升级',
+              heading: '使用 GateReady 更从容地规划行前打包',
+              subtitle:
+                '选择适合您出行节奏的套餐。所有付费套餐均享 14 天无理由退款保证。',
+              reasonTitle: '免费畅享 7 天全功能体验',
+              reasonCopy: paywallReason || ''
+            }
+          : isFr
           ? {
               badge: 'Forfaits et mises à niveau GateReady',
               heading: 'Préparez vos bagages intelligemment avec GateReady',
@@ -276,7 +356,7 @@ export const SubscriptionModal: React.FC = () => {
           <button
             onClick={closePaywall}
             className="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/20 hover:bg-black/40 text-white flex items-center justify-center transition-colors cursor-pointer"
-            aria-label={isFr ? 'Fermer' : 'Close'}
+            aria-label={pick('Close', 'Fermer', '关闭')}
           >
             <X className="w-4 h-4" />
           </button>
@@ -307,7 +387,7 @@ export const SubscriptionModal: React.FC = () => {
                   : 'text-purple-200 hover:text-white'
               }`}
             >
-              {isFr ? 'Facturation mensuelle' : 'Monthly Billing'}
+              {pick('Monthly Billing', 'Facturation mensuelle', '按月计费')}
             </button>
             <button
               type="button"
@@ -318,16 +398,18 @@ export const SubscriptionModal: React.FC = () => {
                   : 'text-purple-200 hover:text-white'
               }`}
             >
-              <span>{isFr ? 'Facturation annuelle' : 'Annual Billing'}</span>
+              <span>{pick('Annual Billing', 'Facturation annuelle', '按年计费')}</span>
               <span className="text-[9px] bg-rose-600 text-white font-extrabold px-1.5 py-0.2 rounded-full uppercase tracking-wider">
-                {isFr ? 'Économisez jusqu’à 37 %' : 'Save up to 37%'}
+                {pick('Save up to 37%', 'Économisez jusqu’à 37 %', '立省高达 37%')}
               </span>
             </button>
           </div>
           <p className="mt-2.5 text-[11px] font-medium text-purple-100/90">
-            {isFr
-              ? 'Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe.'
-              : 'All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe.'}
+            {pick(
+              'All paid plans are billed in Canadian dollars (CA$ / CAD) via Stripe.',
+              'Tous les forfaits payants sont facturés en dollars canadiens ($ CA / CAD) via Stripe.',
+              '所有付费套餐均通过 Stripe 以加元（CA$ / CAD）结算。'
+            )}
           </p>
         </div>
 
@@ -359,28 +441,32 @@ export const SubscriptionModal: React.FC = () => {
                 <div className="flex-1 space-y-1.5">
                   <div className="flex items-center gap-2 flex-wrap">
                     <h4 className="text-sm sm:text-base font-black text-slate-900 dark:text-white">
-                      {isFr ? 'Essai Platinum complet de 7 jours' : '7-Day Full Platinum Trial'}
+                      {pick('7-Day Full Platinum Trial', 'Essai Platinum complet de 7 jours', '7 天全功能 Platinum 试用')}
                     </h4>
                     <span className="text-[10px] font-bold bg-amber-400 text-purple-950 px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      {isFr ? 'Aucune carte requise' : 'No Card Required'}
+                      {pick('No Card Required', 'Aucune carte requise', '无需绑定银行卡')}
                     </span>
                   </div>
                   <p className="text-xs font-semibold text-slate-700 dark:text-slate-200 leading-relaxed">
                     {trialTermsExact}
                   </p>
                   <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-relaxed">
-                    {isFr
-                      ? `Débloque toutes les fonctionnalités pendant 7 jours — voyages illimités, bagages illimités, déduction du poids à vide (tare), optimiseur de rééquilibrage des bagages, étiquettes QR d’urgence, manifestes PDF imprimables et synchronisation compagnon. ${trialDropNote}`
-                      : `Unlocks every tier feature for 7 days — unlimited trips, unlimited bags, empty suitcase tare deduction, smart bag rebalance optimizer, emergency QR tags, printable PDF manifests, and companion sync. ${trialDropNote}`}
+                    {pick(
+                      `Unlocks every tier feature for 7 days — unlimited trips, unlimited bags, empty suitcase tare deduction, smart bag rebalance optimizer, emergency QR tags, printable PDF manifests, and companion sync. ${trialDropNote}`,
+                      `Débloque toutes les fonctionnalités pendant 7 jours — voyages illimités, bagages illimités, déduction du poids à vide (tare), optimiseur de rééquilibrage des bagages, étiquettes QR d’urgence, manifestes PDF imprimables et synchronisation compagnon. ${trialDropNote}`,
+                      `7 天解锁全部套餐功能——无限行程、无限行李、空箱皮重扣除、智能行李均衡优化、应急二维码行李牌、可打印 PDF 行李清单及同行人同步。${trialDropNote}`
+                    )}
                   </p>
                 </div>
               </div>
 
               {trialUsedNotice && (
                 <div className="p-3 rounded-xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-xs font-semibold text-amber-950 dark:text-amber-200">
-                  {isFr
-                    ? 'L’essai Platinum complet de 7 jours de votre compte a déjà été utilisé. Choisissez un forfait ci-dessous (garantie de remboursement de 14 jours) pour conserver l’accès complet.'
-                    : "Your account's 7-day full Platinum trial has already been used. Pick a plan below (14-day money-back guarantee) to keep full access."}
+                  {pick(
+                    "Your account's 7-day full Platinum trial has already been used. Pick a plan below (14-day money-back guarantee) to keep full access.",
+                    'L’essai Platinum complet de 7 jours de votre compte a déjà été utilisé. Choisissez un forfait ci-dessous (garantie de remboursement de 14 jours) pour conserver l’accès complet.',
+                    '您的账号已使用过 7 天全功能 Platinum 试用。请在下方任选套餐（享 14 天退款保证）以继续保留全部功能。'
+                  )}
                 </div>
               )}
 
@@ -417,7 +503,7 @@ export const SubscriptionModal: React.FC = () => {
               </div>
               <div className="min-w-0 flex-1">
                 <p className="text-xs font-bold text-purple-950 dark:text-purple-200">
-                  {isFr ? 'Options de mise à niveau' : 'Plan Upgrade Options'}
+                  {pick('Plan Upgrade Options', 'Options de mise à niveau', '套餐升级选项')}
                 </p>
                 <p className="text-[11px] text-purple-800/80 dark:text-purple-300/80 mt-0.5 leading-snug">
                   {paywallReason}
@@ -438,7 +524,7 @@ export const SubscriptionModal: React.FC = () => {
                   </span>
                   {tier === 'FREE' && (
                     <span className="text-[9px] font-bold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded-full">
-                      {isFr ? 'Forfait actuel' : 'Current Plan'}
+                      {pick('Current Plan', 'Forfait actuel', '当前套餐')}
                     </span>
                   )}
                 </div>
@@ -446,17 +532,17 @@ export const SubscriptionModal: React.FC = () => {
                 <div className="mb-3">
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
-                      {isFr ? '0 $ CA' : 'CA$0'}
+                      {isZh ? 'CA$0' : isFr ? '0 $ CA' : 'CA$0'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
-                      {isFr ? '/ mois' : '/ month'}
+                      {pick('/ month', '/ mois', '/ 月')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-                    {isFr ? 'Forfait de départ gratuit pour toujours' : 'Free forever starter plan'}
+                    {pick('Free forever starter plan', 'Forfait de départ gratuit pour toujours', '永久免费入门套餐')}
                   </p>
                   <div className="mt-1 px-2 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-[10px] text-slate-500 dark:text-slate-400 font-medium">
-                    {isFr ? 'Idéal pour 1 vol occasionnel en solo' : 'Good for 1 occasional solo flight'}
+                    {pick('Good for 1 occasional solo flight', 'Idéal pour 1 vol occasionnel en solo', '适合单人偶尔搭乘 1 次航班')}
                   </div>
                 </div>
 
@@ -477,8 +563,8 @@ export const SubscriptionModal: React.FC = () => {
                   className="w-full h-10 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-500 dark:text-slate-400 font-bold text-xs flex items-center justify-center cursor-default"
                 >
                   {tier === 'FREE'
-                    ? isFr ? 'Forfait actif' : 'Active Plan'
-                    : isFr ? 'Inclus gratuitement' : 'Free Included'}
+                    ? pick('Active Plan', 'Forfait actif', '当前使用中')
+                    : pick('Free Included', 'Inclus gratuitement', '免费包含')}
                 </button>
               </div>
             </div>
@@ -496,7 +582,7 @@ export const SubscriptionModal: React.FC = () => {
                   </span>
                   {selectedCycle === 'yearly' && (
                     <span className="text-[9px] font-bold bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 px-2 py-0.5 rounded-full">
-                      {isFr ? '2 mois gratuits' : '2 months free'}
+                      {pick('2 months free', '2 mois gratuits', '立免 2 个月')}
                     </span>
                   )}
                 </div>
@@ -504,23 +590,27 @@ export const SubscriptionModal: React.FC = () => {
                 <div className="mb-3">
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
-                      {isFr
+                      {isZh
+                        ? selectedCycle === 'yearly' ? 'CA$19.99' : 'CA$1.99'
+                        : isFr
                         ? selectedCycle === 'yearly' ? '19,99 $ CA' : '1,99 $ CA'
                         : selectedCycle === 'yearly' ? 'CA$19.99' : 'CA$1.99'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
-                      {isFr
+                      {isZh
+                        ? selectedCycle === 'yearly' ? '/ 年' : '/ 月'
+                        : isFr
                         ? selectedCycle === 'yearly' ? '/ an' : '/ mois'
                         : selectedCycle === 'yearly' ? '/ year' : '/ month'}
                     </span>
                   </div>
                   {selectedCycle === 'yearly' ? (
                     <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                      {isFr ? '1,67 $ CA/mois · 2 mois gratuits' : 'CA$1.67/mo · 2 months free'}
+                      {pick('CA$1.67/mo · 2 months free', '1,67 $ CA/mois · 2 mois gratuits', '约 CA$1.67/月 · 立免 2 个月')}
                     </p>
                   ) : (
                     <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
-                      {isFr ? 'Facturé mensuellement · Annulez en tout temps' : 'Billed monthly · Cancel anytime'}
+                      {pick('Billed monthly · Cancel anytime', 'Facturé mensuellement · Annulez en tout temps', '按月扣费 · 随时取消')}
                     </p>
                   )}
                   <div className="mt-1 px-2 py-1.5 rounded-lg bg-purple-50 dark:bg-purple-950/50 border border-purple-200/60 dark:border-purple-900/60 text-[10px] text-purple-900 dark:text-purple-200 font-bold leading-snug">
@@ -547,7 +637,9 @@ export const SubscriptionModal: React.FC = () => {
                   className="w-full h-10 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-purple-900 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-center"
                 >
                   <span>
-                    {isFr
+                    {isZh
+                      ? selectedCycle === 'yearly' ? '选择 Silver (CA$19.99/年)' : '选择 Silver (CA$1.99/月)'
+                      : isFr
                       ? selectedCycle === 'yearly' ? 'Choisir Silver (19,99 $ CA/an)' : 'Choisir Silver (1,99 $ CA/mois)'
                       : selectedCycle === 'yearly' ? 'Choose Silver (CA$19.99/yr)' : 'Choose Silver (CA$1.99/mo)'}
                   </span>
@@ -557,12 +649,14 @@ export const SubscriptionModal: React.FC = () => {
                   onClick={() => handleChooseTier('SILVER', alternateCycle)}
                   className="w-full py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-50 dark:hover:bg-slate-800 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
-                  {isFr
+                  {isZh
+                    ? alternateCycle === 'yearly' ? '或选按年计费 (CA$19.99/年)' : '或选按月计费 (CA$1.99/月)'
+                    : isFr
                     ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (19,99 $ CA/an)' : 'Ou opter pour le mensuel (1,99 $ CA/mois)'
                     : alternateCycle === 'yearly' ? 'Or buy Annual (CA$19.99/yr)' : 'Or buy Monthly (CA$1.99/mo)'}
                 </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
+                  {pick('14-day money-back guarantee via Stripe.', 'Garantie de remboursement de 14 jours via Stripe.', '通过 Stripe 享 14 天退款保证。')}
                 </p>
               </div>
             </div>
@@ -577,7 +671,7 @@ export const SubscriptionModal: React.FC = () => {
               <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                 <span className="bg-gradient-to-r from-amber-500 to-amber-600 text-white text-[10px] font-black uppercase tracking-wider px-3 py-0.5 rounded-full shadow-md flex items-center gap-1 whitespace-nowrap">
                   <Crown className="w-3 h-3 fill-white" />
-                  {isFr ? 'LE PLUS POPULAIRE' : 'MOST POPULAR'}
+                  {pick('MOST POPULAR', 'LE PLUS POPULAIRE', '最受欢迎')}
                 </span>
               </div>
 
@@ -588,50 +682,56 @@ export const SubscriptionModal: React.FC = () => {
                   </span>
                   {selectedCycle === 'yearly' && (
                     <span className="text-[9px] font-black bg-emerald-500 text-white px-2 py-0.5 rounded-full uppercase tracking-wider">
-                      {isFr ? 'Économisez 37 %' : 'Save 37%'}
+                      {pick('Save 37%', 'Économisez 37 %', '立省 37%')}
                     </span>
                   )}
                 </div>
 
                 <p className="text-[11px] font-bold text-amber-700 dark:text-amber-300 mb-2">
-                  {isFr ? 'Meilleur choix pour couples et familles' : 'Best value for couples & families'}
+                  {pick('Best value for couples & families', 'Meilleur choix pour couples et familles', '情侣及家庭出行高性价比之选')}
                 </p>
 
                 <div className="mb-3">
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
-                      {isFr
+                      {isZh
+                        ? selectedCycle === 'yearly' ? 'CA$29.99' : 'CA$3.99'
+                        : isFr
                         ? selectedCycle === 'yearly' ? '29,99 $ CA' : '3,99 $ CA'
                         : selectedCycle === 'yearly' ? 'CA$29.99' : 'CA$3.99'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
-                      {isFr
+                      {isZh
+                        ? selectedCycle === 'yearly' ? '/ 年' : '/ 月'
+                        : isFr
                         ? selectedCycle === 'yearly' ? '/ an' : '/ mois'
                         : selectedCycle === 'yearly' ? '/ year' : '/ month'}
                     </span>
                   </div>
                   {selectedCycle === 'yearly' ? (
                     <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                      {isFr ? '2,50 $ CA/mois · économisez 37 %' : 'CA$2.50/mo · save 37%'}
+                      {pick('CA$2.50/mo · save 37%', '2,50 $ CA/mois · économisez 37 %', '约 CA$2.50/月 · 立省 37%')}
                     </p>
                   ) : (
                     <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
-                      {isFr ? 'Facturé mensuellement · Annulez en tout temps' : 'Billed monthly · Cancel anytime'}
+                      {pick('Billed monthly · Cancel anytime', 'Facturé mensuellement · Annulez en tout temps', '按月扣费 · 随时取消')}
                     </p>
                   )}
                   <div className="mt-1.5 px-2.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/80 border border-amber-300 dark:border-amber-700 text-[10px] text-amber-950 dark:text-amber-200 font-extrabold leading-tight">
-                    {isFr
-                      ? 'Protection annuelle pour 2 voyageurs (29,99 $ CA/an) — bien inférieur à un seul frais de surpoids de 100 $ à 150 $'
-                      : 'Year-round protection for 2 travelers (CA$29.99/yr) — far below one $100–$150 airport overweight fee'}
+                    {pick(
+                      'Year-round protection for 2 travelers (CA$29.99/yr) — far below one $100–$150 airport overweight fee',
+                      'Protection annuelle pour 2 voyageurs (29,99 $ CA/an) — bien inférieur à un seul frais de surpoids de 100 $ à 150 $',
+                      '2 位旅客全年超重防护仅 CA$29.99/年——远低于一次机场 $100–$150 的行李超重罚金'
+                    )}
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
                   <p className="font-bold text-amber-600 dark:text-amber-400 text-[11px] uppercase tracking-wider">
-                    {isFr ? 'Tout ce qui est dans Silver, plus :' : 'Everything in Silver, plus:'}
+                    {pick('Everything in Silver, plus:', 'Tout ce qui est dans Silver, plus :', '包含 Silver 全部功能，并新增：')}
                   </p>
                   {plans.GOLD.features
-                    .filter((feat) => !/^(everything in silver|tout ce qui est dans silver)$/i.test(feat.trim()))
+                    .filter((feat) => !/^(everything in silver|tout ce qui est dans silver|包含\s*silver\s*全部功能)$/i.test(feat.trim()))
                     .map((feat, idx) => (
                     <div key={feat} className="flex items-start gap-2">
                       <Check className="w-3.5 h-3.5 text-amber-500 shrink-0 mt-0.5" />
@@ -651,7 +751,9 @@ export const SubscriptionModal: React.FC = () => {
                 >
                   <Crown className="w-3.5 h-3.5 fill-white" />
                   <span>
-                    {isFr
+                    {isZh
+                      ? selectedCycle === 'yearly' ? '选择 Gold (CA$29.99/年)' : '选择 Gold (CA$3.99/月)'
+                      : isFr
                       ? selectedCycle === 'yearly' ? 'Choisir Gold (29,99 $ CA/an)' : 'Choisir Gold (3,99 $ CA/mois)'
                       : selectedCycle === 'yearly' ? 'Choose Gold (CA$29.99/yr)' : 'Choose Gold (CA$3.99/mo)'}
                   </span>
@@ -661,12 +763,14 @@ export const SubscriptionModal: React.FC = () => {
                   onClick={() => handleChooseTier('GOLD', alternateCycle)}
                   className="w-full py-1.5 rounded-lg border border-amber-300 dark:border-amber-800 text-amber-800 dark:text-amber-200 hover:bg-amber-50 dark:hover:bg-amber-950/40 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
-                  {isFr
+                  {isZh
+                    ? alternateCycle === 'yearly' ? '或选按年计费 (CA$29.99/年)' : '或选按月计费 (CA$3.99/月)'
+                    : isFr
                     ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (29,99 $ CA/an)' : 'Ou opter pour le mensuel (3,99 $ CA/mois)'
                     : alternateCycle === 'yearly' ? 'Or buy Annual (CA$29.99/yr)' : 'Or buy Monthly (CA$3.99/mo)'}
                 </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
+                  {pick('14-day money-back guarantee via Stripe.', 'Garantie de remboursement de 14 jours via Stripe.', '通过 Stripe 享 14 天退款保证。')}
                 </p>
               </div>
             </div>
@@ -685,11 +789,11 @@ export const SubscriptionModal: React.FC = () => {
                   <div className="flex items-center gap-1">
                     {selectedCycle === 'yearly' && (
                       <span className="text-[9px] font-bold bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 px-2 py-0.5 rounded-full">
-                        {isFr ? 'Économisez 33 %' : 'Save 33%'}
+                        {pick('Save 33%', 'Économisez 33 %', '立省 33%')}
                       </span>
                     )}
                     <span className="text-[9px] font-bold bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 border border-amber-300/60 dark:border-amber-700/60 px-1.5 py-0.2 rounded-full">
-                      {isFr ? 'Essai 7 jours' : '7-day trial'}
+                      {pick('7-day trial', 'Essai 7 jours', '7 天试用')}
                     </span>
                   </div>
                 </div>
@@ -697,38 +801,44 @@ export const SubscriptionModal: React.FC = () => {
                 <div className="mb-3">
                   <div className="flex items-baseline gap-1">
                     <span className="text-2xl font-black text-slate-900 dark:text-white">
-                      {isFr
+                      {isZh
+                        ? selectedCycle === 'yearly' ? 'CA$39.99' : 'CA$4.99'
+                        : isFr
                         ? selectedCycle === 'yearly' ? '39,99 $ CA' : '4,99 $ CA'
                         : selectedCycle === 'yearly' ? 'CA$39.99' : 'CA$4.99'}
                     </span>
                     <span className="text-xs text-slate-400 font-medium">
-                      {isFr
+                      {isZh
+                        ? selectedCycle === 'yearly' ? '/ 年' : '/ 月'
+                        : isFr
                         ? selectedCycle === 'yearly' ? '/ an' : '/ mois'
                         : selectedCycle === 'yearly' ? '/ year' : '/ month'}
                     </span>
                   </div>
                   {selectedCycle === 'yearly' ? (
                     <p className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold mt-0.5">
-                      {isFr ? '3,33 $ CA/mois · économisez 33 %' : 'CA$3.33/mo · save 33%'}
+                      {pick('CA$3.33/mo · save 33%', '3,33 $ CA/mois · économisez 33 %', '约 CA$3.33/月 · 立省 33%')}
                     </p>
                   ) : (
                     <p className="text-[11px] text-slate-400 mt-0.5 font-medium">
-                      {isFr ? 'Facturé mensuellement · Annulez en tout temps' : 'Billed monthly · Cancel anytime'}
+                      {pick('Billed monthly · Cancel anytime', 'Facturé mensuellement · Annulez en tout temps', '按月扣费 · 随时取消')}
                     </p>
                   )}
                   <div className="mt-1 px-2 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-200/60 dark:border-indigo-900/60 text-[10px] text-indigo-900 dark:text-indigo-200 font-bold leading-tight">
-                    {isFr
-                      ? 'Couverture annuelle pour voyageurs illimités (39,99 $ CA/an) — bien sous un seul supplément de 100 $ à 150 $'
-                      : 'Year-round coverage for unlimited travelers (CA$39.99/yr) — well under one $100–$150 overweight fee'}
+                    {pick(
+                      'Year-round coverage for unlimited travelers (CA$39.99/yr) — well under one $100–$150 overweight fee',
+                      'Couverture annuelle pour voyageurs illimités (39,99 $ CA/an) — bien sous un seul supplément de 100 $ à 150 $',
+                      '无限位旅客全年保障仅 CA$39.99/年——远低于单次 $100–$150 的超重费用'
+                    )}
                   </div>
                 </div>
 
                 <div className="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2 text-xs">
                   <p className="font-bold text-indigo-600 dark:text-indigo-400 text-[11px] uppercase tracking-wider">
-                    {isFr ? 'Tout ce qui est dans Gold, plus :' : 'Everything in Gold, plus:'}
+                    {pick('Everything in Gold, plus:', 'Tout ce qui est dans Gold, plus :', '包含 Gold 全部功能，并新增：')}
                   </p>
                   {plans.PLATINUM.features
-                    .filter((feat) => !/^(everything in gold|tout ce qui est dans gold)$/i.test(feat.trim()))
+                    .filter((feat) => !/^(everything in gold|tout ce qui est dans gold|包含\s*gold\s*全部功能)$/i.test(feat.trim()))
                     .map((feat, idx) => (
                     <div key={feat} className="flex items-start gap-2">
                       <Check className="w-3.5 h-3.5 text-indigo-600 shrink-0 mt-0.5" />
@@ -747,7 +857,9 @@ export const SubscriptionModal: React.FC = () => {
                   className="w-full h-10 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer text-center"
                 >
                   <span>
-                    {isFr
+                    {isZh
+                      ? selectedCycle === 'yearly' ? '选择 Platinum (CA$39.99/年)' : '选择 Platinum (CA$4.99/月)'
+                      : isFr
                       ? selectedCycle === 'yearly' ? 'Choisir Platinum (39,99 $ CA/an)' : 'Choisir Platinum (4,99 $ CA/mois)'
                       : selectedCycle === 'yearly' ? 'Choose Platinum (CA$39.99/yr)' : 'Choose Platinum (CA$4.99/mo)'}
                   </span>
@@ -757,12 +869,14 @@ export const SubscriptionModal: React.FC = () => {
                   onClick={() => handleChooseTier('PLATINUM', alternateCycle)}
                   className="w-full py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-800 text-indigo-800 dark:text-indigo-200 hover:bg-indigo-50 dark:hover:bg-indigo-950/40 font-semibold text-[10px] flex items-center justify-center cursor-pointer"
                 >
-                  {isFr
+                  {isZh
+                    ? alternateCycle === 'yearly' ? '或选按年计费 (CA$39.99/年)' : '或选按月计费 (CA$4.99/月)'
+                    : isFr
                     ? alternateCycle === 'yearly' ? 'Ou opter pour l’annuel (39,99 $ CA/an)' : 'Ou opter pour le mensuel (4,99 $ CA/mois)'
                     : alternateCycle === 'yearly' ? 'Or buy Annual (CA$39.99/yr)' : 'Or buy Monthly (CA$4.99/mo)'}
                 </button>
                 <p className="text-[10px] text-center text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Garantie de remboursement de 14 jours via Stripe.' : '14-day money-back guarantee via Stripe.'}
+                  {pick('14-day money-back guarantee via Stripe.', 'Garantie de remboursement de 14 jours via Stripe.', '通过 Stripe 享 14 天退款保证。')}
                 </p>
               </div>
             </div>
@@ -774,21 +888,23 @@ export const SubscriptionModal: React.FC = () => {
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs font-semibold text-slate-600 dark:text-slate-300">
               <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <ShieldCheck className="w-4 h-4" />
-                {isFr ? 'Garantie de remboursement de 14 jours' : '14-day money-back guarantee'}
+                {pick('14-day money-back guarantee', 'Garantie de remboursement de 14 jours', '14 天退款保证')}
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
                 <CreditCard className="w-4 h-4 text-purple-500" />
-                {isFr ? 'Annulez en tout temps' : 'Cancel anytime'}
+                {pick('Cancel anytime', 'Annulez en tout temps', '随时取消')}
               </span>
               <span>•</span>
               <span className="flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                {isFr ? 'Activation instantanée' : 'Instant activation'}
+                {pick('Instant activation', 'Activation instantanée', '即时开通')}
               </span>
             </div>
             <p className="text-[11px] text-slate-400">
-              {isFr ? (
+              {isZh ? (
+                <>通过 <strong>Stripe</strong> 以加元（CA$ / CAD）安全结算</>
+              ) : isFr ? (
                 <>Paiement sécurisé en dollars canadiens ($ CA / CAD) via <strong>Stripe</strong></>
               ) : (
                 <>Processed securely in Canadian dollars (CA$ / CAD) via <strong>Stripe</strong></>
@@ -807,7 +923,7 @@ export const SubscriptionModal: React.FC = () => {
               className="text-[11px] font-semibold text-fuchsia-600 dark:text-fuchsia-400 hover:underline flex items-center justify-center gap-1 cursor-pointer"
             >
               <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-              <span>{isFr ? 'Invitez des amis · Obtenez 1 mois gratuit' : 'Invite Friends · Get 1 Month Free'}</span>
+              <span>{pick('Invite Friends · Get 1 Month Free', 'Invitez des amis · Obtenez 1 mois gratuit', '邀请好友 · 各得 1 个月免费体验')}</span>
             </button>
             <span className="text-slate-300 dark:text-slate-700 hidden sm:inline">•</span>
             {!showLicenseEntry ? (
@@ -817,7 +933,7 @@ export const SubscriptionModal: React.FC = () => {
                 className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:underline flex items-center justify-center gap-1 cursor-pointer"
               >
                 <Key className="w-3 h-3" />
-                <span>{isFr ? 'Vous avez une clé de licence ?' : 'Have a license key?'}</span>
+                <span>{pick('Have a license key?', 'Vous avez une clé de licence ?', '已有兑换激活码？')}</span>
               </button>
             ) : null}
           </div>
@@ -846,14 +962,14 @@ export const SubscriptionModal: React.FC = () => {
                   type="text"
                   value={licenseInput}
                   onChange={(e) => setLicenseInput(e.target.value)}
-                  placeholder={isFr ? 'Entrez votre clé de licence' : 'Enter License Key'}
+                  placeholder={pick('Enter License Key', 'Entrez votre clé de licence', '输入兑换激活码')}
                   className="flex-1 px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs font-mono uppercase text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                 />
                 <button
                   type="submit"
                   className="px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer transition-colors"
                 >
-                  {isFr ? 'Activer' : 'Redeem'}
+                  {pick('Redeem', 'Activer', '兑换')}
                 </button>
               </div>
               {licenseError && (

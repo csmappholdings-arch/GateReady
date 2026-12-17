@@ -6,6 +6,16 @@ import { getRouteRegionShortLabel } from '../data/routeRegions';
 import { BaggageLimitInfo } from '../types/travel';
 import { PlainFaqItem } from '../data/faqData';
 import { FLAIR_BAGGAGE_FAQS_FR } from './faqFr';
+import { FLAIR_BAGGAGE_FAQS_ZH } from './faqZh';
+import {
+  formatAirlineFeeZh,
+  localizeAirlineLimitsZh,
+  localizeAirlineFeeDataZh,
+  getLocalizedAirlineGuideZh,
+  getLocalizedSplitBagUsdNotesZh,
+  localizeFareFamilyZh,
+  translateBagFeeResultZh
+} from './airlinesZh';
 import {
   CarryOnWeightSectionData,
   SportsEquipmentSectionData,
@@ -169,7 +179,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSect
     enforcementText:
       'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
     gatereadyTipText:
-      'Les balances à bagages maison de GateReady déduisent le poids à vide (tare) de votre valise afin que votre article personnel reste sous 15,5 lb (7 kg) et votre bagage de cabine sous 22 lb (10 kg) avant le départ.'
+      'Les jauges de poids logicielles de GateReady additionnent le poids à vide (tare) de votre valise et vos articles — aucune balance physique requise — pour garder votre article personnel sous 15,5 lb (7 kg) et votre bagage de cabine sous 22 lb (10 kg).'
   },
   finnair: {
     heading: 'Limite de poids du bagage de cabine chez Finnair',
@@ -179,7 +189,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSect
     enforcementText:
       'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
     gatereadyTipText:
-      'Utilisez les balances maison de GateReady avec le poids à vide (tare) activé pour maintenir votre valise à roulettes et votre sac sous le siège sous le plafond combiné de 17,6 lb (8 kg) de Finnair.'
+      'Utilisez les jauges de poids logicielles de GateReady avec le poids à vide (tare) activé pour maintenir votre valise à roulettes et votre sac sous le siège sous le plafond combiné de 17,6 lb (8 kg) de Finnair.'
   },
   singapore: {
     heading: 'Limite de poids du bagage de cabine chez Singapore Airlines',
@@ -189,7 +199,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSect
     enforcementText:
       'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
     gatereadyTipText:
-      'Les balances maison de GateReady soustraient d’abord le poids à vide (tare) de votre valise à roulettes pour éviter que vos appareils électroniques ou liquides ne vous fassent dépasser les 7 kg de Singapore Airlines.'
+      'Les jauges de poids logicielles de GateReady incluent d’abord le poids à vide (tare) de votre valise à roulettes pour éviter que vos appareils électroniques ou liquides ne vous fassent dépasser les 7 kg de Singapore Airlines.'
   },
   porter: {
     heading: 'Limite de poids du bagage de cabine chez Porter Airlines',
@@ -199,7 +209,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSect
     enforcementText:
       'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
     gatereadyTipText:
-      'Vérifier votre valise sur les balances de GateReady avant de partir confirme que votre bagage de cabine reste facile à soulever et sous la barre des 20 lb (9 kg).'
+      'Suivre votre valise sur les jauges de poids logicielles de GateReady avant de partir confirme que votre bagage de cabine reste facile à soulever et sous la barre des 20 lb (9 kg).'
   },
   turkish: {
     heading: 'Limite de poids du bagage de cabine chez Turkish Airlines',
@@ -209,7 +219,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSect
     enforcementText:
       'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
     gatereadyTipText:
-      'Les balances GateReady vous aident à répartir les articles lourds entre votre bagage de cabine de 8 kg et votre bagage enregistré avant d’arriver au comptoir d’enregistrement.'
+      'Les jauges de poids logicielles de GateReady vous aident à répartir les articles lourds entre votre bagage de cabine de 8 kg et votre bagage enregistré avant d’arriver au comptoir d’enregistrement.'
   },
   jal: {
     heading: 'Limite de poids du bagage de cabine chez Japan Airlines (JAL)',
@@ -219,7 +229,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSect
     enforcementText:
       'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
     gatereadyTipText:
-      'Calculez le poids à vide (tare) de votre valise et vos vêtements avec les balances GateReady pour garder votre bagage de cabine et article personnel combinés sous 22 lb (10 kg).'
+      'Calculez le poids à vide (tare) de votre valise et vos vêtements avec les jauges de poids logicielles de GateReady pour garder votre bagage de cabine et article personnel combinés sous 22 lb (10 kg).'
   },
   jetblue: {
     heading: 'Limite de poids du bagage de cabine chez JetBlue Airways',
@@ -229,7 +239,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR: Record<string, CarryOnWeightSect
     enforcementText:
       'Les compagnies peuvent peser les bagages de cabine à l’enregistrement et à la porte d’embarquement ; tout bagage dépassant la limite peut devoir être enregistré moyennant des frais supplémentaires.',
     gatereadyTipText:
-      'Même sans plafond en cabine sur JetBlue, les balances GateReady confirment que votre bagage enregistré reste sous 50 lb (22,68 kg) et que vos vols partenaires en correspondance ne vous pénaliseront pas.'
+      'Même sans plafond en cabine sur JetBlue, les jauges de poids logicielles de GateReady confirment que votre bagage enregistré reste sous 50 lb (22,68 kg) et que vos vols partenaires en correspondance ne vous pénaliseront pas.'
   }
 };
 
@@ -1206,7 +1216,7 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
   },
   porter: {
     usdEquivalentNote: 'env. ~26 $ USD (1er bagage) / ~37 $ USD (2e bagage)',
-    feeNotes: 'Amérique du Nord et Soleil : PorterClassic Standard inclut le bagage de cabine + 35 $ / 50 $ enregistré ; Basic exclut le bagage de cabine (article personnel seulement) ; Flexible/Freedom inclut 1 bagage gratuit ; PorterReserve en inclut 2. Les liaisons transatlantiques incluent le bagage de cabine sur Basic et 1 bagage gratuit sur Standard.'
+    feeNotes: 'Amérique du Nord et Soleil : PorterClassic Standard inclut le bagage de cabine + 35 $ / 50 $ enregistré ; Basic exclut le bagage de cabine (article personnel seulement) ; Flexible/Freedom inclut 1 bagage gratuit ; PorterReserve en inclut 2. Les liaisons transatlantiques incluent le bagage de cabine sur Basic (85 $ CAD / 60 € 1er enregistré · 100 $ CAD 2e) et 1 bagage enregistré gratuit sur Standard (100 $ CAD 2e).'
   },
   airtransat: {
     usdEquivalentNote: 'env. ~30 $ USD (1er bagage) / ~41 $ USD (2e bagage)',
@@ -1371,6 +1381,7 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
 
 export function localizeAirlineLimits(limits: BaggageLimitInfo, lang: AppLang): BaggageLimitInfo {
   if (lang === 'en-CA') return limits;
+  if (lang === 'zh-Hans') return localizeAirlineLimitsZh(limits);
   const fr = AIRLINE_LIMITS_FR[limits.id];
   if (!fr) return limits;
   return {
@@ -1386,6 +1397,7 @@ export function localizeAirlineLimits(limits: BaggageLimitInfo, lang: AppLang): 
 
 export function localizeAirlineFeeData(fee: AirlineFeeData, lang: AppLang): AirlineFeeData {
   if (lang === 'en-CA') return fee;
+  if (lang === 'zh-Hans') return localizeAirlineFeeDataZh(fee);
   const fr = AIRLINE_FEES_FR[fee.airlineId];
   return {
     ...fee,
@@ -1399,6 +1411,7 @@ export function localizeAirlineFeeData(fee: AirlineFeeData, lang: AppLang): Airl
 
 export function getLocalizedAirlineGuide(guide: AirlineGuideItem, lang: AppLang): AirlineGuideItem {
   if (lang === 'en-CA') return guide;
+  if (lang === 'zh-Hans') return getLocalizedAirlineGuideZh(guide);
   const frMeta = FR_GUIDE_META[guide.id];
   const localizedLimits = localizeAirlineLimits(guide.limits, lang);
   const localizedFees = localizeAirlineFeeData(guide.fees, lang);
@@ -1515,6 +1528,7 @@ export function getLocalizedSplitBagUsdNotes(
   feeData: AirlineFeeData,
   lang: AppLang
 ): { firstBagNote: string; secondBagNote: string } {
+  if (lang === 'zh-Hans') return getLocalizedSplitBagUsdNotesZh(feeData);
   const split = getSplitBagUsdNotes(feeData);
   const routeFareContext = getBaselineFirstBagContext(feeData.airlineId, lang);
 
@@ -1803,6 +1817,7 @@ function translateFareNoteFr(fareNote: string, airlineId: string, fareFamilyId?:
 
 export function localizeFareFamily(fam: AirlineFareFamily, airlineId: string, lang: AppLang): AirlineFareFamily {
   if (lang === 'en-CA') return fam;
+  if (lang === 'zh-Hans') return localizeFareFamilyZh(fam, airlineId);
 
   return {
     ...fam,
@@ -1814,6 +1829,7 @@ export function localizeFareFamily(fam: AirlineFareFamily, airlineId: string, la
 
 export function translateBagFeeResult(res: BagFeeCalculationResult | null, lang: AppLang): BagFeeCalculationResult | null {
   if (!res || lang === 'en-CA') return res;
+  if (lang === 'zh-Hans') return translateBagFeeResultZh(res);
   if (!res.hasFeeData) {
     return {
       ...res,
@@ -1871,18 +1887,43 @@ export function translateBagFeeResult(res: BagFeeCalculationResult | null, lang:
 
 export function getAirlineGuideFaqs(rawGuide: AirlineGuideItem, lang: AppLang): PlainFaqItem[] {
   const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
   if (rawGuide.id === 'flair') {
+    if (isZh) return FLAIR_BAGGAGE_FAQS_ZH;
     return isFr ? FLAIR_BAGGAGE_FAQS_FR : FLAIR_BAGGAGE_FAQS;
   }
   const guide = getLocalizedAirlineGuide(rawGuide, lang);
   const formatCheckedFee = (amt: number) =>
-    isFr
-      ? formatAirlineFeeFr(amt, guide.fees.currencySymbol, guide.fees.currency)
-      : amt === 0
-        ? 'free ($0)'
-        : guide.fees.currencySymbol.includes(guide.fees.currency)
-          ? `${guide.fees.currencySymbol}${amt}`
-          : `${guide.fees.currencySymbol}${amt} ${guide.fees.currency}`;
+    isZh
+      ? formatAirlineFeeZh(amt, guide.fees.currencySymbol, guide.fees.currency)
+      : isFr
+        ? formatAirlineFeeFr(amt, guide.fees.currencySymbol, guide.fees.currency)
+        : amt === 0
+          ? 'free ($0)'
+          : guide.fees.currencySymbol.includes(guide.fees.currency)
+            ? `${guide.fees.currencySymbol}${amt}`
+            : `${guide.fees.currencySymbol}${amt} ${guide.fees.currency}`;
+
+  if (isZh) {
+    return [
+      {
+        question: `${guide.name} 的随身行李最大尺寸是多少？`,
+        answer: `${guide.name} 的随身行李最大尺寸为 ${guide.limits.carryOnLimit}。行李箱滚轮、把手和外侧口袋均计入尺寸内，必须能放入机场测量框。`
+      },
+      {
+        question: `${guide.name} 对随身行李有限重吗？`,
+        answer: `${guide.limits.carryOnWeightLimit}。无论任何情况，您都必须能够独立、安全地将随身行李举入飞机头顶行李舱，无需乘务员协助。`
+      },
+      {
+        question: `${guide.name} 托运行李费用是多少？`,
+        answer: `基础票价标准（${getBaselineFirstBagContext(rawGuide.id, lang)}）：第 1 件托运行李为 ${formatCheckedFee(guide.fees.firstCheckedFee)}，第 2 件托运行李为 ${formatCheckedFee(guide.fees.secondCheckedFee)}。高级舱位旅客通常享有更多免费托运行李额度。`
+      },
+      {
+        question: `GateReady 如何帮助您准备 ${guide.name} 的行李？`,
+        answer: `GateReady 会预先匹配 ${guide.name} 的随身行李测量框尺寸，按出发国核对 TSA / 加拿大 CATSA 3-1-1 液体规则，扣除行李箱空箱自重（皮重），并在出发前估算托运费用。请务必直接向 ${guide.name} 核实具体航线、票价类型与实际承运航司条款。`
+      }
+    ];
+  }
 
   if (isFr) {
     return [

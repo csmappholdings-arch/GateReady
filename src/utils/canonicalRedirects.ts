@@ -76,8 +76,10 @@ export function resolveSingleHopCanonicalRedirect(pathname: string, search = '')
   if (
     lowerWithoutTrailing === '/404' ||
     lowerWithoutTrailing === '/fr/404' ||
+    lowerWithoutTrailing === '/zh/404' ||
     lowerWithoutTrailing === '/404.html' ||
-    lowerWithoutTrailing === '/fr/404.html'
+    lowerWithoutTrailing === '/fr/404.html' ||
+    lowerWithoutTrailing === '/zh/404.html'
   ) {
     return null;
   }
@@ -122,9 +124,9 @@ export function resolveSingleHopCanonicalRedirect(pathname: string, search = '')
     return withSearch(canonicalTarget);
   }
 
-  // /fr, /FR, /FR/ -> /fr/
+  // /fr, /FR, /FR/ -> /fr/ and /zh, /ZH, /ZH/ -> /zh/
   if (base === '/') {
-    const target = lang === 'fr-CA' ? '/fr/' : '/';
+    const target = lang === 'fr-CA' ? '/fr/' : lang === 'zh-Hans' ? '/zh/' : '/';
     return withSearch(target);
   }
 

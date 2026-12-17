@@ -24,6 +24,8 @@ function escapeAttr(val: string): string {
 
 function writeRedirectHtml(targetDir: string, targetUrl: string, title: string, linkLabel: string, lang: AppLang) {
   fs.mkdirSync(targetDir, { recursive: true });
+  const redirectLabel =
+    lang === 'fr-CA' ? 'Redirection vers' : lang === 'zh-Hans' ? '正在跳转至' : 'Redirecting to';
   const redirectHtml = `<!DOCTYPE html>
 <html lang="${lang}">
 <head>
@@ -34,10 +36,16 @@ function writeRedirectHtml(targetDir: string, targetUrl: string, title: string, 
   <script>window.location.replace("${targetUrl}");</script>
 </head>
 <body>
-  <p>${lang === 'fr-CA' ? 'Redirection vers' : 'Redirecting to'} <a href="${targetUrl}">${linkLabel}</a>...</p>
+  <p>${redirectLabel} <a href="${targetUrl}">${linkLabel}</a>...</p>
 </body>
 </html>`;
   fs.writeFileSync(path.join(targetDir, 'index.html'), redirectHtml, 'utf-8');
+}
+
+function getOgLocale(lang: AppLang): string {
+  if (lang === 'fr-CA') return 'fr_CA';
+  if (lang === 'zh-Hans') return 'zh_CN';
+  return 'en_CA';
 }
 
 function renderTemplatedHtml(
@@ -47,13 +55,12 @@ function renderTemplatedHtml(
   lang: AppLang,
   robotsDirective?: string
 ): string {
-  const isFr = lang === 'fr-CA';
   let html = baseHtml;
 
   html = html.replace(/<html\s+lang="[^"]*">/, `<html lang="${lang}">`);
   html = html.replace(
     /<meta\s+property="og:locale"\s+content=".*?"\s*\/?>/,
-    `<meta property="og:locale" content="${isFr ? 'fr_CA' : 'en_CA'}" />`
+    `<meta property="og:locale" content="${getOgLocale(lang)}" />`
   );
 
   html = html.replace(/<title>.*?<\/title>/, `<title>${meta.title}</title>`);
@@ -160,7 +167,7 @@ async function prerender() {
 
   const baseHtml = fs.readFileSync(baseIndexPath, 'utf-8');
 
-  // Collect all canonical routes (matches sitemap-en.xml and sitemap-fr.xml)
+  // Collect all canonical routes (matches sitemap-en.xml, sitemap-fr.xml, and sitemap-zh.xml)
   const baseRoutes: string[] = [
     '/',
     ...Object.keys(STATIC_PAGES),
@@ -173,7 +180,7 @@ async function prerender() {
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
 
-  const langs: AppLang[] = ['en-CA', 'fr-CA'];
+  const langs: AppLang[] = ['en-CA', 'fr-CA', 'zh-Hans'];
   console.log(
     `[Prerender] Generating static semantic HTML for ${baseRoutes.length} routes x ${langs.length} languages (${baseRoutes.length * langs.length} pages)...`
   );
@@ -199,51 +206,81 @@ async function prerender() {
       successCount++;
     }
 
-    // Generate clean noindex SPA shell for /dashboard and /fr/dashboard so dist/404.html does not break dashboard navigation
+    // Generate clean noindex SPA shell for /dashboard, /fr/dashboard, and /zh/dashboard
     const dashboardMeta: StaticPageMeta = {
       path: '/dashboard',
-      title: lang === 'fr-CA' ? 'Tableau de bord de voyage – GateReady' : 'Trip Dashboard – GateReady',
+      title:
+        lang === 'fr-CA'
+          ? 'Tableau de bord de voyage – GateReady'
+          : lang === 'zh-Hans'
+            ? '行程控制台 – GateReady'
+            : 'Trip Dashboard – GateReady',
       description:
         lang === 'fr-CA'
           ? 'Gérez vos voyages, bagages et listes de vérification dans GateReady.'
-          : 'Manage your trips, bags, and packing checklists inside GateReady.',
+          : lang === 'zh-Hans'
+            ? '在 GateReady 中管理您的行程、行李与打包清单。'
+            : 'Manage your trips, bags, and packing checklists inside GateReady.',
       keywords: 'GateReady dashboard',
-      heading: lang === 'fr-CA' ? 'Tableau de bord de voyage' : 'Trip Dashboard',
+      heading:
+        lang === 'fr-CA' ? 'Tableau de bord de voyage' : lang === 'zh-Hans' ? '行程控制台' : 'Trip Dashboard',
       subheading: '',
       schemaType: 'WebPage'
     };
     const dashboardLoadingHtml =
       lang === 'fr-CA'
         ? '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Chargement du tableau de bord GateReady…</p></main>'
-        : '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Loading GateReady Dashboard…</p></main>';
+        : lang === 'zh-Hans'
+          ? '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">正在加载 GateReady 行程控制台…</p></main>'
+          : '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Loading GateReady Dashboard…</p></main>';
     const dashboardHtml = renderTemplatedHtml(baseHtml, dashboardMeta, dashboardLoadingHtml, lang, 'noindex, nofollow');
-    const dashboardDir = lang === 'fr-CA' ? path.join(distDir, 'fr', 'dashboard') : path.join(distDir, 'dashboard');
+    const dashboardDir =
+      lang === 'fr-CA'
+        ? path.join(distDir, 'fr', 'dashboard')
+        : lang === 'zh-Hans'
+          ? path.join(distDir, 'zh', 'dashboard')
+          : path.join(distDir, 'dashboard');
     fs.mkdirSync(dashboardDir, { recursive: true });
     fs.writeFileSync(path.join(dashboardDir, 'index.html'), dashboardHtml, 'utf-8');
 
     const returnMeta: StaticPageMeta = {
       path: '/return',
-      title: lang === 'fr-CA' ? 'Confirmation de paiement – GateReady' : 'Checkout Confirmation – GateReady',
+      title:
+        lang === 'fr-CA'
+          ? 'Confirmation de paiement – GateReady'
+          : lang === 'zh-Hans'
+            ? '付款确认 – GateReady'
+            : 'Checkout Confirmation – GateReady',
       description:
         lang === 'fr-CA'
           ? 'Confirmation de votre abonnement GateReady.'
-          : 'Confirming your GateReady subscription.',
+          : lang === 'zh-Hans'
+            ? '正在确认您的 GateReady 订阅付款。'
+            : 'Confirming your GateReady subscription.',
       keywords: 'GateReady checkout confirmation',
-      heading: lang === 'fr-CA' ? 'Confirmation de paiement' : 'Checkout Confirmation',
+      heading:
+        lang === 'fr-CA' ? 'Confirmation de paiement' : lang === 'zh-Hans' ? '付款确认' : 'Checkout Confirmation',
       subheading: '',
       schemaType: 'WebPage'
     };
     const returnLoadingHtml =
       lang === 'fr-CA'
         ? '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Vérification de votre paiement GateReady…</p></main>'
-        : '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Confirming your GateReady checkout…</p></main>';
+        : lang === 'zh-Hans'
+          ? '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">正在确认您的 GateReady 付款状态…</p></main>'
+          : '<main class="min-h-screen bg-slate-50 flex items-center justify-center p-6 text-center"><p class="text-sm font-semibold text-slate-600">Confirming your GateReady checkout…</p></main>';
     const returnHtml = renderTemplatedHtml(baseHtml, returnMeta, returnLoadingHtml, lang, 'noindex, nofollow');
-    const returnDir = lang === 'fr-CA' ? path.join(distDir, 'fr', 'return') : path.join(distDir, 'return');
+    const returnDir =
+      lang === 'fr-CA'
+        ? path.join(distDir, 'fr', 'return')
+        : lang === 'zh-Hans'
+          ? path.join(distDir, 'zh', 'return')
+          : path.join(distDir, 'return');
     fs.mkdirSync(returnDir, { recursive: true });
     fs.writeFileSync(path.join(returnDir, 'index.html'), returnHtml, 'utf-8');
   }
 
-  // Generate dist/404.html (Cloudflare Pages native 404 handler) and dist/fr/404.html
+  // Generate dist/404.html, dist/fr/404.html, and dist/zh/404.html
   const notFoundEn = getNotFoundPageHtml('/404', 'en-CA');
   fs.writeFileSync(
     path.join(distDir, '404.html'),
@@ -257,8 +294,15 @@ async function prerender() {
     renderTemplatedHtml(baseHtml, notFoundFr.meta, notFoundFr.bodyHtml, 'fr-CA', 'noindex, nofollow'),
     'utf-8'
   );
+  const notFoundZh = getNotFoundPageHtml('/zh/404', 'zh-Hans');
+  fs.mkdirSync(path.join(distDir, 'zh'), { recursive: true });
+  fs.writeFileSync(
+    path.join(distDir, 'zh', '404.html'),
+    renderTemplatedHtml(baseHtml, notFoundZh.meta, notFoundZh.bodyHtml, 'zh-Hans', 'noindex, nofollow'),
+    'utf-8'
+  );
 
-  // Generate static redirect files for alias URLs in both EN and FR
+  // Generate static redirect files for alias URLs in EN, FR, and ZH
   for (const guide of AIRLINE_GUIDES) {
     const guideAliases = new Set<string>([
       ...guide.aliases,
@@ -280,6 +324,13 @@ async function prerender() {
         `Redirection : ${guide.name}`,
         `Franchise de bagages ${guide.name}`,
         'fr-CA'
+      );
+      writeRedirectHtml(
+        path.join(distDir, 'zh', 'airlines', alias),
+        getCanonicalUrl(guide.canonicalPath, 'zh-Hans'),
+        `重定向：${guide.name}`,
+        `${guide.name} 行李额度与费用指南`,
+        'zh-Hans'
       );
     }
 
@@ -312,10 +363,17 @@ async function prerender() {
         `Calculateur de frais ${guide.name}`,
         'fr-CA'
       );
+      writeRedirectHtml(
+        path.join(distDir, 'zh', 'airlines', calcAlias),
+        getCanonicalUrl(calcPath, 'zh-Hans'),
+        `重定向：${guide.name} 行李费用计算器`,
+        `${guide.name} 行李费用计算器`,
+        'zh-Hans'
+      );
     }
   }
 
-  // Deprecated / alias static redirects (EN & FR)
+  // Deprecated / alias static redirects (EN, FR & ZH)
   writeRedirectHtml(
     path.join(distDir, 'feedback'),
     'https://gateready.ca/contact/',
@@ -329,6 +387,13 @@ async function prerender() {
     'Redirection vers Contacter le soutien – GateReady',
     'Contacter le soutien',
     'fr-CA'
+  );
+  writeRedirectHtml(
+    path.join(distDir, 'zh', 'feedback'),
+    'https://gateready.ca/zh/contact/',
+    '正在跳转至联系支持 – GateReady',
+    '联系支持',
+    'zh-Hans'
   );
 
   writeRedirectHtml(
@@ -345,6 +410,13 @@ async function prerender() {
     'Calculateur de frais de bagages',
     'fr-CA'
   );
+  writeRedirectHtml(
+    path.join(distDir, 'zh', 'fee-calculator'),
+    'https://gateready.ca/zh/baggage-fee-calculator/',
+    '正在跳转至行李费用计算器 – GateReady',
+    '行李费用计算器',
+    'zh-Hans'
+  );
 
   writeRedirectHtml(
     path.join(distDir, 'airline-guides'),
@@ -359,6 +431,13 @@ async function prerender() {
     'Redirection vers les Guides de bagages aériens – GateReady',
     'Guides des franchises de bagages',
     'fr-CA'
+  );
+  writeRedirectHtml(
+    path.join(distDir, 'zh', 'airline-guides'),
+    'https://gateready.ca/zh/airlines/',
+    '正在跳转至航空公司行李指南 – GateReady',
+    '航空公司行李指南',
+    'zh-Hans'
   );
 
   writeRedirectHtml(
@@ -375,6 +454,13 @@ async function prerender() {
     'Tarifs et forfaits',
     'fr-CA'
   );
+  writeRedirectHtml(
+    path.join(distDir, 'zh', 'plans'),
+    'https://gateready.ca/zh/pricing/',
+    '重定向：方案与定价 – GateReady',
+    '方案与定价',
+    'zh-Hans'
+  );
 
   writeRedirectHtml(
     path.join(distDir, 'checkout'),
@@ -389,6 +475,13 @@ async function prerender() {
     'Redirection : Tarifs et paiement – GateReady',
     'Tarifs et forfaits',
     'fr-CA'
+  );
+  writeRedirectHtml(
+    path.join(distDir, 'zh', 'checkout'),
+    'https://gateready.ca/zh/pricing/',
+    '重定向：方案与结账 – GateReady',
+    '方案与定价',
+    'zh-Hans'
   );
 
   // Sync llms.txt Cash-or-Card country count & Cabin Intel counts dynamically in dist/llms.txt
@@ -409,7 +502,7 @@ async function prerender() {
   }
 
   console.log(
-    `[Prerender] Successfully generated ${successCount} prerendered pages (${baseRoutes.length} EN + ${baseRoutes.length} FR) and bilingual alias redirects.`
+    `[Prerender] Successfully generated ${successCount} prerendered pages (${baseRoutes.length} EN + ${baseRoutes.length} FR + ${baseRoutes.length} ZH) and trilingual alias redirects.`
   );
 }
 

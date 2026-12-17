@@ -105,6 +105,7 @@ export function getBagVolumeBreakdown(bag: Bag): {
 export function computeBagVolumeStatus(bag: Bag, lang?: AppLang): BagVolumeStatus {
   const activeLang = resolveLang(lang);
   const isFr = activeLang === 'fr-CA';
+  const isZh = activeLang === 'zh-Hans';
   const { packedLiters, capacityLiters } = getBagVolumeBreakdown(bag);
   const pct = capacityLiters > 0 ? round1((packedLiters / capacityLiters) * 100) : 0;
   const isOverCapacity = packedLiters > capacityLiters;
@@ -112,9 +113,9 @@ export function computeBagVolumeStatus(bag: Bag, lang?: AppLang): BagVolumeStatu
   const headroomLiters = isOverCapacity ? 0 : round1(Math.max(0, capacityLiters - packedLiters));
   const overCapacityLiters = isOverCapacity ? round1(Math.max(0, packedLiters - capacityLiters)) : 0;
   const statusWarning = isOverCapacity
-    ? (isFr ? 'Capacité dépassée — risque de ne pas fermer' : "Over capacity — likely won't close")
+    ? (isZh ? '超出容积上限 — 可能无法拉上拉链合箱' : isFr ? 'Capacité dépassée — risque de ne pas fermer' : "Over capacity — likely won't close")
     : isNearCapacity
-      ? (isFr ? 'Rempli à 85 %+ — marge étroite' : 'Tight fit (85%+ capacity)')
+      ? (isZh ? '已装满 85%+ — 空间较紧张' : isFr ? 'Rempli à 85 %+ — marge étroite' : 'Tight fit (85%+ capacity)')
       : null;
 
   return {
@@ -241,6 +242,7 @@ export function getCombinedCabinWeightPolicy(
 ): CombinedCabinWeightPolicy | null {
   const activeLang = resolveLang(lang);
   const isFr = activeLang === 'fr-CA';
+  const isZh = activeLang === 'zh-Hans';
 
   if (travelType && travelType !== 'PLANE') {
     return null;
@@ -263,9 +265,11 @@ export function getCombinedCabinWeightPolicy(
     limitLbs: 22,
     limitKg: 10,
     airlineLabel,
-    note: isFr
-      ? `${airlineLabel} applique une limite combinée de 22 lb (10 kg) au total pour votre bagage de cabine + votre article personnel réunis.`
-      : `${airlineLabel} enforces one combined 22 lbs (10 kg) total cap across Carry-On + Personal Item together.`
+    note: isZh
+      ? `${airlineLabel} 对“随身行李 + 个人物品”实行合并总计 22 lb (10 kg) 的客舱限重上限。`
+      : isFr
+        ? `${airlineLabel} applique une limite combinée de 22 lb (10 kg) au total pour votre bagage de cabine + votre article personnel réunis.`
+        : `${airlineLabel} enforces one combined 22 lbs (10 kg) total cap across Carry-On + Personal Item together.`
   };
 }
 
@@ -338,14 +342,15 @@ export function computeCombinedCabinWeightStatus(
 export function getCarrierCarryOnPolicy(companyName?: string, travelType?: string, lang?: AppLang) {
   const activeLang = resolveLang(lang);
   const isFr = activeLang === 'fr-CA';
+  const isZh = activeLang === 'zh-Hans';
 
   if (travelType && travelType !== 'PLANE') {
     if (travelType === 'CAR') {
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: isFr ? 'Aucune limite véhicule' : 'No vehicle limit',
-        dimensions: isFr ? 'Espace coffre du véhicule' : 'Vehicle cargo space',
+        label: isZh ? '无车辆限重' : isFr ? 'Aucune limite véhicule' : 'No vehicle limit',
+        dimensions: isZh ? '车辆后备箱容积空间' : isFr ? 'Espace coffre du véhicule' : 'Vehicle cargo space',
         note: null,
         isDefault: false
       };
@@ -354,9 +359,9 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: isFr ? 'Aucune limite ferroviaire (Voiture)' : 'No rail limit (Rail Coach)',
-        dimensions: isFr ? 'Porte-bagages supérieur standard' : 'Standard overhead rack',
-        note: isFr ? 'Bagage à main ferroviaire (jusqu’à 50 lb)' : 'Rail coach carry-on (up to 50 lbs)',
+        label: isZh ? '无铁路限重（车厢）' : isFr ? 'Aucune limite ferroviaire (Voiture)' : 'No rail limit (Rail Coach)',
+        dimensions: isZh ? '标准头顶行李架' : isFr ? 'Porte-bagages supérieur standard' : 'Standard overhead rack',
+        note: isZh ? '火车随身行李（通常上限 50 lb）' : isFr ? 'Bagage à main ferroviaire (jusqu’à 50 lb)' : 'Rail coach carry-on (up to 50 lbs)',
         isDefault: false
       };
     }
@@ -364,8 +369,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: isFr ? 'Aucune limite croisière (Cabine)' : 'No cruise limit (Cruise Stateroom)',
-        dimensions: isFr ? 'Gabarit du scanner de sûreté portuaire' : 'Terminal security clearance sizer',
+        label: isZh ? '无邮轮限重（客舱）' : isFr ? 'Aucune limite croisière (Cabine)' : 'No cruise limit (Cruise Stateroom)',
+        dimensions: isZh ? '码头安检扫描仪通道尺寸' : isFr ? 'Gabarit du scanner de sûreté portuaire' : 'Terminal security clearance sizer',
         note: null,
         isDefault: false
       };
@@ -374,8 +379,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
       return {
         hasNoWeightLimit: true,
         limitLbs: null,
-        label: isFr ? 'Aucune limite autocar (Sous le siège / soute)' : 'No bus limit (Under-seat / cargo hold)',
-        dimensions: isFr ? 'Rangement sous le siège ou soute' : 'Under-seat or cargo hold storage',
+        label: isZh ? '无巴士限重（座椅下 / 行李舱）' : isFr ? 'Aucune limite autocar (Sous le siège / soute)' : 'No bus limit (Under-seat / cargo hold)',
+        dimensions: isZh ? '座椅下方或车厢下方行李舱' : isFr ? 'Rangement sous le siège ou soute' : 'Under-seat or cargo hold storage',
         note: null,
         isDefault: false
       };
@@ -386,8 +391,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
     return {
       hasNoWeightLimit: false,
       limitLbs: 22,
-      label: isFr ? 'Limite de 22 lb (standard)' : '22 lbs limit (standard)',
-      dimensions: isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in',
+      label: isZh ? '22 lb 标准限重' : isFr ? 'Limite de 22 lb (standard)' : '22 lbs limit (standard)',
+      dimensions: isZh ? '22 x 14 x 9 英寸' : isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in',
       note: null,
       isDefault: true
     };
@@ -405,8 +410,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
     return {
       hasNoWeightLimit: false,
       limitLbs: 22,
-      label: isFr ? 'Limite de 22 lb (standard)' : '22 lbs limit (standard)',
-      dimensions: isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in',
+      label: isZh ? '22 lb 标准限重' : isFr ? 'Limite de 22 lb (standard)' : '22 lbs limit (standard)',
+      dimensions: isZh ? '22 x 14 x 9 英寸' : isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in',
       note: null,
       isDefault: true
     };
@@ -427,8 +432,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
     return {
       hasNoWeightLimit: true,
       limitLbs: null,
-      label: isFr ? `Aucune limite de poids (${match.company})` : `No airline limit (${match.company})`,
-      dimensions: localizedMatch.carryOnLimit || (isFr ? '21,5 x 15,5 x 9 po' : '21.5 x 15.5 x 9 in'),
+      label: isZh ? `无固定航司限重 (${match.company})` : isFr ? `Aucune limite de poids (${match.company})` : `No airline limit (${match.company})`,
+      dimensions: localizedMatch.carryOnLimit || (isZh ? '21.5 x 15.5 x 9 英寸' : isFr ? '21,5 x 15,5 x 9 po' : '21.5 x 15.5 x 9 in'),
       note: localizedMatch.carryOnWeightLimit,
       isDefault: false
     };
@@ -440,8 +445,8 @@ export function getCarrierCarryOnPolicy(companyName?: string, travelType?: strin
   return {
     hasNoWeightLimit: false,
     limitLbs: lbs,
-    label: isFr ? `Limite de ${lbs} lb (${match.company})` : `${lbs} lbs limit (${match.company})`,
-    dimensions: localizedMatch.carryOnLimit || (isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in'),
+    label: isZh ? `${lbs} lb 限重 (${match.company})` : isFr ? `Limite de ${lbs} lb (${match.company})` : `${lbs} lbs limit (${match.company})`,
+    dimensions: localizedMatch.carryOnLimit || (isZh ? '22 x 14 x 9 英寸' : isFr ? '22 x 14 x 9 po' : '22 x 14 x 9 in'),
     note: localizedMatch.carryOnWeightLimit,
     isDefault: false
   };
@@ -461,6 +466,7 @@ export function computeBagWeightStatus(
 ): BagWeightStatus {
   const activeLang = resolveLang(lang);
   const isFr = activeLang === 'fr-CA';
+  const isZh = activeLang === 'zh-Hans';
   const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
 
   const lbsBreakdown = getBagWeightBreakdown(bag, 'LBS', activeLang);
@@ -521,31 +527,41 @@ export function computeBagWeightStatus(
   if (hasNoWeightLimit || limitLbs === null || displayLimitNumber === null) {
     pct = 0;
     formattedPct = isCar
-      ? (isFr ? 'Aucune limite véhicule' : 'No vehicle limit')
-      : (isFr ? 'Aucune limite' : 'No limit');
+      ? (isZh ? '无车辆限重' : isFr ? 'Aucune limite véhicule' : 'No vehicle limit')
+      : (isZh ? '无限重' : isFr ? 'Aucune limite' : 'No limit');
     isOverweight = false;
     isNearLimit = false;
     overweightAmountLbs = 0;
     overweightAmountDisplay = 0;
-    displayLimit = isFr
+    displayLimit = isZh
       ? isCar
-        ? 'Aucune limite véhicule'
+        ? '无车辆限重'
         : isTrain
-          ? 'Aucune limite ferroviaire'
+          ? '无铁路限重'
           : isCruise
-            ? 'Aucune limite croisière'
+            ? '无邮轮限重'
             : isBus
-              ? 'Aucune limite autocar'
-              : 'Aucune limite aérienne'
-      : isCar
-        ? 'No vehicle limit'
-        : isTrain
-          ? 'No rail limit'
-          : isCruise
-            ? 'No cruise limit'
-            : isBus
-              ? 'No bus limit'
-              : 'No airline limit';
+              ? '无巴士限重'
+              : '无航司限重'
+      : isFr
+        ? isCar
+          ? 'Aucune limite véhicule'
+          : isTrain
+            ? 'Aucune limite ferroviaire'
+            : isCruise
+              ? 'Aucune limite croisière'
+              : isBus
+                ? 'Aucune limite autocar'
+                : 'Aucune limite aérienne'
+        : isCar
+          ? 'No vehicle limit'
+          : isTrain
+            ? 'No rail limit'
+            : isCruise
+              ? 'No cruise limit'
+              : isBus
+                ? 'No bus limit'
+                : 'No airline limit';
   } else {
     const rawPct = displayLimitNumber > 0 ? (displayWeightNumber / displayLimitNumber) * 100 : 0;
     pct = round1(rawPct);

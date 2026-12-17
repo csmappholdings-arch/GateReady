@@ -7,6 +7,7 @@ import { BagType, BagMaterial, Trip, getUserPresetWeightLbs, getDefaultBagVolume
 import { X, Backpack, Briefcase, Luggage, User, Crown, AlertTriangle, Shield, Layers, Scale, Check, Box } from 'lucide-react';
 import { TRIAL_CTA_LABEL, TRIAL_SECONDARY_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_SECONDARY_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { TRIAL_CTA_LABEL_ZH, TRIAL_SECONDARY_CTA_LABEL_ZH, TRIAL_TERMS_EXACT_ZH } from '../i18n/faqZh';
 
 interface AddBagDialogProps {
   isOpen: boolean;
@@ -21,12 +22,12 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
 }) => {
   const { addBagToTrip } = usePacking();
   const { isPro, canAddBag, openPaywall } = useSubscription();
-  const { isFr } = useLanguage();
+  const { isFr, isZh } = useLanguage();
 
-  const trialCtaLabel = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
-  const trialSecondaryCtaLabel = isFr ? TRIAL_SECONDARY_CTA_LABEL_FR : TRIAL_SECONDARY_CTA_LABEL;
-  const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
-  const unitLb = isFr ? 'lb' : 'lbs';
+  const trialCtaLabel = isFr ? TRIAL_CTA_LABEL_FR : isZh ? TRIAL_CTA_LABEL_ZH : TRIAL_CTA_LABEL;
+  const trialSecondaryCtaLabel = isFr ? TRIAL_SECONDARY_CTA_LABEL_FR : isZh ? TRIAL_SECONDARY_CTA_LABEL_ZH : TRIAL_SECONDARY_CTA_LABEL;
+  const trialTermsExact = isFr ? TRIAL_TERMS_EXACT_FR : isZh ? TRIAL_TERMS_EXACT_ZH : TRIAL_TERMS_EXACT;
+  const unitLb = isFr || isZh ? 'lb' : 'lbs';
 
   const getDefaultNameForBag = (travelerName: string, type: BagType) => {
     const first = travelerName.split(' ')[0];
@@ -35,10 +36,15 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
       if (type === 'CARRY_ON') return `Valise de cabine de ${first}`;
       return `Valise de ${first}`;
     }
+    if (isZh) {
+      if (type === 'PERSONAL') return `${first}的随身背包`;
+      if (type === 'CARRY_ON') return `${first}的登机箱`;
+      return `${first}的托运箱`;
+    }
     return `${first}'s ${type === 'PERSONAL' ? 'Backpack' : type === 'CARRY_ON' ? 'Carry-on' : 'Suitcase'}`;
   };
 
-  const defaultFallbackTraveler = isFr ? 'Voyageur 1' : 'Traveler 1';
+  const defaultFallbackTraveler = isFr ? 'Voyageur 1' : isZh ? '旅客 1' : 'Traveler 1';
   const familyMembers = trip.familyMembers && trip.familyMembers.length > 0 
     ? trip.familyMembers 
     : [defaultFallbackTraveler];
@@ -105,10 +111,14 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
       onClose();
       const typeName = isFr
         ? (type === 'PERSONAL' ? 'un article personnel' : type === 'CARRY_ON' ? 'un bagage de cabine' : 'un bagage enregistré')
+        : isZh
+        ? (type === 'PERSONAL' ? '1 件个人物品' : type === 'CARRY_ON' ? '1 件登机行李' : '1 件托运行李')
         : (type === 'PERSONAL' ? 'a Personal Item' : type === 'CARRY_ON' ? 'a Carry-On' : 'a Checked Bag');
       openPaywall(
         isFr
           ? `Vous avez déjà ${typeName}. Le forfait Free permet 1 bagage de chaque type (jusqu'à 2 bagages au total). Silver (dès 1,99 $ CA/mois) débloque les bagages illimités. ${trialCtaLabel} — ${trialTermsExact}`
+          : isZh
+          ? `您已添加了${typeName}。Free 套餐每种类型限带 1 件（总计最多 2 件行李）。Silver（每月 CA$1.99 起）即可解锁不限行李件数。${trialCtaLabel} — ${trialTermsExact}`
           : `You already have ${typeName}. Free plan allows 1 of each bag type (up to 2 bags total). Silver (from CA$1.99/mo) unlocks unlimited bags. ${trialCtaLabel} — ${trialTermsExact}`,
         { defaultShowPlans: true, context: 'bag_limit' }
       );
@@ -139,19 +149,21 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
         <div className="px-6 py-4 border-b border-purple-50 dark:border-purple-950/60 flex items-center justify-between">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {isFr ? 'Ajouter un bagage au voyage' : 'Add Bag to Trip'}
+              {isFr ? 'Ajouter un bagage au voyage' : isZh ? '为行程添加行李' : 'Add Bag to Trip'}
             </h3>
             {!isPro && (
               <span className="text-[10px] text-slate-400">
                 {isFr
                   ? `Forfait Free : ${trip.bags.length}/2 bagages au total`
+                  : isZh
+                  ? `Free 套餐：已配置 ${trip.bags.length}/2 件行李`
                   : `Free Plan: ${trip.bags.length}/2 bags total`}
               </span>
             )}
           </div>
           <button
             onClick={onClose}
-            aria-label={isFr ? 'Fermer' : 'Close'}
+            aria-label={isFr ? 'Fermer' : isZh ? '关闭' : 'Close'}
             className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -166,11 +178,13 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
               <div className="space-y-2">
                 <div>
                   <p className="font-bold text-amber-900 dark:text-amber-200">
-                    {isFr ? 'Limite de 2 bagages (Free) atteinte' : '2-Bag Free Limit Reached'}
+                    {isFr ? 'Limite de 2 bagages (Free) atteinte' : isZh ? '已达 Free 套餐 2 件行李上限' : '2-Bag Free Limit Reached'}
                   </p>
                   <p className="text-[11px] text-amber-800 dark:text-amber-300 mt-0.5 leading-relaxed">
                     {isFr
                       ? `Le forfait Free est limité à 2 bagages au total. ${trialTermsExact}`
+                      : isZh
+                      ? `Free 套餐总计限 2 件行李。${trialTermsExact}`
                       : `Free plan is limited to 2 bags total. ${trialTermsExact}`}
                   </p>
                 </div>
@@ -196,6 +210,8 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                       openPaywall(
                         isFr
                           ? `Le forfait Free permet 2 bagages au total. Silver (dès 1,99 $ CA/mois) débloque les bagages illimités. ${trialCtaLabel} — ${trialTermsExact}`
+                          : isZh
+                          ? `Free 套餐总计允许 2 件行李。Silver（每月 CA$1.99 起）即可解锁不限行李件数。${trialCtaLabel} — ${trialTermsExact}`
                           : `Free plan allows 2 bags total. Silver (from CA$1.99/mo) unlocks unlimited bags. ${trialCtaLabel} — ${trialTermsExact}`,
                         { defaultShowPlans: true, context: 'bag_limit' }
                       );
@@ -213,7 +229,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
           <div>
             <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1 flex items-center gap-1">
               <User className="w-3.5 h-3.5 text-purple-600" />
-              <span>{isFr ? 'Voyageur assigné' : 'Assigned Traveler'}</span>
+              <span>{isFr ? 'Voyageur assigné' : isZh ? '所属旅客' : 'Assigned Traveler'}</span>
             </label>
             <select
               value={assignedTo}
@@ -235,19 +251,19 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
           <div>
             <div className="flex items-center justify-between mb-2">
               <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider">
-                {isFr ? 'Type de bagage' : 'Bag Type'}
+                {isFr ? 'Type de bagage' : isZh ? '行李类型' : 'Bag Type'}
               </label>
               {!isPro && (
                 <span className="text-[10px] text-slate-400">
-                  {isFr ? '1 de chaque type' : '1 of each type'}
+                  {isFr ? '1 de chaque type' : isZh ? '每种类型限 1 件' : '1 of each type'}
                 </span>
               )}
             </div>
             <div className="grid grid-cols-3 gap-2">
               {[
-                { type: 'PERSONAL' as BagType, label: isFr ? 'Article personnel' : 'Personal', icon: Backpack },
-                { type: 'CARRY_ON' as BagType, label: isFr ? 'Cabine' : 'Carry-on', icon: Briefcase },
-                { type: 'CHECKED' as BagType, label: isFr ? 'Enregistré' : 'Checked', icon: Luggage }
+                { type: 'PERSONAL' as BagType, label: isFr ? 'Article personnel' : isZh ? '个人物品' : 'Personal', icon: Backpack },
+                { type: 'CARRY_ON' as BagType, label: isFr ? 'Cabine' : isZh ? '登机行李' : 'Carry-on', icon: Briefcase },
+                { type: 'CHECKED' as BagType, label: isFr ? 'Enregistré' : isZh ? '托运行李' : 'Checked', icon: Luggage }
               ].map(({ type, label: typeLabel, icon: Icon }) => {
                 const alreadyExistsOnTrip = !isPro && trip.bags.some((b) => b.type === type);
                 const isSelected = bagType === type;
@@ -283,10 +299,10 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-purple-950 dark:text-purple-200 flex items-center gap-1.5">
                 <Shield className="w-3.5 h-3.5 text-purple-600" />
-                <span>{isFr ? 'Type de coque du bagage' : 'Luggage Shell Construction'}</span>
+                <span>{isFr ? 'Type de coque du bagage' : isZh ? '箱包材质结构' : 'Luggage Shell Construction'}</span>
               </label>
               <span className="text-[10px] text-purple-600 dark:text-purple-400 font-bold">
-                {isFr ? 'Préréglages inclus' : 'Presets Incorporated'}
+                {isFr ? 'Préréglages inclus' : isZh ? '已内置预设自重' : 'Presets Incorporated'}
               </span>
             </div>
 
@@ -303,7 +319,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black flex items-center gap-1">
                     <Shield className="w-3.5 h-3.5 text-purple-600" />
-                    <span>{isFr ? 'Coque rigide' : 'Hard Shell'}</span>
+                    <span>{isFr ? 'Coque rigide' : isZh ? '硬壳箱' : 'Hard Shell'}</span>
                   </span>
                   {material === 'HARD_SHELL' && (
                     <div className="w-3.5 h-3.5 rounded-full bg-purple-600 text-white flex items-center justify-center">
@@ -312,7 +328,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                   )}
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[10px]">
-                  <span className="text-slate-400">{isFr ? 'Tare prédéfinie :' : 'Preset Tare:'}</span>
+                  <span className="text-slate-400">{isFr ? 'Tare prédéfinie :' : isZh ? '预设自重：' : 'Preset Tare:'}</span>
                   <span className="font-extrabold text-purple-600 dark:text-purple-400">
                     {hardPreset} {unitLb}
                   </span>
@@ -331,7 +347,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black flex items-center gap-1">
                     <Layers className="w-3.5 h-3.5 text-indigo-500" />
-                    <span>{isFr ? 'Tissu souple' : 'Fabric Bag'}</span>
+                    <span>{isFr ? 'Tissu souple' : isZh ? '软布包' : 'Fabric Bag'}</span>
                   </span>
                   {material === 'FABRIC' && (
                     <div className="w-3.5 h-3.5 rounded-full bg-purple-600 text-white flex items-center justify-center">
@@ -340,7 +356,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                   )}
                 </div>
                 <div className="mt-1 flex items-center justify-between text-[10px]">
-                  <span className="text-slate-400">{isFr ? 'Tare prédéfinie :' : 'Preset Tare:'}</span>
+                  <span className="text-slate-400">{isFr ? 'Tare prédéfinie :' : isZh ? '预设自重：' : 'Preset Tare:'}</span>
                   <span className="font-extrabold text-indigo-600 dark:text-indigo-400">
                     {fabricPreset} {unitLb}
                   </span>
@@ -352,7 +368,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
             <div className="pt-1 flex items-center justify-between gap-2 text-xs">
               <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                 <Scale className="w-3 h-3 text-purple-600" />
-                <span>{isFr ? 'Poids à vide estimé (tare) :' : 'Empty Suitcase Tare (est.):'}</span>
+                <span>{isFr ? 'Poids à vide estimé (tare) :' : isZh ? '空箱预估自重（皮重）：' : 'Empty Suitcase Tare (est.):'}</span>
               </span>
               <div className="flex items-center gap-1">
                 <input
@@ -373,7 +389,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
               <div className="flex items-center justify-between gap-2 text-xs">
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center gap-1">
                   <Box className="w-3 h-3 text-purple-600" />
-                  <span>{isFr ? 'Capacité utile estimée :' : 'Estimated Usable Volume:'}</span>
+                  <span>{isFr ? 'Capacité utile estimée :' : isZh ? '预估可用容积：' : 'Estimated Usable Volume:'}</span>
                 </span>
                 <div className="flex items-center gap-1">
                   <input
@@ -399,7 +415,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                         : 'bg-white dark:bg-slate-800 border-purple-200 dark:border-purple-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    {isFr ? '65 L (Moyen)' : '65 L (Medium)'}
+                    {isFr ? '65 L (Moyen)' : isZh ? '65 L（中号）' : '65 L (Medium)'}
                   </button>
                   <button
                     type="button"
@@ -410,7 +426,7 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
                         : 'bg-white dark:bg-slate-800 border-purple-200 dark:border-purple-800 text-slate-600 dark:text-slate-300'
                     }`}
                   >
-                    {isFr ? '85 L (Grand)' : '85 L (Large)'}
+                    {isFr ? '85 L (Grand)' : isZh ? '85 L（大号）' : '85 L (Large)'}
                   </button>
                 </div>
               )}
@@ -419,14 +435,14 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
 
           <div>
             <label className="block text-xs font-bold text-purple-900 dark:text-purple-300 uppercase tracking-wider mb-1">
-              {isFr ? 'Nom / étiquette du bagage *' : 'Bag Name / Label *'}
+              {isFr ? 'Nom / étiquette du bagage *' : isZh ? '行李名称 / 标签 *' : 'Bag Name / Label *'}
             </label>
             <input
               type="text"
               required
               value={label}
               onChange={(e) => setLabel(e.target.value)}
-              placeholder={isFr ? 'ex. Sac à dos d’Emma, Valise principale' : "e.g. Emma's Backpack, Main Suitcase"}
+              placeholder={isFr ? 'ex. Sac à dos d’Emma, Valise principale' : isZh ? '例如：艾玛的双肩包、主托运行李箱' : "e.g. Emma's Backpack, Main Suitcase"}
               className="w-full h-11 px-3.5 text-xs rounded-xl border border-purple-200/80 dark:border-purple-900/60 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500 transition-colors"
             />
           </div>
@@ -437,13 +453,13 @@ export const AddBagDialog: React.FC<AddBagDialogProps> = ({
               onClick={onClose}
               className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
             >
-              {isFr ? 'Annuler' : 'Cancel'}
+              {isFr ? 'Annuler' : isZh ? '取消' : 'Cancel'}
             </button>
             <button
               type="submit"
               className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-md shadow-purple-600/20 cursor-pointer"
             >
-              {isFr ? 'Ajouter le bagage' : 'Add Bag'}
+              {isFr ? 'Ajouter le bagage' : isZh ? '添加行李' : 'Add Bag'}
             </button>
           </div>
         </form>

@@ -104,7 +104,44 @@ const LIQUID_KEYWORDS = [
   'maple syrup',
   "sirop d'érable",
   'honey',
-  'miel'
+  'miel',
+  '洗发水',
+  '洗发露',
+  '护发素',
+  '沐浴露',
+  '润肤露',
+  '乳液',
+  '面霜',
+  '防晒霜',
+  '防晒喷雾',
+  '牙膏',
+  '香水',
+  '古龙水',
+  '漱口水',
+  '精华液',
+  '爽肤水',
+  '凝胶',
+  '啫喱',
+  '剃须泡沫',
+  '喷雾',
+  '发胶',
+  '免洗洗手液',
+  '消毒液',
+  '隐形眼镜护理液',
+  '滴眼液',
+  '洗手液',
+  '液体',
+  '洗漱用品',
+  '洗漱包',
+  '水壶',
+  '水瓶',
+  '粉底液',
+  '睫毛膏',
+  '唇釉',
+  '酸奶',
+  '花生酱',
+  '枫糖浆',
+  '蜂蜜'
 ];
 
 export function scanItemForLiquids(
@@ -120,6 +157,7 @@ export function scanItemForLiquids(
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
   const isFr = activeLang === 'fr-CA';
+  const isZh = activeLang === 'zh-Hans';
 
   const lower = itemName.toLowerCase();
   const matchedKeyword = LIQUID_KEYWORDS.find((kw) => lower.includes(kw));
@@ -127,12 +165,12 @@ export function scanItemForLiquids(
   let capacityOz: number | undefined;
   let capacityMl: number | undefined;
 
-  const ozMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:fl\s*oz|oz\s*liq\.?|oz|ounces?|onces?)/);
+  const ozMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:fl\s*oz|oz\s*liq\.?|oz|ounces?|onces?|盎司)/);
   if (ozMatch) {
     capacityOz = parseFloat(ozMatch[1].replace(',', '.'));
   }
 
-  const mlMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|milliliters?|millilitres?)/);
+  const mlMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:ml|milliliters?|millilitres?|毫升)/);
   if (mlMatch) {
     capacityMl = parseFloat(mlMatch[1].replace(',', '.'));
     if (capacityOz === undefined) {
@@ -140,13 +178,13 @@ export function scanItemForLiquids(
     }
   }
 
-  const gramMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:g|grams?|grammes?)\b/);
+  const gramMatch = lower.match(/(\d+(?:[.,]\d+)?)\s*(?:g|grams?|grammes?|克)\b/);
   if (!mlMatch && gramMatch && matchedKeyword) {
     capacityMl = parseFloat(gramMatch[1].replace(',', '.'));
   }
 
-  const isExplicitFullSize = /\b(full[- ]?size|jumbo|family[- ]?size|value[- ]?size|oversized|grand format|format familial)\b/i.test(lower);
-  const isExplicitTravelSize = /\b(3-1-1|3\.1\.1|travel[- ]?size|tsa[- ]?approved|catsa[- ]?approved|acsta|format voyage|mini)\b/i.test(lower);
+  const isExplicitFullSize = /\b(full[- ]?size|jumbo|family[- ]?size|value[- ]?size|oversized|grand format|format familial)\b|正装|家庭装|大瓶装/i.test(lower);
+  const isExplicitTravelSize = /\b(3-1-1|3\.1\.1|travel[- ]?size|tsa[- ]?approved|catsa[- ]?approved|acsta|format voyage|mini)\b|旅行装|小样|中样/i.test(lower);
   const hasExplicitNumericSize = capacityOz !== undefined || capacityMl !== undefined;
 
   if (!matchedKeyword && !hasExplicitNumericSize && !isExplicitFullSize && !isExplicitTravelSize) {
@@ -160,7 +198,7 @@ export function scanItemForLiquids(
       detectedKeyword: matchedKeyword,
       capacityOz,
       capacityMl,
-      badgeLabel: isFr ? 'Liquide en bagage enregistré (autorisé)' : 'Checked Luggage Liquid (Permitted)',
+      badgeLabel: isZh ? '托运行李液体（允许携带）' : isFr ? 'Liquide en bagage enregistré (autorisé)' : 'Checked Luggage Liquid (Permitted)',
       alertMessage: undefined
     };
   }
@@ -170,38 +208,48 @@ export function scanItemForLiquids(
 
   if (isOverLimit) {
     const sizeStr = capacityOz
-      ? `${capacityOz} ${isFr ? 'oz liq.' : 'oz'}`
+      ? `${capacityOz} ${isZh ? '液量盎司' : isFr ? 'oz liq.' : 'oz'}`
       : capacityMl
         ? `${capacityMl} mL`
-        : isFr
-          ? 'Grand format (>100 mL)'
-          : 'Full-size (>100 mL)';
-    const ruleName = isFr
+        : isZh
+          ? '正装大瓶 (>100 mL)'
+          : isFr
+            ? 'Grand format (>100 mL)'
+            : 'Full-size (>100 mL)';
+    const ruleName = isZh
       ? region === 'CA'
-        ? 'la règle ACSTA 100 mL / 100 g (sac de 1 L) pour bagage de cabine'
+        ? '加拿大 CATSA 随身液体及非固体食物 100 mL / 100 g（1 升密封袋）规定'
         : region === 'US'
-          ? 'la règle TSA 3-1-1 de 3,4 oz liq. (100 mL) en bagage de cabine'
-          : 'la limite de 100 mL / 3,4 oz liq. (TSA 3-1-1 / ACSTA) en bagage de cabine'
-      : region === 'CA'
-        ? "Canada's CATSA 100 mL / 100 g (1 L bag) carry-on liquids & non-solid food rule"
-        : region === 'US'
-          ? 'the US TSA 3-1-1 3.4 fl oz (100 mL) carry-on liquids rule'
-          : 'the 100 mL / 3.4 fl oz (TSA 3-1-1 / CATSA) carry-on liquids limit';
+          ? '美国 TSA 3-1-1 随身液体 3.4 盎司 (100 mL) 上限'
+          : 'TSA 3-1-1 / CATSA 随身液体 100 mL / 3.4 盎司上限'
+      : isFr
+        ? region === 'CA'
+          ? 'la règle ACSTA 100 mL / 100 g (sac de 1 L) pour bagage de cabine'
+          : region === 'US'
+            ? 'la règle TSA 3-1-1 de 3,4 oz liq. (100 mL) en bagage de cabine'
+            : 'la limite de 100 mL / 3,4 oz liq. (TSA 3-1-1 / ACSTA) en bagage de cabine'
+        : region === 'CA'
+          ? "Canada's CATSA 100 mL / 100 g (1 L bag) carry-on liquids & non-solid food rule"
+          : region === 'US'
+            ? 'the US TSA 3-1-1 3.4 fl oz (100 mL) carry-on liquids rule'
+            : 'the 100 mL / 3.4 fl oz (TSA 3-1-1 / CATSA) carry-on liquids limit';
     return {
       isLiquid: true,
       status: 'NON_COMPLIANT',
       detectedKeyword: matchedKeyword,
       capacityOz,
       capacityMl,
-      badgeLabel: isFr ? 'Dépasse 100 ml — bagages enregistrés seulement' : 'Exceeds 100 mL — checked bags only',
-      alertMessage: isFr
-        ? `${sizeStr} dépasse ${ruleName}. Conseil de préparation : déplacez en bagage enregistré, utilisez un contenant ≤ 100 ml ou déclarez s’il s’agit d’une exemption médicale/bébé.`
-        : `${sizeStr} exceeds ${ruleName}. Planning guidance only — move to Checked Baggage, switch to ≤ 100 mL containers, or declare if medically/infant exempt.`
+      badgeLabel: isZh ? '超过 100 mL — 仅限托运行李' : isFr ? 'Dépasse 100 ml — bagages enregistrés seulement' : 'Exceeds 100 mL — checked bags only',
+      alertMessage: isZh
+        ? `${sizeStr} 超出了${ruleName}。规划提示：请移至托运行李、换用 ≤ 100 mL 分装瓶，或在安检时按处方药品/婴儿食品豁免申报。`
+        : isFr
+          ? `${sizeStr} dépasse ${ruleName}. Conseil de préparation : déplacez en bagage enregistré, utilisez un contenant ≤ 100 ml ou déclarez s’il s’agit d’une exemption médicale/bébé.`
+          : `${sizeStr} exceeds ${ruleName}. Planning guidance only — move to Checked Baggage, switch to ≤ 100 mL containers, or declare if medically/infant exempt.`
     };
   }
 
   if (hasExplicitNumericSize || isExplicitTravelSize) {
-    const passLabel = getLiquidsPassLabel(isFr);
+    const passLabel = getLiquidsPassLabel(activeLang);
     return {
       isLiquid: true,
       status: 'COMPLIANT',
@@ -213,17 +261,23 @@ export function scanItemForLiquids(
     };
   }
 
-  const unspecifiedLabel = isFr
+  const unspecifiedLabel = isZh
     ? region === 'CA'
-      ? 'ACSTA : ≤100 mL / 100 g dans sac de 1 L'
-      : region === 'US'
-        ? 'TSA 3-1-1 (≤3,4 oz / 100 mL)'
-        : 'Règle 3-1-1 TSA / ACSTA (≤100 mL)'
-    : region === 'CA'
-      ? 'CATSA: ≤100 mL / 100 g in 1 L bag'
+      ? 'CATSA：1 升袋装单瓶 ≤100 mL / 100 g'
       : region === 'US'
         ? 'TSA 3-1-1 (≤3.4 oz / 100 mL)'
-        : 'TSA 3-1-1 / CATSA (≤100 mL / 3.4 oz)';
+        : 'TSA 3-1-1 / CATSA (≤100 mL / 3.4 oz)'
+    : isFr
+      ? region === 'CA'
+        ? 'ACSTA : ≤100 mL / 100 g dans sac de 1 L'
+        : region === 'US'
+          ? 'TSA 3-1-1 (≤3,4 oz / 100 mL)'
+          : 'Règle 3-1-1 TSA / ACSTA (≤100 mL)'
+      : region === 'CA'
+        ? 'CATSA: ≤100 mL / 100 g in 1 L bag'
+        : region === 'US'
+          ? 'TSA 3-1-1 (≤3.4 oz / 100 mL)'
+          : 'TSA 3-1-1 / CATSA (≤100 mL / 3.4 oz)';
 
   return {
     isLiquid: true,

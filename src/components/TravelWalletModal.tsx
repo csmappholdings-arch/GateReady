@@ -32,7 +32,7 @@ export const TravelWalletModal: React.FC = () => {
     deleteAccount
   } = useTravelWallet();
   const { user } = useAuth();
-  const { isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
 
   const [activeFilter, setActiveFilter] = useState<'ALL' | LoyaltyCategory>('ALL');
   const [isAdding, setIsAdding] = useState(false);
@@ -116,7 +116,9 @@ export const TravelWalletModal: React.FC = () => {
       setWalletError(
         isFr
           ? 'Impossible d’enregistrer cette entrée dans votre portefeuille infonuagique. Veuillez réessayer.'
-          : 'Unable to save this entry to your cloud Travel Wallet. Please try again.'
+          : isZh
+            ? '无法将此记录保存至云端旅行卡包，请重试。'
+            : 'Unable to save this entry to your cloud Travel Wallet. Please try again.'
       );
     } finally {
       setIsSaving(false);
@@ -141,12 +143,12 @@ export const TravelWalletModal: React.FC = () => {
 
   const getCategoryLabel = (category: LoyaltyCategory) => {
     switch (category) {
-      case 'AIRLINE': return isFr ? 'Fidélité aérienne' : 'Airline Loyalty';
-      case 'HOTEL': return isFr ? 'Hôtel' : 'Hotel Rewards';
-      case 'CAR_RENTAL': return isFr ? 'Location d’auto' : 'Car Rental';
+      case 'AIRLINE': return isFr ? 'Fidélité aérienne' : isZh ? '航空常旅客' : 'Airline Loyalty';
+      case 'HOTEL': return isFr ? 'Hôtel' : isZh ? '酒店会员' : 'Hotel Rewards';
+      case 'CAR_RENTAL': return isFr ? 'Location d’auto' : isZh ? '租车会员' : 'Car Rental';
       case 'TSA_KTN': return 'TSA PreCheck / KTN';
-      case 'PASSPORT': return isFr ? 'Numéro de passeport' : 'Passport ID';
-      case 'CONFIRMATION': return isFr ? 'Référence de réservation (PNR)' : 'Booking Reference (PNR)';
+      case 'PASSPORT': return isFr ? 'Numéro de passeport' : isZh ? '护照号码' : 'Passport ID';
+      case 'CONFIRMATION': return isFr ? 'Référence de réservation (PNR)' : isZh ? '预订参考号 (PNR)' : 'Booking Reference (PNR)';
     }
   };
 
@@ -167,21 +169,23 @@ export const TravelWalletModal: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
-                  {isFr ? 'Portefeuille de voyage et numéros de fidélité' : 'Travel Wallet & Loyalty Numbers'}
+                  {isFr ? 'Portefeuille de voyage et numéros de fidélité' : isZh ? '旅行卡包与常旅客会员号' : 'Travel Wallet & Loyalty Numbers'}
                 </h2>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 flex items-center gap-1">
                   {user ? <Cloud className="w-3 h-3 text-emerald-500" /> : <Sparkles className="w-3 h-3 text-amber-500" />}
                   <span>
                     {user
-                      ? getCloudSyncLabel(isFr)
-                      : getCloudSyncStatusLabel('guest', isFr)}
+                      ? getCloudSyncLabel(lang)
+                      : getCloudSyncStatusLabel('guest', lang)}
                   </span>
                 </span>
               </div>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isFr
                   ? 'Accédez à vos numéros de grand voyageur, TSA PreCheck, hôtels et codes PNR et copiez-les en un toucher.'
-                  : 'Store Frequent Flyer IDs, TSA PreCheck, Hotel accounts & PNR codes in one place and copy them in a tap.'}
+                  : isZh
+                    ? '集中存放您的常旅客会员号、TSA PreCheck、酒店会员及预订码 (PNR)，轻点即可一键复制。'
+                    : 'Store Frequent Flyer IDs, TSA PreCheck, Hotel accounts & PNR codes in one place and copy them in a tap.'}
               </p>
             </div>
           </div>
@@ -190,7 +194,7 @@ export const TravelWalletModal: React.FC = () => {
             type="button"
             onClick={handleCloseModal}
             className="p-1.5 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-            aria-label={isFr ? 'Fermer la fenêtre' : 'Close dialog'}
+            aria-label={isFr ? 'Fermer la fenêtre' : isZh ? '关闭弹窗' : 'Close dialog'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -200,12 +204,12 @@ export const TravelWalletModal: React.FC = () => {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-3 pb-2 shrink-0">
           <div className="flex flex-wrap items-center gap-1.5">
             {[
-              { id: 'ALL', label: isFr ? 'Tous' : 'All Items' },
-              { id: 'AIRLINE', label: isFr ? 'Compagnies' : 'Airlines' },
-              { id: 'HOTEL', label: isFr ? 'Hôtels' : 'Hotels' },
-              { id: 'CAR_RENTAL', label: isFr ? 'Location d’auto' : 'Car Rental' },
-              { id: 'TSA_KTN', label: isFr ? 'Sûreté et passeports' : 'TSA & Passports' },
-              { id: 'CONFIRMATION', label: isFr ? 'Codes PNR' : 'Confirmation PNRs' }
+              { id: 'ALL', label: isFr ? 'Tous' : isZh ? '全部' : 'All Items' },
+              { id: 'AIRLINE', label: isFr ? 'Compagnies' : isZh ? '航空公司' : 'Airlines' },
+              { id: 'HOTEL', label: isFr ? 'Hôtels' : isZh ? '酒店' : 'Hotels' },
+              { id: 'CAR_RENTAL', label: isFr ? 'Location d’auto' : isZh ? '租车' : 'Car Rental' },
+              { id: 'TSA_KTN', label: isFr ? 'Sûreté et passeports' : isZh ? '快速安检与护照' : 'TSA & Passports' },
+              { id: 'CONFIRMATION', label: isFr ? 'Codes PNR' : isZh ? '确认码 (PNR)' : 'Confirmation PNRs' }
             ].map(tab => (
               <button
                 key={tab.id}
@@ -237,8 +241,8 @@ export const TravelWalletModal: React.FC = () => {
             <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
             <span>
               {isAdding
-                ? (isFr ? 'Annuler' : 'Cancel')
-                : (isFr ? 'Ajouter un numéro' : 'Add Number')}
+                ? (isFr ? 'Annuler' : isZh ? '取消' : 'Cancel')
+                : (isFr ? 'Ajouter un numéro' : isZh ? '添加号码' : 'Add Number')}
             </span>
           </button>
         </div>
@@ -252,30 +256,30 @@ export const TravelWalletModal: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {isFr ? 'Catégorie *' : 'Category *'}
+                  {isFr ? 'Catégorie *' : isZh ? '分类 *' : 'Category *'}
                 </label>
                 <select
                   value={formCategory}
                   onChange={(e) => setFormCategory(e.target.value as LoyaltyCategory)}
                   className="w-full h-9 px-2.5 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
                 >
-                  <option value="AIRLINE">{isFr ? 'Programme de fidélité aérienne' : 'Airline Frequent Flyer'}</option>
-                  <option value="HOTEL">{isFr ? 'Programme de fidélité hôtelier' : 'Hotel Rewards Program'}</option>
-                  <option value="CAR_RENTAL">{isFr ? 'Programme de location d’auto' : 'Rental Car Loyalty Club'}</option>
-                  <option value="TSA_KTN">{isFr ? 'TSA PreCheck / KTN / Global Entry / NEXUS' : 'TSA PreCheck / KTN / Global Entry'}</option>
-                  <option value="PASSPORT">{isFr ? 'Numéro de passeport' : 'Passport Number'}</option>
-                  <option value="CONFIRMATION">{isFr ? 'Référence de réservation / PNR' : 'Booking Reference / PNR'}</option>
+                  <option value="AIRLINE">{isFr ? 'Programme de fidélité aérienne' : isZh ? '航空常旅客计划' : 'Airline Frequent Flyer'}</option>
+                  <option value="HOTEL">{isFr ? 'Programme de fidélité hôtelier' : isZh ? '酒店会员计划' : 'Hotel Rewards Program'}</option>
+                  <option value="CAR_RENTAL">{isFr ? 'Programme de location d’auto' : isZh ? '租车会员计划' : 'Rental Car Loyalty Club'}</option>
+                  <option value="TSA_KTN">{isFr ? 'TSA PreCheck / KTN / Global Entry / NEXUS' : isZh ? 'TSA PreCheck / KTN / Global Entry' : 'TSA PreCheck / KTN / Global Entry'}</option>
+                  <option value="PASSPORT">{isFr ? 'Numéro de passeport' : isZh ? '护照号码' : 'Passport Number'}</option>
+                  <option value="CONFIRMATION">{isFr ? 'Référence de réservation / PNR' : isZh ? '预订参考号 / PNR' : 'Booking Reference / PNR'}</option>
                 </select>
               </div>
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {isFr ? 'Programme ou fournisseur *' : 'Program or Provider *'}
+                  {isFr ? 'Programme ou fournisseur *' : isZh ? '会员计划或机构名称 *' : 'Program or Provider *'}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder={isFr ? 'ex. Aéroplan, Marriott Bonvoy, Air Canada' : 'e.g. Delta SkyMiles, Marriott Bonvoy, United'}
+                  placeholder={isFr ? 'ex. Aéroplan, Marriott Bonvoy, Air Canada' : isZh ? '例如：Aeroplan、Marriott Bonvoy、Air Canada' : 'e.g. Delta SkyMiles, Marriott Bonvoy, United'}
                   value={formProgram}
                   onChange={(e) => setFormProgram(e.target.value)}
                   className="w-full h-9 px-3 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
@@ -284,12 +288,12 @@ export const TravelWalletModal: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {isFr ? 'No de compte, ID membre ou code *' : 'Account #, Member ID, or Code *'}
+                  {isFr ? 'No de compte, ID membre ou code *' : isZh ? '账号、会员卡号或确认码 *' : 'Account #, Member ID, or Code *'}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder={isFr ? 'ex. 2849182390 ou HQ7X8L' : 'e.g. 2849182390 or HQ7X8L'}
+                  placeholder={isFr ? 'ex. 2849182390 ou HQ7X8L' : isZh ? '例如：2849182390 或 HQ7X8L' : 'e.g. 2849182390 or HQ7X8L'}
                   value={formNumber}
                   onChange={(e) => setFormNumber(e.target.value)}
                   className="w-full h-9 px-3 text-xs font-mono font-bold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
@@ -298,11 +302,11 @@ export const TravelWalletModal: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {isFr ? 'Niveau, statut ou notes (optionnel)' : 'Tier, Status, or Notes (Optional)'}
+                  {isFr ? 'Niveau, statut ou notes (optionnel)' : isZh ? '会员等级、状态或备注（选填）' : 'Tier, Status, or Notes (Optional)'}
                 </label>
                 <input
                   type="text"
-                  placeholder={isFr ? 'ex. Aéroplan 50K, Exp. : 2028' : 'e.g. Platinum Medallion, Exp: 2028'}
+                  placeholder={isFr ? 'ex. Aéroplan 50K, Exp. : 2028' : isZh ? '例如：Aeroplan 50K，有效期至 2028' : 'e.g. Platinum Medallion, Exp: 2028'}
                   value={formTierNotes}
                   onChange={(e) => setFormTierNotes(e.target.value)}
                   className="w-full h-9 px-3 text-xs font-semibold rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
@@ -311,7 +315,7 @@ export const TravelWalletModal: React.FC = () => {
 
               <div>
                 <label className="block text-xs font-bold text-slate-700 dark:text-slate-300 mb-1">
-                  {isFr ? 'Date d’expiration (optionnel)' : 'Expiration Date (Optional)'}
+                  {isFr ? 'Date d’expiration (optionnel)' : isZh ? '过期日期（选填）' : 'Expiration Date (Optional)'}
                 </label>
                 <input
                   type="date"
@@ -332,7 +336,7 @@ export const TravelWalletModal: React.FC = () => {
             <div className="flex items-center justify-between pt-1">
               <input
                 type="text"
-                placeholder={isFr ? 'Nom du voyageur (ex. Moi, Maman, Alex)' : 'Traveler Name (e.g. Self, Mom, Alex)'}
+                placeholder={isFr ? 'Nom du voyageur (ex. Moi, Maman, Alex)' : isZh ? '旅客姓名（例如：本人、妈妈、Alex）' : 'Traveler Name (e.g. Self, Mom, Alex)'}
                 value={formTraveler}
                 onChange={(e) => setFormTraveler(e.target.value)}
                 className="w-48 h-8 px-2.5 text-xs font-medium rounded-lg border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
@@ -348,14 +352,14 @@ export const TravelWalletModal: React.FC = () => {
                   }}
                   className="h-8 px-3 rounded-lg text-xs font-semibold text-slate-500 hover:bg-white dark:hover:bg-slate-800 disabled:opacity-50"
                 >
-                  {isFr ? 'Annuler' : 'Cancel'}
+                  {isFr ? 'Annuler' : isZh ? '取消' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   disabled={isSaving}
                   className="h-8 px-4 rounded-lg bg-purple-600 hover:bg-purple-700 disabled:opacity-60 text-white font-bold text-xs shadow-xs cursor-pointer"
                 >
-                  {isSaving ? (isFr ? 'Enregistrement…' : 'Saving…') : (isFr ? 'Enregistrer' : 'Save to Wallet')}
+                  {isSaving ? (isFr ? 'Enregistrement…' : isZh ? '保存中…' : 'Saving…') : (isFr ? 'Enregistrer' : isZh ? '保存至卡包' : 'Save to Wallet')}
                 </button>
               </div>
             </div>
@@ -369,19 +373,21 @@ export const TravelWalletModal: React.FC = () => {
               <CreditCard className="w-10 h-10 text-purple-300 dark:text-purple-700 mx-auto mb-2" />
               <h3 className="text-sm font-bold text-slate-800 dark:text-slate-200">
                 {activeFilter === 'ALL'
-                  ? (isFr ? 'Aucun numéro enregistré pour le moment' : 'No travel numbers saved yet')
-                  : (isFr ? 'Aucun élément dans cette catégorie' : `No ${activeFilter.toLowerCase()} records`)}
+                  ? (isFr ? 'Aucun numéro enregistré pour le moment' : isZh ? '暂未保存任何旅行会员号' : 'No travel numbers saved yet')
+                  : (isFr ? 'Aucun élément dans cette catégorie' : isZh ? '该分类下暂无记录' : `No ${activeFilter.toLowerCase()} records`)}
               </h3>
               <p className="text-xs text-slate-400 mt-1 max-w-sm mx-auto">
                 {isFr
                   ? 'Ajoutez vos numéros de grand voyageur, TSA PreCheck / KTN et codes PNR de vol pour les copier facilement lors de l’enregistrement en ligne ou aux bornes.'
-                  : 'Add your frequent flyer numbers, TSA PreCheck KTN, and flight confirmation PNRs to easily copy them when checking in online or at airport kiosks.'}
+                  : isZh
+                    ? '添加您的常旅客会员号、TSA PreCheck KTN 和航班确认码 (PNR)，在线值机或使用机场自助终端时轻点即可复制使用。'
+                    : 'Add your frequent flyer numbers, TSA PreCheck KTN, and flight confirmation PNRs to easily copy them when checking in online or at airport kiosks.'}
               </p>
               <button
                 onClick={() => setIsAdding(true)}
                 className="mt-4 px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer"
               >
-                {isFr ? '+ Ajouter un premier numéro' : '+ Add First Loyalty Number'}
+                {isFr ? '+ Ajouter un premier numéro' : isZh ? '+ 添加第一个会员号' : '+ Add First Loyalty Number'}
               </button>
             </div>
           ) : (
@@ -423,7 +429,7 @@ export const TravelWalletModal: React.FC = () => {
                         )}
                         {account.expiryDate && (
                           <span className="text-[11px] text-purple-700 dark:text-purple-300 font-semibold truncate">
-                            · {isFr ? 'Exp. :' : 'Exp:'} {account.expiryDate}
+                            · {isFr ? 'Exp. :' : isZh ? '有效期：' : 'Exp:'} {account.expiryDate}
                           </span>
                         )}
                       </div>
@@ -439,10 +445,10 @@ export const TravelWalletModal: React.FC = () => {
                           ? 'bg-emerald-600 border-emerald-600 text-white shadow-xs'
                           : 'bg-purple-50 dark:bg-purple-950/50 hover:bg-purple-100 border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300'
                       }`}
-                      title={isFr ? 'Copier dans le presse-papiers' : 'Copy to clipboard'}
+                      title={isFr ? 'Copier dans le presse-papiers' : isZh ? '复制到剪贴板' : 'Copy to clipboard'}
                     >
                       {isCopied ? <Check className="w-3.5 h-3.5 stroke-[3]" /> : <Copy className="w-3.5 h-3.5" />}
-                      <span>{isCopied ? (isFr ? 'Copié !' : 'Copied!') : (isFr ? 'Copier' : 'Copy')}</span>
+                      <span>{isCopied ? (isFr ? 'Copié !' : isZh ? '已复制！' : 'Copied!') : (isFr ? 'Copier' : isZh ? '复制' : 'Copy')}</span>
                     </button>
 
                     <button
@@ -457,7 +463,9 @@ export const TravelWalletModal: React.FC = () => {
                             setWalletError(
                               isFr
                                 ? 'Impossible de supprimer cette entrée du nuage. Veuillez réessayer.'
-                                : 'Unable to delete this entry from your cloud wallet. Please try again.'
+                                : isZh
+                                  ? '无法从云端旅行卡包删除此记录，请重试。'
+                                  : 'Unable to delete this entry from your cloud wallet. Please try again.'
                             );
                           })
                           .finally(() => {
@@ -465,7 +473,7 @@ export const TravelWalletModal: React.FC = () => {
                           });
                       }}
                       className="w-8 h-8 rounded-xl text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40 disabled:opacity-50 flex items-center justify-center transition-colors cursor-pointer"
-                      title={isFr ? 'Supprimer l’entrée' : 'Delete entry'}
+                      title={isFr ? 'Supprimer l’entrée' : isZh ? '删除记录' : 'Delete entry'}
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                     </button>
@@ -482,12 +490,16 @@ export const TravelWalletModal: React.FC = () => {
             {accounts.length}{' '}
             {isFr
               ? (accounts.length === 1 ? 'compte enregistré' : 'comptes enregistrés')
-              : (accounts.length === 1 ? 'account saved' : 'accounts saved')}
+              : isZh
+                ? '条已保存记录'
+                : (accounts.length === 1 ? 'account saved' : 'accounts saved')}
           </span>
           <span>
             {isFr
               ? 'Astuce : Touchez « Copier » lors de l’enregistrement pour coller votre code en un instant'
-              : 'Tip: Tap "Copy" during airline check-in to paste right into boarding passes'}
+              : isZh
+                ? '提示：办理在线值机时轻点“复制”，即可直接粘贴填写您的号码'
+                : 'Tip: Tap "Copy" during airline check-in to paste right into boarding passes'}
           </span>
         </div>
       </div>

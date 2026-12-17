@@ -173,16 +173,19 @@ export function buildVerificationEmailContent(params: {
   email: string;
   displayName?: string;
   verificationUrl: string;
-  lang: 'en-CA' | 'fr-CA';
+  lang: 'en-CA' | 'fr-CA' | 'zh-Hans';
 }): { subject: string; text: string; html: string } {
   const isFr = params.lang === 'fr-CA';
-  const greetingName = params.displayName || (isFr ? 'voyageur' : 'traveler');
+  const isZh = params.lang === 'zh-Hans';
+  const greetingName = params.displayName || (isFr ? 'voyageur' : isZh ? '旅客' : 'traveler');
   const safeName = escapeHtml(greetingName);
   const safeEmail = escapeHtml(params.email);
   const safeUrl = escapeHtml(params.verificationUrl);
 
   const subject = isFr
     ? 'Vérifiez votre courriel pour GateReady'
+    : isZh
+    ? '请验证您的 GateReady 电子邮箱'
     : 'Verify your email for GateReady';
 
   const text = isFr
@@ -197,6 +200,19 @@ export function buildVerificationEmailContent(params: {
         'Si vous n’avez pas créé de compte GateReady, vous pouvez ignorer ce message en toute sécurité.',
         '',
         '— L’équipe GateReady (https://gateready.ca)'
+      ].join('\n')
+    : isZh
+    ? [
+        `您好 ${greetingName}，`,
+        '',
+        '欢迎使用 GateReady！请确认您的电子邮箱地址，以便完整启用个人云端同步、行程共享以及出发前电子邮件提醒服务。',
+        '',
+        `验证电子邮箱：${params.verificationUrl}`,
+        '',
+        `账户绑定邮箱：${params.email}`,
+        '如果您并未注册 GateReady 账户，可安全忽略此邮件。',
+        '',
+        '— GateReady 团队 (https://gateready.ca/zh/)'
       ].join('\n')
     : [
         `Hi ${greetingName},`,
@@ -230,6 +246,25 @@ export function buildVerificationEmailContent(params: {
           GateReady · Préparez vos bagages selon les règles des transporteurs avant l’embarquement.
         </p>
       </div>`
+    : isZh
+    ? `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6d28d9;margin-bottom:8px;">GateReady · 账户邮箱验证</div>
+        <h1 style="font-size:20px;font-weight:800;margin:0 0 12px 0;color:#0f172a;">请验证您的 GateReady 电子邮箱</h1>
+        <p style="font-size:14px;line-height:1.6;margin:0 0 14px 0;color:#334155;">
+          您好 ${safeName}，感谢您使用邮箱 <strong>${safeEmail}</strong> 注册 GateReady 账户。
+        </p>
+        <p style="font-size:14px;line-height:1.6;margin:0 0 20px 0;color:#334155;">
+          请点击下方按钮验证您的电子邮箱，以保护您的行李清单、配重数据及出发前电子邮件提醒。
+        </p>
+        <a href="${safeUrl}" style="display:inline-block;padding:12px 22px;border-radius:10px;background:#6d28d9;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;margin-bottom:18px;">验证电子邮箱</a>
+        <p style="font-size:12px;line-height:1.5;margin:16px 0 0 0;color:#64748b;">
+          如果按钮无法点击，请复制以下链接并在浏览器中打开：<br />
+          <a href="${safeUrl}" style="color:#6d28d9;word-break:break-all;">${safeUrl}</a>
+        </p>
+        <p style="font-size:11px;line-height:1.5;margin:16px 0 0 0;color:#94a3b8;border-top:1px solid #f1f5f9;padding-top:12px;">
+          GateReady · 在出门前核对航司行李限额、尺寸规格与 3-1-1 液体规定。
+        </p>
+      </div>`
     : `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;">
         <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6d28d9;margin-bottom:8px;">GateReady · Account Verification</div>
         <h1 style="font-size:20px;font-weight:800;margin:0 0 12px 0;color:#0f172a;">Verify your email for GateReady</h1>
@@ -257,19 +292,26 @@ function buildInviteEmailContent(params: {
   ownerName: string;
   ownerEmail: string;
   inviteeEmail: string;
-  lang: 'en-CA' | 'fr-CA';
+  lang: 'en-CA' | 'fr-CA' | 'zh-Hans';
 }) {
   const isFr = params.lang === 'fr-CA';
-  const safeOwnerName = escapeHtml(params.ownerName || (isFr ? 'Un voyageur GateReady' : 'A GateReady traveler'));
+  const isZh = params.lang === 'zh-Hans';
+  const safeOwnerName = escapeHtml(
+    params.ownerName || (isFr ? 'Un voyageur GateReady' : isZh ? '一位 GateReady 旅客' : 'A GateReady traveler')
+  );
   const safeOwnerEmail = escapeHtml(params.ownerEmail || '');
   const safeInviteeEmail = escapeHtml(params.inviteeEmail);
   const inviteQuery = `?invite=${encodeURIComponent(params.inviteId)}`;
   const dashboardUrl = isFr
     ? `https://gateready.ca/fr/dashboard/${inviteQuery}`
+    : isZh
+    ? `https://gateready.ca/zh/dashboard/${inviteQuery}`
     : `https://gateready.ca/dashboard/${inviteQuery}`;
 
   const subject = isFr
     ? `${params.ownerName || 'Un voyageur'} vous invite à collaborer sur un voyage GateReady`
+    : isZh
+    ? `${params.ownerName || '一位旅客'} 邀请您在 GateReady 上协作编辑共享行程`
     : `${params.ownerName || 'A traveler'} invited you to collaborate on a GateReady trip`;
 
   const text = isFr
@@ -281,6 +323,16 @@ function buildInviteEmailContent(params: {
         `3. Cliquez sur « Accepter l'invitation » (ou ouvrez Paramètres -> Compagnons et famille) pour voir le voyage partagé.`,
         '',
         'Vous pourrez ensuite voir le voyage partagé en direct et modifier les bagages et articles avec le groupe.'
+      ].join('\n')
+    : isZh
+    ? [
+        `${params.ownerName || '一位旅客'}（${params.ownerEmail || ''}）邀请您在 GateReady 上共享并同步行李箱与行程打包清单。`,
+        '',
+        `1. 打开邀请链接：${dashboardUrl}`,
+        `2. 使用此电子邮箱地址登录或创建免费账户：${params.inviteeEmail}`,
+        `3. 在工作台点击“接受邀请”（或打开设置 -> 同行旅伴与家庭共享）即可进入共享行程。`,
+        '',
+        '接受邀请后，共享行程将立即显示在您的工作台中，行李与物品更改会实时同步。'
       ].join('\n')
     : [
         `${params.ownerName || 'A traveler'} (${params.ownerEmail || ''}) invited you to collaborate on their trips and suitcases in GateReady.`,
@@ -305,6 +357,20 @@ function buildInviteEmailContent(params: {
           <li>Cliquez sur <strong>Accepter</strong> sur votre tableau de bord pour synchroniser le voyage partagé.</li>
         </ol>
         <a href="${dashboardUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#6d28d9;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">Accepter l’invitation sur GateReady</a>
+      </div>`
+    : isZh
+    ? `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;">
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6d28d9;margin-bottom:8px;">GateReady · 家庭与旅伴共享同步</div>
+        <h1 style="font-size:20px;font-weight:800;margin:0 0 12px 0;color:#0f172a;">您收到一份共享行程邀请</h1>
+        <p style="font-size:14px;line-height:1.6;margin:0 0 14px 0;color:#334155;">
+          <strong>${safeOwnerName}</strong>${safeOwnerEmail ? ` (${safeOwnerEmail})` : ''} 邀请您在 GateReady 上共同协作管理行程、行李箱与打包核查清单。
+        </p>
+        <ol style="font-size:14px;line-height:1.65;color:#334155;padding-left:20px;margin:0 0 18px 0;">
+          <li>点击前往您的工作台：<a href="${dashboardUrl}" style="color:#6d28d9;font-weight:700;">gateready.ca/zh/dashboard</a>。</li>
+          <li>使用电子邮箱 <strong>${safeInviteeEmail}</strong> 登录（或创建免费账户）。</li>
+          <li>在工作台点击<strong>接受邀请</strong>即可同步查看与编辑共享行程。</li>
+        </ol>
+        <a href="${dashboardUrl}" style="display:inline-block;padding:12px 20px;border-radius:10px;background:#6d28d9;color:#ffffff;font-weight:700;font-size:14px;text-decoration:none;">在 GateReady 中接受邀请</a>
       </div>`
     : `<div style="font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:560px;margin:0 auto;padding:24px;color:#0f172a;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;">
         <div style="font-size:12px;font-weight:800;letter-spacing:0.06em;text-transform:uppercase;color:#6d28d9;margin-bottom:8px;">GateReady · Family &amp; Companion Sync</div>
@@ -463,7 +529,8 @@ export async function handleCompanionInviteEmailRequest(params: {
   const ownerName = typeof body.ownerName === 'string' ? body.ownerName.trim().slice(0, 120) : '';
   const ownerEmail =
     verified.email || (typeof body.ownerEmail === 'string' ? body.ownerEmail.trim().toLowerCase().slice(0, 200) : '');
-  const lang: 'en-CA' | 'fr-CA' = body.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
+  const lang: 'en-CA' | 'fr-CA' | 'zh-Hans' =
+    body.lang === 'fr-CA' ? 'fr-CA' : body.lang === 'zh-Hans' ? 'zh-Hans' : 'en-CA';
 
   if (!inviteId) {
     return { status: 400, body: { ok: false, error: 'Missing inviteId.' } };
@@ -594,7 +661,8 @@ export async function handleSendVerificationEmailRequest(params: {
     };
   }
 
-  const lang: 'en-CA' | 'fr-CA' = body.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
+  const lang: 'en-CA' | 'fr-CA' | 'zh-Hans' =
+    body.lang === 'fr-CA' ? 'fr-CA' : body.lang === 'zh-Hans' ? 'zh-Hans' : 'en-CA';
   const resendKey = typeof env.RESEND_API_KEY === 'string' ? env.RESEND_API_KEY.trim() : '';
   const sendgridKey = typeof env.SENDGRID_API_KEY === 'string' ? env.SENDGRID_API_KEY.trim() : '';
 
@@ -617,7 +685,12 @@ export async function handleSendVerificationEmailRequest(params: {
     };
   }
 
-  const continueUrl = lang === 'fr-CA' ? 'https://gateready.ca/fr/dashboard/' : 'https://gateready.ca/dashboard/';
+  const continueUrl =
+    lang === 'fr-CA'
+      ? 'https://gateready.ca/fr/dashboard/'
+      : lang === 'zh-Hans'
+      ? 'https://gateready.ca/zh/dashboard/'
+      : 'https://gateready.ca/dashboard/';
   const oobResp = await fetch(
     `https://identitytoolkit.googleapis.com/v1/projects/${encodeURIComponent(serviceAuth.projectId)}/accounts:sendOobCode`,
     {

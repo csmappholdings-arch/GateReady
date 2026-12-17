@@ -8,7 +8,7 @@ import { fetchCheckoutSessionStatus, STRIPE_PLAN_METADATA } from '../lib/stripeC
 import { trackEventOnce } from '../utils/analytics';
 
 export const ReturnPage: React.FC = () => {
-  const { lang, isFr, lPath } = useLanguage();
+  const { lang, isFr, isZh, pick, lPath } = useLanguage();
   const auth = useAuthOptional();
   const subscription = useSubscriptionOptional();
 
@@ -28,9 +28,11 @@ export const ReturnPage: React.FC = () => {
     if (!sessionId) {
       setState('error');
       setErrorMessage(
-        isFr
-          ? 'Aucun identifiant de session Stripe n’a été trouvé dans l’URL de retour.'
-          : 'No Stripe Checkout session ID was found in the return URL.'
+        pick(
+          'No Stripe Checkout session ID was found in the return URL.',
+          'Aucun identifiant de session Stripe n’a été trouvé dans l’URL de retour.',
+          '返回链接中未包含 Stripe 结账会话 ID。'
+        )
       );
       return;
     }
@@ -64,9 +66,11 @@ export const ReturnPage: React.FC = () => {
         } else {
           setState('error');
           setErrorMessage(
-            isFr
-              ? 'Cette session de paiement a expiré ou n’a pas été finalisée.'
-              : 'This checkout session expired or was not completed.'
+            pick(
+              'This checkout session expired or was not completed.',
+              'Cette session de paiement a expiré ou n’a pas été finalisée.',
+              '该支付会话已过期或未完成支付。'
+            )
           );
         }
       })
@@ -76,16 +80,18 @@ export const ReturnPage: React.FC = () => {
         setErrorMessage(
           err instanceof Error
             ? err.message
-            : isFr
-              ? 'Impossible de vérifier le statut du paiement Stripe.'
-              : 'Unable to verify Stripe Checkout session status.'
+            : pick(
+                'Unable to verify Stripe Checkout session status.',
+                'Impossible de vérifier le statut du paiement Stripe.',
+                '无法验证 Stripe 结账会话状态。'
+              )
         );
       });
 
     return () => {
       cancelled = true;
     };
-  }, [isFr]);
+  }, [lang, pick]);
 
   useEffect(() => {
     if (!verifiedCheckout || !subscription?.upgradeToTier) return;
@@ -102,15 +108,23 @@ export const ReturnPage: React.FC = () => {
       pathname="/return/"
       metaOverride={{
         path: '/return/',
-        title: isFr ? 'Confirmation de paiement – GateReady' : 'Checkout Confirmation – GateReady',
-        description: isFr
-          ? 'Confirmation de votre abonnement GateReady.'
-          : 'Confirming your GateReady subscription.',
+        title: pick(
+          'Checkout Confirmation – GateReady',
+          'Confirmation de paiement – GateReady',
+          '支付确认 – GateReady'
+        ),
+        description: pick(
+          'Confirming your GateReady subscription.',
+          'Confirmation de votre abonnement GateReady.',
+          '正在确认您的 GateReady 订阅方案。'
+        ),
         keywords: 'GateReady checkout confirmation',
-        heading: isFr ? 'Confirmation de paiement' : 'Checkout Confirmation',
-        subheading: isFr
-          ? 'Vérification sécurisée de votre paiement Stripe.'
-          : 'Securely verifying your Stripe Checkout session.',
+        heading: pick('Checkout Confirmation', 'Confirmation de paiement', '支付确认'),
+        subheading: pick(
+          'Securely verifying your Stripe Checkout session.',
+          'Vérification sécurisée de votre paiement Stripe.',
+          '正在安全验证您的 Stripe 结账会话。'
+        ),
         schemaType: 'WebPage',
         robots: 'noindex, nofollow'
       }}
@@ -123,12 +137,14 @@ export const ReturnPage: React.FC = () => {
                 <Loader2 className="w-6 h-6 animate-spin" />
               </div>
               <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                {isFr ? 'Confirmation de votre paiement…' : 'Confirming your checkout…'}
+                {pick('Confirming your checkout…', 'Confirmation de votre paiement…', '正在确认您的付款…')}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
-                {isFr
-                  ? 'Nous vérifions votre abonnement auprès de Stripe.'
-                  : 'We are verifying your subscription with Stripe.'}
+                {pick(
+                  'We are verifying your subscription with Stripe.',
+                  'Nous vérifions votre abonnement auprès de Stripe.',
+                  '正在向 Stripe 核实您的订阅状态。'
+                )}
               </p>
             </>
           )}
@@ -144,12 +160,14 @@ export const ReturnPage: React.FC = () => {
                   GateReady {planMeta.name}
                 </span>
                 <h2 className="text-2xl font-black text-slate-900 dark:text-white">
-                  {isFr ? 'Abonnement activé !' : 'Subscription Activated!'}
+                  {pick('Subscription Activated!', 'Abonnement activé !', '订阅已激活！')}
                 </h2>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                  {isFr
-                    ? `Merci${customerEmail ? ` (${customerEmail})` : ''} ! Votre forfait ${planMeta.name} (${cycle === 'yearly' ? planMeta.yearlyFr : planMeta.monthlyFr}) est maintenant actif.`
-                    : `Thank you${customerEmail ? ` (${customerEmail})` : ''}! Your ${planMeta.name} plan (${cycle === 'yearly' ? planMeta.yearlyEn : planMeta.monthlyEn}) is now active.`}
+                  {isZh
+                    ? `感谢您${customerEmail ? `（${customerEmail}）` : ''}！您的 ${planMeta.name} 方案（${cycle === 'yearly' ? planMeta.yearlyZh : planMeta.monthlyZh}）现已生效。`
+                    : isFr
+                      ? `Merci${customerEmail ? ` (${customerEmail})` : ''} ! Votre forfait ${planMeta.name} (${cycle === 'yearly' ? planMeta.yearlyFr : planMeta.monthlyFr}) est maintenant actif.`
+                      : `Thank you${customerEmail ? ` (${customerEmail})` : ''}! Your ${planMeta.name} plan (${cycle === 'yearly' ? planMeta.yearlyEn : planMeta.monthlyEn}) is now active.`}
                 </p>
               </div>
               <div className="pt-2 flex flex-col sm:flex-row gap-2.5 justify-center">
@@ -157,14 +175,14 @@ export const ReturnPage: React.FC = () => {
                   href={lPath('/dashboard')}
                   className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-sm transition-colors"
                 >
-                  <span>{isFr ? 'Ouvrir mon tableau de bord' : 'Open Trip Dashboard'}</span>
+                  <span>{pick('Open Trip Dashboard', 'Ouvrir mon tableau de bord', '打开我的行程面板')}</span>
                   <ArrowRight className="w-4 h-4" />
                 </a>
                 <a
                   href={lPath('/')}
                   className="inline-flex items-center justify-center px-5 py-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 font-bold text-xs transition-colors"
                 >
-                  {isFr ? 'Accueil GateReady' : 'GateReady Home'}
+                  {pick('GateReady Home', 'Accueil GateReady', '返回 GateReady 首页')}
                 </a>
               </div>
             </>
@@ -176,18 +194,20 @@ export const ReturnPage: React.FC = () => {
                 <AlertCircle className="w-6 h-6" />
               </div>
               <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                {isFr ? 'Paiement non terminé' : 'Checkout Not Completed'}
+                {pick('Checkout Not Completed', 'Paiement non terminé', '支付尚未完成')}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-                {isFr
-                  ? 'Votre session Stripe est toujours ouverte et aucun paiement n’a encore été encaissé.'
-                  : 'Your Stripe Checkout session is still open and has not been completed yet.'}
+                {pick(
+                  'Your Stripe Checkout session is still open and has not been completed yet.',
+                  'Votre session Stripe est toujours ouverte et aucun paiement n’a encore été encaissé.',
+                  '您的 Stripe 结账会话仍处于未完成状态，尚未扣款。'
+                )}
               </p>
               <a
                 href={lPath('/pricing')}
                 className="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors"
               >
-                {isFr ? 'Retour aux forfaits' : 'Return to Plans'}
+                {pick('Return to Plans', 'Retour aux forfaits', '返回方案列表')}
               </a>
             </>
           )}
@@ -198,14 +218,14 @@ export const ReturnPage: React.FC = () => {
                 <AlertCircle className="w-6 h-6" />
               </div>
               <h2 className="text-xl font-black text-slate-900 dark:text-white">
-                {isFr ? 'Impossible de confirmer le paiement' : 'Could Not Confirm Checkout'}
+                {pick('Could Not Confirm Checkout', 'Impossible de confirmer le paiement', '无法确认支付状态')}
               </h2>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{errorMessage}</p>
               <a
                 href={lPath('/pricing')}
                 className="inline-flex items-center justify-center px-5 py-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs transition-colors"
               >
-                {isFr ? 'Voir les forfaits GateReady' : 'View GateReady Plans'}
+                {pick('View GateReady Plans', 'Voir les forfaits GateReady', '查看 GateReady 方案')}
               </a>
             </>
           )}

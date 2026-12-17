@@ -72,6 +72,7 @@ export function saveStoredNotifications(notifications: InAppNotification[]): voi
 export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppNotification[] {
   const effectiveLang: AppLang = lang ?? (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
   const isFr = effectiveLang === 'fr-CA';
+  const isZh = effectiveLang === 'zh-Hans';
   const prefs = getNotificationPreferences();
   if (!prefs.enabled) return [];
 
@@ -118,10 +119,14 @@ export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppN
 
     const carrierWord = isFr
       ? (trip.travelType === 'PLANE' || !trip.travelType ? 'compagnie aérienne' : 'transporteur')
-      : (trip.travelType === 'PLANE' || !trip.travelType ? 'airline' : 'carrier');
+      : isZh
+        ? (trip.travelType === 'PLANE' || !trip.travelType ? '航空公司' : '承运商')
+        : (trip.travelType === 'PLANE' || !trip.travelType ? 'airline' : 'carrier');
     const terminalWord = isFr
       ? (trip.travelType === 'PLANE' || !trip.travelType ? 'l’aéroport' : trip.travelType === 'TRAIN' ? 'la gare' : trip.travelType === 'CRUISE' ? 'le terminal de croisière' : trip.travelType === 'BUS' ? 'le terminus d’autobus' : 'la route')
-      : (trip.travelType === 'PLANE' || !trip.travelType ? 'airport' : trip.travelType === 'TRAIN' ? 'train station' : trip.travelType === 'CRUISE' ? 'cruise terminal' : trip.travelType === 'BUS' ? 'bus terminal' : 'road');
+      : isZh
+        ? (trip.travelType === 'PLANE' || !trip.travelType ? '机场' : trip.travelType === 'TRAIN' ? '火车站' : trip.travelType === 'CRUISE' ? '邮轮码头' : trip.travelType === 'BUS' ? '长途汽车站' : '上路自驾')
+        : (trip.travelType === 'PLANE' || !trip.travelType ? 'airport' : trip.travelType === 'TRAIN' ? 'train station' : trip.travelType === 'CRUISE' ? 'cruise terminal' : trip.travelType === 'BUS' ? 'bus terminal' : 'road');
 
     const dayLabel = isFr ? (daysRemaining === 1 ? 'jour' : 'jours') : (daysRemaining === 1 ? 'day' : 'days');
     const dayTitleLabel = isFr ? (daysRemaining === 1 ? 'jour' : 'jours') : (daysRemaining === 1 ? 'Day' : 'Days');
@@ -135,15 +140,25 @@ export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppN
               : trip.travelType === 'BUS'
                 ? 'Gardez votre billet d’autobus, pièce d’identité avec photo et essentiels à portée de main.'
                 : 'Gardez votre permis de conduire, immatriculation et essentiels de route à portée de main.')
-      : (!trip.travelType || trip.travelType === 'PLANE'
-          ? 'Have your boarding pass, photo ID, and essentials ready.'
-          : trip.travelType === 'CRUISE'
-            ? 'Have your cruise embarkation docs, passport, and essentials ready.'
-            : trip.travelType === 'TRAIN'
-              ? 'Have your rail ticket, photo ID, and essentials ready.'
-              : trip.travelType === 'BUS'
-                ? 'Have your bus ticket, photo ID, and essentials ready.'
-                : 'Have your driver’s license, registration, and road essentials ready.');
+      : isZh
+        ? (!trip.travelType || trip.travelType === 'PLANE'
+            ? '请将登机牌、带照身份证件与随身必带物品放在顺手位置。'
+            : trip.travelType === 'CRUISE'
+              ? '请将邮轮登船文件、有效护照与必带物品放在顺手位置。'
+              : trip.travelType === 'TRAIN'
+                ? '请将火车票、带照身份证件与随身必带物品放在顺手位置。'
+                : trip.travelType === 'BUS'
+                  ? '请将巴士车票、带照身份证件与随身必带物品放在顺手位置。'
+                  : '请将驾驶证、车辆行驶证与车载必带物品准备妥当。')
+        : (!trip.travelType || trip.travelType === 'PLANE'
+            ? 'Have your boarding pass, photo ID, and essentials ready.'
+            : trip.travelType === 'CRUISE'
+              ? 'Have your cruise embarkation docs, passport, and essentials ready.'
+              : trip.travelType === 'TRAIN'
+                ? 'Have your rail ticket, photo ID, and essentials ready.'
+                : trip.travelType === 'BUS'
+                  ? 'Have your bus ticket, photo ID, and essentials ready.'
+                  : 'Have your driver’s license, registration, and road essentials ready.');
 
     // 14 Days Check (triggers when strictly 8 to 14 days out)
     if (prefs.fourteenDaysNotice && daysRemaining <= 14 && daysRemaining >= 8) {
@@ -151,11 +166,15 @@ export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppN
         '14_DAYS',
         isFr
           ? `${daysRemaining} ${dayTitleLabel} avant le départ : ${trip.destinationCity || trip.name}`
-          : `${daysRemaining} ${dayTitleLabel} Until Departure: ${trip.destinationCity || trip.name}`,
+          : isZh
+            ? `距离出发还有 ${daysRemaining} 天：${trip.destinationCity || trip.name}`
+            : `${daysRemaining} ${dayTitleLabel} Until Departure: ${trip.destinationCity || trip.name}`,
         isFr
           ? `Votre départ est dans ${daysRemaining} ${dayLabel}. C’est le bon moment pour vérifier la franchise de bagages de votre ${carrierWord} et commencer votre liste de vérification des bagages.`
-          : `Your departure is ${daysRemaining} ${dayLabel} away. Now is a great time to review your ${carrierWord} baggage allowance and begin preparing your packing list.`,
-        isFr ? 'Revoir mon voyage' : 'Review My Trip',
+          : isZh
+            ? `距离出发还有 ${daysRemaining} 天。现在正是核对您的${carrierWord}行李额度并开始整理行李打包清单的好时机。`
+            : `Your departure is ${daysRemaining} ${dayLabel} away. Now is a great time to review your ${carrierWord} baggage allowance and begin preparing your packing list.`,
+        isFr ? 'Revoir mon voyage' : isZh ? '查看我的行程' : 'Review My Trip',
         'Overview'
       );
     }
@@ -166,11 +185,15 @@ export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppN
         '7_DAYS',
         isFr
           ? `${daysRemaining} ${dayTitleLabel} avant le départ : dernière semaine !`
-          : `${daysRemaining} ${dayTitleLabel} Until Departure: One Week to Travel!`,
+          : isZh
+            ? `距离出发还有 ${daysRemaining} 天：进入最后一周！`
+            : `${daysRemaining} ${dayTitleLabel} Until Departure: One Week to Travel!`,
         isFr
           ? `Votre départ est dans ${daysRemaining} ${dayLabel}. Vérifiez le poids, les dimensions et les restrictions de votre ${carrierWord}.`
-          : `Your departure is ${daysRemaining} ${dayLabel} away. Check your luggage weights, dimensions, and ${carrierWord} baggage restrictions.`,
-        isFr ? 'Vérifier mes bagages' : 'Check My Luggage',
+          : isZh
+            ? `距离出发还有 ${daysRemaining} 天。请复核箱包重量、尺寸及${carrierWord}的相关行李限制。`
+            : `Your departure is ${daysRemaining} ${dayLabel} away. Check your luggage weights, dimensions, and ${carrierWord} baggage restrictions.`,
+        isFr ? 'Vérifier mes bagages' : isZh ? '检查我的行李' : 'Check My Luggage',
         'Luggage'
       );
     }
@@ -181,11 +204,15 @@ export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppN
         '3_DAYS',
         isFr
           ? `${daysRemaining} ${dayTitleLabel} avant le départ : finalisez vos valises !`
-          : `${daysRemaining} ${dayTitleLabel} Until Departure: Finalize Packing!`,
+          : isZh
+            ? `距离出发还有 ${daysRemaining} 天：完成最后打包！`
+            : `${daysRemaining} ${dayTitleLabel} Until Departure: Finalize Packing!`,
         isFr
           ? `Votre départ approche (${daysRemaining} ${dayLabel}). Complétez votre liste de vérification des bagages et assurez-vous de respecter les limites de votre ${carrierWord}.`
-          : `Your trip is only ${daysRemaining} ${dayLabel} away. Complete your packing checklist and make sure your luggage is within your ${carrierWord}'s limits.`,
-        isFr ? 'Terminer mes valises' : 'Complete My Packing',
+          : isZh
+            ? `您的行程仅剩 ${daysRemaining} 天。请完成行李打包清单核对，并确保各件行李均符合${carrierWord}规定。`
+            : `Your trip is only ${daysRemaining} ${dayLabel} away. Complete your packing checklist and make sure your luggage is within your ${carrierWord}'s limits.`,
+        isFr ? 'Terminer mes valises' : isZh ? '完成打包核对' : 'Complete My Packing',
         'Checklist'
       );
     }
@@ -196,19 +223,27 @@ export function generateTripNotifications(trips: Trip[], lang?: AppLang): InAppN
         '24_HOURS',
         isFr
           ? (daysRemaining === 0 ? 'C’est le jour du départ !' : '1 jour avant le départ : vérification finale')
-          : (daysRemaining === 0 ? 'Today is Departure Day!' : '1 Day Until Departure: Final Check'),
+          : isZh
+            ? (daysRemaining === 0 ? '今天就是出发日！' : '距离出发还有 1 天：行前最终确认')
+            : (daysRemaining === 0 ? 'Today is Departure Day!' : '1 Day Until Departure: Final Check'),
         isFr
           ? (daysRemaining === 0
               ? `Bon voyage vers ${trip.destinationCity || trip.name} ! ${departurePassText}`
               : trip.travelType === 'CAR'
                 ? 'Votre escapade routière commence demain ! Passez en revue votre liste, l’espace coffre et vos documents avant de partir.'
                 : `Votre voyage est demain ! Vérifiez votre liste de vérification des bagages, vos restrictions et vos documents avant de vous rendre à ${terminalWord}.`)
-          : (daysRemaining === 0
-              ? `Safe travels to ${trip.destinationCity || trip.name}! ${departurePassText}`
-              : trip.travelType === 'CAR'
-                ? `Your road trip starts tomorrow! Review your packing checklist, cargo space, and travel documents before heading out.`
-                : `Your trip is tomorrow! Review your packing checklist, luggage restrictions, and travel documents before heading to the ${terminalWord}.`),
-        isFr ? 'Vérifier mon indice de préparation' : 'Review My Travel Readiness',
+          : isZh
+            ? (daysRemaining === 0
+                ? `祝您前往 ${trip.destinationCity || trip.name} 旅途平安！${departurePassText}`
+                : trip.travelType === 'CAR'
+                  ? '您的自驾之旅明天就要出发！出发前请最后核对打包清单、后备箱装载空间与随车证件。'
+                  : `您的行程就在明天！前往${terminalWord}之前，请最后核对一次行李打包清单、限制规定及旅行证件。`)
+            : (daysRemaining === 0
+                ? `Safe travels to ${trip.destinationCity || trip.name}! ${departurePassText}`
+                : trip.travelType === 'CAR'
+                  ? `Your road trip starts tomorrow! Review your packing checklist, cargo space, and travel documents before heading out.`
+                  : `Your trip is tomorrow! Review your packing checklist, luggage restrictions, and travel documents before heading to the ${terminalWord}.`),
+        isFr ? 'Vérifier mon indice de préparation' : isZh ? '查看出发准备度' : 'Review My Travel Readiness',
         'Documents'
       );
     }

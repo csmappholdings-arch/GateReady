@@ -28,7 +28,9 @@ import { clearDemoLuggageProfiles } from '../utils/luggageLibrary';
 import { createAirCanadaSampleTrip } from '../data/sampleTrip';
 import { markValueMomentReached } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
+import { detectLangFromPath } from '../i18n/config';
 import { getDefaultChecklistForModeLocalized, getBagTypeLabelFr } from '../i18n/appFr';
+import { getBagTypeLabelZh } from '../i18n/appZh';
 import { clearAccountScopedStorage, getLastAuthUid } from '../utils/accountStorage';
 
 export type CloudSyncStatus = 'synced' | 'syncing' | 'offline' | 'guest';
@@ -229,7 +231,7 @@ function sanitizeOwnedTripsForLocal(list: Trip[], ownerUid?: string | null): Tri
 
 export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { user, loading: authLoading } = useAuth();
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh, pick } = useLanguage();
 
   const [trips, setTrips] = useState<Trip[]>(() => {
     try {
@@ -279,25 +281,63 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   const [personalItems, setPersonalItems] = useState<PersonalItem[]>([]);
   const [personalItemsLoading, setPersonalItemsLoading] = useState<boolean>(false);
 
-  const [weightUnit, setWeightUnit] = useState<WeightUnit>(() => {
+  const readSavedWeightUnit = (): WeightUnit | null => {
+    if (typeof window === 'undefined') return null;
     try {
       const saved = localStorage.getItem(UNIT_KEY);
       if (saved === 'KG' || saved === 'LBS') return saved;
+      const rawPrefs = localStorage.getItem('gateready_user_preferences');
+      if (rawPrefs) {
+        const parsed = JSON.parse(rawPrefs);
+        if (parsed?.weightUnit === 'KG' || parsed?.weightUnit === 'LBS') {
+          return parsed.weightUnit;
+        }
+      }
     } catch {
       // Ignore
     }
-    return 'LBS';
-  });
+    return null;
+  };
 
-  const [tempUnit, setTempUnit] = useState<'F' | 'C'>(() => {
+  const readSavedTempUnit = (): 'F' | 'C' | null => {
+    if (typeof window === 'undefined') return null;
     try {
       const saved = localStorage.getItem(TEMP_UNIT_KEY);
       if (saved === 'C' || saved === 'F') return saved;
     } catch {
       // Ignore
     }
+    return null;
+  };
+
+  const [weightUnit, setWeightUnit] = useState<WeightUnit>(() => {
+    const saved = readSavedWeightUnit();
+    if (saved) return saved;
+    if (typeof window !== 'undefined' && detectLangFromPath(window.location.pathname) === 'zh-Hans') {
+      return 'KG';
+    }
+    return 'LBS';
+  });
+
+  const [tempUnit, setTempUnitState] = useState<'F' | 'C'>(() => {
+    const saved = readSavedTempUnit();
+    if (saved) return saved;
+    if (typeof window !== 'undefined' && detectLangFromPath(window.location.pathname) === 'zh-Hans') {
+      return 'C';
+    }
     return 'F';
   });
+
+  // Respect locale metric default only when the user has NOT saved an explicit unit preference yet
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!readSavedWeightUnit()) {
+      setWeightUnit(lang === 'zh-Hans' ? 'KG' : 'LBS');
+    }
+    if (!readSavedTempUnit()) {
+      setTempUnitState(lang === 'zh-Hans' ? 'C' : 'F');
+    }
+  }, [lang]);
 
   // Light mode by default unless user explicitly chose dark
   const [isDarkMode, setIsDarkMode] = useState<boolean>(() => {
@@ -340,23 +380,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     persistOwnedTripsLocally(trips);
   }, [trips, persistOwnedTripsLocally]);
 
-  // Persist weight unit
-  useEffect(() => {
-    try {
-      localStorage.setItem(UNIT_KEY, weightUnit);
-    } catch {
-      // Ignore
-    }
-  }, [weightUnit]);
-
-  // Persist temperature unit
-  useEffect(() => {
-    try {
-      localStorage.setItem(TEMP_UNIT_KEY, tempUnit);
-    } catch {
-      // Ignore
-    }
-  }, [tempUnit]);
+  // Weight and temperature units are persisted only when explicitly chosen by the user
+  // (so locale defaults on /zh/ never get overwritten by an unchosen initial visit)
 
   // Reference to current trips to avoid dependency loops in subscription
   const tripsRef = useRef(trips);
@@ -1036,11 +1061,30 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
   }, [user?.uid]);
 
   const toggleWeightUnit = () => {
-    setWeightUnit((prev) => (prev === 'LBS' ? 'KG' : 'LBS'));
+    setWeightUnit((prev) => {
+      const next: WeightUnit = prev === 'LBS' ? 'KG' : 'LBS';
+      try {
+        localStorage.setItem(UNIT_KEY, next);
+      } catch {}
+      return next;
+    });
+  };
+
+  const setTempUnit = (unit: 'F' | 'C') => {
+    setTempUnitState(unit);
+    try {
+      localStorage.setItem(TEMP_UNIT_KEY, unit);
+    } catch {}
   };
 
   const toggleTempUnit = () => {
-    setTempUnit((prev) => (prev === 'F' ? 'C' : 'F'));
+    setTempUnitState((prev) => {
+      const next: 'F' | 'C' = prev === 'F' ? 'C' : 'F';
+      try {
+        localStorage.setItem(TEMP_UNIT_KEY, next);
+      } catch {}
+      return next;
+    });
   };
 
   const setDarkMode = (isDark: boolean) => {
@@ -1077,14 +1121,14 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const newTripId = 'trip-' + Date.now();
     const resolvedFamily = familyMembers && familyMembers.length > 0 
       ? familyMembers 
-      : [isFr ? 'Voyageur 1' : 'Traveler 1'];
+      : [pick('Traveler 1', 'Voyageur 1', '旅客 1')];
 
     // Provide default carry-on bag if bag setup was skipped
     const resolvedBagConfig = bagConfig && bagConfig.length > 0
       ? bagConfig
       : [
-          { type: 'CARRY_ON' as BagType, label: isFr ? 'Valise de cabine à roulettes' : 'Carry-On Roller', assignedTo: resolvedFamily[0] },
-          { type: 'PERSONAL' as BagType, label: isFr ? 'Sac à dos personnel' : 'Personal Backpack', assignedTo: resolvedFamily[0] }
+          { type: 'CARRY_ON' as BagType, label: pick('Carry-On Roller', 'Valise de cabine à roulettes', '随身登机箱'), assignedTo: resolvedFamily[0] },
+          { type: 'PERSONAL' as BagType, label: pick('Personal Backpack', 'Sac à dos personnel', '个人随身背包'), assignedTo: resolvedFamily[0] }
         ];
 
     const newBags: Bag[] = resolvedBagConfig.map((cfg, idx) => {
@@ -1094,8 +1138,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       return {
         id: `bag-${Date.now()}-${idx}`,
         type: cfg.type,
-        label: cfg.label || (isFr ? getBagTypeLabelFr(cfg.type) : `${cfg.type} Bag`),
-        assignedTo: cfg.assignedTo || resolvedFamily[0] || (isFr ? 'Voyageur 1' : 'Traveler 1'),
+        label: cfg.label || (isZh ? getBagTypeLabelZh(cfg.type) : isFr ? getBagTypeLabelFr(cfg.type) : `${cfg.type} Bag`),
+        assignedTo: cfg.assignedTo || resolvedFamily[0] || pick('Traveler 1', 'Voyageur 1', '旅客 1'),
         material: mat,
         emptyBagWeightLbs: emptyLbs,
         items: [],
@@ -1121,7 +1165,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const newTrip: Trip = {
       id: newTripId,
       ...(user?.uid ? { ownerUid: user.uid } : {}),
-      name: name.trim() || (isFr ? 'Mon prochain voyage' : 'My Upcoming Trip'),
+      name: name.trim() || pick('My Upcoming Trip', 'Mon prochain voyage', '我的近期行程'),
       travelType: deducedType,
       companyName: company.trim(),
       seatClassOrCarSize: seatOrSize.trim(),
@@ -1195,7 +1239,8 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
           !t.id.startsWith('trip-demo-') &&
           !t.name.includes('Paris & London') &&
           !t.name.includes('Sample trip:') &&
-          !t.name.includes('Exemple de voyage')
+          !t.name.includes('Exemple de voyage') &&
+          !t.name.includes('示范行程')
       );
       if (typeof window !== 'undefined') {
         try {
@@ -1212,14 +1257,17 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
         currentTrip.id.startsWith('trip-demo-') ||
         currentTrip.name.includes('Paris & London') ||
         currentTrip.name.includes('Sample trip:') ||
-        currentTrip.name.includes('Exemple de voyage'))
+        currentTrip.name.includes('Exemple de voyage') ||
+        currentTrip.name.includes('示范行程'))
     ) {
       const realTrips = trips.filter(
         (t) =>
           !t.isDemo &&
           !t.id.startsWith('trip-demo-') &&
           !t.name.includes('Paris & London') &&
-          !t.name.includes('Sample trip:')
+          !t.name.includes('Sample trip:') &&
+          !t.name.includes('Exemple de voyage') &&
+          !t.name.includes('示范行程')
       );
       if (realTrips.length > 0) {
         setCurrentTripId(realTrips[0].id);
@@ -1553,7 +1601,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     maxVolumeLiters?: number
   ) => {
     const trip = tripsRef.current.find((t) => t.id === tripId) || sharedTripsRef.current.find((t) => t.id === tripId);
-    const defaultOwner = assignedTo || trip?.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
+    const defaultOwner = assignedTo || trip?.familyMembers?.[0] || pick('Traveler 1', 'Voyageur 1', '旅客 1');
     const mat: BagMaterial = material || (type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL');
     const emptyLbs: number = emptyBagWeightLbs ?? getBagEmptyWeightLbs({ type, material: mat });
     const volLiters: number =
@@ -1563,7 +1611,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     const newBag: Bag = {
       id: 'bag-' + Date.now(),
       type,
-      label: label.trim() || (isFr ? getBagTypeLabelFr(type) : `${type} Bag`),
+      label: label.trim() || (isZh ? getBagTypeLabelZh(type) : isFr ? getBagTypeLabelFr(type) : `${type} Bag`),
       assignedTo: defaultOwner,
       material: mat,
       emptyBagWeightLbs: emptyLbs,
@@ -1817,7 +1865,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
             resolvedMaxVolume = getDefaultBagVolumeLiters(updates.type, nextMat);
           }
           if (updates.label === undefined) {
-            resolvedLabel = getUpdatedBagLabelForType(b.label, updates.type);
+            resolvedLabel = getUpdatedBagLabelForType(b.label, updates.type, lang);
           }
         } else if (
           updates.material !== undefined &&
@@ -1950,11 +1998,11 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     notes?: string;
   }): Promise<PersonalItem> => {
     if (!user?.uid) {
-      throw new Error(isFr ? 'Veuillez vous connecter pour enregistrer vos articles personnels.' : 'Please sign in to save personal items.');
+      throw new Error(pick('Please sign in to save personal items.', 'Veuillez vous connecter pour enregistrer vos articles personnels.', '请先登录以保存个人常用物品。'));
     }
     const cleanName = input.name.trim();
     if (!cleanName) {
-      throw new Error(isFr ? 'Veuillez entrer un nom d’article.' : 'Please enter an item name.');
+      throw new Error(pick('Please enter an item name.', 'Veuillez entrer un nom d’article.', '请输入物品名称。'));
     }
     const cleanWeight = Math.max(0, Math.min(500, Number(input.weightLbs) || 0));
     const cleanVolume =
@@ -2029,14 +2077,14 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
     options?: { regenerate?: boolean }
   ): Promise<string> => {
     if (!user?.uid) {
-      throw new Error(isFr ? 'Veuillez vous connecter pour créer un lien de partage.' : 'Please sign in to create a share link.');
+      throw new Error(pick('Please sign in to create a share link.', 'Veuillez vous connecter pour créer un lien de partage.', '请先登录以创建分享链接。'));
     }
     const targetTrip = tripsRef.current.find((t) => t.id === tripId);
     if (!targetTrip) {
-      throw new Error(isFr ? 'Voyage introuvable.' : 'Trip not found.');
+      throw new Error(pick('Trip not found.', 'Voyage introuvable.', '未找到该行程。'));
     }
     if (targetTrip.ownerUid && targetTrip.ownerUid !== user.uid) {
-      throw new Error(isFr ? 'Seul le propriétaire du voyage peut gérer ce lien.' : 'Only the trip owner can manage this share link.');
+      throw new Error(pick('Only the trip owner can manage this share link.', 'Seul le propriétaire du voyage peut gérer ce lien.', '仅行程创建者可管理此分享链接。'));
     }
     const previousToken = targetTrip.shareToken || '';
     if (options?.regenerate && previousToken && isValidShareTokenFormat(previousToken)) {

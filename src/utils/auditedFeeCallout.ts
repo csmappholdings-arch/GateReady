@@ -1,5 +1,6 @@
 import {
   AIRLINE_GUIDES,
+  AirlineGuideItem,
   formatAirlineFee,
   getAirlineCalculatorPath,
   isArchivedAirlineGuide
@@ -13,7 +14,52 @@ import {
   getLocalizedAirlineGuide,
   localizeFareFamily
 } from '../i18n/airlinesFr';
+import { formatAirlineFeeZh } from '../i18n/airlinesZh';
 import { PERSONAL_ITEM_SPEC_BY_ID } from './personalItemChecker';
+
+function slugifyAirlineToken(raw: string): string {
+  return raw
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '');
+}
+
+/**
+ * Resolves a `?airline=` query value (guide slug like `flair-airlines`, full slug `flair-airlines-baggage`,
+ * internal id `flair`, alias `sun-country`, or display name `Flair Airlines`) to its AirlineGuideItem.
+ */
+export function resolveAirlineGuideFromParam(rawParam?: string | null): AirlineGuideItem | undefined {
+  const raw = rawParam?.trim().toLowerCase();
+  if (!raw) return undefined;
+  const rawNorm = raw.replace(/-baggage$/, '');
+  const rawSlug = slugifyAirlineToken(rawNorm);
+
+  const guideMatch = AIRLINE_GUIDES.find((g) => {
+    const baseSlug = g.slug.replace(/-baggage$/, '').toLowerCase();
+    return (
+      g.id.toLowerCase() === raw ||
+      g.id.toLowerCase() === rawNorm ||
+      g.slug.toLowerCase() === raw ||
+      baseSlug === raw ||
+      baseSlug === rawNorm ||
+      baseSlug === rawSlug ||
+      g.name.toLowerCase() === raw ||
+      slugifyAirlineToken(g.name) === rawSlug ||
+      g.aliases.some((alias) => {
+        const aLower = alias.toLowerCase();
+        const aBase = aLower.replace(/-baggage$/, '');
+        return aLower === raw || aBase === rawNorm || aBase === rawSlug;
+      })
+    );
+  });
+  if (guideMatch) return guideMatch;
+
+  const feeRec = findAirlineFeeRecord(rawParam || '');
+  if (feeRec) {
+    return AIRLINE_GUIDES.find((g) => g.id === feeRec.airlineId);
+  }
+  return undefined;
+}
 
 export type AuditedCalloutContext =
   | 'personal-item-oversize'
@@ -46,6 +92,7 @@ export interface AuditedMoneyCalloutResult {
   currency: string;
   lastVerified: string;
   numbers: number[];
+  isIncludedFare?: boolean;
   headline: string;
   contextLabel: string;
   guidePath: string;
@@ -98,6 +145,7 @@ export function buildAuditedMoneyCallout(
   }
 
   const isFr = input.lang === 'fr-CA';
+  const isZh = input.lang === 'zh-Hans';
   const guide = getLocalizedAirlineGuide(rawGuide, input.lang);
   const family = localizeFareFamily(rawFamily, rawGuide.id, input.lang);
   const regionLabel = getRouteRegionShortLabel(region, input.lang);
@@ -112,26 +160,53 @@ export function buildAuditedMoneyCallout(
     rawFamily.checkedWeightCapLbs ?? (/spirit|frontier/i.test(rawGuide.id) ? 40 : 50);
   const checkedCapKg = Math.round(checkedCapLbs * 0.453592);
   const is40Lb = /^40\s*lbs?/i.test(rawGuide.limits.checkedWeightLimit || '');
-  const overweightBand = isFr
+  const overweightBand = isZh
     ? is40Lb
       ? '41–70 lb'
       : '51–70 lb'
-    : is40Lb
-      ? '41–70 lbs'
-      : '51–70 lbs';
+    : isFr
+      ? is40Lb
+        ? '41–70 lb'
+        : '51–70 lb'
+      : is40Lb
+        ? '41–70 lbs'
+        : '51–70 lbs';
 
   const fmt = (amount: number) =>
-    isFr
-      ? formatAirlineFeeFr(amount, rawGuide.fees.currencySymbol, rawGuide.fees.currency)
-      : formatAirlineFee(amount, rawGuide.fees.currencySymbol, rawGuide.fees.currency);
+    isZh
+      ? formatAirlineFeeZh(amount, rawGuide.fees.currencySymbol, rawGuide.fees.currency)
+      : isFr
+        ? formatAirlineFeeFr(amount, rawGuide.fees.currencySymbol, rawGuide.fees.currency)
+        : formatAirlineFee(amount, rawGuide.fees.currencySymbol, rawGuide.fees.currency);
 
   const contextLabel = `${guide.name} · ${family.name} · ${regionLabel} · ${rawGuide.fees.currency}`;
   const guidePath = rawGuide.canonicalPath;
   const calculatorPath = getAirlineCalculatorPath(rawGuide);
 
+  const buildIncludedFareResult = (): AuditedMoneyCalloutResult => ({
+    airlineId: rawGuide.id,
+    airlineName: guide.name,
+    fareFamilyId: family.id,
+    fareFamilyName: family.name,
+    routeRegion: region,
+    routeRegionLabel: regionLabel,
+    currency: rawGuide.fees.currency,
+    lastVerified: guide.fees.lastVerified,
+    numbers: [],
+    isIncludedFare: true,
+    headline: isZh
+      ? `此票价已包含（${guide.name} · ${family.name} · ${regionLabel}）：随身行李（上方行李架）与第 1 件托运行李均已包含在内。`
+      : isFr
+        ? `Inclus dans ce tarif (${guide.name} · ${family.name} · ${regionLabel}) : bagage de cabine en coffre et 1er bagage enregistré sont tous deux compris.`
+        : `Included on this fare (${guide.name} · ${family.name} · ${regionLabel}): overhead carry-on and 1st checked bag are both included.`,
+    contextLabel,
+    guidePath,
+    calculatorPath
+  });
+
   if (input.context === 'personal-item-oversize') {
     if (family.carryOnAllowed && carryOnFee === 0 && firstCheckedFee === 0) {
-      return null;
+      return buildIncludedFareResult();
     }
 
     if (!family.carryOnAllowed && carryOnFee > 0) {
@@ -140,9 +215,11 @@ export function buildAuditedMoneyCallout(
         ...(firstCheckedFee > 0 ? [firstCheckedFee] : []),
         ...(overweightFee > 0 ? [overweightFee] : [])
       ];
-      const headline = isFr
-        ? `Trop grand pour le gabarit gratuit sous le siège — passer en cabine ou à la porte coûte ${fmt(carryOnFee)}${firstCheckedFee > 0 ? `, le 1er bagage enregistré coûte ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} si surpoids ${overweightBand})` : ''}.`
-        : `Too big for the free underseat sizer — overhead carry-on or gate check runs ${fmt(carryOnFee)}${firstCheckedFee > 0 ? `, 1st checked bag is ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} if overweight ${overweightBand})` : ''}.`;
+      const headline = isZh
+        ? `超出免费座椅下方个人物品测量框 — 改带登机箱或在登机口托运需 ${fmt(carryOnFee)}${firstCheckedFee > 0 ? `，第 1 件托运行李为 ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? `（如超重 ${overweightBand} 加收 +${fmt(overweightFee)}）` : ''}。`
+        : isFr
+          ? `Trop grand pour le gabarit gratuit sous le siège — passer en cabine ou à la porte coûte ${fmt(carryOnFee)}${firstCheckedFee > 0 ? `, le 1er bagage enregistré coûte ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} si surpoids ${overweightBand})` : ''}.`
+          : `Too big for the free underseat sizer — overhead carry-on or gate check runs ${fmt(carryOnFee)}${firstCheckedFee > 0 ? `, 1st checked bag is ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} if overweight ${overweightBand})` : ''}.`;
       return {
         airlineId: rawGuide.id,
         airlineName: guide.name,
@@ -162,9 +239,11 @@ export function buildAuditedMoneyCallout(
 
     if (!family.carryOnAllowed && firstCheckedFee > 0) {
       const numbers = [firstCheckedFee, ...(overweightFee > 0 ? [overweightFee] : [])];
-      const headline = isFr
-        ? `Aucun bagage de cabine gratuit inclus — enregistrer ce sac hors gabarit coûte ${fmt(firstCheckedFee)} pour un 1er bagage${overweightFee > 0 ? ` (+${fmt(overweightFee)} si surpoids ${overweightBand})` : ''}.`
-        : `Free overhead carry-on is excluded — checking an oversize bag costs ${fmt(firstCheckedFee)} for a 1st checked bag${overweightFee > 0 ? ` (+${fmt(overweightFee)} if overweight ${overweightBand})` : ''}.`;
+      const headline = isZh
+        ? `此票价不含免费头顶随身行李 — 超出个人物品尺寸改作第 1 件托运行李需 ${fmt(firstCheckedFee)}${overweightFee > 0 ? `（如超重 ${overweightBand} 加收 +${fmt(overweightFee)}）` : ''}。`
+        : isFr
+          ? `Aucun bagage de cabine gratuit inclus — enregistrer ce sac hors gabarit coûte ${fmt(firstCheckedFee)} pour un 1er bagage${overweightFee > 0 ? ` (+${fmt(overweightFee)} si surpoids ${overweightBand})` : ''}.`
+          : `Free overhead carry-on is excluded — checking an oversize bag costs ${fmt(firstCheckedFee)} for a 1st checked bag${overweightFee > 0 ? ` (+${fmt(overweightFee)} if overweight ${overweightBand})` : ''}.`;
       return {
         airlineId: rawGuide.id,
         airlineName: guide.name,
@@ -188,9 +267,11 @@ export function buildAuditedMoneyCallout(
         ...(firstCheckedFee > 0 ? [firstCheckedFee] : []),
         ...(overweightFee > 0 ? [overweightFee] : [])
       ];
-      const headline = isFr
-        ? `Dépasse le gabarit gratuit sous le siège — le bagage de cabine commence à ${fmt(carryOnFee)}${firstCheckedFee > 0 ? ` et le 1er bagage enregistré coûte ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} en surpoids ${overweightBand})` : ''}.`
-        : `Exceeds the free underseat box — carry-on starts at ${fmt(carryOnFee)}${firstCheckedFee > 0 ? ` and 1st checked bag is ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} overweight ${overweightBand})` : ''}.`;
+      const headline = isZh
+        ? `超出免费座椅下方尺寸框 — 随身行李起价 ${fmt(carryOnFee)}${firstCheckedFee > 0 ? `，第 1 件托运行李为 ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? `（超重 ${overweightBand} 另加 +${fmt(overweightFee)}）` : ''}。`
+        : isFr
+          ? `Dépasse le gabarit gratuit sous le siège — le bagage de cabine commence à ${fmt(carryOnFee)}${firstCheckedFee > 0 ? ` et le 1er bagage enregistré coûte ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} en surpoids ${overweightBand})` : ''}.`
+          : `Exceeds the free underseat box — carry-on starts at ${fmt(carryOnFee)}${firstCheckedFee > 0 ? ` and 1st checked bag is ${fmt(firstCheckedFee)}` : ''}${overweightFee > 0 ? ` (+${fmt(overweightFee)} overweight ${overweightBand})` : ''}.`;
       return {
         airlineId: rawGuide.id,
         airlineName: guide.name,
@@ -210,9 +291,11 @@ export function buildAuditedMoneyCallout(
 
     if (firstCheckedFee > 0) {
       const numbers = [firstCheckedFee, ...(overweightFee > 0 ? [overweightFee] : [])];
-      const headline = isFr
-        ? `Trop grand pour le gabarit gratuit sous le siège — ${family.name} inclut 1 bagage de cabine gratuit, sinon le 1er bagage enregistré coûte ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} si surpoids ${overweightBand})` : ''}.`
-        : `Too big for the free underseat sizer — ${family.name} includes 1 free overhead carry-on, or checking a 1st bag costs ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} if overweight ${overweightBand})` : ''}.`;
+      const headline = isZh
+        ? `超出免费座椅下方个人物品测量框 — ${family.name} 含 1 件免费头顶随身行李，如需托运第 1 件行李则需 ${fmt(firstCheckedFee)}${overweightFee > 0 ? `（超重 ${overweightBand} 加收 +${fmt(overweightFee)}）` : ''}。`
+        : isFr
+          ? `Trop grand pour le gabarit gratuit sous le siège — ${family.name} inclut 1 bagage de cabine gratuit, sinon le 1er bagage enregistré coûte ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} si surpoids ${overweightBand})` : ''}.`
+          : `Too big for the free underseat sizer — ${family.name} includes 1 free overhead carry-on, or checking a 1st bag costs ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} if overweight ${overweightBand})` : ''}.`;
       return {
         airlineId: rawGuide.id,
         airlineName: guide.name,
@@ -234,6 +317,9 @@ export function buildAuditedMoneyCallout(
   }
 
   if (input.context === 'personal-item-fits') {
+    if (family.carryOnAllowed && carryOnFee === 0 && firstCheckedFee === 0) {
+      return buildIncludedFareResult();
+    }
     if (carryOnFee === 0 && firstCheckedFee === 0) {
       return null;
     }
@@ -243,17 +329,22 @@ export function buildAuditedMoneyCallout(
     ];
     const partsEn: string[] = [];
     const partsFr: string[] = [];
+    const partsZh: string[] = [];
     if (carryOnFee > 0) {
       partsEn.push(`${fmt(carryOnFee)} carry-on`);
       partsFr.push(`${fmt(carryOnFee)} en cabine`);
+      partsZh.push(`${fmt(carryOnFee)} 随身行李费`);
     }
     if (firstCheckedFee > 0) {
       partsEn.push(`${fmt(firstCheckedFee)} 1st checked`);
       partsFr.push(`${fmt(firstCheckedFee)} pour le 1er bagage enregistré`);
+      partsZh.push(`${fmt(firstCheckedFee)} 第 1 件托运行李费`);
     }
-    const headline = isFr
-      ? `Conforme gratuitement sous le siège — évite ${partsFr.join(' / ')}.`
-      : `Fits free underseat — avoids ${partsEn.join(' / ')} bag fees.`;
+    const headline = isZh
+      ? `符合免费座椅下方个人物品标准 — 可省下 ${partsZh.join(' / ')}。`
+      : isFr
+        ? `Conforme gratuitement sous le siège — évite ${partsFr.join(' / ')}.`
+        : `Fits free underseat — avoids ${partsEn.join(' / ')} bag fees.`;
     return {
       airlineId: rawGuide.id,
       airlineName: guide.name,
@@ -278,6 +369,9 @@ export function buildAuditedMoneyCallout(
       overweightFee > 0;
 
     if (input.outfitPackMode === 'TWO_BAG_SPLIT') {
+      if (family.carryOnAllowed && firstCheckedFee === 0 && carryOnFee === 0 && !isCheckedOver) {
+        return buildIncludedFareResult();
+      }
       if (firstCheckedFee === 0 && carryOnFee === 0 && !isCheckedOver) {
         return null;
       }
@@ -286,9 +380,11 @@ export function buildAuditedMoneyCallout(
         ...(firstCheckedFee > 0 ? [firstCheckedFee] : []),
         ...(overweightFee > 0 ? [overweightFee] : [])
       ];
-      const headline = isFr
-        ? `Mode cabine + soute sur ${guide.name} (${family.name}) : ${carryOnFee > 0 ? `cabine dès ${fmt(carryOnFee)} · ` : family.carryOnAllowed ? 'cabine incluse · ' : 'article personnel seul en cabine · '}1er bagage enregistré ${firstCheckedFee === 0 ? 'Inclus (0 $)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · surpoids (${checkedCapLbs} lb / ${checkedCapKg} kg) +${fmt(overweightFee)}` : ''}.`
-        : `Carry-on + checked split on ${guide.name} (${family.name}): ${carryOnFee > 0 ? `carry-on from ${fmt(carryOnFee)} · ` : family.carryOnAllowed ? 'carry-on included · ' : 'personal item only in cabin · '}1st checked bag ${firstCheckedFee === 0 ? 'Included ($0)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · overweight (${checkedCapLbs} lb / ${checkedCapKg} kg) +${fmt(overweightFee)}` : ''}.`;
+      const headline = isZh
+        ? `${guide.name}（${family.name}）随身+托运分装参考：${carryOnFee > 0 ? `随身行李 ${fmt(carryOnFee)} 起 · ` : family.carryOnAllowed ? '随身行李已包含 · ' : '客舱仅限免费个人物品 · '}第 1 件托运行李 ${firstCheckedFee === 0 ? '已包含（CA$0）' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · 超重（超过 ${checkedCapLbs} lb / ${checkedCapKg} kg）+${fmt(overweightFee)}` : ''}。`
+        : isFr
+          ? `Mode cabine + soute sur ${guide.name} (${family.name}) : ${carryOnFee > 0 ? `cabine dès ${fmt(carryOnFee)} · ` : family.carryOnAllowed ? 'cabine incluse · ' : 'article personnel seul en cabine · '}1er bagage enregistré ${firstCheckedFee === 0 ? 'Inclus (0 $)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · surpoids (${checkedCapLbs} lb / ${checkedCapKg} kg) +${fmt(overweightFee)}` : ''}.`
+          : `Carry-on + checked split on ${guide.name} (${family.name}): ${carryOnFee > 0 ? `carry-on from ${fmt(carryOnFee)} · ` : family.carryOnAllowed ? 'carry-on included · ' : 'personal item only in cabin · '}1st checked bag ${firstCheckedFee === 0 ? 'Included ($0)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · overweight (${checkedCapLbs} lb / ${checkedCapKg} kg) +${fmt(overweightFee)}` : ''}.`;
       return {
         airlineId: rawGuide.id,
         airlineName: guide.name,
@@ -307,6 +403,9 @@ export function buildAuditedMoneyCallout(
     }
 
     // CARRY_ON_ONLY mode
+    if (family.carryOnAllowed && carryOnFee === 0 && firstCheckedFee === 0) {
+      return buildIncludedFareResult();
+    }
     if (carryOnFee === 0 && firstCheckedFee === 0 && !input.outfitOverVolume) {
       return null;
     }
@@ -318,9 +417,11 @@ export function buildAuditedMoneyCallout(
         ...(overweightFee > 0 ? [overweightFee] : [])
       ];
       if (numbers.length === 0) return null;
-      const headline = isFr
-        ? `${family.name} n’inclut pas la valise en coffre gratuitement : ${carryOnFee > 0 ? `cabine dès ${fmt(carryOnFee)} · ` : ''}1er bagage enregistré ${firstCheckedFee === 0 ? 'Inclus (0 $)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · surpoids (${overweightBand}) +${fmt(overweightFee)}` : ''}.`
-        : `${family.name} does not include a free overhead roller: ${carryOnFee > 0 ? `carry-on from ${fmt(carryOnFee)} · ` : ''}1st checked bag ${firstCheckedFee === 0 ? 'Included ($0)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · overweight (${overweightBand}) +${fmt(overweightFee)}` : ''}.`;
+      const headline = isZh
+        ? `${family.name} 不含免费头顶随身行李箱：${carryOnFee > 0 ? `随身行李 ${fmt(carryOnFee)} 起 · ` : ''}第 1 件托运行李 ${firstCheckedFee === 0 ? '已包含' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · 超重（${overweightBand}）+${fmt(overweightFee)}` : ''}。`
+        : isFr
+          ? `${family.name} n’inclut pas la valise en coffre gratuitement : ${carryOnFee > 0 ? `cabine dès ${fmt(carryOnFee)} · ` : ''}1er bagage enregistré ${firstCheckedFee === 0 ? 'Inclus (0 $)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · surpoids (${overweightBand}) +${fmt(overweightFee)}` : ''}.`
+          : `${family.name} does not include a free overhead roller: ${carryOnFee > 0 ? `carry-on from ${fmt(carryOnFee)} · ` : ''}1st checked bag ${firstCheckedFee === 0 ? 'Included ($0)' : fmt(firstCheckedFee)}${overweightFee > 0 ? ` · overweight (${overweightBand}) +${fmt(overweightFee)}` : ''}.`;
       return {
         airlineId: rawGuide.id,
         airlineName: guide.name,
@@ -341,12 +442,16 @@ export function buildAuditedMoneyCallout(
     if (firstCheckedFee > 0) {
       const numbers = [firstCheckedFee, ...(overweightFee > 0 ? [overweightFee] : [])];
       const headline = input.outfitOverVolume
-        ? isFr
-          ? `Le volume cabine déborde : passer à un 1er bagage enregistré coûte ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} au-dessus de ${checkedCapLbs} lb / ${checkedCapKg} kg)` : ''}.`
-          : `Carry-on volume exceeds capacity: checking a 1st bag runs ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} above ${checkedCapLbs} lbs / ${checkedCapKg} kg)` : ''}.`
-        : isFr
-          ? `Tout garder en bagage de cabine inclus évite ${fmt(firstCheckedFee)} pour un 1er bagage enregistré${overweightFee > 0 ? ` (et +${fmt(overweightFee)} en surpoids ${overweightBand})` : ''}.`
-          : `Keeping this load inside your included carry-on avoids ${fmt(firstCheckedFee)} for a 1st checked bag${overweightFee > 0 ? ` (and +${fmt(overweightFee)} overweight ${overweightBand})` : ''}.`;
+        ? isZh
+          ? `随身行李箱容积已超出：改为托运第 1 件行李费用为 ${fmt(firstCheckedFee)}${overweightFee > 0 ? `（超过 ${checkedCapLbs} lb / ${checkedCapKg} kg 另加 +${fmt(overweightFee)}）` : ''}。`
+          : isFr
+            ? `Le volume cabine déborde : passer à un 1er bagage enregistré coûte ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} au-dessus de ${checkedCapLbs} lb / ${checkedCapKg} kg)` : ''}.`
+            : `Carry-on volume exceeds capacity: checking a 1st bag runs ${fmt(firstCheckedFee)}${overweightFee > 0 ? ` (+${fmt(overweightFee)} above ${checkedCapLbs} lbs / ${checkedCapKg} kg)` : ''}.`
+        : isZh
+          ? `将衣物全数装入已包含的随身行李箱，可省下第 1 件托运行李费 ${fmt(firstCheckedFee)}${overweightFee > 0 ? `（超重 ${overweightBand} 费率为 +${fmt(overweightFee)}）` : ''}。`
+          : isFr
+            ? `Tout garder en bagage de cabine inclus évite ${fmt(firstCheckedFee)} pour un 1er bagage enregistré${overweightFee > 0 ? ` (et +${fmt(overweightFee)} en surpoids ${overweightBand})` : ''}.`
+            : `Keeping this load inside your included carry-on avoids ${fmt(firstCheckedFee)} for a 1st checked bag${overweightFee > 0 ? ` (and +${fmt(overweightFee)} overweight ${overweightBand})` : ''}.`;
       return {
         airlineId: rawGuide.id,
         airlineName: guide.name,
@@ -368,6 +473,15 @@ export function buildAuditedMoneyCallout(
   }
 
   // fee-calculator context
+  if (
+    family.carryOnAllowed &&
+    carryOnFee === 0 &&
+    firstCheckedFee === 0 &&
+    ((input.checkedCount ?? 0) < 2 || secondCheckedFee === 0)
+  ) {
+    return buildIncludedFareResult();
+  }
+
   if (
     carryOnFee === 0 &&
     firstCheckedFee === 0 &&
@@ -397,8 +511,16 @@ export function buildAuditedMoneyCallout(
         ? 'cabine incluse (0 $)'
         : 'aucun bagage de cabine gratuit (article personnel seul)';
 
+  const carryOnLabelZh =
+    carryOnFee > 0
+      ? `随身行李 ${fmt(carryOnFee)}`
+      : family.carryOnAllowed
+        ? '随身行李已包含（免费）'
+        : '不含免费头顶随身行李（仅限个人物品）';
+
   const firstLabelEn = firstCheckedFee === 0 ? 'Included ($0)' : fmt(firstCheckedFee);
   const firstLabelFr = firstCheckedFee === 0 ? 'Inclus (0 $)' : fmt(firstCheckedFee);
+  const firstLabelZh = firstCheckedFee === 0 ? '已包含（免费）' : fmt(firstCheckedFee);
   const secondPartEn =
     (input.checkedCount ?? 0) >= 2
       ? ` · 2nd checked ${secondCheckedFee === 0 ? 'Included ($0)' : fmt(secondCheckedFee)}`
@@ -406,6 +528,10 @@ export function buildAuditedMoneyCallout(
   const secondPartFr =
     (input.checkedCount ?? 0) >= 2
       ? ` · 2e enregistré ${secondCheckedFee === 0 ? 'Inclus (0 $)' : fmt(secondCheckedFee)}`
+      : '';
+  const secondPartZh =
+    (input.checkedCount ?? 0) >= 2
+      ? ` · 第 2 件托运 ${secondCheckedFee === 0 ? '已包含（免费）' : fmt(secondCheckedFee)}`
       : '';
   const overweightPartEn =
     overweightFee > 0
@@ -415,10 +541,16 @@ export function buildAuditedMoneyCallout(
     overweightFee > 0
       ? ` · surpoids (plafond ${checkedCapLbs} lb / ${checkedCapKg} kg) +${fmt(overweightFee)}`
       : '';
+  const overweightPartZh =
+    overweightFee > 0
+      ? ` · 超重费（上限 ${checkedCapLbs} lb / ${checkedCapKg} kg）+${fmt(overweightFee)}`
+      : '';
 
-  const headline = isFr
-    ? `${carryOnLabelFr} · 1er enregistré ${firstLabelFr}${secondPartFr}${overweightPartFr}.`
-    : `${carryOnLabelEn} · 1st checked ${firstLabelEn}${secondPartEn}${overweightPartEn}.`;
+  const headline = isZh
+    ? `${carryOnLabelZh} · 第 1 件托运行李 ${firstLabelZh}${secondPartZh}${overweightPartZh}。`
+    : isFr
+      ? `${carryOnLabelFr} · 1er enregistré ${firstLabelFr}${secondPartFr}${overweightPartFr}.`
+      : `${carryOnLabelEn} · 1st checked ${firstLabelEn}${secondPartEn}${overweightPartEn}.`;
 
   return {
     airlineId: rawGuide.id,

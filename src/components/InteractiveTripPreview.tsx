@@ -37,6 +37,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit } from '../i18n/appFr';
 import { localizeFareFamily, translateBagFeeResult } from '../i18n/airlinesFr';
 import { TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { TRIAL_TERMS_EXACT_ZH } from '../i18n/faqZh';
 import { useAuth } from '../context/AuthContext';
 
 export interface TripPreviewConfig {
@@ -59,15 +60,15 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
   onSaveAndCreateAccount,
   onOpenTripCreator
 }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
   const { user } = useAuth();
   // Input fields
-  const [originCity, setOriginCity] = useState('Toronto (YYZ)');
-  const [destinationCity, setDestinationCity] = useState(isFr ? 'Londres (LHR)' : 'London (LHR)');
+  const [originCity, setOriginCity] = useState(isZh ? '多伦多 (YYZ)' : 'Toronto (YYZ)');
+  const [destinationCity, setDestinationCity] = useState(isZh ? '伦敦 (LHR)' : isFr ? 'Londres (LHR)' : 'London (LHR)');
   const [destinationCountry, setDestinationCountry] = useState<string | undefined>('United Kingdom');
   const [selectedAirline, setSelectedAirline] = useState('Air Canada');
   const [selectedRouteRegion, setSelectedRouteRegion] = useState<BaggageRouteRegion>(() =>
-    deriveRouteRegionFromTrip('Toronto (YYZ)', isFr ? 'Londres (LHR)' : 'London (LHR)', 'United Kingdom')
+    deriveRouteRegionFromTrip('Toronto (YYZ)', 'London (LHR)', 'United Kingdom')
   );
   const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>('');
   const [departureDate, setDepartureDate] = useState(() => {
@@ -248,20 +249,26 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
           <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-purple-900/60 border border-purple-400/40 text-[11px] font-black uppercase tracking-wider text-purple-200">
             <Sparkles className="w-3.5 h-3.5 text-purple-300" />
             <span>
-              {isFr
-                ? 'Aperçu interactif de voyage · Testez avant de vous inscrire'
-                : 'Interactive Trip Preview · Test Before You Sign Up'}
+              {isZh
+                ? '互动行程预览 · 注册前先试用'
+                : isFr
+                  ? 'Aperçu interactif de voyage · Testez avant de vous inscrire'
+                  : 'Interactive Trip Preview · Test Before You Sign Up'}
             </span>
           </div>
           <h2 className="text-2xl sm:text-4xl font-black text-white tracking-tight">
-            {isFr
-              ? 'Voyez les règles exactes et les frais estimés de votre compagnie aérienne'
-              : "See Your Airline's Exact Baggage Rules & Estimated Fees"}
+            {isZh
+              ? '即时查看所选航司的行李规定与预估费用'
+              : isFr
+                ? 'Voyez les règles exactes et les frais estimés de votre compagnie aérienne'
+                : "See Your Airline's Exact Baggage Rules & Estimated Fees"}
           </h2>
           <p className="text-sm sm:text-base text-slate-300 leading-relaxed">
-            {isFr
-              ? 'Entrez les détails de votre vol ci-dessous pour consulter les dimensions de bagage de cabine, les franchises de bagages enregistrés et les frais estimés selon les grilles publiées en 2026.'
-              : 'Enter your flight details below to get instant carry-on dimensions, checked luggage allowances, and estimated fees from published 2026 airline tables.'}
+            {isZh
+              ? '在下方输入您的航班信息，即可按 2026 年公开航司费率表立即查询随身行李尺寸、托运行李限额与预估费用。'
+              : isFr
+                ? 'Entrez les détails de votre vol ci-dessous pour consulter les dimensions de bagage de cabine, les franchises de bagages enregistrés et les frais estimés selon les grilles publiées en 2026.'
+                : 'Enter your flight details below to get instant carry-on dimensions, checked luggage allowances, and estimated fees from published 2026 airline tables.'}
           </p>
         </div>
 
@@ -275,8 +282,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             {/* 1. Departure */}
             <div>
               <AirportCitySearchInput
-                label={isFr ? 'Ville / aéroport de départ' : 'Departure City / Airport'}
-                placeholder={isFr ? 'ex. Toronto (YYZ)' : 'e.g. Toronto (YYZ)'}
+                label={isZh ? '出发城市 / 机场' : isFr ? 'Ville / aéroport de départ' : 'Departure City / Airport'}
+                placeholder={isZh ? '例如：多伦多 (YYZ)' : isFr ? 'ex. Toronto (YYZ)' : 'e.g. Toronto (YYZ)'}
                 value={originCity}
                 onChange={(city) => {
                   setOriginCity(city);
@@ -293,8 +300,8 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             {/* 2. Destination */}
             <div>
               <AirportCitySearchInput
-                label={isFr ? 'Ville / aéroport de destination' : 'Destination City / Airport'}
-                placeholder={isFr ? 'ex. Londres (LHR)' : 'e.g. London (LHR)'}
+                label={isZh ? '目的地城市 / 机场' : isFr ? 'Ville / aéroport de destination' : 'Destination City / Airport'}
+                placeholder={isZh ? '例如：伦敦 (LHR)' : isFr ? 'ex. Londres (LHR)' : 'e.g. London (LHR)'}
                 value={destinationCity}
                 countryValue={destinationCountry}
                 onChange={(city, country) => {
@@ -311,13 +318,19 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
             </div>
 
             {/* 3. Airline Selector (55 active airlines + 1 archived) */}
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="preview-airline-select"
                 className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
               >
                 <Plane className="w-3.5 h-3.5 text-purple-400" />
-                <span>{isFr ? 'Compagnie aérienne (55 actives · 1 archivée)' : 'Airline (55 Active · 1 Archived)'}</span>
+                <span>
+                  {isZh
+                    ? '航空公司（55 家在营 · 1 家归档）'
+                    : isFr
+                      ? 'Compagnie aérienne (55 actives · 1 archivée)'
+                      : 'Airline (55 Active · 1 Archived)'}
+                </span>
               </label>
               <select
                 id="preview-airline-select"
@@ -334,60 +347,71 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   }
                   trackEvent('trip_preview_started', { field: 'airline', value: nextName });
                 }}
-                className="w-full h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+                className="w-full min-w-0 h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
               >
                 {sortedAirlines.map((a) => (
                   <option key={a.airlineId} value={a.airlineName} className="bg-slate-900 text-white">
-                    {a.airlineName} ({a.currency}){isArchivedAirlineGuide({ id: a.airlineId }) ? (isFr ? ' — Archivée (2 mai 2026)' : ' — Archived (May 2, 2026)') : ''}
+                    {a.airlineName} ({a.currency})
+                    {isArchivedAirlineGuide({ id: a.airlineId })
+                      ? isZh
+                        ? ' — 已归档（2026年5月2日）'
+                        : isFr
+                          ? ' — Archivée (2 mai 2026)'
+                          : ' — Archived (May 2, 2026)'
+                      : ''}
                   </option>
                 ))}
               </select>
             </div>
 
             {/* 4. Fare Family Selector */}
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="preview-fare-family-select"
                 className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
               >
                 <Ticket className="w-3.5 h-3.5 text-purple-400" />
-                <span>{isFr ? 'Famille tarifaire / catégorie' : 'Fare Family / Ticket Tier'}</span>
+                <span>{isZh ? '票价系列 / 舱位等级' : isFr ? 'Famille tarifaire / catégorie' : 'Fare Family / Ticket Tier'}</span>
               </label>
               <select
                 id="preview-fare-family-select"
                 value={activeFareFamily?.id || selectedFareFamilyId}
                 onChange={(e) => setSelectedFareFamilyId(e.target.value)}
-                className="w-full h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+                className="w-full min-w-0 h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
               >
                 {fareFamilies.map((fam) => (
                   <option key={fam.id} value={fam.id} className="bg-slate-900 text-white">
-                    {fam.name} {fam.isDefault ? '(Standard)' : ''} —{' '}
-                    {isFr
+                    {fam.name} {fam.isDefault ? (isZh ? '（标准）' : '(Standard)') : ''} —{' '}
+                    {isZh
                       ? fam.includedCheckedBags > 0
-                        ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
-                        : '0 enregistré inclus'
-                      : fam.includedCheckedBags > 0
-                        ? `${fam.includedCheckedBags} checked included`
-                        : '0 checked included'}
+                        ? `免费含 ${fam.includedCheckedBags} 件托运`
+                        : '不含免费托运'
+                      : isFr
+                        ? fam.includedCheckedBags > 0
+                          ? `${fam.includedCheckedBags} enregistré${fam.includedCheckedBags > 1 ? 's' : ''} inclus`
+                          : '0 enregistré inclus'
+                        : fam.includedCheckedBags > 0
+                          ? `${fam.includedCheckedBags} checked included`
+                          : '0 checked included'}
                   </option>
                 ))}
               </select>
             </div>
 
             {/* 5. Route Region Selector */}
-            <div>
+            <div className="min-w-0">
               <label
                 htmlFor="preview-route-region-select"
                 className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
               >
                 <Globe className="w-3.5 h-3.5 text-purple-400" />
-                <span>{isFr ? 'Région de la liaison' : 'Route Region'}</span>
+                <span>{isZh ? '航线区域' : isFr ? 'Région de la liaison' : 'Route Region'}</span>
               </label>
               <select
                 id="preview-route-region-select"
                 value={selectedRouteRegion}
                 onChange={(e) => setSelectedRouteRegion(e.target.value as BaggageRouteRegion)}
-                className="w-full h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
+                className="w-full min-w-0 h-11 px-3.5 rounded-xl bg-slate-900 border border-slate-700 text-white text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-purple-500 cursor-pointer"
               >
                 {ALL_CALCULATOR_REGIONS.map((reg) => (
                   <option key={reg} value={reg} className="bg-slate-900 text-white">
@@ -404,7 +428,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center gap-1.5"
               >
                 <Calendar className="w-3.5 h-3.5 text-purple-400" />
-                <span>{isFr ? 'Date de départ' : 'Departure Date'}</span>
+                <span>{isZh ? '出发日期' : isFr ? 'Date de départ' : 'Departure Date'}</span>
               </label>
               <input
                 id="preview-departure-date"
@@ -431,7 +455,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Users className="w-3.5 h-3.5 text-purple-400" />
-                  <span>{isFr ? 'Nombre de voyageurs' : 'Number of Travellers'}</span>
+                  <span>{isZh ? '旅客人数' : isFr ? 'Nombre de voyageurs' : 'Number of Travellers'}</span>
                 </span>
                 <span className="text-[11px] text-purple-300 font-mono font-bold">{travelersCount}</span>
               </label>
@@ -458,7 +482,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Luggage className="w-3.5 h-3.5 text-purple-400" />
-                  <span>{isFr ? 'Valises enregistrées' : 'Checked Suitcases'}</span>
+                  <span>{isZh ? '托运行李件数' : isFr ? 'Valises enregistrées' : 'Checked Suitcases'}</span>
                 </span>
                 <span className="text-[11px] text-purple-300 font-mono font-bold">{checkedCount}</span>
               </label>
@@ -485,7 +509,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
                 <span className="flex items-center gap-1.5">
                   <Briefcase className="w-3.5 h-3.5 text-purple-400" />
-                  <span>{isFr ? 'Valises de cabine' : 'Overhead Carry-On Rollers'}</span>
+                  <span>{isZh ? '头顶随身行李箱' : isFr ? 'Valises de cabine' : 'Overhead Carry-On Rollers'}</span>
                 </span>
                 <span className="text-[11px] text-purple-300 font-mono font-bold">{carryOnCount}</span>
               </label>
@@ -510,15 +534,17 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
 
           <div className="flex items-center justify-between flex-wrap gap-3 pt-2">
             <span className="text-xs text-slate-400">
-              {isFr
-                ? 'Barèmes publiés de 2026 (tables hors ligne statiques — aucun flux tarifaire en direct)'
-                : 'Built from static published 2026 airline baggage tables (offline reference — no live tariff feed)'}
+              {isZh
+                ? '基于 2026 年公开静态航司费率表测算（离线参考 — 非实时联网运价）'
+                : isFr
+                  ? 'Barèmes publiés de 2026 (tables hors ligne statiques — aucun flux tarifaire en direct)'
+                  : 'Built from static published 2026 airline baggage tables (offline reference — no live tariff feed)'}
             </span>
             <button
               type="submit"
               className="px-6 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white font-black text-xs flex items-center gap-2 shadow-lg shadow-purple-600/30 transition-all cursor-pointer"
             >
-              <span>{isFr ? 'Actualiser les franchises et frais' : 'Refresh Allowance & Fee Preview'}</span>
+              <span>{isZh ? '刷新行李额度与费用预览' : isFr ? 'Actualiser les franchises et frais' : 'Refresh Allowance & Fee Preview'}</span>
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -548,22 +574,26 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   </div>
                   <div className="flex items-center gap-2 text-xs text-slate-300 mt-1 flex-wrap">
                     <span className="font-semibold text-purple-300">
-                      {originCity || (isFr ? 'Départ' : 'Departure')} → {destinationCity || (isFr ? 'Destination' : 'Destination')}
+                      {originCity || (isZh ? '出发地' : isFr ? 'Départ' : 'Departure')} → {destinationCity || (isZh ? '目的地' : isFr ? 'Destination' : 'Destination')}
                     </span>
                     <span>·</span>
-                    <span>{departureDate || (isFr ? 'À venir' : 'Upcoming')}</span>
+                    <span>{departureDate || (isZh ? '即将出发' : isFr ? 'À venir' : 'Upcoming')}</span>
                     <span>·</span>
                     <span>
                       {travelersCount}{' '}
-                      {isFr
-                        ? (travelersCount === 1 ? 'voyageur' : 'voyageurs')
-                        : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
+                      {isZh
+                        ? '位旅客'
+                        : isFr
+                          ? (travelersCount === 1 ? 'voyageur' : 'voyageurs')
+                          : (travelersCount === 1 ? 'Traveler' : 'Travelers')}
                     </span>
                     <span>·</span>
                     <span>
-                      {isFr
-                        ? `${checkedCount} enregistré${checkedCount > 1 ? 's' : ''}, ${carryOnCount} cabine`
-                        : `${checkedCount} Checked, ${carryOnCount} Carry-On`}
+                      {isZh
+                        ? `${checkedCount} 件托运，${carryOnCount} 件随身`
+                        : isFr
+                          ? `${checkedCount} enregistré${checkedCount > 1 ? 's' : ''}, ${carryOnCount} cabine`
+                          : `${checkedCount} Checked, ${carryOnCount} Carry-On`}
                     </span>
                   </div>
                 </div>
@@ -572,7 +602,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               {/* Fee total callout */}
               <div className="text-right">
                 <div className="text-[10px] font-black uppercase tracking-wider text-purple-300">
-                  {isFr ? 'Frais de bagages estimés' : 'Estimated Baggage Fees'}
+                  {isZh ? '预估行李费用' : isFr ? 'Frais de bagages estimés' : 'Estimated Baggage Fees'}
                 </div>
                 <div className="text-2xl font-black text-white tabular-nums">
                   {feeResult.totalEstimatedFeeFormatted}
@@ -582,15 +612,15 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 )}
                 <div className="text-[11px] text-slate-400">
                   {feeResult.totalEstimatedFee === 0
-                    ? (isFr ? '✓ Inclus dans la franchise du tarif' : '✓ Included in selected fare & route')
-                    : (isFr ? 'Selon les frais publiés par liaison et tarif' : 'Based on published fare & route fees')}
+                    ? (isZh ? '✓ 所选票价与航线已含' : isFr ? '✓ Inclus dans la franchise du tarif' : '✓ Included in selected fare & route')
+                    : (isZh ? '根据公开票价与航线费率估算' : isFr ? 'Selon les frais publiés par liaison et tarif' : 'Based on published fare & route fees')}
                 </div>
               </div>
             </div>
 
             {feeResult.feeNotes && (
               <div className="px-4 py-2.5 rounded-xl bg-slate-800/70 border border-slate-700/80 text-xs text-slate-300">
-                <strong className="text-purple-300">{isFr ? 'Règle tarifaire :' : 'Fare & route rule:'}</strong>{' '}
+                <strong className="text-purple-300">{isZh ? '票价与航线说明：' : isFr ? 'Règle tarifaire :' : 'Fare & route rule:'}</strong>{' '}
                 {feeResult.feeNotes}
               </div>
             )}
@@ -602,20 +632,20 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <div className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase text-purple-400 flex items-center gap-1.5">
-                    <Briefcase className="w-4 h-4" /> {isFr ? 'Limites en cabine' : 'Carry-On Limits'}
+                    <Briefcase className="w-4 h-4" /> {isZh ? '随身行李限额' : isFr ? 'Limites en cabine' : 'Carry-On Limits'}
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-950 text-purple-300 border border-purple-800 font-bold">
-                    {isFr ? 'Gabarit' : 'Sizer Rule'}
+                    {isZh ? '尺寸框规则' : isFr ? 'Gabarit' : 'Sizer Rule'}
                   </span>
                 </div>
                 <div className="text-base font-black text-white">
                   {airlineLimit.carryOnLimit}
                 </div>
                 <p className="text-xs text-slate-400">
-                  <strong>{isFr ? 'Limite de poids :' : 'Weight Limit:'}</strong> {airlineLimit.carryOnWeightLimit}
+                  <strong>{isZh ? '限重规定：' : isFr ? 'Limite de poids :' : 'Weight Limit:'}</strong> {airlineLimit.carryOnWeightLimit}
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  <strong>{isFr ? 'Article personnel :' : 'Personal Item:'}</strong> {airlineLimit.personalLimit}
+                  <strong>{isZh ? '个人物品：' : isFr ? 'Article personnel :' : 'Personal Item:'}</strong> {airlineLimit.personalLimit}
                 </p>
               </div>
 
@@ -623,22 +653,24 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <div className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase text-purple-400 flex items-center gap-1.5">
-                    <Luggage className="w-4 h-4" /> {isFr ? 'Bagages enregistrés' : 'Checked Luggage'}
+                    <Luggage className="w-4 h-4" /> {isZh ? '托运行李限额' : isFr ? 'Bagages enregistrés' : 'Checked Luggage'}
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-purple-950 text-purple-300 border border-purple-800 font-bold">
-                    {isFr ? 'Plafond poids' : 'Weight Cap'}
+                    {isZh ? '重量上限' : isFr ? 'Plafond poids' : 'Weight Cap'}
                   </span>
                 </div>
                 <div className="text-base font-black text-white">
                   {checkedCapLbs} {isFr ? 'lb' : 'lbs'} ({Math.round(checkedCapLbs * 0.453592)} kg)
                 </div>
                 <p className="text-xs text-slate-400">
-                  <strong>{isFr ? 'Dimensions linéaires max. :' : 'Max Linear Size:'}</strong> {airlineLimit.checkedLimit}
+                  <strong>{isZh ? '最大线性尺寸：' : isFr ? 'Dimensions linéaires max. :' : 'Max Linear Size:'}</strong> {airlineLimit.checkedLimit}
                 </p>
                 <p className="text-[11px] text-slate-400">
-                  {isFr
-                    ? `Des frais d’excédent s’appliquent au-delà de ${checkedCapLbs} lb (${(checkedCapLbs * 0.45359237).toFixed(1)} kg) — à partir de ${checkedCapLbs + 1} lb.`
-                    : `Overweight charge applies above ${checkedCapLbs} lbs (${(checkedCapLbs * 0.45359237).toFixed(1)} kg) — starting at ${checkedCapLbs + 1} lbs.`}
+                  {isZh
+                    ? `超过 ${checkedCapLbs} lb（${(checkedCapLbs * 0.45359237).toFixed(1)} kg）即产生超重费 — 从 ${checkedCapLbs + 1} lb 起计收。`
+                    : isFr
+                      ? `Des frais d’excédent s’appliquent au-delà de ${checkedCapLbs} lb (${(checkedCapLbs * 0.45359237).toFixed(1)} kg) — à partir de ${checkedCapLbs + 1} lb.`
+                      : `Overweight charge applies above ${checkedCapLbs} lbs (${(checkedCapLbs * 0.45359237).toFixed(1)} kg) — starting at ${checkedCapLbs + 1} lbs.`}
                 </p>
               </div>
 
@@ -646,27 +678,31 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <div className="p-5 rounded-2xl bg-slate-800/80 border border-slate-700/80 space-y-2">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-black uppercase text-amber-400 flex items-center gap-1.5">
-                    <AlertTriangle className="w-4 h-4" /> {isFr ? 'Conseils d’embarquement' : 'Gate Readiness Intel'}
+                    <AlertTriangle className="w-4 h-4" /> {isZh ? '登机与安检提示' : isFr ? 'Conseils d’embarquement' : 'Gate Readiness Intel'}
                   </span>
                   <span className="text-[10px] px-2 py-0.5 rounded-md bg-amber-950 text-amber-300 border border-amber-800 font-bold">
-                    {isFr ? 'Contrôle sûreté' : 'Security Guard'}
+                    {isZh ? '安检规范' : isFr ? 'Contrôle sûreté' : 'Security Guard'}
                   </span>
                 </div>
                 <ul className="text-xs text-slate-300 space-y-1">
                   <li className="flex items-start gap-1.5">
                     <span className="text-amber-400 font-bold">·</span>
                     <span>
-                      {isFr
-                        ? 'Les liquides de plus de 3,4 oz liq. (100 mL) doivent voyager en bagage enregistré.'
-                        : 'Liquids over 3.4 oz (100ml) must pack in checked luggage.'}
+                      {isZh
+                        ? '超过 3.4 oz（100 mL）的液体容器须放入托运行李。'
+                        : isFr
+                          ? 'Les liquides de plus de 3,4 oz liq. (100 mL) doivent voyager en bagage enregistré.'
+                          : 'Liquids over 3.4 oz (100ml) must pack in checked luggage.'}
                     </span>
                   </li>
                   <li className="flex items-start gap-1.5">
                     <span className="text-amber-400 font-bold">·</span>
                     <span>
-                      {isFr
-                        ? 'Le poids à vide (tare) moyen est de 5,5 à 7,0 lb en cabine et 8,5 à 10,5 lb en soute.'
-                        : 'Empty suitcase tare averages 5.5–7.0 lbs for carry-ons and 8.5–10.5 lbs for checked bags.'}
+                      {isZh
+                        ? '空箱自重（皮重）参考：随身箱约 5.5–7.0 lb，托运箱约 8.5–10.5 lb。'
+                        : isFr
+                          ? 'Le poids à vide (tare) moyen est de 5,5 à 7,0 lb en cabine et 8,5 à 10,5 lb en soute.'
+                          : 'Empty suitcase tare averages 5.5–7.0 lbs for carry-ons and 8.5–10.5 lbs for checked bags.'}
                     </span>
                   </li>
                   {airlineLimit.notes && (
@@ -685,9 +721,11 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               <span className="flex items-center gap-1.5">
                 <ShieldCheck className="w-4 h-4 text-emerald-400" />
                 <span>
-                  {isFr
-                    ? 'Grilles tarifaires publiées · Vérifiez toujours lors de la réservation'
-                    : 'Published airline fee tables · Always confirm at booking'}
+                  {isZh
+                    ? '基于公开航司费率表 · 订票时请务必向承运航司复核'
+                    : isFr
+                      ? 'Grilles tarifaires publiées · Vérifiez toujours lors de la réservation'
+                      : 'Published airline fee tables · Always confirm at booking'}
                 </span>
               </span>
               {airlineRecord.officialBaggagePageUrl && (
@@ -698,9 +736,11 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                   className="text-purple-400 hover:text-purple-300 flex items-center gap-1 underline decoration-dotted"
                 >
                   <span>
-                    {isFr
-                      ? `Politique officielle des bagages — ${airlineRecord.airlineName}`
-                      : `Official ${airlineRecord.airlineName} baggage policy`}
+                    {isZh
+                      ? `${airlineRecord.airlineName} 官方行李政策`
+                      : isFr
+                        ? `Politique officielle des bagages — ${airlineRecord.airlineName}`
+                        : `Official ${airlineRecord.airlineName} baggage policy`}
                   </span>
                   <ExternalLink className="w-3 h-3" />
                 </a>
@@ -713,12 +753,14 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 <>
                   <div className="space-y-2 max-w-2xl mx-auto">
                     <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                      {isFr ? 'Enregistrez ce voyage et commencez vos bagages' : 'Save This Trip & Start Packing'}
+                      {isZh ? '保存此行程并开始打包' : isFr ? 'Enregistrez ce voyage et commencez vos bagages' : 'Save This Trip & Start Packing'}
                     </h3>
                     <p className="text-xs sm:text-sm text-purple-200 leading-relaxed">
-                      {isFr
-                        ? 'Ouvrez cet itinéraire dans votre espace GateReady connecté pour suivre vos bagages, votre liste d’articles et les règles de départ.'
-                        : 'Open this itinerary in your signed-in GateReady workspace to manage luggage weights, your packing checklist, and departure prep.'}
+                      {isZh
+                        ? '将此行程导入您的已登录 GateReady 工作台，继续管理每件行李重量、打包清单与出发准备事项。'
+                        : isFr
+                          ? 'Ouvrez cet itinéraire dans votre espace GateReady connecté pour suivre vos bagages, votre liste d’articles et les règles de départ.'
+                          : 'Open this itinerary in your signed-in GateReady workspace to manage luggage weights, your packing checklist, and departure prep.'}
                     </p>
                   </div>
                   <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
@@ -730,7 +772,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                       }}
                       className="w-full sm:w-auto h-12 px-8 rounded-2xl bg-white hover:bg-slate-100 text-purple-900 font-black text-xs sm:text-sm tracking-wide shadow-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
                     >
-                      <span>{isFr ? 'Ouvrir dans le créateur de voyage' : 'Open in Trip Creator'}</span>
+                      <span>{isZh ? '在行程创建器中打开' : isFr ? 'Ouvrir dans le créateur de voyage' : 'Open in Trip Creator'}</span>
                       <ArrowRight className="w-4 h-4 text-purple-900" />
                     </button>
                   </div>
@@ -739,12 +781,14 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 <>
                   <div className="space-y-2 max-w-2xl mx-auto">
                     <h3 className="text-xl sm:text-2xl font-black text-white tracking-tight">
-                      {isFr ? 'Enregistrez votre voyage et préparez-vous' : 'Save Your Trip and Get Travel Ready'}
+                      {isZh ? '保存您的行程，从容做好出行准备' : isFr ? 'Enregistrez votre voyage et préparez-vous' : 'Save Your Trip and Get Travel Ready'}
                     </h3>
                     <p className="text-xs sm:text-sm text-purple-200 leading-relaxed">
-                      {isFr
-                        ? 'Créez votre compte gratuit GateReady pour sauvegarder les détails de votre compagnie aérienne, gérer vos bagages, bâtir votre liste d’articles et préparer le départ.'
-                        : 'Create your free GateReady account to save your airline information, manage your luggage, build your packing checklist, and prepare for departure.'}
+                      {isZh
+                        ? '创建免费的 GateReady 账户，即可云端保存航司行李额度、称重规划、打包清单与行前检查事项。'
+                        : isFr
+                          ? 'Créez votre compte gratuit GateReady pour sauvegarder les détails de votre compagnie aérienne, gérer vos bagages, bâtir votre liste d’articles et préparer le départ.'
+                          : 'Create your free GateReady account to save your airline information, manage your luggage, build your packing checklist, and prepare for departure.'}
                     </p>
                   </div>
 
@@ -758,7 +802,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                       }}
                       className="w-full sm:w-auto h-12 px-8 rounded-2xl bg-white hover:bg-slate-100 text-purple-900 font-black text-xs sm:text-sm tracking-wide shadow-xl active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
                     >
-                      <span>{isFr ? 'CRÉER MON COMPTE GRATUIT' : 'CREATE MY FREE ACCOUNT'}</span>
+                      <span>{isZh ? '创建我的免费账户' : isFr ? 'CRÉER MON COMPTE GRATUIT' : 'CREATE MY FREE ACCOUNT'}</span>
                       <ArrowRight className="w-4 h-4 text-purple-900" />
                     </button>
 
@@ -771,15 +815,17 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                       className="w-full sm:w-auto h-12 px-6 rounded-2xl bg-purple-700/60 hover:bg-purple-700 border border-purple-300/40 text-white font-bold text-xs sm:text-sm tracking-wide shadow-md active:scale-95 transition-all cursor-pointer flex items-center justify-center gap-2"
                     >
                       <span>
-                        {isFr
-                          ? 'Continuer dans le créateur de voyage (sans compte)'
-                          : 'Continue in Trip Creator (No Account Needed)'}
+                        {isZh
+                          ? '继续前往行程创建器（无需账户）'
+                          : isFr
+                            ? 'Continuer dans le créateur de voyage (sans compte)'
+                            : 'Continue in Trip Creator (No Account Needed)'}
                       </span>
                     </button>
                   </div>
 
                   <div className="text-[11px] text-purple-200/90 pt-1 flex items-center justify-center gap-3 flex-wrap">
-                    <span>✓ {isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}</span>
+                    <span>✓ {isZh ? TRIAL_TERMS_EXACT_ZH : isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT}</span>
                   </div>
                 </>
               )}

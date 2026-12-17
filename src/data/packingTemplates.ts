@@ -177,8 +177,89 @@ export const FREQUENT_TRAVELER_TEMPLATES_FR: PackingTemplate[] = [
   }
 ];
 
+export const FREQUENT_TRAVELER_TEMPLATES_ZH: PackingTemplate[] = [
+  {
+    id: '3-day-business',
+    name: '3 天高频商务出差模板',
+    description: '干练商务穿搭、办公数码装备、洗漱收纳包及晚间休闲轮换装。',
+    recommendedBagType: 'CARRY_ON',
+    idealTripLengthDays: 3,
+    badge: '商务出差',
+    items: [
+      { name: '商务衬衫 / 职业女衬', category: '服装衣物', quantity: 3, location: '主隔层', estimatedWeightLbs: 1.5 },
+      { name: '合身西裤 / 正装长裤', category: '服装衣物', quantity: 2, location: '主隔层', estimatedWeightLbs: 2.0 },
+      { name: '西装外套 / 休闲西服', category: '服装衣物', quantity: 1, location: '西装防尘套', estimatedWeightLbs: 2.2 },
+      { name: '正装皮鞋与腰带', category: '鞋履', quantity: 1, location: '鞋袋收纳', estimatedWeightLbs: 2.5 },
+      { name: '内衣裤与商务正装袜（3 天份）', category: '服装衣物', quantity: 3, location: '衣物收纳袋', estimatedWeightLbs: 0.8 },
+      { name: '晚间休闲 T 恤与休闲裤', category: '服装衣物', quantity: 1, location: '主隔层', estimatedWeightLbs: 1.2 },
+      { name: 'TSA 3-1-1 洗漱包与剃须刀', category: '洗漱护肤', quantity: 1, location: '顶部快取袋', estimatedWeightLbs: 1.2 },
+      { name: '办公笔记本电脑与 65W 氮化镓充电器', category: '数码电子', quantity: 1, location: '防震电脑夹层', estimatedWeightLbs: 3.5 },
+      { name: '大容量充电宝（仅限随身行李）', category: '数码电子', quantity: 1, location: '前置拉链袋', estimatedWeightLbs: 0.9 },
+      { name: '工牌、名片盒与笔记本', category: '办公文件', quantity: 1, location: '多功能分格袋', estimatedWeightLbs: 0.5 }
+    ]
+  },
+  {
+    id: 'weekend-getaway',
+    name: '周末短途微度假（48 小时轻装）',
+    description: '轻量化周末必带清单，轻松装入随身登机箱或个人物品包。',
+    recommendedBagType: 'CARRY_ON',
+    idealTripLengthDays: 2,
+    badge: '短途快行',
+    items: [
+      { name: '休闲 T 恤 / 轻便上衣', category: '服装衣物', quantity: 3, location: '主隔层', estimatedWeightLbs: 1.2 },
+      { name: '牛仔裤或百搭休闲裤', category: '服装衣物', quantity: 1, location: '主隔层', estimatedWeightLbs: 1.3 },
+      { name: '舒适步行运动鞋', category: '鞋履', quantity: 1, location: '底部隔层', estimatedWeightLbs: 1.8 },
+      { name: '轻薄防风外套 / 拉链卫衣', category: '服装衣物', quantity: 1, location: '箱体最上层', estimatedWeightLbs: 1.1 },
+      { name: '内衣与短袜（3 套）', category: '服装衣物', quantity: 3, location: '小号收纳袋', estimatedWeightLbs: 0.7 },
+      { name: '牙刷、旅行装牙膏与止汗露', category: '洗漱护肤', quantity: 1, location: '拉链内袋', estimatedWeightLbs: 0.6 },
+      { name: '手机快充头与加长数据线', category: '数码电子', quantity: 1, location: '侧边网袋', estimatedWeightLbs: 0.4 },
+      { name: '太阳镜与折叠便携晴雨伞', category: '配饰杂物', quantity: 1, location: '前袋', estimatedWeightLbs: 0.8 }
+    ]
+  },
+  {
+    id: 'tech-nomad',
+    name: '数字游民与多设备数码套装',
+    description: '完整移动办公装备：全球转换插头、备用数据线、降噪耳机与防护配件。',
+    recommendedBagType: 'PERSONAL',
+    idealTripLengthDays: 7,
+    badge: '数码装备',
+    items: [
+      { name: '全球通用电源转换插头', category: '数码电子', quantity: 1, location: '数码配件包', estimatedWeightLbs: 0.6 },
+      { name: '主动降噪头戴式旅行耳机', category: '数码电子', quantity: 1, location: '数码主仓', estimatedWeightLbs: 0.8 },
+      { name: '100W 多口 USB-C 桌面充电头', category: '数码电子', quantity: 1, location: '数码配件包', estimatedWeightLbs: 0.7 },
+      { name: '备用编织 USB-C 与 Lightning 数据线', category: '数码电子', quantity: 3, location: '数据线收纳袋', estimatedWeightLbs: 0.4 },
+      { name: '超薄无线鼠标与便携鼠标垫', category: '数码电子', quantity: 1, location: '侧滑插袋', estimatedWeightLbs: 0.3 },
+      { name: '电子书阅读器 / 平板及保护壳支架', category: '数码电子', quantity: 1, location: '平板夹层', estimatedWeightLbs: 1.2 },
+      { name: '20,000mAh 旅行充电宝（符合航空安检规范）', category: '数码电子', quantity: 1, location: '快取前袋', estimatedWeightLbs: 1.1 },
+      { name: '屏幕擦拭布与魔术理线带', category: '配饰杂物', quantity: 1, location: '拉链网袋', estimatedWeightLbs: 0.1 }
+    ]
+  },
+  {
+    id: '1-week-vacation',
+    name: '7 天休闲 / 亲子家庭度假模板',
+    description: '整周换洗衣物、完整洗护包、常备药品与返程脏衣分隔袋。',
+    recommendedBagType: 'CHECKED',
+    idealTripLengthDays: 7,
+    badge: '长途度假',
+    items: [
+      { name: '日常替换上衣 / T 恤（7 件）', category: '服装衣物', quantity: 7, location: '大号衣物压缩袋', estimatedWeightLbs: 3.2 },
+      { name: '长裤、牛仔裤与休闲下装（3 件）', category: '服装衣物', quantity: 3, location: '行李箱底层', estimatedWeightLbs: 3.8 },
+      { name: '晚宴 / 餐厅外出穿搭（2 套）', category: '服装衣物', quantity: 2, location: '箱体中层', estimatedWeightLbs: 2.2 },
+      { name: '内衣裤与袜子（8 双）', category: '服装衣物', quantity: 8, location: '内衣专属收纳袋', estimatedWeightLbs: 1.8 },
+      { name: '睡衣 / 家居服（2 套）', category: '服装衣物', quantity: 2, location: '侧边袋', estimatedWeightLbs: 1.0 },
+      { name: '休闲平底鞋与轻便正装鞋', category: '鞋履', quantity: 2, location: '独立鞋袋', estimatedWeightLbs: 3.6 },
+      { name: '正装大容量洗漱护肤包', category: '洗漱护肤', quantity: 1, location: '托运箱防水隔袋', estimatedWeightLbs: 2.5 },
+      { name: '便携急救包、退烧止痛药与创可贴', category: '医疗药品', quantity: 1, location: '内侧网袋', estimatedWeightLbs: 0.8 },
+      { name: '迷你手持挂烫机 / 除皱喷雾', category: '小型电器', quantity: 1, location: '箱角空隙', estimatedWeightLbs: 1.4 },
+      { name: '抽绳脏衣收纳袋（返程分隔用）', category: '收纳整理', quantity: 1, location: '拉链隔层', estimatedWeightLbs: 0.2 }
+    ]
+  }
+];
+
 export function getFrequentTravelerTemplates(lang?: AppLang): PackingTemplate[] {
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
-  return activeLang === 'fr-CA' ? FREQUENT_TRAVELER_TEMPLATES_FR : FREQUENT_TRAVELER_TEMPLATES;
+  if (activeLang === 'fr-CA') return FREQUENT_TRAVELER_TEMPLATES_FR;
+  if (activeLang === 'zh-Hans') return FREQUENT_TRAVELER_TEMPLATES_ZH;
+  return FREQUENT_TRAVELER_TEMPLATES;
 }

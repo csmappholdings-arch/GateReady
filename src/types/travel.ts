@@ -152,6 +152,52 @@ export function getBagMaterialPresetForLang(type: BagType, material: BagMaterial
   const base = BAG_MATERIAL_PRESETS[type][material];
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
+
+  if (activeLang === 'zh-Hans') {
+    const zhMap: Record<BagType, Record<BagMaterial, { label: string; shortLabel: string; description: string }>> = {
+      PERSONAL: {
+        FABRIC: {
+          label: '软面布料 / 尼龙背包',
+          shortLabel: '软面布料',
+          description: '帆布、弹道尼龙或聚酯纤维日用双肩包 / 托特包'
+        },
+        HARD_SHELL: {
+          label: '硬壳随身箱包',
+          shortLabel: '硬壳',
+          description: '模压聚碳酸酯或定型公文包 / 迷你硬壳箱'
+        }
+      },
+      CARRY_ON: {
+        FABRIC: {
+          label: '软壳布面登机箱',
+          shortLabel: '软壳布面',
+          description: '轻便弹道尼龙或聚酯软面拉杆箱，带外置拉链袋'
+        },
+        HARD_SHELL: {
+          label: '硬壳万向轮登机箱',
+          shortLabel: '硬壳',
+          description: '抗冲击聚碳酸酯（PC）或 ABS 硬壳万向轮登机箱'
+        }
+      },
+      CHECKED: {
+        FABRIC: {
+          label: '大号软面布艺托运箱',
+          shortLabel: '软面布料',
+          description: '高旦尼尔可扩展尼龙大号托运行李箱'
+        },
+        HARD_SHELL: {
+          label: '大号硬壳托运行李箱',
+          shortLabel: '硬壳',
+          description: '加固型聚碳酸酯（PC）或铝镁合金大号托运箱'
+        }
+      }
+    };
+    return {
+      ...base,
+      ...zhMap[type][material]
+    };
+  }
+
   if (activeLang !== 'fr-CA') return base;
 
   const frMap: Record<BagType, Record<BagMaterial, { label: string; shortLabel: string; description: string }>> = {
@@ -212,6 +258,16 @@ export function getDefaultBagLabel(type: BagType, lang?: AppLang): string {
         return 'Valise enregistrée';
     }
   }
+  if (activeLang === 'zh-Hans') {
+    switch (type) {
+      case 'PERSONAL':
+        return '个人随身背包';
+      case 'CARRY_ON':
+        return '随身登机箱';
+      case 'CHECKED':
+        return '托运行李箱';
+    }
+  }
   switch (type) {
     case 'PERSONAL':
       return 'Personal Backpack';
@@ -253,12 +309,25 @@ export function isDefaultBagLabel(label: string | undefined): boolean {
     'valise de cabine',
     'valise de cabine à roulettes',
     'bagage enregistré',
-    'valise enregistrée'
+    'valise enregistrée',
+    '个人物品',
+    '个人背包',
+    '个人随身背包',
+    '随身小包',
+    '随身行李',
+    '登机箱',
+    '随身登机箱',
+    '随身拉杆箱',
+    '托运行李',
+    '托运行李箱',
+    '大件托运箱'
   ];
   if (knownDefaults.includes(norm)) return true;
   if (/^(personal( item| backpack)?|carry[- ]?on( roller| suitcase| bag)?|checked( bag| suitcase| luggage)?)\s*\d*$/i.test(norm)) return true;
   if (/^(article personnel|sac à dos personnel|valise de cabine|bagage de cabine|bagage à main|valise enregistrée|bagage enregistré)\s*\d*$/i.test(norm)) return true;
+  if (/^(个人物品|个人背包|个人随身背包|随身行李|随身登机箱|登机箱|托运行李|托运行李箱)\s*\d*$/i.test(norm)) return true;
   if (/^.+?'s\s+(backpack|carry[- ]?on|suitcase|checked bag|personal item)(\s*\d+)?$/i.test(norm)) return true;
+  if (/^.+?\s*的\s*(背包|个人随身背包|个人物品|随身行李|随身登机箱|登机箱|托运行李箱|托运行李|行李箱)(\s*\d+)?$/i.test(norm)) return true;
   return false;
 }
 
@@ -267,10 +336,21 @@ export function getUpdatedBagLabelForType(currentLabel: string | undefined, next
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
   if (!currentLabel || !currentLabel.trim()) return getDefaultBagLabel(nextType, activeLang);
   const trimmed = currentLabel.trim();
+  const zhOwnerMatch = trimmed.match(/^(.+?)\s*的\s*(背包|个人随身背包|个人物品|随身行李|随身登机箱|登机箱|托运行李箱|托运行李|行李箱)(?:\s+(\d+))?$/);
+  if (zhOwnerMatch) {
+    const owner = zhOwnerMatch[1];
+    const suffix = zhOwnerMatch[3] ? ` ${zhOwnerMatch[3]}` : '';
+    const nextNoun = nextType === 'PERSONAL' ? '个人背包' : nextType === 'CARRY_ON' ? '随身登机箱' : '托运行李箱';
+    return `${owner} 的${nextNoun}${suffix}`;
+  }
   const frOwnerMatch = trimmed.match(/^(Sac à dos|Bagage de cabine|Valise(?: de cabine| enregistrée)?|Article personnel)\s+d(?:e\s+|’|')(.+?)(?:\s+(\d+))?$/i);
   if (frOwnerMatch) {
     const owner = frOwnerMatch[2];
     const suffix = frOwnerMatch[3] ? ` ${frOwnerMatch[3]}` : '';
+    if (activeLang === 'zh-Hans') {
+      const nextNoun = nextType === 'PERSONAL' ? '个人背包' : nextType === 'CARRY_ON' ? '随身登机箱' : '托运行李箱';
+      return `${owner} 的${nextNoun}${suffix}`;
+    }
     const nextNoun = nextType === 'PERSONAL' ? 'Sac à dos de' : nextType === 'CARRY_ON' ? 'Valise de cabine de' : 'Valise de';
     return `${nextNoun} ${owner}${suffix}`;
   }
@@ -283,10 +363,15 @@ export function getUpdatedBagLabelForType(currentLabel: string | undefined, next
       const nextNoun = nextType === 'PERSONAL' ? 'Sac à dos de' : nextType === 'CARRY_ON' ? 'Valise de cabine de' : 'Valise de';
       return `${nextNoun} ${ownerName}${suffix}`;
     }
+    if (activeLang === 'zh-Hans') {
+      const ownerName = ownerPrefix.replace(/'s$/i, '');
+      const nextNoun = nextType === 'PERSONAL' ? '个人背包' : nextType === 'CARRY_ON' ? '随身登机箱' : '托运行李箱';
+      return `${ownerName} 的${nextNoun}${suffix}`;
+    }
     const nextNoun = nextType === 'PERSONAL' ? 'Backpack' : nextType === 'CARRY_ON' ? 'Carry-On' : 'Suitcase';
     return `${ownerPrefix} ${nextNoun}${suffix}`;
   }
-  const numMatch = trimmed.match(/^(?:personal(?: item| backpack)?|carry[- ]?on(?: roller| suitcase| bag)?|checked(?: bag| suitcase| luggage)?|article personnel|sac à dos personnel|valise de cabine|bagage de cabine|valise enregistrée|bagage enregistré)\s*(\d+)$/i);
+  const numMatch = trimmed.match(/^(?:personal(?: item| backpack)?|carry[- ]?on(?: roller| suitcase| bag)?|checked(?: bag| suitcase| luggage)?|article personnel|sac à dos personnel|valise de cabine|bagage de cabine|valise enregistrée|bagage enregistré|个人物品|个人背包|个人随身背包|随身行李|随身登机箱|登机箱|托运行李|托运行李箱)\s*(\d+)$/i);
   if (numMatch) {
     return `${getDefaultBagLabel(nextType, activeLang)} ${numMatch[1]}`;
   }

@@ -3,6 +3,7 @@ import { AIRLINES_DATABASE, Airline } from '../data/airlinesData';
 import { Plane, Search, X, Check } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR } from '../i18n/appFr';
+import { COUNTRY_NAME_ZH } from '../i18n/appZh';
 
 interface AirlineSearchInputProps {
   value: string;
@@ -19,12 +20,14 @@ export const AirlineSearchInput: React.FC<AirlineSearchInputProps> = ({
   className = '',
   autoFocus = false
 }) => {
-  const { isFr } = useLanguage();
+  const { isFr, isZh, pick } = useLanguage();
   const effectivePlaceholder =
     placeholder ??
-    (isFr
-      ? 'Rechercher une compagnie (ex. Porter, Delta, Air Canada)'
-      : 'Search airline (e.g. Porter, Delta, Air Canada)');
+    pick(
+      'Search airline (e.g. Porter, Delta, Air Canada)',
+      'Rechercher une compagnie (ex. Porter, Delta, Air Canada)',
+      '搜索航空公司（例如 Porter、Delta、Air Canada）'
+    );
   const [isOpen, setIsOpen] = useState(false);
   const [selectedIndex, setSelectedIndex] = useState(0);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -118,7 +121,7 @@ export const AirlineSearchInput: React.FC<AirlineSearchInputProps> = ({
               inputRef.current?.focus();
             }}
             className="absolute right-2.5 p-1 rounded-md text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
-            aria-label={isFr ? 'Effacer la recherche de compagnie' : 'Clear airline search'}
+            aria-label={pick('Clear airline search', 'Effacer la recherche de compagnie', '清除航空公司搜索')}
           >
             <X className="w-3.5 h-3.5" />
           </button>
@@ -130,21 +133,25 @@ export const AirlineSearchInput: React.FC<AirlineSearchInputProps> = ({
         <div className="absolute z-50 left-0 right-0 mt-1 rounded-2xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 shadow-xl overflow-hidden animate-in fade-in duration-100">
           <div className="px-3 py-1.5 bg-slate-50 dark:bg-slate-950/60 border-b border-purple-100 dark:border-purple-900/40 flex items-center justify-between text-[10px] font-bold text-slate-500 uppercase tracking-wider">
             <span>
-              {isFr
-                ? `Sélectionner une compagnie (${filteredAirlines.length} correspondances)`
-                : `Select Airline (${filteredAirlines.length} matches)`}
+              {pick(
+                `Select Airline (${filteredAirlines.length} matches)`,
+                `Sélectionner une compagnie (${filteredAirlines.length} correspondances)`,
+                `选择航空公司（${filteredAirlines.length} 个匹配项）`
+              )}
             </span>
             <span className="text-purple-600 dark:text-purple-400">
-              {isFr ? 'Remplissage IATA' : 'IATA Auto-fill'}
+              {pick('IATA Auto-fill', 'Remplissage IATA', 'IATA 代码自动填充')}
             </span>
           </div>
 
           <div className="max-h-60 overflow-y-auto py-1">
             {filteredAirlines.length === 0 ? (
               <div className="p-3 text-center text-xs text-slate-500 dark:text-slate-400">
-                {isFr
-                  ? `Aucune compagnie correspondante. Vous pouvez continuer à saisir « ${value} » comme transporteur personnalisé.`
-                  : `No matching airlines found. You can keep typing "${value}" as a custom carrier.`}
+                {pick(
+                  `No matching airlines found. You can keep typing "${value}" as a custom carrier.`,
+                  `Aucune compagnie correspondante. Vous pouvez continuer à saisir « ${value} » comme transporteur personnalisé.`,
+                  `未找到匹配的航空公司。您可继续输入“${value}”作为自定义承运航司。`
+                )}
               </div>
             ) : (
               filteredAirlines.map((airline, idx) => {
@@ -167,7 +174,7 @@ export const AirlineSearchInput: React.FC<AirlineSearchInputProps> = ({
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="text-base select-none shrink-0" role="img" aria-label={isFr ? 'Drapeau' : 'Flag'}>
+                      <span className="text-base select-none shrink-0" role="img" aria-label={pick('Flag', 'Drapeau', '国旗')}>
                         {airline.flag}
                       </span>
                       <div className="min-w-0">
@@ -175,12 +182,12 @@ export const AirlineSearchInput: React.FC<AirlineSearchInputProps> = ({
                           <span>{airline.name}</span>
                           {airline.isRegional && (
                             <span className="text-[9px] px-1.5 py-0.2 rounded bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-semibold">
-                              {isFr ? 'Régional' : 'Regional'}
+                              {pick('Regional', 'Régional', '支线航空')}
                             </span>
                           )}
                         </p>
                         <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
-                          {isFr ? (COUNTRY_NAME_FR[airline.country] || airline.country) : airline.country}
+                          {isZh ? (COUNTRY_NAME_ZH[airline.country] || airline.country) : isFr ? (COUNTRY_NAME_FR[airline.country] || airline.country) : airline.country}
                         </p>
                       </div>
                     </div>

@@ -281,8 +281,8 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
         TRANSATLANTIC: {
           includedCheckedBags: 1,
           firstCheckedFee: 0,
-          secondCheckedFee: 50,
-          fareNote: 'Canada / US ↔ Europe (Transatlantic): PorterClassic Standard includes 1 free checked bag (50 lbs / 23 kg) + free carry-on.'
+          secondCheckedFee: 100,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): PorterClassic Standard includes 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag CAD $100.'
         }
       }
     },
@@ -299,12 +299,12 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       regionalVariants: {
         TRANSATLANTIC: {
           includedCheckedBags: 0,
-          firstCheckedFee: 35,
-          secondCheckedFee: 50,
+          firstCheckedFee: 85,
+          secondCheckedFee: 100,
           carryOnAllowed: true,
           carryOnFee: 0,
           carryOnRestrictionNotice: undefined,
-          fareNote: 'Canada / US ↔ Europe (Transatlantic): PorterClassic Basic includes 1 overhead carry-on + personal item on transatlantic routes; checked bags cost extra (varies by route/purchase channel).'
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): PorterClassic Basic includes 1 overhead carry-on + personal item. 1st checked bag CAD $85 (€60), 2nd checked bag CAD $100.'
         }
       }
     },
@@ -316,7 +316,15 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       secondCheckedFee: 50,
       carryOnAllowed: true,
       carryOnFee: 0,
-      fareNote: 'PorterClassic Flexible & Freedom include 1 free checked bag (50 lbs / 23 kg) + free carry-on across North America & Transatlantic routes. 2nd bag ~$50 CAD+.'
+      fareNote: 'PorterClassic Flexible & Freedom include 1 free checked bag (50 lbs / 23 kg) + free carry-on across North America & Sun routes. 2nd bag ~$50 CAD.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'Canada / US ↔ Europe (Transatlantic): PorterClassic Flexible & Freedom include 1 free checked bag (50 lbs / 23 kg) + free carry-on. 2nd checked bag CAD $100.'
+        }
+      }
     },
     {
       id: 'reserve',

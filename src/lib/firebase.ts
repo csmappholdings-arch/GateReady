@@ -36,11 +36,11 @@ import {
 } from 'firebase/firestore';
 import { getAnalytics, logEvent, isSupported } from 'firebase/analytics';
 import { PersonalItem, SharedPackingList, Trip } from '../types/travel';
-import { detectLangFromPath } from '../i18n/config';
+import { AppLang, detectLangFromPath, pickLang } from '../i18n/config';
 import { buildSharedPackingListPayload, isValidShareTokenFormat } from '../utils/sharedListSanitizer';
 
-const isFrPath = (): boolean =>
-  typeof window !== 'undefined' && detectLangFromPath(window.location.pathname) === 'fr-CA';
+const getPathLang = (): AppLang =>
+  typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA';
 
 export const firebaseConfig = {
   projectId: "gate-ready-prod",
@@ -196,11 +196,9 @@ export async function signInWithGithub(): Promise<{ user: User; isNewUser: boole
 
 async function dispatchBrandedVerificationEmail(
   user: User,
-  lang?: 'en-CA' | 'fr-CA'
+  lang?: AppLang
 ): Promise<void> {
-  const resolvedLang: 'en-CA' | 'fr-CA' =
-    lang ||
-    (typeof window !== 'undefined' && window.location.pathname.startsWith('/fr') ? 'fr-CA' : 'en-CA');
+  const resolvedLang: AppLang = lang || getPathLang();
   const idToken = await user.getIdToken();
   const resp = await fetch('/api/send-verification-email', {
     method: 'POST',
@@ -220,7 +218,7 @@ export async function signUpWithEmail(
   email: string,
   pass: string,
   name?: string,
-  lang: 'en-CA' | 'fr-CA' = 'en-CA'
+  lang: AppLang = 'en-CA'
 ): Promise<User> {
   const userCredential = await createUserWithEmailAndPassword(auth, email, pass);
   const user = userCredential.user;
@@ -244,11 +242,18 @@ export async function signUpWithEmail(
 
 export async function resendVerificationEmail(
   user: User,
-  lang?: 'en-CA' | 'fr-CA'
+  lang?: AppLang
 ): Promise<void> {
   if (!user) {
-    const isFr = lang === 'fr-CA' || isFrPath();
-    throw new Error(isFr ? 'Aucun utilisateur n’est actuellement connecté.' : 'No user is currently signed in.');
+    const activeLang = lang || getPathLang();
+    throw new Error(
+      pickLang(
+        activeLang,
+        'No user is currently signed in.',
+        'Aucun utilisateur n’est actuellement connecté.',
+        '当前没有已登录的账户。'
+      )
+    );
   }
   await dispatchBrandedVerificationEmail(user, lang);
 }
@@ -269,23 +274,28 @@ const AUTHORIZED_AUTH_HOSTS = new Set([
   'gate-ready-prod.web.app'
 ]);
 
-export async function resetPassword(email: string, lang: 'en-CA' | 'fr-CA' = 'en-CA'): Promise<void> {
+export async function resetPassword(email: string, lang: AppLang = 'en-CA'): Promise<void> {
+  const activeLang = lang || getPathLang();
   const normalizedEmail = (email || '').trim();
   if (!normalizedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
-    const isFr = lang === 'fr-CA' || isFrPath();
     const invalidErr = new Error(
-      isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.'
+      pickLang(
+        activeLang,
+        'Please enter a valid email address.',
+        'Veuillez entrer une adresse courriel valide.',
+        '请输入有效的电子邮箱地址。'
+      )
     );
     (invalidErr as any).code = 'auth/invalid-email';
     throw invalidErr;
   }
 
-  auth.languageCode = lang === 'fr-CA' ? 'fr' : 'en';
+  auth.languageCode = activeLang === 'fr-CA' ? 'fr' : activeLang === 'zh-Hans' ? 'zh-CN' : 'en';
 
   let actionCodeSettings: ActionCodeSettings | undefined;
   if (typeof window !== 'undefined' && AUTHORIZED_AUTH_HOSTS.has(window.location.hostname)) {
     actionCodeSettings = {
-      url: `${window.location.origin}${lang === 'fr-CA' ? '/fr/' : '/'}`,
+      url: `${window.location.origin}${activeLang === 'fr-CA' ? '/fr/' : activeLang === 'zh-Hans' ? '/zh/' : '/'}`,
       handleCodeInApp: false
     };
   }
@@ -315,11 +325,16 @@ export function getCurrentUserAuthProviders(): string[] {
 }
 
 export async function reauthenticateCurrentUser(password?: string): Promise<void> {
-  const isFr = isFrPath();
+  const activeLang = getPathLang();
   const currentUser = auth.currentUser;
   if (!currentUser) {
     const err = new Error(
-      isFr ? 'Aucune session authentifiée active n’a été trouvée.' : 'No authenticated user session found.'
+      pickLang(
+        activeLang,
+        'No authenticated user session found.',
+        'Aucune session authentifiée active n’a été trouvée.',
+        '未找到已登录的账户会话。'
+      )
     );
     (err as any).code = 'auth/requires-recent-login';
     throw err;
@@ -329,16 +344,22 @@ export async function reauthenticateCurrentUser(password?: string): Promise<void
   if (providers.includes('password')) {
     if (!currentUser.email) {
       throw new Error(
-        isFr
-          ? 'Impossible de revérifier un compte courriel sans adresse courriel.'
-          : 'Cannot re-authenticate an email/password account without an email address.'
+        pickLang(
+          activeLang,
+          'Cannot re-authenticate an email/password account without an email address.',
+          'Impossible de revérifier un compte courriel sans adresse courriel.',
+          '没有电子邮箱地址，无法重新验证邮箱密码账户。'
+        )
       );
     }
     if (!password || !password.trim()) {
       const err = new Error(
-        isFr
-          ? 'Veuillez entrer votre mot de passe actuel pour continuer.'
-          : 'Please enter your current password to continue.'
+        pickLang(
+          activeLang,
+          'Please enter your current password to continue.',
+          'Veuillez entrer votre mot de passe actuel pour continuer.',
+          '请输入当前密码以继续操作。'
+        )
       );
       (err as any).code = 'auth/wrong-password';
       throw err;
@@ -359,7 +380,12 @@ export async function reauthenticateCurrentUser(password?: string): Promise<void
   }
 
   const err = new Error(
-    isFr ? 'Veuillez vous reconnecter pour confirmer votre identité.' : 'Please sign in again to verify your identity.'
+    pickLang(
+      activeLang,
+      'Please sign in again to verify your identity.',
+      'Veuillez vous reconnecter pour confirmer votre identité.',
+      '请重新登录以验证您的身份。'
+    )
   );
   (err as any).code = 'auth/requires-recent-login';
   throw err;
@@ -785,13 +811,16 @@ export async function deleteUserAccountAndData(
 ): Promise<void> {
   if (!userId) return;
 
-  const isFr = isFrPath();
+  const activeLang = getPathLang();
   const currentUser = auth.currentUser;
   if (!currentUser || currentUser.uid !== userId) {
     throw new Error(
-      isFr
-        ? 'Incohérence d’authentification : impossible de supprimer le compte sans session active.'
-        : 'Authentication mismatch: Cannot delete account without an active authenticated session.'
+      pickLang(
+        activeLang,
+        'Authentication mismatch: Cannot delete account without an active authenticated session.',
+        'Incohérence d’authentification : impossible de supprimer le compte sans session active.',
+        '身份验证不匹配：没有活动登录会话时无法删除账户。'
+      )
     );
   }
 
@@ -802,9 +831,12 @@ export async function deleteUserAccountAndData(
       : NaN;
     if (!Number.isFinite(lastSignInMs) || Date.now() - lastSignInMs > 4 * 60 * 1000) {
       const recentErr = new Error(
-        isFr
-          ? 'Une reconnexion récente est requise avant de supprimer votre compte.'
-          : 'Recent authentication is required before deleting your account.'
+        pickLang(
+          activeLang,
+          'Recent authentication is required before deleting your account.',
+          'Une reconnexion récente est requise avant de supprimer votre compte.',
+          '删除账户前需要近期重新登录验证。'
+        )
       );
       (recentErr as any).code = 'auth/requires-recent-login';
       throw recentErr;

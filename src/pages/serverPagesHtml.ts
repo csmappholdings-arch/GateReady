@@ -41,6 +41,7 @@ import {
 } from '../i18n/config';
 import { getLocalizedAirlineGuide } from '../i18n/airlinesFr';
 import { getPageMetaForLang, getStaticInnerHtmlFr } from '../i18n/pagesFr';
+import { getStaticInnerHtmlZh } from '../i18n/pagesZh';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 
 export function getPageHtmlContent(
@@ -49,12 +50,13 @@ export function getPageHtmlContent(
 ): { meta: StaticPageMeta; bodyHtml: string } | null {
   const lang = langOverride ?? detectLangFromPath(pathname);
   const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
   const normalizedPath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
 
-  // 0. Check if path is Homepage (/ or /fr/)
+  // 0. Check if path is Homepage (/ or /fr/ or /zh/)
   if (normalizedPath === '/') {
-    const meta: StaticPageMeta = isFr
-      ? getPageMetaForLang('/', 'fr-CA')!
+    const meta: StaticPageMeta = isZh || isFr
+      ? getPageMetaForLang('/', lang)!
       : {
           path: '/',
           title: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
@@ -70,7 +72,7 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 1. Check if path is an airline guide (e.g. /airlines/westjet-baggage or /fr/airlines/westjet-baggage)
+  // 1. Check if path is an airline guide (e.g. /airlines/westjet-baggage or /fr/... or /zh/...)
   if (normalizedPath.startsWith('/airlines/')) {
     const slug = normalizedPath.replace(/^\/airlines\//, '');
     const rawGuide = getAirlineGuideBySlug(slug);
@@ -82,9 +84,11 @@ export function getPageHtmlContent(
         description: guide.metaDescription,
         keywords: guide.keywords,
         heading: guide.h1,
-        subheading: isFr
-          ? `Dimensions de bagage de cabine publiées, limites de poids et frais de bagages pour les voyageurs ${guide.name}.`
-          : `Published carry-on dimensions, weight limits, and baggage fees for ${guide.name} travelers.`,
+        subheading: isZh
+          ? `适用 ${guide.name} 旅客的公开随身行李尺寸、客舱限重及托运收费标准。`
+          : isFr
+            ? `Dimensions de bagage de cabine publiées, limites de poids et frais de bagages pour les voyageurs ${guide.name}.`
+            : `Published carry-on dimensions, weight limits, and baggage fees for ${guide.name} travelers.`,
         schemaType: 'WebPage'
       };
 
@@ -101,10 +105,10 @@ export function getPageHtmlContent(
     }
   }
 
-  // 2. Check if path is the Airline Directory Index (/airlines/ or /fr/airlines/)
+  // 2. Check if path is the Airline Directory Index (/airlines/, /fr/airlines/, /zh/airlines/)
   if (normalizedPath === '/airlines') {
-    const meta: StaticPageMeta = isFr
-      ? getPageMetaForLang('/airlines', 'fr-CA')!
+    const meta: StaticPageMeta = isZh || isFr
+      ? getPageMetaForLang('/airlines', lang)!
       : {
           path: '/airlines/',
           title: 'Airline Baggage Guides (55 Active + 1 Archived) | GateReady',
@@ -120,10 +124,10 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 3. Intent Page: Baggage Fee Calculator (/baggage-fee-calculator/ or /fr/baggage-fee-calculator/)
+  // 3. Intent Page: Baggage Fee Calculator (/baggage-fee-calculator/ or /fr/ or /zh/)
   if (normalizedPath === '/baggage-fee-calculator') {
-    const meta: StaticPageMeta = isFr
-      ? getPageMetaForLang('/baggage-fee-calculator', 'fr-CA')!
+    const meta: StaticPageMeta = isZh || isFr
+      ? getPageMetaForLang('/baggage-fee-calculator', lang)!
       : {
           path: '/baggage-fee-calculator/',
           title: 'Baggage Fee Calculator (55 Active Airlines) | GateReady',
@@ -139,10 +143,10 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 4. Intent Page: Tare Weight Explainer (/tare-weight/ or /fr/tare-weight/)
+  // 4. Intent Page: Tare Weight Explainer
   if (normalizedPath === '/tare-weight') {
-    const meta: StaticPageMeta = isFr
-      ? getPageMetaForLang('/tare-weight', 'fr-CA')!
+    const meta: StaticPageMeta = isZh || isFr
+      ? getPageMetaForLang('/tare-weight', lang)!
       : {
           path: '/tare-weight/',
           title: 'What is Tare Weight? Empty Suitcase Guide – GateReady',
@@ -158,15 +162,15 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 5. Intent Page: Entry Requirements Hub (/entry-requirements/ or /fr/entry-requirements/)
+  // 5. Intent Page: Entry Requirements Hub
   if (normalizedPath === '/entry-requirements') {
-    const meta: StaticPageMeta = isFr
-      ? getPageMetaForLang('/entry-requirements', 'fr-CA')!
+    const meta: StaticPageMeta = isZh || isFr
+      ? getPageMetaForLang('/entry-requirements', lang)!
       : {
           path: '/entry-requirements/',
           title: 'Entry Requirements & Passport Rules — GateReady',
-          description: 'Check passport validity standards, 6-month entry rules, eTA/ESTA summaries, and official government advisories before departure.',
-          keywords: 'entry requirements quick-check, passport validity rules, 6 month passport rule, ESTA eTA requirements, international travel advisories, visa requirements',
+          description: 'Check passport validity standards, 6-month entry rules, eTA/ESTA/UK ETA/ETIAS summaries, and official government advisories before departure.',
+          keywords: 'entry requirements quick-check, passport validity rules, 6 month passport rule, ESTA eTA UK ETA requirements, international travel advisories, visa requirements',
           heading: 'Entry Requirements Quick-Check – Passport & Visa Rules',
           subheading: 'Official government intelligence and cross-border checklist rules before departure.',
           schemaType: 'WebPage'
@@ -177,10 +181,10 @@ export function getPageHtmlContent(
     return { meta, bodyHtml };
   }
 
-  // 6. Intent Page: Requirements Hub (/requirements/ or /fr/requirements/)
+  // 6. Intent Page: Requirements Hub
   if (normalizedPath === '/requirements') {
-    const meta: StaticPageMeta = isFr
-      ? getPageMetaForLang('/requirements', 'fr-CA')!
+    const meta: StaticPageMeta = isZh || isFr
+      ? getPageMetaForLang('/requirements', lang)!
       : {
           path: '/requirements/',
           title: 'Travel Requirements Hub — GateReady',
@@ -220,6 +224,13 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/cash-or-card') {
     return { meta, bodyHtml: renderPageShell(meta, getCashOrCardHtml(lang), lang) };
+  }
+
+  if (isZh) {
+    const zhHtml = getStaticInnerHtmlZh(normalizedPath);
+    if (zhHtml !== null) {
+      return { meta, bodyHtml: renderPageShell(meta, zhHtml, lang) };
+    }
   }
 
   if (isFr) {
@@ -661,7 +672,22 @@ export function getPageHtmlContent(
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-500">
+            <div class="font-bold text-purple-900 text-sm">December 15, 2026 — Simplified Chinese /zh/ (zh-Hans) Launch</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Complete 138-Page /zh/ Mirror:</strong> Launched full Simplified Chinese localization across all 138 public routes (homepage, calculators, checkers, informational pages, directory, and all 56 airline guides + 56 per-airline calculators) with reciprocal <code>hreflang="zh-Hans"</code> and <code>/sitemap-zh.xml</code>.</li>
+              <li><strong>EN / FR / 中文 Switcher &amp; Trilingual App + Emails:</strong> Translated app workspaces, checklists, modals, verification emails, and departure alerts into Mainland Simplified Chinese, defaulting <code>/zh/</code> sessions to metric <code>kg</code> and <code>cm</code> without overriding saved user preferences while keeping GateReady plans billed in CAD.</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-400">
+            <div class="font-bold text-purple-900 text-sm">December 15, 2026 (Send-Back) — Included-Fare Verdicts, Result CTA Timing, ?airline= Routing &amp; UK ETA</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Included-Fare Verdicts &amp; CTA Gating:</strong> Surfaces explicit &ldquo;Included on this fare&rdquo; badges when carry-on and 1st checked bags are CA$0 (zero invented numbers), holds guest trial CTAs until user interaction while always showing &ldquo;Save to trip&rdquo; for signed-in users, and hydrates full carrier/fare/region/bag selections on <code>/?action=new_trip</code>.</li>
+              <li><strong>?airline= Slug Resolution &amp; Narrow-Viewport Controls:</strong> Resolves <code>?airline=&lt;slug&gt;</code> links across <a href="/baggage-fee-calculator/" class="underline font-semibold">/baggage-fee-calculator/</a>, <a href="/personal-item-checker/" class="underline font-semibold">/personal-item-checker/</a>, and <a href="/outfit-calculator/" class="underline font-semibold">/outfit-calculator/</a>, shortens route-region selector labels so 540px mobile selects never truncate, keeps an accessible <code>+ Add Item</code> button inside the checklist toolbar, and normalizes packed-count strings.</li>
+              <li><strong>UK ETA &amp; Software Weight Meter Copy:</strong> Added <strong>UK ETA</strong> alongside ESTA, Canada eTA, and ETIAS across <a href="/entry-requirements/" class="underline font-semibold">/entry-requirements/</a> and the travel documents checklist, and clarified software weight meters across guides and tools.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">December 14, 2026 (Conversion Build) — Audited Money-at-Stake Fee Callouts, Result-Tied Trial CTAs &amp; Gold Companion Sync Framing</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Audited Fee-Impact Callouts (Zero Invented Figures):</strong> Added live airline, fare-family, and route-region fee callouts pulled directly from audited baggage tables on <a href="/personal-item-checker/" class="underline font-semibold">/personal-item-checker/</a>, <a href="/outfit-calculator/" class="underline font-semibold">/outfit-calculator/</a>, <a href="/baggage-fee-calculator/" class="underline font-semibold">/baggage-fee-calculator/</a>, and all 112 per-airline calculators (omitting money lines whenever an airline has no audited dims or zero applicable fees).</li>
@@ -972,9 +998,11 @@ export function renderPageShell(
   lang: AppLang = 'en-CA'
 ): string {
   const isFr = lang === 'fr-CA';
-  const { enUrl, frUrl } = getAlternateUrls(meta.path);
+  const isZh = lang === 'zh-Hans';
+  const { enUrl, frUrl, zhUrl } = getAlternateUrls(meta.path);
   const enHref = enUrl.replace('https://gateready.ca', '') || '/';
   const frHref = frUrl.replace('https://gateready.ca', '') || '/fr/';
+  const zhHref = zhUrl.replace('https://gateready.ca', '') || '/zh/';
 
   const footerLinksHtml = `
     <footer class="w-full bg-slate-900 text-slate-400 py-12 px-4 sm:px-6 lg:px-8 border-t border-slate-800 text-xs">
@@ -983,64 +1011,66 @@ export function renderPageShell(
           <div class="flex items-center gap-3">
             <span class="font-black text-lg tracking-tight text-white">Gate<span class="text-purple-400">Ready</span></span>
             <span class="text-slate-600">|</span>
-            <span class="text-slate-400">${isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}</span>
+            <span class="text-slate-400">${isZh ? '智能行前打包与航司行李额度查询' : isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}</span>
           </div>
           <div class="inline-flex items-center gap-2 rounded-xl border border-slate-700 bg-slate-800/80 px-3 py-1 text-[11px] font-bold">
-            <a href="${enHref}" hreflang="en-CA" lang="en-CA" class="${!isFr ? 'text-white underline' : 'text-slate-300 hover:text-purple-300'}">English</a>
+            <a href="${enHref}" hreflang="en-CA" lang="en-CA" class="${lang === 'en-CA' ? 'text-white underline' : 'text-slate-300 hover:text-purple-300'}">English</a>
             <span class="text-slate-600">/</span>
             <a href="${frHref}" hreflang="fr-CA" lang="fr-CA" class="${isFr ? 'text-white underline' : 'text-slate-300 hover:text-purple-300'}">Français</a>
+            <span class="text-slate-600">/</span>
+            <a href="${zhHref}" hreflang="zh-Hans" lang="zh-Hans" class="${isZh ? 'text-white underline' : 'text-slate-300 hover:text-purple-300'}">简体中文</a>
           </div>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-8 text-xs pb-4">
           <!-- Column 1: Tools -->
           <div class="space-y-2.5">
-            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Outils' : 'Tools'}</h3>
+            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isZh ? '实用工具' : isFr ? 'Outils' : 'Tools'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="${localizePath('/airlines/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guides de bagages aériens' : 'Airline Baggage Guides'}</a></li>
-              <li><a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a></li>
-              <li><a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}</a></li>
-              <li><a href="${localizePath('/carry-on-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
-              <li><a href="${localizePath('/personal-item-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}</a></li>
-              <li><a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
-              <li><a href="${localizePath('/outfit-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}</a></li>
-              <li><a href="${localizePath('/tare-weight/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
-              <li><a href="${localizePath('/entry-requirements/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
-              <li><a href="${localizePath('/cabin-intel/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>
-              <li><a href="${localizePath('/cash-or-card/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}</a></li>
+              <li><a href="${localizePath('/airlines/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '航空公司行李指南' : isFr ? 'Guides de bagages aériens' : 'Airline Baggage Guides'}</a></li>
+              <li><a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '行李费用计算器' : isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a></li>
+              <li><a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? 'TSA / CATSA 3-1-1 液体规则检查器' : isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}</a></li>
+              <li><a href="${localizePath('/carry-on-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '随身行李尺寸检查器' : isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
+              <li><a href="${localizePath('/personal-item-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '个人物品尺寸检查器' : isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}</a></li>
+              <li><a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '7 天轻装打包清单' : isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
+              <li><a href="${localizePath('/outfit-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '衣物数量与体积计算器' : isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}</a></li>
+              <li><a href="${localizePath('/tare-weight/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '空箱自重（皮重）指南' : isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
+              <li><a href="${localizePath('/entry-requirements/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '入境要求查询' : isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
+              <li><a href="${localizePath('/cabin-intel/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? `机型客舱情报 (${CABIN_INTEL_FAMILY_COUNT} 款机型)` : isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>
+              <li><a href="${localizePath('/cash-or-card/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? `现金还是刷卡指南 (${CASH_OR_CARD_COUNTRY_COUNT} 国)` : isFr ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}</a></li>
             </ul>
           </div>
           <!-- Column 2: Product -->
           <div class="space-y-2.5">
-            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Produit' : 'Product'}</h3>
+            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isZh ? '产品与定价' : isFr ? 'Produit' : 'Product'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="${localizePath('/pricing/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}</a></li>
-              <li><a href="${localizePath('/how-it-works/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Comment ça fonctionne' : 'How It Works'}</a></li>
-              <li><a href="${localizePath('/demo/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Démonstration interactive' : 'Interactive Demo'}</a></li>
-              <li><a href="${localizePath('/about/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'À propos' : 'About'}</a></li>
-              <li><a href="${localizePath('/faq/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'FAQ' : 'FAQ'}</a></li>
-              <li><a href="${localizePath('/changelog/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Nouveautés' : 'Changelog'}</a></li>
+              <li><a href="${localizePath('/pricing/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '方案与定价' : isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}</a></li>
+              <li><a href="${localizePath('/how-it-works/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '使用指南' : isFr ? 'Comment ça fonctionne' : 'How It Works'}</a></li>
+              <li><a href="${localizePath('/demo/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '产品交互演示' : isFr ? 'Démonstration interactive' : 'Interactive Demo'}</a></li>
+              <li><a href="${localizePath('/about/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '关于我们' : isFr ? 'À propos' : 'About'}</a></li>
+              <li><a href="${localizePath('/faq/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '常见问题' : isFr ? 'FAQ' : 'FAQ'}</a></li>
+              <li><a href="${localizePath('/changelog/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '更新日志' : isFr ? 'Nouveautés' : 'Changelog'}</a></li>
             </ul>
           </div>
           <!-- Column 3: Support & Legal -->
           <div class="space-y-2.5">
-            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isFr ? 'Soutien et mentions légales' : 'Support & Legal'}</h3>
+            <h3 class="font-bold text-[11px] uppercase tracking-wider text-purple-400">${isZh ? '支持与法律条款' : isFr ? 'Soutien et mentions légales' : 'Support & Legal'}</h3>
             <ul class="space-y-2 text-slate-400">
-              <li><a href="${localizePath('/contact/', lang)}" class="hover:text-purple-300 transition-colors text-purple-300 font-medium">${isFr ? 'Contacter le soutien' : 'Contact Support'}</a></li>
-              <li><a href="${localizePath('/privacy/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Politique de confidentialité' : 'Privacy Policy'}</a></li>
-              <li><a href="${localizePath('/terms/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Conditions d’utilisation' : 'Terms of Service'}</a></li>
-              <li><a href="${localizePath('/cookies/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Témoins et stockage' : 'Cookies & Storage'}</a></li>
-              <li><a href="${localizePath('/refunds/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Remboursements (14 jours)' : '14-Day Refunds'}</a></li>
-              <li><a href="${localizePath('/security/', lang)}" class="hover:text-purple-300 transition-colors">${isFr ? 'Sécurité des données' : 'Security Safeguards'}</a></li>
+              <li><a href="${localizePath('/contact/', lang)}" class="hover:text-purple-300 transition-colors text-purple-300 font-medium">${isZh ? '联系支持' : isFr ? 'Contacter le soutien' : 'Contact Support'}</a></li>
+              <li><a href="${localizePath('/privacy/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '隐私政策' : isFr ? 'Politique de confidentialité' : 'Privacy Policy'}</a></li>
+              <li><a href="${localizePath('/terms/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '服务条款' : isFr ? 'Conditions d’utilisation' : 'Terms of Service'}</a></li>
+              <li><a href="${localizePath('/cookies/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? 'Cookie 与存储' : isFr ? 'Témoins et stockage' : 'Cookies & Storage'}</a></li>
+              <li><a href="${localizePath('/refunds/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '14 天退款保证' : isFr ? 'Remboursements (14 jours)' : '14-Day Refunds'}</a></li>
+              <li><a href="${localizePath('/security/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '数据安全措施' : isFr ? 'Sécurité des données' : 'Security Safeguards'}</a></li>
             </ul>
           </div>
         </div>
         <div class="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500 pt-4 border-t border-slate-800/80">
-          <div>${isFr ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.' : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}</div>
+          <div>${isZh ? '© CSM App Holdings · GateReady (gateready.ca) · 保留所有权利。' : isFr ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.' : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}</div>
           <div class="flex flex-wrap items-center justify-center gap-3">
-            <span>${isFr ? 'Seul contact officiel :' : 'Sole official contact:'} <a href="mailto:csmappholdings@gmail.com" class="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
+            <span>${isZh ? '唯一官方联系邮箱：' : isFr ? 'Seul contact officiel :' : 'Sole official contact:'} <a href="mailto:csmappholdings@gmail.com" class="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a></span>
             <span class="inline-flex items-center gap-2">
-              <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="${isFr ? 'GateReady sur Facebook' : 'GateReady on Facebook'}" title="${isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
-              <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="${isFr ? 'GateReady sur Instagram' : 'GateReady on Instagram'}" title="${isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
+              <a href="${OFFICIAL_SOCIAL_LINKS.facebook}" target="_blank" rel="noopener noreferrer" aria-label="${isZh ? 'GateReady Facebook' : isFr ? 'GateReady sur Facebook' : 'GateReady on Facebook'}" title="${isZh ? '关注 GateReady Facebook' : isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${FACEBOOK_SVG_ICON}</a>
+              <a href="${OFFICIAL_SOCIAL_LINKS.instagram}" target="_blank" rel="noopener noreferrer" aria-label="${isZh ? 'GateReady Instagram' : isFr ? 'GateReady sur Instagram' : 'GateReady on Instagram'}" title="${isZh ? '关注 GateReady Instagram' : isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}" class="w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors">${INSTAGRAM_SVG_ICON}</a>
             </span>
           </div>
         </div>
@@ -1052,34 +1082,35 @@ export function renderPageShell(
     <header class="sticky top-0 z-40 w-full bg-white/95 border-b border-purple-100 shadow-2xs px-3 sm:px-6 lg:px-8">
       <div class="max-w-[1550px] mx-auto h-16 flex items-center justify-between gap-2 sm:gap-4">
         <div class="flex items-center gap-4 sm:gap-6 min-w-0">
-          <a href="${localizePath('/', lang)}" aria-label="${isFr ? 'GateReady – Page d’accueil publique' : 'GateReady – Public homepage'}" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
+          <a href="${localizePath('/', lang)}" aria-label="${isZh ? 'GateReady – 公开首页' : isFr ? 'GateReady – Page d’accueil publique' : 'GateReady – Public homepage'}" class="flex items-center gap-2 sm:gap-2.5 shrink-0">
             <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-gradient-to-tr from-purple-700 via-purple-600 to-indigo-600 inline-flex items-center justify-center text-white font-black text-xs shadow-xs">GR</span>
             <span class="flex items-baseline tracking-tight">
               <span class="font-black text-sm sm:text-lg text-slate-900">Gate<span class="text-purple-600">Ready</span></span>
               <span class="font-extrabold text-[11px] sm:text-xs text-purple-600 ml-0.5">.ca</span>
             </span>
           </a>
-          <nav class="hidden lg:flex items-center gap-1" aria-label="${isFr ? 'Navigation du site public' : 'Public site navigation'}">
-            <a href="${localizePath('/', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Accueil' : 'Home'}</a>
-            <a href="${localizePath('/how-it-works', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Fonctionnement' : 'How It Works'}</a>
-            <a href="${localizePath('/demo', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Démo interactive' : 'Interactive Demo'}</a>
-            <a href="${localizePath('/pricing', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'Tarifs' : 'Pricing'}</a>
-            <a href="${localizePath('/faq', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isFr ? 'FAQ / Aide' : 'FAQ / Help'}</a>
+          <nav class="hidden lg:flex items-center gap-1" aria-label="${isZh ? '全站主导航' : isFr ? 'Navigation du site public' : 'Public site navigation'}">
+            <a href="${localizePath('/', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isZh ? '首页' : isFr ? 'Accueil' : 'Home'}</a>
+            <a href="${localizePath('/how-it-works', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isZh ? '使用指南' : isFr ? 'Fonctionnement' : 'How It Works'}</a>
+            <a href="${localizePath('/demo', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isZh ? '交互演示' : isFr ? 'Démo interactive' : 'Interactive Demo'}</a>
+            <a href="${localizePath('/pricing', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isZh ? '方案' : isFr ? 'Tarifs' : 'Pricing'}</a>
+            <a href="${localizePath('/faq', lang)}" class="px-3 py-1.5 rounded-xl text-xs font-bold text-slate-600 hover:text-purple-700 hover:bg-purple-50 whitespace-nowrap">${isZh ? '常见问题' : isFr ? 'FAQ / Aide' : 'FAQ / Help'}</a>
           </nav>
         </div>
         <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
-          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-extrabold shrink-0" aria-label="${isFr ? 'Changer de langue' : 'Switch language'}">
-            <a href="${enHref}" hreflang="en-CA" lang="en-CA" class="px-2 py-1 rounded-lg ${!isFr ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">EN</a>
+          <div class="inline-flex items-center rounded-xl border border-slate-200 bg-white p-0.5 text-[11px] font-extrabold shrink-0" aria-label="${isZh ? '切换语言' : isFr ? 'Changer de langue' : 'Switch language'}">
+            <a href="${enHref}" hreflang="en-CA" lang="en-CA" class="px-2 py-1 rounded-lg ${lang === 'en-CA' ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">EN</a>
             <a href="${frHref}" hreflang="fr-CA" lang="fr-CA" class="px-2 py-1 rounded-lg ${isFr ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">FR</a>
+            <a href="${zhHref}" hreflang="zh-Hans" lang="zh-Hans" class="px-2 py-1 rounded-lg ${isZh ? 'bg-purple-600 text-white' : 'text-slate-600 hover:text-purple-700'}">中文</a>
           </div>
-          <a href="${localizePath('/?action=login', lang)}" class="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-purple-700 font-bold text-xs items-center whitespace-nowrap">${isFr ? 'Connexion' : 'Log In'}</a>
-          <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">${isFr ? 'Ouvrir l’appli' : 'Open App'}</a>
+          <a href="${localizePath('/?action=login', lang)}" class="hidden sm:inline-flex h-9 px-3.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:text-purple-700 font-bold text-xs items-center whitespace-nowrap">${isZh ? '登录' : isFr ? 'Connexion' : 'Log In'}</a>
+          <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-8.5 sm:h-9 px-3 sm:px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center whitespace-nowrap">${isZh ? '打开应用' : isFr ? 'Ouvrir l’appli' : 'Open App'}</a>
         </div>
       </div>
     </header>
     <section class="w-full bg-purple-50/50 border-b border-purple-100/60 py-10 px-4 sm:px-6 lg:px-8 text-center">
       <div class="max-w-4xl mx-auto space-y-2">
-        <div class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-[11px] font-black uppercase tracking-wider">${isFr ? 'Référence de voyage et politiques GateReady' : 'GateReady Travel Guide & Policy Reference'}</div>
+        <div class="inline-block px-3 py-1 rounded-full bg-purple-100 text-purple-700 text-[11px] font-black uppercase tracking-wider">${isZh ? 'GateReady 出行指南与行李政策参考' : isFr ? 'Référence de voyage et politiques GateReady' : 'GateReady Travel Guide & Policy Reference'}</div>
         <h1 class="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">${meta.heading}</h1>
         <p class="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto">${meta.subheading}</p>
       </div>
@@ -1108,9 +1139,10 @@ export function getNotFoundPageHtml(
 ): { meta: StaticPageMeta; bodyHtml: string } {
   const lang = langOverride ?? detectLangFromPath(requestPath);
   const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
   const safePath = escapeHtml(requestPath || '/');
-  const meta: StaticPageMeta = isFr
-    ? getPageMetaForLang('/404', 'fr-CA')!
+  const meta: StaticPageMeta = isZh || isFr
+    ? getPageMetaForLang('/404', lang)!
     : {
         path: '/404',
         title: 'Page Not Found (404) – GateReady',
@@ -1123,19 +1155,21 @@ export function getNotFoundPageHtml(
 
   const innerContentHtml = `
     <section class="text-center py-6 space-y-5 max-w-lg mx-auto">
-      <div class="text-xs font-black uppercase tracking-widest text-purple-600">${isFr ? 'Erreur 404' : 'Error 404'}</div>
-      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">${isFr ? 'Page introuvable' : 'Page not found'}</h2>
+      <div class="text-xs font-black uppercase tracking-widest text-purple-600">${isZh ? '404 错误' : isFr ? 'Erreur 404' : 'Error 404'}</div>
+      <h2 class="text-2xl sm:text-3xl font-black text-slate-900 tracking-tight">${isZh ? '页面未找到' : isFr ? 'Page introuvable' : 'Page not found'}</h2>
       <p class="text-sm text-slate-600 leading-relaxed">
-        ${isFr
-          ? `L’adresse <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> ne correspond à aucune page ou guide de compagnie aérienne GateReady actif.`
-          : `The address <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> does not match an active GateReady page or airline baggage guide.`}
+        ${isZh
+          ? `您访问的地址 <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> 未匹配任何有效的 GateReady 页面或航空公司行李指南。`
+          : isFr
+            ? `L’adresse <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> ne correspond à aucune page ou guide de compagnie aérienne GateReady actif.`
+            : `The address <code class="px-2 py-0.5 rounded bg-slate-100 text-slate-800 text-xs">${safePath}</code> does not match an active GateReady page or airline baggage guide.`}
       </p>
       <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
         <a href="${localizePath('/', lang)}" class="w-full sm:w-auto h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center justify-center">
-          ${isFr ? 'Retour à l’accueil GateReady' : 'Back to GateReady Home'}
+          ${isZh ? '返回 GateReady 首页' : isFr ? 'Retour à l’accueil GateReady' : 'Back to GateReady Home'}
         </a>
         <a href="${localizePath('/airlines/', lang)}" class="w-full sm:w-auto h-10 px-5 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-xs inline-flex items-center justify-center">
-          ${isFr ? 'Parcourir 55 compagnies (+1 archivée)' : 'Browse 55 Active Airlines (+1 Archived)'}
+          ${isZh ? '浏览 55 家现役航司 (+1 归档)' : isFr ? 'Parcourir 55 compagnies (+1 archivée)' : 'Browse 55 Active Airlines (+1 Archived)'}
         </a>
       </div>
     </section>

@@ -3,7 +3,7 @@ import firebaseConfig from '../../firebase-applet-config.json';
 
 export type PaidTier = 'SILVER' | 'GOLD' | 'PLATINUM';
 export type BillingCycle = 'monthly' | 'yearly';
-export type AppLang = 'en-CA' | 'fr-CA';
+export type AppLang = 'en-CA' | 'fr-CA' | 'zh-Hans';
 
 export interface StripeWorkerEnv {
   STRIPE_SECRET_KEY?: string;
@@ -75,7 +75,9 @@ export function normalizeBillingCycle(raw: unknown, fallback: BillingCycle = 'ye
 
 export function normalizeAppLang(raw: unknown): AppLang {
   const lower = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
-  return lower === 'fr' || lower === 'fr-ca' || lower.startsWith('fr-') ? 'fr-CA' : 'en-CA';
+  if (lower === 'fr' || lower === 'fr-ca' || lower.startsWith('fr-')) return 'fr-CA';
+  if (lower === 'zh' || lower === 'zh-hans' || lower === 'zh-cn' || lower.startsWith('zh-')) return 'zh-Hans';
+  return 'en-CA';
 }
 
 export function getStripeSecretKey(env: StripeWorkerEnv): string | null {
@@ -674,7 +676,7 @@ export async function handleCreateCheckoutSession(params: {
     };
   }
 
-  const langPrefix = lang === 'fr-CA' ? '/fr' : '';
+  const langPrefix = lang === 'fr-CA' ? '/fr' : lang === 'zh-Hans' ? '/zh' : '';
   const successUrl = `${origin}${langPrefix}/return/?session_id={CHECKOUT_SESSION_ID}&tier=${tier}&cycle=${cycle}`;
   const cancelUrl = `${origin}${langPrefix}/pricing/`;
 
@@ -700,7 +702,7 @@ export async function handleCreateCheckoutSession(params: {
     form.set('line_items[0][quantity]', '1');
     form.set('success_url', successUrl);
     form.set('cancel_url', cancelUrl);
-    form.set('locale', lang === 'fr-CA' ? 'fr-CA' : 'en');
+    form.set('locale', lang === 'fr-CA' ? 'fr-CA' : lang === 'zh-Hans' ? 'zh' : 'en');
     form.set('client_reference_id', verifiedUser.uid);
 
     if (forceCad) {
@@ -950,7 +952,7 @@ export async function handleCreatePortalSession(params: {
   }
 
   const lang = normalizeAppLang(body.lang);
-  const langPrefix = lang === 'fr-CA' ? '/fr' : '';
+  const langPrefix = lang === 'fr-CA' ? '/fr' : lang === 'zh-Hans' ? '/zh' : '';
 
   const rawReturnPath = typeof body.returnPath === 'string' ? body.returnPath.trim() : '';
   const normalizedReturnPath =
@@ -981,7 +983,7 @@ export async function handleCreatePortalSession(params: {
     const form = new URLSearchParams();
     form.set('customer', customerId);
     form.set('return_url', returnUrl);
-    form.set('locale', lang === 'fr-CA' ? 'fr-CA' : 'en');
+    form.set('locale', lang === 'fr-CA' ? 'fr-CA' : lang === 'zh-Hans' ? 'zh' : 'en');
 
     const portalSession = await stripeRequest<{ id?: string; url?: string }>({
       secretKey,

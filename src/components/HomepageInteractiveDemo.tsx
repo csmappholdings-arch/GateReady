@@ -33,7 +33,7 @@ interface HomepageInteractiveDemoProps {
 }
 
 export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = ({ onCreateOwnTrip }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
   const [trip, setTrip] = useState<Trip>(() => createAirCanadaSampleTrip('homepage-demo', lang));
   const [appliedHistory, setAppliedHistory] = useState<
     Array<{
@@ -170,9 +170,11 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         originalItemId: move.itemId,
         movedItemId,
         movedQuantity: actualMoveQty,
-        description: isFr
-          ? `Déplacé : ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lb · ~${move.itemVolumeL.toFixed(1)} L) → ${move.destBagLabel}`
-          : `Moved ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lbs · ~${move.itemVolumeL.toFixed(1)} L) → ${move.destBagLabel}`
+        description: isZh
+          ? `已移动：${move.itemName}（${move.itemWeightDisplay.toFixed(1)} lb · ~${move.itemVolumeL.toFixed(1)} L）→ ${move.destBagLabel}`
+          : isFr
+            ? `Déplacé : ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lb · ~${move.itemVolumeL.toFixed(1)} L) → ${move.destBagLabel}`
+            : `Moved ${move.itemName} (${move.itemWeightDisplay.toFixed(1)} lbs · ~${move.itemVolumeL.toFixed(1)} L) → ${move.destBagLabel}`
       }
     ]);
     markValueMomentReached('REBALANCE_APPLIED');
@@ -252,34 +254,40 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
           <div className="space-y-0.5">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded bg-amber-400 text-purple-950">
-                {isFr ? 'Voyage exemple' : 'Sample trip'}
+                {isZh ? '示例行程' : isFr ? 'Voyage exemple' : 'Sample trip'}
               </span>
               <h2 id="see-it-in-action-heading" className="text-lg sm:text-xl font-black tracking-tight text-white">
-                {isFr
-                  ? 'Voyez-le à l’œuvre : Air Canada · Toronto (YYZ) → Londres (LHR)'
-                  : 'See it in action: Air Canada · Toronto (YYZ) → London (LHR)'}
+                {isZh
+                  ? '实时体验：Air Canada · 多伦多 (YYZ) → 伦敦 (LHR)'
+                  : isFr
+                    ? 'Voyez-le à l’œuvre : Air Canada · Toronto (YYZ) → Londres (LHR)'
+                    : 'See it in action: Air Canada · Toronto (YYZ) → London (LHR)'}
               </h2>
             </div>
             <p className="text-xs text-purple-200/90">
-              {isFr
-                ? 'Cochez des articles, ajustez les quantités ou appliquez la suggestion de rééquilibrage avec confirmation — sans compte requis.'
-                : 'Toggle packed checkboxes, adjust quantities, or apply the suggest-first rebalance proposal — no account needed.'}
+              {isZh
+                ? '勾选已打包物品、加减数量，或试用先确认再执行的智能分包建议 — 无需注册账号。'
+                : isFr
+                  ? 'Cochez des articles, ajustez les quantités ou appliquez la suggestion de rééquilibrage avec confirmation — sans compte requis.'
+                  : 'Toggle packed checkboxes, adjust quantities, or apply the suggest-first rebalance proposal — no account needed.'}
             </p>
           </div>
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold tabular-nums flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-              <span>{isFr ? `Préparation : ${readiness.totalScore}/100` : `Readiness: ${readiness.totalScore}/100`}</span>
+              <span>
+                {isZh ? `出发准备度：${readiness.totalScore}/100` : isFr ? `Préparation : ${readiness.totalScore}/100` : `Readiness: ${readiness.totalScore}/100`}
+              </span>
             </div>
             <button
               type="button"
               onClick={handleResetDemo}
               className="h-8 px-3 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
-              title={isFr ? 'Réinitialiser le voyage exemple' : 'Reset sample trip'}
+              title={isZh ? '重置示例行程' : isFr ? 'Réinitialiser le voyage exemple' : 'Reset sample trip'}
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Réinitialiser' : 'Reset'}</span>
+              <span>{isZh ? '重置' : isFr ? 'Réinitialiser' : 'Reset'}</span>
             </button>
           </div>
         </div>
@@ -297,7 +305,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
               className="h-8 px-3 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs inline-flex items-center gap-1 hover:bg-emerald-100/50 transition-colors cursor-pointer shrink-0"
             >
               <Undo2 className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Annuler' : 'Undo'}</span>
+              <span>{isZh ? '撤销' : isFr ? 'Annuler' : 'Undo'}</span>
             </button>
           </div>
         )}
@@ -316,7 +324,14 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                   <Scale className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                   <div className="space-y-0.5">
                     <div className="font-black text-slate-900 dark:text-white">
-                      {isFr ? (
+                      {isZh ? (
+                        <>
+                          智能分包建议：将{' '}
+                          <span className="text-purple-700 dark:text-purple-300">{primarySuggestion.itemName}</span>（
+                          {primarySuggestion.itemWeightDisplay.toFixed(1)} lb）从 {primarySuggestion.sourceBagLabel} 移至{' '}
+                          {primarySuggestion.destBagLabel}
+                        </>
+                      ) : isFr ? (
                         <>
                           Proposition de rééquilibrage : déplacer{' '}
                           <span className="text-purple-700 dark:text-purple-300">{primarySuggestion.itemName}</span> (
@@ -333,7 +348,12 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       )}
                     </div>
                     <p className="text-[11px] text-slate-600 dark:text-slate-300 tabular-nums">
-                      {isFr ? (
+                      {isZh ? (
+                        <>
+                          托运行李重量由 {primarySuggestion.sourceBeforeDisplay.toFixed(1)} lb 降至{' '}
+                          <strong>{primarySuggestion.sourceAfterDisplay.toFixed(1)} lb</strong>（低于 50.0 lb 上限）· 点击“应用”前不会自动移动任何物品。
+                        </>
+                      ) : isFr ? (
                         <>
                           Le bagage enregistré passe de {primarySuggestion.sourceBeforeDisplay.toFixed(1)} lb à{' '}
                           <strong>{primarySuggestion.sourceAfterDisplay.toFixed(1)} lb</strong> (sous le plafond de 50,0 lb) · Aucun article n’est déplacé avant de cliquer sur Appliquer.
@@ -354,7 +374,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm transition-colors cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'Appliquer' : 'Apply'}</span>
+                    <span>{isZh ? '应用' : isFr ? 'Appliquer' : 'Apply'}</span>
                   </button>
                   {appliedHistory.length > 0 && (
                     <button
@@ -363,7 +383,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       className="h-9 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 font-bold text-xs inline-flex items-center gap-1 cursor-pointer"
                     >
                       <Undo2 className="w-3.5 h-3.5" />
-                      <span>{isFr ? 'Annuler' : 'Undo'}</span>
+                      <span>{isZh ? '撤销' : isFr ? 'Annuler' : 'Undo'}</span>
                     </button>
                   )}
                 </div>
@@ -373,9 +393,11 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                 <div className="flex items-center gap-2 text-emerald-900 dark:text-emerald-200 font-bold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>
-                    {isFr
-                      ? 'Tous les bagages respectent les limites Air Canada. '
-                      : 'All bags within Air Canada weight limits. '}
+                    {isZh
+                      ? '所有行李均符合 Air Canada 限重。'
+                      : isFr
+                        ? 'Tous les bagages respectent les limites Air Canada. '
+                        : 'All bags within Air Canada weight limits. '}
                     {appliedHistory[appliedHistory.length - 1]?.description}
                   </span>
                 </div>
@@ -386,7 +408,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     className="h-9 px-3.5 rounded-xl border border-emerald-300 dark:border-emerald-700 bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-200 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-emerald-100/50 transition-colors cursor-pointer shrink-0"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'Annuler le déplacement' : 'Undo move'}</span>
+                    <span>{isZh ? '撤销移动' : isFr ? 'Annuler le déplacement' : 'Undo move'}</span>
                   </button>
                 )}
               </>
@@ -396,9 +418,11 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                   <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>
                     {rebalanceAnalysis.noSafeMoveReason ||
-                      (isFr
-                        ? 'Aucun déplacement sécuritaire trouvé — retirez un article ou réinitialisez le voyage exemple.'
-                        : 'No safe move found — remove an item or reset the sample trip.')}
+                      (isZh
+                        ? '未找到安全的转移方案 — 请移除一件物品或重置示例行程。'
+                        : isFr
+                          ? 'Aucun déplacement sécuritaire trouvé — retirez un article ou réinitialisez le voyage exemple.'
+                          : 'No safe move found — remove an item or reset the sample trip.')}
                   </span>
                 </div>
                 {appliedHistory.length > 0 && (
@@ -408,7 +432,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     className="h-9 px-3.5 rounded-xl border border-rose-300 dark:border-rose-700 bg-white dark:bg-slate-800 text-rose-800 dark:text-rose-200 font-bold text-xs inline-flex items-center gap-1.5 hover:bg-rose-100/50 transition-colors cursor-pointer shrink-0"
                   >
                     <Undo2 className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'Annuler le déplacement' : 'Undo move'}</span>
+                    <span>{isZh ? '撤销移动' : isFr ? 'Annuler le déplacement' : 'Undo move'}</span>
                   </button>
                 )}
               </>
@@ -450,9 +474,11 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       <div className="min-w-0">
                         <h3 className="text-sm font-black text-slate-900 dark:text-white truncate">{bag.label}</h3>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                          {isFr
-                            ? `${packedCount}/${totalCount} préparés · Tare ${status.displayTareNumber.toFixed(1)} lb`
-                            : `${packedCount}/${totalCount} packed · Tare ${status.displayTareNumber.toFixed(1)} lbs`}
+                          {isZh
+                            ? `${packedCount}/${totalCount} 已打包 · 空箱自重（皮重） ${status.displayTareNumber.toFixed(1)} lb`
+                            : isFr
+                              ? `${packedCount}/${totalCount} préparés · Tare ${status.displayTareNumber.toFixed(1)} lb`
+                              : `${packedCount}/${totalCount} packed · Tare ${status.displayTareNumber.toFixed(1)} lbs`}
                         </p>
                       </div>
                     </div>
@@ -471,14 +497,14 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       }`}
                     >
                       {volumeStatus.isOverCapacity
-                        ? (isFr ? 'Volume dépassé' : 'Over volume')
+                        ? (isZh ? '超出容积' : isFr ? 'Volume dépassé' : 'Over volume')
                         : status.hasNoWeightLimit
-                          ? (isFr ? 'Sans limite de poids' : 'No weight limit')
+                          ? (isZh ? '无固定限重' : isFr ? 'Sans limite de poids' : 'No weight limit')
                           : status.isOverweight
-                            ? (isFr ? 'Dépasse 50 lb' : 'Over 50 lb limit')
+                            ? (isZh ? '超出 50 lb' : isFr ? 'Dépasse 50 lb' : 'Over 50 lb limit')
                             : status.isNearLimit
-                              ? (isFr ? 'Près de la limite' : 'Near limit')
-                              : (isFr ? 'Sous la limite' : 'Within limit')}
+                              ? (isZh ? '接近上限' : isFr ? 'Près de la limite' : 'Near limit')
+                              : (isZh ? '未超重' : isFr ? 'Sous la limite' : 'Within limit')}
                     </span>
                   </div>
 
@@ -487,14 +513,16 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     <div className="space-y-1">
                       <div className="flex items-baseline justify-between gap-2 text-xs">
                         <span className="font-black text-slate-900 dark:text-white text-sm tabular-nums">
-                          {status.displayWeightNumber.toFixed(1)} {isFr ? 'lb est.' : 'lbs est.'}
+                          {status.displayWeightNumber.toFixed(1)} {isZh ? 'lb 预估' : isFr ? 'lb est.' : 'lbs est.'}
                         </span>
                         <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums truncate">
                           {status.hasNoWeightLimit
-                            ? (isFr
-                                ? `${status.displayTareNumber.toFixed(1)} tare + ${status.displayItemsNumber.toFixed(1)} articles`
-                                : `${status.displayTareNumber.toFixed(1)} tare + ${status.displayItemsNumber.toFixed(1)} items`)
-                            : `/ ${status.limitLbs?.toFixed(0)} ${isFr ? 'lb max' : 'lb max'} (${status.pct.toFixed(0)}%)`}
+                            ? (isZh
+                                ? `${status.displayTareNumber.toFixed(1)} 空箱 + ${status.displayItemsNumber.toFixed(1)} 物品`
+                                : isFr
+                                  ? `${status.displayTareNumber.toFixed(1)} tare + ${status.displayItemsNumber.toFixed(1)} articles`
+                                  : `${status.displayTareNumber.toFixed(1)} tare + ${status.displayItemsNumber.toFixed(1)} items`)
+                            : `/ ${status.limitLbs?.toFixed(0)} ${isZh ? 'lb 上限' : isFr ? 'lb max' : 'lb max'} (${status.pct.toFixed(0)}%)`}
                         </span>
                       </div>
                       <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -514,7 +542,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                     <div className="pt-1.5 border-t border-slate-100 dark:border-slate-800 space-y-1">
                       <div className="flex items-baseline justify-between gap-2 text-[11px] tabular-nums">
                         <span className="font-semibold text-slate-600 dark:text-slate-300">
-                          {isFr ? 'Volume emballé est.' : 'Est. packed volume'}
+                          {isZh ? '预估已装容积' : isFr ? 'Volume emballé est.' : 'Est. packed volume'}
                         </span>
                         <span
                           className={`font-black ${
@@ -542,7 +570,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                       </div>
                       {volumeStatus.isOverCapacity && (
                         <p className="text-[10px] font-bold text-rose-600 dark:text-rose-400">
-                          {isFr ? 'Capacité dépassée — risque de ne pas fermer' : 'Over capacity — likely won’t close'}
+                          {isZh ? '超出容积 — 可能无法合上拉链' : isFr ? 'Capacité dépassée — risque de ne pas fermer' : 'Over capacity — likely won’t close'}
                         </p>
                       )}
                     </div>
@@ -579,9 +607,11 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                               type="button"
                               onClick={() => handleTogglePacked(bag.id, item.id)}
                               aria-label={
-                                isFr
-                                  ? `Marquer ${item.name} comme ${item.isPacked ? 'non emballé' : 'emballé'}`
-                                  : `Mark ${item.name} as ${item.isPacked ? 'unpacked' : 'packed'}`
+                                isZh
+                                  ? `将 ${item.name} 标记为${item.isPacked ? '未打包' : '已打包'}`
+                                  : isFr
+                                    ? `Marquer ${item.name} comme ${item.isPacked ? 'non emballé' : 'emballé'}`
+                                    : `Mark ${item.name} as ${item.isPacked ? 'unpacked' : 'packed'}`
                               }
                               className={`mt-0.5 w-4.5 h-4.5 rounded-md border flex items-center justify-center shrink-0 cursor-pointer transition-colors ${
                                 item.isPacked
@@ -630,7 +660,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                                 type="button"
                                 onClick={() => handleAdjustQuantity(bag.id, item.id, -1)}
                                 disabled={qty === 0}
-                                aria-label={isFr ? `Diminuer la quantité de ${item.name}` : `Decrease ${item.name} quantity`}
+                                aria-label={isZh ? `减少 ${item.name} 数量` : isFr ? `Diminuer la quantité de ${item.name}` : `Decrease ${item.name} quantity`}
                                 className="w-6 h-6 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-purple-600 disabled:opacity-35 cursor-pointer"
                               >
                                 <Minus className="w-3 h-3" />
@@ -641,7 +671,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
                               <button
                                 type="button"
                                 onClick={() => handleAdjustQuantity(bag.id, item.id, 1)}
-                                aria-label={isFr ? `Augmenter la quantité de ${item.name}` : `Increase ${item.name} quantity`}
+                                aria-label={isZh ? `增加 ${item.name} 数量` : isFr ? `Augmenter la quantité de ${item.name}` : `Increase ${item.name} quantity`}
                                 className="w-6 h-6 flex items-center justify-center text-slate-600 dark:text-slate-300 hover:text-purple-600 cursor-pointer"
                               >
                                 <Plus className="w-3 h-3" />
@@ -661,16 +691,18 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         {/* Footer CTA inside interactive demo */}
         <div className="px-5 sm:px-7 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">
-            {isFr
-              ? 'Propulsé par les barèmes publiés de 55 compagnies actives (+1 guide archivé), la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
-              : "Powered by GateReady's published tables across 55 active airlines (+1 archived guide), suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
+            {isZh
+              ? '数据来源于 55 家在营航司（+1 份历史归档）公开费率表，结合空箱自重（皮重）扣除、TSA 3-1-1 / CATSA 液体安检规定与先确认后移动的分包平衡。'
+              : isFr
+                ? 'Propulsé par les barèmes publiés de 55 compagnies actives (+1 guide archivé), la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
+                : "Powered by GateReady's published tables across 55 active airlines (+1 archived guide), suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
           </p>
           <button
             type="button"
             onClick={onCreateOwnTrip}
             className="w-full sm:w-auto h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs sm:text-sm inline-flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer shrink-0"
           >
-            <span>{isFr ? 'Créer votre voyage gratuitement' : 'Create Your Own Trip Free'}</span>
+            <span>{isZh ? '免费创建我的行程' : isFr ? 'Créer votre voyage gratuitement' : 'Create Your Own Trip Free'}</span>
             <ArrowRight className="w-4 h-4" />
           </button>
         </div>

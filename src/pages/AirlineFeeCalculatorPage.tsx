@@ -37,9 +37,11 @@ import {
   getLocalizedAirlineGuide,
   localizeFareFamily
 } from '../i18n/airlinesFr';
+import { formatAirlineFeeZh } from '../i18n/airlinesZh';
 import {
   NO_AUDITED_DIMENSIONS_EN,
   NO_AUDITED_DIMENSIONS_FR,
+  NO_AUDITED_DIMENSIONS_ZH,
   PERSONAL_ITEM_SPEC_BY_ID,
   formatPersonalItemDims
 } from '../utils/personalItemChecker';
@@ -53,7 +55,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
   slug: propSlug,
   onOpenTripBuilder
 }) => {
-  const { lang, isFr, lPath } = useLanguage();
+  const { lang, isFr, isZh, lPath } = useLanguage();
 
   const currentSlug =
     propSlug ||
@@ -88,9 +90,11 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
   }
 
   const fmt = (amount: number) =>
-    isFr
-      ? formatAirlineFeeFr(amount, guide.fees.currencySymbol, guide.fees.currency)
-      : formatAirlineFee(amount, guide.fees.currencySymbol, guide.fees.currency);
+    isZh
+      ? formatAirlineFeeZh(amount, guide.fees.currencySymbol, guide.fees.currency)
+      : isFr
+        ? formatAirlineFeeFr(amount, guide.fees.currencySymbol, guide.fees.currency)
+        : formatAirlineFee(amount, guide.fees.currencySymbol, guide.fees.currency);
 
   const isArchived = isArchivedAirlineGuide(rawGuide);
   const canonicalCalcPath = getAirlineCalculatorPath(rawGuide);
@@ -120,13 +124,17 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
     }));
   const personalSpec = PERSONAL_ITEM_SPEC_BY_ID[rawGuide.id];
   const is40Lb = /^40\s*lbs?/i.test(rawGuide.limits.checkedWeightLimit || '');
-  const overweightTierLabel = isFr
+  const overweightTierLabel = isZh
     ? is40Lb
-      ? '41–70 lb (19–32 kg)'
-      : '51–70 lb (24–32 kg)'
-    : is40Lb
-      ? '41–70 lbs (19–32 kg)'
-      : '51–70 lbs (24–32 kg)';
+      ? '41–70 lb（19–32 kg）'
+      : '51–70 lb（24–32 kg）'
+    : isFr
+      ? is40Lb
+        ? '41–70 lb (19–32 kg)'
+        : '51–70 lb (24–32 kg)'
+      : is40Lb
+        ? '41–70 lbs (19–32 kg)'
+        : '51–70 lbs (24–32 kg)';
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -138,7 +146,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               href={lPath(rawGuide.canonicalPath)}
               className="text-xs font-bold text-purple-700 hover:text-purple-900 px-3 py-1.5 rounded-xl border border-purple-200 hover:bg-purple-50 transition-colors"
             >
-              {isFr ? `Guide ${guide.name}` : `${guide.name} Guide`}
+              {isZh ? `${guide.name} 指南` : isFr ? `Guide ${guide.name}` : `${guide.name} Guide`}
             </a>
             <button
               type="button"
@@ -154,7 +162,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               className="h-9 px-3.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Plane className="w-3.5 h-3.5" />
-              <span>{isFr ? `Préparer (${guide.name})` : `Pack for ${guide.name}`}</span>
+              <span>{isZh ? `按 ${guide.name} 打包` : isFr ? `Préparer (${guide.name})` : `Pack for ${guide.name}`}</span>
             </button>
           </div>
         }
@@ -163,13 +171,13 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
       {/* Hero Header */}
       <section className="w-full bg-gradient-to-b from-purple-50 via-white to-slate-50 border-b border-purple-100 py-8 sm:py-10 px-4 sm:px-6 lg:px-8">
         <div className="max-w-4xl mx-auto space-y-4">
-          <nav className="flex items-center gap-2 text-xs text-slate-500 flex-wrap" aria-label={isFr ? 'Fil d’Ariane' : 'Breadcrumb'}>
+          <nav className="flex items-center gap-2 text-xs text-slate-500 flex-wrap" aria-label={isZh ? '面包屑导航' : isFr ? 'Fil d’Ariane' : 'Breadcrumb'}>
             <a href={lPath('/')} className="hover:text-purple-700 font-semibold">
-              {isFr ? 'Accueil' : 'Home'}
+              {isZh ? '首页' : isFr ? 'Accueil' : 'Home'}
             </a>
             <span>/</span>
             <a href={lPath('/airlines/')} className="hover:text-purple-700 font-semibold">
-              {isFr ? 'Compagnies aériennes' : 'Airlines'}
+              {isZh ? '航空公司' : isFr ? 'Compagnies aériennes' : 'Airlines'}
             </a>
             <span>/</span>
             <a href={lPath(rawGuide.canonicalPath)} className="hover:text-purple-700 font-semibold">
@@ -177,7 +185,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
             </a>
             <span>/</span>
             <span className="text-slate-800 font-bold">
-              {isFr ? 'Calculateur de frais' : 'Fee Calculator'}
+              {isZh ? '费用计算器' : isFr ? 'Calculateur de frais' : 'Fee Calculator'}
             </span>
           </nav>
 
@@ -187,19 +195,29 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               <Calculator className="w-3.5 h-3.5 text-purple-600" />
               <span>
                 {guide.countryLabel} ·{' '}
-                {isFr ? `Vérifié le ${guide.fees.lastVerified}` : `Verified ${guide.fees.lastVerified}`}
+                {isZh
+                  ? `核查于 ${guide.fees.lastVerified}`
+                  : isFr
+                    ? `Vérifié le ${guide.fees.lastVerified}`
+                    : `Verified ${guide.fees.lastVerified}`}
               </span>
             </span>
           </div>
 
           <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-            {isFr ? `Calculateur de frais de bagages ${guide.name}` : `${guide.name} Baggage Fee Calculator`}
+            {isZh
+              ? `${guide.name} 行李费用计算器`
+              : isFr
+                ? `Calculateur de frais de bagages ${guide.name}`
+                : `${guide.name} Baggage Fee Calculator`}
           </h1>
 
           <p className="text-sm sm:text-base text-slate-600 leading-relaxed max-w-3xl">
-            {isFr
-              ? `Estimez vos frais ${guide.name} avant de réserver ou de passer à l’aéroport : 1er bagage enregistré ${fmt(guide.fees.firstCheckedFee)} — ${firstBagContext}, 2e bagage ${fmt(guide.fees.secondCheckedFee)}, ${guide.fees.carryOnFee === 0 ? 'cabine incluse sur tarifs standards' : `cabine dès ${fmt(guide.fees.carryOnFee)}`} et supplément excédent +${fmt(guide.fees.overweightFee51to70lbs)} pour ${overweightTierLabel}.`
-              : `Calculate ${guide.name} bag costs before booking or heading to the airport: 1st checked bag ${fmt(guide.fees.firstCheckedFee)} — ${firstBagContext}; 2nd checked bag ${fmt(guide.fees.secondCheckedFee)}; ${guide.fees.carryOnFee === 0 ? 'standard carry-on included free' : `carry-on from ${fmt(guide.fees.carryOnFee)}`}; and +${fmt(guide.fees.overweightFee51to70lbs)} overweight fee for ${overweightTierLabel}.`}
+            {isZh
+              ? `订票或前往机场前先估算 ${guide.name} 行李费用：第 1 件托运 ${fmt(guide.fees.firstCheckedFee)}（${firstBagContext}），第 2 件 ${fmt(guide.fees.secondCheckedFee)}，${guide.fees.carryOnFee === 0 ? '标准票价免费含随身行李' : `随身行李 ${fmt(guide.fees.carryOnFee)} 起`}，以及 ${overweightTierLabel} 超重费 +${fmt(guide.fees.overweightFee51to70lbs)}。`
+              : isFr
+                ? `Estimez vos frais ${guide.name} avant de réserver ou de passer à l’aéroport : 1er bagage enregistré ${fmt(guide.fees.firstCheckedFee)} — ${firstBagContext}, 2e bagage ${fmt(guide.fees.secondCheckedFee)}, ${guide.fees.carryOnFee === 0 ? 'cabine incluse sur tarifs standards' : `cabine dès ${fmt(guide.fees.carryOnFee)}`} et supplément excédent +${fmt(guide.fees.overweightFee51to70lbs)} pour ${overweightTierLabel}.`
+                : `Calculate ${guide.name} bag costs before booking or heading to the airport: 1st checked bag ${fmt(guide.fees.firstCheckedFee)} — ${firstBagContext}; 2nd checked bag ${fmt(guide.fees.secondCheckedFee)}; ${guide.fees.carryOnFee === 0 ? 'standard carry-on included free' : `carry-on from ${fmt(guide.fees.carryOnFee)}`}; and +${fmt(guide.fees.overweightFee51to70lbs)} overweight fee for ${overweightTierLabel}.`}
           </p>
         </div>
       </section>
@@ -208,14 +226,18 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
         {isArchived && (
           <section className="p-4 sm:p-5 rounded-2xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
             <div className="text-[11px] font-black uppercase tracking-wider text-amber-900">
-              {isFr
-                ? 'Politique historique archivée · Transporteur fermé le 2 mai 2026'
-                : 'Archived Historical Policy · Carrier Ceased Operations May 2, 2026'}
+              {isZh
+                ? '已归档历史政策 · 航司已于 2026 年 5 月 2 日停止运营'
+                : isFr
+                  ? 'Politique historique archivée · Transporteur fermé le 2 mai 2026'
+                  : 'Archived Historical Policy · Carrier Ceased Operations May 2, 2026'}
             </div>
             <p className="text-xs sm:text-sm text-amber-950 leading-relaxed">
-              {isFr
-                ? `Spirit Airlines a cessé ses vols le 2 mai 2026. Ce calculateur et ces barèmes sont conservés à titre de référence historique uniquement et sont exclus des ${ACTIVE_AIRLINE_COUNT} transporteurs actifs de GateReady.`
-                : `Spirit Airlines ceased flight operations on May 2, 2026. This calculator and its fee tables are retained strictly as an archived historical reference and are excluded from GateReady’s ${ACTIVE_AIRLINE_COUNT} active airline count.`}
+              {isZh
+                ? `Spirit Airlines 已于 2026 年 5 月 2 日停止航班运营。本计算器及其费率表仅作为历史参考保留，不计入 GateReady 的 ${ACTIVE_AIRLINE_COUNT} 家在飞航司。`
+                : isFr
+                  ? `Spirit Airlines a cessé ses vols le 2 mai 2026. Ce calculateur et ces barèmes sont conservés à titre de référence historique uniquement et sont exclus des ${ACTIVE_AIRLINE_COUNT} transporteurs actifs de GateReady.`
+                  : `Spirit Airlines ceased flight operations on May 2, 2026. This calculator and its fee tables are retained strictly as an archived historical reference and are excluded from GateReady’s ${ACTIVE_AIRLINE_COUNT} active airline count.`}
             </p>
           </section>
         )}
@@ -225,7 +247,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
           <div className="p-4 rounded-2xl bg-white border border-purple-200 space-y-1">
             <div className="text-[10px] font-black uppercase tracking-wider text-purple-700 flex items-center gap-1.5">
               <Luggage className="w-3.5 h-3.5" />
-              <span>{isFr ? '1er bagage enregistré' : '1st Checked Bag'}</span>
+              <span>{isZh ? '第 1 件托运行李' : isFr ? '1er bagage enregistré' : '1st Checked Bag'}</span>
             </div>
             <div className="text-xl font-black text-slate-900">{fmt(guide.fees.firstCheckedFee)}</div>
             <div className="text-[11px] text-slate-500 leading-snug">{firstBagContext}</div>
@@ -234,35 +256,43 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
           <div className="p-4 rounded-2xl bg-white border border-purple-200 space-y-1">
             <div className="text-[10px] font-black uppercase tracking-wider text-purple-700 flex items-center gap-1.5">
               <Luggage className="w-3.5 h-3.5" />
-              <span>{isFr ? '2e bagage enregistré' : '2nd Checked Bag'}</span>
+              <span>{isZh ? '第 2 件托运行李' : isFr ? '2e bagage enregistré' : '2nd Checked Bag'}</span>
             </div>
             <div className="text-xl font-black text-slate-900">{fmt(guide.fees.secondCheckedFee)}</div>
             <div className="text-[11px] text-slate-500 leading-snug">
-              {guide.limits.checkedWeightLimit?.split(';')[0] || (isFr ? '50 lb (23 kg) max' : '50 lbs (23 kg) max')}
+              {guide.limits.checkedWeightLimit?.split(';')[0].split('；')[0] || (isZh ? '上限 50 lb（23 kg）' : isFr ? '50 lb (23 kg) max' : '50 lbs (23 kg) max')}
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-purple-200 space-y-1">
             <div className="text-[10px] font-black uppercase tracking-wider text-purple-700 flex items-center gap-1.5">
               <Briefcase className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Bagage de cabine' : 'Carry-On & Personal'}</span>
+              <span>{isZh ? '随身与个人物品' : isFr ? 'Bagage de cabine' : 'Carry-On & Personal'}</span>
             </div>
             <div className={`text-xl font-black ${guide.fees.carryOnFee === 0 ? 'text-emerald-700' : 'text-amber-800'}`}>
-              {guide.fees.carryOnFee === 0 ? (isFr ? '0 $ (inclus)' : 'Free ($0)') : fmt(guide.fees.carryOnFee)}
+              {guide.fees.carryOnFee === 0
+                ? isZh
+                  ? '免费 ($0)'
+                  : isFr
+                    ? '0 $ (inclus)'
+                    : 'Free ($0)'
+                : fmt(guide.fees.carryOnFee)}
             </div>
             <div className="text-[11px] text-slate-500 leading-snug">
               {personalSpec?.hasDimensions
-                ? `${isFr ? 'Perso :' : 'Personal:'} ${formatPersonalItemDims(personalSpec, 'IN', lang)} (${formatPersonalItemDims(personalSpec, 'CM', lang)})`
-                : isFr
-                  ? NO_AUDITED_DIMENSIONS_FR
-                  : NO_AUDITED_DIMENSIONS_EN}
+                ? `${isZh ? '个人物品：' : isFr ? 'Perso :' : 'Personal:'} ${formatPersonalItemDims(personalSpec, 'IN', lang)} (${formatPersonalItemDims(personalSpec, 'CM', lang)})`
+                : isZh
+                  ? NO_AUDITED_DIMENSIONS_ZH
+                  : isFr
+                    ? NO_AUDITED_DIMENSIONS_FR
+                    : NO_AUDITED_DIMENSIONS_EN}
             </div>
           </div>
 
           <div className="p-4 rounded-2xl bg-white border border-purple-200 space-y-1">
             <div className="text-[10px] font-black uppercase tracking-wider text-rose-700 flex items-center gap-1.5">
               <Scale className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Supplément surpoids' : 'Overweight Fee'}</span>
+              <span>{isZh ? '超重附加费' : isFr ? 'Supplément surpoids' : 'Overweight Fee'}</span>
             </div>
             <div className="text-xl font-black text-rose-600">+{fmt(guide.fees.overweightFee51to70lbs)}</div>
             <div className="text-[11px] text-slate-500 leading-snug">{overweightTierLabel}</div>
@@ -285,9 +315,11 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
           <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
               <h2 className="text-lg font-black text-slate-900">
-                {isFr
-                  ? `Frais ${guide.name} par famille tarifaire et région`
-                  : `${guide.name} Baggage Fees by Fare Family & Route`}
+                {isZh
+                  ? `${guide.name} 各票价类型与航线区域费用表`
+                  : isFr
+                    ? `Frais ${guide.name} par famille tarifaire et région`
+                    : `${guide.name} Baggage Fees by Fare Family & Route`}
               </h2>
               <a
                 href={guide.fees.officialBaggagePageUrl}
@@ -295,7 +327,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                 rel="noopener noreferrer"
                 className="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1"
               >
-                <span>{isFr ? 'Source officielle' : 'Official Source'}</span>
+                <span>{isZh ? '航司官方来源' : isFr ? 'Source officielle' : 'Official Source'}</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             </div>
@@ -315,11 +347,11 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                     <table className="w-full text-left text-xs">
                       <thead className="bg-slate-50 border-b border-slate-200 text-slate-700 uppercase font-black tracking-wider text-[10px]">
                         <tr>
-                          <th className="py-3 px-4">{isFr ? 'Famille tarifaire' : 'Fare Tier'}</th>
-                          <th className="py-3 px-4">{isFr ? 'Cabine' : 'Carry-On'}</th>
-                          <th className="py-3 px-4">{isFr ? '1er bagage' : '1st Bag'}</th>
-                          <th className="py-3 px-4">{isFr ? '2e bagage' : '2nd Bag'}</th>
-                          <th className="py-3 px-4">{isFr ? 'Notes' : 'Notes'}</th>
+                          <th className="py-3 px-4">{isZh ? '票价类型' : isFr ? 'Famille tarifaire' : 'Fare Tier'}</th>
+                          <th className="py-3 px-4">{isZh ? '随身行李' : isFr ? 'Cabine' : 'Carry-On'}</th>
+                          <th className="py-3 px-4">{isZh ? '第 1 件托运' : isFr ? '1er bagage' : '1st Bag'}</th>
+                          <th className="py-3 px-4">{isZh ? '第 2 件托运' : isFr ? '2e bagage' : '2nd Bag'}</th>
+                          <th className="py-3 px-4">{isZh ? '说明' : isFr ? 'Notes' : 'Notes'}</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100 text-slate-700">
@@ -332,24 +364,30 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                               {fam.carryOnAllowed
                                 ? fam.carryOnFee > 0
                                   ? fmt(fam.carryOnFee)
-                                  : isFr
-                                    ? 'Gratuit'
-                                    : 'Free'
+                                  : isZh
+                                    ? '免费'
+                                    : isFr
+                                      ? 'Gratuit'
+                                      : 'Free'
                                 : fam.carryOnRestrictionNotice ||
-                                  (isFr ? 'Article personnel seulement' : 'Personal item only')}
+                                  (isZh ? '仅限个人物品' : isFr ? 'Article personnel seulement' : 'Personal item only')}
                             </td>
                             <td className="py-3 px-4 font-bold">
                               {fam.includedCheckedBags >= 1
-                                ? isFr
-                                  ? 'Inclus (0 $)'
-                                  : 'Included ($0)'
+                                ? isZh
+                                  ? '免费包含 ($0)'
+                                  : isFr
+                                    ? 'Inclus (0 $)'
+                                    : 'Included ($0)'
                                 : fmt(fam.firstCheckedFee)}
                             </td>
                             <td className="py-3 px-4 font-bold">
                               {fam.includedCheckedBags >= 2
-                                ? isFr
-                                  ? 'Inclus (0 $)'
-                                  : 'Included ($0)'
+                                ? isZh
+                                  ? '免费包含 ($0)'
+                                  : isFr
+                                    ? 'Inclus (0 $)'
+                                    : 'Included ($0)'
                                 : fmt(fam.secondCheckedFee)}
                             </td>
                             <td className="py-3 px-4 text-[11px] text-slate-500 max-w-xs">{fam.fareNote}</td>
@@ -369,9 +407,11 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
           <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
             <HelpCircle className="w-5 h-5 text-purple-600" />
             <h2 className="text-lg font-black text-slate-900">
-              {isFr
-                ? `FAQ — Frais et franchises de bagages ${guide.name}`
-                : `${guide.name} Baggage Fee FAQs`}
+              {isZh
+                ? `常见问题 — ${guide.name} 行李规定与收费`
+                : isFr
+                  ? `FAQ — Frais et franchises de bagages ${guide.name}`
+                  : `${guide.name} Baggage Fee FAQs`}
             </h2>
           </div>
           <div className="space-y-3 text-xs">
@@ -388,13 +428,13 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
         <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-100">
             <h2 className="text-lg font-black text-slate-900">
-              {isFr ? 'Guides et calculateurs connexes' : 'Related Calculators & Tools'}
+              {isZh ? '相关计算器与实用工具' : isFr ? 'Guides et calculateurs connexes' : 'Related Calculators & Tools'}
             </h2>
             <a
               href={lPath(rawGuide.canonicalPath)}
               className="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1"
             >
-              <span>{isFr ? `Lire le guide complet ${guide.name}` : `Full ${guide.name} Baggage Guide`}</span>
+              <span>{isZh ? `查看 ${guide.name} 完整行李指南` : isFr ? `Lire le guide complet ${guide.name}` : `Full ${guide.name} Baggage Guide`}</span>
               <ArrowRight className="w-3.5 h-3.5" />
             </a>
           </div>
@@ -407,13 +447,15 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                 className="p-3.5 rounded-2xl bg-slate-50 hover:bg-purple-50 border border-slate-200 hover:border-purple-300 transition-colors block space-y-1"
               >
                 <div className="font-bold text-slate-900">
-                  {peer.loc.flag} {isFr ? `Calculateur ${peer.loc.name} →` : `${peer.loc.name} Fee Calculator →`}
+                  {peer.loc.flag} {isZh ? `${peer.loc.name} 费用计算器 →` : isFr ? `Calculateur ${peer.loc.name} →` : `${peer.loc.name} Fee Calculator →`}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  {isFr ? '1er bagage :' : '1st checked:'}{' '}
-                  {isFr
-                    ? formatAirlineFeeFr(peer.loc.fees.firstCheckedFee, peer.loc.fees.currencySymbol, peer.loc.fees.currency)
-                    : formatAirlineFee(peer.loc.fees.firstCheckedFee, peer.loc.fees.currencySymbol, peer.loc.fees.currency)}
+                  {isZh ? '第 1 件托运：' : isFr ? '1er bagage :' : '1st checked:'}{' '}
+                  {isZh
+                    ? formatAirlineFeeZh(peer.loc.fees.firstCheckedFee, peer.loc.fees.currencySymbol, peer.loc.fees.currency)
+                    : isFr
+                      ? formatAirlineFeeFr(peer.loc.fees.firstCheckedFee, peer.loc.fees.currencySymbol, peer.loc.fees.currency)
+                      : formatAirlineFee(peer.loc.fees.firstCheckedFee, peer.loc.fees.currencySymbol, peer.loc.fees.currency)}
                 </div>
               </a>
             ))}
@@ -423,10 +465,14 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               className="p-3.5 rounded-2xl bg-purple-50/70 hover:bg-purple-100/70 border border-purple-200 transition-colors block space-y-1"
             >
               <div className="font-bold text-purple-900">
-                {isFr ? 'Vérificateur d’article personnel →' : 'Personal-Item Size Checker →'}
+                {isZh ? '座椅下方个人物品检查器 →' : isFr ? 'Vérificateur d’article personnel →' : 'Personal-Item Size Checker →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isFr ? 'Testez votre sac sous le siège sur 55 actives (+1 archivée)' : 'Check underseat bag fit across 55 active (+1 archived) airlines'}
+                {isZh
+                  ? `核查 ${ACTIVE_AIRLINE_COUNT} 家在飞航司（+${ARCHIVED_AIRLINE_COUNT} 条归档）座椅下包袋是否合规`
+                  : isFr
+                    ? 'Testez votre sac sur 55 compagnies actives (+1 archivée)'
+                    : 'Check underseat bag fit across 55 active (+1 archived) airlines'}
               </div>
             </a>
 
@@ -435,42 +481,46 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               className="p-3.5 rounded-2xl bg-purple-50/70 hover:bg-purple-100/70 border border-purple-200 transition-colors block space-y-1"
             >
               <div className="font-bold text-purple-900">
-                {isFr ? 'Comparer les 56 fiches aériennes →' : 'Compare All 56 Policy Entries →'}
+                {isZh ? '对比全部 56 条航司费率 →' : isFr ? 'Comparer les 56 fiches aériennes →' : 'Compare All 56 Policy Entries →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isFr
-                  ? `Tableau complet (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`
-                  : `Full fee table (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived)`}
+                {isZh
+                  ? `完整费率表（${ACTIVE_AIRLINE_COUNT} 家在飞 + ${ARCHIVED_AIRLINE_COUNT} 条归档）`
+                  : isFr
+                    ? `Tableau complet (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`
+                    : `Full fee table (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived)`}
               </div>
             </a>
           </div>
 
           <div className="flex flex-wrap gap-3 pt-2 border-t border-slate-100 text-xs font-bold text-purple-700">
             <a href={lPath('/carry-on-checker/')} className="hover:underline">
-              {isFr ? 'Vérificateur cabine →' : 'Carry-On Checker →'}
+              {isZh ? '随身行李检查器 →' : isFr ? 'Vérificateur cabine →' : 'Carry-On Checker →'}
             </a>
             <a href={lPath('/tsa-liquids-checker/')} className="hover:underline">
-              {isFr ? 'Liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids →'}
+              {isZh ? 'TSA / CATSA 液体规范 →' : isFr ? 'Liquides TSA / ACSTA →' : 'TSA 3-1-1 Liquids →'}
             </a>
             <a href={lPath('/packing-list-7-day/')} className="hover:underline">
-              {isFr ? 'Liste bagage 7 jours →' : '7-Day Packing Checklist →'}
+              {isZh ? '7 天随身打包清单 →' : isFr ? 'Liste bagage 7 jours →' : '7-Day Packing Checklist →'}
             </a>
             <a href={lPath('/tare-weight/')} className="hover:underline">
-              {isFr ? 'Poids à vide (tare) →' : 'Tare Weight Guide →'}
+              {isZh ? '空箱皮重指南 →' : isFr ? 'Poids à vide (tare) →' : 'Tare Weight Guide →'}
             </a>
             <a href={lPath('/cabin-intel/')} className="hover:underline">
-              {isFr ? 'Coffres par avion →' : 'Aircraft Cabin Intel →'}
+              {isZh ? '机型客舱情报 →' : isFr ? 'Coffres par avion →' : 'Aircraft Cabin Intel →'}
             </a>
             <a href={lPath('/pricing/')} className="hover:underline">
-              {isFr ? 'Forfaits GateReady →' : 'Plans & Sync →'}
+              {isZh ? '会员方案与同步 →' : isFr ? 'Forfaits GateReady →' : 'Plans & Sync →'}
             </a>
           </div>
 
           <div className="pt-3 border-t border-slate-100 space-y-2">
             <div className="text-[11px] font-black uppercase tracking-wider text-purple-800">
-              {isFr
-                ? 'Guides prioritaires — Franchises et frais complets'
-                : 'Popular Airline Baggage Guides'}
+              {isZh
+                ? '热门航空公司行李指南'
+                : isFr
+                  ? 'Guides prioritaires — Franchises et frais complets'
+                  : 'Popular Airline Baggage Guides'}
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
               {priorityGuideLinks.map((pg) => (
@@ -480,10 +530,10 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                   className="p-3 rounded-xl bg-purple-50/60 hover:bg-purple-100/70 border border-purple-200 transition-colors block"
                 >
                   <div className="font-bold text-slate-900">
-                    {pg.loc.flag} {isFr ? `Guide ${pg.loc.name} →` : `${pg.loc.name} Guide →`}
+                    {pg.loc.flag} {isZh ? `${pg.loc.name} 指南 →` : isFr ? `Guide ${pg.loc.name} →` : `${pg.loc.name} Guide →`}
                   </div>
                   <div className="text-[11px] text-slate-600 mt-0.5">
-                    {isFr ? 'Dimensions, tarifs et FAQ' : 'Dimensions, fare tiers & FAQs'}
+                    {isZh ? '尺寸、票价档与常见问题' : isFr ? 'Dimensions, tarifs et FAQ' : 'Dimensions, fare tiers & FAQs'}
                   </div>
                 </a>
               ))}
@@ -494,19 +544,21 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
         <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center gap-2.5">
           <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
           <span>
-            {isFr
-              ? `Estimations issues des barèmes publiés ${guide.name} (vérifié le ${guide.fees.lastVerified}). Les tarifs réels dépendent de la liaison, de la date d’achat et de votre statut — confirmez au moment de réserver.`
-              : `Estimates derived from published ${guide.name} baggage tables (verified ${guide.fees.lastVerified}). Actual fees vary by route, booking channel, and loyalty tier — confirm with carrier at booking.`}
+            {isZh
+              ? `估算结果源自 ${guide.name} 公布的行李收费表（核查日期：${guide.fees.lastVerified}）。实际收费会因航线、购票渠道与会员等级有所差异 — 订票前请向航司确认。`
+              : isFr
+                ? `Estimations issues des barèmes publiés ${guide.name} (vérifié le ${guide.fees.lastVerified}). Les tarifs réels dépendent de la liaison, de la date d’achat et de votre statut — confirmez au moment de réserver.`
+                : `Estimates derived from published ${guide.name} baggage tables (verified ${guide.fees.lastVerified}). Actual fees vary by route, booking channel, and loyalty tier — confirm with carrier at booking.`}
           </span>
         </div>
 
         <div className="pt-2 flex items-center justify-between flex-wrap gap-3 text-xs font-bold">
           <a href={lPath(rawGuide.canonicalPath)} className="text-purple-700 hover:underline inline-flex items-center gap-1">
             <ArrowLeft className="w-3.5 h-3.5" />
-            <span>{isFr ? `Retour au guide ${guide.name}` : `Back to ${guide.name} Guide`}</span>
+            <span>{isZh ? `返回 ${guide.name} 指南` : isFr ? `Retour au guide ${guide.name}` : `Back to ${guide.name} Guide`}</span>
           </a>
           <a href={lPath('/airlines/')} className="text-slate-600 hover:text-purple-700 underline">
-            {isFr ? 'Répertoire complet des compagnies →' : 'All Airline Directories →'}
+            {isZh ? '浏览全部航司目录 →' : isFr ? 'Répertoire complet des compagnies →' : 'All Airline Directories →'}
           </a>
         </div>
       </main>
@@ -518,28 +570,30 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               <span className="font-black text-lg tracking-tight text-white">Gate<span className="text-purple-400">Ready</span></span>
               <span className="text-slate-600">|</span>
               <span className="text-slate-400">
-                {isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}
+                {isZh ? '智能行前打包与行李限额' : isFr ? 'Préparation intelligente et limites de bagages' : 'Smart Trip Packing & Baggage Limits'}
               </span>
             </div>
             <div className="flex flex-wrap gap-x-6 gap-y-2 text-xs font-semibold">
-              <a href={lPath('/airlines/')} className="hover:text-purple-300">{isFr ? 'Guides aériens' : 'Airline Guides'}</a>
-              <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
-              <a href={lPath('/personal-item-checker/')} className="hover:text-purple-300">{isFr ? 'Article personnel' : 'Personal-Item Checker'}</a>
-              <a href={lPath('/carry-on-checker/')} className="hover:text-purple-300">{isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
-              <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-300">{isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
-              <a href={lPath('/pricing/')} className="hover:text-purple-300">{isFr ? 'Tarifs' : 'Pricing'}</a>
-              <a href={lPath('/faq/')} className="hover:text-purple-300">FAQ</a>
+              <a href={lPath('/airlines/')} className="hover:text-purple-300">{isZh ? '航司指南' : isFr ? 'Guides aériens' : 'Airline Guides'}</a>
+              <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-300">{isZh ? '费用计算器' : isFr ? 'Calculateur de frais' : 'Fee Calculator'}</a>
+              <a href={lPath('/personal-item-checker/')} className="hover:text-purple-300">{isZh ? '个人物品检查' : isFr ? 'Article personnel' : 'Personal-Item Checker'}</a>
+              <a href={lPath('/carry-on-checker/')} className="hover:text-purple-300">{isZh ? '随身检查器' : isFr ? 'Vérificateur cabine' : 'Carry-On Checker'}</a>
+              <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-300">{isZh ? 'TSA 液体规范' : isFr ? 'Liquides TSA' : 'TSA Liquids'}</a>
+              <a href={lPath('/pricing/')} className="hover:text-purple-300">{isZh ? '会员方案' : isFr ? 'Tarifs' : 'Pricing'}</a>
+              <a href={lPath('/faq/')} className="hover:text-purple-300">{isZh ? '常见问题' : 'FAQ'}</a>
             </div>
           </div>
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-slate-500">
             <div>
-              {isFr
-                ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.'
-                : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}
+              {isZh
+                ? '© CSM App Holdings · GateReady (gateready.ca) · 保留所有权利。'
+                : isFr
+                  ? '© CSM App Holdings · GateReady (gateready.ca) · Tous droits réservés.'
+                  : '© CSM App Holdings · GateReady (gateready.ca) · All rights reserved.'}
             </div>
             <div className="flex flex-wrap items-center justify-center gap-3">
               <span>
-                {isFr ? 'Soutien officiel unique : ' : 'Sole official contact: '}
+                {isZh ? '唯一官方联系邮箱：' : isFr ? 'Soutien officiel unique : ' : 'Sole official contact: '}
                 <a href="mailto:csmappholdings@gmail.com" className="text-slate-400 hover:text-purple-300 underline">csmappholdings@gmail.com</a>
               </span>
               <LanguageSwitcher variant="footer" />

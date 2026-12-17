@@ -33,7 +33,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
     activePackerFilter
   } = usePacking();
   const { user } = useAuth();
-  const { isFr } = useLanguage();
+  const { isFr, isZh } = useLanguage();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [editingItem, setEditingItem] = useState<PersonalItem | null>(null);
@@ -48,7 +48,32 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
     defaultBagId || selectedBagId || trip?.bags?.[0]?.id || ''
   );
 
-  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
+  const unitLabel = weightUnit === 'KG' ? 'kg' : isFr || isZh ? 'lb' : 'lbs';
+
+  const getCategoryLabel = (cat?: string) => {
+    if (!cat) return '';
+    if (isFr) {
+      switch (cat) {
+        case 'Gear': return 'Équipement';
+        case 'Clothing': return 'Vêtements';
+        case 'Electronics': return 'Électronique';
+        case 'Toiletries': return 'Toilette';
+        case 'Documents': return 'Documents';
+        default: return cat;
+      }
+    }
+    if (isZh) {
+      switch (cat) {
+        case 'Gear': return '装备';
+        case 'Clothing': return '衣物';
+        case 'Electronics': return '电子设备';
+        case 'Toiletries': return '洗漱用品';
+        case 'Documents': return '证件文件';
+        default: return cat;
+      }
+    }
+    return cat;
+  };
 
   const formatDisplayWeight = (weightLbs: number) => {
     const val = weightUnit === 'KG' ? round1(weightLbs * LBS_TO_KG) : round1(weightLbs);
@@ -97,11 +122,11 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
     setErrorMsg(null);
     const parsedNum = Number(weightInput);
     if (!nameInput.trim()) {
-      setErrorMsg(isFr ? 'Entrez un nom d’article.' : 'Enter an item name.');
+      setErrorMsg(isFr ? 'Entrez un nom d’article.' : isZh ? '请输入物品名称。' : 'Enter an item name.');
       return;
     }
     if (!Number.isFinite(parsedNum) || parsedNum < 0 || parsedNum > 500) {
-      setErrorMsg(isFr ? 'Entrez un poids valide (0 à 500).' : 'Enter a valid weight (0 to 500).');
+      setErrorMsg(isFr ? 'Entrez un poids valide (0 à 500).' : isZh ? '请输入有效的重量（0 至 500）。' : 'Enter a valid weight (0 to 500).');
       return;
     }
 
@@ -109,7 +134,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
     if (volumeInput.trim() !== '') {
       const parsedVol = Number(volumeInput);
       if (!Number.isFinite(parsedVol) || parsedVol < 0 || parsedVol > 500) {
-        setErrorMsg(isFr ? 'Entrez un volume valide en litres (0 à 500).' : 'Enter a valid volume in litres (0 to 500).');
+        setErrorMsg(isFr ? 'Entrez un volume valide en litres (0 à 500).' : isZh ? '请输入有效的体积（0 至 500 升）。' : 'Enter a valid volume in litres (0 to 500).');
         return;
       }
       volumeLiters = round1(parsedVol);
@@ -128,7 +153,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
       });
       resetForm();
     } catch (err: any) {
-      setErrorMsg(err?.message || (isFr ? 'Impossible d’enregistrer cet article.' : 'Failed to save item.'));
+      setErrorMsg(err?.message || (isFr ? 'Impossible d’enregistrer cet article.' : isZh ? '保存物品失败。' : 'Failed to save item.'));
     } finally {
       setSaving(false);
     }
@@ -140,13 +165,13 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
     const targetPacker =
       activePackerFilter !== 'ALL'
         ? activePackerFilter
-        : bag?.assignedTo || trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
+        : bag?.assignedTo || trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : isZh ? '旅行者 1' : 'Traveler 1');
 
     addItemToBag(
       trip.id,
       activeBagId,
       item.name,
-      isFr ? 'Compartiment principal' : 'Main Compartment',
+      isFr ? 'Compartiment principal' : isZh ? '主隔层' : 'Main Compartment',
       1,
       targetPacker,
       item.weightLbs,
@@ -172,18 +197,20 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
           <div>
             <h3 className="text-base font-bold text-slate-900 dark:text-white">
-              {isFr ? 'Mes articles personnels' : 'My Items Library'}
+              {isFr ? 'Mes articles personnels' : isZh ? '我的个人物品库' : 'My Items Library'}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               {isFr
                 ? 'Enregistrez vos articles avec leur poids exact par saisie manuelle (sans caméra ni IA) et réutilisez-les dans n’importe quel voyage.'
-                : 'Save your own gear and clothing with measured weights via manual entry (no camera or AI scanning) and reuse them across trips.'}
+                : isZh
+                  ? '通过手动输入（无需摄像头或 AI 扫描）保存您自行称重的随身装备和衣物重量，并在各次行程中重复使用。'
+                  : 'Save your own gear and clothing with measured weights via manual entry (no camera or AI scanning) and reuse them across trips.'}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={isFr ? 'Fermer' : 'Close'}
+            aria-label={isFr ? 'Fermer' : isZh ? '关闭' : 'Close'}
             className="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
@@ -196,12 +223,14 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
               <Lock className="w-6 h-6 text-purple-600 dark:text-purple-400 mx-auto" />
               <div className="space-y-1">
                 <p className="text-sm font-bold text-slate-900 dark:text-white">
-                  {isFr ? 'Connectez-vous pour enregistrer « Mes articles »' : 'Sign in to save to My Items'}
+                  {isFr ? 'Connectez-vous pour enregistrer « Mes articles »' : isZh ? '登录以保存至“我的物品库”' : 'Sign in to save to My Items'}
                 </p>
                 <p className="text-xs text-slate-600 dark:text-slate-300 max-w-md mx-auto">
                   {isFr
                     ? 'Votre bibliothèque personnelle de poids est liée à votre compte GateReady afin de retrouver vos articles sur tous vos voyages.'
-                    : 'Your personal weight library syncs to your GateReady account so you can weigh once and add items to any trip.'}
+                    : isZh
+                      ? '您的个人重量库会同步至您的 GateReady 账户，称重一次即可在任意行程中快速添加。'
+                      : 'Your personal weight library syncs to your GateReady account so you can weigh once and add items to any trip.'}
                 </p>
               </div>
               {onOpenSignIn && (
@@ -213,7 +242,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                   }}
                   className="h-9 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs cursor-pointer"
                 >
-                  {isFr ? 'Se connecter / Créer un compte' : 'Sign In / Create Account'}
+                  {isFr ? 'Se connecter / Créer un compte' : isZh ? '登录 / 创建账户' : 'Sign In / Create Account'}
                 </button>
               )}
             </div>
@@ -227,8 +256,8 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                 <div className="flex items-center justify-between">
                   <span className="font-bold text-slate-800 dark:text-slate-100">
                     {editingItem
-                      ? isFr ? `Modifier : ${editingItem.name}` : `Edit Item: ${editingItem.name}`
-                      : isFr ? 'Ajouter un article à « Mes articles »' : 'Save a New Personal Item'}
+                      ? isFr ? `Modifier : ${editingItem.name}` : isZh ? `编辑物品：${editingItem.name}` : `Edit Item: ${editingItem.name}`
+                      : isFr ? 'Ajouter un article à « Mes articles »' : isZh ? '添加新的个人物品' : 'Save a New Personal Item'}
                   </span>
                   {editingItem && (
                     <button
@@ -236,7 +265,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                       onClick={resetForm}
                       className="text-[11px] font-semibold text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 cursor-pointer"
                     >
-                      {isFr ? 'Annuler la modification' : 'Cancel edit'}
+                      {isFr ? 'Annuler la modification' : isZh ? '取消编辑' : 'Cancel edit'}
                     </button>
                   )}
                 </div>
@@ -244,21 +273,21 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
                   <div className="sm:col-span-5">
                     <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                      {isFr ? 'Nom de l’article *' : 'Item Name *'}
+                      {isFr ? 'Nom de l’article *' : isZh ? '物品名称 *' : 'Item Name *'}
                     </label>
                     <input
                       type="text"
                       required
                       value={nameInput}
                       onChange={(e) => setNameInput(e.target.value)}
-                      placeholder={isFr ? 'ex. Manteau d’hiver Patagonia, Trépied' : 'e.g. Winter Parka, Carbon Tripod'}
+                      placeholder={isFr ? 'ex. Manteau d’hiver Patagonia, Trépied' : isZh ? '例如：冬季羽绒服、碳纤维三脚架' : 'e.g. Winter Parka, Carbon Tripod'}
                       className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs"
                     />
                   </div>
 
                   <div className="sm:col-span-2">
                     <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                      {isFr ? `Poids (${unitLabel}) *` : `Weight (${unitLabel}) *`}
+                      {isFr ? `Poids (${unitLabel}) *` : isZh ? `重量 (${unitLabel}) *` : `Weight (${unitLabel}) *`}
                     </label>
                     <input
                       type="number"
@@ -275,7 +304,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
 
                   <div className="sm:col-span-2">
                     <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                      {isFr ? 'Volume (L)' : 'Volume (L)'}
+                      {isFr ? 'Volume (L)' : isZh ? '体积 (L)' : 'Volume (L)'}
                     </label>
                     <input
                       type="number"
@@ -284,25 +313,25 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                       max="500"
                       value={volumeInput}
                       onChange={(e) => setVolumeInput(e.target.value)}
-                      placeholder={isFr ? 'est.' : 'est.'}
+                      placeholder={isFr ? 'est.' : isZh ? '估算' : 'est.'}
                       className="w-full h-9 px-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs tabular-nums"
                     />
                   </div>
 
                   <div className="sm:col-span-3">
                     <label className="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 mb-1">
-                      {isFr ? 'Catégorie' : 'Category'}
+                      {isFr ? 'Catégorie' : isZh ? '分类' : 'Category'}
                     </label>
                     <select
                       value={categoryInput}
                       onChange={(e) => setCategoryInput(e.target.value)}
                       className="w-full h-9 px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white text-xs cursor-pointer"
                     >
-                      <option value="Gear">{isFr ? 'Équipement' : 'Gear'}</option>
-                      <option value="Clothing">{isFr ? 'Vêtements' : 'Clothing'}</option>
-                      <option value="Electronics">{isFr ? 'Électronique' : 'Electronics'}</option>
-                      <option value="Toiletries">{isFr ? 'Toilette' : 'Toiletries'}</option>
-                      <option value="Documents">{isFr ? 'Documents' : 'Documents'}</option>
+                      <option value="Gear">{isFr ? 'Équipement' : isZh ? '装备' : 'Gear'}</option>
+                      <option value="Clothing">{isFr ? 'Vêtements' : isZh ? '衣物' : 'Clothing'}</option>
+                      <option value="Electronics">{isFr ? 'Électronique' : isZh ? '电子设备' : 'Electronics'}</option>
+                      <option value="Toiletries">{isFr ? 'Toilette' : isZh ? '洗漱用品' : 'Toiletries'}</option>
+                      <option value="Documents">{isFr ? 'Documents' : isZh ? '证件文件' : 'Documents'}</option>
                     </select>
                   </div>
                 </div>
@@ -320,10 +349,10 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                     <Plus className="w-3.5 h-3.5" />
                     <span>
                       {saving
-                        ? isFr ? 'Enregistrement...' : 'Saving...'
+                        ? isFr ? 'Enregistrement...' : isZh ? '正在保存...' : 'Saving...'
                         : editingItem
-                          ? isFr ? 'Enregistrer le nouveau poids' : 'Save Updated Weight'
-                          : isFr ? 'Enregistrer dans Mes articles' : 'Save to My Items'}
+                          ? isFr ? 'Enregistrer le nouveau poids' : isZh ? '保存更新后的重量' : 'Save Updated Weight'
+                          : isFr ? 'Enregistrer dans Mes articles' : isZh ? '保存至我的物品库' : 'Save to My Items'}
                     </span>
                   </button>
                 </div>
@@ -337,7 +366,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
-                    placeholder={isFr ? 'Rechercher dans Mes articles...' : 'Search My items...'}
+                    placeholder={isFr ? 'Rechercher dans Mes articles...' : isZh ? '搜索我的物品...' : 'Search My items...'}
                     className="w-full h-9 pl-8 pr-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-100 text-xs"
                   />
                 </div>
@@ -345,7 +374,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                 {trip && trip.bags.length > 0 && (
                   <div className="flex items-center gap-2 shrink-0">
                     <span className="text-[11px] text-slate-500 dark:text-slate-400 whitespace-nowrap">
-                      {isFr ? 'Ajouter dans :' : 'Add into:'}
+                      {isFr ? 'Ajouter dans :' : isZh ? '添加至：' : 'Add into:'}
                     </span>
                     <select
                       value={activeBagId}
@@ -365,20 +394,22 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
               {/* Saved Items List */}
               {personalItemsLoading && personalItems.length === 0 ? (
                 <div className="py-8 text-center text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Chargement de vos articles...' : 'Loading your saved items...'}
+                  {isFr ? 'Chargement de vos articles...' : isZh ? '正在加载已保存的物品...' : 'Loading your saved items...'}
                 </div>
               ) : filteredItems.length === 0 ? (
                 <div className="p-6 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-center space-y-1">
                   <Scale className="w-5 h-5 text-slate-400 mx-auto" />
                   <p className="font-semibold text-slate-700 dark:text-slate-200">
                     {personalItems.length === 0
-                      ? isFr ? 'Aucun article enregistré pour le moment.' : 'No saved items in My Items yet.'
-                      : isFr ? 'Aucun article ne correspond à votre recherche.' : 'No items match your search.'}
+                      ? isFr ? 'Aucun article enregistré pour le moment.' : isZh ? '我的物品库中暂无已保存物品。' : 'No saved items in My Items yet.'
+                      : isFr ? 'Aucun article ne correspond à votre recherche.' : isZh ? '没有符合搜索条件的物品。' : 'No items match your search.'}
                   </p>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     {isFr
                       ? 'Ajoutez ci-dessus votre équipement pesé pour l’importer en un clic dans vos prochains voyages.'
-                      : 'Add your weighed personal items above to drop them into any trip bag in one click.'}
+                      : isZh
+                        ? '在上方添加已称重的个人物品，即可在任意行程中一键放入行李。'
+                        : 'Add your weighed personal items above to drop them into any trip bag in one click.'}
                   </p>
                 </div>
               ) : (
@@ -392,8 +423,8 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                         <p className="font-bold text-slate-900 dark:text-white truncate">{item.name}</p>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
                           {formatDisplayWeight(item.weightLbs)}
-                          {typeof item.volumeLiters === 'number' ? ` · ${round1(item.volumeLiters).toFixed(1)} L est.` : ''}
-                          {item.category ? ` · ${item.category}` : ''}
+                          {typeof item.volumeLiters === 'number' ? ` · ${round1(item.volumeLiters).toFixed(1)} L ${isZh ? '估算' : 'est.'}` : ''}
+                          {item.category ? ` · ${getCategoryLabel(item.category)}` : ''}
                         </p>
                       </div>
 
@@ -411,12 +442,12 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                             {addedFeedbackId === item.id ? (
                               <>
                                 <Check className="w-3.5 h-3.5" />
-                                <span>{isFr ? 'Ajouté' : 'Added'}</span>
+                                <span>{isFr ? 'Ajouté' : isZh ? '已添加' : 'Added'}</span>
                               </>
                             ) : (
                               <>
                                 <PackagePlus className="w-3.5 h-3.5" />
-                                <span>{isFr ? 'Ajouter au bagage' : 'Add to Bag'}</span>
+                                <span>{isFr ? 'Ajouter au bagage' : isZh ? '加入行李' : 'Add to Bag'}</span>
                               </>
                             )}
                           </button>
@@ -425,7 +456,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                         <button
                           type="button"
                           onClick={() => handleStartEdit(item)}
-                          aria-label={isFr ? `Modifier ${item.name}` : `Edit ${item.name}`}
+                          aria-label={isFr ? `Modifier ${item.name}` : isZh ? `编辑 ${item.name}` : `Edit ${item.name}`}
                           className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-purple-600 flex items-center justify-center cursor-pointer"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
@@ -434,7 +465,7 @@ export const PersonalItemsModal: React.FC<PersonalItemsModalProps> = ({
                         <button
                           type="button"
                           onClick={() => deletePersonalItem(item.id)}
-                          aria-label={isFr ? `Supprimer ${item.name}` : `Delete ${item.name}`}
+                          aria-label={isFr ? `Supprimer ${item.name}` : isZh ? `删除 ${item.name}` : `Delete ${item.name}`}
                           className="h-8 w-8 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-500 hover:text-rose-600 flex items-center justify-center cursor-pointer"
                         >
                           <Trash2 className="w-3.5 h-3.5" />

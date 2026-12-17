@@ -399,6 +399,11 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
 
   const getSummaryAnswer = (lang: AppLang): string => {
     const isFr = lang === 'fr-CA';
+    const isZh = lang === 'zh-Hans';
+    if (isZh) {
+      const piecesListZh = `${counts.tops} 件上衣、${counts.bottoms} 件下装、${counts.layers} 件外搭层、${counts.shoes} 双鞋${counts.extraSets > 0 ? `、${counts.extraSets} 套正装/泳衣` : ''}及 ${counts.underwearAndSocks} 套内衣袜`;
+      return `针对 ${nights} 晚行程${hasLaundry ? '（含中途洗衣）' : ''}，建议采用 ${tier} 穿搭法则：${piecesListZh} — 共可组合 ${combinationsCount} 套日常穿搭（未计登机当日身穿衣物前约重 ~${finalWeight.toFixed(1)} lb / 约 ~${finalVolumeL.toFixed(1)} L）。`;
+    }
     const piecesList = isFr
       ? `${counts.tops} hauts, ${counts.bottoms} bas, ${counts.layers} ${counts.layers <= 1 ? 'couche' : 'couches'}, ${counts.shoes} ${counts.shoes <= 1 ? 'paire' : 'paires'} de chaussures${counts.extraSets > 0 ? `, ${counts.extraSets} tenue habillée/maillot` : ''} et ${counts.underwearAndSocks} paires de sous-vêtements/chaussettes`
       : `${counts.tops} tops, ${counts.bottoms} bottoms, ${counts.layers} ${counts.layers === 1 ? 'layer' : 'layers'}, ${counts.shoes} ${counts.shoes === 1 ? 'pair' : 'pairs'} of shoes${counts.extraSets > 0 ? `, ${counts.extraSets} dress/swim set` : ''}, and ${counts.underwearAndSocks} pairs of underwear & socks`;
@@ -411,29 +416,38 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
 
   const getLaundryExplanation = (lang: AppLang): string => {
     const isFr = lang === 'fr-CA';
+    const isZh = lang === 'zh-Hans';
     if (!hasLaundry) {
+      if (isZh) {
+        return '未勾选途中使用洗衣服务：按当前阶梯完整件数打包即可覆盖全程每日穿搭。';
+      }
       return isFr
         ? 'Sans lessive sur place : les quantités complètes du palier couvrent tout le séjour sans lavage intermédiaire.'
         : 'No mid-trip laundry selected: full tier quantities cover every day of your trip without washing.';
     }
     const diffs: string[] = [];
     if (base.tops > counts.tops) {
-      diffs.push(isFr ? `hauts ${base.tops} → ${counts.tops}` : `tops ${base.tops} → ${counts.tops}`);
+      diffs.push(isZh ? `上衣 ${base.tops} → ${counts.tops}` : isFr ? `hauts ${base.tops} → ${counts.tops}` : `tops ${base.tops} → ${counts.tops}`);
     }
     if (base.bottoms > counts.bottoms) {
-      diffs.push(isFr ? `bas ${base.bottoms} → ${counts.bottoms}` : `bottoms ${base.bottoms} → ${counts.bottoms}`);
+      diffs.push(isZh ? `下装 ${base.bottoms} → ${counts.bottoms}` : isFr ? `bas ${base.bottoms} → ${counts.bottoms}` : `bottoms ${base.bottoms} → ${counts.bottoms}`);
     }
     if (base.layers > counts.layers) {
-      diffs.push(isFr ? `couches ${base.layers} → ${counts.layers}` : `layers ${base.layers} → ${counts.layers}`);
+      diffs.push(isZh ? `外搭层 ${base.layers} → ${counts.layers}` : isFr ? `couches ${base.layers} → ${counts.layers}` : `layers ${base.layers} → ${counts.layers}`);
     }
     if (base.underwearAndSocks > counts.underwearAndSocks) {
       diffs.push(
-        isFr
-          ? `sous-vêtements/chaussettes ${base.underwearAndSocks} → ${counts.underwearAndSocks}`
-          : `underwear & socks ${base.underwearAndSocks} → ${counts.underwearAndSocks}`
+        isZh
+          ? `内衣袜 ${base.underwearAndSocks} → ${counts.underwearAndSocks}`
+          : isFr
+            ? `sous-vêtements/chaussettes ${base.underwearAndSocks} → ${counts.underwearAndSocks}`
+            : `underwear & socks ${base.underwearAndSocks} → ${counts.underwearAndSocks}`
       );
     }
-    const joined = diffs.join(', ');
+    const joined = diffs.join(isZh ? '、' : ', ');
+    if (isZh) {
+      return `已开启中途洗衣省件：行程中段洗一次衣物即可精简 ${joined}，累计减少 ${laundrySavedPieces} 件衣物（约省下 ~${laundrySavedWeightLbs.toFixed(1)} lb 与 ~${laundrySavedVolumeLiters.toFixed(1)} L 空间）。`;
+    }
     if (isFr) {
       return `Lessive à mi-parcours activée : une seule lessive en milieu de séjour réduit ${joined}, soit ${laundrySavedPieces} articles en moins (est. ~${laundrySavedWeightLbs.toFixed(1)} lb et ~${laundrySavedVolumeLiters.toFixed(1)} L économisés).`;
     }
@@ -442,23 +456,32 @@ export function computeOutfitLadder(input: OutfitLadderInput): OutfitLadderResul
 
   const getTripTypeNote = (lang: AppLang): string => {
     const isFr = lang === 'fr-CA';
+    const isZh = lang === 'zh-Hans';
     switch (tripType) {
       case 'business':
-        return isFr
-          ? 'Mode affaires : inclut 1 tenue habillée/blazer dédiée en gardant vos bas neutres interchangeables.'
-          : 'Business trip: reserves 1 tailored blazer/dress set while keeping bottoms neutral and mixable.';
+        return isZh
+          ? '商务出行：额外预留 1 套正装或西装外套，同时保持中性色下装便于互相百搭。'
+          : isFr
+            ? 'Mode affaires : inclut 1 tenue habillée/blazer dédiée en gardant vos bas neutres interchangeables.'
+            : 'Business trip: reserves 1 tailored blazer/dress set while keeping bottoms neutral and mixable.';
       case 'warm':
-        return isFr
-          ? 'Climat chaud : retire 1 couche épaisse et ajoute 1 maillot de bain ou ensemble léger.'
-          : 'Warm weather: drops 1 heavy outer layer and keeps 1 swimwear or warm-evening set.';
+        return isZh
+          ? '温暖气候：减少 1 件厚重外套，并预留 1 套泳衣或夏夜轻便服装。'
+          : isFr
+            ? 'Climat chaud : retire 1 couche épaisse et ajoute 1 maillot de bain ou ensemble léger.'
+            : 'Warm weather: drops 1 heavy outer layer and keeps 1 swimwear or warm-evening set.';
       case 'cool':
-        return isFr
-          ? 'Climat frais : ajoute 1 couche isolante supplémentaire pour superposer sans alourdir.'
-          : 'Cool weather: adds +1 insulating layering piece so tops stay light underneath.';
+        return isZh
+          ? '偏冷气候：增加 1 件保暖外搭层，配合轻薄内搭进行叠穿，减轻整箱负担。'
+          : isFr
+            ? 'Climat frais : ajoute 1 couche isolante supplémentaire pour superposer sans alourdir.'
+            : 'Cool weather: adds +1 insulating layering piece so tops stay light underneath.';
       default:
-        return isFr
-          ? 'Voyage polyvalent : équilibre optimal entre légèreté en cabine et variété quotidienne.'
-          : 'Casual travel: balanced carry-on capsule with everyday re-wear flexibility.';
+        return isZh
+          ? '休闲出行：在轻便随身打包容量与每日新鲜穿搭组合之间取得理想平衡。'
+          : isFr
+            ? 'Voyage polyvalent : équilibre optimal entre légèreté en cabine et variété quotidienne.'
+            : 'Casual travel: balanced carry-on capsule with everyday re-wear flexibility.';
     }
   };
 
@@ -494,12 +517,13 @@ export function buildSlotOptions(
 
 export function formatSlotLabel(slotId: string | null, lang: AppLang): string {
   const isFr = lang === 'fr-CA';
-  if (!slotId) return isFr ? 'Aucune couche' : 'No layer';
+  const isZh = lang === 'zh-Hans';
+  if (!slotId) return isZh ? '无外搭' : isFr ? 'Aucune couche' : 'No layer';
   const [kind, numStr] = slotId.split('-');
   const num = Number(numStr) || 1;
-  if (kind === 'top') return isFr ? `Haut ${num}` : `Top ${num}`;
-  if (kind === 'bottom') return isFr ? `Bas ${num}` : `Bottom ${num}`;
-  if (kind === 'layer') return isFr ? `Couche ${num}` : `Layer ${num}`;
+  if (kind === 'top') return isZh ? `上衣 ${num}` : isFr ? `Haut ${num}` : `Top ${num}`;
+  if (kind === 'bottom') return isZh ? `下装 ${num}` : isFr ? `Bas ${num}` : `Bottom ${num}`;
+  if (kind === 'layer') return isZh ? `外搭 ${num}` : isFr ? `Couche ${num}` : `Layer ${num}`;
   return slotId;
 }
 
@@ -555,16 +579,17 @@ export function buildCapsuleBagEntries(
   lang: AppLang
 ): Array<{ name: string; quantity: number; unitWeightLbs: number; unitVolumeL: number; category: string }> {
   const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
   const entries: Array<{ name: string; quantity: number; unitWeightLbs: number; unitVolumeL: number; category: string }> = [
     {
-      name: isFr ? 'Hauts interchangeables (capsule)' : 'Mix-and-Match Capsule Tops',
+      name: isZh ? '百搭上衣（胶囊衣橱）' : isFr ? 'Hauts interchangeables (capsule)' : 'Mix-and-Match Capsule Tops',
       quantity: counts.tops,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.top,
       unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.top,
       category: 'Clothing'
     },
     {
-      name: isFr ? 'Bas neutres (pantalons / jupes)' : 'Neutral Bottoms (Pants / Skirts)',
+      name: isZh ? '中性色下装（长裤/裙装）' : isFr ? 'Bas neutres (pantalons / jupes)' : 'Neutral Bottoms (Pants / Skirts)',
       quantity: counts.bottoms,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.bottom,
       unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.bottom,
@@ -574,7 +599,7 @@ export function buildCapsuleBagEntries(
 
   if (counts.layers > 0) {
     entries.push({
-      name: isFr ? 'Couches superposables (pull / veste)' : 'Versatile Layering Pieces (Sweater / Jacket)',
+      name: isZh ? '叠穿外搭衣物（毛衣/外套）' : isFr ? 'Couches superposables (pull / veste)' : 'Versatile Layering Pieces (Sweater / Jacket)',
       quantity: counts.layers,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.layer,
       unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.layer,
@@ -583,7 +608,7 @@ export function buildCapsuleBagEntries(
   }
 
   entries.push({
-    name: isFr ? 'Paires de chaussures de voyage' : 'Pairs Travel Footwear',
+    name: isZh ? '旅行鞋履（双）' : isFr ? 'Paires de chaussures de voyage' : 'Pairs Travel Footwear',
     quantity: counts.shoes,
     unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.shoes,
     unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.shoes,
@@ -592,7 +617,7 @@ export function buildCapsuleBagEntries(
 
   if (counts.extraSets > 0) {
     entries.push({
-      name: isFr ? 'Tenue habillée / maillot de bain' : 'Dressy Outfit / Swimwear Set',
+      name: isZh ? '正装或泳衣套装' : isFr ? 'Tenue habillée / maillot de bain' : 'Dressy Outfit / Swimwear Set',
       quantity: counts.extraSets,
       unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.extraSet,
       unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.extraSet,
@@ -601,7 +626,7 @@ export function buildCapsuleBagEntries(
   }
 
   entries.push({
-    name: isFr ? 'Paires sous-vêtements et chaussettes' : 'Pairs Underwear & Socks',
+    name: isZh ? '内衣与袜子（套）' : isFr ? 'Paires sous-vêtements et chaussettes' : 'Pairs Underwear & Socks',
     quantity: counts.underwearAndSocks,
     unitWeightLbs: OUTFIT_ITEM_UNIT_WEIGHTS_LBS.underwearAndSocksPair,
     unitVolumeL: OUTFIT_ITEM_UNIT_VOLUMES_L.underwearAndSocksPair,

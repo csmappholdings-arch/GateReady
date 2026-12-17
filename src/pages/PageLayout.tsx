@@ -26,7 +26,7 @@ export function applySeoHead(
       typeof window !== 'undefined' ? window.location.pathname : meta.path
     );
   const canonicalUrl = getCanonicalUrl(meta.path, effectiveLang);
-  const { enUrl, frUrl, xDefaultUrl } = getAlternateUrls(meta.path);
+  const { enUrl, frUrl, zhUrl, xDefaultUrl } = getAlternateUrls(meta.path);
 
   document.documentElement.lang = effectiveLang;
   document.title = meta.title;
@@ -44,7 +44,11 @@ export function applySeoHead(
   setMetaTag('name', 'robots', meta.robots || 'index, follow');
   setMetaTag('name', 'description', meta.description);
   setMetaTag('name', 'keywords', meta.keywords || 'GateReady, baggage fees, travel packing');
-  setMetaTag('property', 'og:locale', effectiveLang === 'fr-CA' ? 'fr_CA' : 'en_CA');
+  setMetaTag(
+    'property',
+    'og:locale',
+    effectiveLang === 'fr-CA' ? 'fr_CA' : effectiveLang === 'zh-Hans' ? 'zh_CN' : 'en_CA'
+  );
   setMetaTag('property', 'og:title', meta.title);
   setMetaTag('property', 'og:description', meta.description);
   setMetaTag('property', 'og:url', canonicalUrl);
@@ -72,6 +76,7 @@ export function applySeoHead(
 
   setHreflangLink('en-CA', enUrl);
   setHreflangLink('fr-CA', frUrl);
+  setHreflangLink('zh-Hans', zhUrl);
   setHreflangLink('x-default', xDefaultUrl);
 
   let jsonLdScript = document.getElementById('gateready-jsonld') as HTMLScriptElement | null;
@@ -115,22 +120,28 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   fullWidthContent = false,
   metaOverride
 }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, pick } = useLanguage();
   const basePath = stripLangPrefix(pathname).replace(/\/+$/, '') || '/';
 
   const meta = metaOverride || getPageMetaForLang(basePath, lang) || {
     path: basePath,
-    title: isFr
-      ? 'GateReady – Préparation intelligente des bagages et limites aériennes'
-      : 'GateReady – Smart Trip Packing & Luggage Limit App',
-    description: isFr
-      ? 'Liste de vérification des bagages, balance avec tare et guide des franchises de 55 compagnies aériennes actives (+1 fiche archivée).'
-      : 'Smart trip packing checklist, calibrated luggage weight scale, and airline baggage allowance guide.',
+    title: pick(
+      'GateReady – Smart Trip Packing & Luggage Limit App',
+      'GateReady – Préparation intelligente des bagages et limites aériennes',
+      'GateReady – 智能行李打包清单与航空额度计算应用'
+    ),
+    description: pick(
+      'Smart trip packing checklist, calibrated luggage weight scale, and airline baggage allowance guide.',
+      'Liste de vérification des bagages, balance avec tare et guide des franchises de 55 compagnies aériennes actives (+1 fiche archivée).',
+      '智能行李打包清单、空箱自重（皮重）扣除与 55 家在飞航空公司（+1 家已归档）行李额度指南。'
+    ),
     keywords: 'GateReady, baggage fees, travel packing',
-    heading: isFr ? 'Renseignements GateReady' : 'GateReady Information',
-    subheading: isFr
-      ? 'Voyagez intelligemment avec des limites vérifiées et le calcul du poids à vide (tare).'
-      : 'Travel smart with verified baggage limits and tare-deducted packing.'
+    heading: pick('GateReady Information', 'Renseignements GateReady', 'GateReady 出行资讯'),
+    subheading: pick(
+      'Travel smart with verified baggage limits and tare-deducted packing.',
+      'Voyagez intelligemment avec des limites vérifiées et le calcul du poids à vide (tare).',
+      '结合已核验的航空行李额度与空箱自重（皮重）扣除，轻松打包出发。'
+    )
   };
 
   useEffect(() => {
@@ -154,9 +165,11 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-[11px] font-black uppercase tracking-wider">
             <Plane className="w-3.5 h-3.5" />
             <span>
-              {isFr
-                ? 'Référence de voyage et politiques GateReady'
-                : 'GateReady Travel Guide & Policy Reference'}
+              {pick(
+                'GateReady Travel Guide & Policy Reference',
+                'Référence de voyage et politiques GateReady',
+                'GateReady 出行指南与政策参考'
+              )}
             </span>
           </div>
           <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">

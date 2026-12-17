@@ -11,7 +11,7 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
   variant = 'footer',
   className = ''
 }) => {
-  const { isFr } = useLanguage();
+  const { isFr, isZh } = useLanguage();
   const buttonClasses =
     variant === 'darkFooter'
       ? 'w-8 h-8 rounded-xl border border-slate-700/80 bg-slate-800/70 text-slate-400 hover:text-purple-300 hover:border-purple-500/60 hover:bg-slate-800 inline-flex items-center justify-center transition-colors'
@@ -25,8 +25,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
         href={OFFICIAL_SOCIAL_LINKS.facebook}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={isFr ? 'GateReady sur Facebook' : 'GateReady on Facebook'}
-        title={isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}
+        aria-label={isZh ? 'GateReady 的 Facebook 主页' : isFr ? 'GateReady sur Facebook' : 'GateReady on Facebook'}
+        title={isZh ? '在 Facebook 关注 GateReady' : isFr ? 'Suivre GateReady sur Facebook' : 'Follow GateReady on Facebook'}
         className={buttonClasses}
       >
         <svg
@@ -44,8 +44,8 @@ export const SocialLinks: React.FC<SocialLinksProps> = ({
         href={OFFICIAL_SOCIAL_LINKS.instagram}
         target="_blank"
         rel="noopener noreferrer"
-        aria-label={isFr ? 'GateReady sur Instagram' : 'GateReady on Instagram'}
-        title={isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}
+        aria-label={isZh ? 'GateReady 的 Instagram 主页' : isFr ? 'GateReady sur Instagram' : 'GateReady on Instagram'}
+        title={isZh ? '在 Instagram 关注 GateReady' : isFr ? 'Suivre GateReady sur Instagram' : 'Follow GateReady on Instagram'}
         className={buttonClasses}
       >
         <svg

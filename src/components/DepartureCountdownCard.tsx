@@ -27,6 +27,7 @@ import {
 import { DatePickerInput } from './DatePickerInput';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { TRIAL_CTA_LABEL_FR, TRIAL_TERMS_EXACT_FR } from '../i18n/faqFr';
+import { TRIAL_CTA_LABEL_ZH, TRIAL_TERMS_EXACT_ZH } from '../i18n/faqZh';
 
 interface DepartureCountdownCardProps {
   trip: Trip;
@@ -34,9 +35,9 @@ interface DepartureCountdownCardProps {
 
 export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ trip }) => {
   const { isPro, openPaywall } = useSubscription();
-  const { lang, isFr } = useLanguage();
-  const trialCta = isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
-  const trialTerms = isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
+  const { lang, isFr, isZh } = useLanguage();
+  const trialCta = isZh ? TRIAL_CTA_LABEL_ZH : isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
+  const trialTerms = isZh ? TRIAL_TERMS_EXACT_ZH : isFr ? TRIAL_TERMS_EXACT_FR : TRIAL_TERMS_EXACT;
   const { 
     updateDepartureSchedule, 
     toggleDepartureReminder, 
@@ -51,9 +52,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
   const handleToggleReturnTrip = () => {
     if (!isPro) {
       openPaywall(
-        isFr
-          ? `Le mode de remballage retour est débloqué avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
-          : `Return Trip Repack Mode is unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+        isZh
+          ? `返程重新打包模式包含在 Silver 方案内（CA$1.99/月起）。${trialCta} — ${trialTerms}`
+          : isFr
+            ? `Le mode de remballage retour est débloqué avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+            : `Return Trip Repack Mode is unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
         { defaultShowPlans: true, context: 'feature_unlock' }
       );
       return;
@@ -150,9 +153,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
   const handleReminderToggle = (reminderId: string) => {
     if (!isPro) {
       openPaywall(
-        isFr
-          ? `Les rappels intelligents du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
-          : `Smart Day-Of Travel Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+        isZh
+          ? `智能出发当日提醒包含在 Silver 方案内（CA$1.99/月起）。${trialCta} — ${trialTerms}`
+          : isFr
+            ? `Les rappels intelligents du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+            : `Smart Day-Of Travel Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
         { defaultShowPlans: true, context: 'feature_unlock' }
       );
       return;
@@ -166,9 +171,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
     if (!isPro) {
       setShowAddReminderModal(false);
       openPaywall(
-        isFr
-          ? `Les rappels personnalisés du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
-          : `Custom Day-Of Travel Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+        isZh
+          ? `自定义出发当日提醒包含在 Silver 方案内（CA$1.99/月起）。${trialCta} — ${trialTerms}`
+          : isFr
+            ? `Les rappels personnalisés du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+            : `Custom Day-Of Travel Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
         { defaultShowPlans: true, context: 'feature_unlock' }
       );
       return;
@@ -189,18 +196,22 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="text-xs font-bold text-slate-900 dark:text-white">
-                {isFr
-                  ? 'Compte à rebours du départ et rappels du jour J'
-                  : 'Departure Countdown Clock & Travel Day Reminders'}
+                {isZh
+                  ? '出发倒计时与临行当日提醒'
+                  : isFr
+                    ? 'Compte à rebours du départ et rappels du jour J'
+                    : 'Departure Countdown Clock & Travel Day Reminders'}
               </span>
               <span className="text-[9px] font-black uppercase tracking-wider bg-amber-500 text-white px-2 py-0.5 rounded-full flex items-center gap-1 shadow-xs shrink-0">
-                <Crown className="w-2.5 h-2.5 fill-white" /> {isFr ? 'Silver+ requis' : 'Silver+ Required'}
+                <Crown className="w-2.5 h-2.5 fill-white" /> {isZh ? '需 Silver+' : isFr ? 'Silver+ requis' : 'Silver+ Required'}
               </span>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              {isFr
-                ? 'Minuteur jusqu’à l’heure de départ et aide-mémoire du jour du voyage (devises, passeports et sécurité à la maison).'
-                : 'Departure countdown timer to travel time and day-of reminders (foreign cash pickup, passports & home security).'}
+              {isZh
+                ? '精准显示距离起飞/出发的倒计时，并提醒出行当日必办事项（外币兑换、护照证件与家中安全检查）。'
+                : isFr
+                  ? 'Minuteur jusqu’à l’heure de départ et aide-mémoire du jour du voyage (devises, passeports et sécurité à la maison).'
+                  : 'Departure countdown timer to travel time and day-of reminders (foreign cash pickup, passports & home security).'}
             </p>
           </div>
         </div>
@@ -208,16 +219,18 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
         <button
           onClick={() =>
             openPaywall(
-              isFr
-                ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
-                : `The Departure Countdown Clock & Day-of Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+              isZh
+                ? `出发倒计时与当日提醒包含在 Silver 方案内（CA$1.99/月起）。${trialCta} — ${trialTerms}`
+                : isFr
+                  ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+                  : `The Departure Countdown Clock & Day-of Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
               { defaultShowPlans: true, context: 'feature_unlock' }
             )
           }
           className="h-8.5 px-3.5 rounded-xl bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-700 hover:from-purple-700 hover:to-indigo-800 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm shadow-purple-600/30 shrink-0 cursor-pointer active:scale-95 transition-all"
         >
           <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-          <span>{isFr ? 'Essayer 7 jours gratuits' : 'Try 7 days free'}</span>
+          <span>{isZh ? '免费试用 7 天' : isFr ? 'Essayer 7 jours gratuits' : 'Try 7 days free'}</span>
         </button>
       </div>
     );
@@ -234,7 +247,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
           <div>
             <div className="flex items-center gap-2">
               <h3 className="text-sm sm:text-base font-extrabold tracking-tight text-white flex items-center gap-1.5">
-                <span>{isFr ? 'Compte à rebours et rappels du départ' : 'Departure Countdown & Travel Day Reminders'}</span>
+                <span>{isZh ? '出发倒计时与行程当日提醒' : isFr ? 'Compte à rebours et rappels du départ' : 'Departure Countdown & Travel Day Reminders'}</span>
               </h3>
               {isPro ? (
                 <span className="text-[10px] bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 font-black px-2 py-0.5 rounded-full flex items-center gap-0.5 shadow-xs">
@@ -244,30 +257,32 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 <button
                   onClick={() =>
                     openPaywall(
-                      isFr
-                        ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
-                        : `Departure Countdown Clock & Day-of Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+                      isZh
+                        ? `出发倒计时与当日提醒包含在 Silver 方案内（CA$1.99/月起）。${trialCta} — ${trialTerms}`
+                        : isFr
+                          ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+                          : `Departure Countdown Clock & Day-of Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
                       { defaultShowPlans: true, context: 'feature_unlock' }
                     )
                   }
                   className="text-[10px] bg-amber-400/25 border border-amber-300/40 text-amber-300 font-bold px-2 py-0.5 rounded-full flex items-center gap-1 hover:bg-amber-400/40 transition-colors cursor-pointer"
                 >
-                  <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isFr ? 'Fonction Silver+' : 'Silver+ Feature'}
+                  <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isZh ? 'Silver+ 专属功能' : isFr ? 'Fonction Silver+' : 'Silver+ Feature'}
                 </button>
               )}
             </div>
             <p className="text-xs text-purple-200/80 mt-0.5">
               {trip.departureDate ? (
                 <span>
-                  {isFr ? 'Prévu :' : 'Scheduled:'} <strong>{trip.departureDate}</strong>
+                  {isZh ? '计划出发：' : isFr ? 'Prévu :' : 'Scheduled:'} <strong>{trip.departureDate}</strong>
                   {trip.departureTime && trip.departureTime.trim() ? (
-                    <> {isFr ? 'à' : 'at'} <strong>{trip.departureTime.trim()}</strong></>
+                    <> {isZh ? '' : isFr ? 'à' : 'at'} <strong>{trip.departureTime.trim()}</strong></>
                   ) : (
-                    <span className="text-purple-300 font-normal"> {isFr ? '(heure non définie)' : '(time not set)'}</span>
+                    <span className="text-purple-300 font-normal"> {isZh ? '（未设置具体时间）' : isFr ? '(heure non définie)' : '(time not set)'}</span>
                   )}
                 </span>
               ) : (
-                <span>{isFr ? 'Définissez votre date et heure de départ pour le décompte' : 'Set your departure date & time for live countdown'}</span>
+                <span>{isZh ? '设置出发日期与时间以开启实时倒计时' : isFr ? 'Définissez votre date et heure de départ pour le décompte' : 'Set your departure date & time for live countdown'}</span>
               )}
             </p>
           </div>
@@ -278,9 +293,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
             onClick={() => {
               if (!isPro) {
                 openPaywall(
-                  isFr
-                    ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
-                    : `Departure Countdown Clock & Travel Day Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
+                  isZh
+                    ? `出发倒计时与当日提醒包含在 Silver 方案内（CA$1.99/月起）。${trialCta} — ${trialTerms}`
+                    : isFr
+                      ? `Le compte à rebours et les rappels du jour du départ sont débloqués avec Silver (dès 1,99 $ CA/mois). ${trialCta} — ${trialTerms}`
+                      : `Departure Countdown Clock & Day-of Reminders are unlocked on Silver (from CA$1.99/mo). ${trialCta} — ${trialTerms}`,
                   { defaultShowPlans: true, context: 'feature_unlock' }
                 );
                 return;
@@ -291,9 +308,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
           >
             <Edit3 className="w-3.5 h-3.5 text-purple-200" />
             <span>
-              {isFr
-                ? isEditingSchedule ? 'Fermer l’éditeur' : 'Modifier l’heure de départ'
-                : isEditingSchedule ? 'Close Editor' : 'Edit Departure Time'}
+              {isZh
+                ? isEditingSchedule ? '关闭编辑' : '修改出发时间'
+                : isFr
+                  ? isEditingSchedule ? 'Fermer l’éditeur' : 'Modifier l’heure de départ'
+                  : isEditingSchedule ? 'Close Editor' : 'Edit Departure Time'}
             </span>
           </button>
         </div>
@@ -305,7 +324,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
           <div className="flex flex-col sm:flex-row items-center gap-3">
             <div className="w-full sm:w-auto flex-1">
               <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                {isFr ? 'Date de départ' : 'Departure Date'}
+                {isZh ? '出发日期' : isFr ? 'Date de départ' : 'Departure Date'}
               </label>
               <DatePickerInput
                 value={dateInput}
@@ -316,9 +335,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
 
             <div className="w-full sm:w-auto flex-1">
               <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                {isFr
-                  ? `Heure de départ (locale ${!trip.travelType || trip.travelType === 'PLANE' ? 'vol' : trip.travelType === 'TRAIN' ? 'train' : 'départ'})`
-                  : `Departure Time (Local ${!trip.travelType || trip.travelType === 'PLANE' ? 'Flight' : trip.travelType === 'TRAIN' ? 'Train' : 'Departure'})`}
+                {isZh
+                  ? `出发时间（当地${!trip.travelType || trip.travelType === 'PLANE' ? '航班' : trip.travelType === 'TRAIN' ? '列车' : '出发'}时间）`
+                  : isFr
+                    ? `Heure de départ (locale ${!trip.travelType || trip.travelType === 'PLANE' ? 'vol' : trip.travelType === 'TRAIN' ? 'train' : 'départ'})`
+                    : `Departure Time (Local ${!trip.travelType || trip.travelType === 'PLANE' ? 'Flight' : trip.travelType === 'TRAIN' ? 'Train' : 'Departure'})`}
               </label>
               <input
                 type="time"
@@ -334,7 +355,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 type="submit"
                 className="w-full sm:w-auto h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs shadow-md shadow-purple-600/30 transition-all cursor-pointer"
               >
-                {isFr ? 'Enregistrer l’horaire' : 'Save Schedule'}
+                {isZh ? '保存时刻' : isFr ? 'Enregistrer l’horaire' : 'Save Schedule'}
               </button>
             </div>
           </div>
@@ -350,11 +371,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
             <div className="flex items-center justify-between mb-4">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
                 <Clock className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                {isFr ? 'Temps avant le départ' : 'Time Until Travel'}
+                {isZh ? '距离出发' : isFr ? 'Temps avant le départ' : 'Time Until Travel'}
               </span>
               {timeLeft.isPast && trip.departureDate && (
                 <span className="text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 rounded-full">
-                  {isFr ? 'Jour du départ !' : 'Travel Day Arrived!'}
+                  {isZh ? '出发日已到！' : isFr ? 'Jour du départ !' : 'Travel Day Arrived!'}
                 </span>
               )}
             </div>
@@ -364,16 +385,20 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
               <div className="p-5 rounded-2xl bg-amber-50/80 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-850 text-center space-y-2">
                 <Calendar className="w-7 h-7 text-amber-600 dark:text-amber-400 mx-auto" />
                 <h4 className="text-sm font-bold text-slate-900 dark:text-white">
-                  {isFr ? 'Définissez votre date de départ pour lancer le décompte' : 'Set your departure date to start the countdown'}
+                  {isZh ? '设置出发日期以开启倒计时' : isFr ? 'Définissez votre date de départ pour lancer le décompte' : 'Set your departure date to start the countdown'}
                 </h4>
                 <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {isFr
+                  {isZh
                     ? isFlight
-                      ? 'Choisissez votre date de voyage pour suivre le décollage et voir les rappels du jour J.'
-                      : 'Choisissez votre date de voyage pour suivre le départ et voir les rappels du jour J.'
-                    : isFlight
-                      ? 'Pick your travel date to track takeoff and view day-of reminders.'
-                      : 'Pick your travel date to track departure and view day-of reminders.'}
+                      ? '选择出发日期即可追踪起飞时间并查看当日重要提醒。'
+                      : '选择出发日期即可追踪启程时间并查看当日重要提醒。'
+                    : isFr
+                      ? isFlight
+                        ? 'Choisissez votre date de voyage pour suivre le décollage et voir les rappels du jour J.'
+                        : 'Choisissez votre date de voyage pour suivre le départ et voir les rappels du jour J.'
+                      : isFlight
+                        ? 'Pick your travel date to track takeoff and view day-of reminders.'
+                        : 'Pick your travel date to track departure and view day-of reminders.'}
                 </p>
                 <button
                   type="button"
@@ -381,25 +406,31 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                   className="mt-2 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all cursor-pointer shadow-xs"
                 >
                   <Calendar className="w-3.5 h-3.5" />
-                  <span>{isFr ? 'Définir la date de départ' : 'Set Departure Date'}</span>
+                  <span>{isZh ? '设置出发日期' : isFr ? 'Définir la date de départ' : 'Set Departure Date'}</span>
                 </button>
               </div>
             ) : timeLeft.isPast ? (
               <div className="p-5 rounded-2xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-center space-y-2">
                 <Sparkles className="w-7 h-7 text-emerald-600 mx-auto animate-bounce" />
                 <h4 className="text-base font-black text-emerald-900 dark:text-emerald-200">
-                  {isFr
-                    ? trip.isReturnRepackMode ? 'Remballage du retour en cours' : 'Départ aller atteint !'
-                    : trip.isReturnRepackMode ? 'Return Repack in Progress' : 'Outbound Departure Reached!'}
+                  {isZh
+                    ? trip.isReturnRepackMode ? '正在进行返程重装' : '去程已到出发时间！'
+                    : isFr
+                      ? trip.isReturnRepackMode ? 'Remballage du retour en cours' : 'Départ aller atteint !'
+                      : trip.isReturnRepackMode ? 'Return Repack in Progress' : 'Outbound Departure Reached!'}
                 </h4>
                 <p className="text-xs text-emerald-700 dark:text-emerald-400">
-                  {isFr
+                  {isZh
                     ? trip.isReturnRepackMode
-                      ? `Préparation du retour : tous les articles restent assignés aux mêmes bagages que pour ${isFlight ? 'le vol #1' : 'votre trajet aller'}.`
-                      : 'Votre heure de départ est arrivée ! Prêt pour le trajet retour ?'
-                    : trip.isReturnRepackMode 
-                      ? `Packing to head home: All item baggage placements are preserved from ${isFlight ? 'flight #1' : 'your outbound trip'}.`
-                      : 'Your departure time has arrived! Ready for the return trip?'}
+                      ? `准备返程打包：所有物品仍保留在${isFlight ? '第 1 程航班' : '去程'}时分配的对应行李中。`
+                      : '已到达您的出发时间！准备好整理返程行李了吗？'
+                    : isFr
+                      ? trip.isReturnRepackMode
+                        ? `Préparation du retour : tous les articles restent assignés aux mêmes bagages que pour ${isFlight ? 'le vol #1' : 'votre trajet aller'}.`
+                        : 'Votre heure de départ est arrivée ! Prêt pour le trajet retour ?'
+                      : trip.isReturnRepackMode 
+                        ? `Packing to head home: All item baggage placements are preserved from ${isFlight ? 'flight #1' : 'your outbound trip'}.`
+                        : 'Your departure time has arrived! Ready for the return trip?'}
                 </p>
 
                 <button
@@ -413,26 +444,34 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   <span>
-                    {isFr
+                    {isZh
                       ? trip.isReturnRepackMode
-                        ? 'Quitter le mode remballage retour'
+                        ? '退出返程重装模式'
                         : !trip.travelType || trip.travelType === 'PLANE'
-                          ? 'Démarrer le remballage du vol retour (Silver+)'
-                          : 'Démarrer le remballage du retour (Silver+)'
-                      : trip.isReturnRepackMode
-                        ? 'Exit Return Repack Mode'
-                        : !trip.travelType || trip.travelType === 'PLANE'
-                          ? 'Start Return Flight Repack (Silver+)'
-                          : 'Start Return Leg Repack (Silver+)'}
+                          ? '开始返程航班重装 (Silver+)'
+                          : '开始返程重装 (Silver+)'
+                      : isFr
+                        ? trip.isReturnRepackMode
+                          ? 'Quitter le mode remballage retour'
+                          : !trip.travelType || trip.travelType === 'PLANE'
+                            ? 'Démarrer le remballage du vol retour (Silver+)'
+                            : 'Démarrer le remballage du retour (Silver+)'
+                        : trip.isReturnRepackMode
+                          ? 'Exit Return Repack Mode'
+                          : !trip.travelType || trip.travelType === 'PLANE'
+                            ? 'Start Return Flight Repack (Silver+)'
+                            : 'Start Return Leg Repack (Silver+)'}
                   </span>
                 </button>
 
                 {showReturnConfirm && !trip.isReturnRepackMode && (
                   <div className="mt-2 p-3 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-left space-y-2 shadow-sm">
                     <p className="text-[11px] text-slate-700 dark:text-slate-200 leading-snug">
-                      {isFr
-                        ? 'Passer au mode remballage du retour ? Tous les articles restent dans les mêmes bagages et les cases à cocher sont réinitialisées pour préparer votre retour à l’hôtel.'
-                        : 'Switch to Return Trip Repack Mode? All items stay assigned to the same bags and compartments, and checkboxes will reset for packing your hotel room.'}
+                      {isZh
+                        ? '切换至返程重装模式？所有物品仍保留在原有行李和隔层中，勾选状态将重置以便您从酒店打包返程。'
+                        : isFr
+                          ? 'Passer au mode remballage du retour ? Tous les articles restent dans les mêmes bagages et les cases à cocher sont réinitialisées pour préparer votre retour à l’hôtel.'
+                          : 'Switch to Return Trip Repack Mode? All items stay assigned to the same bags and compartments, and checkboxes will reset for packing your hotel room.'}
                     </p>
                     <div className="flex items-center justify-end gap-2">
                       <button
@@ -440,14 +479,14 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                         onClick={() => setShowReturnConfirm(false)}
                         className="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300 cursor-pointer"
                       >
-                        {isFr ? 'Annuler' : 'Cancel'}
+                        {isZh ? '取消' : isFr ? 'Annuler' : 'Cancel'}
                       </button>
                       <button
                         type="button"
                         onClick={handleConfirmReturnRepack}
                         className="px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white text-[11px] font-bold cursor-pointer"
                       >
-                        {isFr ? 'Réinitialiser et démarrer le retour' : 'Reset & Start Return Repack'}
+                        {isZh ? '重置并开始返程重装' : isFr ? 'Réinitialiser et démarrer le retour' : 'Reset & Start Return Repack'}
                       </button>
                     </div>
                   </div>
@@ -461,7 +500,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     {timeLeft.days}
                   </span>
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                    {isFr ? 'Jours' : 'Days'}
+                    {isZh ? '天' : isFr ? 'Jours' : 'Days'}
                   </span>
                 </div>
 
@@ -471,7 +510,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     {String(timeLeft.hours).padStart(2, '0')}
                   </span>
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                    {isFr ? 'Heures' : 'Hours'}
+                    {isZh ? '小时' : isFr ? 'Heures' : 'Hours'}
                   </span>
                 </div>
 
@@ -481,7 +520,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     {String(timeLeft.minutes).padStart(2, '0')}
                   </span>
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                    Min
+                    {isZh ? '分' : 'Min'}
                   </span>
                 </div>
 
@@ -491,7 +530,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     {String(timeLeft.seconds).padStart(2, '0')}
                   </span>
                   <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-400 mt-0.5">
-                    {isFr ? 'Sec' : 'Secs'}
+                    {isZh ? '秒' : isFr ? 'Sec' : 'Secs'}
                   </span>
                 </div>
               </div>
@@ -505,31 +544,33 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 <div className="flex items-center gap-2">
                   <Crown className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
                   <span className="text-xs font-semibold text-amber-950 dark:text-amber-200">
-                    {isFr ? 'Suivi du départ Silver+' : 'Silver+ Departure Tracking'}
+                    {isZh ? 'Silver+ 出发追踪' : isFr ? 'Suivi du départ Silver+' : 'Silver+ Departure Tracking'}
                   </span>
                 </div>
                 <button
                   onClick={() =>
                     openPaywall(
-                      isFr
-                        ? `Les minuteurs de départ et rappels du jour J sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
-                        : `Departure countdown timers and day-of packing reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
+                      isZh
+                        ? `出发倒计时与当日打包提醒包含在 Silver+ 方案中。${trialCta} — ${trialTerms}`
+                        : isFr
+                          ? `Les minuteurs de départ et rappels du jour J sont débloqués avec Silver+. ${trialCta} — ${trialTerms}`
+                          : `Departure countdown timers and day-of packing reminders are unlocked on Silver+ plans. ${trialCta} — ${trialTerms}`
                     )
                   }
                   className="px-2.5 py-1 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-[11px] font-bold transition-all cursor-pointer shrink-0"
                 >
-                  {isFr ? 'Débloquer' : 'Unlock'}
+                  {isZh ? '解锁' : isFr ? 'Débloquer' : 'Unlock'}
                 </button>
               </div>
             ) : (
               <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-medium">
                 <span className="flex items-center gap-1.5">
                   <Bell className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                  <span>{isFr ? 'Horaire synchronisé' : 'Departure Aligned'}</span>
+                  <span>{isZh ? '行程时间已同步' : isFr ? 'Horaire synchronisé' : 'Departure Aligned'}</span>
                 </span>
                 <span>
                   {dayOfReminders.filter((r) => r.completed).length}/{dayOfReminders.length}{' '}
-                  {isFr ? 'tâches jour J faites' : 'Day-of Done'}
+                  {isZh ? '项当日任务已完成' : isFr ? 'tâches jour J faites' : 'Day-of Done'}
                 </span>
               </div>
             )}
@@ -544,12 +585,14 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
               <div>
                 <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white flex items-center gap-1.5">
                   <ShieldAlert className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                  <span>{isFr ? 'Rappels de voyage et tâches critiques du jour J' : 'Travel Reminders & Critical Day-of Tasks'}</span>
+                  <span>{isZh ? '行程提醒与出发日关键待办' : isFr ? 'Rappels de voyage et tâches critiques du jour J' : 'Travel Reminders & Critical Day-of Tasks'}</span>
                 </h4>
                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-                  {isFr
-                    ? 'N’oubliez ni l’argent comptant, ni les pièces d’identité, ni les vérifications de dernière minute à la maison.'
-                    : "Don't forget cash, IDs, or last-minute home check items."}
+                  {isZh
+                    ? '别忘随身现金、证件以及出门前的居家安全检查。'
+                    : isFr
+                      ? 'N’oubliez ni l’argent comptant, ni les pièces d’identité, ni les vérifications de dernière minute à la maison.'
+                      : "Don't forget cash, IDs, or last-minute home check items."}
                 </p>
               </div>
 
@@ -559,7 +602,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 className="h-8 px-2.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/60 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 text-xs font-semibold hover:bg-purple-100 flex items-center gap-1 transition-colors cursor-pointer shrink-0"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>{isFr ? 'Ajouter un rappel' : 'Add Reminder'}</span>
+                <span>{isZh ? '添加提醒' : isFr ? 'Ajouter un rappel' : 'Add Reminder'}</span>
               </button>
             </div>
 
@@ -573,7 +616,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                {isFr ? 'Jour du départ' : 'Day-of Travel'} ({totalDayOfCompleted}/{dayOfReminders.length})
+                {isZh ? '出发当日' : isFr ? 'Jour du départ' : 'Day-of Travel'} ({totalDayOfCompleted}/{dayOfReminders.length})
               </button>
 
               <button
@@ -584,7 +627,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                {isFr ? 'Étapes avant départ' : 'Pre-Trip Milestones'} ({totalPreTripCompleted}/{preTripReminders.length})
+                {isZh ? '行前阶段' : isFr ? 'Étapes avant départ' : 'Pre-Trip Milestones'} ({totalPreTripCompleted}/{preTripReminders.length})
               </button>
 
               <button
@@ -595,7 +638,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     : 'text-slate-500 hover:text-slate-900 dark:hover:text-slate-200'
                 }`}
               >
-                {isFr ? 'Tout' : 'All'} ({reminders.length})
+                {isZh ? '全部' : isFr ? 'Tout' : 'All'} ({reminders.length})
               </button>
             </div>
 
@@ -646,11 +689,11 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                                 : 'bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300'
                             }`}
                           >
-                            {isFr ? (isDayOf ? 'Jour du départ' : 'Avant le départ') : (isDayOf ? 'Day of Travel' : 'Pre-Trip')}
+                            {isZh ? (isDayOf ? '出发当日' : '行前准备') : isFr ? (isDayOf ? 'Jour du départ' : 'Avant le départ') : (isDayOf ? 'Day of Travel' : 'Pre-Trip')}
                           </span>
                           {reminder.dueOffsetHours && (
                             <span className="text-[10px] text-slate-400">
-                              {isFr ? `~${reminder.dueOffsetHours} h avant le départ` : `~${reminder.dueOffsetHours}h before departure`}
+                              {isZh ? `出发前约 ${reminder.dueOffsetHours} 小时` : isFr ? `~${reminder.dueOffsetHours} h avant le départ` : `~${reminder.dueOffsetHours}h before departure`}
                             </span>
                           )}
                         </div>
@@ -664,7 +707,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                           removeDepartureReminder(trip.id, reminder.id);
                         }}
                         className="text-slate-400 hover:text-rose-500 p-1 rounded-lg transition-colors cursor-pointer"
-                        title={isFr ? 'Supprimer le rappel' : 'Delete reminder'}
+                        title={isZh ? '删除提醒' : isFr ? 'Supprimer le rappel' : 'Delete reminder'}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -684,7 +727,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
             <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
               <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
                 <Plus className="w-4 h-4 text-purple-600" />
-                <span>{isFr ? 'Ajouter un rappel de voyage' : 'Add Travel Reminder'}</span>
+                <span>{isZh ? '添加行程提醒' : isFr ? 'Ajouter un rappel de voyage' : 'Add Travel Reminder'}</span>
               </h3>
               <button
                 onClick={() => setShowAddReminderModal(false)}
@@ -697,12 +740,12 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
             <form onSubmit={handleCreateReminder} className="pt-4 space-y-4">
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                  {isFr ? 'Description du rappel *' : 'Reminder Description *'}
+                  {isZh ? '提醒内容 *' : isFr ? 'Description du rappel *' : 'Reminder Description *'}
                 </label>
                 <input
                   type="text"
                   required
-                  placeholder={isFr ? 'ex. Retirer 200 $ en devises au guichet, emporter l’insuline' : 'e.g. Pick up $200 foreign cash at ATM, Pack insulin pen'}
+                  placeholder={isZh ? '例如：ATM 取出 $200 外币现金、携带胰岛素笔' : isFr ? 'ex. Retirer 200 $ en devises au guichet, emporter l’insuline' : 'e.g. Pick up $200 foreign cash at ATM, Pack insulin pen'}
                   value={newReminderTitle}
                   onChange={(e) => setNewReminderTitle(e.target.value)}
                   className="w-full h-11 px-3.5 text-xs rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/30 dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden focus:border-purple-500"
@@ -711,7 +754,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
 
               <div>
                 <label className="block text-xs font-bold uppercase tracking-wider text-purple-900 dark:text-purple-300 mb-1">
-                  {isFr ? 'Catégorie' : 'Category'}
+                  {isZh ? '分类' : isFr ? 'Catégorie' : 'Category'}
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
@@ -724,7 +767,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     }`}
                   >
                     <Coins className="w-4 h-4 text-amber-600" />
-                    <span>{isFr ? 'Jour du départ (Comptant / Passeports)' : 'Day of Travel (Cash/Passports)'}</span>
+                    <span>{isZh ? '出发当日（现金 / 护照）' : isFr ? 'Jour du départ (Comptant / Passeports)' : 'Day of Travel (Cash/Passports)'}</span>
                   </button>
 
                   <button
@@ -737,7 +780,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                     }`}
                   >
                     <Calendar className="w-4 h-4 text-purple-600" />
-                    <span>{isFr ? 'Avant le départ (Lessive / Charge)' : 'Pre-Trip (Laundry/Charging)'}</span>
+                    <span>{isZh ? '行前准备（洗衣 / 充电）' : isFr ? 'Avant le départ (Lessive / Charge)' : 'Pre-Trip (Laundry/Charging)'}</span>
                   </button>
                 </div>
               </div>
@@ -748,13 +791,13 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                   onClick={() => setShowAddReminderModal(false)}
                   className="h-9 px-4 rounded-xl border border-slate-200 text-slate-600 text-xs font-semibold hover:bg-slate-50 cursor-pointer"
                 >
-                  {isFr ? 'Annuler' : 'Cancel'}
+                  {isZh ? '取消' : isFr ? 'Annuler' : 'Cancel'}
                 </button>
                 <button
                   type="submit"
                   className="h-9 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition-all shadow-md shadow-purple-600/30 cursor-pointer"
                 >
-                  {isFr ? 'Ajouter à la liste' : 'Add to List'}
+                  {isZh ? '添加到列表' : isFr ? 'Ajouter à la liste' : 'Add to List'}
                 </button>
               </div>
             </form>

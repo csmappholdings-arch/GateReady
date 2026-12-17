@@ -11,7 +11,7 @@ interface MobileSyncBannerProps {
 
 export const MobileSyncBanner: React.FC<MobileSyncBannerProps> = ({ onOpenAccountModal }) => {
   const { user, cachedUser, hasCachedAuth, signIn, loading } = useAuth();
-  const { isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
   const SYNC_BANNER_STORAGE_KEY = 'gateready_sync_banner_dismissed_v1';
   const [dismissed, setDismissed] = useState<boolean>(() => {
     try {
@@ -58,15 +58,23 @@ export const MobileSyncBanner: React.FC<MobileSyncBannerProps> = ({ onOpenAccoun
           </div>
           <div className="min-w-0">
             <p className="font-semibold text-white tracking-tight flex items-center gap-1.5">
-              <span>{isFr ? 'Vous partez bientôt ? Synchronisez téléphone et ordinateur' : 'Traveling soon? Sync across phone & laptop'}</span>
+              <span>
+                {isZh
+                  ? '即将出发？在手机与电脑之间实时同步'
+                  : isFr
+                    ? 'Vous partez bientôt ? Synchronisez téléphone et ordinateur'
+                    : 'Traveling soon? Sync across phone & laptop'}
+              </span>
               <span className="hidden md:inline-block bg-purple-500/40 text-purple-200 text-[10px] font-bold px-1.5 py-0.2 rounded">
-                {getCloudSyncLabel(isFr)}
+                {getCloudSyncLabel(lang)}
               </span>
             </p>
             <p className="text-[11px] text-purple-200/90 leading-tight">
-              {isFr
-                ? 'Connectez-vous pour sauvegarder vos listes, poids des bagages et franchises aériennes en toute sécurité sur tous vos appareils.'
-                : 'Sign in to back up packing checklists, baggage weights, and airline limits securely across your devices.'}
+              {isZh
+                ? '登录即可在所有设备间安全备份打包清单、行李重量与航司行李额度。'
+                : isFr
+                  ? 'Connectez-vous pour sauvegarder vos listes, poids des bagages et franchises aériennes en toute sécurité sur tous vos appareils.'
+                  : 'Sign in to back up packing checklists, baggage weights, and airline limits securely across your devices.'}
             </p>
           </div>
         </div>
@@ -108,14 +116,14 @@ export const MobileSyncBanner: React.FC<MobileSyncBannerProps> = ({ onOpenAccoun
               className="h-8 px-2.5 rounded-lg bg-white/10 hover:bg-white/20 text-white font-semibold text-xs flex items-center gap-1 transition-colors cursor-pointer"
             >
               <Mail className="w-3 h-3 text-purple-200" />
-              <span>{isFr ? 'Courriel' : 'Email'}</span>
+              <span>{isZh ? '邮箱' : isFr ? 'Courriel' : 'Email'}</span>
             </button>
           )}
           
           <button
             onClick={handleDismiss}
             className="w-7 h-7 rounded-lg text-purple-300 hover:text-white hover:bg-white/10 flex items-center justify-center transition-colors cursor-pointer"
-            aria-label={isFr ? 'Fermer la bannière' : 'Dismiss banner'}
+            aria-label={isZh ? '关闭横幅' : isFr ? 'Fermer la bannière' : 'Dismiss banner'}
           >
             <X className="w-3.5 h-3.5" />
           </button>

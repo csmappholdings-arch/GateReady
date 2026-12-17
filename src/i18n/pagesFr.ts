@@ -21,6 +21,7 @@ import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '..
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import { PLAN_DEFINITIONS_FR } from './appFr';
+import { STATIC_PAGES_ZH, HUB_PAGES_ZH } from './pagesZh';
 
 export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   '/about': {
@@ -285,8 +286,8 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/entry-requirements/',
     title: 'Exigences d’entrée et passeport — GateReady',
     description:
-      'Vérifiez validité du passeport, règle des 6 mois, autorisations ESTA / AVE et portails gouvernementaux pour voyageurs canadiens et américains.',
-    keywords: 'exigences d’entrée voyage, validité passeport, règle 6 mois passeport, ESTA AVE, conseils voyage officiels',
+      'Vérifiez validité du passeport, règle des 6 mois, autorisations ESTA / AVE / UK ETA / ETIAS et portails gouvernementaux pour voyageurs canadiens et américains.',
+    keywords: 'exigences d’entrée voyage, validité passeport, règle 6 mois passeport, ESTA AVE UK ETA ETIAS, conseils voyage officiels',
     heading: 'Vérification rapide des exigences d’entrée – Passeport et visa',
     subheading: 'Portails gouvernementaux officiels et règles frontalières à vérifier avant le départ.',
     schemaType: 'WebPage'
@@ -314,6 +315,10 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
 
 export function getPageMetaForLang(rawPath: string, lang: AppLang): StaticPageMeta | undefined {
   const base = stripLangPrefix(rawPath).replace(/\/+$/, '') || '/';
+  if (lang === 'zh-Hans') {
+    if (HUB_PAGES_ZH[base]) return HUB_PAGES_ZH[base];
+    if (STATIC_PAGES_ZH[base]) return STATIC_PAGES_ZH[base];
+  }
   if (lang === 'fr-CA') {
     if (HUB_PAGES_FR[base]) return HUB_PAGES_FR[base];
     if (STATIC_PAGES_FR[base]) return STATIC_PAGES_FR[base];
@@ -777,7 +782,22 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-500">
+            <div class="font-bold text-purple-900 text-sm">15 décembre 2026 — Lancement du chinois simplifié /zh/ (zh-Hans) sur tout le site</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Miroir complet de 138 pages sous /zh/… :</strong> Déploiement intégral du chinois simplifié sur les 138 itinéraires publics (accueil, outils, pages d’aide, répertoire, calculateur global et 56 fiches + 56 calculateurs aériens) avec balises <code>hreflang="zh-Hans"</code> et <code>/sitemap-zh.xml</code>.</li>
+              <li><strong>Sélecteur EN / FR / 中文 et application trilingue :</strong> Traduction complète de l’application, des listes, des modales et des courriels de départ/vérification en chinois simplifié, avec unités métriques <code>kg</code> et <code>cm</code> par défaut sur <code>/zh/</code> sans écraser les préférences enregistrées et tarification Stripe conservée en dollars canadiens ($ CA / CAD).</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-400">
+            <div class="font-bold text-purple-900 text-sm">15 décembre 2026 (Suivi) — Mention « Inclus dans ce tarif », déclenchement des CTA, paramètre ?airline= et UK ETA</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Mention « Inclus dans ce tarif » et CTA après action :</strong> Affiche un badge positif sans frais inventés lorsque cabine et 1er bagage enregistré sont à 0 $ CA, attend une interaction avant de proposer l’essai aux visiteurs (tout en affichant « Enregistrer dans un voyage » aux comptes connectés) et préremplit compagnie, tarif, liaison et bagages via <code>/?action=new_trip</code>.</li>
+              <li><strong>Paramètre ?airline= et ergonomie 540 px :</strong> Résout <code>?airline=&lt;slug&gt;</code> sur <a href="/fr/baggage-fee-calculator/" class="underline font-semibold">/fr/baggage-fee-calculator/</a>, <a href="/fr/personal-item-checker/" class="underline font-semibold">/fr/personal-item-checker/</a> et <a href="/fr/outfit-calculator/" class="underline font-semibold">/fr/outfit-calculator/</a>, raccourcit les libellés de liaison sans troncature, ajoute un bouton accessible « + Ajouter un article » dans la barre d’outils et corrige l’espacement des compteurs d’articles.</li>
+              <li><strong>UK ETA et jauges de poids logicielles :</strong> Ajout de <strong>UK ETA</strong> aux côtés d’ESTA, AVE et ETIAS dans <a href="/fr/entry-requirements/" class="underline font-semibold">/fr/entry-requirements/</a> et la liste des documents de voyage, et précision des jauges de poids logicielles.</li>
+            </ul>
+          </div>
+          <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="font-bold text-purple-900 text-sm">14 décembre 2026 (Optimisation) — Barèmes financiers en jeu, invitations liées aux résultats et synchro compagnon Gold</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li><strong>Frais en jeu tirés des barèmes audités (zéro chiffre inventé) :</strong> Affichage en direct des frais exacts selon la compagnie, la famille tarifaire et la région sur <a href="/fr/personal-item-checker/" class="underline font-semibold">/fr/personal-item-checker/</a>, <a href="/fr/outfit-calculator/" class="underline font-semibold">/fr/outfit-calculator/</a>, <a href="/fr/baggage-fee-calculator/" class="underline font-semibold">/fr/baggage-fee-calculator/</a> et les 112 calculateurs par compagnie (aucune ligne tarifaire affichée lorsqu’aucun gabarit ou frais applicable n’existe).</li>

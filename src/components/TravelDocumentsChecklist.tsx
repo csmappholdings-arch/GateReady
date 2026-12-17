@@ -30,11 +30,98 @@ interface DocItemConfig {
 
 function getDocumentItems(
   travelType: TravelType,
-  isFr: boolean,
+  lang: string,
   lPath: (p: string) => string
 ): DocItemConfig[] {
   const isFlight = travelType === 'PLANE';
   const isCar = travelType === 'CAR';
+  const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
+
+  if (isZh) {
+    return [
+      {
+        key: 'passportChecked',
+        title: isCar ? '驾驶证与护照有效期核验' : '护照有效期与页面状态核验',
+        subtitle: isCar
+          ? '确认驾照在有效期内；若涉及自驾跨境，请核查护照是否满足 6 个月以上有效期要求。'
+          : '确认护照在返程日期之后仍有至少 6 个月有效期。',
+        tag: '关键必查',
+        recommendation: '许多国家和地区会拒绝护照有效期不足 6 个月的旅客入境。请检查空白签证页及内页是否完好无损。',
+        officialLink: lPath('/entry-requirements'),
+        linkText: '查看 6 个月护照规定'
+      },
+      {
+        key: 'visaReviewed',
+        title: '签证与入境要求核查',
+        subtitle: '确认目的地是否要求提前申请电子签（e-Visa）、旅游卡或可办理落地签。',
+        tag: '必办项',
+        recommendation: '出发前请核对持加拿大、美国及其他常见护照前往目的地的具体签证政策。',
+        officialLink: lPath('/entry-requirements'),
+        linkText: '快速查阅官方入境门户'
+      },
+      {
+        key: 'boardingPassAvailable',
+        title: isFlight
+          ? '登机牌与在线值机确认'
+          : isCar
+            ? '行驶证、车险与离线导航路线已保存'
+            : '车票/船票与报到确认单已保存',
+        subtitle: isFlight
+          ? '网上值机通常于起飞前 24 小时开放，建议将电子登机牌存入 Apple Wallet 或 Google Wallet。'
+          : isCar
+            ? '将纸质行驶证与车险保单放入手套箱，并提前下载无信号路段的离线地图。'
+            : '前往车站或码头前，请先离线保存电子票、二维码或登船凭证。',
+        tag: isFlight ? '航班日' : '出发日',
+        recommendation: isCar
+          ? '开车上路前请先下载离线地图并保存道路救援联系电话。'
+          : '建议提前截图或存至手机钱包，以防航站楼或车站 Wi-Fi 信号不佳。'
+      },
+      {
+        key: 'travelAuthorizationsReviewed',
+        title: '电子旅行授权（ESTA / eTA / UK ETA / ETIAS）',
+        subtitle: '确保行程所需的各项入境电子授权均已获批并处于有效状态。',
+        tag: '电子授权',
+        recommendation: '美国过境/入境：ESTA；加拿大：eTA；英国：UK ETA；欧洲（实施后）：ETIAS。务必至少提前 72 小时提交申请。'
+      },
+      {
+        key: 'travelInsuranceReviewed',
+        title: '境外医疗与行程取消保险',
+        subtitle: '核对保单号、24/7 紧急医疗救援热线并保存电子保险凭证。',
+        tag: '健康保障',
+        recommendation: '确认住院医疗保额上限，并在手机中离线保存紧急理赔与救援电话。'
+      },
+      {
+        key: 'hotelConfirmationAvailable',
+        title: '酒店与住宿确认单',
+        subtitle: '保存酒店英文/当地地址、订单确认号、办理入住时间及前台电话。',
+        tag: '住宿证明',
+        recommendation: '入境边检官员经常会要求出示准确的下榻酒店名称与详细街道地址。'
+      },
+      {
+        key: 'flightConfirmationAvailable',
+        title: isFlight
+          ? '返程 / 续程航班确认单'
+          : isCar
+            ? '轮渡、通行费标签与跨境返程证明'
+            : '返程 / 续程交通确认单',
+        subtitle: isCar
+          ? '请将轮渡预订确认、高速电子收费器及返程住宿预订离线保存。'
+          : '将所有预订编码与返程机票/车票明细离线保存以便随时查验。',
+        tag: '返程证明',
+        recommendation: isCar
+          ? '自驾过境时，边检人员可能会查验住宿预订与计划返程日期证明。'
+          : '航空公司及边检常会在值机或入境时查验离境返程或续程机票证明。'
+      },
+      {
+        key: 'emergencyContactNoted',
+        title: '紧急报警电话与使领馆位置',
+        subtitle: '记下目的地最近领事馆/大使馆信息及当地紧急求助电话（如 911 / 112 / 999）。',
+        tag: '应急备用',
+        recommendation: '抵达前请先确认目的地当地的 3 位数报警与医疗急救电话。'
+      }
+    ];
+  }
 
   if (isFr) {
     return [
@@ -77,10 +164,10 @@ function getDocumentItems(
       },
       {
         key: 'travelAuthorizationsReviewed',
-        title: 'Autorisations électroniques de voyage (ESTA / AVE / ETIAS)',
+        title: 'Autorisations électroniques de voyage (ESTA / AVE / UK ETA / ETIAS)',
         subtitle: 'Assurez-vous que les autorisations préalables requises sont approuvées et actives.',
         tag: 'Autorisation élec.',
-        recommendation: 'Pour les États-Unis : ESTA. Pour le Canada : AVE. Pour l’Europe : ETIAS (lorsque requis). Soumettez au moins 72 heures à l’avance.'
+        recommendation: 'Pour les États-Unis : ESTA. Pour le Canada : AVE. Pour le Royaume-Uni : ETA. Pour l’Europe : ETIAS (lorsque requis). Soumettez au moins 72 heures à l’avance.'
       },
       {
         key: 'travelInsuranceReviewed',
@@ -161,10 +248,10 @@ function getDocumentItems(
     },
     {
       key: 'travelAuthorizationsReviewed',
-      title: 'Electronic Travel Authorizations (ESTA / eTA / ETIAS)',
+      title: 'Electronic Travel Authorizations (ESTA / eTA / UK ETA / ETIAS)',
       subtitle: 'Ensure applicable pre-travel clearance authorizations are approved and active.',
       tag: 'Electronic Auth',
-      recommendation: 'For US transit/entry: ESTA. For Canada: eTA. For Europe: ETIAS (when in effect). Always submit at least 72 hours prior.'
+      recommendation: 'For US transit/entry: ESTA. For Canada: eTA. For the UK: UK ETA. For Europe: ETIAS (when in effect). Always submit at least 72 hours prior.'
     },
     {
       key: 'travelInsuranceReviewed',
@@ -209,11 +296,11 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
   trip,
   onUpdateTripDetails
 }) => {
-  const { isFr, lPath } = useLanguage();
+  const { lang, isFr, isZh, pick, lPath } = useLanguage();
   const currentDocs: TravelDocumentChecklist = trip.travelDocuments || {};
   const documentItems = React.useMemo(
-    () => getDocumentItems(trip.travelType, isFr, lPath),
-    [trip.travelType, isFr, lPath]
+    () => getDocumentItems(trip.travelType, lang, lPath),
+    [trip.travelType, lang, lPath]
   );
 
   const handleToggle = (key: keyof TravelDocumentChecklist) => {
@@ -243,16 +330,18 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
                 <FileCheck className="w-4 h-4" />
               </span>
               <span className="text-xs font-black uppercase tracking-wider text-indigo-300">
-                {isFr ? 'Préparation des documents avant départ' : 'Pre-Departure Travel Document Readiness'}
+                {pick('Pre-Departure Travel Document Readiness', 'Préparation des documents avant départ', '行前出行证件准备')}
               </span>
             </div>
             <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white">
-              {isFr ? 'Liste de vérification des documents de voyage' : 'Travel Document Preparation Checklist'}
+              {pick('Travel Document Preparation Checklist', 'Liste de vérification des documents de voyage', '出行证件准备核对清单')}
             </h2>
             <p className="text-xs text-indigo-100/90 leading-relaxed">
-              {isFr
-                ? 'Vérifiez la validité de votre passeport, les autorisations de visa et vos confirmations avant le départ.'
-                : 'Verify critical passport validity, visa clearances, and booking confirmations before departing.'}
+              {pick(
+                'Verify critical passport validity, visa clearances, and booking confirmations before departing.',
+                'Vérifiez la validité de votre passeport, les autorisations de visa et vos confirmations avant le départ.',
+                '出发前依次核对护照有效期、签证及电子旅行授权以及各项预订确认单。'
+              )}
             </p>
           </div>
 
@@ -260,7 +349,7 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
           <div className="p-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center gap-4 shrink-0">
             <div className="text-right">
               <p className="text-[10px] font-black uppercase tracking-wider text-indigo-200">
-                {isFr ? 'Documents prêts' : 'Documents Ready'}
+                {pick('Documents Ready', 'Documents prêts', '证件已备妥')}
               </p>
               <p className="text-2xl font-black text-white">
                 {completedCount} <span className="text-xs font-normal text-indigo-200">/ {documentItems.length}</span>
@@ -276,7 +365,11 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
         <div className="mt-4 pt-3.5 border-t border-white/15 flex items-start gap-2.5 text-xs text-indigo-200/90">
           <Lock className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
           <p className="leading-snug text-[11px]">
-            {isFr ? (
+            {isZh ? (
+              <>
+                <strong>安全与隐私承诺：</strong>GateReady 绝不索取、收集或存储您的护照号码、信用卡号或身份证件号码。本页面仅为行前核对清单，旅客仍须自行确认官方政府最新入境规定。
+              </>
+            ) : isFr ? (
               <>
                 <strong>Garantie de sécurité et confidentialité :</strong> GateReady ne demande, ne recueille ni ne conserve jamais vos numéros de passeport, numéros de carte de crédit ou pièces d’identité nationales. Cet outil est strictement une liste de vérification. Il appartient à chaque voyageur de vérifier les exigences officielles d’entrée.
               </>
@@ -312,9 +405,9 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
                       : 'border-2 border-slate-300 dark:border-slate-700 hover:border-purple-600'
                   }`}
                   aria-label={
-                    isFr
-                      ? (isDone ? 'Marquer le document comme incomplet' : 'Marquer le document comme complet')
-                      : (isDone ? 'Mark document incomplete' : 'Mark document complete')
+                    isDone
+                      ? pick('Mark document incomplete', 'Marquer le document comme incomplet', '取消勾选此证件项')
+                      : pick('Mark document complete', 'Marquer le document comme complet', '标记此证件项已完成')
                   }
                 >
                   {isDone ? <CheckCircle2 className="w-4 h-4" /> : <Circle className="w-4 h-4 text-transparent" />}

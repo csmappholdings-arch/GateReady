@@ -39,10 +39,10 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
   trip
 }) => {
   const { updateBag } = usePacking();
-  const { isFr } = useLanguage();
+  const { isFr, isZh } = useLanguage();
 
-  const unitUpper = weightUnit === 'KG' ? 'KG' : isFr ? 'LB' : 'LBS';
-  const unitLower = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
+  const unitUpper = weightUnit === 'KG' ? 'KG' : isFr || isZh ? 'LB' : 'LBS';
+  const unitLower = weightUnit === 'KG' ? 'kg' : isFr || isZh ? 'lb' : 'lbs';
 
   const [presets, setPresets] = useState<Record<BagType, Record<BagMaterial, number>>>({
     PERSONAL: {
@@ -174,6 +174,16 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
           return 'Valise enregistrée (Grande valise)';
       }
     }
+    if (isZh) {
+      switch (t) {
+        case 'PERSONAL':
+          return '个人随身物品（双肩包 / 托特包 / 座椅下方）';
+        case 'CARRY_ON':
+          return '登机箱（头顶行李舱拉杆箱 / 旅行袋）';
+        case 'CHECKED':
+          return '托运行李箱（大尺寸行李箱）';
+      }
+    }
     switch (t) {
       case 'PERSONAL':
         return 'Personal Item (Backpack / Tote / Underseat)';
@@ -205,19 +215,21 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
             </div>
             <div>
               <h2 className="text-base font-extrabold text-slate-900 dark:text-white">
-                {isFr ? 'Poids à vide (tare) prédéfinis' : 'Preset Luggage Tare Weights'}
+                {isFr ? 'Poids à vide (tare) prédéfinis' : isZh ? '预设行李空箱重量' : 'Preset Luggage Tare Weights'}
               </h2>
               <p className="text-xs text-slate-400">
                 {isFr
                   ? 'Configurer le poids à vide des bagages rigides et en tissu'
-                  : 'Configure empty bag weights for Hard Shell & Fabric luggage'}
+                  : isZh
+                    ? '为硬壳和软面行李箱配置空箱重量'
+                    : 'Configure empty bag weights for Hard Shell & Fabric luggage'}
               </p>
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label={isFr ? 'Fermer' : 'Close'}
+            aria-label={isFr ? 'Fermer' : isZh ? '关闭' : 'Close'}
             className="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
@@ -229,12 +241,14 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
           <Info className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
           <div className="space-y-1">
             <p className="font-bold">
-              {isFr ? 'Fait réel sur le poids des valises :' : 'Real-World Luggage Weight Fact:'}
+              {isFr ? 'Fait réel sur le poids des valises :' : isZh ? '空箱实际重量说明：' : 'Real-World Luggage Weight Fact:'}
             </p>
             <p className="text-[11px] text-purple-800 dark:text-purple-300 leading-relaxed">
               {isFr
                 ? 'À vide, les bagages pèsent généralement de 1,5 à 3,0 lb (articles personnels), de 5,5 à 7,0 lb (cabine) et de 8,5 à 10,5 lb (enregistrés). GateReady intègre ce poids à vide dans les jauges de poids pour vous éviter toute surprise à la balance de l’aéroport.'
-                : 'Default empty bag presets range from 1.5–3.0 lbs (personal items), 5.5–7.0 lbs (carry-ons), and 8.5–10.5 lbs (checked suitcases). GateReady incorporates your empty bag weight into airline weight meters so you never get surprised at airport check-in scales.'}
+                : isZh
+                  ? '默认空包预设范围通常为 1.5–3.0 lb（随身物品）、5.5–7.0 lb（登机箱）和 8.5–10.5 lb（托运行李箱）。GateReady 会将空箱自重计入航司限重计量条，让您在机场值机称重时心里有数。'
+                  : 'Default empty bag presets range from 1.5–3.0 lbs (personal items), 5.5–7.0 lbs (carry-ons), and 8.5–10.5 lbs (checked suitcases). GateReady incorporates your empty bag weight into airline weight meters so you never get surprised at airport check-in scales.'}
             </p>
           </div>
         </div>
@@ -258,10 +272,10 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300">
                     <span className="flex items-center gap-1 text-purple-700 dark:text-purple-300">
                       <Shield className="w-3 h-3 text-purple-600" />
-                      <span>{isFr ? 'Coque rigide' : 'Hard Shell'}</span>
+                      <span>{isFr ? 'Coque rigide' : isZh ? '硬壳箱' : 'Hard Shell'}</span>
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      {isFr ? 'std :' : 'std:'} {formatDisplay(BAG_MATERIAL_PRESETS[t].HARD_SHELL.defaultLbs)} {unitLower}
+                      {isFr ? 'std :' : isZh ? '标准：' : 'std:'} {formatDisplay(BAG_MATERIAL_PRESETS[t].HARD_SHELL.defaultLbs)} {unitLower}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 pt-0.5">
@@ -283,10 +297,10 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                   <div className="flex items-center justify-between text-[11px] font-bold text-slate-700 dark:text-slate-300">
                     <span className="flex items-center gap-1 text-indigo-700 dark:text-indigo-300">
                       <Layers className="w-3 h-3 text-indigo-500" />
-                      <span>{isFr ? 'Tissu souple' : 'Fabric / Softside'}</span>
+                      <span>{isFr ? 'Tissu souple' : isZh ? '软面 / 织物' : 'Fabric / Softside'}</span>
                     </span>
                     <span className="text-[10px] text-slate-400">
-                      {isFr ? 'std :' : 'std:'} {formatDisplay(BAG_MATERIAL_PRESETS[t].FABRIC.defaultLbs)} {unitLower}
+                      {isFr ? 'std :' : isZh ? '标准：' : 'std:'} {formatDisplay(BAG_MATERIAL_PRESETS[t].FABRIC.defaultLbs)} {unitLower}
                     </span>
                   </div>
                   <div className="flex items-center gap-1.5 pt-0.5">
@@ -318,7 +332,9 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
               <span>
                 {isFr
                   ? `Appliquer les poids à vide mis à jour ${trip.bags.length === 1 ? 'au bagage' : `aux ${trip.bags.length} bagages`} du voyage en cours`
-                  : `Apply updated tare weights to ${trip.bags.length === 1 ? 'the 1 bag' : `all ${trip.bags.length} bags`} in current trip`}
+                  : isZh
+                    ? `将更新后的空箱重量应用到当前行程的${trip.bags.length === 1 ? '这 1 件' : `全部 ${trip.bags.length} 件`}行李`
+                    : `Apply updated tare weights to ${trip.bags.length === 1 ? 'the 1 bag' : `all ${trip.bags.length} bags`} in current trip`}
               </span>
             </label>
           )}
@@ -331,7 +347,7 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
               className="h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer flex items-center gap-1"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Valeurs par défaut' : 'Defaults'}</span>
+              <span>{isFr ? 'Valeurs par défaut' : isZh ? '恢复默认' : 'Defaults'}</span>
             </button>
 
             <div className="flex items-center gap-2">
@@ -340,7 +356,7 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                 onClick={onClose}
                 className="h-9 px-3.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 text-xs font-bold hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
-                {isFr ? 'Annuler' : 'Cancel'}
+                {isFr ? 'Annuler' : isZh ? '取消' : 'Cancel'}
               </button>
               <button
                 type="submit"
@@ -349,8 +365,8 @@ export const TarePresetsModal: React.FC<TarePresetsModalProps> = ({
                 <Check className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>
                   {saveSuccess
-                    ? (isFr ? 'Enregistré !' : 'Saved!')
-                    : (isFr ? 'Enregistrer' : 'Save Presets')}
+                    ? (isFr ? 'Enregistré !' : isZh ? '已保存！' : 'Saved!')
+                    : (isFr ? 'Enregistrer' : isZh ? '保存预设' : 'Save Presets')}
                 </span>
               </button>
             </div>

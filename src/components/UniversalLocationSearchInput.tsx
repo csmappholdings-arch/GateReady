@@ -5,6 +5,7 @@ import { TransitHub, searchTransitHubs, formatTransitLocationLabel, formatLocali
 import { TravelType } from '../types/travel';
 import { useLanguage } from '../i18n/LanguageContext';
 import { COUNTRY_NAME_FR } from '../i18n/appFr';
+import { COUNTRY_NAME_ZH } from '../i18n/appZh';
 
 export interface LocationSearchResult {
   title: string;
@@ -48,16 +49,16 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
   hideLabel = false,
   onSelectionChange
 }) => {
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh, pick } = useLanguage();
   const [isOpen, setIsOpen] = useState(false);
-  const [query, setQuery] = useState(() => (isFr ? formatLocalizedLocation(value, lang) : value));
+  const [query, setQuery] = useState(() => (isFr || isZh ? formatLocalizedLocation(value, lang) : value));
   const [selectedIndex, setSelectedIndex] = useState<number>(-1);
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Sync internal query if value prop changes externally
   useEffect(() => {
-    setQuery(isFr ? formatLocalizedLocation(value, lang) : value);
-  }, [value, isFr, lang]);
+    setQuery(isFr || isZh ? formatLocalizedLocation(value, lang) : value);
+  }, [value, isFr, isZh, lang]);
 
   // Compute live search suggestions based on travelType
   const suggestions: LocationSearchResult[] = useMemo(() => {
@@ -132,6 +133,30 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
   // Dynamic placeholder based on travel mode
   const dynamicPlaceholder = useMemo(() => {
     if (placeholder) return placeholder;
+    if (isZh) {
+      switch (travelType) {
+        case 'TRAIN':
+          return iconType === 'origin'
+            ? '例如：蒙特利尔中央车站、多伦多联合车站、北京南站'
+            : '例如：巴黎北站、东京站、上海虹桥';
+        case 'CRUISE':
+          return iconType === 'origin'
+            ? '例如：迈阿密港、温哥华港、巴塞罗那港'
+            : '例如：拿骚、科苏梅尔、圣马丁、奇维塔韦基亚';
+        case 'BUS':
+          return iconType === 'origin'
+            ? '例如：蒙特利尔长途车站、纽约港务局车站'
+            : '例如：伦敦维多利亚长途站、波士顿南站';
+        case 'CAR':
+          return iconType === 'origin'
+            ? '例如：多伦多、蒙特利尔、洛杉矶'
+            : '例如：班夫、大峡谷、迈阿密海滩';
+        default:
+          return iconType === 'origin'
+            ? '输入城市、国家/地区或代码（如 PVG、YVR、YUL、PEK）...'
+            : '输入城市、国家/地区或代码（如 LHR、东京、巴黎）...';
+      }
+    }
     if (isFr) {
       switch (travelType) {
         case 'TRAIN':
@@ -178,7 +203,7 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
           ? 'Type city, country or code (e.g. JFK, Toronto YTZ, London)...'
           : 'Type city, country or code (e.g. LHR, Tokyo, Paris)...';
     }
-  }, [placeholder, travelType, iconType, isFr]);
+  }, [placeholder, travelType, iconType, isFr, isZh]);
 
   // Dynamic mode icon
   const getTravelModeIcon = () => {
@@ -269,6 +294,15 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
   };
 
   const dropdownHeaderLabel = useMemo(() => {
+    if (isZh) {
+      switch (travelType) {
+        case 'TRAIN': return '匹配的火车站与高铁枢纽';
+        case 'CRUISE': return '匹配的邮轮港口与海运码头';
+        case 'BUS': return '匹配的长途客运站与汽车总站';
+        case 'CAR': return '匹配的城市与自驾目的地';
+        default: return '匹配的机场、区域枢纽与城市';
+      }
+    }
     if (isFr) {
       switch (travelType) {
         case 'TRAIN': return 'Gares ferroviaires et liaisons TGV';
@@ -285,7 +319,7 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
       case 'CAR': return 'Matching Cities & Travel Destinations';
       default: return 'Matching Airports, Regional Hubs & Cities';
     }
-  }, [travelType, isFr]);
+  }, [travelType, isFr, isZh]);
 
   return (
     <div className={`relative ${className}`} ref={containerRef}>
@@ -338,7 +372,7 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
               <span>{dropdownHeaderLabel}</span>
             </span>
             <span className="text-slate-400 font-normal">
-              {isFr ? 'Flèches ou cliquer' : 'Use arrows or click'}
+              {pick('Use arrows or click', 'Flèches ou cliquer', '方向键选择或点击')}
             </span>
           </div>
 
@@ -388,7 +422,7 @@ export const UniversalLocationSearchInput: React.FC<UniversalLocationSearchInput
                   <div className="flex items-center gap-1.5 shrink-0 text-right">
                     <span className="text-sm">{item.flag}</span>
                     <span className="text-xs font-semibold text-slate-700 dark:text-slate-300">
-                      {isFr ? (COUNTRY_NAME_FR[item.country] || item.country) : item.country}
+                      {isZh ? (COUNTRY_NAME_ZH[item.country] || item.country) : isFr ? (COUNTRY_NAME_FR[item.country] || item.country) : item.country}
                     </span>
                     {isSelected && <Check className="w-3.5 h-3.5 text-emerald-500 ml-1 shrink-0" />}
                   </div>

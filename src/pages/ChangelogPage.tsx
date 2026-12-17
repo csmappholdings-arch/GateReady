@@ -4,7 +4,124 @@ import { Sparkles, CheckCircle2, Scale, Droplets, Tag, FileText, Mail } from 'lu
 import { useLanguage } from '../i18n/LanguageContext';
 
 export const ChangelogPage: React.FC = () => {
-  const { isFr } = useLanguage();
+  const { isFr, isZh } = useLanguage();
+
+  if (isZh) {
+    return (
+      <PageLayout pathname="/changelog/">
+        <section className="space-y-3">
+          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+            GateReady 产品更新与更新日志
+          </h2>
+          <p className="text-base text-slate-600 dark:text-slate-300">
+            我们持续完善 GateReady，提供准确的航空公司行李额度、可靠的空箱自重（皮重）扣除与顺畅的行李打包流程。
+          </p>
+        </section>
+
+        {/* Version 2026年12月15日 (简体中文上线) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+              2026年12月15日（简体中文上线）
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              138 个 /zh/ 静态与互动页面、zh-Hans hreflang、默认公制（kg/cm）、UK ETA 与加元定价一致
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>全面上线简体中文 /zh/（zh-Hans）站点与应用界面</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                新增 138 个可索引 /zh/ 页面（55 家在飞 + 1 家已归档航空公司行李指南、56 个分航司费用计算器、个人物品尺寸检查器、穿搭数量计算器、7 天胶囊打包清单、航空客舱信息、现金或刷卡指南与帮助页面），配套互惠 en-CA / fr-CA / zh-Hans / x-default hreflang、/sitemap-zh.xml 与三语语言切换器（EN / FR / 中文）。
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>公制（kg/cm）默认、加元订阅定价一致与完整行程本地化</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                访客首次进入 /zh/ 时自动默认显示公斤（kg）与厘米（cm）（若已在当前浏览器手动切换单位则完整保留选择），保留全部已核验的航司费用数字与 Free / Silver / Gold / Platinum 加元定价（CA$0 至 CA$4.99/月），并在入境核对清单与出发提醒邮件中全面支持简体中文与 UK ETA。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 2026年12月15日 (优化回修) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              2026年12月15日（体验优化）
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              「本票价已包含」徽章、计算后触发邀请、?airline= 直达与 UK ETA
+            </span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>已含免费额度判定、?airline= 路由与 UK ETA</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                当随身行李与首件托运行李费用均为 CA$0 时显示清晰的「本票价已包含」正面标识，访客试用邀请仅在计算或互动后展示（已登录账户持续显示「保存到行程」），支持 ?airline=&lt;slug&gt; 直接定位航司，并在证件清单中加入 UK ETA（与 ESTA、加拿大 eTA 及 ETIAS 并列）。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 2026年12月14日 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              2026年12月14日
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              双包独立拆分（随身 + 托运）、已核验费用提示与双约束重新分配行李
+            </span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <Scale className="w-4 h-4 text-purple-600" />
+                <span>随身 + 托运独立容积对比、Gold 同伴同步与双约束优化器</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                「随身 + 托运」模式分别对比随身行李（35 L 硬壳 / 38 L 软布）与托运行李（65 L 中箱 / 85 L 大箱）的重量与升数余量，上线源自已核验费率表的费用参考提示与 7 天 22.9 L 服装容积校准，并升级重新分配行李算法以同时满足重量与升数容量上限及 TSA / CATSA 液体规则。
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 2026年12月7日–13日 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
+              2026年11月24日 – 12月13日
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              56 家航司费用与维度核验、3-2-1/3-3-3/5-4-3-2-1 穿搭阶梯与分航司计算器
+            </span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+              <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>55 家在飞 + 1 家已归档航司库、个人物品检查器与出发提醒</span>
+              </div>
+              <p className="text-xs text-slate-600 dark:text-slate-400">
+                扩展至 56 家全球航空公司记录与 112 个分航司计算器、个人物品尺寸检查器、YYZ → LHR 演示行程、出发前 14 / 7 / 3 / 1 天自动提醒邮件，以及基于真实数据且可随时撤销的只读分享链接。
+              </p>
+            </div>
+          </div>
+        </section>
+      </PageLayout>
+    );
+  }
 
   if (isFr) {
     return (
@@ -18,10 +135,76 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
-        {/* Version 14 décembre 2026 (Optimisation) */}
+        {/* Version 15 décembre 2026 (Chinois simplifié) */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+              15 décembre 2026 (Lancement /zh/)
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              138 pages en chinois simplifié (zh-Hans), hreflang réciproques, unités métriques par défaut (kg/cm), UK ETA et tarifs CAD inchangés
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>Lancement complet de la version chinois simplifié /zh/ (zh-Hans) sur 138 pages</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Déploiement de 138 itinéraires prérendus sous /zh/… (55 compagnies aériennes actives + 1 fiche archivée, calculateurs par compagnie, vérificateur d’article personnel, calculateur de tenues, liste 7 jours, renseignements cabine, guides espèces/carte et pages légales), avec balises hreflang réciproques (en-CA, fr-CA, zh-Hans, x-default), plan de site /sitemap-zh.xml, sélecteur EN / FR / 中文 et application complète.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Unités métriques par défaut (kg/cm), tarification CAD préservée et parité UK ETA</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Les visiteurs arrivant sur /zh/ sans préférence enregistrée démarrent en kg et cm (sans jamais écraser un choix manuel lors d’un changement de langue), conservent exactement les mêmes chiffres audités et forfaits en dollars canadiens (Free à Platinum 4,99 $ CA/mois), et bénéficient des listes d’entrée avec UK ETA et des courriels de départ localisés en chinois simplifié.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 15 décembre 2026 (Suivi) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+              15 décembre 2026 (Suivi)
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Mention « Inclus dans ce tarif », déclenchement des CTA, paramètre ?airline= et UK ETA
+            </span>
+          </div>
+
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Verdict « Inclus dans ce tarif », déclenchement des CTA et hydratation ?action=new_trip</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Affichage d’un badge positif sans chiffres inventés lorsque la cabine et le 1er bagage enregistré sont à 0 $ CA (ex. Flair Bundle, Air Transat Eco Standard Transatlantique, WestJet Econo Transpacifique), affichage de l’invitation d’essai aux visiteurs uniquement après interaction (tout en conservant « Enregistrer dans un voyage » pour les comptes connectés), et préremplissage complet de la compagnie, du tarif, de la liaison et des bagages via /?action=new_trip.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Paramètre ?airline=, lisibilité 540 px, bouton « Ajouter un article » et UK ETA</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Prise en charge directe de ?airline=&lt;slug&gt; (dont ?airline=flair-airlines) sur /fr/baggage-fee-calculator/, /fr/personal-item-checker/ et /fr/outfit-calculator/, libellés de liaison raccourcis sans troncature à 540 px, bouton « Ajouter un article » toujours accessible dans la barre d’outils lorsque le planificateur de tenues est ouvert, espacement corrigé des compteurs d’articles, libellés clairs des jauges de poids logicielles et ajout de UK ETA aux côtés d’ESTA, AVE et ETIAS.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        {/* Version 14 décembre 2026 (Optimisation) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
               14 décembre 2026 (Optimisation)
             </span>
             <span className="text-xs text-slate-500 font-medium">
@@ -524,10 +707,76 @@ export const ChangelogPage: React.FC = () => {
         </p>
       </section>
 
-      {/* Release Dec 14, 2026 (Conversion Build) */}
+      {/* Release Dec 15, 2026 (Simplified Chinese Launch) */}
       <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2 flex-wrap">
           <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+            December 15, 2026 (Simplified Chinese /zh/)
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            138 Simplified Chinese (zh-Hans) Pages, Reciprocal Hreflang, Metric kg/cm Defaults, UK ETA Parity &amp; CAD Pricing
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>138 Simplified Chinese (/zh/) Pages &amp; Full zh-Hans App Localization</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Mirrored all 138 public pages under /zh/… (55 active + 1 archived airline guides, per-airline calculators, Personal-Item Checker, Outfit Calculator, 7-day packing list, Cabin Intel, Cash-or-Card guides, and company/legal pages) with reciprocal hreflang (en-CA, fr-CA, zh-Hans, x-default), /sitemap-zh.xml, the 3-way EN / FR / 中文 switcher, and full Simplified Chinese in-app workflows.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Metric kg/cm Defaults on First /zh/ Visit, UK ETA Parity &amp; Unchanged CAD Pricing</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Defaulted first-time /zh/ visitors without a saved unit preference to kg and cm (while never overriding explicit unit choices across language switches), preserved identical audited airline fee numbers and CAD plan pricing (Free through Platinum CA$4.99/mo), and added Simplified Chinese UK ETA checklist parity and departure alert emails.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Release Dec 15, 2026 (Send-Back) */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+            December 15, 2026 (Send-Back)
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Included-Fare Verdicts, Result CTA Timing, ?airline= Slug Routing &amp; UK ETA
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Included-Fare Verdicts, Result CTA Gating &amp; ?action=new_trip Hydration</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Added positive &ldquo;Included on this fare&rdquo; badges with zero invented fee numbers whenever both carry-on and 1st checked bags are CA$0 (such as Flair Bundle, Air Transat Eco Standard Transatlantic, and WestJet Econo Transpacific), held guest trial CTAs until user interaction while always showing &ldquo;Save to trip&rdquo; for signed-in users, and hydrated full carrier, fare, region, and bag selections from /?action=new_trip.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>?airline= Routing, 540px Select Fit, Toolbar Add Item &amp; UK ETA</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Resolved ?airline=&lt;slug&gt; deep links (including ?airline=flair-airlines) across /baggage-fee-calculator/, /personal-item-checker/, and /outfit-calculator/, shortened route-region dropdown labels so 540px selects fit cleanly without truncation, kept an explicit Add Item button in the checklist toolbar while the outfit planner is expanded, normalized packed-count spacing, clarified software weight meter wording, and added UK ETA alongside ESTA, Canada eTA, and ETIAS.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* Release Dec 14, 2026 (Conversion Build) */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-600 text-white font-mono text-xs font-bold shadow-xs">
             December 14, 2026 (Conversion Build)
           </span>
           <span className="text-xs text-slate-500 font-medium">

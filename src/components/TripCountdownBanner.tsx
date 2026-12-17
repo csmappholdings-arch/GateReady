@@ -28,7 +28,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
   onOpenEditSchedule
 }) => {
   const { isPro } = useSubscription();
-  const { isFr } = useLanguage();
+  const { isFr, isZh } = useLanguage();
 
   // Active leg: 'departure' (Outbound) or 'return' (Return Leg)
   const [activeLeg, setActiveLeg] = useState<'departure' | 'return'>('departure');
@@ -81,13 +81,13 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
         d = hasTime ? new Date(`${cleanDate}T${cleanTime}:00`) : new Date(cleanDate);
       }
       if (isNaN(d.getTime())) return dateStr;
-      const formattedDate = d.toLocaleDateString(isFr ? 'fr-CA' : undefined, { 
+      const formattedDate = d.toLocaleDateString(isZh ? 'zh-CN' : isFr ? 'fr-CA' : undefined, { 
         weekday: 'short', 
         month: 'short', 
         day: 'numeric', 
         year: 'numeric'
       });
-      return hasTime ? `${formattedDate} ${isFr ? 'à' : 'at'} ${cleanTime}` : formattedDate;
+      return hasTime ? `${formattedDate} ${isZh ? '' : isFr ? 'à ' : 'at '}${cleanTime}` : formattedDate;
     } catch {
       return dateStr;
     }
@@ -104,9 +104,9 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
     return <Navigation className="w-3 h-3 text-purple-300" />;
   };
 
-  const outboundLabel = isFr ? (isFlight ? 'Vol aller' : 'Trajet aller') : (isFlight ? 'Outbound Flight' : 'Outbound Leg');
-  const returnLabel = isFr ? (isFlight ? 'Vol retour' : 'Trajet retour') : (isFlight ? 'Return Flight' : 'Return Leg');
-  const bannerTitle = isFr ? (isFlight ? 'Compte à rebours du vol' : 'Compte à rebours du départ') : (isFlight ? 'Flight Countdown Clock' : 'Departure Countdown');
+  const outboundLabel = isZh ? (isFlight ? '去程航班' : '去程行程') : isFr ? (isFlight ? 'Vol aller' : 'Trajet aller') : (isFlight ? 'Outbound Flight' : 'Outbound Leg');
+  const returnLabel = isZh ? (isFlight ? '返程航班' : '返程行程') : isFr ? (isFlight ? 'Vol retour' : 'Trajet retour') : (isFlight ? 'Return Flight' : 'Return Leg');
+  const bannerTitle = isZh ? (isFlight ? '航班出发倒计时' : '出发倒计时') : isFr ? (isFlight ? 'Compte à rebours du vol' : 'Compte à rebours du départ') : (isFlight ? 'Flight Countdown Clock' : 'Departure Countdown');
 
   // Safeguard route display: avoid raw "T" or empty placeholders
   const validOrigin = trip.originCity && trip.originCity.trim().length > 1 ? trip.originCity.trim() : null;
@@ -125,11 +125,11 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
           </span>
           {isPro ? (
             <span className="inline-flex items-center gap-0.5 bg-purple-500/20 text-amber-300 text-[10px] font-bold px-1.5 py-0.2 rounded border border-amber-300/30">
-              <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isFr ? 'Silver+ débloqué' : 'Silver+ Unlocked'}
+              <Crown className="w-2.5 h-2.5 fill-amber-300" /> {isZh ? 'Silver+ 已解锁' : isFr ? 'Silver+ débloqué' : 'Silver+ Unlocked'}
             </span>
           ) : (
             <span className="inline-flex items-center gap-0.5 bg-emerald-500/20 text-emerald-300 text-[10px] font-bold px-1.5 py-0.2 rounded border border-emerald-400/30">
-              {isFr ? 'Minuteur de départ' : 'Departure Timer'}
+              {isZh ? '出发计时器' : isFr ? 'Minuteur de départ' : 'Departure Timer'}
             </span>
           )}
           {validOrigin && validDest && (
@@ -139,7 +139,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
           )}
           {!validOrigin && validDest && (
             <span className="text-[11px] text-purple-300/80 hidden sm:inline">
-              {isFr ? `· Vers ${validDest}` : `· To ${validDest}`}
+              {isZh ? `· 前往 ${validDest}` : isFr ? `· Vers ${validDest}` : `· To ${validDest}`}
             </span>
           )}
         </div>
@@ -185,16 +185,20 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
               </div>
               <div>
                 <p className="text-xs sm:text-sm font-bold text-white">
-                  {isFr ? 'Définissez votre date de départ pour lancer le décompte' : 'Set your departure date to start the countdown'}
+                  {isZh ? '设置您的出发日期以启动倒计时' : isFr ? 'Définissez votre date de départ pour lancer le décompte' : 'Set your departure date to start the countdown'}
                 </p>
                 <p className="text-[11px] text-purple-200/80 mt-0.5">
-                  {isFr
+                  {isZh
                     ? isFlight
-                      ? 'Choisissez votre date de voyage pour suivre le décollage et lancer le minuteur en direct.'
-                      : 'Choisissez votre date de voyage pour suivre le départ et lancer le minuteur en direct.'
-                    : isFlight
-                      ? 'Pick your travel date to track takeoff and start the live countdown clock.'
-                      : 'Pick your travel date to track departure and start the live countdown clock.'}
+                      ? '选择出行日期即可追踪起飞时间并开启实时倒计时。'
+                      : '选择出行日期即可追踪出发时间并开启实时倒计时。'
+                    : isFr
+                      ? isFlight
+                        ? 'Choisissez votre date de voyage pour suivre le décollage et lancer le minuteur en direct.'
+                        : 'Choisissez votre date de voyage pour suivre le départ et lancer le minuteur en direct.'
+                      : isFlight
+                        ? 'Pick your travel date to track takeoff and start the live countdown clock.'
+                        : 'Pick your travel date to track departure and start the live countdown clock.'}
                 </p>
               </div>
             </div>
@@ -204,7 +208,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
               className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-500 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 shadow-sm self-start sm:self-auto"
             >
               <Calendar className="w-3.5 h-3.5" />
-              <span>{isFr ? 'Définir la date de départ' : 'Set Departure Date'}</span>
+              <span>{isZh ? '设置出发日期' : isFr ? 'Définir la date de départ' : 'Set Departure Date'}</span>
             </button>
           </div>
         ) : countdown.isPast ? (
@@ -215,22 +219,28 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-[10px] font-black uppercase tracking-wider text-emerald-300 bg-emerald-950/60 px-2 py-0.2 rounded-full border border-emerald-500/40">
-                  {isFr
-                    ? `${activeLeg === 'departure' ? outboundLabel : returnLabel} terminé`
-                    : activeLeg === 'departure' ? `${outboundLabel} Completed` : `${returnLabel} Completed`}
+                  {isZh
+                    ? `${activeLeg === 'departure' ? outboundLabel : returnLabel}已完成`
+                    : isFr
+                      ? `${activeLeg === 'departure' ? outboundLabel : returnLabel} terminé`
+                      : activeLeg === 'departure' ? `${outboundLabel} Completed` : `${returnLabel} Completed`}
                 </span>
               </div>
               <p className="text-xs sm:text-sm font-bold text-white mt-0.5">
-                {isFr
+                {isZh
                   ? activeLeg === 'departure'
-                    ? (isFlight ? 'Votre vol aller est parti !' : 'Votre trajet aller est parti !')
-                    : 'Bon retour à la maison !'
-                  : activeLeg === 'departure' 
-                    ? (isFlight ? 'Your outbound flight has departed!' : 'Your outbound leg has departed!')
-                    : 'Welcome home from your trip!'}
+                    ? (isFlight ? '您的去程航班已起飞！' : '您的去程已出发！')
+                    : '欢迎回家！'
+                  : isFr
+                    ? activeLeg === 'departure'
+                      ? (isFlight ? 'Votre vol aller est parti !' : 'Votre trajet aller est parti !')
+                      : 'Bon retour à la maison !'
+                    : activeLeg === 'departure' 
+                      ? (isFlight ? 'Your outbound flight has departed!' : 'Your outbound leg has departed!')
+                      : 'Welcome home from your trip!'}
               </p>
               <p className="text-[11px] text-purple-200/70 mt-0.5">
-                {isFr ? 'Prévu :' : 'Scheduled:'} {formatTargetDate(targetDateStr, targetTimeStr)}
+                {isZh ? '预定时间：' : isFr ? 'Prévu :' : 'Scheduled:'} {formatTargetDate(targetDateStr, targetTimeStr)}
               </p>
             </div>
           </div>
@@ -240,13 +250,17 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
               <span className="text-[11px] font-extrabold text-amber-300 flex items-center gap-1">
                 <Sparkles className="w-3 h-3 fill-amber-300" />
                 <span>
-                  {isFr
+                  {isZh
                     ? activeLeg === 'departure'
-                      ? (isFlight ? 'Décompte avant le décollage' : 'Décompte avant le départ')
-                      : (isFlight ? 'Décompte avant le vol retour' : 'Décompte avant le retour')
-                    : activeLeg === 'departure' 
-                      ? (isFlight ? 'Countdown to Takeoff' : 'Countdown to Departure')
-                      : (isFlight ? 'Countdown to Return Flight' : 'Countdown to Return Leg')}:
+                      ? (isFlight ? '距离起飞还有' : '距离出发还有')
+                      : (isFlight ? '距离返程起飞还有' : '距离返程还有')
+                    : isFr
+                      ? activeLeg === 'departure'
+                        ? (isFlight ? 'Décompte avant le décollage' : 'Décompte avant le départ')
+                        : (isFlight ? 'Décompte avant le vol retour' : 'Décompte avant le retour')
+                      : activeLeg === 'departure' 
+                        ? (isFlight ? 'Countdown to Takeoff' : 'Countdown to Departure')
+                        : (isFlight ? 'Countdown to Return Flight' : 'Countdown to Return Leg')}:
                 </span>
               </span>
               <span className="text-[10px] text-purple-300 bg-purple-900/50 px-2 py-0.2 rounded-md border border-purple-700/50">
@@ -264,7 +278,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
                   </span>
                 </div>
                 <span className="text-[8px] uppercase tracking-wider font-extrabold text-purple-300 mt-0.5">
-                  {isFr ? 'Jours' : 'Days'}
+                  {isZh ? '天' : isFr ? 'Jours' : 'Days'}
                 </span>
               </div>
 
@@ -278,7 +292,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
                   </span>
                 </div>
                 <span className="text-[8px] uppercase tracking-wider font-extrabold text-purple-300 mt-0.5">
-                  {isFr ? 'Heures' : 'Hours'}
+                  {isZh ? '小时' : isFr ? 'Heures' : 'Hours'}
                 </span>
               </div>
 
@@ -292,7 +306,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
                   </span>
                 </div>
                 <span className="text-[8px] uppercase tracking-wider font-extrabold text-purple-300 mt-0.5">
-                  Min
+                  {isZh ? '分钟' : 'Min'}
                 </span>
               </div>
 
@@ -306,7 +320,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
                   </span>
                 </div>
                 <span className="text-[8px] uppercase tracking-wider font-extrabold text-amber-300 mt-0.5">
-                  {isFr ? 'Sec' : 'Secs'}
+                  {isZh ? '秒' : isFr ? 'Sec' : 'Secs'}
                 </span>
               </div>
             </div>
@@ -321,7 +335,7 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
               onClick={onOpenEditSchedule}
               className="h-9 px-3.5 rounded-xl border border-purple-400/40 bg-white/10 hover:bg-white/20 active:scale-95 text-white text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
             >
-              <span>{isFr ? 'Modifier l’horaire' : 'Edit Schedule'}</span>
+              <span>{isZh ? '修改时间表' : isFr ? 'Modifier l’horaire' : 'Edit Schedule'}</span>
             </button>
           </div>
         )}

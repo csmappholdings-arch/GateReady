@@ -1,6 +1,7 @@
 import { airlineLimits } from './allowances';
 import { BaggageLimitInfo, TravelType } from '../types/travel';
 import { AIRLINE_BAGGAGE_FEES, AirlineFeeData } from './baggageFeeData';
+import { AppLang } from '../i18n/config';
 
 export interface AirlineGuideItem {
   id: string; // Internal id (e.g. 'aircanada', 'westjet', 'delta')
@@ -39,250 +40,308 @@ function extractCarryOnDimSnippet(carryOnLimit: string): string {
   return carryOnLimit.split(',')[0].split('(')[0].trim();
 }
 
-const BASELINE_FIRST_BAG_CONTEXT: Record<string, { en: string; fr: string }> = {
+const BASELINE_FIRST_BAG_CONTEXT: Record<string, { en: string; fr: string; zh: string }> = {
   // Canada (5)
   aircanada: {
     en: 'Basic / Standard · North America & Sun (Transatlantic Basic: CAD $90 · Flex+: Free)',
-    fr: 'Base / Standard · Amérique du Nord et Soleil (Base Transatlantique : 90 $ CAD · Flex+ : Gratuit)'
+    fr: 'Base / Standard · Amérique du Nord et Soleil (Base Transatlantique : 90 $ CAD · Flex+ : Gratuit)',
+    zh: 'Basic / Standard · 北美与阳光航线（跨大西洋 Basic：CA$90 · Flex+：免费）'
   },
   westjet: {
     en: 'Econo prepaid · Canada, US & Sun (Transatlantic Econo: CAD $45 · EconoFlex & Asia: Free)',
-    fr: 'Écono prépayé · Canada, É.-U. et Soleil (Écono Transatlantique : 45 $ CAD · ÉconoFlex et Asie : Gratuit)'
+    fr: 'Écono prépayé · Canada, É.-U. et Soleil (Écono Transatlantique : 45 $ CAD · ÉconoFlex et Asie : Gratuit)',
+    zh: 'Econo 预付 · 加拿大、美国与阳光航线（跨大西洋 Econo：CA$45 · EconoFlex 与亚洲线：免费）'
   },
   porter: {
     en: 'PorterClassic Standard · Canada & US (Flexible/Freedom & Transatlantic Standard: Free)',
-    fr: 'PorterClassic Standard · Canada et É.-U. (Flexible/Freedom et Standard Transatlantique : Gratuit)'
+    fr: 'PorterClassic Standard · Canada et É.-U. (Flexible/Freedom et Standard Transatlantique : Gratuit)',
+    zh: 'PorterClassic Standard · 加拿大与美国线（Flexible/Freedom 及跨大西洋 Standard：免费）'
   },
   airtransat: {
     en: 'Eco Budget / Standard · Canada, US & Sun (Europe/Peru/Brazil Standard: Free)',
-    fr: 'Éco Budget / Standard · Canada, É.-U. et Soleil (Standard Europe/Pérou/Brésil : Gratuit)'
+    fr: 'Éco Budget / Standard · Canada, É.-U. et Soleil (Standard Europe/Pérou/Brésil : Gratuit)',
+    zh: 'Eco Budget / Standard · 加拿大、美国与阳光航线（欧洲/秘鲁/巴西 Standard：免费）'
   },
   flair: {
     en: 'Bare Fare online · Canada, US & Sun (Big/Max Bundle: 1st bag included)',
-    fr: 'Tarif Bare en ligne · Canada, É.-U. et Soleil (Forfait Bundle : 1er bagage inclus)'
+    fr: 'Tarif Bare en ligne · Canada, É.-U. et Soleil (Forfait Bundle : 1er bagage inclus)',
+    zh: 'Bare Fare 线上价 · 加拿大、美国与阳光航线（Big/Max Bundle 含第 1 件）'
   },
   // USA (11 incl. archived Spirit)
   delta: {
     en: 'Basic / Main Cabin · US & North America (Transatlantic & Asia Main Cabin: Free)',
-    fr: 'Base / Cabine Principale · É.-U. et Amérique du Nord (Cabine Principale Transatlantique et Asie : Gratuit)'
+    fr: 'Base / Cabine Principale · É.-U. et Amérique du Nord (Cabine Principale Transatlantique et Asie : Gratuit)',
+    zh: 'Basic / Main Cabin · 美国与北美线（跨大西洋及亚洲 Main Cabin：免费）'
   },
   american: {
     en: 'Basic / Main Cabin prepaid · US Domestic (Transatlantic & Transpacific Main Cabin: Free)',
-    fr: 'Base / Cabine Principale prépayé · Vols intérieurs É.-U. (Long-courrier Cabine Principale : Gratuit)'
+    fr: 'Base / Cabine Principale prépayé · Vols intérieurs É.-U. (Long-courrier Cabine Principale : Gratuit)',
+    zh: 'Basic / Main Cabin 预付 · 美国国内线（跨大西洋与跨太平洋 Main Cabin：免费）'
   },
   united: {
     en: 'Basic / Economy prepaid · US & North America (Long-haul Europe/Asia/SA Economy: Free)',
-    fr: 'Base / Économie prépayé · É.-U. et Amérique du Nord (Économie long-courrier Europe/Asie/Am. du Sud : Gratuit)'
+    fr: 'Base / Économie prépayé · É.-U. et Amérique du Nord (Économie long-courrier Europe/Asie/Am. du Sud : Gratuit)',
+    zh: 'Basic / Economy 预付 · 美国与北美线（欧洲/亚洲/南美长途经济舱：免费）'
   },
   southwest: {
     en: 'Basic / Choice / Choice Preferred · US & North America (Choice Extra: 2 free bags)',
-    fr: 'Basic / Choice / Choice Preferred · É.-U. et Amérique du Nord (Choice Extra : 2 bagages gratuits)'
+    fr: 'Basic / Choice / Choice Preferred · É.-U. et Amérique du Nord (Choice Extra : 2 bagages gratuits)',
+    zh: 'Basic / Choice / Choice Preferred · 美国与北美线（Choice Extra 含 2 件免费）'
   },
   jetblue: {
     en: 'Blue Basic / Blue prepaid · Americas & Caribbean (Blue Plus & Transatlantic: Free)',
-    fr: 'Blue Basic / Blue prépayé · Amériques et Caraïbes (Blue Plus et Transatlantique : Gratuit)'
+    fr: 'Blue Basic / Blue prépayé · Amériques et Caraïbes (Blue Plus et Transatlantique : Gratuit)',
+    zh: 'Blue Basic / Blue 预付 · 美洲与加勒比线（Blue Plus 及跨大西洋线：免费）'
   },
   alaska: {
     en: 'Saver / Main Cabin · North America (First Class & MVP elite tiers: Free)',
-    fr: 'Saver / Cabine Principale · Amérique du Nord (Première Classe et membres MVP : Gratuit)'
+    fr: 'Saver / Cabine Principale · Amérique du Nord (Première Classe et membres MVP : Gratuit)',
+    zh: 'Saver / Main Cabin · 北美航线（头等舱及 MVP 会员：免费）'
   },
   hawaiian: {
     en: 'Main Cabin · US Mainland–Hawaii (Transpacific Asia/Oceania Main Cabin: 2 free bags)',
-    fr: 'Cabine Principale · É.-U. continentaux–Hawaï (Transpacifique Asie/Océanie : 2 bagages gratuits)'
+    fr: 'Cabine Principale · É.-U. continentaux–Hawaï (Transpacifique Asie/Océanie : 2 bagages gratuits)',
+    zh: 'Main Cabin · 美国本土–夏威夷（跨太平洋亚洲/大洋洲 Main Cabin 含 2 件免费）'
   },
   spirit: {
     en: 'Historical ULCC Unbundled · US & Americas (Ceased operations May 2, 2026)',
-    fr: 'Tarif ULCC historique archivé · É.-U. et Amériques (vols cessés le 2 mai 2026)'
+    fr: 'Tarif ULCC historique archivé · É.-U. et Amériques (vols cessés le 2 mai 2026)',
+    zh: '已归档历史 ULCC 无捆绑票价 · 美国与美洲线（2026 年 5 月 2 日停飞）'
   },
   frontier: {
     en: 'Basic Unbundled (max 40 lbs) · US & Americas (Works Bundle: 1st bag included)',
-    fr: 'Tarif Base sans options (max 40 lb) · É.-U. et Amériques (Forfait Works : 1er bagage inclus)'
+    fr: 'Tarif Base sans options (max 40 lb) · É.-U. et Amériques (Forfait Works : 1er bagage inclus)',
+    zh: 'Basic 无捆绑基础价（限 40 lb）· 美国与美洲线（Works Bundle 含第 1 件）'
   },
   allegiant: {
     en: 'Unbundled ULCC online · US Domestic (Total/Allways bundles or military: Free)',
-    fr: 'Tarif sans options en ligne · Vols intérieurs É.-U. (Forfaits Total : inclus)'
+    fr: 'Tarif sans options en ligne · Vols intérieurs É.-U. (Forfaits Total : inclus)',
+    zh: '无捆绑 ULCC 线上价 · 美国国内线（Total 套餐或现役军人免费）'
   },
   suncountry: {
     en: 'Unbundled Low-Cost online · US & Sun (Military / package waivers may apply)',
-    fr: 'Tarif sans options en ligne · É.-U. et Soleil (exemptions militaires/forfaits possibles)'
+    fr: 'Tarif sans options en ligne · É.-U. et Soleil (exemptions militaires/forfaits possibles)',
+    zh: '低成本无捆绑线上价 · 美国与阳光航线（军人/套餐可能享减免）'
   },
   // Europe (16)
   britishairways: {
     en: 'Economy Standard · Europe & Long-Haul (Basic Hand-Baggage-Only: ~£35 Europe / ~£60 long-haul)',
-    fr: 'Économie Standard · Europe et Long-courrier (Base sans bagage en soute : ~35 £ Europe / ~60 £ long-courrier)'
+    fr: 'Économie Standard · Europe et Long-courrier (Base sans bagage en soute : ~35 £ Europe / ~60 £ long-courrier)',
+    zh: 'Economy Standard · 欧洲与长途线（Basic 仅手提票：欧洲 ~£35 / 长途 ~£60）'
   },
   airfrance_klm: {
     en: 'Economy Standard · Europe & Long-Haul (Light fare: €30 Europe / €70 transatlantic)',
-    fr: 'Économie Standard · Europe et Long-courrier (Tarif Light : 30 € Europe / 70 € transatlantique)'
+    fr: 'Économie Standard · Europe et Long-courrier (Tarif Light : 30 € Europe / 70 € transatlantique)',
+    zh: 'Economy Standard · 欧洲与长途线（Light 票价：欧洲 €30 / 跨大西洋 €70）'
   },
   lufthansa: {
     en: 'Economy Classic & Flex · Europe & Long-Haul (Light fare: €30 Europe / €65 transatlantic)',
-    fr: 'Économie Classic et Flex · Europe et Long-courrier (Tarif Light : 30 € Europe / 65 € transatlantique)'
+    fr: 'Économie Classic et Flex · Europe et Long-courrier (Tarif Light : 30 € Europe / 65 € transatlantique)',
+    zh: 'Economy Classic & Flex · 欧洲与长途线（Light 票价：欧洲 €30 / 跨大西洋 €65）'
   },
   ryanair: {
     en: 'Unbundled Standard online · Within Europe (10 kg/20 kg checked add-on)',
-    fr: 'Tarif Standard sans options en ligne · Intra-Europe (option soute 10 kg/20 kg)'
+    fr: 'Tarif Standard sans options en ligne · Intra-Europe (option soute 10 kg/20 kg)',
+    zh: 'Standard 无捆绑线上价 · 欧洲区内（加购 10 kg/20 kg 托运）'
   },
   easyjet: {
     en: 'Standard Basic online · UK & Europe (23 kg checked add-on ~£30–£40; Essentials+: included)',
-    fr: 'Tarif Standard Base en ligne · R.-U. et Europe (option 23 kg ~30–40 £ ; Essentials+ : inclus)'
+    fr: 'Tarif Standard Base en ligne · R.-U. et Europe (option 23 kg ~30–40 £ ; Essentials+ : inclus)',
+    zh: 'Standard Basic 线上价 · 英国与欧洲线（加购 23 kg 约 £30–£40；Essentials+ 已含）'
   },
   turkish: {
     en: 'International Economy · Americas Piece Concept 2 free (Regional EcoFly: ~$30–$50 USD)',
-    fr: 'Économie internationale · Amériques à la pièce 2 gratuits (EcoFly régional : ~30–50 $ USD)'
+    fr: 'Économie internationale · Amériques à la pièce 2 gratuits (EcoFly régional : ~30–50 $ USD)',
+    zh: '国际经济舱 · 美洲计件制免费 2 件（区域 EcoFly 约 $30–$50 USD）'
   },
   iberia: {
     en: 'Economy Optimal / Comfort · Europe & Long-Haul (Basic fare: €25–€35 Europe / €105+ Americas)',
-    fr: 'Économie Optimal / Confort · Europe et Long-courrier (Tarif Basic : 25–35 € Europe / 105 €+ Amériques)'
+    fr: 'Économie Optimal / Confort · Europe et Long-courrier (Tarif Basic : 25–35 € Europe / 105 €+ Amériques)',
+    zh: 'Economy Optimal / Comfort · 欧洲与长途线（Basic 票价：欧洲 €25–€35 / 美洲 €105+）'
   },
   sas: {
     en: 'SAS Go Smart · Europe & Long-Haul (Go Light: €30+ Europe / €109 US & Asia)',
-    fr: 'SAS Go Smart · Europe et Long-courrier (Go Light : 30 €+ Europe / 109 € É.-U. et Asie)'
+    fr: 'SAS Go Smart · Europe et Long-courrier (Go Light : 30 €+ Europe / 109 € É.-U. et Asie)',
+    zh: 'SAS Go Smart · 欧洲与长途线（Go Light：欧洲 €30+ / 美亚 €109）'
   },
   virgin: {
     en: 'Economy Classic & Delight · Transatlantic & Long-Haul (Economy Light: ~£80 / $100 USD)',
-    fr: 'Économie Classic et Delight · Transatlantique et Long-courrier (Économie Light : ~80 £ / 100 $ USD)'
+    fr: 'Économie Classic et Delight · Transatlantique et Long-courrier (Économie Light : ~80 £ / 100 $ USD)',
+    zh: 'Economy Classic & Delight · 跨大西洋与长途线（Economy Light 约 £80 / $100 USD）'
   },
   ita: {
     en: 'Economy Classic · Europe & North America (Economy Light: €30 Europe / ~€100 NA)',
-    fr: 'Économie Classic · Europe et Amérique du Nord (Économie Light : 30 € Europe / ~100 € AN)'
+    fr: 'Économie Classic · Europe et Amérique du Nord (Économie Light : 30 € Europe / ~100 € AN)',
+    zh: 'Economy Classic · 欧洲与北美线（Economy Light：欧洲 €30 / 北美约 €100）'
   },
   tap: {
     en: 'Economy Basic / Classic · Europe & Transatlantic (Discount fare: €30+ Europe)',
-    fr: 'Économie Basic / Classic · Europe et Transatlantique (Tarif Discount : 30 €+ Europe)'
+    fr: 'Économie Basic / Classic · Europe et Transatlantique (Tarif Discount : 30 €+ Europe)',
+    zh: 'Economy Basic / Classic · 欧洲与跨大西洋线（Discount 票价：欧洲 €30+）'
   },
   finnair: {
     en: 'Economy Classic & Flex · Europe & North America (Superlight/Light: €30 Europe / €90 NA)',
-    fr: 'Économie Classic et Flex · Europe et Amérique du Nord (Superlight/Light : 30 € Europe / 90 € AN)'
+    fr: 'Économie Classic et Flex · Europe et Amérique du Nord (Superlight/Light : 30 € Europe / 90 € AN)',
+    zh: 'Economy Classic & Flex · 欧洲与北美线（Superlight/Light：欧洲 €30 / 北美 €90）'
   },
   wizzair: {
     en: 'WIZZ Basic Unbundled online · Europe & Middle East (10 kg/20 kg checked add-on)',
-    fr: 'WIZZ Basic sans options en ligne · Europe et Moyen-Orient (option soute 10 kg/20 kg)'
+    fr: 'WIZZ Basic sans options en ligne · Europe et Moyen-Orient (option soute 10 kg/20 kg)',
+    zh: 'WIZZ Basic 无捆绑线上价 · 欧洲与中东（加购 10 kg/20 kg 托运）'
   },
   aerlingus: {
     en: 'Transatlantic Smart & Flex (Saver fare: ~€75 transatlantic / €15+ Europe)',
-    fr: 'Transatlantique Smart et Flex (Tarif Saver : ~75 € transatlantique / 15 €+ Europe)'
+    fr: 'Transatlantique Smart et Flex (Tarif Saver : ~75 € transatlantique / 15 €+ Europe)',
+    zh: '跨大西洋 Smart & Flex（Saver 票价：跨大西洋约 €75 / 欧洲 €15+）'
   },
   lot: {
     en: 'Standard / Saver · Long-Haul North America & Asia (Intra-Europe Saver: ~€20+ online)',
-    fr: 'Standard / Saver · Long-courrier Amérique du Nord et Asie (Saver Intra-Europe : ~20 €+ en ligne)'
+    fr: 'Standard / Saver · Long-courrier Amérique du Nord et Asie (Saver Intra-Europe : ~20 €+ en ligne)',
+    zh: 'Standard / Saver · 北美与亚洲长途线（欧洲区内 Saver 线上约 €20+）'
   },
   icelandair: {
     en: 'Economy Standard & Flex · Transatlantic (Economy Light: $60 online / $70 airport)',
-    fr: 'Économie Standard et Flex · Transatlantique (Économie Light : 60 $ en ligne / 70 $ aéroport)'
+    fr: 'Économie Standard et Flex · Transatlantique (Économie Light : 60 $ en ligne / 70 $ aéroport)',
+    zh: 'Economy Standard & Flex · 跨大西洋线（Economy Light：线上 $60 / 机场 $70）'
   },
   // Asia-Pacific & Middle East (19)
   singapore: {
     en: 'Economy Standard · USA & Canada Piece Routes 2 free (Weight routes: 25–30 kg)',
-    fr: 'Économie Standard · Liaisons É.-U. et Canada à la pièce 2 gratuits (au poids : 25–30 kg)'
+    fr: 'Économie Standard · Liaisons É.-U. et Canada à la pièce 2 gratuits (au poids : 25–30 kg)',
+    zh: 'Economy Standard · 美加计件制航线免费 2 件（计重制航线：25–30 kg）'
   },
   ana: {
     en: 'International Economy · Transpacific & Long-Haul (2 free bags)',
-    fr: 'Économie internationale · Transpacifique et Long-courrier (2 bagages gratuits)'
+    fr: 'Économie internationale · Transpacifique et Long-courrier (2 bagages gratuits)',
+    zh: '国际经济舱 · 跨太平洋与长途线（免费 2 件）'
   },
   jal: {
     en: 'International Economy · Transpacific & Long-Haul (2 free bags)',
-    fr: 'Économie internationale · Transpacifique et Long-courrier (2 bagages gratuits)'
+    fr: 'Économie internationale · Transpacifique et Long-courrier (2 bagages gratuits)',
+    zh: '国际经济舱 · 跨太平洋与长途线（免费 2 件）'
   },
   cathay: {
     en: 'Economy Standard · Americas Piece Concept 2 free (Non-Americas: 30 kg weight limit)',
-    fr: 'Économie Standard · Amériques à la pièce 2 gratuits (autres liaisons : 30 kg au poids)'
+    fr: 'Économie Standard · Amériques à la pièce 2 gratuits (autres liaisons : 30 kg au poids)',
+    zh: 'Economy Standard · 美洲计件制免费 2 件（非美洲线：30 kg 计重制）'
   },
   koreanair: {
     en: 'Economy Standard · Transpacific Americas (2 free bags)',
-    fr: 'Économie Standard · Transpacifique Amériques (2 bagages gratuits)'
+    fr: 'Économie Standard · Transpacifique Amériques (2 bagages gratuits)',
+    zh: 'Economy Standard · 跨太平洋美洲线（免费 2 件）'
   },
   eva: {
     en: 'Economy Basic / Standard · North America Long-Haul (2 free bags)',
-    fr: 'Économie Base / Standard · Long-courrier Amérique du Nord (2 bagages gratuits)'
+    fr: 'Économie Base / Standard · Long-courrier Amérique du Nord (2 bagages gratuits)',
+    zh: 'Economy Basic / Standard · 北美长途线（免费 2 件）'
   },
   emirates: {
     en: 'Economy Saver / Flex · Americas Piece Concept 2 free (Weight routes: 25–35 kg)',
-    fr: 'Économie Saver / Flex · Amériques à la pièce 2 gratuits (au poids : 25–35 kg)'
+    fr: 'Économie Saver / Flex · Amériques à la pièce 2 gratuits (au poids : 25–35 kg)',
+    zh: 'Economy Saver / Flex · 美洲计件制免费 2 件（计重制航线：25–35 kg）'
   },
   qantas: {
     en: 'Economy Standard · USA, Canada & Domestic Australia (Americas: 2 free bags)',
-    fr: 'Économie Standard · É.-U., Canada et Australie intérieure (Amériques : 2 bagages gratuits)'
+    fr: 'Économie Standard · É.-U., Canada et Australie intérieure (Amériques : 2 bagages gratuits)',
+    zh: 'Economy Standard · 美加及澳大利亚国内线（美洲线免费 2 件）'
   },
   qatar: {
     en: 'Economy Classic · Americas Piece Concept 2 free (Weight routes: 25–35 kg)',
-    fr: 'Économie Classic · Amériques à la pièce 2 gratuits (au poids : 25–35 kg)'
+    fr: 'Économie Classic · Amériques à la pièce 2 gratuits (au poids : 25–35 kg)',
+    zh: 'Economy Classic · 美洲计件制免费 2 件（计重制航线：25–35 kg）'
   },
   etihad: {
     en: 'Economy Choice · USA & Canada Long-Haul 2 free (Basic Value weight routes: varies)',
-    fr: 'Économie Choice · Long-courrier É.-U. et Canada 2 gratuits (Basic Value au poids : variable)'
+    fr: 'Économie Choice · Long-courrier É.-U. et Canada 2 gratuits (Basic Value au poids : variable)',
+    zh: 'Economy Choice · 美加长途线免费 2 件（Basic Value 计重航线视航程而定）'
   },
   airindia: {
     en: 'Economy Comfort / Flex · USA & Canada–India (2 free bags)',
-    fr: 'Économie Confort / Flex · É.-U. et Canada–Inde (2 bagages gratuits)'
+    fr: 'Économie Confort / Flex · É.-U. et Canada–Inde (2 bagages gratuits)',
+    zh: 'Economy Comfort / Flex · 美加–印度线（免费 2 件）'
   },
   asiana: {
     en: 'Economy Standard · Americas Long-Haul (2 free bags)',
-    fr: 'Économie Standard · Long-courrier Amériques (2 bagages gratuits)'
+    fr: 'Économie Standard · Long-courrier Amériques (2 bagages gratuits)',
+    zh: 'Economy Standard · 美洲长途线（免费 2 件）'
   },
   vietnam: {
     en: 'Economy Standard · Long-Haul Americas & Asia (Lite domestic/short-haul: $25–$50 USD)',
-    fr: 'Économie Standard · Long-courrier Amériques et Asie (Lite régional : 25–50 $ USD)'
+    fr: 'Économie Standard · Long-courrier Amériques et Asie (Lite régional : 25–50 $ USD)',
+    zh: 'Economy Standard · 美洲与亚洲长途线（区域 Lite 票：$25–$50 USD）'
   },
   philippineairlines: {
     en: 'Economy Supersaver / Value · USA & Canada (2 free bags)',
-    fr: 'Économie Supersaver / Value · É.-U. et Canada (2 bagages gratuits)'
+    fr: 'Économie Supersaver / Value · É.-U. et Canada (2 bagages gratuits)',
+    zh: 'Economy Supersaver / Value · 美加航线（免费 2 件）'
   },
   airchina: {
     en: 'Economy Standard · North America Piece Concept (1–2 free bags)',
-    fr: 'Économie Standard · Amérique du Nord à la pièce (1–2 bagages gratuits)'
+    fr: 'Économie Standard · Amérique du Nord à la pièce (1–2 bagages gratuits)',
+    zh: 'Economy Standard · 北美计件制（免费 1–2 件）'
   },
   chinasouthern: {
     en: 'Economy Standard & Flex · North America (Light fare excludes free checked bag)',
-    fr: 'Économie Standard et Flex · Amérique du Nord (Tarif Light sans bagage gratuit)'
+    fr: 'Économie Standard et Flex · Amérique du Nord (Tarif Light sans bagage gratuit)',
+    zh: 'Economy Standard & Flex · 北美航线（Light 票不含免费托运行李）'
   },
   chinaeastern: {
     en: 'Economy Standard & Flex · North America (Basic Economy excludes free checked bag)',
-    fr: 'Économie Standard et Flex · Amérique du Nord (Économie de base sans bagage gratuit)'
+    fr: 'Économie Standard et Flex · Amérique du Nord (Économie de base sans bagage gratuit)',
+    zh: 'Economy Standard & Flex · 北美航线（Basic Economy 不含免费托运行李）'
   },
   chinaairlines: {
     en: 'Basic / Standard Economy · US, Canada & Europe (2 free bags)',
-    fr: 'Économie Base / Standard · É.-U., Canada et Europe (2 bagages gratuits)'
+    fr: 'Économie Base / Standard · É.-U., Canada et Europe (2 bagages gratuits)',
+    zh: 'Basic / Standard Economy · 美加与欧洲线（免费 2 件）'
   },
   indigo: {
     en: 'Saver / Flexi Weight Concept · India Domestic 15 kg / International 20–30 kg (Lite: 0 kg)',
-    fr: 'Saver / Flexi au poids · Inde intérieure 15 kg / International 20–30 kg (Lite : 0 kg)'
+    fr: 'Saver / Flexi au poids · Inde intérieure 15 kg / International 20–30 kg (Lite : 0 kg)',
+    zh: 'Saver / Flexi 计重制 · 印度国内 15 kg / 国际 20–30 kg（Lite：0 kg）'
   },
   // Latin America (4)
   aeromexico: {
     en: 'Basic & Classic Economy · US/Canada–Mexico (AM Plus & Europe/Asia: Free)',
-    fr: 'Économie Base et Classic · É.-U./Canada–Mexique (AM Plus et Europe/Asie : Gratuit)'
+    fr: 'Économie Base et Classic · É.-U./Canada–Mexique (AM Plus et Europe/Asie : Gratuit)',
+    zh: 'Basic & Classic Economy · 美加–墨西哥（AM Plus 及欧亚线：免费）'
   },
   copa: {
     en: 'Economy Classic · Americas (Economy Basic excludes checked bag: $40 USD)',
-    fr: 'Économie Classic · Amériques (Économie Base : 40 $ USD)'
+    fr: 'Économie Classic · Amériques (Économie Base : 40 $ USD)',
+    zh: 'Economy Classic · 美洲线（Economy Basic 不含托运：$40 USD）'
   },
   latam: {
     en: 'Standard & Full · US/Canada–South America (Light fare: ~$70 USD 1st bag)',
-    fr: 'Standard et Full · É.-U./Canada–Amérique du Sud (Tarif Light : ~70 $ USD)'
+    fr: 'Standard et Full · É.-U./Canada–Amérique du Sud (Tarif Light : ~70 $ USD)',
+    zh: 'Standard & Full · 美加–南美线（Light 票首件约 $70 USD）'
   },
   avianca: {
     en: 'Economy Classic & Flex · North–South America (Basic/Light: ~$45–$65 USD online)',
-    fr: 'Économie Classic et Flex · Nord–Amérique du Sud (Basic/Light : ~45–65 $ USD en ligne)'
+    fr: 'Économie Classic et Flex · Nord–Amérique du Sud (Basic/Light : ~45–65 $ USD en ligne)',
+    zh: 'Economy Classic & Flex · 北美–南美线（Basic/Light 线上约 $45–$65 USD）'
   },
   // Africa (1)
   ethiopian: {
     en: 'Economy Standard · North America Piece Concept (2 free bags)',
-    fr: 'Économie Standard · Amérique du Nord à la pièce (2 bagages gratuits)'
+    fr: 'Économie Standard · Amérique du Nord à la pièce (2 bagages gratuits)',
+    zh: 'Economy Standard · 北美计件制（免费 2 件）'
   }
 };
 
 export function getBaselineFirstBagContext(
   airlineId: string,
-  lang: 'en-CA' | 'fr-CA' = 'en-CA'
+  lang: AppLang = 'en-CA'
 ): string {
   const entry = BASELINE_FIRST_BAG_CONTEXT[airlineId];
   if (entry) {
-    return lang === 'fr-CA' ? entry.fr : entry.en;
+    if (lang === 'fr-CA') return entry.fr;
+    if (lang === 'zh-Hans') return entry.zh;
+    return entry.en;
   }
-  return lang === 'fr-CA'
-    ? 'Tarif Économie standard sur liaisons principales'
-    : 'Standard Economy fare on primary routes';
+  if (lang === 'fr-CA') return 'Tarif Économie standard sur liaisons principales';
+  if (lang === 'zh-Hans') return '主要航线标准经济舱票价';
+  return 'Standard Economy fare on primary routes';
 }
 
 export function buildAirlineDirectSummary(guide: AirlineGuideItem): string {

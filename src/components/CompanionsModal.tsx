@@ -59,7 +59,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
     refreshSharedTrips,
     leaveSharedTripGroup
   } = usePacking();
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh } = useLanguage();
 
   const [companions, setCompanions] = useState<CompanionRecord[]>([]);
   const [incomingInvites, setIncomingInvites] = useState<CompanionInvite[]>([]);
@@ -113,7 +113,9 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
       openPaywall(
         isFr
           ? 'La synchronisation famille et compagnons est offerte avec Gold (1 compagnon / 2 voyageurs) et Platinum (compagnons illimités).'
-          : 'Family & Companion Sync is included with Gold (1 companion / 2 travelers) and Platinum (unlimited companions).',
+          : isZh
+            ? '家庭与同行旅伴共享功能包含于 Gold 方案（1 位旅伴 / 共 2 位旅客）和 Platinum 方案（无限旅伴）。'
+            : 'Family & Companion Sync is included with Gold (1 companion / 2 travelers) and Platinum (unlimited companions).',
         { bypassValueMoment: true, context: 'traveler_limit', defaultShowPlans: true }
       );
       return;
@@ -204,35 +206,47 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         type: 'success',
         message: isFr
           ? 'Invitation enregistrée et courriel envoyé ! Votre compagnon la verra dès sa connexion avec cette adresse courriel.'
-          : 'Invitation saved and email sent! Your companion will see it when they sign in with that email address.'
+          : isZh
+            ? '邀请已保存且邮件已发送！您的旅伴使用该邮箱登录后即可看到邀请。'
+            : 'Invitation saved and email sent! Your companion will see it when they sign in with that email address.'
       });
     } catch (err: any) {
       const code = err?.message || '';
       let msg = isFr
         ? 'Impossible d’envoyer l’invitation. Veuillez réessayer.'
-        : 'Unable to send invitation. Please try again.';
+        : isZh
+          ? '暂时无法发送邀请，请重试。'
+          : 'Unable to send invitation. Please try again.';
       if (code === 'INVALID_EMAIL') {
-        msg = isFr ? 'Veuillez entrer une adresse courriel valide.' : 'Please enter a valid email address.';
+        msg = isFr ? 'Veuillez entrer une adresse courriel valide.' : isZh ? '请输入有效的电子邮箱地址。' : 'Please enter a valid email address.';
       } else if (code === 'SELF_INVITE') {
-        msg = isFr ? 'Vous ne pouvez pas vous inviter vous-même.' : 'You cannot invite your own email address.';
+        msg = isFr ? 'Vous ne pouvez pas vous inviter vous-même.' : isZh ? '您不能邀请自己的电子邮箱。' : 'You cannot invite your own email address.';
       } else if (code === 'ALREADY_INVITED') {
-        msg = isFr ? 'Cette adresse courriel a déjà une invitation active.' : 'This email already has an active invitation.';
+        msg = isFr ? 'Cette adresse courriel a déjà une invitation active.' : isZh ? '该电子邮箱已有生效中的邀请。' : 'This email already has an active invitation.';
       } else if (code === 'GOLD_LIMIT_REACHED') {
         msg = isFr
           ? 'Votre forfait Gold comprend 1 place de compagnon (2 voyageurs au total). Passez à Platinum pour en ajouter plus.'
-          : 'Your Gold plan includes 1 companion slot (2 travelers total). Upgrade to Platinum for unlimited companions.';
+          : isZh
+            ? '您的 Gold 方案包含 1 个旅伴名额（共 2 位旅客）。升级至 Platinum 即可添加无限旅伴。'
+            : 'Your Gold plan includes 1 companion slot (2 travelers total). Upgrade to Platinum for unlimited companions.';
       } else if (code === 'PLAN_REQUIRED') {
         msg = isFr
           ? 'Passez à Gold ou Platinum pour inviter des compagnons.'
-          : 'Upgrade to Gold or Platinum to invite companions.';
+          : isZh
+            ? '升级至 Gold 或 Platinum 方案即可邀请同行旅伴。'
+            : 'Upgrade to Gold or Platinum to invite companions.';
       } else if (code === 'INVITE_PERSISTENCE_FAILED') {
         msg = isFr
           ? 'La sauvegarde serveur de l’invitation a échoué. Veuillez réessayer.'
-          : 'Server confirmation for the invitation failed. Please try again.';
+          : isZh
+            ? '服务器未能确认保存邀请，请重试。'
+            : 'Server confirmation for the invitation failed. Please try again.';
       } else if (code.startsWith('EMAIL_DELIVERY_FAILED:')) {
         msg = isFr
           ? 'Le courriel d’invitation n’a pas pu être envoyé. L’invitation a été annulée — veuillez vérifier l’adresse ou réessayer.'
-          : 'The invitation email could not be delivered, so the invite was not kept. Please verify the address and try again.';
+          : isZh
+            ? '邀请邮件未能成功送达，系统未保留此次邀请。请核对邮箱地址后重试。'
+            : 'The invitation email could not be delivered, so the invite was not kept. Please verify the address and try again.';
       }
       setFeedback({ type: 'error', message: msg });
     } finally {
@@ -256,12 +270,14 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         type: 'success',
         message: isFr
           ? `Vous êtes maintenant synchronisé avec ${invite.ownerName || invite.ownerEmail}.`
-          : `You are now synced with ${invite.ownerName || invite.ownerEmail}.`
+          : isZh
+            ? `您已与 ${invite.ownerName || invite.ownerEmail} 成功同步。`
+            : `You are now synced with ${invite.ownerName || invite.ownerEmail}.`
       });
     } catch {
       setFeedback({
         type: 'error',
-        message: isFr ? 'Erreur lors de l’acceptation.' : 'Failed to accept invitation.'
+        message: isFr ? 'Erreur lors de l’acceptation.' : isZh ? '接受邀请失败。' : 'Failed to accept invitation.'
       });
     } finally {
       setBusyActionId(null);
@@ -276,7 +292,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
     } catch {
       setFeedback({
         type: 'error',
-        message: isFr ? 'Erreur lors du refus.' : 'Failed to decline invitation.'
+        message: isFr ? 'Erreur lors du refus.' : isZh ? '拒绝邀请失败。' : 'Failed to decline invitation.'
       });
     } finally {
       setBusyActionId(null);
@@ -291,12 +307,12 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
       await revokeCompanion({ ownerUid: user.uid, companion });
       setFeedback({
         type: 'success',
-        message: isFr ? 'Accès du compagnon révoqué immédiatement.' : 'Companion access revoked immediately.'
+        message: isFr ? 'Accès du compagnon révoqué immédiatement.' : isZh ? '已立即撤销该旅伴的共享权限。' : 'Companion access revoked immediately.'
       });
     } catch {
       setFeedback({
         type: 'error',
-        message: isFr ? 'Erreur lors de la révocation.' : 'Failed to revoke companion.'
+        message: isFr ? 'Erreur lors de la révocation.' : isZh ? '撤销权限失败。' : 'Failed to revoke companion.'
       });
     } finally {
       setBusyActionId(null);
@@ -332,7 +348,9 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
           type: 'error',
           message: isFr
             ? 'Ce voyageur n’a pas encore créé de voyage partagé actif.'
-            : 'This traveler does not have any active shared trips yet.'
+            : isZh
+              ? '该旅客目前还没有创建任何有效共享行程。'
+              : 'This traveler does not have any active shared trips yet.'
         });
       }
     } finally {
@@ -348,7 +366,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
     } catch {
       setFeedback({
         type: 'error',
-        message: isFr ? 'Impossible de quitter ce groupe partagé.' : 'Unable to leave this shared group.'
+        message: isFr ? 'Impossible de quitter ce groupe partagé.' : isZh ? '无法退出此共享分组。' : 'Unable to leave this shared group.'
       });
     } finally {
       setBusyActionId(null);
@@ -361,32 +379,32 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300">
             <Check className="w-3 h-3" />
-            {isFr ? 'Accepté · Synchronisé' : 'Accepted · Linked'}
+            {isFr ? 'Accepté · Synchronisé' : isZh ? '已接受 · 已同步' : 'Accepted · Linked'}
           </span>
         );
       case 'PENDING':
         return (
           <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300">
             <Clock className="w-3 h-3" />
-            {isFr ? 'En attente' : 'Pending'}
+            {isFr ? 'En attente' : isZh ? '等待确认' : 'Pending'}
           </span>
         );
       case 'DECLINED':
         return (
           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-            {isFr ? 'Refusé' : 'Declined'}
+            {isFr ? 'Refusé' : isZh ? '已拒绝' : 'Declined'}
           </span>
         );
       case 'LEFT':
         return (
           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">
-            {isFr ? 'Quitté' : 'Left'}
+            {isFr ? 'Quitté' : isZh ? '已退出' : 'Left'}
           </span>
         );
       default:
         return (
           <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300">
-            {isFr ? 'Révoqué' : 'Revoked'}
+            {isFr ? 'Révoqué' : isZh ? '已撤销' : 'Revoked'}
           </span>
         );
     }
@@ -397,7 +415,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
       className="fixed inset-0 z-[100000] flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm animate-in fade-in duration-150"
       role="dialog"
       aria-modal="true"
-      aria-label={isFr ? 'Compagnons et synchronisation familiale' : 'Companions & Family Sync'}
+      aria-label={isFr ? 'Compagnons et synchronisation familiale' : isZh ? '同行旅伴与家庭同步' : 'Companions & Family Sync'}
     >
       <div className="w-full max-w-xl max-h-[90vh] flex flex-col bg-white dark:bg-slate-900 rounded-3xl shadow-2xl border border-purple-200 dark:border-purple-900 overflow-hidden">
         {/* Header */}
@@ -408,12 +426,14 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
             </div>
             <div className="min-w-0">
               <h2 className="text-base sm:text-lg font-black tracking-tight truncate">
-                {isFr ? 'Compagnons et partage familial' : 'Companions & Family Sync'}
+                {isFr ? 'Compagnons et partage familial' : isZh ? '同行旅伴与家庭同步' : 'Companions & Family Sync'}
               </h2>
               <p className="text-xs text-purple-100 truncate">
                 {isFr
                   ? 'Partagez et préparez vos voyages en temps réel avec vos proches.'
-                  : 'Share and pack trips collaboratively with your travel companions.'}
+                  : isZh
+                    ? '与同行旅伴实时共享行程并协作整理打包清单。'
+                    : 'Share and pack trips collaboratively with your travel companions.'}
               </p>
             </div>
           </div>
@@ -421,7 +441,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
             type="button"
             onClick={onClose}
             className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-white cursor-pointer shrink-0"
-            aria-label={isFr ? 'Fermer' : 'Close'}
+            aria-label={isFr ? 'Fermer' : isZh ? '关闭' : 'Close'}
           >
             <X className="w-4 h-4" />
           </button>
@@ -432,12 +452,14 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
           {!user ? (
             <div className="p-5 rounded-2xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-center space-y-2">
               <p className="text-sm font-bold text-slate-900 dark:text-white">
-                {isFr ? 'Connectez-vous pour synchroniser vos compagnons' : 'Sign in to use Family & Companion Sync'}
+                {isFr ? 'Connectez-vous pour synchroniser vos compagnons' : isZh ? '登录以使用家庭与旅伴共享同步' : 'Sign in to use Family & Companion Sync'}
               </p>
               <p className="text-xs text-slate-600 dark:text-slate-300">
                 {isFr
                   ? 'Créez un compte gratuit ou connectez-vous pour inviter vos proches et partager vos valises.'
-                  : 'Sign in or create a free account to invite companions and share live trip workspaces.'}
+                  : isZh
+                    ? '登录或创建免费账户，即可邀请同行旅伴并共享实时行程空间。'
+                    : 'Sign in or create a free account to invite companions and share live trip workspaces.'}
               </p>
             </div>
           ) : (
@@ -449,18 +471,18 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                     <Crown className={`w-4 h-4 ${hasPlatinum || hasGold ? 'text-amber-500 fill-amber-500' : 'text-slate-400'}`} />
                     <span className="text-xs font-black text-slate-900 dark:text-white">
                       {hasPlatinum
-                        ? (isFr ? 'Compagnons illimités (Platinum)' : 'Unlimited Companions (Platinum)')
+                        ? (isFr ? 'Compagnons illimités (Platinum)' : isZh ? '无限旅伴 (Platinum)' : 'Unlimited Companions (Platinum)')
                         : hasGold
-                          ? (isFr ? `${activeSlots.length} sur 1 compagnon (2 voyageurs au total)` : `${activeSlots.length} of 1 companion slots (2 travelers total)`)
-                          : (isFr ? 'Forfait actuel : 1 voyageur uniquement' : 'Current plan: Solo traveler only')}
+                          ? (isFr ? `${activeSlots.length} sur 1 compagnon (2 voyageurs au total)` : isZh ? `已用 ${activeSlots.length} / 1 个旅伴名额（共 2 位旅客）` : `${activeSlots.length} of 1 companion slots (2 travelers total)`)
+                          : (isFr ? 'Forfait actuel : 1 voyageur uniquement' : isZh ? '当前方案：仅限单人使用' : 'Current plan: Solo traveler only')}
                     </span>
                   </div>
                   <p className="text-[11px] text-slate-500 dark:text-slate-400">
                     {hasPlatinum
-                      ? (isFr ? 'Invitez toute votre famille et révoquez l’accès à tout moment.' : 'Invite your whole family and revoke access at any time.')
+                      ? (isFr ? 'Invitez toute votre famille et révoquez l’accès à tout moment.' : isZh ? '随时邀请全家人共同管理，并可随时撤销访问权限。' : 'Invite your whole family and revoke access at any time.')
                       : hasGold
-                        ? (isFr ? 'Gold inclut 1 compagnon synchronisé. Passez à Platinum pour des compagnons illimités.' : 'Gold includes 1 synced companion. Upgrade to Platinum for unlimited companions.')
-                        : (isFr ? 'Passez à Gold (1 compagnon) ou Platinum (illimité) pour inviter vos proches.' : 'Upgrade to Gold (1 companion) or Platinum (unlimited) to invite travel companions.')}
+                        ? (isFr ? 'Gold inclut 1 compagnon synchronisé. Passez à Platinum pour des compagnons illimités.' : isZh ? 'Gold 方案包含 1 位同步旅伴。升级至 Platinum 解锁无限旅伴。' : 'Gold includes 1 synced companion. Upgrade to Platinum for unlimited companions.')
+                        : (isFr ? 'Passez à Gold (1 compagnon) ou Platinum (illimité) pour inviter vos proches.' : isZh ? '升级至 Gold（1 位旅伴）或 Platinum（无限旅伴）即可邀请同行亲友。' : 'Upgrade to Gold (1 companion) or Platinum (unlimited) to invite travel companions.')}
                   </p>
                 </div>
 
@@ -471,13 +493,15 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                       openPaywall(
                         isFr
                           ? 'Débloquez la synchronisation multi-voyageurs avec Gold (1 compagnon) ou Platinum (compagnons illimités).'
-                          : 'Unlock multi-traveler Family & Companion Sync with Gold (1 companion) or Platinum (unlimited companions).',
+                          : isZh
+                            ? '升级 Gold（1 位旅伴）或 Platinum（无限旅伴）即可解锁多旅客家庭与旅伴共享功能。'
+                            : 'Unlock multi-traveler Family & Companion Sync with Gold (1 companion) or Platinum (unlimited companions).',
                         { bypassValueMoment: true, context: 'traveler_limit', defaultShowPlans: true }
                       )
                     }
                     className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shrink-0 transition-colors"
                   >
-                    {isFr ? 'Améliorer' : 'Upgrade'}
+                    {isFr ? 'Améliorer' : isZh ? '升级' : 'Upgrade'}
                   </button>
                 )}
               </div>
@@ -502,7 +526,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
               {/* Invite Form */}
               <div className="space-y-2.5">
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {isFr ? 'Inviter un compagnon par courriel' : 'Invite a Companion by Email'}
+                  {isFr ? 'Inviter un compagnon par courriel' : isZh ? '通过邮箱邀请同行旅伴' : 'Invite a Companion by Email'}
                 </h3>
                 {canInvite ? (
                   goldLimitReached ? (
@@ -510,7 +534,9 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                       <p className="text-xs text-amber-900 dark:text-amber-200 font-medium">
                         {isFr
                           ? 'Place Gold complète (1 sur 1 utilisée). Révoquez ce compagnon ou passez à Platinum pour en inviter d’autres.'
-                          : 'Gold companion slot full (1 of 1 used). Revoke an existing companion or upgrade to Platinum for unlimited companions.'}
+                          : isZh
+                            ? 'Gold 旅伴名额已满（1/1）。移除现有旅伴或升级至 Platinum 解锁无限名额。'
+                            : 'Gold companion slot full (1 of 1 used). Revoke an existing companion or upgrade to Platinum for unlimited companions.'}
                       </p>
                       <button
                         type="button"
@@ -518,13 +544,15 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                           openPaywall(
                             isFr
                               ? 'Passez à Platinum pour inviter un nombre illimité de compagnons.'
-                              : 'Upgrade to Platinum for unlimited travel companions.',
+                              : isZh
+                                ? '升级至 Platinum 方案即可邀请无限同行旅伴。'
+                                : 'Upgrade to Platinum for unlimited travel companions.',
                             { bypassValueMoment: true, context: 'traveler_limit', defaultShowPlans: true }
                           )
                         }
                         className="h-8 px-3 rounded-xl bg-amber-500 hover:bg-amber-600 text-purple-950 font-black text-xs cursor-pointer shrink-0"
                       >
-                        {isFr ? 'Passer à Platinum' : 'Upgrade to Platinum'}
+                        {isFr ? 'Passer à Platinum' : isZh ? '升级 Platinum' : 'Upgrade to Platinum'}
                       </button>
                     </div>
                   ) : (
@@ -536,7 +564,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                           required
                           value={emailInput}
                           onChange={(e) => setEmailInput(e.target.value)}
-                          placeholder={isFr ? 'courriel@compagnon.ca' : 'companion@email.com'}
+                          placeholder={isFr ? 'courriel@compagnon.ca' : isZh ? 'companion@email.com' : 'companion@email.com'}
                           className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-900 dark:text-white focus:outline-hidden focus:ring-2 focus:ring-purple-500"
                         />
                       </div>
@@ -546,7 +574,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                         className="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1.5 cursor-pointer shrink-0 transition-colors"
                       >
                         <UserPlus className="w-3.5 h-3.5" />
-                        <span>{submitting ? (isFr ? 'Envoi…' : 'Sending...') : (isFr ? 'Inviter' : 'Send Invite')}</span>
+                        <span>{submitting ? (isFr ? 'Envoi…' : isZh ? '发送中…' : 'Sending...') : (isFr ? 'Inviter' : isZh ? '发送邀请' : 'Send Invite')}</span>
                       </button>
                     </form>
                   )
@@ -555,7 +583,9 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                     <p className="text-xs text-purple-900 dark:text-purple-200 font-medium">
                       {isFr
                         ? 'Invitez un compagnon avec Gold (3,99 $ CA/mois) ou toute votre famille avec Platinum (4,99 $ CA/mois).'
-                        : 'Invite 1 companion with Gold (CA$3.99/mo) or unlimited family with Platinum (CA$4.99/mo).'}
+                        : isZh
+                          ? 'Gold 方案（CA$3.99/月）可邀请 1 位旅伴，Platinum 方案（CA$4.99/月）可邀请无限家庭成员。'
+                          : 'Invite 1 companion with Gold (CA$3.99/mo) or unlimited family with Platinum (CA$4.99/mo).'}
                     </p>
                     <button
                       type="button"
@@ -563,13 +593,15 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                         openPaywall(
                           isFr
                             ? 'Débloquez les invitations compagnons avec Gold ou Platinum.'
-                            : 'Unlock companion invitations with Gold or Platinum.',
+                            : isZh
+                              ? '升级 Gold 或 Platinum 方案即可邀请同行旅伴。'
+                              : 'Unlock companion invitations with Gold or Platinum.',
                           { bypassValueMoment: true, context: 'traveler_limit', defaultShowPlans: true }
                         )
                       }
                       className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold cursor-pointer shrink-0"
                     >
-                      {isFr ? 'Voir les forfaits' : 'See Plans'}
+                      {isFr ? 'Voir les forfaits' : isZh ? '查看方案' : 'See Plans'}
                     </button>
                   </div>
                 )}
@@ -579,7 +611,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
               {incomingInvites.length > 0 && (
                 <div className="space-y-2.5">
                   <h3 className="text-xs font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
-                    {isFr ? `Invitations reçues (${incomingInvites.length})` : `Incoming Invitations (${incomingInvites.length})`}
+                    {isFr ? `Invitations reçues (${incomingInvites.length})` : isZh ? `收到的邀请 (${incomingInvites.length})` : `Incoming Invitations (${incomingInvites.length})`}
                   </h3>
                   <div className="space-y-2">
                     {incomingInvites.map((inv) => (
@@ -602,7 +634,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                             onClick={() => handleDeclineInvite(inv)}
                             className="h-8 px-3 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold cursor-pointer disabled:opacity-50"
                           >
-                            {isFr ? 'Refuser' : 'Decline'}
+                            {isFr ? 'Refuser' : isZh ? '拒绝' : 'Decline'}
                           </button>
                           <button
                             type="button"
@@ -611,7 +643,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                             className="h-8 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                           >
                             <Check className="w-3.5 h-3.5" />
-                            <span>{isFr ? 'Accepter' : 'Accept'}</span>
+                            <span>{isFr ? 'Accepter' : isZh ? '接受' : 'Accept'}</span>
                           </button>
                         </div>
                       </div>
@@ -623,13 +655,15 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
               {/* Owner's Sent Companions */}
               <div className="space-y-2.5">
                 <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                  {isFr ? `Vos compagnons (${activeSlots.length})` : `Your Companions (${activeSlots.length})`}
+                  {isFr ? `Vos compagnons (${activeSlots.length})` : isZh ? `您的旅伴 (${activeSlots.length})` : `Your Companions (${activeSlots.length})`}
                 </h3>
                 {companions.length === 0 ? (
                   <p className="text-xs text-slate-500 dark:text-slate-400 p-3.5 rounded-2xl border border-dashed border-slate-200 dark:border-slate-800 text-center">
                     {isFr
                       ? 'Aucun compagnon invité pour le moment.'
-                      : 'No companions invited yet.'}
+                      : isZh
+                        ? '暂未邀请任何同行旅伴。'
+                        : 'No companions invited yet.'}
                   </p>
                 ) : (
                   <div className="space-y-2">
@@ -658,7 +692,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                           className="h-8 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
-                          <span>{isFr ? 'Révoquer' : 'Revoke'}</span>
+                          <span>{isFr ? 'Révoquer' : isZh ? '撤销' : 'Revoke'}</span>
                         </button>
                       </div>
                     ))}
@@ -670,7 +704,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
               {joinedOwners.length > 0 && (
                 <div className="space-y-2.5">
                   <h3 className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    {isFr ? `Voyages partagés avec vous (${joinedOwners.length})` : `Shared With You (${joinedOwners.length})`}
+                    {isFr ? `Voyages partagés avec vous (${joinedOwners.length})` : isZh ? `他人与您共享的行程 (${joinedOwners.length})` : `Shared With You (${joinedOwners.length})`}
                   </h3>
                   <div className="space-y-2">
                     {joinedOwners.map((owner) => {
@@ -685,7 +719,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                               {owner.ownerName}
                             </p>
                             <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
-                              {owner.ownerEmail} · {count} {isFr ? (count === 1 ? 'voyage' : 'voyages') : (count === 1 ? 'trip' : 'trips')}
+                              {owner.ownerEmail} · {count} {isFr ? (count === 1 ? 'voyage' : 'voyages') : isZh ? '个行程' : (count === 1 ? 'trip' : 'trips')}
                             </p>
                           </div>
                           <div className="flex items-center gap-2">
@@ -696,7 +730,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                               className="h-8 px-2.5 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1 cursor-pointer disabled:opacity-50"
                             >
                               <LogOut className="w-3 h-3" />
-                              <span>{isFr ? 'Quitter' : 'Leave'}</span>
+                              <span>{isFr ? 'Quitter' : isZh ? '退出' : 'Leave'}</span>
                             </button>
                             <button
                               type="button"
@@ -704,7 +738,7 @@ export const CompanionsModal: React.FC<CompanionsModalProps> = ({
                               onClick={() => void handleOpenOwnerTrips(owner)}
                               className="h-8 px-3 rounded-xl bg-purple-600 hover:bg-purple-700 disabled:opacity-50 text-white text-xs font-bold flex items-center gap-1 cursor-pointer"
                             >
-                              <span>{isFr ? 'Ouvrir' : 'Open Shared Trips'}</span>
+                              <span>{isFr ? 'Ouvrir' : isZh ? '打开共享行程' : 'Open Shared Trips'}</span>
                               <ArrowRight className="w-3.5 h-3.5" />
                             </button>
                           </div>

@@ -29,7 +29,7 @@ import { useSubscriptionOptional } from '../context/SubscriptionContext';
 import { useAuthOptional } from '../context/AuthContext';
 
 export const CabinIntelTool: React.FC = () => {
-  const { lang, isFr } = useLanguage();
+  const { lang, pick } = useLanguage();
   const auth = useAuthOptional();
   const sub = useSubscriptionOptional();
   const isPro = sub?.isPro ?? false;
@@ -60,9 +60,11 @@ export const CabinIntelTool: React.FC = () => {
     setSelectedId(ac.id);
     if (idx > 0 && !isPro && !isAuthResolving && sub) {
       sub.openPaywall(
-        isFr
-          ? `${ac.name} et les ${CABIN_INTEL_FAMILY_COUNT - 1} autres familles d’appareils complets sont inclus dès Silver+. Le Boeing 737 reste ouvert en aperçu gratuit.`
-          : `${ac.name} and all ${CABIN_INTEL_FAMILY_COUNT} aircraft families are unlocked on Silver+. Boeing 737 remains open as a free preview.`,
+        pick(
+          `${ac.name} and all ${CABIN_INTEL_FAMILY_COUNT} aircraft families are unlocked on Silver+. Boeing 737 remains open as a free preview.`,
+          `${ac.name} et les ${CABIN_INTEL_FAMILY_COUNT - 1} autres familles d’appareils complets sont inclus dès Silver+. Le Boeing 737 reste ouvert en aperçu gratuit.`,
+          `${ac.name} 及全部 ${CABIN_INTEL_FAMILY_COUNT} 类客机机型数据包含于 Silver+ 方案；Boeing 737 保持免费开放预览。`
+        ),
         { bypassValueMoment: true, context: 'feature_unlock', defaultShowPlans: true }
       );
     }
@@ -83,7 +85,7 @@ export const CabinIntelTool: React.FC = () => {
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">
           <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
-          <span>{isFr ? 'Faible risque de mise en soute' : 'Low Gate-Check Risk'}</span>
+          <span>{pick('Low Gate-Check Risk', 'Faible risque de mise en soute', '登机口强制托运风险较低')}</span>
         </span>
       );
     }
@@ -91,14 +93,14 @@ export const CabinIntelTool: React.FC = () => {
       return (
         <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-600" />
-          <span>{isFr ? 'Risque modéré (groupes 4–6)' : 'Moderate (Boarding Groups 4–6)'}</span>
+          <span>{pick('Moderate (Boarding Groups 4–6)', 'Risque modéré (groupes 4–6)', '中等风险（第 4–6 登机区）')}</span>
         </span>
       );
     }
     return (
       <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-bold bg-rose-100 dark:bg-rose-950/70 text-rose-800 dark:text-rose-300 border border-rose-200 dark:border-rose-800">
         <ShieldAlert className="w-3.5 h-3.5 text-rose-600" />
-        <span>{isFr ? 'Critique : mise en soute valet obligatoire' : 'Critical: Valet Gate Check Mandatory'}</span>
+        <span>{pick('Critical: Valet Gate Check Mandatory', 'Critique : mise en soute valet obligatoire', '高风险：通常需登机口机边托运')}</span>
       </span>
     );
   };
@@ -111,33 +113,51 @@ export const CabinIntelTool: React.FC = () => {
           <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-200">
             <Plane className="w-4 h-4 text-amber-300" />
             <span>
-              {isFr
-                ? `${CABIN_INTEL_FAMILY_COUNT} familles d’avions · Cabine, sièges et coffres`
-                : `${CABIN_INTEL_FAMILY_COUNT} Aircraft Families · Seats, Bins & Power`}
+              {pick(
+                `${CABIN_INTEL_FAMILY_COUNT} Aircraft Families · Seats, Bins & Power`,
+                `${CABIN_INTEL_FAMILY_COUNT} familles d’avions · Cabine, sièges et coffres`,
+                `${CABIN_INTEL_FAMILY_COUNT} 类客机机型 · 座椅、行李架与电源`
+              )}
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-300 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
             <ShieldCheck className="w-3.5 h-3.5" />
-            <span>{isFr ? CABIN_INTEL_VERIFIED_STAMP.fr : CABIN_INTEL_VERIFIED_STAMP.en}</span>
+            <span>
+              {pick(
+                CABIN_INTEL_VERIFIED_STAMP.en,
+                CABIN_INTEL_VERIFIED_STAMP.fr,
+                CABIN_INTEL_VERIFIED_STAMP.zh
+              )}
+            </span>
           </span>
         </div>
 
         <div className="space-y-1.5 max-w-3xl">
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            {isFr ? 'Infos cabine par modèle d’avion' : 'Aircraft Cabin Intel & Seat Dimensions'}
+            {pick(
+              'Aircraft Cabin Intel & Seat Dimensions',
+              'Infos cabine par modèle d’avion',
+              '客舱结构与座椅尺寸指南'
+            )}
           </h2>
           <p className="text-xs sm:text-sm text-purple-100/90 leading-relaxed">
             {isAuthResolving
-              ? (isFr
-                  ? `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques sur ${CABIN_INTEL_FAMILY_COUNT} familles d’avions.`
-                  : `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs across ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`)
+              ? pick(
+                  `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs across ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`,
+                  `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques sur ${CABIN_INTEL_FAMILY_COUNT} familles d’avions.`,
+                  `查询 ${CABIN_INTEL_FAMILY_COUNT} 类商业客机的各舱位典型座椅间距与宽度、标准登机箱（21.5 × 15.5 × 9 in）上方行李架适配度、前排座椅下方空间及机上电源配置。`
+                )
               : isPro
-                ? (isFr
-                    ? `Les ${CABIN_INTEL_FAMILY_COUNT} familles incluses — consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques.`
-                    : `All ${CABIN_INTEL_FAMILY_COUNT} families included — check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs.`)
-                : (isFr
-                    ? `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques. La famille Boeing 737 est en aperçu gratuit; Silver+ débloque les ${CABIN_INTEL_FAMILY_COUNT} familles.`
-                    : `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs. Boeing 737 is open free; Silver+ unlocks all ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`)}
+                ? pick(
+                    `All ${CABIN_INTEL_FAMILY_COUNT} families included — check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs.`,
+                    `Les ${CABIN_INTEL_FAMILY_COUNT} familles incluses — consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques.`,
+                    `已解锁全部 ${CABIN_INTEL_FAMILY_COUNT} 类机型 — 查询各舱位典型座椅间距与宽度、标准登机箱（21.5 × 15.5 × 9 in）行李架适配情况、座椅下方空间说明及机上电源规格。`
+                  )
+                : pick(
+                    `Check typical seat pitch and width by cabin class, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit, under-seat clearance notes, and in-seat power specs. Boeing 737 is open free; Silver+ unlocks all ${CABIN_INTEL_FAMILY_COUNT} aircraft families.`,
+                    `Consultez l’espacement et la largeur typiques des sièges par classe, l’ajustement d’un bagage de cabine standard (21,5 × 15,5 × 9 po) en coffre, le dégagement sous le siège et les prises électriques. La famille Boeing 737 est en aperçu gratuit; Silver+ débloque les ${CABIN_INTEL_FAMILY_COUNT} familles.`,
+                    `查看各舱位典型座椅间距与宽度、标准登机箱（21.5 × 15.5 × 9 in）上方行李架适配度、座椅下方空间及电源参数。Boeing 737 免费开放体验；升级 Silver+ 可解锁全部 ${CABIN_INTEL_FAMILY_COUNT} 类客机机型。`
+                  )}
           </p>
         </div>
 
@@ -148,18 +168,18 @@ export const CabinIntelTool: React.FC = () => {
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder={
-              isFr
-                ? 'Rechercher un appareil (ex. : 737 MAX, A321neo, A380, E195, E175, CRJ-900, 787, A220)...'
-                : 'Search aircraft family or code (e.g. 737 MAX, A321neo, A380, E195, E175, CRJ-900, 787, A220)...'
-            }
+            placeholder={pick(
+              'Search aircraft family or code (e.g. 737 MAX, A321neo, A380, E195, E175, CRJ-900, 787, A220)...',
+              'Rechercher un appareil (ex. : 737 MAX, A321neo, A380, E195, E175, CRJ-900, 787, A220)...',
+              '搜索机型系列或代码（如 737 MAX、A321neo、A380、E195、E175、CRJ-900、787、A220）...'
+            )}
             className="w-full h-11 pl-10 pr-24 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm text-white placeholder-purple-200/70 focus:outline-hidden focus:border-amber-300"
           />
           <button
             type="submit"
             className="absolute right-1.5 top-1/2 -translate-y-1/2 h-8 px-3.5 rounded-lg bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs cursor-pointer transition-colors"
           >
-            {isFr ? 'Trouver' : 'Find'}
+            {pick('Find', 'Trouver', '查找')}
           </button>
         </form>
       </div>
@@ -194,8 +214,8 @@ export const CabinIntelTool: React.FC = () => {
                     isSelected ? 'bg-emerald-400/25 text-emerald-100' : 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300'
                   }`}>
                     {isPro
-                      ? (isFr ? 'Inclus' : 'Included')
-                      : (isFr ? 'Aperçu gratuit' : 'Free Preview')}
+                      ? pick('Included', 'Inclus', '已包含')
+                      : pick('Free Preview', 'Aperçu gratuit', '免费预览')}
                   </span>
                 ) : !cardUnlocked ? (
                   <span className={`inline-flex items-center gap-1 text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${
@@ -230,7 +250,7 @@ export const CabinIntelTool: React.FC = () => {
           <div className="h-7 w-72 rounded bg-slate-200 dark:bg-slate-800" />
           <div className="h-4 w-full max-w-xl rounded bg-slate-100 dark:bg-slate-800/70" />
           <p className="text-xs font-semibold text-slate-500 dark:text-slate-400">
-            {isFr ? 'Vérification de l’accès de votre compte…' : 'Checking account access…'}
+            {pick('Checking account access…', 'Vérification de l’accès de votre compte…', '正在核验账户权限…')}
           </p>
         </div>
       ) : !isUnlocked ? (
@@ -238,7 +258,7 @@ export const CabinIntelTool: React.FC = () => {
           <div className="flex flex-wrap items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-amber-300">
               <Crown className="w-4 h-4 fill-amber-300" />
-              <span>{isFr ? 'Famille d’avions verrouillée (Silver+)' : 'Locked Aircraft Family (Silver+)'}</span>
+              <span>{pick('Locked Aircraft Family (Silver+)', 'Famille d’avions verrouillée (Silver+)', '客机机型未解锁（Silver+ 专属）')}</span>
             </span>
             <span className="text-[11px] font-semibold text-purple-200">
               {selectedRaw.manufacturer} · {getAircraftCategoryFr(selectedRaw.category, lang)}
@@ -247,9 +267,11 @@ export const CabinIntelTool: React.FC = () => {
 
           <h3 className="text-xl sm:text-2xl font-black text-white">{selectedRaw.name}</h3>
           <p className="text-xs sm:text-sm text-purple-100/90 max-w-2xl leading-relaxed">
-            {isFr
-              ? `Débloquez les dimensions complètes des sièges par classe, la compatibilité exacte des coffres supérieurs pour bagage de cabine (21,5 × 15,5 × 9 po), les notes de dégagement sous le siège et les spécifications électriques pour cette famille d’avions ainsi que les ${CABIN_INTEL_FAMILY_COUNT - 1} autres modèles verrouillés.`
-              : `Unlock complete cabin seat pitch and width ranges, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit analysis, under-seat clearance notes, and in-seat power specs for this aircraft and the remaining Silver+ families.`}
+            {pick(
+              `Unlock complete cabin seat pitch and width ranges, standard carry-on (21.5 × 15.5 × 9 in) overhead bin fit analysis, under-seat clearance notes, and in-seat power specs for this aircraft and the remaining Silver+ families.`,
+              `Débloquez les dimensions complètes des sièges par classe, la compatibilité exacte des coffres supérieurs pour bagage de cabine (21,5 × 15,5 × 9 po), les notes de dégagement sous le siège et les spécifications électriques pour cette famille d’avions ainsi que les ${CABIN_INTEL_FAMILY_COUNT - 1} autres modèles verrouillés.`,
+              `升级解锁本机型及全部剩余 ${CABIN_INTEL_FAMILY_COUNT - 1} 类客机的详细客舱数据：各舱位座椅间距与宽度、标准登机箱（21.5 × 15.5 × 9 in）上方行李架适配情况、前排座椅下方空间及座椅电源参数。`
+            )}
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-2">
@@ -258,9 +280,11 @@ export const CabinIntelTool: React.FC = () => {
               onClick={() => {
                 if (sub) {
                   sub.openPaywall(
-                    isFr
-                      ? `Passez à Silver+ (dès 1,99 $ CA/mois) pour consulter toutes les ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils.`
-                      : `Upgrade to Silver+ (from CA$1.99/mo) to unlock all ${CABIN_INTEL_FAMILY_COUNT} commercial aircraft families.`,
+                    pick(
+                      `Upgrade to Silver+ (from CA$1.99/mo) to unlock all ${CABIN_INTEL_FAMILY_COUNT} commercial aircraft families.`,
+                      `Passez à Silver+ (dès 1,99 $ CA/mois) pour consulter toutes les ${CABIN_INTEL_FAMILY_COUNT} familles d’appareils.`,
+                      `升级至 Silver+ 方案（CA$1.99/月起）即可解锁全部 ${CABIN_INTEL_FAMILY_COUNT} 类商业客机客舱数据。`
+                    ),
                     { bypassValueMoment: true, context: 'feature_unlock', defaultShowPlans: true }
                   );
                 }
@@ -269,9 +293,11 @@ export const CabinIntelTool: React.FC = () => {
             >
               <Crown className="w-4 h-4 fill-purple-950" />
               <span>
-                {isFr
-                  ? `Débloquer les ${CABIN_INTEL_FAMILY_COUNT} familles (Silver+)`
-                  : `Unlock All ${CABIN_INTEL_FAMILY_COUNT} Aircraft Families (Silver+)`}
+                {pick(
+                  `Unlock All ${CABIN_INTEL_FAMILY_COUNT} Aircraft Families (Silver+)`,
+                  `Débloquer les ${CABIN_INTEL_FAMILY_COUNT} familles (Silver+)`,
+                  `解锁全部 ${CABIN_INTEL_FAMILY_COUNT} 类客机数据 (Silver+)`
+                )}
               </span>
             </button>
 
@@ -280,7 +306,7 @@ export const CabinIntelTool: React.FC = () => {
               onClick={() => setSelectedId(AIRCRAFT_DATABASE[0].id)}
               className="h-11 px-4 rounded-xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs cursor-pointer transition-colors"
             >
-              {isFr ? 'Voir l’aperçu gratuit Boeing 737' : 'View Free Boeing 737 Preview'}
+              {pick('View Free Boeing 737 Preview', 'Voir l’aperçu gratuit Boeing 737', '查看免费的 Boeing 737 预览')}
             </button>
           </div>
         </div>
@@ -296,7 +322,7 @@ export const CabinIntelTool: React.FC = () => {
                 {displayAircraft.name}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-                {isFr ? 'Codes courants :' : 'Common codes:'}{' '}
+                {pick('Common codes:', 'Codes courants :', '常见机型代码：')}{' '}
                 <strong className="text-slate-700 dark:text-slate-200">{displayAircraft.aliases.slice(0, 6).join(', ')}</strong>
               </p>
             </div>
@@ -309,48 +335,52 @@ export const CabinIntelTool: React.FC = () => {
           <div className="space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-600 dark:text-slate-300">
-                {isFr ? '1. Dimensions des sièges par classe de cabine' : '1. Seat Pitch & Width by Cabin Class'}
+                {pick('1. Seat Pitch & Width by Cabin Class', '1. Dimensions des sièges par classe de cabine', '1. 各舱位座椅间距与宽度')}
               </h4>
               <span className="text-[11px] font-semibold text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/40 px-2.5 py-0.5 rounded-lg border border-amber-200 dark:border-amber-800/60">
-                {isFr ? CABIN_SEAT_DISCLAIMER.fr : CABIN_SEAT_DISCLAIMER.en}
+                {pick(
+                  CABIN_SEAT_DISCLAIMER.en,
+                  CABIN_SEAT_DISCLAIMER.fr,
+                  CABIN_SEAT_DISCLAIMER.zh
+                )}
               </span>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5 text-xs">
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                <div className="font-black text-slate-900 dark:text-white text-sm">{isFr ? 'Classe Économie' : 'Economy Class'}</div>
+                <div className="font-black text-slate-900 dark:text-white text-sm">{pick('Economy Class', 'Classe Économie', '经济舱')}</div>
                 <p className="text-slate-600 dark:text-slate-300">
-                  {isFr ? 'Espacement (pitch) :' : 'Typical pitch:'}{' '}
+                  {pick('Typical pitch:', 'Espacement (pitch) :', '典型前后间距：')}{' '}
                   <strong className="text-slate-900 dark:text-white">{displayAircraft.seatSpecs.economyPitch}</strong>
                 </p>
                 <p className="text-slate-600 dark:text-slate-300">
-                  {isFr ? 'Largeur du siège :' : 'Typical width:'}{' '}
+                  {pick('Typical width:', 'Largeur du siège :', '典型座椅宽度：')}{' '}
                   <strong className="text-slate-900 dark:text-white">{displayAircraft.seatSpecs.economyWidth}</strong>
                 </p>
               </div>
 
               {displayAircraft.seatSpecs.premiumEconomyPitch && (
                 <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                  <div className="font-black text-slate-900 dark:text-white text-sm">{isFr ? 'Économie Privilège' : 'Premium Economy'}</div>
+                  <div className="font-black text-slate-900 dark:text-white text-sm">{pick('Premium Economy', 'Économie Privilège', '超级经济舱')}</div>
                   <p className="text-slate-600 dark:text-slate-300">
-                    {isFr ? 'Espacement (pitch) :' : 'Typical pitch:'}{' '}
+                    {pick('Typical pitch:', 'Espacement (pitch) :', '典型前后间距：')}{' '}
                     <strong className="text-slate-900 dark:text-white">{displayAircraft.seatSpecs.premiumEconomyPitch}</strong>
                   </p>
                   <p className="text-slate-600 dark:text-slate-300">
-                    {isFr ? 'Largeur du siège :' : 'Typical width:'}{' '}
+                    {pick('Typical width:', 'Largeur du siège :', '典型座椅宽度：')}{' '}
                     <strong className="text-slate-900 dark:text-white">{displayAircraft.seatSpecs.premiumEconomyWidth}</strong>
                   </p>
                 </div>
               )}
 
               <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-800 space-y-1.5">
-                <div className="font-black text-slate-900 dark:text-white text-sm">{isFr ? 'Affaires / Première' : 'Business / First Class'}</div>
+                <div className="font-black text-slate-900 dark:text-white text-sm">{pick('Business / First Class', 'Affaires / Première', '商务舱 / 头等舱')}</div>
                 <p className="text-slate-600 dark:text-slate-300">
-                  {isFr ? 'Espacement / lit :' : 'Typical pitch / bed:'}{' '}
+                  {pick('Typical pitch / bed:', 'Espacement / lit :', '间距 / 平躺长度：')}{' '}
                   <strong className="text-slate-900 dark:text-white">{displayAircraft.seatSpecs.businessFirstPitch}</strong>
                 </p>
                 <p className="text-slate-600 dark:text-slate-300">
-                  {isFr ? 'Largeur du siège :' : 'Typical width:'}{' '}
+                  {pick('Typical width:', 'Largeur du siège :', '典型座椅宽度：')}{' '}
                   <strong className="text-slate-900 dark:text-white">{displayAircraft.seatSpecs.businessFirstWidth}</strong>
                 </p>
               </div>
@@ -358,11 +388,11 @@ export const CabinIntelTool: React.FC = () => {
 
             <div className="p-3.5 rounded-xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200/80 dark:border-purple-900/60 text-xs text-slate-700 dark:text-slate-300 space-y-1">
               <p>
-                <strong className="text-purple-900 dark:text-purple-200">{isFr ? 'Disposition type :' : 'Typical seating layout:'}</strong>{' '}
+                <strong className="text-purple-900 dark:text-purple-200">{pick('Typical seating layout:', 'Disposition type :', '典型座位排列：')}</strong>{' '}
                 {displayAircraft.seatSpecs.seatLayout}
               </p>
               <p>
-                <strong className="text-purple-900 dark:text-purple-200">{isFr ? 'Ce qui varie selon la compagnie :' : 'What varies by airline:'}</strong>{' '}
+                <strong className="text-purple-900 dark:text-purple-200">{pick('What varies by airline:', 'Ce qui varie selon la compagnie :', '不同航司差异说明：')}</strong>{' '}
                 {displayAircraft.seatSpecs.variesByAirline}
               </p>
             </div>
@@ -374,9 +404,11 @@ export const CabinIntelTool: React.FC = () => {
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                 <Luggage className="w-4 h-4 text-purple-600" />
                 <span>
-                  {isFr
-                    ? '2. Coffres supérieurs — bagage de cabine standard (21,5 × 15,5 × 9 po)'
-                    : '2. Overhead Bin Fit — Standard Carry-On (21.5 × 15.5 × 9 in)'}
+                  {pick(
+                    '2. Overhead Bin Fit — Standard Carry-On (21.5 × 15.5 × 9 in)',
+                    '2. Coffres supérieurs — bagage de cabine standard (21,5 × 15,5 × 9 po)',
+                    '2. 头顶行李架 — 标准随身登机箱 (21.5 × 15.5 × 9 in) 适配度'
+                  )}
                 </span>
               </h4>
               <span className="text-xs font-bold text-purple-700 dark:text-purple-300">
@@ -399,23 +431,23 @@ export const CabinIntelTool: React.FC = () => {
           <div className="p-4 sm:p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
             <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
               <Maximize2 className="w-4 h-4 text-sky-500" />
-              <span>{isFr ? '3. Dégagement sous le siège (article personnel)' : '3. Under-Seat Clearance (Personal Item)'}</span>
+              <span>{pick('3. Under-Seat Clearance (Personal Item)', '3. Dégagement sous le siège (article personnel)', '3. 前排座椅下方空间（个人物品）')}</span>
             </h4>
             <p className="text-xs text-slate-600 dark:text-slate-300">
-              {isFr ? 'Volume utile :' : 'Usable clearance:'}{' '}
+              {pick('Usable clearance:', 'Volume utile :', '可用空间尺寸：')}{' '}
               <strong className="text-slate-900 dark:text-white">{displayAircraft.underSeatClearance.dimensions}</strong>
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                <span className="font-bold text-slate-900 dark:text-white block">{isFr ? 'Hublot' : 'Window Seat'}</span>
+                <span className="font-bold text-slate-900 dark:text-white block">{pick('Window Seat', 'Hublot', '靠窗座位')}</span>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">{displayAircraft.underSeatClearance.windowSeatNote}</p>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                <span className="font-bold text-slate-900 dark:text-white block">{isFr ? 'Siège du milieu' : 'Middle Seat'}</span>
+                <span className="font-bold text-slate-900 dark:text-white block">{pick('Middle Seat', 'Siège du milieu', '中间座位')}</span>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">{displayAircraft.underSeatClearance.middleSeatNote}</p>
               </div>
               <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70">
-                <span className="font-bold text-slate-900 dark:text-white block">{isFr ? 'Allée' : 'Aisle Seat'}</span>
+                <span className="font-bold text-slate-900 dark:text-white block">{pick('Aisle Seat', 'Allée', '靠走道座位')}</span>
                 <p className="text-[11px] text-slate-600 dark:text-slate-400 mt-1">{displayAircraft.underSeatClearance.aisleSeatNote}</p>
               </div>
             </div>
@@ -426,17 +458,17 @@ export const CabinIntelTool: React.FC = () => {
             <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-2 text-xs">
               <h4 className="font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                 <Zap className="w-4 h-4 text-amber-500" />
-                <span>{isFr ? '4. Prises et alimentation au siège' : '4. In-Seat Power & USB Specs'}</span>
+                <span>{pick('4. In-Seat Power & USB Specs', '4. Prises et alimentation au siège', '4. 座椅电源与 USB 规格')}</span>
               </h4>
-              <p className="text-slate-600 dark:text-slate-300"><strong>{isFr ? 'Économie :' : 'Economy:'}</strong> {displayAircraft.inSeatPower.economy}</p>
-              <p className="text-slate-600 dark:text-slate-300"><strong>{isFr ? 'Affaires / Première :' : 'Business / First:'}</strong> {displayAircraft.inSeatPower.firstBusiness}</p>
+              <p className="text-slate-600 dark:text-slate-300"><strong>{pick('Economy:', 'Économie :', '经济舱：')}</strong> {displayAircraft.inSeatPower.economy}</p>
+              <p className="text-slate-600 dark:text-slate-300"><strong>{pick('Business / First:', 'Affaires / Première :', '商务 / 头等舱：')}</strong> {displayAircraft.inSeatPower.firstBusiness}</p>
               <p className="text-slate-500 dark:text-slate-400 text-[11px]">{displayAircraft.inSeatPower.socketCompatibility} · {displayAircraft.inSeatPower.maxWattage}</p>
             </div>
 
             <div className="p-4 rounded-2xl bg-amber-50/70 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-2 text-xs">
               <h4 className="font-black uppercase tracking-wider text-amber-900 dark:text-amber-300 flex items-center gap-1.5">
                 <Sparkles className="w-4 h-4 text-amber-500" />
-                <span>{isFr ? 'Conseils pratiques en cabine' : 'Cabin Insider Tips'}</span>
+                <span>{pick('Cabin Insider Tips', 'Conseils pratiques en cabine', '客舱实用贴士')}</span>
               </h4>
               <ul className="space-y-1.5 text-amber-950 dark:text-amber-200 list-disc list-inside">
                 {displayAircraft.frequentFlyerTips.map((tip, i) => (
@@ -447,8 +479,20 @@ export const CabinIntelTool: React.FC = () => {
           </div>
 
           <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-            <span>{isFr ? CABIN_INTEL_VERIFIED_STAMP.fr : CABIN_INTEL_VERIFIED_STAMP.en}</span>
-            <span>{isFr ? CABIN_SEAT_DISCLAIMER.fr : CABIN_SEAT_DISCLAIMER.en}</span>
+            <span>
+              {pick(
+                CABIN_INTEL_VERIFIED_STAMP.en,
+                CABIN_INTEL_VERIFIED_STAMP.fr,
+                CABIN_INTEL_VERIFIED_STAMP.zh
+              )}
+            </span>
+            <span>
+              {pick(
+                CABIN_SEAT_DISCLAIMER.en,
+                CABIN_SEAT_DISCLAIMER.fr,
+                CABIN_SEAT_DISCLAIMER.zh
+              )}
+            </span>
           </div>
         </div>
       )}

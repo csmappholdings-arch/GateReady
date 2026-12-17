@@ -7,7 +7,7 @@
       (function () {
         try {
           var p = window.location.pathname || '/';
-          document.documentElement.lang = (p === '/fr' || p.indexOf('/fr/') === 0) ? 'fr-CA' : 'en-CA';
+          document.documentElement.lang = (p === '/fr' || p.indexOf('/fr/') === 0) ? 'fr-CA' : (p === '/zh' || p.indexOf('/zh/') === 0) ? 'zh-Hans' : 'en-CA';
           if (localStorage.getItem('gateready_dark_mode') === 'true') {
             document.documentElement.classList.add('dark');
           } else {
@@ -29,6 +29,7 @@
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="en_CA" />
     <meta property="og:locale:alternate" content="fr_CA" />
+    <meta property="og:locale:alternate" content="zh_CN" />
     <meta property="og:url" content="https://gateready.ca/" />
     <meta property="og:site_name" content="GateReady.ca" />
     <meta property="og:title" content="GateReady.ca – Avoid Baggage Fees & Pack Smarter" />
@@ -51,7 +52,8 @@
     <link rel="icon" type="image/jpeg" href="/thumbnail.jpg" />
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"></noscript>
   </head>
   <body class="bg-slate-50 text-slate-900 antialiased selection:bg-purple-600 selection:text-white">
     <div id="root"><!-- ROOT_CONTENT_START --><main class="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-6 text-center"><header class="max-w-4xl mx-auto space-y-4"><h1 class="text-3xl sm:text-5xl font-black tracking-tight text-slate-900">Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.</h1><p class="text-base sm:text-lg text-slate-600 max-w-2xl mx-auto">Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.</p></header></main><!-- ROOT_CONTENT_END --></div>

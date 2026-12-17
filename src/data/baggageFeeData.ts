@@ -242,7 +242,7 @@ export const AIRLINE_BAGGAGE_FEES: AirlineFeeData[] = [
     overweightFee51to70lbs: 100,
     oversizeFee: 100,
     usdEquivalentNote: 'approx ~$26 USD (1st bag) / ~$37 USD (2nd bag)',
-    feeNotes: 'North America & Sun: PorterClassic Standard includes carry-on + $35/$50 checked; Basic excludes carry-on (personal item only); Flexible/Freedom includes 1 free bag; PorterReserve includes 2. Transatlantic routes include carry-on on Basic and 1 free bag on Standard.',
+    feeNotes: 'North America & Sun: PorterClassic Standard includes carry-on + $35/$50 checked; Basic excludes carry-on (personal item only); Flexible/Freedom includes 1 free bag; PorterReserve includes 2. Transatlantic routes include carry-on on Basic (CAD $85 / €60 1st checked · CAD $100 2nd) and 1 free checked bag on Standard (CAD $100 2nd).',
     lastVerified: 'December 4, 2026',
     officialBaggagePageUrl: 'https://www.flyporter.com/en-ca/travel-information/baggage'
   },

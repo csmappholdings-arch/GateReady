@@ -104,7 +104,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
     updateItemCustomVolume,
     updateTripDetails
   } = usePacking();
-  const { lang, isFr } = useLanguage();
+  const { lang, isFr, isZh, pick } = useLanguage();
 
   const initPrefs = useMemo(() => readStoredTripOutfitPrefs(trip), [trip.id]);
 
@@ -254,7 +254,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
 
   const formatWeight = (lbs: number) => {
     const val = weightUnit === 'KG' ? round1(lbs * LBS_TO_KG) : round1(lbs);
-    const unit = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : 'lbs';
+    const unit = weightUnit === 'KG' ? 'kg' : isFr ? 'lb' : isZh ? '磅' : 'lbs';
     return `${val.toFixed(1)} ${unit}`;
   };
 
@@ -345,11 +345,11 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
   const handlePackWardrobeIntoBag = () => {
     if (!resolvedBag) return;
     const entries = buildCapsuleBagEntries(rotationCounts, lang);
-    const compartment = isFr ? 'Compartiment principal' : 'Main Compartment';
+    const compartment = pick('Main Compartment', 'Compartiment principal', '主隔层');
     const targetPacker =
       activePackerFilter !== 'ALL'
         ? activePackerFilter
-        : resolvedBag.assignedTo || trip.familyMembers?.[0] || (isFr ? 'Voyageur 1' : 'Traveler 1');
+        : resolvedBag.assignedTo || trip.familyMembers?.[0] || pick('Traveler 1', 'Voyageur 1', '旅客 1');
 
     entries.forEach((entry) => {
       const existing = resolvedBag.items.find(
@@ -396,11 +396,11 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
   const bottomOptions = buildSlotOptions('bottom', maxUsedBottomIdx, 0);
   const layerOptions = buildSlotOptions('layer', Math.max(1, maxUsedLayerIdx), 0);
 
-  const tripTypes: Array<{ id: OutfitTripType; labelEn: string; labelFr: string }> = [
-    { id: 'casual', labelEn: 'Casual / City', labelFr: 'Ville / Détente' },
-    { id: 'business', labelEn: 'Business', labelFr: 'Affaires' },
-    { id: 'warm', labelEn: 'Warm Weather', labelFr: 'Climat chaud' },
-    { id: 'cool', labelEn: 'Cool Weather', labelFr: 'Climat frais' }
+  const tripTypes: Array<{ id: OutfitTripType; labelEn: string; labelFr: string; labelZh: string }> = [
+    { id: 'casual', labelEn: 'Casual / City', labelFr: 'Ville / Détente', labelZh: '休闲 / 城市观光' },
+    { id: 'business', labelEn: 'Business', labelFr: 'Affaires', labelZh: '商务出差' },
+    { id: 'warm', labelEn: 'Warm Weather', labelFr: 'Climat chaud', labelZh: '温暖 / 热带天气' },
+    { id: 'cool', labelEn: 'Cool Weather', labelFr: 'Climat frais', labelZh: '凉爽 / 寒冷天气' }
   ];
 
   const isRotatedDifferentFromLadder =
@@ -410,7 +410,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
 
   return (
     <section
-      aria-label={isFr ? 'Échelle de tenues et rotation par jour' : 'Outfit Ladder & Per-Day Rotation'}
+      aria-label={pick('Outfit Ladder & Per-Day Rotation', 'Échelle de tenues et rotation par jour', '胶囊穿搭阶梯与每日搭配规划')}
       className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
     >
       {/* Header Row */}
@@ -425,12 +425,12 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
           </div>
           <div className="min-w-0 flex-1">
             <h3 className="text-sm font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
-              {isFr ? 'Planificateur de tenues et rotation' : 'Outfit Ladder & Daily Rotation'}
+              {pick('Outfit Ladder & Daily Rotation', 'Planificateur de tenues et rotation', '穿搭数量阶梯与每日轮换规划')}
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums leading-snug">
-              {ladder.tier} · {nights} {isFr ? (nights <= 1 ? 'nuit' : 'nuits') : nights === 1 ? 'night' : 'nights'} ·{' '}
-              {rotationCounts.tops} {isFr ? 'hauts' : 'tops'} / {rotationCounts.bottoms} {isFr ? 'bas' : 'bottoms'} /{' '}
-              {rotationCounts.layers} {isFr ? 'couches' : 'layers'} (~{formatWeight(rotationWeightLbs)} · ~{rotationVolumeL.toFixed(1)} L {isFr ? 'est.' : 'est.'})
+              {ladder.tier} · {nights} {isZh ? '晚' : isFr ? (nights <= 1 ? 'nuit' : 'nuits') : nights === 1 ? 'night' : 'nights'} ·{' '}
+              {rotationCounts.tops} {pick('tops', 'hauts', '件上装')} / {rotationCounts.bottoms} {pick('bottoms', 'bas', '条下装')} /{' '}
+              {rotationCounts.layers} {pick('layers', 'couches', '件外搭')} (~{formatWeight(rotationWeightLbs)} · ~{rotationVolumeL.toFixed(1)} L {pick('est.', 'est.', '估算')})
             </p>
           </div>
           <span className="text-slate-400 group-hover:text-slate-600 dark:group-hover:text-slate-200 transition-colors ml-auto shrink-0">
@@ -447,8 +447,8 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
             <PackageCheck className="w-3.5 h-3.5 shrink-0" />
             <span>
               {packedFeedback
-                ? isFr ? 'Ajouté au bagage !' : 'Synced to Bag!'
-                : isFr ? `Emballer dans ${resolvedBag.label}` : `Pack into ${resolvedBag.label}`}
+                ? pick('Synced to Bag!', 'Ajouté au bagage !', '已同步至行李！')
+                : pick(`Pack into ${resolvedBag.label}`, `Emballer dans ${resolvedBag.label}`, `一键装入 ${resolvedBag.label}`)}
             </span>
           </button>
         )}
@@ -462,27 +462,27 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
               <div>
                 <span className="font-semibold text-slate-700 dark:text-slate-200 block">
-                  {isFr ? 'Durée du séjour' : 'Trip Length'}
+                  {pick('Trip Length', 'Durée du séjour', '行程天数')}
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                  {isFr ? `Palier ${ladder.tier}` : `Tier: ${ladder.tier}`}
+                  {pick(`Tier: ${ladder.tier}`, `Palier ${ladder.tier}`, `档位：${ladder.tier}`)}
                 </span>
               </div>
               <div className="flex items-center gap-1 bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-700 p-0.5">
                 <button
                   type="button"
-                  aria-label={isFr ? 'Réduire les nuits' : 'Decrease nights'}
+                  aria-label={pick('Decrease nights', 'Réduire les nuits', '减少晚数')}
                   onClick={() => handleUpdateLadderParams(nights - 1, hasLaundry, tripType)}
                   className="w-7 h-7 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
                   -
                 </button>
                 <span className="px-2 font-bold text-slate-900 dark:text-white tabular-nums whitespace-nowrap">
-                  {nights} {isFr ? (nights <= 1 ? 'nuit' : 'nuits') : nights === 1 ? 'night' : 'nights'}
+                  {nights} {isZh ? '晚' : isFr ? (nights <= 1 ? 'nuit' : 'nuits') : nights === 1 ? 'night' : 'nights'}
                 </span>
                 <button
                   type="button"
-                  aria-label={isFr ? 'Augmenter les nuits' : 'Increase nights'}
+                  aria-label={pick('Increase nights', 'Augmenter les nuits', '增加晚数')}
                   onClick={() => handleUpdateLadderParams(nights + 1, hasLaundry, tripType)}
                   className="w-7 h-7 rounded-md hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-slate-700 dark:text-slate-200 cursor-pointer"
                 >
@@ -494,7 +494,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
             {/* Trip Type */}
             <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 space-y-1.5">
               <label className="font-semibold text-slate-700 dark:text-slate-200 block">
-                {isFr ? 'Type de voyage' : 'Trip Type'}
+                {pick('Trip Type', 'Type de voyage', '出行风格与气候')}
               </label>
               <div className="grid grid-cols-2 gap-1">
                 {tripTypes.map((tt) => (
@@ -508,7 +508,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                         : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800'
                     }`}
                   >
-                    {isFr ? tt.labelFr : tt.labelEn}
+                    {pick(tt.labelEn, tt.labelFr, tt.labelZh)}
                   </button>
                 ))}
               </div>
@@ -519,7 +519,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
               <div className="flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 font-semibold text-slate-700 dark:text-slate-200">
                   <Droplets className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                  <span>{isFr ? 'Accès à une lessive' : 'Laundry Access'}</span>
+                  <span>{pick('Laundry Access', 'Accès à une lessive', '途中有无洗衣条件')}</span>
                 </div>
                 <button
                   type="button"
@@ -532,7 +532,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                       : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
                   }`}
                 >
-                  {hasLaundry ? (isFr ? 'Activée' : 'Yes — Wash mid-trip') : (isFr ? 'Aucune' : 'No laundry')}
+                  {hasLaundry ? pick('Yes — Wash mid-trip', 'Activée', '有 — 途中可洗') : pick('No laundry', 'Aucune', '无洗衣')}
                 </button>
               </div>
               <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-snug">
@@ -544,12 +544,12 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
           {/* Live Counts Grid fed directly by Rotation Assignments */}
           <div className="grid grid-cols-3 sm:grid-cols-6 gap-2.5">
             {[
-              { label: isFr ? 'Hauts' : 'Tops', val: rotationCounts.tops },
-              { label: isFr ? 'Bas' : 'Bottoms', val: rotationCounts.bottoms },
-              { label: isFr ? 'Couches' : 'Layers', val: rotationCounts.layers },
-              { label: isFr ? 'Chaussures' : 'Shoes', val: rotationCounts.shoes },
-              { label: isFr ? 'Tenue + / maillot' : 'Dress / Swim', val: rotationCounts.extraSets },
-              { label: isFr ? 'Sous-vêt. / chaus.' : 'Undergarments', val: rotationCounts.underwearAndSocks }
+              { label: pick('Tops', 'Hauts', '上装'), val: rotationCounts.tops },
+              { label: pick('Bottoms', 'Bas', '下装'), val: rotationCounts.bottoms },
+              { label: pick('Layers', 'Couches', '外搭/保暖层'), val: rotationCounts.layers },
+              { label: pick('Shoes', 'Chaussures', '鞋子'), val: rotationCounts.shoes },
+              { label: pick('Dress / Swim', 'Tenue + / maillot', '连衣裙 / 泳衣'), val: rotationCounts.extraSets },
+              { label: pick('Undergarments', 'Sous-vêt. / chaus.', '内衣与袜子'), val: rotationCounts.underwearAndSocks }
             ].map((cell) => (
               <div
                 key={cell.label}
@@ -585,12 +585,14 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-bold text-slate-800 dark:text-slate-100 block">
-                      {isFr ? 'Poids et volume estimés vs bagage' : 'Estimated Wardrobe Load & Bag Fit'}
+                      {pick('Estimated Wardrobe Load & Bag Fit', 'Poids et volume estimés vs bagage', '预估衣物重量、体积与装箱容量')}
                     </span>
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                      {isFr
-                        ? 'Les vêtements portés à l’embarquement libèrent du poids et du volume estimés dans le sac.'
-                        : 'Items worn on travel day reduce estimated packed weight and bag litres.'}
+                      {pick(
+                        'Items worn on travel day reduce estimated packed weight and bag litres.',
+                        'Les vêtements portés à l’embarquement libèrent du poids et du volume estimés dans le sac.',
+                        '出发当天穿在身上的衣物会从箱包预估重量与占用容积中扣除。'
+                      )}
                     </span>
                   </div>
                   <div className="grid grid-cols-1 min-[420px]:grid-cols-2 sm:inline-flex w-full sm:w-auto rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 gap-0.5 sm:gap-0">
@@ -606,7 +608,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                           : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {isFr ? 'Cabine seule (35–38 L)' : 'Carry-on only (35–38 L)'}
+                      {pick('Carry-on only (35–38 L)', 'Cabine seule (35–38 L)', '仅随身登机箱（35–38 L）')}
                     </button>
                     <button
                       type="button"
@@ -620,7 +622,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                           : 'text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {isFr ? 'Cabine + enregistrée (2 sacs)' : 'Carry-on + checked (2 bags)'}
+                      {pick('Carry-on + checked (2 bags)', 'Cabine + enregistrée (2 sacs)', '登机箱 + 托运箱（2 件）')}
                     </button>
                   </div>
                 </div>
@@ -629,7 +631,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                 <div className="flex flex-wrap items-center gap-3 text-[11px]">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">
-                      {isFr ? 'Cabine :' : 'Carry-on:'}
+                      {pick('Carry-on:', 'Cabine :', '随身箱：')}
                     </span>
                     <button
                       type="button"
@@ -643,7 +645,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {isFr ? 'Coque rigide 35 L' : '35 L Hard-shell'}
+                      {pick('35 L Hard-shell', 'Coque rigide 35 L', '35 L 硬壳箱')}
                     </button>
                     <button
                       type="button"
@@ -657,14 +659,14 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                           : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                       }`}
                     >
-                      {isFr ? 'Tissu 38 L' : '38 L Fabric'}
+                      {pick('38 L Fabric', 'Tissu 38 L', '38 L 软包')}
                     </button>
                   </div>
 
                   {packMode === 'CARRY_ON_PLUS_CHECKED' && (
                     <div className="flex items-center gap-1.5 flex-wrap">
                       <span className="font-semibold text-slate-600 dark:text-slate-300">
-                        {isFr ? 'Enregistrée :' : 'Checked:'}
+                        {pick('Checked:', 'Enregistrée :', '托运箱：')}
                       </span>
                       <button
                         type="button"
@@ -678,7 +680,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
-                        {isFr ? 'Moyenne 65 L' : '65 L Medium'}
+                        {pick('65 L Medium', 'Moyenne 65 L', '65 L 中型')}
                       </button>
                       <button
                         type="button"
@@ -692,14 +694,14 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
-                        {isFr ? 'Grande 85 L' : '85 L Large'}
+                        {pick('85 L Large', 'Grande 85 L', '85 L 大号')}
                       </button>
                     </div>
                   )}
 
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <span className="font-semibold text-slate-600 dark:text-slate-300">
-                      {isFr ? 'Tout le reste (toilette/tech est.) :' : 'Everything else (toiletries/tech est.):'}
+                      {pick('Everything else (toiletries/tech est.):', 'Tout le reste (toilette/tech est.) :', '其余杂物（洗漱/数码预估）：')}
                     </span>
                     {([0, 5, 10] as const).map((liters) => (
                       <button
@@ -715,7 +717,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300'
                         }`}
                       >
-                        {liters === 0 ? (isFr ? '0 L (vêt. seuls)' : '0 L (clothes only)') : `+${liters} L`}
+                        {liters === 0 ? pick('0 L (clothes only)', '0 L (vêt. seuls)', '0 L（仅计衣物）') : `+${liters} L`}
                       </button>
                     ))}
                   </div>
@@ -724,12 +726,12 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                 {/* Worn on travel day toggles */}
                 <div className="flex flex-wrap items-center gap-1.5">
                   <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-300 mr-1">
-                    {isFr ? 'Portés le jour du vol :' : 'Worn on travel day:'}
+                    {pick('Worn on travel day:', 'Portés le jour du vol :', '出发当天穿着（不占箱内空间）：')}
                   </span>
                   {[
-                    { key: 'bottom' as const, labelEn: '1 Bottom (−1.8 L)', labelFr: '1 Bas (−1,8 L)', disabled: rotationCounts.bottoms === 0 },
-                    { key: 'layer' as const, labelEn: '1 Layer (−2.2 L)', labelFr: '1 Couche (−2,2 L)', disabled: rotationCounts.layers === 0 },
-                    { key: 'shoes' as const, labelEn: '1 Pair Shoes (−3.5 L)', labelFr: '1 Chaussures (−3,5 L)', disabled: rotationCounts.shoes === 0 }
+                    { key: 'bottom' as const, labelEn: '1 Bottom (−1.8 L)', labelFr: '1 Bas (−1,8 L)', labelZh: '1 件下装 (−1.8 L)', disabled: rotationCounts.bottoms === 0 },
+                    { key: 'layer' as const, labelEn: '1 Layer (−2.2 L)', labelFr: '1 Couche (−2,2 L)', labelZh: '1 件外套 (−2.2 L)', disabled: rotationCounts.layers === 0 },
+                    { key: 'shoes' as const, labelEn: '1 Pair Shoes (−3.5 L)', labelFr: '1 Chaussures (−3,5 L)', labelZh: '1 双鞋 (−3.5 L)', disabled: rotationCounts.shoes === 0 }
                   ].map((item) => {
                     const active = wornOptions[item.key] && !item.disabled;
                     return (
@@ -748,7 +750,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                             : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-700 text-slate-500 dark:text-slate-400'
                         }`}
                       >
-                        {isFr ? item.labelFr : item.labelEn}
+                        {isZh ? item.labelZh : isFr ? item.labelFr : item.labelEn}
                       </button>
                     );
                   })}
@@ -758,7 +760,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 text-[11px] tabular-nums">
                   <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                     <span className="text-slate-500 dark:text-slate-400 block">
-                      {isFr ? 'Total garde-robe + extras (est.)' : 'Total Wardrobe + Extras (est.)'}
+                      {pick('Total Wardrobe + Extras (est.)', 'Total garde-robe + extras (est.)', '衣物 + 杂物总计（估算）')}
                     </span>
                     <span className="font-bold text-slate-900 dark:text-white">
                       ~{formatWeight(round1(packSummary.totalWeightLbs + extrasWeightLbs))} · ~{round1(packSummary.totalVolumeL + extrasLiters).toFixed(1)} L
@@ -766,7 +768,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                     <span className="text-slate-500 dark:text-slate-400 block">
-                      {isFr ? 'Portés à bord (est.)' : 'Worn on Travel Day (est.)'}
+                      {pick('Worn on Travel Day (est.)', 'Portés à bord (est.)', '出发当天穿着（估算）')}
                     </span>
                     <span className="font-bold text-emerald-700 dark:text-emerald-300">
                       −{formatWeight(packSummary.wornWeightLbs)} · −{packSummary.wornVolumeL.toFixed(1)} L
@@ -774,7 +776,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                   </div>
                   <div className="p-2.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700">
                     <span className="text-slate-500 dark:text-slate-400 block">
-                      {isFr ? 'Total emballé (est.)' : 'Net Packed Load (est.)'}
+                      {pick('Net Packed Load (est.)', 'Total emballé (est.)', '实际装箱净负荷（估算）')}
                     </span>
                     <span className="font-bold text-purple-700 dark:text-purple-300">
                       ~{formatWeight(totalPackedWithExtrasLbs)} · ~{totalPackedWithExtrasL.toFixed(1)} L
@@ -786,9 +788,11 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                   <div className="space-y-1.5 tabular-nums">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-[11px]">
                       <span className="font-bold text-slate-700 dark:text-slate-200">
-                        {isFr
-                          ? `Cabine (${carryOnCapL} L utile · tare ${formatWeight(carryOnTareLbs)})`
-                          : `Carry-On Fit (${carryOnCapL} L usable · ${formatWeight(carryOnTareLbs)} tare)`}
+                        {pick(
+                          `Carry-On Fit (${carryOnCapL} L usable · ${formatWeight(carryOnTareLbs)} tare)`,
+                          `Cabine (${carryOnCapL} L utile · tare ${formatWeight(carryOnTareLbs)})`,
+                          `随身登机箱（可用 ${carryOnCapL} L · 空箱重 ${formatWeight(carryOnTareLbs)}）`
+                        )}
                       </span>
                       <span
                         className={`font-black ${
@@ -801,12 +805,8 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                       >
                         ~{totalPackedWithExtrasL.toFixed(1)} L / {carryOnCapL} L ({singleFillPct}%) ·{' '}
                         {singleIsOver
-                          ? isFr
-                            ? `+${singleOverL.toFixed(1)} L au-dessus`
-                            : `+${singleOverL.toFixed(1)} L over`
-                          : isFr
-                            ? `~${singleRemainingL.toFixed(1)} L libres`
-                            : `~${singleRemainingL.toFixed(1)} L left`}
+                          ? pick(`+${singleOverL.toFixed(1)} L over`, `+${singleOverL.toFixed(1)} L au-dessus`, `超出 +${singleOverL.toFixed(1)} L`)
+                          : pick(`~${singleRemainingL.toFixed(1)} L left`, `~${singleRemainingL.toFixed(1)} L libres`, `剩余约 ${singleRemainingL.toFixed(1)} L`)}
                       </span>
                     </div>
                     <div className="h-2 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -823,22 +823,30 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                     {[
                       {
                         key: 'carryon',
-                        title: isFr
-                          ? `Bagage de cabine (${twoBagSplit.carryOn.capacityL} L)`
-                          : `Carry-On Bag (${twoBagSplit.carryOn.capacityL} L)`,
-                        desc: isFr
-                          ? `${twoBagSplit.carryOn.topCount} haut · ${twoBagSplit.carryOn.layerCount} couche · ${twoBagSplit.carryOn.underwearCount} sous-vêt.${twoBagSplit.carryOn.extrasVolumeL > 0 ? ` · ${twoBagSplit.carryOn.extrasVolumeL} L trousse/tech` : ''}`
-                          : `${twoBagSplit.carryOn.topCount} spare top · ${twoBagSplit.carryOn.layerCount} layer · ${twoBagSplit.carryOn.underwearCount} undergarments${twoBagSplit.carryOn.extrasVolumeL > 0 ? ` · ${twoBagSplit.carryOn.extrasVolumeL} L 3-1-1/tech` : ''}`,
+                        title: pick(
+                          `Carry-On Bag (${twoBagSplit.carryOn.capacityL} L)`,
+                          `Bagage de cabine (${twoBagSplit.carryOn.capacityL} L)`,
+                          `随身登机箱 (${twoBagSplit.carryOn.capacityL} L)`
+                        ),
+                        desc: isZh
+                          ? `${twoBagSplit.carryOn.topCount} 件备换上装 · ${twoBagSplit.carryOn.layerCount} 件外套 · ${twoBagSplit.carryOn.underwearCount} 套内衣袜${twoBagSplit.carryOn.extrasVolumeL > 0 ? ` · ${twoBagSplit.carryOn.extrasVolumeL} L 洗漱/数码` : ''}`
+                          : isFr
+                            ? `${twoBagSplit.carryOn.topCount} haut · ${twoBagSplit.carryOn.layerCount} couche · ${twoBagSplit.carryOn.underwearCount} sous-vêt.${twoBagSplit.carryOn.extrasVolumeL > 0 ? ` · ${twoBagSplit.carryOn.extrasVolumeL} L trousse/tech` : ''}`
+                            : `${twoBagSplit.carryOn.topCount} spare top · ${twoBagSplit.carryOn.layerCount} layer · ${twoBagSplit.carryOn.underwearCount} undergarments${twoBagSplit.carryOn.extrasVolumeL > 0 ? ` · ${twoBagSplit.carryOn.extrasVolumeL} L 3-1-1/tech` : ''}`,
                         bag: twoBagSplit.carryOn
                       },
                       {
                         key: 'checked',
-                        title: isFr
-                          ? `Valise enregistrée (${twoBagSplit.checked.capacityL} L)`
-                          : `Checked Suitcase (${twoBagSplit.checked.capacityL} L)`,
-                        desc: isFr
-                          ? `${twoBagSplit.checked.topCount} hauts · ${twoBagSplit.checked.bottomCount} bas · ${twoBagSplit.checked.layerCount} couches · ${twoBagSplit.checked.shoesCount} chaus.${twoBagSplit.checked.extraSetCount > 0 ? ` · ${twoBagSplit.checked.extraSetCount} tenue +` : ''}${twoBagSplit.checked.extrasVolumeL > 0 ? ` · ${twoBagSplit.checked.extrasVolumeL} L extras` : ''}`
-                          : `${twoBagSplit.checked.topCount} tops · ${twoBagSplit.checked.bottomCount} bottoms · ${twoBagSplit.checked.layerCount} layers · ${twoBagSplit.checked.shoesCount} shoes${twoBagSplit.checked.extraSetCount > 0 ? ` · ${twoBagSplit.checked.extraSetCount} extra set` : ''}${twoBagSplit.checked.extrasVolumeL > 0 ? ` · ${twoBagSplit.checked.extrasVolumeL} L extras` : ''}`,
+                        title: pick(
+                          `Checked Suitcase (${twoBagSplit.checked.capacityL} L)`,
+                          `Valise enregistrée (${twoBagSplit.checked.capacityL} L)`,
+                          `托运行李箱 (${twoBagSplit.checked.capacityL} L)`
+                        ),
+                        desc: isZh
+                          ? `${twoBagSplit.checked.topCount} 上装 · ${twoBagSplit.checked.bottomCount} 下装 · ${twoBagSplit.checked.layerCount} 外套 · ${twoBagSplit.checked.shoesCount} 双鞋${twoBagSplit.checked.extraSetCount > 0 ? ` · ${twoBagSplit.checked.extraSetCount} 额外套装` : ''}${twoBagSplit.checked.extrasVolumeL > 0 ? ` · ${twoBagSplit.checked.extrasVolumeL} L 杂物` : ''}`
+                          : isFr
+                            ? `${twoBagSplit.checked.topCount} hauts · ${twoBagSplit.checked.bottomCount} bas · ${twoBagSplit.checked.layerCount} couches · ${twoBagSplit.checked.shoesCount} chaus.${twoBagSplit.checked.extraSetCount > 0 ? ` · ${twoBagSplit.checked.extraSetCount} tenue +` : ''}${twoBagSplit.checked.extrasVolumeL > 0 ? ` · ${twoBagSplit.checked.extrasVolumeL} L extras` : ''}`
+                            : `${twoBagSplit.checked.topCount} tops · ${twoBagSplit.checked.bottomCount} bottoms · ${twoBagSplit.checked.layerCount} layers · ${twoBagSplit.checked.shoesCount} shoes${twoBagSplit.checked.extraSetCount > 0 ? ` · ${twoBagSplit.checked.extraSetCount} extra set` : ''}${twoBagSplit.checked.extrasVolumeL > 0 ? ` · ${twoBagSplit.checked.extrasVolumeL} L extras` : ''}`,
                         bag: twoBagSplit.checked
                       }
                     ].map((card) => {
@@ -881,13 +889,9 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                             <span>{card.desc}</span>
                             <span className="font-semibold text-slate-700 dark:text-slate-200">
                               {isOver
-                                ? isFr
-                                  ? `+${card.bag.overVolumeL.toFixed(1)} L dépassement`
-                                  : `+${card.bag.overVolumeL.toFixed(1)} L over`
-                                : isFr
-                                  ? `~${card.bag.remainingVolumeL.toFixed(1)} L libres`
-                                  : `~${card.bag.remainingVolumeL.toFixed(1)} L left`}
-                              {' · '}~{formatWeight(card.bag.grossWeightLbs)} {isFr ? 'brut' : 'gross'}
+                                ? pick(`+${card.bag.overVolumeL.toFixed(1)} L over`, `+${card.bag.overVolumeL.toFixed(1)} L dépassement`, `超出 +${card.bag.overVolumeL.toFixed(1)} L`)
+                                : pick(`~${card.bag.remainingVolumeL.toFixed(1)} L left`, `~${card.bag.remainingVolumeL.toFixed(1)} L libres`, `剩余约 ${card.bag.remainingVolumeL.toFixed(1)} L`)}
+                              {' · '}~{formatWeight(card.bag.grossWeightLbs)} {pick('gross', 'brut', '总重')}
                             </span>
                           </div>
                         </div>
@@ -901,26 +905,34 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                     <div className="flex items-center gap-1.5 font-black text-[11px]">
                       <AlertTriangle className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400 shrink-0" />
                       <span>
-                        {isFr
-                          ? 'Ne fermera pas — capacité estimée dépassée (> 100 %)'
-                          : "Won't fit — estimated volume exceeds bag capacity (> 100%)"}
+                        {pick(
+                          "Won't fit — estimated volume exceeds bag capacity (> 100%)",
+                          'Ne fermera pas — capacité estimée dépassée (> 100 %)',
+                          '可能装不下——预估容积已超出箱包容量（> 100%）'
+                        )}
                       </span>
                     </div>
                     <ul className="list-disc pl-5 text-[11px] space-y-0.5 text-rose-800 dark:text-rose-200">
                       <li>
-                        {isFr
-                          ? 'Portez vos chaussures les plus lourdes, votre jean et votre couche extérieure à l’embarquement (−7,5 L).'
-                          : 'Wear your heaviest shoes, bottom, and outer layer on travel day (−7.5 L saved).'}
+                        {pick(
+                          'Wear your heaviest shoes, bottom, and outer layer on travel day (−7.5 L saved).',
+                          'Portez vos chaussures les plus lourdes, votre jean et votre couche extérieure à l’embarquement (−7,5 L).',
+                          '出发当天穿上最重的鞋子、长裤和厚外套（可省约 7.5 L 空间）。'
+                        )}
                       </li>
                       <li>
-                        {isFr
-                          ? 'Activez la lessive à mi-parcours ou réduisez la marge « Tout le reste ».'
-                          : 'Enable mid-trip laundry or trim non-essential extras volume.'}
+                        {pick(
+                          'Enable mid-trip laundry or trim non-essential extras volume.',
+                          'Activez la lessive à mi-parcours ou réduisez la marge « Tout le reste ».',
+                          '开启行程中途洗衣选项，或减少其余杂物预留容积。'
+                        )}
                       </li>
                       <li>
-                        {isFr
-                          ? 'Passez à une valise souple 38 L ou répartissez en mode Cabine + enregistrée.'
-                          : 'Switch to a 38 L soft carry-on or split into Carry-on + checked.'}
+                        {pick(
+                          'Switch to a 38 L soft carry-on or split into Carry-on + checked.',
+                          'Passez à une valise souple 38 L ou répartissez en mode Cabine + enregistrée.',
+                          '改用 38 L 软包随身箱，或切换为“登机箱 + 托运箱”分装。'
+                        )}
                       </li>
                     </ul>
                   </div>
@@ -930,10 +942,12 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                   <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-100 flex items-start gap-2 text-[11px]">
                     <AlertTriangle className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
                     <span>
-                      <strong>{isFr ? 'Remplissage serré (90–100 %) :' : 'Tight fit (90–100%):'}</strong>{' '}
-                      {isFr
-                        ? 'Peu de marge pour compresser ou rapporter des achats. Songez à porter votre couche la plus épaisse à bord.'
-                        : 'Very little margin left for zippers or return souvenirs. Consider wearing your heaviest layer on travel day.'}
+                      <strong>{pick('Tight fit (90–100%):', 'Remplissage serré (90–100 %) :', '空间偏紧（90–100%）：')}</strong>{' '}
+                      {pick(
+                        'Very little margin left for zippers or return souvenirs. Consider wearing your heaviest layer on travel day.',
+                        'Peu de marge pour compresser ou rapporter des achats. Songez à porter votre couche la plus épaisse à bord.',
+                        '拉链合箱或返程采购余量较小，建议出发当天将最厚外套穿在身上。'
+                      )}
                     </span>
                   </div>
                 )}
@@ -947,13 +961,13 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 min-w-0">
                 <span className="inline-flex items-center gap-1.5 font-bold text-slate-800 dark:text-slate-100">
                   <Calendar className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span>{isFr ? 'Rotation quotidienne des tenues' : 'Per-Day Outfit Rotation'}</span>
+                  <span>{pick('Per-Day Outfit Rotation', 'Rotation quotidienne des tenues', '每日穿搭轮换表')}</span>
                 </span>
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
-                  · {sumOutfitPieces(rotationCounts)} {isFr ? 'pièces totales' : 'total pieces'} ·{' '}
-                  {rotationCombinations} {isFr ? 'combinaisons' : 'combinations'}
+                  · {sumOutfitPieces(rotationCounts)} {pick('total pieces', 'pièces totales', '件总衣物')} ·{' '}
+                  {rotationCombinations} {pick('combinations', 'combinaisons', '种搭配组合')}
                   {isRotatedDifferentFromLadder && (
-                    <> · {isFr ? 'Comptes mis à jour depuis la rotation' : 'Counts updated from rotation'}</>
+                    <> · {pick('Counts updated from rotation', 'Comptes mis à jour depuis la rotation', '已按轮换表更新件数')}</>
                   )}
                 </span>
               </div>
@@ -964,7 +978,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                 className="text-[11px] font-semibold text-purple-600 dark:text-purple-400 hover:underline flex items-center gap-1 cursor-pointer shrink-0"
               >
                 <RotateCcw className="w-3 h-3" />
-                <span>{isFr ? 'Réinitialiser la rotation' : 'Reset rotation'}</span>
+                <span>{pick('Reset rotation', 'Réinitialiser la rotation', '重置穿搭轮换')}</span>
               </button>
             </div>
 
@@ -976,15 +990,15 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                   className="p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/40 space-y-1.5"
                 >
                   <div className="font-bold text-slate-800 dark:text-slate-100 text-xs tabular-nums">
-                    {isFr ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`}
+                    {pick(`Day ${day.dayNumber}`, `Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天`)}
                   </div>
                   <div className="grid grid-cols-1 gap-1.5">
                     <label className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="w-14 shrink-0 font-semibold text-slate-600 dark:text-slate-300">
-                        {isFr ? 'Haut' : 'Top'}
+                        {pick('Top', 'Haut', '上装')}
                       </span>
                       <select
-                        aria-label={isFr ? `Haut Jour ${day.dayNumber}` : `Day ${day.dayNumber} Top`}
+                        aria-label={pick(`Day ${day.dayNumber} Top`, `Haut Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天上装`)}
                         value={day.topId}
                         onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'topId', e.target.value)}
                         className="flex-1 min-w-0 h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
@@ -998,10 +1012,10 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                     </label>
                     <label className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="w-14 shrink-0 font-semibold text-slate-600 dark:text-slate-300">
-                        {isFr ? 'Bas' : 'Bottom'}
+                        {pick('Bottom', 'Bas', '下装')}
                       </span>
                       <select
-                        aria-label={isFr ? `Bas Jour ${day.dayNumber}` : `Day ${day.dayNumber} Bottom`}
+                        aria-label={pick(`Day ${day.dayNumber} Bottom`, `Bas Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天下装`)}
                         value={day.bottomId}
                         onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'bottomId', e.target.value)}
                         className="flex-1 min-w-0 h-8 px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
@@ -1015,10 +1029,10 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                     </label>
                     <label className="flex items-center justify-between gap-2 text-[11px]">
                       <span className="w-14 shrink-0 font-semibold text-slate-600 dark:text-slate-300">
-                        {isFr ? 'Couche' : 'Layer'}
+                        {pick('Layer', 'Couche', '外套')}
                       </span>
                       <select
-                        aria-label={isFr ? `Couche Jour ${day.dayNumber}` : `Day ${day.dayNumber} Layer`}
+                        aria-label={pick(`Day ${day.dayNumber} Layer`, `Couche Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天外套`)}
                         value={day.layerId || ''}
                         onChange={(e) =>
                           handleDayAssignmentChange(day.dayNumber, 'layerId', e.target.value || null)
@@ -1043,21 +1057,21 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
               <table className="w-full table-fixed text-left text-xs">
                 <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-600 dark:text-slate-300">
                   <tr>
-                    <th className="py-2 px-2 sm:px-3 w-14 sm:w-20">{isFr ? 'Jour' : 'Day'}</th>
-                    <th className="py-2 px-1.5 sm:px-3">{isFr ? 'Haut' : 'Top'}</th>
-                    <th className="py-2 px-1.5 sm:px-3">{isFr ? 'Bas' : 'Bottom'}</th>
-                    <th className="py-2 px-1.5 sm:px-3">{isFr ? 'Couche' : 'Layer'}</th>
+                    <th className="py-2 px-2 sm:px-3 w-14 sm:w-20">{pick('Day', 'Jour', '天数')}</th>
+                    <th className="py-2 px-1.5 sm:px-3">{pick('Top', 'Haut', '上装')}</th>
+                    <th className="py-2 px-1.5 sm:px-3">{pick('Bottom', 'Bas', '下装')}</th>
+                    <th className="py-2 px-1.5 sm:px-3">{pick('Layer', 'Couche', '外套')}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                   {rotationDays.map((day) => (
                     <tr key={day.dayNumber} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
                       <td className="py-2 px-2 sm:px-3 font-semibold text-slate-800 dark:text-slate-200 tabular-nums whitespace-nowrap">
-                        {isFr ? `Jour ${day.dayNumber}` : `Day ${day.dayNumber}`}
+                        {pick(`Day ${day.dayNumber}`, `Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天`)}
                       </td>
                       <td className="py-1.5 px-1.5 sm:px-3">
                         <select
-                          aria-label={isFr ? `Haut Jour ${day.dayNumber}` : `Day ${day.dayNumber} Top`}
+                          aria-label={pick(`Day ${day.dayNumber} Top`, `Haut Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天上装`)}
                           value={day.topId}
                           onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'topId', e.target.value)}
                           className="w-full min-w-0 h-8 px-1.5 sm:px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
@@ -1071,7 +1085,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                       </td>
                       <td className="py-1.5 px-1.5 sm:px-3">
                         <select
-                          aria-label={isFr ? `Bas Jour ${day.dayNumber}` : `Day ${day.dayNumber} Bottom`}
+                          aria-label={pick(`Day ${day.dayNumber} Bottom`, `Bas Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天下装`)}
                           value={day.bottomId}
                           onChange={(e) => handleDayAssignmentChange(day.dayNumber, 'bottomId', e.target.value)}
                           className="w-full min-w-0 h-8 px-1.5 sm:px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 text-xs font-medium cursor-pointer"
@@ -1085,7 +1099,7 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
                       </td>
                       <td className="py-1.5 px-1.5 sm:px-3">
                         <select
-                          aria-label={isFr ? `Couche Jour ${day.dayNumber}` : `Day ${day.dayNumber} Layer`}
+                          aria-label={pick(`Day ${day.dayNumber} Layer`, `Couche Jour ${day.dayNumber}`, `第 ${day.dayNumber} 天外套`)}
                           value={day.layerId || ''}
                           onChange={(e) =>
                             handleDayAssignmentChange(day.dayNumber, 'layerId', e.target.value || null)
@@ -1106,9 +1120,11 @@ export const OutfitPlannerSection: React.FC<OutfitPlannerSectionProps> = ({
               </table>
             </div>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {isFr
-                ? 'Réattribuez un jour à un haut ou bas déjà utilisé pour réduire automatiquement vos quantités à emballer. Tous les vêtements ajoutés passent par la balance et les vérifications TSA/ACSTA du bagage sélectionné.'
-                : 'Reassign any day to reuse fewer tops or bottoms and your packing list counts update automatically. Added outfit pieces feed directly into your bag weight scale and TSA/CATSA checks.'}
+              {pick(
+                'Reassign any day to reuse fewer tops or bottoms and your packing list counts update automatically. Added outfit pieces feed directly into your bag weight scale and TSA/CATSA checks.',
+                'Réattribuez un jour à un haut ou bas déjà utilisé pour réduire automatiquement vos quantités à emballer. Tous les vêtements ajoutés passent par la balance et les vérifications TSA/ACSTA du bagage sélectionné.',
+                '在上方任选一天复用同一件上装或下装，系统会自动减少所需携带件数。填入清单的衣物会同步计入所选行李的重量预估与 TSA/CATSA 安检检查。'
+              )}
             </p>
           </div>
         </div>

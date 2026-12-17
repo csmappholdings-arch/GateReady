@@ -18,9 +18,10 @@ import {
   localizeCashOrCardCountry
 } from '../data/cashOrCardData';
 import { useLanguage } from '../i18n/LanguageContext';
+import { CASH_OR_CARD_ZH } from '../i18n/cashOrCardZh';
 
 export const CashOrCardTool: React.FC = () => {
-  const { lang, isFr } = useLanguage();
+  const { lang, pick } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<'ALL' | CashOrCardRegion>('ALL');
   const [selectedCountryId, setSelectedCountryId] = useState<string>(ALL_CASH_OR_CARD_COUNTRIES[0].id);
@@ -31,13 +32,17 @@ export const CashOrCardTool: React.FC = () => {
       const regionMatch = selectedRegion === 'ALL' || c.region === selectedRegion;
       if (!regionMatch) return false;
       if (!q) return true;
+      const zh = CASH_OR_CARD_ZH[c.id];
       return (
         c.name.toLowerCase().includes(q) ||
         c.nameFr.toLowerCase().includes(q) ||
+        (zh ? zh.nameZh.toLowerCase().includes(q) : false) ||
         c.currencyCode.toLowerCase().includes(q) ||
         c.currencyName.toLowerCase().includes(q) ||
         c.currencyNameFr.toLowerCase().includes(q) ||
-        c.aliases.some((a) => a.toLowerCase().includes(q))
+        (zh ? zh.currencyNameZh.toLowerCase().includes(q) : false) ||
+        c.aliases.some((a) => a.toLowerCase().includes(q)) ||
+        (zh ? zh.aliasesZh.some((a) => a.toLowerCase().includes(q)) : false)
       );
     });
   }, [searchQuery, selectedRegion]);
@@ -69,25 +74,39 @@ export const CashOrCardTool: React.FC = () => {
           <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-emerald-300">
             <Banknote className="w-4 h-4 text-emerald-400" />
             <span>
-              {isFr
-                ? `${ALL_CASH_OR_CARD_COUNTRIES.length} pays · Outil gratuit sans compte requis`
-                : `${ALL_CASH_OR_CARD_COUNTRIES.length} Countries · Free Open Tool`}
+              {pick(
+                `${ALL_CASH_OR_CARD_COUNTRIES.length} Countries · Free Open Tool`,
+                `${ALL_CASH_OR_CARD_COUNTRIES.length} pays · Outil gratuit sans compte requis`,
+                `${ALL_CASH_OR_CARD_COUNTRIES.length} 个国家/地区 · 免费开放工具`
+              )}
             </span>
           </div>
           <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-emerald-200 bg-emerald-950/60 border border-emerald-500/30 px-2.5 py-1 rounded-lg">
             <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-            <span>{isFr ? CASH_OR_CARD_VERIFIED_STAMP.fr : CASH_OR_CARD_VERIFIED_STAMP.en}</span>
+            <span>
+              {pick(
+                CASH_OR_CARD_VERIFIED_STAMP.en,
+                CASH_OR_CARD_VERIFIED_STAMP.fr,
+                CASH_OR_CARD_VERIFIED_STAMP.zh
+              )}
+            </span>
           </span>
         </div>
 
         <div className="space-y-1.5 max-w-3xl">
           <h2 className="text-2xl sm:text-3xl font-black tracking-tight text-white">
-            {isFr ? 'Guide Espèces ou Carte par pays' : 'Cash-or-Card Travel Payment Guides'}
+            {pick(
+              'Cash-or-Card Travel Payment Guides',
+              'Guide Espèces ou Carte par pays',
+              '目的地现金与刷卡支付指南'
+            )}
           </h2>
           <p className="text-xs sm:text-sm text-slate-200 leading-relaxed">
-            {isFr
-              ? 'Vérifiez si votre destination est sans espèces ou nécessite des billets locaux, combien d’argent comptant emporter par jour, les normes de pourboire et les précautions aux guichets (GAB / DCC).'
-              : 'Check whether your destination runs cashless or requires physical bills, how much cash to carry per day, local tipping norms, and ATM withdrawal guidance.'}
+            {pick(
+              'Check whether your destination runs cashless or requires physical bills, how much cash to carry per day, local tipping norms, and ATM withdrawal guidance.',
+              'Vérifiez si votre destination est sans espèces ou nécessite des billets locaux, combien d’argent comptant emporter par jour, les normes de pourboire et les précautions aux guichets (GAB / DCC).',
+              '行前速查目的地以无现金为主还是需要准备当地现钞、每日建议随身现金额度、本地小费习惯以及 ATM 取现与货币转换（DCC）注意事项。'
+            )}
           </p>
         </div>
 
@@ -99,11 +118,11 @@ export const CashOrCardTool: React.FC = () => {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={
-                isFr
-                  ? 'Rechercher un pays, une ville ou une devise (ex. : Japon, Tokyo, EUR, Maroc, Mexique)...'
-                  : 'Search country, city, or currency (e.g. Japan, Tokyo, EUR, Mexico, Morocco)...'
-              }
+              placeholder={pick(
+                'Search country, city, or currency (e.g. Japan, Tokyo, EUR, Mexico, Morocco)...',
+                'Rechercher un pays, une ville ou une devise (ex. : Japon, Tokyo, EUR, Maroc, Mexique)...',
+                '搜索国家、城市或货币（如 日本、东京、EUR、墨西哥、摩洛哥）...'
+              )}
               className="w-full h-11 pl-10 pr-4 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm text-white placeholder-slate-300 focus:outline-hidden focus:border-emerald-300"
             />
           </div>
@@ -120,7 +139,11 @@ export const CashOrCardTool: React.FC = () => {
                 : 'bg-white/10 text-slate-200 hover:bg-white/20'
             }`}
           >
-            {isFr ? `Tous (${ALL_CASH_OR_CARD_COUNTRIES.length})` : `All (${ALL_CASH_OR_CARD_COUNTRIES.length})`}
+            {pick(
+              `All (${ALL_CASH_OR_CARD_COUNTRIES.length})`,
+              `Tous (${ALL_CASH_OR_CARD_COUNTRIES.length})`,
+              `全部 (${ALL_CASH_OR_CARD_COUNTRIES.length})`
+            )}
           </button>
           {CASH_OR_CARD_REGIONS.map((reg) => {
             const count = ALL_CASH_OR_CARD_COUNTRIES.filter((c) => c.region === reg.id).length;
@@ -135,7 +158,7 @@ export const CashOrCardTool: React.FC = () => {
                     : 'bg-white/10 text-slate-200 hover:bg-white/20'
                 }`}
               >
-                {isFr ? reg.labelFr : reg.label} ({count})
+                {pick(reg.label, reg.labelFr, reg.labelZh)} ({count})
               </button>
             );
           })}
@@ -147,13 +170,13 @@ export const CashOrCardTool: React.FC = () => {
         {/* Left: Country List */}
         <div className="lg:col-span-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 space-y-2 max-h-[640px] overflow-y-auto">
           <div className="px-2 pb-2 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs font-bold text-slate-500">
-            <span>{isFr ? 'Sélectionner un pays' : 'Select Country'}</span>
+            <span>{pick('Select Country', 'Sélectionner un pays', '选择国家 / 地区')}</span>
             <span>{filteredCountries.length}</span>
           </div>
 
           {filteredCountries.length === 0 ? (
             <div className="py-10 text-center text-xs text-slate-500">
-              {isFr ? 'Aucun pays trouvé pour cette recherche.' : 'No matching countries found.'}
+              {pick('No matching countries found.', 'Aucun pays trouvé pour cette recherche.', '未找到匹配的国家或地区。')}
             </div>
           ) : (
             <div className="space-y-1.5">
@@ -211,9 +234,11 @@ export const CashOrCardTool: React.FC = () => {
                 {activeCountry.acceptanceLabel}
               </span>
               <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                {isFr
-                  ? `Score numérique : ${activeCountry.digitalScore}/100`
-                  : `Digital readiness: ${activeCountry.digitalScore}/100`}
+                {pick(
+                  `Digital readiness: ${activeCountry.digitalScore}/100`,
+                  `Score numérique : ${activeCountry.digitalScore}/100`,
+                  `无现金普及度评分：${activeCountry.digitalScore}/100`
+                )}
               </span>
             </div>
           </div>
@@ -222,7 +247,7 @@ export const CashOrCardTool: React.FC = () => {
           <div className="p-4 rounded-2xl bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900/60 space-y-1.5">
             <h4 className="text-xs font-black uppercase tracking-wider text-emerald-900 dark:text-emerald-300 flex items-center gap-1.5">
               <CreditCard className="w-4 h-4 text-emerald-600" />
-              <span>{isFr ? 'Acceptation des cartes et paiements mobiles' : 'Card & Contactless Acceptance'}</span>
+              <span>{pick('Card & Contactless Acceptance', 'Acceptation des cartes et paiements mobiles', '银行卡与非接移动支付支持度')}</span>
             </h4>
             <p className="text-xs sm:text-sm text-emerald-950 dark:text-emerald-100 leading-relaxed">
               {activeCountry.displayAcceptanceSummary}
@@ -234,16 +259,16 @@ export const CashOrCardTool: React.FC = () => {
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h4 className="text-xs font-black uppercase tracking-wider text-slate-700 dark:text-slate-200 flex items-center gap-1.5">
                 <Banknote className="w-4 h-4 text-purple-600" />
-                <span>{isFr ? 'Combien d’argent comptant emporter' : 'How Much Cash You Actually Need'}</span>
+                <span>{pick('How Much Cash You Actually Need', 'Combien d’argent comptant emporter', '实际建议携带现金额度')}</span>
               </h4>
               <span className="text-xs font-extrabold text-purple-700 dark:text-purple-300">
-                {isFr
-                  ? activeCountry.recommendedDailyUsd === 0
-                    ? '0 $ / jour requis'
-                    : `~${activeCountry.recommendedDailyUsd} $ US / jour`
-                  : activeCountry.recommendedDailyUsd === 0
-                    ? '$0 / day required'
-                    : `~$${activeCountry.recommendedDailyUsd} USD / day`}
+                {activeCountry.recommendedDailyUsd === 0
+                  ? pick('$0 / day required', '0 $ / jour requis', '每天约需 US$0')
+                  : pick(
+                      `~$${activeCountry.recommendedDailyUsd} USD / day`,
+                      `~${activeCountry.recommendedDailyUsd} $ US / jour`,
+                      `约 US$${activeCountry.recommendedDailyUsd} / 天`
+                    )}
               </span>
             </div>
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
@@ -256,7 +281,7 @@ export const CashOrCardTool: React.FC = () => {
             <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5">
               <h4 className="text-xs font-black uppercase tracking-wider text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
                 <Wallet className="w-4 h-4 text-amber-500" />
-                <span>{isFr ? 'Normes de pourboire' : 'Tipping Norms'}</span>
+                <span>{pick('Tipping Norms', 'Normes de pourboire', '当地小费规范')}</span>
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {activeCountry.displayTippingNorm}
@@ -266,7 +291,7 @@ export const CashOrCardTool: React.FC = () => {
             <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-1.5">
               <h4 className="text-xs font-black uppercase tracking-wider text-sky-800 dark:text-sky-300 flex items-center gap-1.5">
                 <Info className="w-4 h-4 text-sky-500" />
-                <span>{isFr ? 'Conseils aux guichets (GAB)' : 'ATM & FX Guidance'}</span>
+                <span>{pick('ATM & FX Guidance', 'Conseils aux guichets (GAB)', 'ATM 取现与换汇建议')}</span>
               </h4>
               <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
                 {activeCountry.displayAtmGuidance}
@@ -278,7 +303,7 @@ export const CashOrCardTool: React.FC = () => {
           <div className="p-4 rounded-2xl bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/60 space-y-2">
             <h4 className="text-xs font-black uppercase tracking-wider text-rose-800 dark:text-rose-300 flex items-center gap-1.5">
               <AlertTriangle className="w-4 h-4 text-rose-500" />
-              <span>{isFr ? 'Situations où les espèces sont nécessaires' : 'Where Physical Cash Is Still Required'}</span>
+              <span>{pick('Where Physical Cash Is Still Required', 'Situations où les espèces sont nécessaires', '仍须使用现金的场景')}</span>
             </h4>
             <ul className="space-y-1 text-xs text-rose-950 dark:text-rose-200 list-disc list-inside">
               {activeCountry.displayCashMandatoryFor.map((item, idx) => (
@@ -288,11 +313,19 @@ export const CashOrCardTool: React.FC = () => {
           </div>
 
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
-            <span>{isFr ? CASH_OR_CARD_VERIFIED_STAMP.fr : CASH_OR_CARD_VERIFIED_STAMP.en}</span>
             <span>
-              {isFr
-                ? 'Outil inclus gratuitement pour tous les voyageurs.'
-                : 'Included free for all travelers — no upgrade required.'}
+              {pick(
+                CASH_OR_CARD_VERIFIED_STAMP.en,
+                CASH_OR_CARD_VERIFIED_STAMP.fr,
+                CASH_OR_CARD_VERIFIED_STAMP.zh
+              )}
+            </span>
+            <span>
+              {pick(
+                'Included free for all travelers — no upgrade required.',
+                'Outil inclus gratuitement pour tous les voyageurs.',
+                '免费向所有旅客开放使用 — 无需升级订阅。'
+              )}
             </span>
           </div>
         </div>

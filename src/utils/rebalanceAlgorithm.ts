@@ -177,7 +177,31 @@ export function isEssentialItem(item: PackingItem): boolean {
     /\bcl[eé]s?\b/,
     /\bbatteries?\s*(?:externes?|portatives?)\b/,
     /\bchargeurs?\s*portatifs?\b/,
-    /\b[eé]couteurs?\b/
+    /\b[eé]couteurs?\b/,
+    /护照/,
+    /身份证/,
+    /驾驶证/,
+    /驾照/,
+    /签证/,
+    /登机牌/,
+    /机票/,
+    /行程单/,
+    /旅行证件/,
+    /处方药|常备药|药品|药物/,
+    /吸入器/,
+    /胰岛素/,
+    /笔记本电脑|电脑/,
+    /平板|ipad/,
+    /手机|iphone/,
+    /相机/,
+    /钱包/,
+    /信用卡|银行卡/,
+    /现金|外币/,
+    /珠宝|首饰|戒指|黄金|贵重物品|项链|手表/,
+    /钥匙/,
+    /充电宝|移动电源|锂电池/,
+    /电子烟/,
+    /耳机/
   ];
 
   return essentialPatterns.some((pattern) => pattern.test(name));
@@ -290,6 +314,7 @@ export function computeRebalanceSuggestions(
   const effectiveLang: AppLang =
     lang ?? (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
   const isFr = effectiveLang === 'fr-CA';
+  const isZh = effectiveLang === 'zh-Hans';
   const bags = trip.bags || [];
 
   const combinedCabinStatus = computeCombinedCabinWeightStatus(
@@ -316,7 +341,9 @@ export function computeRebalanceSuggestions(
       unweightedItemsCount: 0,
       noSafeMoveReason: isFr
         ? 'Ce voyage ne contient qu’un seul bagage. Ajoutez un article personnel ou un bagage enregistré pour rééquilibrer vos effets.'
-        : 'Trip contains only 1 bag. Add a Personal Item or Checked Bag to rebalance items between luggage.'
+        : isZh
+          ? '本次行程仅包含 1 件行李。请先添加个人物品或托运行李，再进行行李物品重新分配。'
+          : 'Trip contains only 1 bag. Add a Personal Item or Checked Bag to rebalance items between luggage.'
     };
   }
 
@@ -964,7 +991,9 @@ export function computeRebalanceSuggestions(
         moveQty < cand.originalQuantity
           ? isFr
             ? `${moveQty} sur ${cand.originalQuantity} ${cand.item.name}`
-            : `${moveQty} of ${cand.originalQuantity} ${cand.item.name}`
+            : isZh
+              ? `${moveQty}/${cand.originalQuantity} ${cand.item.name}`
+              : `${moveQty} of ${cand.originalQuantity} ${cand.item.name}`
           : cand.originalQuantity > 1
             ? `${moveQty}x ${cand.item.name}`
             : cand.item.name;
@@ -1028,31 +1057,42 @@ export function computeRebalanceSuggestions(
     if (combinedCabinStatus?.isOverweight && !hasCheckedBag) {
       noSafeMoveReason = isFr
         ? `${combinedCabinStatus.policy.airlineLabel} applique une limite combinée de 22 lb (10 kg) pour le bagage de cabine et l’article personnel réunis. Déplacer des articles entre ces deux sacs ne réduit pas le poids total en cabine — ajoutez un bagage enregistré ou retirez des articles.`
-        : `${combinedCabinStatus.policy.airlineLabel} enforces one combined 22 lbs (10 kg) cap across Carry-On + Personal Item. Moving items between cabin bags cannot lower the combined weight — add a Checked Bag or remove items.`;
+        : isZh
+          ? `${combinedCabinStatus.policy.airlineLabel} 对随身行李与个人物品合并执行 22 lb（10 kg）总重上限。仅在这两个客舱包之间挪动物品无法降低总重——请加购托运行李或精简物品。`
+          : `${combinedCabinStatus.policy.airlineLabel} enforces one combined 22 lbs (10 kg) cap across Carry-On + Personal Item. Moving items between cabin bags cannot lower the combined weight — add a Checked Bag or remove items.`;
     } else if (hasOnlyEssentialsLeft) {
       noSafeMoveReason = isFr
         ? 'Les articles restants en excédent incluent des documents essentiels ou des médicaments qui ne doivent pas être mis en bagage enregistré.'
-        : 'Remaining overweight items include essential documents or medications that cannot be placed into checked luggage.';
+        : isZh
+          ? '其余超重物品包含核心证件或日常处方药物，严禁移入托运行李箱。'
+          : 'Remaining overweight items include essential documents or medications that cannot be placed into checked luggage.';
     } else if (blockerStats.hadDualOverloadUnresolved) {
       const ruleNotesFr: string[] = [];
+      const ruleNotesZh: string[] = [];
       const ruleNotesEn: string[] = [];
       if (blockerStats.blockedDestWeightCount > 0 || blockerStats.blockedDestVolumeCount > 0) {
         ruleNotesFr.push('les autres bagages n’ont pas assez de marge de poids et de volume en litres');
+        ruleNotesZh.push('目标行李剩余重量及容积（升）余量不足');
         ruleNotesEn.push('destination bags lack enough remaining weight and litre volume headroom');
       }
       if (blockerStats.blockedEssentialCount > 0) {
         ruleNotesFr.push('certains articles essentiels ou électroniques doivent rester en cabine');
+        ruleNotesZh.push('证件、药品或精密电子设备必须留在随身客舱行李内');
         ruleNotesEn.push('essential or electronic items must stay in the cabin');
       }
       if (blockerStats.blockedLiquidCount > 0) {
         ruleNotesFr.push('les liquides de plus de 100 mL sont interdits en cabine');
+        ruleNotesZh.push('超过 100 mL 的液体不得转入随身客舱行李');
         ruleNotesEn.push('liquids over 100 mL (3.4 fl oz) are restricted from cabin bags');
       }
       const joinedFr = ruleNotesFr.length > 0 ? ` : ${ruleNotesFr.join(', ')}` : '';
+      const joinedZh = ruleNotesZh.length > 0 ? `：${ruleNotesZh.join('、')}` : '';
       const joinedEn = ruleNotesEn.length > 0 ? `: ${ruleNotesEn.join(', ')}` : '';
       noSafeMoveReason = isFr
         ? `Aucune combinaison sécuritaire ne permet de respecter simultanément les plafonds de poids et de volume des bagages sans dépasser les limites de destination${joinedFr}. Retirez un article ou réorganisez manuellement.`
-        : `No safe move combination resolves both weight and volume limits within destination caps and travel rules${joinedEn}. Remove an item or repack manually.`;
+        : isZh
+          ? `未找到同时满足重量上限与体积容量且不违反安全规定的安全转移方案${joinedZh}。请精简部分物品或手动调整装箱。`
+          : `No safe move combination resolves both weight and volume limits within destination caps and travel rules${joinedEn}. Remove an item or repack manually.`;
     } else if (
       blockerStats.blockedLiquidCount > 0 &&
       blockerStats.blockedDestWeightCount === 0 &&
@@ -1060,7 +1100,9 @@ export function computeRebalanceSuggestions(
     ) {
       noSafeMoveReason = isFr
         ? 'Les articles excédentaires comprennent des liquides de plus de 100 mL (3,4 oz) qui ne peuvent pas être transférés vers les bagages de cabine selon les règles TSA / ACSTA.'
-        : 'Overload items include liquids over 100 mL (3.4 fl oz) that cannot be moved into cabin bags under TSA/CATSA liquids rules.';
+        : isZh
+          ? '超载物品包含超过 100 mL（3.4 fl oz）的大瓶液体，依据 TSA / CATSA 液体规则无法移入随身行李。'
+          : 'Overload items include liquids over 100 mL (3.4 fl oz) that cannot be moved into cabin bags under TSA/CATSA liquids rules.';
     } else if (blockerStats.blockedDestVolumeCount > 0 || blockerStats.blockedDestWeightCount > 0) {
       const capsFr = [
         blockerStats.blockedDestWeightCount > 0 ? 'poids' : '',
@@ -1068,6 +1110,12 @@ export function computeRebalanceSuggestions(
       ]
         .filter(Boolean)
         .join(' et ');
+      const capsZh = [
+        blockerStats.blockedDestWeightCount > 0 ? '重量' : '',
+        blockerStats.blockedDestVolumeCount > 0 ? '体积（L）' : ''
+      ]
+        .filter(Boolean)
+        .join('与');
       const capsEn = [
         blockerStats.blockedDestWeightCount > 0 ? 'weight' : '',
         blockerStats.blockedDestVolumeCount > 0 ? 'volume (L)' : ''
@@ -1076,15 +1124,21 @@ export function computeRebalanceSuggestions(
         .join(' and ');
       noSafeMoveReason = isFr
         ? `Aucun déplacement sécuritaire trouvé : les bagages de destination atteignent déjà leur capacité de ${capsFr}${blockerStats.blockedEssentialCount > 0 ? ', ou les articles restants sont protégés en cabine' : ''}${blockerStats.blockedLiquidCount > 0 ? ' (et les liquides > 100 mL restent exclus de la cabine)' : ''}.`
-        : `No safe move found: destination bags lack sufficient ${capsEn} headroom${blockerStats.blockedEssentialCount > 0 ? ', or remaining items are protected cabin essentials' : ''}${blockerStats.blockedLiquidCount > 0 ? ' (and >100 mL liquids cannot enter cabin bags)' : ''}.`;
+        : isZh
+          ? `未找到安全转移方案：目标行李箱已接近${capsZh}上限${blockerStats.blockedEssentialCount > 0 ? '，或其余物品为须留在客舱的重要物品' : ''}${blockerStats.blockedLiquidCount > 0 ? '（且 >100 mL 液体无法放入随身行李）' : ''}。`
+          : `No safe move found: destination bags lack sufficient ${capsEn} headroom${blockerStats.blockedEssentialCount > 0 ? ', or remaining items are protected cabin essentials' : ''}${blockerStats.blockedLiquidCount > 0 ? ' (and >100 mL liquids cannot enter cabin bags)' : ''}.`;
     } else if (blockerStats.blockedCombinedCount > 0) {
       noSafeMoveReason = isFr
         ? 'La limite combinée en cabine (22 lb / 10 kg) empêche de transférer davantage de poids vers les bagages de cabine.'
-        : 'Combined cabin weight limit (22 lbs / 10 kg) prevents shifting additional weight into cabin luggage.';
+        : isZh
+          ? '客舱合并限重（22 lb / 10 kg）导致无法向随身行李及个人物品继续转入重量。'
+          : 'Combined cabin weight limit (22 lbs / 10 kg) prevents shifting additional weight into cabin luggage.';
     } else {
       noSafeMoveReason = isFr
         ? 'Aucun déplacement sécuritaire ne permet de réduire les excédents sans enfreindre les limites de poids, de volume ou de sécurité.'
-        : 'No safe item move can reduce bag excesses without violating weight limits, volume capacity, or safety rules.';
+        : isZh
+          ? '未找到可在不违反重量限制、容积上限及安检规定前提下削减超载的安全方案。'
+          : 'No safe item move can reduce bag excesses without violating weight limits, volume capacity, or safety rules.';
     }
   }
 

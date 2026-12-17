@@ -58,6 +58,7 @@ import { CompanionsModal } from './CompanionsModal';
 import { deleteUserAccountAndData, getCurrentUserAuthProviders } from '../lib/firebase';
 import { subscribeToIncomingInvites } from '../lib/companions';
 import { TRIAL_CTA_LABEL, TRIAL_TERMS_EXACT } from '../data/planEntitlements';
+import { TRIAL_CTA_LABEL_ZH, TRIAL_TERMS_EXACT_ZH } from '../i18n/faqZh';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import {
   CloudSyncStatusKey,
@@ -137,11 +138,13 @@ export const Header: React.FC<HeaderProps> = ({
   } = useSubscription();
 
   const { accounts: walletAccounts, openWalletModal } = useTravelWallet();
-  const { isFr, lPath } = useLanguage();
-  const trialCtaLabel = isFr ? 'Essai gratuit de 7 jours' : TRIAL_CTA_LABEL;
-  const trialTermsText = isFr
-    ? 'L’essai Platinum complet de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.'
-    : TRIAL_TERMS_EXACT;
+  const { lang, isFr, isZh, pick, lPath } = useLanguage();
+  const trialCtaLabel = pick(TRIAL_CTA_LABEL, 'Essai gratuit de 7 jours', TRIAL_CTA_LABEL_ZH);
+  const trialTermsText = pick(
+    TRIAL_TERMS_EXACT,
+    'L’essai Platinum complet de 7 jours s’active automatiquement à l’inscription gratuite, sans carte requise, puis revient à Free le 7e jour.',
+    TRIAL_TERMS_EXACT_ZH
+  );
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
@@ -184,9 +187,11 @@ export const Header: React.FC<HeaderProps> = ({
     }
     openPaywall(
       isPro && !isPaidUpgradable
-        ? isFr
-          ? `${trialCtaLabel} — ${trialTermsText} Comparez Silver, Gold et Platinum à tout moment.`
-          : `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Compare Silver, Gold, and Platinum anytime.`
+        ? pick(
+            `${TRIAL_CTA_LABEL} — ${TRIAL_TERMS_EXACT} Compare Silver, Gold, and Platinum anytime.`,
+            `${trialCtaLabel} — ${trialTermsText} Comparez Silver, Gold et Platinum à tout moment.`,
+            `${trialCtaLabel} — ${trialTermsText} 随时对比 Silver、Gold 与 Platinum 方案。`
+          )
         : undefined,
       { defaultShowPlans: true, userInitiated: true, bypassValueMoment: true, context: 'plans' }
     );
@@ -204,7 +209,7 @@ export const Header: React.FC<HeaderProps> = ({
       const idToken = await user.getIdToken();
       const returnPath = typeof window !== 'undefined' ? window.location.pathname : lPath('/');
       const session = await requestCustomerPortalSession({
-        lang: isFr ? 'fr-CA' : 'en-CA',
+        lang,
         idToken,
         returnPath
       });
@@ -212,24 +217,30 @@ export const Header: React.FC<HeaderProps> = ({
         window.location.assign(session.url);
       } else {
         setPortalError(
-          isFr
-            ? 'Impossible d’ouvrir le portail d’abonnement Stripe pour le moment.'
-            : 'Unable to open the Stripe billing portal right now.'
+          pick(
+            'Unable to open the Stripe billing portal right now.',
+            'Impossible d’ouvrir le portail d’abonnement Stripe pour le moment.',
+            '暂时无法打开 Stripe 账单管理门户。'
+          )
         );
       }
     } catch (err) {
       const e = err as Error & { code?: string };
       if (e.code === 'NO_STRIPE_CUSTOMER') {
         setPortalError(
-          isFr
-            ? 'Aucun profil de facturation Stripe n’est associé à ce compte.'
-            : 'No Stripe billing profile was found for this account.'
+          pick(
+            'No Stripe billing profile was found for this account.',
+            'Aucun profil de facturation Stripe n’est associé à ce compte.',
+            '未找到此账户关联的 Stripe 账单资料。'
+          )
         );
       } else {
         setPortalError(
-          isFr
-            ? 'Impossible d’ouvrir le portail d’abonnement Stripe pour le moment.'
-            : 'Unable to open the Stripe billing portal right now.'
+          pick(
+            'Unable to open the Stripe billing portal right now.',
+            'Impossible d’ouvrir le portail d’abonnement Stripe pour le moment.',
+            '暂时无法打开 Stripe 账单管理门户。'
+          )
         );
       }
     } finally {
@@ -390,8 +401,8 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
           <a
             href={lPath('/')}
-            aria-label={isFr ? 'GateReady – Retour à la page d’accueil' : 'GateReady – Return to homepage'}
-            title={isFr ? 'GateReady – Retour à la page d’accueil' : 'GateReady – Return to homepage'}
+            aria-label={pick('GateReady – Return to homepage', 'GateReady – Retour à la page d’accueil', 'GateReady – 返回首页')}
+            title={pick('GateReady – Return to homepage', 'GateReady – Retour à la page d’accueil', 'GateReady – 返回首页')}
             onClick={(e) => {
               if (onGoHome && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
                 e.preventDefault();
@@ -428,14 +439,14 @@ export const Header: React.FC<HeaderProps> = ({
                   </span>
                 </div>
                 <span className="hidden lg:inline text-[9px] font-bold text-purple-200/90 tracking-wider uppercase -mt-0.5">
-                  {isFr ? 'Intel bagages et préparation' : 'Baggage & Packing Intel'}
+                  {pick('Baggage & Packing Intel', 'Intel bagages et préparation', '行李额度与打包智库')}
                 </span>
               </div>
             </div>
           </a>
 
           {/* Desktop Navigation: 3 Structured Dropdown Groups + Dashboard */}
-          <nav className="hidden xl:flex items-center gap-1.5 ml-2" aria-label={isFr ? 'Navigation voyage principale' : 'Main travel navigation'}>
+          <nav className="hidden xl:flex items-center gap-1.5 ml-2" aria-label={pick('Main travel navigation', 'Navigation voyage principale', '主出行导航')}>
             {onOpenDashboard && (
               <button
                 type="button"
@@ -447,7 +458,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }`}
               >
                 <LayoutDashboard className="w-3.5 h-3.5 text-amber-300" />
-                <span>{isFr ? 'Tableau de bord' : 'Dashboard'}</span>
+                <span>{pick('Dashboard', 'Tableau de bord', '工作台')}</span>
               </button>
             )}
 
@@ -466,7 +477,7 @@ export const Header: React.FC<HeaderProps> = ({
                   planMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>{isFr ? 'PLANIFIER' : 'PLAN YOUR TRIP'}</span>
+                <span>{pick('PLAN YOUR TRIP', 'PLANIFIER', '行程规划')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${planMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -483,10 +494,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Plus className="w-4 h-4 text-purple-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Créer un voyage' : 'Create a Trip'}
+                        {pick('Create a Trip', 'Créer un voyage', '创建行程')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Dates, itinéraire et transporteurs' : 'Plan dates, route & airlines'}
+                        {pick('Plan dates, route & airlines', 'Dates, itinéraire et transporteurs', '规划日期、航线与承运商')}
                       </div>
                     </div>
                   </button>
@@ -506,10 +517,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <CheckCircle2 className="w-4 h-4 text-emerald-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Listes de vérification' : 'Packing Lists'}
+                        {pick('Packing Lists', 'Listes de vérification', '行李清单')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Liste de bagages sur mesure' : 'Tailored packing checklist'}
+                        {pick('Tailored packing checklist', 'Liste de bagages sur mesure', '定制打包检查清单')}
                       </div>
                     </div>
                   </button>
@@ -525,10 +536,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Wallet className="w-4 h-4 text-amber-500" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Portefeuille de voyage' : 'Travel Wallet'}
+                        {pick('Travel Wallet', 'Portefeuille de voyage', '旅行证件与常旅客钱包')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Codes PNR et cartes de fidélité' : 'PNR codes & loyalty numbers'}
+                        {pick('PNR codes & loyalty numbers', 'Codes PNR et cartes de fidélité', '预订代码 (PNR) 与会员卡号')}
                       </div>
                     </div>
                   </button>
@@ -551,7 +562,7 @@ export const Header: React.FC<HeaderProps> = ({
                   toolsMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>{isFr ? 'OUTILS' : 'TRAVEL TOOLS'}</span>
+                <span>{pick('TRAVEL TOOLS', 'OUTILS', '出行工具')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${toolsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -565,10 +576,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Plane className="w-4 h-4 text-purple-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Guides des bagages' : 'Airline Baggage Guides'}
+                        {pick('Airline Baggage Guides', 'Guides des bagages', '航司行李政策指南')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? '55 compagnies actives (+1 archivée)' : '55 active airlines (+1 archived)'}
+                        {pick('55 active airlines (+1 archived)', '55 compagnies actives (+1 archivée)', '55 家现役航司 (+1 份归档参考)')}
                       </div>
                     </div>
                   </a>
@@ -581,10 +592,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Calculator className="w-4 h-4 text-emerald-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Calculateur de frais' : 'Baggage Fee Calculator'}
+                        {pick('Baggage Fee Calculator', 'Calculateur de frais', '行李费用估算器')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Estimer le coût des bagages enregistrés' : 'Calculate total checked fees'}
+                        {pick('Calculate total checked fees', 'Estimer le coût des bagages enregistrés', '估算托运行李总费用')}
                       </div>
                     </div>
                   </a>
@@ -597,10 +608,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <ShieldCheck className="w-4 h-4 text-sky-500" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Gabarit cabine et entrée' : 'Carry-on & Entry Checker'}
+                        {pick('Carry-on & Entry Checker', 'Gabarit cabine et entrée', '登机箱尺寸与入境要求检查')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Validité passeport et dimensions' : 'Passport validity & sizer rules'}
+                        {pick('Passport validity & sizer rules', 'Validité passeport et dimensions', '护照有效期与尺寸限制核对')}
                       </div>
                     </div>
                   </a>
@@ -613,10 +624,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Luggage className="w-4 h-4 text-amber-500" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Liste de vérification 7 jours' : '7-Day Carry-On List'}
+                        {pick('7-Day Carry-On List', 'Liste de vérification 7 jours', '7 天随身轻装打包清单')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Garde-robe capsule et matrice de poids' : 'Capsule packing & weight matrix'}
+                        {pick('Capsule packing & weight matrix', 'Garde-robe capsule et matrice de poids', '胶囊衣橱搭配与重量矩阵')}
                       </div>
                     </div>
                   </a>
@@ -629,12 +640,14 @@ export const Header: React.FC<HeaderProps> = ({
                     <Plane className="w-4 h-4 text-indigo-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
+                        {pick('Aircraft Cabin Intel', 'Infos cabine d’avion', '客机客舱与行李架情报')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr
-                          ? `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`
-                          : `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`}
+                        {pick(
+                          `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`,
+                          `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`,
+                          `行李架尺寸、座椅与电源 (${CABIN_INTEL_FAMILY_COUNT} 大机型家族)`
+                        )}
                       </div>
                     </div>
                   </a>
@@ -647,12 +660,14 @@ export const Header: React.FC<HeaderProps> = ({
                     <Wallet className="w-4 h-4 text-emerald-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr
-                          ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
-                          : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
+                        {pick(
+                          `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
+                          `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`,
+                          `刷卡或现金指南 (${CASH_OR_CARD_COUNTRY_COUNT} 个国家/地区)`
+                        )}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Cartes, comptant, pourboires et DCC' : 'Cards, daily cash, tipping & DCC tips'}
+                        {pick('Cards, daily cash, tipping & DCC tips', 'Cartes, comptant, pourboires et DCC', '刷卡习惯、日常现金、小费与 DCC 避坑')}
                       </div>
                     </div>
                   </a>
@@ -675,7 +690,7 @@ export const Header: React.FC<HeaderProps> = ({
                   whyMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>{isFr ? 'POURQUOI GATEREADY' : 'WHY GATEREADY'}</span>
+                <span>{pick('WHY GATEREADY', 'POURQUOI GATEREADY', '了解 GATEREADY')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${whyMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -689,10 +704,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Zap className="w-4 h-4 text-purple-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Comment ça fonctionne' : 'How It Works'}
+                        {pick('How It Works', 'Comment ça fonctionne', '工作原理')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Indice de préparation en 3 étapes' : '3-step travel readiness'}
+                        {pick('3-step travel readiness', 'Indice de préparation en 3 étapes', '3 步完成出行就绪评估')}
                       </div>
                     </div>
                   </a>
@@ -705,10 +720,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <Sparkles className="w-4 h-4 text-amber-500" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Démo interactive' : 'Interactive Demo'}
+                        {pick('Interactive Demo', 'Démo interactive', '交互演示')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Balance, tare et TSA / ACSTA' : 'Smart scale, tare & TSA/CATSA'}
+                        {pick('Smart scale, tare & TSA/CATSA', 'Balance, tare et TSA / ACSTA', '智能秤、自重扣除与 TSA/CATSA 液体')}
                       </div>
                     </div>
                   </a>
@@ -721,10 +736,10 @@ export const Header: React.FC<HeaderProps> = ({
                     <CreditCard className="w-4 h-4 text-emerald-600" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
+                        {pick('Pricing & Plans', 'Tarifs et forfaits', '方案与定价')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Free, Silver, Gold, Platinum' : 'Free, Silver, Gold, Platinum'}
+                        Free, Silver, Gold, Platinum
                       </div>
                     </div>
                   </a>
@@ -736,9 +751,9 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <HelpCircle className="w-4 h-4 text-indigo-500" />
                     <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">FAQ</div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">{pick('FAQ', 'FAQ', '常见问题')}</div>
                       <div className="text-[10px] text-slate-500">
-                        {isFr ? 'Questions fréquentes' : 'Frequently asked questions'}
+                        {pick('Frequently asked questions', 'Questions fréquentes', '常见问题与解答')}
                       </div>
                     </div>
                   </a>
@@ -753,21 +768,21 @@ export const Header: React.FC<HeaderProps> = ({
               {isReferralPlatinumActive ? (
                 <span
                   className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-fuchsia-300/40"
-                  title={isFr ? `Parrainage Platinum 1 mois gratuit · ${referralTimeLeftText}` : `Referral 1-Month Free Platinum · ${referralTimeLeftText}`}
+                  title={pick(`Referral 1-Month Free Platinum · ${referralTimeLeftText}`, `Parrainage Platinum 1 mois gratuit · ${referralTimeLeftText}`, `推荐获赠 1 个月免费 Platinum · ${referralTimeLeftText}`)}
                 >
                   <Gift className="w-3 h-3 text-amber-300 shrink-0" />
                   <span className="whitespace-nowrap">
-                    {isFr ? `Platinum parrainage · ${referralTimeLeftText}` : `Referral Platinum · ${referralTimeLeftText}`}
+                    {pick(`Referral Platinum · ${referralTimeLeftText}`, `Platinum parrainage · ${referralTimeLeftText}`, `推荐赠 Platinum · ${referralTimeLeftText}`)}
                   </span>
                 </span>
               ) : isTrialActive ? (
                 <span
                   className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/40"
-                  title={isFr ? `Essai Platinum 7 jours actif · ${trialTimeLeftText}` : `Platinum 7-Day Trial Active · ${trialTimeLeftText}`}
+                  title={pick(`Platinum 7-Day Trial Active · ${trialTimeLeftText}`, `Essai Platinum 7 jours actif · ${trialTimeLeftText}`, `7 天 Platinum 试用生效中 · ${trialTimeLeftText}`)}
                 >
                   <Crown className="w-3 h-3 fill-amber-200 text-amber-200 shrink-0" />
                   <span className="whitespace-nowrap">
-                    {isFr ? `Essai Platinum · ${trialTimeLeftText}` : `Platinum trial · ${trialTimeLeftText}`}
+                    {pick(`Platinum trial · ${trialTimeLeftText}`, `Essai Platinum · ${trialTimeLeftText}`, `Platinum 试用 · ${trialTimeLeftText}`)}
                   </span>
                 </span>
               ) : hasPendingReferralCode ? (
@@ -779,16 +794,20 @@ export const Header: React.FC<HeaderProps> = ({
                     else setAccountSyncModalOpen(true);
                   }}
                   className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/50 cursor-pointer hover:brightness-110 active:scale-95 transition-all animate-pulse"
-                  title={isFr ? 'Parrainage détecté · Créez un compte gratuit pour obtenir 1 mois Platinum' : 'Referral detected · Create a free account & sign in to apply 1 Free Month of Platinum'}
+                  title={pick(
+                    'Referral detected · Create a free account & sign in to apply 1 Free Month of Platinum',
+                    'Parrainage détecté · Créez un compte gratuit pour obtenir 1 mois Platinum',
+                    '检测到好友推荐码 · 注册免费账户并登录即可领取 1 个月免费 Platinum'
+                  )}
                 >
                   <Gift className="w-3 h-3 text-amber-200 shrink-0" />
                   <span className="whitespace-nowrap">
-                    {isFr ? 'Réclamer 1 mois Platinum' : 'Claim 1-Mo Platinum'}
+                    {pick('Claim 1-Mo Platinum', 'Réclamer 1 mois Platinum', '领取 1 个月 Platinum')}
                   </span>
                 </button>
               ) : (
                 <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40">
-                  <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver'}
+                  <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? pick('VIP Master', 'VIP Maître', 'VIP 至尊版') : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver'}
                 </span>
               )}
             </div>
@@ -807,15 +826,15 @@ export const Header: React.FC<HeaderProps> = ({
               className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[10px] min-[420px]:text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-md shadow-fuchsia-600/25 active:scale-95 transition-all cursor-pointer border border-fuchsia-400/40 whitespace-nowrap"
               title={
                 isPaidUpgradable
-                  ? (isFr ? 'Mettre à niveau votre forfait GateReady' : 'Upgrade your GateReady plan')
-                  : (isFr ? 'Voir les forfaits GateReady' : 'View GateReady Plans')
+                  ? pick('Upgrade your GateReady plan', 'Mettre à niveau votre forfait GateReady', '升级您的 GateReady 方案')
+                  : pick('View GateReady Plans', 'Voir les forfaits GateReady', '查看 GateReady 方案')
               }
             >
               <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-300 text-amber-300" />
               <span>
                 {isPaidUpgradable
-                  ? (isFr ? 'Mettre à niveau' : 'Upgrade')
-                  : (isFr ? 'Forfaits' : 'Plans')}
+                  ? pick('Upgrade', 'Mettre à niveau', '升级方案')
+                  : pick('Plans', 'Forfaits', '方案定价')}
               </span>
             </button>
           )}
@@ -826,8 +845,8 @@ export const Header: React.FC<HeaderProps> = ({
               type="button"
               onClick={onOpenNotifications}
               className="relative h-8 sm:h-9 w-8 sm:w-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
-              title={isFr ? 'Rappels de départ' : 'Departure Reminders'}
-              aria-label={isFr ? 'Rappels de départ' : 'Departure Reminders'}
+              title={pick('Departure Reminders', 'Rappels de départ', '出发提醒通知')}
+              aria-label={pick('Departure Reminders', 'Rappels de départ', '出发提醒通知')}
             >
               <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-200" />
               {unreadNotificationsCount > 0 && (
@@ -850,11 +869,11 @@ export const Header: React.FC<HeaderProps> = ({
                 user?.email ||
                 cachedUser?.email ||
                 (isGoogleProvider
-                  ? (isFr ? 'Compte Google' : 'Google Account')
-                  : (isFr ? 'Compte' : 'Account'));
+                  ? pick('Google Account', 'Compte Google', 'Google 账户')
+                  : pick('Account', 'Compte', '账户'));
               const accountTitle = isGoogleProvider
-                ? (isFr ? `Compte Google et ${getCloudSyncLabel(true)}` : `Google Account & ${getCloudSyncLabel(false)}`)
-                : (isFr ? `Compte et ${getCloudSyncLabel(true)}` : `Account & ${getCloudSyncLabel(false)}`);
+                ? pick(`Google Account & ${getCloudSyncLabel(lang)}`, `Compte Google et ${getCloudSyncLabel(lang)}`, `Google 账户与${getCloudSyncLabel(lang)}`)
+                : pick(`Account & ${getCloudSyncLabel(lang)}`, `Compte et ${getCloudSyncLabel(lang)}`, `账户与${getCloudSyncLabel(lang)}`);
 
               return (
               <button
@@ -884,11 +903,11 @@ export const Header: React.FC<HeaderProps> = ({
 
                 <div className="hidden lg:flex flex-col text-left">
                   <span className="text-[11px] font-bold leading-none truncate max-w-[85px] text-white">
-                    {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, isFr)}
+                    {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, lang)}
                   </span>
                   <span className="text-[9px] text-emerald-400 flex items-center gap-0.5 mt-0.5">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
-                    {getCloudSyncLabel(isFr)}
+                    {getCloudSyncLabel(lang)}
                   </span>
                 </div>
                 <ChevronDown className="hidden sm:block w-3 h-3 text-emerald-400 shrink-0 ml-0.5" />
@@ -898,7 +917,7 @@ export const Header: React.FC<HeaderProps> = ({
               <div
                 className="h-8 sm:h-10 w-20 sm:w-36 rounded-xl bg-white/10 border border-white/15 animate-pulse"
                 aria-busy="true"
-                aria-label={isFr ? 'Vérification du compte…' : 'Checking account…'}
+                aria-label={pick('Checking account…', 'Vérification du compte…', '正在验证账户…')}
               />
             ) : (
               /* Single Combined Guest Action: Gold Log In / Create Account Button */
@@ -913,11 +932,15 @@ export const Header: React.FC<HeaderProps> = ({
                   }
                 }}
                 className="h-8 sm:h-9 px-2 md:px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-95 text-purple-950 font-black text-[11px] sm:text-xs flex items-center gap-1.5 shadow-md shadow-amber-400/25 transition-all cursor-pointer shrink-0"
-                title={isFr ? 'Se connecter ou créer un compte gratuit (inclut un essai Platinum de 7 jours)' : 'Log in or create your free account (includes 7-day Platinum trial)'}
+                title={pick(
+                  'Log in or create your free account (includes 7-day Platinum trial)',
+                  'Se connecter ou créer un compte gratuit (inclut un essai Platinum de 7 jours)',
+                  '登录或创建免费账户（含 7 天免费 Platinum 试用）'
+                )}
               >
                 <Sparkles className="hidden md:block w-3.5 h-3.5 text-purple-900 shrink-0" />
-                <span className="md:hidden whitespace-nowrap">{isFr ? 'Connexion' : 'Log In'}</span>
-                <span className="hidden md:inline whitespace-nowrap">{isFr ? 'Se connecter / Créer un compte' : 'Log In / Create Account'}</span>
+                <span className="md:hidden whitespace-nowrap">{pick('Log In', 'Connexion', '登录')}</span>
+                <span className="hidden md:inline whitespace-nowrap">{pick('Log In / Create Account', 'Se connecter / Créer un compte', '登录 / 创建账户')}</span>
               </button>
             )}
 
@@ -934,8 +957,8 @@ export const Header: React.FC<HeaderProps> = ({
                         user?.email ||
                         cachedUser?.email ||
                         (user?.providerData?.some((p) => p.providerId === 'google.com')
-                          ? (isFr ? 'Compte Google' : 'Google Account')
-                          : (isFr ? 'Compte' : 'Account'))
+                          ? pick('Google Account', 'Compte Google', 'Google 账户')
+                          : pick('Account', 'Compte', '账户'))
                       }
                       className="w-11 h-11 rounded-full border-2 border-emerald-400 object-cover"
                     />
@@ -946,7 +969,7 @@ export const Header: React.FC<HeaderProps> = ({
                   )}
                   <div className="min-w-0 flex-1">
                     <p className="text-xs font-bold text-slate-900 dark:text-white truncate">
-                      {user?.displayName || cachedUser?.displayName || (isFr ? 'Voyageur' : 'Traveler')}
+                      {user?.displayName || cachedUser?.displayName || pick('Traveler', 'Voyageur', '旅客')}
                     </p>
                     <p className="text-[11px] text-slate-400 truncate">
                       {user?.email || cachedUser?.email}
@@ -954,12 +977,12 @@ export const Header: React.FC<HeaderProps> = ({
                     {!user || user.emailVerified ? (
                       <span className="inline-flex items-center gap-1 mt-1 text-[10px] font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 rounded-md">
                         <CheckCircle className="w-3 h-3 text-emerald-500" />
-                        {isFr ? 'Compte actif' : 'Account Active'}
+                        {pick('Account Active', 'Compte actif', '账户已激活')}
                       </span>
                     ) : (
                       <div className="mt-1 flex items-center gap-1.5 flex-wrap">
                         <span className="inline-flex items-center gap-1 text-[10px] font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/60 px-2 py-0.5 rounded-md">
-                          {isFr ? 'Vérifier le courriel' : 'Verify email'}
+                          {pick('Verify email', 'Vérifier le courriel', '请验证邮箱')}
                         </span>
                         <button
                           type="button"
@@ -972,7 +995,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="text-[10px] text-purple-700 dark:text-purple-300 hover:underline font-bold cursor-pointer"
                         >
-                          {resentVerification ? (isFr ? 'Lien envoyé !' : 'Link Sent!') : (isFr ? 'Renvoyer le lien' : 'Resend link')}
+                          {resentVerification ? pick('Link Sent!', 'Lien envoyé !', '已发送链接！') : pick('Resend link', 'Renvoyer le lien', '重发验证邮件')}
                         </button>
                       </div>
                     )}
@@ -982,8 +1005,8 @@ export const Header: React.FC<HeaderProps> = ({
                     type="button"
                     onClick={() => setUserMenuOpen(false)}
                     className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 self-start"
-                    aria-label={isFr ? 'Fermer le menu' : 'Close menu'}
-                    title={isFr ? 'Fermer' : 'Close'}
+                    aria-label={pick('Close menu', 'Fermer le menu', '关闭菜单')}
+                    title={pick('Close', 'Fermer', '关闭')}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -994,15 +1017,15 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                       <Crown className={`w-4 h-4 ${isPro ? 'fill-amber-400 text-amber-500' : 'text-slate-400'}`} />
-                      {isFr ? 'Forfait' : 'Subscription Plan'}
+                      {pick('Subscription Plan', 'Forfait', '当前订阅方案')}
                     </span>
                     {isPro ? (
                       <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2 py-0.5 rounded-full">
-                        {tier} ({isFr ? (billingCycle === 'yearly' ? 'annuel' : 'mensuel') : billingCycle})
+                        {tier} ({billingCycle === 'yearly' ? pick('yearly', 'annuel', '年付') : pick('monthly', 'mensuel', '月付')})
                       </span>
                     ) : (
                       <span className="text-[10px] font-bold text-slate-500 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-full">
-                        {isFr ? 'Forfait Free' : 'Free Plan'}
+                        {pick('Free Plan', 'Forfait Free', 'Free 免费版')}
                       </span>
                     )}
                   </div>
@@ -1012,12 +1035,14 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 font-bold text-amber-900 dark:text-amber-200 text-[11px]">
                           <Crown className="w-3.5 h-3.5 fill-amber-400 text-amber-500" />
-                          <span>{isFr ? `Essai Platinum · ${trialTimeLeftText}` : `Platinum trial · ${trialTimeLeftText}`}</span>
+                          <span>{pick(`Platinum trial · ${trialTimeLeftText}`, `Essai Platinum · ${trialTimeLeftText}`, `Platinum 试用 · ${trialTimeLeftText}`)}</span>
                         </div>
                         <p className="text-[10px] text-amber-800/90 dark:text-amber-300/90 leading-snug">
-                          {isFr
-                            ? 'Revient automatiquement au forfait Free le 7e jour. Sans carte, sans frais.'
-                            : 'Returns to Free automatically on day 7. No card, no charge.'}
+                          {pick(
+                            'Returns to Free automatically on day 7. No card, no charge.',
+                            'Revient automatiquement au forfait Free le 7e jour. Sans carte, sans frais.',
+                            '第 7 天结束后将自动降回 Free 免费版。无需信用卡，不会扣费。'
+                          )}
                         </p>
                       </div>
                       <button
@@ -1029,7 +1054,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="w-full h-7.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
-                        <span>{isFr ? 'Voir les forfaits' : 'Plans'}</span>
+                        <span>{pick('Plans', 'Voir les forfaits', '查看方案')}</span>
                       </button>
                     </div>
                   ) : isReferralPlatinumActive ? (
@@ -1037,12 +1062,14 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 font-bold text-fuchsia-900 dark:text-fuchsia-200 text-[11px]">
                           <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                          <span>{isFr ? `Platinum parrainage · ${referralTimeLeftText}` : `Referral Platinum · ${referralTimeLeftText}`}</span>
+                          <span>{pick(`Referral Platinum · ${referralTimeLeftText}`, `Platinum parrainage · ${referralTimeLeftText}`, `推荐赠 Platinum · ${referralTimeLeftText}`)}</span>
                         </div>
                         <p className="text-[10px] text-fuchsia-800/90 dark:text-fuchsia-300/90 leading-snug">
-                          {isFr
-                            ? '1 mois gratuit de Platinum débloqué par parrainage. Sans carte, sans frais.'
-                            : '1 Month Free Platinum unlocked via referral. No card, no charge.'}
+                          {pick(
+                            '1 Month Free Platinum unlocked via referral. No card, no charge.',
+                            '1 mois gratuit de Platinum débloqué par parrainage. Sans carte, sans frais.',
+                            '已通过推荐有礼解锁 1 个月免费 Platinum。无需信用卡，不会扣费。'
+                          )}
                         </p>
                       </div>
                       <button
@@ -1054,30 +1081,36 @@ export const Header: React.FC<HeaderProps> = ({
                         className="w-full h-7.5 rounded-lg bg-purple-600 hover:bg-purple-700 text-white font-bold text-[11px] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
                         <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
-                        <span>{isFr ? 'Voir les forfaits' : 'Plans'}</span>
+                        <span>{pick('Plans', 'Voir les forfaits', '查看方案')}</span>
                       </button>
                     </div>
                   ) : isPro ? (
                     <div className="p-2 rounded-xl bg-amber-50/50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 text-xs">
                       <p className="font-semibold text-amber-950 dark:text-amber-200 text-[11px]">
-                        {isFr
-                          ? tier === 'SILVER'
-                            ? 'Silver : 1 voyageur · 2 voyages actifs · Bagages illimités'
-                            : tier === 'GOLD'
-                              ? 'Gold : 2 voyageurs · Voyages illimités · Synchro infonuagique'
-                              : 'Platinum : Voyageurs et voyages illimités · Partage familial'
-                          : tier === 'SILVER'
+                        {pick(
+                          tier === 'SILVER'
                             ? 'Silver: 1 Traveler · 2 Active Trips · Unlimited Bags'
                             : tier === 'GOLD'
                               ? 'Gold: 2 Travelers · Unlimited Trips · Cloud Sync'
-                              : 'Platinum: Unlimited Travelers & Trips · Family Sharing'}
+                              : 'Platinum: Unlimited Travelers & Trips · Family Sharing',
+                          tier === 'SILVER'
+                            ? 'Silver : 1 voyageur · 2 voyages actifs · Bagages illimités'
+                            : tier === 'GOLD'
+                              ? 'Gold : 2 voyageurs · Voyages illimités · Synchro infonuagique'
+                              : 'Platinum : Voyageurs et voyages illimités · Partage familial',
+                          tier === 'SILVER'
+                            ? 'Silver：1 位旅客 · 2 个进行中行程 · 行李件数不限'
+                            : tier === 'GOLD'
+                              ? 'Gold：2 位旅客 · 行程不限 · 个人及双人云端同步'
+                              : 'Platinum：旅客与行程均不限 · 家庭成员共享'
+                        )}
                       </p>
                       <p className="text-[10px] text-amber-800/80 dark:text-amber-300/80 mt-0.5">
                         {tier === 'SILVER'
-                          ? (billingCycle === 'yearly' ? (isFr ? '19,99 $ CA/an' : 'CA$19.99/year') : (isFr ? '1,99 $ CA/mois' : 'CA$1.99/month'))
+                          ? (billingCycle === 'yearly' ? pick('CA$19.99/year', '19,99 $ CA/an', 'CA$19.99/年') : pick('CA$1.99/month', '1,99 $ CA/mois', 'CA$1.99/月'))
                           : tier === 'GOLD'
-                            ? (billingCycle === 'yearly' ? (isFr ? '29,99 $ CA/an' : 'CA$29.99/year') : (isFr ? '3,99 $ CA/mois' : 'CA$3.99/month'))
-                            : (billingCycle === 'yearly' ? (isFr ? '39,99 $ CA/an' : 'CA$39.99/year') : (isFr ? '4,99 $ CA/mois' : 'CA$4.99/month'))} · {isFr ? 'Renouvellement automatique' : 'Renews automatically'}
+                            ? (billingCycle === 'yearly' ? pick('CA$29.99/year', '29,99 $ CA/an', 'CA$29.99/年') : pick('CA$3.99/month', '3,99 $ CA/mois', 'CA$3.99/月'))
+                            : (billingCycle === 'yearly' ? pick('CA$39.99/year', '39,99 $ CA/an', 'CA$39.99/年') : pick('CA$4.99/month', '4,99 $ CA/mois', 'CA$4.99/月'))} · {pick('Renews automatically', 'Renouvellement automatique', '到期自动续费')}
                       </p>
                       <div className="mt-2 flex flex-wrap items-center justify-end gap-2">
                         {isPaidUpgradable && (
@@ -1090,7 +1123,7 @@ export const Header: React.FC<HeaderProps> = ({
                             className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition-colors cursor-pointer"
                           >
                             <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
-                            <span>{isFr ? 'Mettre à niveau' : 'Upgrade'}</span>
+                            <span>{pick('Upgrade', 'Mettre à niveau', '升级方案')}</span>
                           </button>
                         )}
                         {canManageStripePortal ? (
@@ -1103,8 +1136,8 @@ export const Header: React.FC<HeaderProps> = ({
                             <CreditCard className="w-3 h-3" />
                             <span>
                               {portalLoading
-                                ? (isFr ? 'Ouverture...' : 'Opening...')
-                                : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                                ? pick('Opening...', 'Ouverture...', '正在打开…')
+                                : pick('Manage subscription', 'Gérer l’abonnement', '管理订阅')}
                             </span>
                           </button>
                         ) : manualLicenseKey && !isMasterKey ? (
@@ -1118,14 +1151,14 @@ export const Header: React.FC<HeaderProps> = ({
                                 }}
                                 className="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-600 text-white hover:bg-rose-700 cursor-pointer"
                               >
-                                {isFr ? 'Confirmer l’annulation' : 'Confirm Cancel'}
+                                {pick('Confirm Cancel', 'Confirmer l’annulation', '确认取消')}
                               </button>
                               <button
                                 type="button"
                                 onClick={() => setShowCancelSubConfirm(false)}
                                 className="text-[10px] font-bold text-slate-600 dark:text-slate-300 hover:underline cursor-pointer"
                               >
-                                {isFr ? 'Conserver' : 'Keep Plan'}
+                                {pick('Keep Plan', 'Conserver', '保留方案')}
                               </button>
                             </div>
                           ) : (
@@ -1134,7 +1167,7 @@ export const Header: React.FC<HeaderProps> = ({
                               onClick={() => setShowCancelSubConfirm(true)}
                               className="text-[10px] text-rose-500 hover:underline cursor-pointer"
                             >
-                              {isFr ? 'Annuler l’abonnement' : 'Cancel Subscription'}
+                              {pick('Cancel Subscription', 'Annuler l’abonnement', '取消订阅')}
                             </button>
                           )
                         ) : (
@@ -1147,7 +1180,7 @@ export const Header: React.FC<HeaderProps> = ({
                             className="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-purple-600 hover:bg-purple-700 text-white transition-colors cursor-pointer"
                           >
                             <Crown className="w-3 h-3 fill-amber-300 text-amber-300" />
-                            <span>{isFr ? 'Voir les forfaits' : 'Plans'}</span>
+                            <span>{pick('Plans', 'Voir les forfaits', '查看方案')}</span>
                           </button>
                         )}
                       </div>
@@ -1160,7 +1193,9 @@ export const Header: React.FC<HeaderProps> = ({
                   ) : (
                     <div className="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 text-xs space-y-2">
                       <p className="text-[11px] text-purple-900 dark:text-purple-200 leading-snug">
-                        {isFr ? (
+                        {isZh ? (
+                          <>Free 免费版支持 <strong>1 位旅客</strong>、<strong>1 个进行中行程</strong>及最多 <strong>2 件行李</strong>。</>
+                        ) : isFr ? (
                           <>Le forfait Free inclut <strong>1 voyageur</strong>, <strong>1 voyage actif</strong> et jusqu’à <strong>2 bagages</strong>.</>
                         ) : (
                           <>Free Plan allows <strong>1 traveler</strong>, <strong>1 active trip</strong>, and up to <strong>2 bags</strong>.</>
@@ -1175,7 +1210,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="w-full h-8 rounded-lg bg-gradient-to-r from-purple-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm hover:from-purple-700 cursor-pointer"
                       >
                         <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
-                        <span>{isFr ? 'Voir les forfaits (dès 1,99 $ CA/mois)' : 'Plans (from CA$1.99/mo)'}</span>
+                        <span>{pick('Plans (from CA$1.99/mo)', 'Voir les forfaits (dès 1,99 $ CA/mois)', '查看方案（低至 CA$1.99/月起）')}</span>
                       </button>
                     </div>
                   )}
@@ -1186,29 +1221,31 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="flex items-center justify-between text-xs">
                     <span className="font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
                       <Cloud className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                      {getCloudSyncLabel(isFr)}
+                      {getCloudSyncLabel(lang)}
                     </span>
                     <span className={`text-[11px] font-bold ${
                       cloudSyncStatus === 'synced' ? 'text-emerald-600 dark:text-emerald-400' :
                       cloudSyncStatus === 'syncing' ? 'text-purple-600 dark:text-purple-400' :
                       'text-rose-600 dark:text-rose-400'
                     }`}>
-                      {getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, isFr)}
+                      {getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, lang)}
                     </span>
                   </div>
 
                   <div className="rounded-xl bg-purple-50/60 dark:bg-purple-950/30 p-2 flex items-start gap-2 border border-purple-100 dark:border-purple-900/40">
                     <Smartphone className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                      {isFr
-                        ? 'Synchronisé sur votre téléphone et ordinateur pendant vos déplacements.'
-                        : 'Synced across your phone and laptop when traveling.'}
+                      {pick(
+                        'Synced across your phone and laptop when traveling.',
+                        'Synchronisé sur votre téléphone et ordinateur pendant vos déplacements.',
+                        '旅途中手机与电脑实时云端同步。'
+                      )}
                     </p>
                   </div>
 
                   {lastSyncedAt && (
                     <p className="text-[10px] text-slate-400 text-right">
-                      {isFr ? 'Dernière synchro :' : 'Last synced:'} {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                      {pick('Last synced:', 'Dernière synchro :', '上次同步：')} {lastSyncedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </p>
                   )}
                 </div>
@@ -1221,7 +1258,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="flex-1 h-9 rounded-xl border border-purple-200 dark:border-purple-800 bg-purple-50/50 dark:bg-purple-950/40 hover:bg-purple-100 text-purple-900 dark:text-purple-200 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isManualSyncing ? 'animate-spin' : ''}`} />
-                    <span>{isFr ? 'Synchroniser' : 'Sync Now'}</span>
+                    <span>{pick('Sync Now', 'Synchroniser', '立即同步')}</span>
                   </button>
 
                   <button
@@ -1232,7 +1269,7 @@ export const Header: React.FC<HeaderProps> = ({
                     className="h-9 px-3 rounded-xl border border-rose-200 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/30 hover:bg-rose-100 text-rose-700 dark:text-rose-300 text-xs font-semibold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                   >
                     <LogOut className="w-3.5 h-3.5 text-rose-500" />
-                    <span>{isFr ? 'Déconnexion' : 'Sign Out'}</span>
+                    <span>{pick('Sign Out', 'Déconnexion', '退出登录')}</span>
                   </button>
                 </div>
               </div>
@@ -1252,8 +1289,8 @@ export const Header: React.FC<HeaderProps> = ({
                 setWhyMenuOpen(false);
               }}
               className="relative w-8 sm:w-10 h-8 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
-              aria-label={isFr ? 'Paramètres' : 'Settings'}
-              title={isFr ? 'Paramètres et préférences' : 'Settings & Preferences'}
+              aria-label={pick('Settings', 'Paramètres', '设置')}
+              title={pick('Settings & Preferences', 'Paramètres et préférences', '设置与偏好')}
             >
               <Settings className="w-4 h-4 text-white" />
               {incomingInvitesCount > 0 && (
@@ -1268,18 +1305,18 @@ export const Header: React.FC<HeaderProps> = ({
                 <div className="px-3.5 py-1.5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between sticky top-0 bg-white dark:bg-slate-900 z-10">
                   <div>
                     <p className="text-xs font-bold text-slate-900 dark:text-white">
-                      {isFr ? 'Préférences et paramètres' : 'Preferences & Settings'}
+                      {pick('Preferences & Settings', 'Préférences et paramètres', '偏好与设置')}
                     </p>
                     <p className="text-[11px] text-slate-400">
-                      {isFr ? 'Paramètres de GateReady.ca' : 'Settings for GateReady.ca'}
+                      {pick('Settings for GateReady.ca', 'Paramètres de GateReady.ca', 'GateReady.ca 应用设置')}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => setSettingsOpen(false)}
                     className="w-7 h-7 rounded-full bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-750 text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                    aria-label={isFr ? 'Fermer les paramètres' : 'Close settings'}
-                    title={isFr ? 'Fermer' : 'Close'}
+                    aria-label={pick('Close settings', 'Fermer les paramètres', '关闭设置')}
+                    title={pick('Close', 'Fermer', '关闭')}
                   >
                     <X className="w-4 h-4" />
                   </button>
@@ -1295,10 +1332,10 @@ export const Header: React.FC<HeaderProps> = ({
                         </div>
                         <div className="min-w-0">
                           <p className="text-xs font-black text-slate-900 dark:text-white">
-                            {isFr ? 'Mode invité actif' : "You're browsing as a guest"}
+                            {pick("You're browsing as a guest", 'Mode invité actif', '当前以访客身份浏览')}
                           </p>
                           <p className="text-[10px] text-purple-700 dark:text-purple-300">
-                            {isFr ? 'Listes enregistrées localement · Non sauvegardées dans le nuage' : 'Lists saved locally · Not backed up to cloud'}
+                            {pick('Lists saved locally · Not backed up to cloud', 'Listes enregistrées localement · Non sauvegardées dans le nuage', '清单仅保存在本地 · 尚未云端备份')}
                           </p>
                         </div>
                       </div>
@@ -1316,17 +1353,17 @@ export const Header: React.FC<HeaderProps> = ({
                         className="w-full h-8 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
                       >
                         <Cloud className="w-3.5 h-3.5 text-purple-200" />
-                        <span>{isFr ? 'Se connecter / Créer un compte' : 'Sign in / Create free account'}</span>
+                        <span>{pick('Sign in / Create free account', 'Se connecter / Créer un compte', '登录 / 创建免费账户')}</span>
                       </button>
 
                       {hasPendingReferralCode && (
                         <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-center justify-between">
                           <span className="font-bold flex items-center gap-1">
                             <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                            <span>{isFr ? 'Prime de parrainage :' : 'Referral Bonus Pending:'}</span>
+                            <span>{pick('Referral Bonus Pending:', 'Prime de parrainage :', '待领取推荐奖励：')}</span>
                           </span>
                           <span className="font-black text-purple-700 dark:text-purple-300">
-                            {isFr ? '1 mois Platinum' : '1 Mo Platinum'}
+                            {pick('1 Mo Platinum', '1 mois Platinum', '1 个月 Platinum')}
                           </span>
                         </div>
                       )}
@@ -1348,7 +1385,7 @@ export const Header: React.FC<HeaderProps> = ({
                           )}
                           <div className="min-w-0">
                             <p className="text-xs font-black text-slate-900 dark:text-white truncate">
-                              {user.displayName || (isFr ? 'Voyageur GateReady' : 'GateReady Traveler')}
+                              {user.displayName || pick('GateReady Traveler', 'Voyageur GateReady', 'GateReady 旅客')}
                             </p>
                             <p className="text-[10px] text-slate-500 dark:text-slate-400 truncate">
                               {user.email}
@@ -1364,7 +1401,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="h-7 px-2.5 rounded-lg border border-rose-200 dark:border-rose-900 text-rose-600 dark:text-rose-400 text-[11px] font-bold hover:bg-rose-50 dark:hover:bg-rose-950/40 transition-colors cursor-pointer shrink-0"
                         >
-                          {isFr ? 'Déconnexion' : 'Sign out'}
+                          {pick('Sign out', 'Déconnexion', '退出登录')}
                         </button>
                       </div>
 
@@ -1372,7 +1409,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 text-[11px] text-purple-700 dark:text-purple-300 flex items-center justify-between">
                           <span className="font-bold flex items-center gap-1">
                             <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                            <span>{isFr ? 'Parrainage Platinum :' : 'Referral Platinum:'}</span>
+                            <span>{pick('Referral Platinum:', 'Parrainage Platinum :', '推荐赠 Platinum：')}</span>
                           </span>
                           <span className="font-mono font-black text-amber-600 dark:text-amber-400">
                             ⏳ {referralTimeLeftText}
@@ -1384,7 +1421,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-center justify-between">
                           <span className="font-bold flex items-center gap-1">
                             <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                            <span>{isFr ? 'Essai de 7 jours :' : '7-Day Account Trial:'}</span>
+                            <span>{pick('7-Day Account Trial:', 'Essai de 7 jours :', '7 天账户试用：')}</span>
                           </span>
                           <span className="font-mono font-black text-purple-700 dark:text-purple-300">
                             ⏳ {trialTimeLeftText}
@@ -1400,13 +1437,13 @@ export const Header: React.FC<HeaderProps> = ({
                   <div className="relative rounded-xl overflow-hidden border border-purple-500/30 shadow-xs bg-slate-950">
                     <img 
                       src="/thumbnail.jpg" 
-                      alt={isFr ? 'GateReady.ca — Info transport et bagages' : 'GateReady.ca Transit & Baggage Intel'}
+                      alt={pick('GateReady.ca Transit & Baggage Intel', 'GateReady.ca — Info transport et bagages', 'GateReady.ca 出行与行李智库')}
                       className="w-full h-24 object-cover object-center"
                     />
                     <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/30 to-transparent flex items-end p-2">
                       <span className="text-[10px] font-bold text-white tracking-wide flex items-center gap-1.5 drop-shadow-sm">
                         <Sparkles className="w-3 h-3 text-fuchsia-400" />
-                        <span>{isFr ? 'GateReady.ca — Préparation au départ' : 'GateReady.ca Transit Intel'}</span>
+                        <span>{pick('GateReady.ca Transit Intel', 'GateReady.ca — Préparation au départ', 'GateReady.ca 登机打包智库')}</span>
                       </span>
                     </div>
                   </div>
@@ -1421,10 +1458,10 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                          {isFr ? 'Visite guidée vidéo' : 'Video Walkthrough Tour'}
+                          {pick('Video Walkthrough Tour', 'Visite guidée vidéo', '视频功能导览')}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          {isFr ? 'Fonctionnement et guide des outils' : 'How Gate Ready works & feature guide'}
+                          {pick('How Gate Ready works & feature guide', 'Fonctionnement et guide des outils', '快速了解工作流程与核心工具')}
                         </p>
                       </div>
                     </div>
@@ -1435,7 +1472,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
                     >
-                      {isFr ? 'Voir' : 'Watch'}
+                      {pick('Watch', 'Voir', '观看')}
                     </button>
                   </div>
                 )}
@@ -1446,7 +1483,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <Cloud className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                     <div className="min-w-0">
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {getCloudSyncLabel(isFr)}
+                        {getCloudSyncLabel(lang)}
                       </p>
                       <p className={`text-[10px] font-bold truncate ${
                         cloudSyncStatus === 'synced' ? 'text-emerald-600 dark:text-emerald-400' :
@@ -1454,7 +1491,7 @@ export const Header: React.FC<HeaderProps> = ({
                         cloudSyncStatus === 'offline' ? 'text-rose-600 dark:text-rose-400' :
                         'text-slate-500 dark:text-slate-400'
                       }`}>
-                        {getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, isFr)}
+                        {getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, lang)}
                       </p>
                     </div>
                   </div>
@@ -1466,7 +1503,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer shrink-0 flex items-center gap-1"
                     >
                       <RefreshCw className={`w-3 h-3 ${isManualSyncing ? 'animate-spin' : ''}`} />
-                      <span>{isFr ? 'Synchroniser' : 'Sync'}</span>
+                      <span>{pick('Sync', 'Synchroniser', '同步')}</span>
                     </button>
                   ) : (
                     <button
@@ -1479,7 +1516,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white transition-colors cursor-pointer shrink-0"
                     >
-                      {isFr ? 'Connexion' : 'Sign in'}
+                      {pick('Sign in', 'Connexion', '登录')}
                     </button>
                   )}
                 </div>
@@ -1489,12 +1526,14 @@ export const Header: React.FC<HeaderProps> = ({
                     <CreditCard className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                     <div>
                       <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                        {isFr ? 'Portefeuille de voyage et fidélité' : 'Travel Wallet & Loyalty'}
+                        {pick('Travel Wallet & Loyalty', 'Portefeuille de voyage et fidélité', '旅行钱包与常旅客卡')}
                       </p>
                       <p className="text-[10px] text-slate-400">
                         {walletAccounts.length === 0 
-                          ? (isFr ? 'Numéros de fidélité, KTN, codes PNR' : 'Frequent flyer, KTN, PNR codes')
-                          : `${walletAccounts.length} ${isFr ? `enregistré${walletAccounts.length > 1 ? 's' : ''}` : 'saved'} · ${user ? getCloudSyncLabel(isFr) : getCloudSyncStatusLabel('guest', isFr)}`}
+                          ? pick('Frequent flyer, KTN, PNR codes', 'Numéros de fidélité, KTN, codes PNR', '常旅客号、KTN、PNR 预订码')
+                          : isZh
+                            ? `已保存 ${walletAccounts.length} 项 · ${user ? getCloudSyncLabel(lang) : getCloudSyncStatusLabel('guest', lang)}`
+                            : `${walletAccounts.length} ${isFr ? `enregistré${walletAccounts.length > 1 ? 's' : ''}` : 'saved'} · ${user ? getCloudSyncLabel(lang) : getCloudSyncStatusLabel('guest', lang)}`}
                       </p>
                     </div>
                   </div>
@@ -1505,7 +1544,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white transition-colors cursor-pointer"
                   >
-                    {isFr ? 'Ouvrir' : 'Open'}
+                    {pick('Open', 'Ouvrir', '打开')}
                   </button>
                 </div>
 
@@ -1518,32 +1557,42 @@ export const Header: React.FC<HeaderProps> = ({
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {isPro ? (
                             <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                              {isFr
-                                ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
-                                : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
+                              {pick(
+                                isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver',
+                                isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver',
+                                isMasterKey ? '至尊 VIP 通行证' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver'
+                              )}
                             </p>
                           ) : (
                             <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
-                              {isFr ? 'Forfait Free' : 'Free Plan'}
+                              {pick('Free Plan', 'Forfait Free', 'Free 免费版')}
                             </span>
                           )}
                         </div>
                         <p className="text-[10px] text-slate-400 mt-0.5">
-                          {isFr
-                            ? (tier === 'PLATINUM' || isMasterKey
-                                ? 'Voyageurs, bagages et voyages illimités · Partage familial'
-                                : tier === 'GOLD'
-                                ? `Jusqu’à 2 voyageurs · Bagages et voyages illimités · ${getCloudSyncLabel(true)}`
-                                : tier === 'SILVER'
-                                ? '1 voyageur · Bagages illimités · 2 voyages actifs'
-                                : '1 voyageur · Max 2 bagages · 1 voyage actif')
-                            : (tier === 'PLATINUM' || isMasterKey
-                                ? 'Unlimited travelers, bags & trips · Family sharing'
-                                : tier === 'GOLD'
-                                ? `Up to 2 travelers · Unlimited bags & trips · ${getCloudSyncLabel(false)}`
-                                : tier === 'SILVER'
-                                ? '1 traveler · Unlimited bags · 2 active trips'
-                                : '1 traveler · Up to 2 bags · 1 active trip')}
+                          {pick(
+                            tier === 'PLATINUM' || isMasterKey
+                              ? 'Unlimited travelers, bags & trips · Family sharing'
+                              : tier === 'GOLD'
+                              ? `Up to 2 travelers · Unlimited bags & trips · ${getCloudSyncLabel(lang)}`
+                              : tier === 'SILVER'
+                              ? '1 traveler · Unlimited bags · 2 active trips'
+                              : '1 traveler · Up to 2 bags · 1 active trip',
+                            tier === 'PLATINUM' || isMasterKey
+                              ? 'Voyageurs, bagages et voyages illimités · Partage familial'
+                              : tier === 'GOLD'
+                              ? `Jusqu’à 2 voyageurs · Bagages et voyages illimités · ${getCloudSyncLabel(lang)}`
+                              : tier === 'SILVER'
+                              ? '1 voyageur · Bagages illimités · 2 voyages actifs'
+                              : '1 voyageur · Max 2 bagages · 1 voyage actif',
+                            tier === 'PLATINUM' || isMasterKey
+                              ? '旅客、行李与行程均不限 · 家庭成员共享'
+                              : tier === 'GOLD'
+                              ? `最多 2 位旅客 · 行李与行程不限 · ${getCloudSyncLabel(lang)}`
+                              : tier === 'SILVER'
+                              ? '1 位旅客 · 行李件数不限 · 2 个进行中行程'
+                              : '1 位旅客 · 最多 2 件行李 · 1 个进行中行程'
+                          )}
                         </p>
                       </div>
                     </div>
@@ -1557,7 +1606,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold transition-colors cursor-pointer bg-purple-600 hover:bg-purple-700 text-white shrink-0"
                         >
-                          {isPaidUpgradable ? (isFr ? 'Mettre à niveau' : 'Upgrade') : (isFr ? 'Forfaits' : 'Plans')}
+                          {isPaidUpgradable ? pick('Upgrade', 'Mettre à niveau', '升级方案') : pick('Plans', 'Forfaits', '查看方案')}
                         </button>
                       )}
                       {canManageStripePortal && (
@@ -1568,8 +1617,8 @@ export const Header: React.FC<HeaderProps> = ({
                           className="px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors cursor-pointer bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white shrink-0"
                         >
                           {portalLoading
-                            ? (isFr ? 'Ouverture...' : 'Opening...')
-                            : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                            ? pick('Opening...', 'Ouverture...', '正在打开…')
+                            : pick('Manage subscription', 'Gérer l’abonnement', '管理订阅')}
                         </button>
                       )}
                     </div>
@@ -1588,12 +1637,12 @@ export const Header: React.FC<HeaderProps> = ({
                       <Key className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />
                       <div>
                         <p className="text-xs font-semibold text-slate-800 dark:text-slate-200">
-                          {isFr ? 'Clé de licence Silver+' : 'Silver+ License Key'}
+                          {pick('Silver+ License Key', 'Clé de licence Silver+', 'Silver+ 授权密钥')}
                         </p>
                         <p className="text-[10px] text-slate-400">
                           {manualLicenseKey
-                            ? (isFr ? `Active : ${manualLicenseKey}` : `Active: ${manualLicenseKey}`)
-                            : (isFr ? 'Utiliser une clé Silver+' : 'Redeem a Silver+ key')}
+                            ? pick(`Active: ${manualLicenseKey}`, `Active : ${manualLicenseKey}`, `已激活：${manualLicenseKey}`)
+                            : pick('Redeem a Silver+ key', 'Utiliser une clé Silver+', '兑换 Silver+ 密钥')}
                         </p>
                       </div>
                     </div>
@@ -1604,12 +1653,12 @@ export const Header: React.FC<HeaderProps> = ({
                           removeLicenseKey();
                           setLicenseFeedback({
                             type: 'success',
-                            message: isFr ? 'Clé de licence retirée.' : 'License key removed.'
+                            message: pick('License key removed.', 'Clé de licence retirée.', '授权密钥已移除。')
                           });
                         }}
                         className="text-[10px] font-bold text-rose-500 hover:text-rose-600 hover:underline cursor-pointer"
                       >
-                        {isFr ? 'Retirer' : 'Remove'}
+                        {pick('Remove', 'Retirer', '移除')}
                       </button>
                     ) : (
                       <button
@@ -1619,7 +1668,7 @@ export const Header: React.FC<HeaderProps> = ({
                         }}
                         className="text-[10px] font-bold text-purple-600 dark:text-purple-400 hover:underline cursor-pointer"
                       >
-                        {showLicenseField ? (isFr ? 'Annuler' : 'Cancel') : (isFr ? 'Saisir une clé' : 'Enter Key')}
+                        {showLicenseField ? pick('Cancel', 'Annuler', '取消') : pick('Enter Key', 'Saisir une clé', '输入密钥')}
                       </button>
                     )}
                   </div>
@@ -1630,18 +1679,20 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="min-w-0 pr-2">
                         <span className="flex items-center gap-1.5 font-bold truncate">
                           <CheckCircle className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                          <span className="truncate">{isFr ? 'Clé :' : 'Key:'} {manualLicenseKey}</span>
+                          <span className="truncate">{pick('Key:', 'Clé :', '密钥：')} {manualLicenseKey}</span>
                         </span>
                         {subscriptionExpiresAt && !isMasterKey && (
                           <span className="text-[10px] text-emerald-700/80 dark:text-emerald-300/80 ml-5 block">
-                            {isFr ? 'Expire le :' : 'Expires:'} {new Date(subscriptionExpiresAt).toLocaleDateString(isFr ? 'fr-CA' : undefined)}
+                            {pick('Expires:', 'Expire le :', '到期时间：')} {new Date(subscriptionExpiresAt).toLocaleDateString(isZh ? 'zh-CN' : isFr ? 'fr-CA' : undefined)}
                           </span>
                         )}
                       </div>
                       <span className="text-[9px] font-black uppercase tracking-wider bg-emerald-200 dark:bg-emerald-900 text-emerald-950 dark:text-emerald-100 px-1.5 py-0.5 rounded-md shrink-0">
-                        {isFr
-                          ? (isMasterKey ? 'VIP Maître' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver 1 mois')
-                          : (isMasterKey ? 'Master VIP' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver 1-Month')}
+                        {pick(
+                          isMasterKey ? 'Master VIP' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver 1-Month',
+                          isMasterKey ? 'VIP Maître' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver 1 mois',
+                          isMasterKey ? '至尊 VIP' : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver 1 个月'
+                        )}
                       </span>
                     </div>
                   )}
@@ -1672,14 +1723,14 @@ export const Header: React.FC<HeaderProps> = ({
                             setLicenseInput(e.target.value);
                             setLicenseFeedback(null);
                           }}
-                          placeholder={isFr ? 'Saisir la clé de licence' : 'Enter license key'}
+                          placeholder={pick('Enter license key', 'Saisir la clé de licence', '输入授权密钥')}
                           className="flex-1 h-8 px-2.5 text-xs uppercase tracking-wider font-bold rounded-lg border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white focus:outline-hidden"
                         />
                         <button
                           type="submit"
                           className="h-8 px-3 rounded-lg bg-purple-600 hover:bg-purple-700 active:scale-95 text-white font-bold text-xs shadow-xs cursor-pointer transition-all"
                         >
-                          {isFr ? 'Appliquer' : 'Apply'}
+                          {pick('Apply', 'Appliquer', '应用')}
                         </button>
                       </div>
                     </form>
@@ -1704,12 +1755,14 @@ export const Header: React.FC<HeaderProps> = ({
                     <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     <div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                        {isFr ? 'Unité de poids' : 'Weight Unit'}
+                        {pick('Weight Unit', 'Unité de poids', '重量单位')}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {isFr
-                          ? `Actuel : ${weightUnit === 'LBS' ? 'Livres (lb)' : 'Kilogrammes (kg)'}`
-                          : `Currently: ${weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}`}
+                        {pick(
+                          `Currently: ${weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}`,
+                          `Actuel : ${weightUnit === 'LBS' ? 'Livres (lb)' : 'Kilogrammes (kg)'}`,
+                          `当前：${weightUnit === 'LBS' ? '磅 (lb)' : '千克 (kg)'}`
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1717,9 +1770,11 @@ export const Header: React.FC<HeaderProps> = ({
                     onClick={toggleWeightUnit}
                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer"
                   >
-                    {isFr
-                      ? (weightUnit === 'LBS' ? 'Passer en kg' : 'Passer en lb')
-                      : (weightUnit === 'LBS' ? 'Switch to KG' : 'Switch to LBS')}
+                    {pick(
+                      weightUnit === 'LBS' ? 'Switch to KG' : 'Switch to LBS',
+                      weightUnit === 'LBS' ? 'Passer en kg' : 'Passer en lb',
+                      weightUnit === 'LBS' ? '切换为 kg' : '切换为 lb'
+                    )}
                   </button>
                 </div>
 
@@ -1729,12 +1784,14 @@ export const Header: React.FC<HeaderProps> = ({
                     <Thermometer className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     <div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                        {isFr ? 'Unité de température' : 'Temperature Unit'}
+                        {pick('Temperature Unit', 'Unité de température', '温度单位')}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {isFr
-                          ? `Actuel : ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`
-                          : `Currently: ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`}
+                        {pick(
+                          `Currently: ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`,
+                          `Actuel : ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`,
+                          `当前：${tempUnit === 'F' ? '华氏度 (°F)' : '摄氏度 (°C)'}`
+                        )}
                       </p>
                     </div>
                   </div>
@@ -1742,9 +1799,11 @@ export const Header: React.FC<HeaderProps> = ({
                     onClick={toggleTempUnit}
                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer"
                   >
-                    {isFr
-                      ? (tempUnit === 'F' ? 'Passer en °C' : 'Passer en °F')
-                      : (tempUnit === 'F' ? 'Switch to °C' : 'Switch to °F')}
+                    {pick(
+                      tempUnit === 'F' ? 'Switch to °C' : 'Switch to °F',
+                      tempUnit === 'F' ? 'Passer en °C' : 'Passer en °F',
+                      tempUnit === 'F' ? '切换为 °C' : '切换为 °F'
+                    )}
                   </button>
                 </div>
 
@@ -1758,10 +1817,10 @@ export const Header: React.FC<HeaderProps> = ({
                     )}
                     <div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                        {isFr ? 'Apparence' : 'Appearance'}
+                        {pick('Appearance', 'Apparence', '界面外观')}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {isFr ? (isDarkMode ? 'Thème sombre' : 'Thème clair') : (isDarkMode ? 'Dark theme' : 'Light theme')}
+                        {pick(isDarkMode ? 'Dark theme' : 'Light theme', isDarkMode ? 'Thème sombre' : 'Thème clair', isDarkMode ? '深色模式' : '浅色模式')}
                       </p>
                     </div>
                   </div>
@@ -1784,10 +1843,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Gift className="w-4 h-4 text-fuchsia-500" />
                       <div>
                         <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                          {isFr ? 'Parrainer un ami' : 'Refer a Friend'}
+                          {pick('Refer a Friend', 'Parrainer un ami', '推荐好友')}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          {isFr ? 'Obtenez 1 mois Platinum gratuit' : 'Get 1 Month Platinum Free'}
+                          {pick('Get 1 Month Platinum Free', 'Obtenez 1 mois Platinum gratuit', '双方各获 1 个月免费 Platinum')}
                         </p>
                       </div>
                     </div>
@@ -1799,7 +1858,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-300 hover:bg-fuchsia-100 dark:hover:bg-fuchsia-900 transition-colors cursor-pointer border border-fuchsia-200 dark:border-fuchsia-800/40"
                     >
-                      {isFr ? 'Inviter' : 'Invite & Earn'}
+                      {pick('Invite & Earn', 'Inviter', '邀请领取')}
                     </button>
                   </div>
                 )}
@@ -1810,7 +1869,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <Users className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                     <div>
                       <p className="text-xs font-medium text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                        <span>{isFr ? 'Compagnons et famille' : 'Companions & Family'}</span>
+                        <span>{pick('Companions & Family', 'Compagnons et famille', '同行旅伴与家人')}</span>
                         {incomingInvitesCount > 0 && (
                           <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-emerald-500 text-white">
                             {incomingInvitesCount}
@@ -1818,7 +1877,7 @@ export const Header: React.FC<HeaderProps> = ({
                         )}
                       </p>
                       <p className="text-[10px] text-slate-400">
-                        {isFr ? 'Invitations et voyages partagés' : 'Manage invites & shared trips'}
+                        {pick('Manage invites & shared trips', 'Invitations et voyages partagés', '管理共享邀请与同行行程')}
                       </p>
                     </div>
                   </div>
@@ -1830,7 +1889,7 @@ export const Header: React.FC<HeaderProps> = ({
                     }}
                     className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer border border-purple-200 dark:border-purple-800/40"
                   >
-                    {isFr ? 'Gérer' : 'Manage'}
+                    {pick('Manage', 'Gérer', '管理')}
                   </button>
                 </div>
 
@@ -1841,10 +1900,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Sparkles className="w-4 h-4 text-amber-500" />
                       <div>
                         <p className="text-xs font-medium text-slate-800 dark:text-slate-200">
-                          {isFr ? 'Guide de démarrage' : 'Onboarding Guide'}
+                          {pick('Onboarding Guide', 'Guide de démarrage', '新手引导')}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          {isFr ? 'Visite interactive en 5 étapes' : 'Interactive 5-step walkthrough'}
+                          {pick('Interactive 5-step walkthrough', 'Visite interactive en 5 étapes', '5 步交互式入门引导')}
                         </p>
                       </div>
                     </div>
@@ -1856,7 +1915,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900 transition-colors cursor-pointer border border-purple-200 dark:border-purple-800/40"
                     >
-                      {isFr ? 'Relancer' : 'Restart Tour'}
+                      {pick('Restart Tour', 'Relancer', '重新开始')}
                     </button>
                   </div>
                 )}
@@ -1864,7 +1923,7 @@ export const Header: React.FC<HeaderProps> = ({
                 {/* Product & Navigation (Crucial for mobile viewports <1280px) */}
                 <div className="py-1 border-b border-slate-100 dark:border-slate-800">
                   <div className="px-3.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    {isFr ? 'Produit et navigation' : 'Product & Navigation'}
+                    {pick('Product & Navigation', 'Produit et navigation', '功能与导航')}
                   </div>
                   {onOpenDashboard && (
                     <button
@@ -1877,10 +1936,10 @@ export const Header: React.FC<HeaderProps> = ({
                     >
                       <span className="flex items-center gap-2">
                         <LayoutDashboard className="w-3.5 h-3.5 text-amber-500" />
-                        {isFr ? 'Tableau de bord' : 'Travel Dashboard'}
+                        {pick('Travel Dashboard', 'Tableau de bord', '行程工作台')}
                       </span>
                       <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
-                        {isFr ? 'Accueil' : 'Home Base'}
+                        {pick('Home Base', 'Accueil', '主页')}
                       </span>
                     </button>
                   )}
@@ -1893,11 +1952,11 @@ export const Header: React.FC<HeaderProps> = ({
                       <span className="flex items-center gap-2">
                         <CreditCard className="w-3.5 h-3.5 text-emerald-500" />
                         {isPaidUpgradable
-                          ? (isFr ? 'Mettre à niveau le forfait' : 'Upgrade Plan')
-                          : (isFr ? 'Tarifs et forfaits' : 'Pricing & Plans')}
+                          ? pick('Upgrade Plan', 'Mettre à niveau le forfait', '升级方案')
+                          : pick('Pricing & Plans', 'Tarifs et forfaits', '方案与定价')}
                       </span>
                       <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                        {isFr ? 'dès 1,99 $ CA' : 'from CA$1.99'}
+                        {pick('from CA$1.99', 'dès 1,99 $ CA', 'CA$1.99 起')}
                       </span>
                     </a>
                   )}
@@ -1908,10 +1967,10 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <Zap className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      {isFr ? 'Comment ça fonctionne' : 'How It Works'}
+                      {pick('How It Works', 'Comment ça fonctionne', '工作原理')}
                     </span>
                     <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
-                      {isFr ? '5 étapes' : '5 Steps'}
+                      {pick('5 Steps', '5 étapes', '5 个步骤')}
                     </span>
                   </a>
                   <a
@@ -1921,16 +1980,16 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <HelpCircle className="w-3.5 h-3.5 text-indigo-500" />
-                      {isFr ? 'Foire aux questions' : 'Frequently Asked Questions'}
+                      {pick('Frequently Asked Questions', 'Foire aux questions', '常见问题解答')}
                     </span>
-                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">FAQ</span>
+                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">{pick('FAQ', 'FAQ', '问答')}</span>
                   </a>
                 </div>
 
                 {/* Travel Guides & Public Directory Tools */}
                 <div className="py-1 border-b border-slate-100 dark:border-slate-800">
                   <div className="px-3.5 py-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                    {isFr ? 'Guides et outils de voyage' : 'Travel Guides & Tools'}
+                    {pick('Travel Guides & Tools', 'Guides et outils de voyage', '出行指南与实用工具')}
                   </div>
                   <a
                     href={lPath('/airlines/')}
@@ -1938,10 +1997,10 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <Plane className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      {isFr ? '55 compagnies (+1 archivée)' : '55 Airlines (+1 Archived)'}
+                      {pick('55 Airlines (+1 Archived)', '55 compagnies (+1 archivée)', '55 家航司 (+1 归档)')}
                     </span>
                     <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
-                      {isFr ? 'Parcourir' : 'Browse'}
+                      {pick('Browse', 'Parcourir', '浏览')}
                     </span>
                   </a>
                   <a
@@ -1950,10 +2009,10 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <Scale className="w-3.5 h-3.5 text-amber-500" />
-                      {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
+                      {pick('Baggage Fee Calculator', 'Calculateur de frais de bagages', '行李费用计算器')}
                     </span>
                     <span className="text-[10px] font-bold text-amber-600 dark:text-amber-400">
-                      {isFr ? 'Calculer' : 'Calc'}
+                      {pick('Calc', 'Calculer', '计算')}
                     </span>
                   </a>
                   <a
@@ -1962,9 +2021,9 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <Luggage className="w-3.5 h-3.5 text-indigo-500" />
-                      {isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Luggage Guide'}
+                      {pick('Tare Weight Luggage Guide', 'Guide du poids à vide (tare)', '行李箱自重（皮重）指南')}
                     </span>
-                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">Guide</span>
+                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400">{pick('Guide', 'Guide', '指南')}</span>
                   </a>
                   <a
                     href={lPath('/entry-requirements')}
@@ -1972,10 +2031,10 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <CheckCircle className="w-3.5 h-3.5 text-emerald-500" />
-                      {isFr ? 'Conditions d’entrée officielles' : 'Official Entry Requirements'}
+                      {pick('Official Entry Requirements', 'Conditions d’entrée officielles', '官方入境签证要求')}
                     </span>
                     <span className="text-[10px] font-bold text-emerald-600 dark:text-emerald-400">
-                      {isFr ? 'Officiel' : 'Gov Info'}
+                      {pick('Gov Info', 'Officiel', '官方指引')}
                     </span>
                   </a>
                   <a
@@ -1984,10 +2043,10 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <Mail className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      {isFr ? 'Soutien / Contact' : 'Contact Support'}
+                      {pick('Contact Support', 'Soutien / Contact', '联系支持团队')}
                     </span>
                     <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
-                      {isFr ? 'Soutien' : 'Support'}
+                      {pick('Support', 'Soutien', '支持')}
                     </span>
                   </a>
                 </div>
@@ -2003,7 +2062,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <CheckCheck className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>{isFr ? 'Tout marquer emballé' : 'Mark All Items Packed'}</span>
+                      <span>{pick('Mark All Items Packed', 'Tout marquer emballé', '全部标记为已打包')}</span>
                     </button>
                     <button
                       onClick={() => {
@@ -2013,7 +2072,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full px-3.5 py-1.5 text-left text-xs font-medium text-slate-700 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 flex items-center gap-2 transition-colors cursor-pointer"
                     >
                       <RotateCcw className="w-3.5 h-3.5 text-slate-400" />
-                      <span>{isFr ? 'Tout décocher' : 'Uncheck All Items'}</span>
+                      <span>{pick('Uncheck All Items', 'Tout décocher', '全部取消勾选')}</span>
                     </button>
                   </div>
                 )}
@@ -2035,10 +2094,10 @@ export const Header: React.FC<HeaderProps> = ({
                           ? 'text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 cursor-pointer'
                           : 'text-slate-400 dark:text-slate-600 cursor-not-allowed opacity-50'
                       }`}
-                      title={currentTrip ? (isFr ? `Supprimer ${currentTrip.name}` : `Delete ${currentTrip.name}`) : (isFr ? 'Aucun voyage actif' : 'No active trip to delete')}
+                      title={currentTrip ? pick(`Delete ${currentTrip.name}`, `Supprimer ${currentTrip.name}`, `删除 ${currentTrip.name}`) : pick('No active trip to delete', 'Aucun voyage actif', '暂无可删除的当前行程')}
                     >
                       <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                      <span>{isFr ? 'Supprimer ce voyage' : 'Delete Current Trip'}</span>
+                      <span>{pick('Delete Current Trip', 'Supprimer ce voyage', '删除当前行程')}</span>
                     </button>
                   </div>
                 )}
@@ -2053,10 +2112,14 @@ export const Header: React.FC<HeaderProps> = ({
                         setSettingsOpen(false);
                       }}
                       className="w-full px-3 py-1.5 rounded-lg text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-2 transition-colors cursor-pointer"
-                      title={isFr ? 'Supprimer définitivement le compte et effacer les données infonuagiques' : 'Permanently delete account and erase all cloud data'}
+                      title={pick(
+                        'Permanently delete account and erase all cloud data',
+                        'Supprimer définitivement le compte et effacer les données infonuagiques',
+                        '永久注销账户并清除所有云端数据'
+                      )}
                     >
                       <Trash2 className="w-3.5 h-3.5 text-rose-500" />
-                      <span>{isFr ? 'Supprimer le compte et les données' : 'Delete Account & Erase Cloud Data'}</span>
+                      <span>{pick('Delete Account & Erase Cloud Data', 'Supprimer le compte et les données', '注销账户并清除云端数据')}</span>
                     </button>
                   </div>
                 )}
@@ -2074,7 +2137,7 @@ export const Header: React.FC<HeaderProps> = ({
               setUserMenuOpen(false);
             }}
             className="relative xl:hidden w-8 sm:w-10 h-8 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-0.5"
-            aria-label={mobileMenuOpen ? (isFr ? 'Fermer le menu' : 'Close navigation menu') : (isFr ? 'Ouvrir le menu' : 'Open navigation menu')}
+            aria-label={mobileMenuOpen ? pick('Close navigation menu', 'Fermer le menu', '关闭导航菜单') : pick('Open navigation menu', 'Ouvrir le menu', '打开导航菜单')}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? (
@@ -2100,14 +2163,14 @@ export const Header: React.FC<HeaderProps> = ({
                 className="inline-flex items-center gap-1 text-[11px] font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-fuchsia-300/40 min-h-[32px]"
               >
                 <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
-                <span className="truncate">{isFr ? 'Parrainage Platinum' : 'Referral Platinum'} · {referralTimeLeftText}</span>
+                <span className="truncate">{pick('Referral Platinum', 'Parrainage Platinum', '推荐赠 Platinum')} · {referralTimeLeftText}</span>
               </span>
             ) : isTrialActive ? (
               <span
                 className="inline-flex items-center gap-1.5 text-[11px] font-black bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40 min-h-[32px]"
               >
                 <Crown className="w-3.5 h-3.5 fill-amber-200 text-amber-200 shrink-0" />
-                <span className="truncate">{isFr ? 'Essai Platinum' : 'Platinum Trial'} · {trialTimeLeftText}</span>
+                <span className="truncate">{pick('Platinum Trial', 'Essai Platinum', 'Platinum 试用')} · {trialTimeLeftText}</span>
               </span>
             ) : (
               <button
@@ -2120,7 +2183,7 @@ export const Header: React.FC<HeaderProps> = ({
                 className="inline-flex items-center gap-1.5 text-[11px] font-black bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/50 cursor-pointer min-h-[32px]"
               >
                 <Gift className="w-3.5 h-3.5 text-amber-200 shrink-0" />
-                <span className="truncate">{isFr ? 'Réclamer 1 mois Platinum' : 'Claim 1-Mo Platinum'}</span>
+                <span className="truncate">{pick('Claim 1-Mo Platinum', 'Réclamer 1 mois Platinum', '领取 1 个月 Platinum')}</span>
               </button>
             )}
           </div>
@@ -2166,7 +2229,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  {isFr ? 'Supprimer ce voyage ?' : 'Delete Trip?'}
+                  {pick('Delete Trip?', 'Supprimer ce voyage ?', '确定删除此行程？')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {tripToDeleteFromSettings.name}
@@ -2178,7 +2241,11 @@ export const Header: React.FC<HeaderProps> = ({
               {(() => {
                 const allDeleteItems = tripToDeleteFromSettings.bags.flatMap((b) => b.items || []);
                 const packedDeleteCount = allDeleteItems.filter((i) => i.isPacked).length;
-                return isFr ? (
+                return isZh ? (
+                  <>
+                    确定要删除此行程吗？该行程中的全部 <strong>{tripToDeleteFromSettings.bags.length} 件行李</strong>、<strong>{packedDeleteCount} 件已打包物品</strong>（共 {allDeleteItems.length} 件）及出发提醒设置都将被永久清除，无法撤销。
+                  </>
+                ) : isFr ? (
                   <>
                     Voulez-vous vraiment supprimer ce voyage ? L’ensemble des <strong>{tripToDeleteFromSettings.bags.length} {tripToDeleteFromSettings.bags.length === 1 ? 'bagage' : 'bagages'}</strong>, <strong>{packedDeleteCount} {packedDeleteCount <= 1 ? 'article emballé' : 'articles emballés'}</strong> ({allDeleteItems.length} au total) et les rappels de départ de ce voyage seront supprimés définitivement. Cette action est irréversible.
                   </>
@@ -2196,7 +2263,7 @@ export const Header: React.FC<HeaderProps> = ({
                 onClick={() => setTripToDeleteFromSettings(null)}
                 className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
               >
-                {isFr ? 'Conserver' : 'Keep Trip'}
+                {pick('Keep Trip', 'Conserver', '保留行程')}
               </button>
               <button
                 type="button"
@@ -2208,7 +2275,7 @@ export const Header: React.FC<HeaderProps> = ({
                 className="h-10 px-5 rounded-xl bg-rose-600 hover:bg-rose-700 active:bg-rose-800 text-white text-xs font-bold flex items-center gap-1.5 transition-all shadow-md shadow-rose-600/30 cursor-pointer"
               >
                 <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                <span>{isFr ? 'Oui, supprimer' : 'Yes, Delete Trip'}</span>
+                <span>{pick('Yes, Delete Trip', 'Oui, supprimer', '确认删除')}</span>
               </button>
             </div>
           </div>
@@ -2239,7 +2306,7 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
               <div className="min-w-0">
                 <h3 className="text-base font-bold text-slate-900 dark:text-white">
-                  {isFr ? 'Supprimer définitivement le compte ?' : 'Permanently Delete Account?'}
+                  {pick('Permanently Delete Account?', 'Supprimer définitivement le compte ?', '确认永久注销账户？')}
                 </h3>
                 <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                   {user?.email}
@@ -2249,12 +2316,12 @@ export const Header: React.FC<HeaderProps> = ({
 
             <div className="p-3.5 rounded-2xl bg-rose-50/70 dark:bg-rose-950/30 border border-rose-200/80 dark:border-rose-900/60 text-xs text-rose-900 dark:text-rose-200 space-y-2 mb-5">
               <p className="font-bold">
-                {isFr ? 'Attention : cette action est irréversible.' : 'Warning: This action is permanent and cannot be undone.'}
+                {pick('Warning: This action is permanent and cannot be undone.', 'Attention : cette action est irréversible.', '警告：此操作为永久性操作且无法撤销。')}
               </p>
               <ul className="list-disc pl-4 space-y-1 text-[11px] text-rose-800 dark:text-rose-300">
-                <li>{isFr ? 'Tous vos voyages et listes de vérification seront effacés du nuage.' : 'All trips and luggage checklists in Cloud Firestore will be permanently erased.'}</li>
-                <li>{isFr ? 'Votre profil de compte utilisateur sera supprimé définitivement.' : 'Your user account profile will be permanently deleted.'}</li>
-                <li>{isFr ? 'Vous serez immédiatement déconnecté sur cet appareil.' : 'You will be immediately signed out on this device.'}</li>
+                <li>{pick('All trips and luggage checklists in Cloud Firestore will be permanently erased.', 'Tous vos voyages et listes de vérification seront effacés du nuage.', '云端保存的所有行程和行李清单将被永久清除。')}</li>
+                <li>{pick('Your user account profile will be permanently deleted.', 'Votre profil de compte utilisateur sera supprimé définitivement.', '您的账户个人资料将被永久删除。')}</li>
+                <li>{pick('You will be immediately signed out on this device.', 'Vous serez immédiatement déconnecté sur cet appareil.', '您在此设备上将立即退出登录。')}</li>
               </ul>
             </div>
 
@@ -2266,23 +2333,27 @@ export const Header: React.FC<HeaderProps> = ({
               return (
                 <div className="p-3.5 mb-4 rounded-2xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 space-y-2.5">
                   <p className="text-xs font-bold text-amber-950 dark:text-amber-200">
-                    {isFr ? 'Confirmez votre identité pour terminer la suppression' : 'Confirm your identity to finish deleting your account'}
+                    {pick('Confirm your identity to finish deleting your account', 'Confirmez votre identité pour terminer la suppression', '请验证身份以完成账户注销')}
                   </p>
                   <p className="text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
                     {hasPasswordProvider
-                      ? (isFr
-                          ? 'Pour des raisons de sécurité, entrez votre mot de passe actuel ci-dessous puis confirmez.'
-                          : 'For your security, please enter your current password below to complete deletion.')
-                      : (isFr
-                          ? `Pour des raisons de sécurité, revalidez votre session ${hasGoogleProvider ? 'Google' : hasGithubProvider ? 'GitHub' : ''} lorsque vous cliquerez sur le bouton de confirmation.`
-                          : `For your security, click the button below to re-verify via ${hasGoogleProvider ? 'Google' : hasGithubProvider ? 'GitHub' : 'your sign-in provider'} and finish deleting your account.`)}
+                      ? pick(
+                          'For your security, please enter your current password below to complete deletion.',
+                          'Pour des raisons de sécurité, entrez votre mot de passe actuel ci-dessous puis confirmez.',
+                          '为了您的账户安全，请在下方输入当前密码后确认注销。'
+                        )
+                      : pick(
+                          `For your security, click the button below to re-verify via ${hasGoogleProvider ? 'Google' : hasGithubProvider ? 'GitHub' : 'your sign-in provider'} and finish deleting your account.`,
+                          `Pour des raisons de sécurité, revalidez votre session ${hasGoogleProvider ? 'Google' : hasGithubProvider ? 'GitHub' : ''} lorsque vous cliquerez sur le bouton de confirmation.`,
+                          `为了您的账户安全，点击下方按钮通过 ${hasGoogleProvider ? 'Google' : hasGithubProvider ? 'GitHub' : '登录方式'} 重新验证后即可完成注销。`
+                        )}
                   </p>
                   {hasPasswordProvider && (
                     <input
                       type="password"
                       value={deleteReauthPassword}
                       onChange={(e) => setDeleteReauthPassword(e.target.value)}
-                      placeholder={isFr ? 'Mot de passe actuel' : 'Current password'}
+                      placeholder={pick('Current password', 'Mot de passe actuel', '当前密码')}
                       autoFocus
                       className="w-full h-10 px-3 rounded-xl border border-amber-300 dark:border-amber-700 bg-white dark:bg-slate-900 text-xs text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-rose-500"
                     />
@@ -2309,7 +2380,7 @@ export const Header: React.FC<HeaderProps> = ({
                 }}
                 className="h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer disabled:opacity-50"
               >
-                {isFr ? 'Annuler' : 'Cancel'}
+                {pick('Cancel', 'Annuler', '取消')}
               </button>
               <button
                 type="button"
@@ -2344,7 +2415,11 @@ export const Header: React.FC<HeaderProps> = ({
                       setDeleteAccountError(null);
                     } else {
                       setDeleteAccountError(
-                        err?.message || (isFr ? 'Échec de la suppression du compte.' : 'Failed to delete account. Server deletion could not be completed.')
+                        err?.message || pick(
+                          'Failed to delete account. Server deletion could not be completed.',
+                          'Échec de la suppression du compte.',
+                          '账户注销失败，未能完成服务器端删除。'
+                        )
                       );
                     }
                   } finally {
@@ -2356,10 +2431,10 @@ export const Header: React.FC<HeaderProps> = ({
                 <Trash2 className="w-3.5 h-3.5 stroke-[2.5]" />
                 <span>
                   {isDeletingAccount
-                    ? (isFr ? 'Suppression en cours…' : 'Deleting Account...')
+                    ? pick('Deleting Account...', 'Suppression en cours…', '正在注销…')
                     : deleteRequiresReauth
-                      ? (isFr ? 'Confirmer et supprimer' : 'Verify & Delete Account')
-                      : (isFr ? 'Supprimer définitivement' : 'Permanently Delete Account')}
+                      ? pick('Verify & Delete Account', 'Confirmer et supprimer', '验证并注销账户')
+                      : pick('Permanently Delete Account', 'Supprimer définitivement', '永久注销账户')}
                 </span>
               </button>
             </div>
@@ -2374,7 +2449,7 @@ export const Header: React.FC<HeaderProps> = ({
           className="fixed inset-0 z-[99990] xl:hidden flex justify-end animate-in fade-in duration-200"
           role="dialog"
           aria-modal="true"
-          aria-label={isFr ? 'Navigation mobile et paramètres' : 'Mobile Navigation and Settings'}
+          aria-label={pick('Mobile Navigation and Settings', 'Navigation mobile et paramètres', '移动端导航与设置')}
         >
           {/* Dark Backdrop */}
           <div
@@ -2389,7 +2464,7 @@ export const Header: React.FC<HeaderProps> = ({
             <div className="p-4 border-b border-purple-100 dark:border-purple-900/60 bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white flex items-center justify-between gap-3 shrink-0 shadow-xs">
               <a
                 href={lPath('/')}
-                aria-label={isFr ? 'GateReady – Retour à l’accueil' : 'GateReady – Return to homepage'}
+                aria-label={pick('GateReady – Return to homepage', 'GateReady – Retour à l’accueil', 'GateReady – 返回首页')}
                 onClick={(e) => {
                   setMobileMenuOpen(false);
                   if (onGoHome && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
@@ -2407,7 +2482,7 @@ export const Header: React.FC<HeaderProps> = ({
                     <span>Gate<span className="text-fuchsia-300">Ready</span>.ca</span>
                   </div>
                   <span className="text-[10px] text-purple-200/90 font-medium truncate block">
-                    {isFr ? 'Navigation et paramètres' : 'Travel Navigation & Settings'}
+                    {pick('Travel Navigation & Settings', 'Navigation et paramètres', '出行导航与偏好设置')}
                   </span>
                 </div>
               </a>
@@ -2416,7 +2491,7 @@ export const Header: React.FC<HeaderProps> = ({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
-                aria-label={isFr ? 'Fermer le menu' : 'Close menu'}
+                aria-label={pick('Close menu', 'Fermer le menu', '关闭菜单')}
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2446,10 +2521,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <p className="text-xs font-black text-slate-900 dark:text-white truncate">
-                            {user?.displayName || cachedUser?.displayName || (isFr ? 'Voyageur GateReady' : 'GateReady Traveler')}
+                            {user?.displayName || cachedUser?.displayName || pick('GateReady Traveler', 'Voyageur GateReady', 'GateReady 旅客')}
                           </p>
                           <span className="text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-1.5 py-0.2 rounded-md shrink-0">
-                            {isResolvingTier ? '…' : isMasterKey ? (isFr ? 'VIP Maître' : 'VIP Master') : tier}
+                            {isResolvingTier ? '…' : isMasterKey ? pick('VIP Master', 'VIP Maître', 'VIP 尊享通行证') : tier}
                           </span>
                         </div>
                         <p className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
@@ -2459,11 +2534,11 @@ export const Header: React.FC<HeaderProps> = ({
                           user.emailVerified ? (
                             <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-emerald-600 dark:text-emerald-400">
                               <CheckCircle className="w-3 h-3 text-emerald-500" />
-                              <span>{isFr ? 'Courriel vérifié' : 'Verified'}</span>
+                              <span>{pick('Verified', 'Courriel vérifié', '邮箱已验证')}</span>
                             </span>
                           ) : (
                             <span className="inline-flex items-center gap-1 mt-0.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                              <span>{isFr ? 'Courriel non vérifié' : 'Email unverified'}</span>
+                              <span>{pick('Email unverified', 'Courriel non vérifié', '邮箱未验证')}</span>
                             </span>
                           )
                         ) : null}
@@ -2475,7 +2550,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="p-2 rounded-xl bg-fuchsia-50 dark:bg-fuchsia-950/40 border border-fuchsia-200 dark:border-fuchsia-800 text-[11px] text-fuchsia-800 dark:text-fuchsia-300 flex items-center justify-between">
                         <span className="font-bold flex items-center gap-1">
                           <Gift className="w-3.5 h-3.5 text-fuchsia-500" />
-                          <span>{isFr ? 'Parrainage Platinum :' : 'Referral Platinum:'}</span>
+                          <span>{pick('Referral Platinum:', 'Parrainage Platinum :', '推荐赠 Platinum：')}</span>
                         </span>
                         <span className="font-mono font-black text-amber-600 dark:text-amber-400">
                           {referralTimeLeftText}
@@ -2486,7 +2561,7 @@ export const Header: React.FC<HeaderProps> = ({
                       <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] text-amber-800 dark:text-amber-300 flex items-center justify-between">
                         <span className="font-bold flex items-center gap-1">
                           <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                          <span>{isFr ? 'Essai Platinum :' : 'Platinum Trial:'}</span>
+                          <span>{pick('Platinum Trial:', 'Essai Platinum :', 'Platinum 试用：')}</span>
                         </span>
                         <span className="font-mono font-black text-purple-700 dark:text-purple-300">
                           {trialTimeLeftText}
@@ -2503,7 +2578,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="flex-1 h-8 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 text-purple-900 dark:text-purple-200 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                       >
                         <RefreshCw className={`w-3.5 h-3.5 ${isManualSyncing ? 'animate-spin' : ''}`} />
-                        <span>{isFr ? 'Synchroniser' : 'Sync Now'}</span>
+                        <span>{pick('Sync Now', 'Synchroniser', '立即同步')}</span>
                       </button>
                       <button
                         type="button"
@@ -2514,7 +2589,7 @@ export const Header: React.FC<HeaderProps> = ({
                         className="h-8 px-3 rounded-xl border border-rose-200 dark:border-rose-900/60 bg-white dark:bg-slate-800 text-rose-600 dark:text-rose-400 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
                       >
                         <LogOut className="w-3.5 h-3.5 text-rose-500" />
-                        <span>{isFr ? 'Déconnexion' : 'Sign Out'}</span>
+                        <span>{pick('Sign Out', 'Déconnexion', '退出登录')}</span>
                       </button>
                     </div>
 
@@ -2528,8 +2603,8 @@ export const Header: React.FC<HeaderProps> = ({
                         <CreditCard className="w-3.5 h-3.5" />
                         <span>
                           {portalLoading
-                            ? (isFr ? 'Ouverture...' : 'Opening...')
-                            : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                            ? pick('Opening...', 'Ouverture...', '正在打开…')
+                            : pick('Manage subscription', 'Gérer l’abonnement', '管理订阅')}
                         </span>
                       </button>
                     )}
@@ -2552,8 +2627,8 @@ export const Header: React.FC<HeaderProps> = ({
                         <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
                         <span>
                           {isPaidUpgradable
-                            ? (isFr ? 'Mettre à niveau le forfait' : 'Upgrade Plan')
-                            : (isFr ? 'Voir les forfaits (dès 1,99 $ CA/mois)' : 'Plans (from CA$1.99/mo)')}
+                            ? pick('Upgrade Plan', 'Mettre à niveau le forfait', '升级方案')
+                            : pick('Plans (from CA$1.99/mo)', 'Voir les forfaits (dès 1,99 $ CA/mois)', '查看方案（CA$1.99/月起）')}
                         </span>
                       </button>
                     )}
@@ -2577,10 +2652,10 @@ export const Header: React.FC<HeaderProps> = ({
                         </div>
                         <div>
                           <p className="text-xs font-black text-slate-900 dark:text-white">
-                            {isFr ? 'Mode invité actif' : "You're browsing as a guest"}
+                            {pick("You're browsing as a guest", 'Mode invité actif', '当前为访客模式')}
                           </p>
                           <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                            {isFr ? 'Sauvegardé localement · Connectez-vous pour la synchro infonuagique' : 'Saved locally · Sign in for free cloud sync'}
+                            {pick('Saved locally · Sign in for free cloud sync', 'Sauvegardé localement · Connectez-vous pour la synchro infonuagique', '已本地保存 · 登录即可免费跨设备云端同步')}
                           </p>
                         </div>
                       </div>
@@ -2596,10 +2671,10 @@ export const Header: React.FC<HeaderProps> = ({
                           else setAccountSyncModalOpen(true);
                         }}
                         className="w-full h-9 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-98 text-purple-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-sm shadow-amber-400/25 transition-all cursor-pointer"
-                        title={isFr ? 'Connexion ou création de compte gratuit (inclut 7 jours Platinum)' : 'Log in or create your free account (includes 7-day Platinum trial)'}
+                        title={pick('Log in or create your free account (includes 7-day Platinum trial)', 'Connexion ou création de compte gratuit (inclut 7 jours Platinum)', '登录或创建免费账户（含 7 天 Platinum 试用）')}
                       >
                         <Sparkles className="w-3.5 h-3.5 text-purple-900 shrink-0" />
-                        <span>{isFr ? 'Se connecter / Créer un compte' : 'Log In / Create Account'}</span>
+                        <span>{pick('Log In / Create Account', 'Se connecter / Créer un compte', '登录 / 创建账户')}</span>
                       </button>
                     </div>
 
@@ -2616,7 +2691,7 @@ export const Header: React.FC<HeaderProps> = ({
                       className="w-full h-8 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 font-bold text-xs flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       <Crown className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                      <span>{isFr ? 'Voir tous les forfaits et tarifs' : 'View All Plans & Pricing'}</span>
+                      <span>{pick('View All Plans & Pricing', 'Voir tous les forfaits et tarifs', '查看全部方案与定价')}</span>
                     </button>
                   </>
                 )}
@@ -2639,11 +2714,11 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <div className="flex items-center gap-2.5">
                       <LayoutDashboard className={`w-4 h-4 ${currentView === 'dashboard' ? 'text-amber-300' : 'text-purple-600 dark:text-purple-400'}`} />
-                      <span>{isFr ? 'Tableau de bord' : 'Travel Dashboard'}</span>
+                      <span>{pick('Travel Dashboard', 'Tableau de bord', '行程工作台')}</span>
                     </div>
                     {currentView === 'dashboard' && (
                       <span className="text-[10px] bg-white/20 px-2 py-0.5 rounded-full font-bold">
-                        {isFr ? 'Actif' : 'Active'}
+                        {pick('Active', 'Actif', '当前')}
                       </span>
                     )}
                   </button>
@@ -2659,10 +2734,10 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <div className="flex items-center gap-2.5">
                     <Plus className="w-4 h-4 text-purple-600 dark:text-purple-400" />
-                    <span>{isFr ? 'Créer un voyage' : 'Create a Trip'}</span>
+                    <span>{pick('Create a Trip', 'Créer un voyage', '创建新行程')}</span>
                   </div>
                   <span className="text-[10px] text-purple-600 dark:text-purple-400 font-semibold">
-                    {isFr ? 'Nouveau' : 'New'}
+                    {pick('New', 'Nouveau', '新建')}
                   </span>
                 </button>
               </div>
@@ -2676,7 +2751,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Plane className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'PLANIFIER VOTRE VOYAGE' : 'PLAN YOUR TRIP'}</span>
+                    <span>{pick('PLAN YOUR TRIP', 'PLANIFIER VOTRE VOYAGE', '行程规划')}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.plan ? 'rotate-180' : ''}`} />
                 </button>
@@ -2694,10 +2769,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Plus className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Créer un voyage' : 'Create a Trip'}
+                          {pick('Create a Trip', 'Créer un voyage', '创建新行程')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Dates, itinéraire et transporteurs' : 'Plan dates, route & airlines'}
+                          {pick('Plan dates, route & airlines', 'Dates, itinéraire et transporteurs', '规划出行日期、航线与承运商')}
                         </div>
                       </div>
                     </button>
@@ -2717,10 +2792,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Listes et bagages' : 'Packing Lists & Bags'}
+                          {pick('Packing Lists & Bags', 'Listes et bagages', '行李清单与称重')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Liste sur mesure et balance intelligente' : 'Tailored packing checklist & scale'}
+                          {pick('Tailored packing checklist & scale', 'Liste sur mesure et balance intelligente', '定制打包清单与智能估算电子秤')}
                         </div>
                       </div>
                     </button>
@@ -2736,10 +2811,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Wallet className="w-4 h-4 text-amber-500 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Portefeuille de voyage' : 'Travel Wallet'}
+                          {pick('Travel Wallet', 'Portefeuille de voyage', '旅行钱包')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Codes PNR et cartes de fidélité' : 'PNR codes & loyalty numbers'}
+                          {pick('PNR codes & loyalty numbers', 'Codes PNR et cartes de fidélité', '订票编码 (PNR) 与常旅客卡号')}
                         </div>
                       </div>
                     </button>
@@ -2756,7 +2831,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Calculator className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'OUTILS ET CALCULATEURS' : 'TRAVEL TOOLS & CALCULATORS'}</span>
+                    <span>{pick('TRAVEL TOOLS & CALCULATORS', 'OUTILS ET CALCULATEURS', '出行工具与计算器')}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.tools ? 'rotate-180' : ''}`} />
                 </button>
@@ -2771,10 +2846,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Plane className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Guides bagages par compagnie' : 'Airline Baggage Guides'}
+                          {pick('Airline Baggage Guides', 'Guides bagages par compagnie', '航司行李规定指南')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? '55 compagnies actives (+1 archivée)' : '55 active airlines (+1 archived)'}
+                          {pick('55 active airlines (+1 archived)', '55 compagnies actives (+1 archivée)', '55 家在营航司（+1 份归档）')}
                         </div>
                       </div>
                     </a>
@@ -2787,10 +2862,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Calculator className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
+                          {pick('Baggage Fee Calculator', 'Calculateur de frais de bagages', '行李费用计算器')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Estimer le total des bagages enregistrés' : 'Calculate total checked fees'}
+                          {pick('Calculate total checked fees', 'Estimer le total des bagages enregistrés', '估算托运行李总费用')}
                         </div>
                       </div>
                     </a>
@@ -2803,10 +2878,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <ShieldCheck className="w-4 h-4 text-sky-500 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Vérificateur cabine et entrée' : 'Carry-on & Entry Checker'}
+                          {pick('Carry-on & Entry Checker', 'Vérificateur cabine et entrée', '随身行李与入境检查器')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Validité du passeport et gabarits' : 'Passport validity & sizer rules'}
+                          {pick('Passport validity & sizer rules', 'Validité du passeport et gabarits', '护照有效期与尺寸测量框规定')}
                         </div>
                       </div>
                     </a>
@@ -2819,10 +2894,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Luggage className="w-4 h-4 text-amber-500 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Liste 7 jours en cabine' : '7-Day Carry-On List'}
+                          {pick('7-Day Carry-On List', 'Liste 7 jours en cabine', '7 日登机箱打包清单')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Garde-robe capsule et tableau des poids' : 'Capsule packing & weight matrix'}
+                          {pick('Capsule packing & weight matrix', 'Garde-robe capsule et tableau des poids', '胶囊衣橱搭配与重量对照')}
                         </div>
                       </div>
                     </a>
@@ -2835,10 +2910,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Scale className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Poids à vide (tare)' : 'Suitcase Tare Weight'}
+                          {pick('Suitcase Tare Weight', 'Poids à vide (tare)', '行李箱自重（皮重）')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Déduction calibrée du bagage vide' : 'Calibrated empty bag deduction'}
+                          {pick('Calibrated empty bag deduction', 'Déduction calibrée du bagage vide', '精准扣除空箱自身重量')}
                         </div>
                       </div>
                     </a>
@@ -2851,12 +2926,14 @@ export const Header: React.FC<HeaderProps> = ({
                       <Plane className="w-4 h-4 text-indigo-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
+                          {pick('Aircraft Cabin Intel', 'Infos cabine d’avion', '机型客舱详情')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr
-                            ? `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`
-                            : `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`}
+                          {pick(
+                            `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`,
+                            `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`,
+                            `头顶行李架、座椅与电源接口（${CABIN_INTEL_FAMILY_COUNT} 个机型系列）`
+                          )}
                         </div>
                       </div>
                     </a>
@@ -2869,12 +2946,14 @@ export const Header: React.FC<HeaderProps> = ({
                       <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr
-                            ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
-                            : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
+                          {pick(
+                            `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
+                            `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`,
+                            `现金与刷卡指南（${CASH_OR_CARD_COUNTRY_COUNT} 个国家/地区）`
+                          )}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Cartes, comptant, pourboires et DCC' : 'Cards, daily cash, tipping & DCC tips'}
+                          {pick('Cards, daily cash, tipping & DCC tips', 'Cartes, comptant, pourboires et DCC', '刷卡普及度、每日现金、小费及 DCC 防坑提示')}
                         </div>
                       </div>
                     </a>
@@ -2891,7 +2970,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'POURQUOI GATEREADY' : 'WHY GATEREADY'}</span>
+                    <span>{pick('WHY GATEREADY', 'POURQUOI GATEREADY', '了解 GATEREADY')}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.why ? 'rotate-180' : ''}`} />
                 </button>
@@ -2906,10 +2985,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Zap className="w-4 h-4 text-purple-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Comment ça fonctionne' : 'How It Works'}
+                          {pick('How It Works', 'Comment ça fonctionne', '工作原理')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Préparation en 3 étapes' : '3-step travel readiness'}
+                          {pick('3-step travel readiness', 'Préparation en 3 étapes', '3 步完成出发准备')}
                         </div>
                       </div>
                     </a>
@@ -2922,10 +3001,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Démo interactive' : 'Interactive Demo'}
+                          {pick('Interactive Demo', 'Démo interactive', '交互式演示')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Balance, tare et TSA / ACSTA' : 'Smart scale, tare & TSA/CATSA'}
+                          {pick('Smart scale, tare & TSA/CATSA', 'Balance, tare et TSA / ACSTA', '智能电子秤、皮重扣减及 TSA/CATSA 安检')}
                         </div>
                       </div>
                     </a>
@@ -2938,10 +3017,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <CreditCard className="w-4 h-4 text-emerald-600 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Tarifs et forfaits' : 'Pricing & Plans'}
+                          {pick('Pricing & Plans', 'Tarifs et forfaits', '方案与定价')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Free, Silver, Gold, Platinum' : 'Free, Silver, Gold, Platinum'}
+                          Free, Silver, Gold, Platinum
                         </div>
                       </div>
                     </a>
@@ -2954,10 +3033,10 @@ export const Header: React.FC<HeaderProps> = ({
                       <HelpCircle className="w-4 h-4 text-indigo-500 shrink-0" />
                       <div>
                         <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {isFr ? 'Foire aux questions' : 'FAQs'}
+                          {pick('FAQs', 'Foire aux questions', '常见问题解答')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {isFr ? 'Questions fréquentes' : 'Frequently asked questions'}
+                          {pick('Frequently asked questions', 'Questions fréquentes', '高频出行与套餐问题')}
                         </div>
                       </div>
                     </a>
@@ -2974,7 +3053,7 @@ export const Header: React.FC<HeaderProps> = ({
                 >
                   <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
                     <Settings className="w-3.5 h-3.5" />
-                    <span>{isFr ? 'PARAMÈTRES ET PRÉFÉRENCES' : 'ACCOUNT SETTINGS & PREFERENCES'}</span>
+                    <span>{pick('ACCOUNT SETTINGS & PREFERENCES', 'PARAMÈTRES ET PRÉFÉRENCES', '账户设置与偏好')}</span>
                   </span>
                   <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.settings ? 'rotate-180' : ''}`} />
                 </button>
@@ -2989,19 +3068,23 @@ export const Header: React.FC<HeaderProps> = ({
                           <div className="min-w-0">
                             {isPro ? (
                               <p className="font-bold text-slate-800 dark:text-slate-200">
-                                {isFr
-                                  ? (isMasterKey ? 'Laissez-passer VIP Maître' : tier === 'PLATINUM' ? 'GateReady Platinum' : tier === 'GOLD' ? 'GateReady Gold' : 'GateReady Silver')
-                                  : (isMasterKey ? 'Master VIP Pass' : tier === 'PLATINUM' ? 'Gate Ready Platinum' : tier === 'GOLD' ? 'Gate Ready Gold' : 'Gate Ready Silver')}
+                                {isMasterKey
+                                  ? pick('Master VIP Pass', 'Laissez-passer VIP Maître', 'VIP 尊享主通行证')
+                                  : tier === 'PLATINUM'
+                                    ? pick('Gate Ready Platinum', 'GateReady Platinum', 'GateReady Platinum')
+                                    : tier === 'GOLD'
+                                      ? pick('Gate Ready Gold', 'GateReady Gold', 'GateReady Gold')
+                                      : pick('Gate Ready Silver', 'GateReady Silver', 'GateReady Silver')}
                               </p>
                             ) : (
                               <span className="inline-flex items-center gap-1 text-[10px] font-bold text-purple-700 dark:text-purple-200 bg-purple-100 dark:bg-purple-950/70 border border-purple-200 dark:border-purple-800/60 px-2.5 py-0.5 rounded-full">
-                                {isFr ? 'Forfait Free' : 'Free Plan'}
+                                {pick('Free Plan', 'Forfait Free', 'Free 免费版')}
                               </span>
                             )}
                             <p className="text-[10px] text-slate-400 mt-0.5">
-                              {isFr
-                                ? (isPro ? 'Forfait actif' : '1 voyageur · Max 2 bagages · 1 voyage actif')
-                                : (isPro ? 'Active plan' : '1 traveler · Up to 2 bags · 1 active trip')}
+                              {isPro
+                                ? pick('Active plan', 'Forfait actif', '当前方案已激活')
+                                : pick('1 traveler · Up to 2 bags · 1 active trip', '1 voyageur · Max 2 bagages · 1 voyage actif', '1 名旅客 · 最多 2 件行李 · 1 个活跃行程')}
                             </p>
                           </div>
                         </div>
@@ -3015,7 +3098,7 @@ export const Header: React.FC<HeaderProps> = ({
                               }}
                               className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-600 hover:bg-purple-700 text-white cursor-pointer shrink-0"
                             >
-                              {isPaidUpgradable ? (isFr ? 'Mettre à niveau' : 'Upgrade') : (isFr ? 'Forfaits' : 'Plans')}
+                              {isPaidUpgradable ? pick('Upgrade', 'Mettre à niveau', '升级') : pick('Plans', 'Forfaits', '方案')}
                             </button>
                           )}
                           {canManageStripePortal && (
@@ -3026,8 +3109,8 @@ export const Header: React.FC<HeaderProps> = ({
                               className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-600 hover:bg-amber-700 disabled:opacity-60 text-white cursor-pointer shrink-0"
                             >
                               {portalLoading
-                                ? (isFr ? 'Ouverture...' : 'Opening...')
-                                : (isFr ? 'Gérer l’abonnement' : 'Manage subscription')}
+                                ? pick('Opening...', 'Ouverture...', '正在打开…')
+                                : pick('Manage subscription', 'Gérer l’abonnement', '管理订阅')}
                             </button>
                           )}
                         </div>
@@ -3045,12 +3128,14 @@ export const Header: React.FC<HeaderProps> = ({
                         <Scale className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                         <div>
                           <p className="font-semibold text-slate-800 dark:text-slate-200">
-                            {isFr ? 'Unité de poids' : 'Weight Unit'}
+                            {pick('Weight Unit', 'Unité de poids', '重量单位')}
                           </p>
                           <p className="text-[10px] text-slate-400">
-                            {isFr
-                              ? `Actuel : ${weightUnit === 'LBS' ? 'Livres (lb)' : 'Kilogrammes (kg)'}`
-                              : `Currently: ${weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}`}
+                            {pick(
+                              `Currently: ${weightUnit === 'LBS' ? 'Pounds (lbs)' : 'Kilograms (kg)'}`,
+                              `Actuel : ${weightUnit === 'LBS' ? 'Livres (lb)' : 'Kilogrammes (kg)'}`,
+                              `当前：${weightUnit === 'LBS' ? '磅 (lbs)' : '千克 (kg)'}`
+                            )}
                           </p>
                         </div>
                       </div>
@@ -3059,9 +3144,9 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={toggleWeightUnit}
                         className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer"
                       >
-                        {isFr
-                          ? (weightUnit === 'LBS' ? 'Passer en kg' : 'Passer en lb')
-                          : (weightUnit === 'LBS' ? 'Switch to KG' : 'Switch to LBS')}
+                        {weightUnit === 'LBS'
+                          ? pick('Switch to KG', 'Passer en kg', '切换为 kg')
+                          : pick('Switch to LBS', 'Passer en lb', '切换为 lbs')}
                       </button>
                     </div>
 
@@ -3071,12 +3156,14 @@ export const Header: React.FC<HeaderProps> = ({
                         <Thermometer className="w-4 h-4 text-purple-600 dark:text-purple-400" />
                         <div>
                           <p className="font-semibold text-slate-800 dark:text-slate-200">
-                            {isFr ? 'Température' : 'Temperature'}
+                            {pick('Temperature', 'Température', '温度单位')}
                           </p>
                           <p className="text-[10px] text-slate-400">
-                            {isFr
-                              ? `Actuel : ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`
-                              : `Currently: ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`}
+                            {pick(
+                              `Currently: ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`,
+                              `Actuel : ${tempUnit === 'F' ? 'Fahrenheit (°F)' : 'Celsius (°C)'}`,
+                              `当前：${tempUnit === 'F' ? '华氏度 (°F)' : '摄氏度 (°C)'}`
+                            )}
                           </p>
                         </div>
                       </div>
@@ -3085,9 +3172,9 @@ export const Header: React.FC<HeaderProps> = ({
                         onClick={toggleTempUnit}
                         className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 transition-colors cursor-pointer"
                       >
-                        {isFr
-                          ? (tempUnit === 'F' ? 'Passer en °C' : 'Passer en °F')
-                          : (tempUnit === 'F' ? 'Switch to °C' : 'Switch to °F')}
+                        {tempUnit === 'F'
+                          ? pick('Switch to °C', 'Passer en °C', '切换为 °C')
+                          : pick('Switch to °F', 'Passer en °F', '切换为 °F')}
                       </button>
                     </div>
 
@@ -3097,10 +3184,10 @@ export const Header: React.FC<HeaderProps> = ({
                         {isDarkMode ? <Moon className="w-4 h-4 text-purple-400" /> : <Sun className="w-4 h-4 text-amber-500" />}
                         <div>
                           <p className="font-semibold text-slate-800 dark:text-slate-200">
-                            {isFr ? 'Apparence' : 'Appearance'}
+                            {pick('Appearance', 'Apparence', '界面外观')}
                           </p>
                           <p className="text-[10px] text-slate-400">
-                            {isFr ? (isDarkMode ? 'Thème sombre' : 'Thème clair') : (isDarkMode ? 'Dark theme' : 'Light theme')}
+                            {isDarkMode ? pick('Dark theme', 'Thème sombre', '深色模式') : pick('Light theme', 'Thème clair', '浅色模式')}
                           </p>
                         </div>
                       </div>
@@ -3120,10 +3207,10 @@ export const Header: React.FC<HeaderProps> = ({
                           <Play className="w-4 h-4 text-purple-600 shrink-0" />
                           <div>
                             <p className="font-semibold text-slate-800 dark:text-slate-200">
-                              {isFr ? 'Visite guidée vidéo' : 'Video Walkthrough'}
+                              {pick('Video Walkthrough', 'Visite guidée vidéo', '视频功能导览')}
                             </p>
                             <p className="text-[10px] text-slate-400">
-                              {isFr ? 'Guide des fonctionnalités' : 'App feature guide'}
+                              {pick('App feature guide', 'Guide des fonctionnalités', '核心功能演示')}
                             </p>
                           </div>
                         </div>
@@ -3135,7 +3222,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 cursor-pointer"
                         >
-                          {isFr ? 'Voir' : 'Watch'}
+                          {pick('Watch', 'Voir', '观看')}
                         </button>
                       </div>
                     )}
@@ -3146,10 +3233,10 @@ export const Header: React.FC<HeaderProps> = ({
                           <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                           <div>
                             <p className="font-semibold text-slate-800 dark:text-slate-200">
-                              {isFr ? 'Guide de démarrage' : 'Onboarding Guide'}
+                              {pick('Onboarding Guide', 'Guide de démarrage', '新手入门指南')}
                             </p>
                             <p className="text-[10px] text-slate-400">
-                              {isFr ? 'Parcours interactif' : 'Interactive walkthrough'}
+                              {pick('Interactive walkthrough', 'Parcours interactif', '交互式操作引导')}
                             </p>
                           </div>
                         </div>
@@ -3161,7 +3248,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 cursor-pointer"
                         >
-                          {isFr ? 'Lancer' : 'Start'}
+                          {pick('Start', 'Lancer', '开始')}
                         </button>
                       </div>
                     )}
@@ -3172,10 +3259,10 @@ export const Header: React.FC<HeaderProps> = ({
                           <Gift className="w-4 h-4 text-fuchsia-500 shrink-0" />
                           <div>
                             <p className="font-semibold text-slate-800 dark:text-slate-200">
-                              {isFr ? 'Parrainer un ami' : 'Refer a Friend'}
+                              {pick('Refer a Friend', 'Parrainer un ami', '推荐好友')}
                             </p>
                             <p className="text-[10px] text-slate-400">
-                              {isFr ? '1 mois Platinum gratuit' : 'Get 1 Month Platinum Free'}
+                              {pick('Get 1 Month Platinum Free', '1 mois Platinum gratuit', '双方各获赠 1 个月 Platinum')}
                             </p>
                           </div>
                         </div>
@@ -3187,7 +3274,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-fuchsia-50 dark:bg-fuchsia-950/60 text-fuchsia-600 dark:text-fuchsia-300 cursor-pointer"
                         >
-                          {isFr ? 'Inviter' : 'Invite'}
+                          {pick('Invite', 'Inviter', '邀请')}
                         </button>
                       </div>
                     )}
@@ -3198,12 +3285,16 @@ export const Header: React.FC<HeaderProps> = ({
                           <Bell className="w-4 h-4 text-purple-600 shrink-0" />
                           <div>
                             <p className="font-semibold text-slate-800 dark:text-slate-200">
-                              {isFr ? 'Rappels de départ' : 'Departure Reminders'}
+                              {pick('Departure Reminders', 'Rappels de départ', '出发提醒')}
                             </p>
                             <p className="text-[10px] text-slate-400">
-                              {isFr
-                                ? (unreadNotificationsCount > 0 ? `${unreadNotificationsCount} rappel${unreadNotificationsCount > 1 ? 's' : ''} non lu${unreadNotificationsCount > 1 ? 's' : ''}` : 'Aucun rappel non lu')
-                                : (unreadNotificationsCount > 0 ? `${unreadNotificationsCount} unread reminder${unreadNotificationsCount > 1 ? 's' : ''}` : 'No unread reminders')}
+                              {unreadNotificationsCount > 0
+                                ? pick(
+                                    `${unreadNotificationsCount} unread reminder${unreadNotificationsCount > 1 ? 's' : ''}`,
+                                    `${unreadNotificationsCount} rappel${unreadNotificationsCount > 1 ? 's' : ''} non lu${unreadNotificationsCount > 1 ? 's' : ''}`,
+                                    `${unreadNotificationsCount} 条未读提醒`
+                                  )
+                                : pick('No unread reminders', 'Aucun rappel non lu', '暂无未读提醒')}
                             </p>
                           </div>
                         </div>
@@ -3215,7 +3306,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 cursor-pointer"
                         >
-                          {isFr ? 'Voir' : 'View'}
+                          {pick('View', 'Voir', '查看')}
                         </button>
                       </div>
                     )}
@@ -3226,7 +3317,7 @@ export const Header: React.FC<HeaderProps> = ({
                         <Users className="w-4 h-4 text-purple-600 shrink-0" />
                         <div>
                           <p className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-1.5">
-                            <span>{isFr ? 'Compagnons et famille' : 'Companions & Family'}</span>
+                            <span>{pick('Companions & Family', 'Compagnons et famille', '同行人与家庭同步')}</span>
                             {incomingInvitesCount > 0 && (
                               <span className="px-1.5 py-0.2 rounded-full text-[9px] font-black bg-emerald-500 text-white">
                                 {incomingInvitesCount}
@@ -3234,7 +3325,7 @@ export const Header: React.FC<HeaderProps> = ({
                             )}
                           </p>
                           <p className="text-[10px] text-slate-400">
-                            {isFr ? 'Invitations et voyages partagés' : 'Invites & shared trips'}
+                            {pick('Invites & shared trips', 'Invitations et voyages partagés', '邀请通知与共享行程')}
                           </p>
                         </div>
                       </div>
@@ -3246,7 +3337,7 @@ export const Header: React.FC<HeaderProps> = ({
                         }}
                         className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 cursor-pointer"
                       >
-                        {isFr ? 'Gérer' : 'Manage'}
+                        {pick('Manage', 'Gérer', '管理')}
                       </button>
                     </div>
 
@@ -3262,7 +3353,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2 cursor-pointer"
                         >
                           <CheckCheck className="w-4 h-4 text-emerald-500 shrink-0" />
-                          <span className="font-semibold">{isFr ? 'Tout marquer emballé' : 'Mark All Items Packed'}</span>
+                          <span className="font-semibold">{pick('Mark All Items Packed', 'Tout marquer emballé', '全部标记为已打包')}</span>
                         </button>
                         <button
                           type="button"
@@ -3273,7 +3364,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2 cursor-pointer"
                         >
                           <RotateCcw className="w-4 h-4 text-slate-400 shrink-0" />
-                          <span className="font-semibold">{isFr ? 'Tout décocher' : 'Uncheck All Items'}</span>
+                          <span className="font-semibold">{pick('Uncheck All Items', 'Tout décocher', '全部取消勾选')}</span>
                         </button>
                         {(!currentTrip.ownerUid || !user || currentTrip.ownerUid === user.uid) && (
                           <button
@@ -3285,7 +3376,7 @@ export const Header: React.FC<HeaderProps> = ({
                             className="w-full text-left p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 transition-colors flex items-center gap-2 cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
-                            <span className="font-semibold">{isFr ? 'Supprimer ce voyage' : 'Delete Current Trip'}</span>
+                            <span className="font-semibold">{pick('Delete Current Trip', 'Supprimer ce voyage', '删除当前行程')}</span>
                           </button>
                         )}
                       </div>
@@ -3303,7 +3394,7 @@ export const Header: React.FC<HeaderProps> = ({
                           className="w-full text-left p-2 rounded-xl hover:bg-rose-50 dark:hover:bg-rose-950/40 text-rose-600 dark:text-rose-400 font-semibold flex items-center gap-2 cursor-pointer"
                         >
                           <Trash2 className="w-4 h-4 text-rose-500 shrink-0" />
-                          <span>{isFr ? 'Supprimer le compte et les données' : 'Delete Account & Erase Cloud Data'}</span>
+                          <span>{pick('Delete Account & Erase Cloud Data', 'Supprimer le compte et les données', '注销账户并清除云端数据')}</span>
                         </button>
                       </div>
                     )}
@@ -3315,9 +3406,11 @@ export const Header: React.FC<HeaderProps> = ({
             {/* Drawer Footer */}
             <div className="p-3 border-t border-slate-100 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/90 text-center shrink-0">
               <p className="text-[10px] text-slate-400">
-                {isFr
-                  ? 'GateReady.ca · Préparation de voyage et franchises de bagages'
-                  : 'GateReady.ca · Smart Trip Packing & Baggage Intel'}
+                {pick(
+                  'GateReady.ca · Smart Trip Packing & Baggage Intel',
+                  'GateReady.ca · Préparation de voyage et franchises de bagages',
+                  'GateReady.ca · 智能行程打包与行李规定指南'
+                )}
               </p>
             </div>
           </div>

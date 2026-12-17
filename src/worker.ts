@@ -366,6 +366,9 @@ export default {
     if (pathname === '/fr/guides' || pathname === '/fr/guides/' || pathname === '/fr/airline-guides' || pathname === '/fr/airline-guides/') {
       return Response.redirect(new URL(`/fr/airlines/${url.search}`, url.origin).toString(), 301);
     }
+    if (pathname === '/zh/guides' || pathname === '/zh/guides/' || pathname === '/zh/airline-guides' || pathname === '/zh/airline-guides/') {
+      return Response.redirect(new URL(`/zh/airlines/${url.search}`, url.origin).toString(), 301);
+    }
 
     if (request.method === 'GET' || request.method === 'HEAD') {
       const redirectTarget = resolveSingleHopCanonicalRedirect(pathname, url.search);
@@ -379,8 +382,11 @@ export default {
     }
 
     if (isSuspiciousProbePath(pathname)) {
-      const isFr = detectLangFromPath(pathname) === 'fr-CA';
-      const fallbackUrl = new URL(isFr ? '/fr/404.html' : '/404.html', url.origin);
+      const detectedLang = detectLangFromPath(pathname);
+      const fallbackUrl = new URL(
+        detectedLang === 'fr-CA' ? '/fr/404.html' : detectedLang === 'zh-Hans' ? '/zh/404.html' : '/404.html',
+        url.origin
+      );
       const notFoundAsset = await env.ASSETS.fetch(new Request(fallbackUrl.toString()));
       const headers = new Headers(notFoundAsset.headers);
       headers.set('X-Robots-Tag', 'noindex, nofollow');
@@ -389,8 +395,11 @@ export default {
 
     const assetResponse = await env.ASSETS.fetch(request);
     if (assetResponse.status === 404 && !pathname.includes('.')) {
-      const isFr = detectLangFromPath(pathname) === 'fr-CA';
-      const fallbackUrl = new URL(isFr ? '/fr/404.html' : '/404.html', url.origin);
+      const detectedLang = detectLangFromPath(pathname);
+      const fallbackUrl = new URL(
+        detectedLang === 'fr-CA' ? '/fr/404.html' : detectedLang === 'zh-Hans' ? '/zh/404.html' : '/404.html',
+        url.origin
+      );
       const notFoundAsset = await env.ASSETS.fetch(new Request(fallbackUrl.toString()));
       if (notFoundAsset.ok) {
         const headers = new Headers(notFoundAsset.headers);

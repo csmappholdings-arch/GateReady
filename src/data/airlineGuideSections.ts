@@ -176,7 +176,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSection
     enforcementText:
       'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
     gatereadyTipText:
-      "GateReady's at-home luggage scales deduct empty suitcase tare weight from your items so your personal bag stays under 15.5 lbs (7 kg) and your carry-on stays under 22 lbs (10 kg) before departure."
+      "GateReady's software weight meters add empty suitcase tare weight plus your packed items (no physical scale needed) so your personal bag stays under 15.5 lbs (7 kg) and your carry-on stays under 22 lbs (10 kg) before departure."
   },
   finnair: {
     heading: 'Finnair Carry-On Weight Limit',
@@ -186,7 +186,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSection
     enforcementText:
       'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
     gatereadyTipText:
-      "Use GateReady's at-home scales with bag tare weight enabled to keep both your roller and under-seat bag combined under Finnair's 17.6 lbs (8 kg) cap."
+      "Use GateReady's software weight meters with bag tare weight enabled to estimate your roller and under-seat bag combined under Finnair's 17.6 lbs (8 kg) cap."
   },
   singapore: {
     heading: 'Singapore Airlines Carry-On Weight Limit',
@@ -196,7 +196,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSection
     enforcementText:
       'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
     gatereadyTipText:
-      "GateReady's at-home bag scales subtract your empty roller tare weight first so heavy electronics or toiletries never push you past Singapore Airlines' 7 kg ceiling."
+      "GateReady's software weight meters include empty roller tare weight automatically so heavy electronics or toiletries never push you past Singapore Airlines' 7 kg ceiling."
   },
   porter: {
     heading: 'Porter Airlines Carry-On Weight Limit',
@@ -206,7 +206,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSection
     enforcementText:
       'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
     gatereadyTipText:
-      "Checking your packed bag on GateReady's at-home luggage scales before leaving home confirms your overhead carry-on stays comfortable to lift within 20 lbs (9 kg)."
+      "Tracking your packed bag on GateReady's software weight meters before leaving home helps confirm your overhead carry-on stays comfortable to lift within 20 lbs (9 kg)."
   },
   turkish: {
     heading: 'Turkish Airlines Carry-On Weight Limit',
@@ -216,7 +216,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSection
     enforcementText:
       'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
     gatereadyTipText:
-      "GateReady's at-home scales help you balance heavier items between your 8 kg cabin roller and checked bag before arriving at the check-in desk."
+      "GateReady's software weight meters help you balance heavier items between your 8 kg cabin roller and checked bag before arriving at the check-in desk."
   },
   jal: {
     heading: 'Japan Airlines (JAL) Carry-On Weight Limit',
@@ -226,7 +226,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSection
     enforcementText:
       'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
     gatereadyTipText:
-      "Measure your empty suitcase tare weight and clothing totals with GateReady's at-home scales to keep your carry-on and personal item combined under 22 lbs (10 kg)."
+      "Calculate your empty suitcase tare weight and clothing totals with GateReady's software weight meters to keep your carry-on and personal item combined under 22 lbs (10 kg)."
   },
   jetblue: {
     heading: 'JetBlue Airways Carry-On Weight Limit',
@@ -236,7 +236,7 @@ export const CARRY_ON_WEIGHT_LIMIT_SECTIONS: Record<string, CarryOnWeightSection
     enforcementText:
       'Airlines can weigh carry-on bags at check-in and at the gate; bags over the limit may need to be checked for an added fee.',
     gatereadyTipText:
-      "Even without a cabin weight cap on JetBlue, GateReady's at-home scales help ensure your checked suitcase stays under 50 lbs (22.68 kg) and that connecting partner flights do not catch an overweight cabin bag."
+      "Even without a cabin weight cap on JetBlue, GateReady's software weight meters help ensure your checked suitcase stays under 50 lbs (22.68 kg) and that connecting partner flights do not catch an overweight cabin bag."
   }
 };
 

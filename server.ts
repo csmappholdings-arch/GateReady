@@ -507,18 +507,20 @@ function buildDepartureAlertEmailContent(params: {
   trigger: DepartureTrigger;
 }): { subject: string; html: string; text: string } {
   const isFr = params.lang === 'fr-CA';
-  const tripName = params.trip.name || (isFr ? 'Votre voyage' : 'Your Trip');
+  const isZh = params.lang === 'zh-Hans';
+  const tripName = params.trip.name || (isFr ? 'Votre voyage' : isZh ? '您的行程' : 'Your Trip');
   const destination = params.trip.destinationCity || tripName;
-  const carrier = params.trip.companyName || (isFr ? 'votre transporteur' : 'your carrier');
+  const carrier = params.trip.companyName || (isFr ? 'votre transporteur' : isZh ? '您的承运商' : 'your carrier');
   const depDate = params.trip.departureDate;
   const depTime = params.trip.departureTime || '09:00';
-  const appLink = `https://gateready.ca${isFr ? '/fr/dashboard' : '/dashboard'}`;
+  const appLink = `https://gateready.ca${isFr ? '/fr/dashboard' : isZh ? '/zh/dashboard' : '/dashboard'}`;
 
   const copyMap: Record<
     DepartureTrigger,
     {
       en: { tag: string; title: string; lead: string; bullets: string[] };
       fr: { tag: string; title: string; lead: string; bullets: string[] };
+      zh: { tag: string; title: string; lead: string; bullets: string[] };
     }
   > = {
     '14_DAYS': {
@@ -540,6 +542,16 @@ function buildDepartureAlertEmailContent(params: {
           `Vérifiez les franchises cabine et soute auprès de ${carrier}.`,
           'Validez la durée de votre passeport et les exigences d’entrée.',
           'Commencez à répartir vos articles par bagage dans GateReady.'
+        ]
+      },
+      zh: {
+        tag: '出发前 14 天提醒',
+        title: `距离前往 ${destination} 还有 2 周`,
+        lead: `您的行程“${tripName}”将于 ${depDate} ${depTime} 出发。现在正是向 ${carrier} 确认行李额度并开始整理打包清单的最佳时机。`,
+        bullets: [
+          `核对 ${carrier} 的随身行李与托运行李额度及尺寸限制。`,
+          '检查护照有效期及目的地入境要求。',
+          '在 GateReady 中为每件行李建立物品清单。'
         ]
       }
     },
@@ -563,6 +575,16 @@ function buildDepartureAlertEmailContent(params: {
           'Vérifiez la météo prévue à destination et ajustez vos vêtements.',
           'Passez en revue les règles d’électronique et de cabine.'
         ]
+      },
+      zh: {
+        tag: '出发前 7 天提醒',
+        title: `距离前往 ${destination} 还有 1 周`,
+        lead: `距离“${tripName}”出发（${depDate} ${depTime}）还有一周。建议现在复核箱包重量与尺寸余量。`,
+        bullets: [
+          '确认各行李箱的空箱自重（皮重）与剩余可用重量。',
+          '查看目的地天气预报并微调衣物数量。',
+          '复核客舱电源与随身电子设备携带规定。'
+        ]
       }
     },
     '3_DAYS': {
@@ -584,6 +606,16 @@ function buildDepartureAlertEmailContent(params: {
           'Vérifiez que tous vos liquides 3-1-1 tiennent dans un sac transparent de 1 L.',
           'Gardez les piles au lithium et batteries externes en cabine uniquement.',
           'Imprimez ou enregistrez vos étiquettes de bagages QR.'
+        ]
+      },
+      zh: {
+        tag: '出发前 3 天提醒',
+        title: `还剩 3 天 — 请确认 ${destination} 行李清单`,
+        lead: `距离“${tripName}”出发仅剩 3 天（${depDate} ${depTime}）。请尽快完成您的行李打包清单核对。`,
+        bullets: [
+          '确认所有 3-1-1 随身液体均装入单个 1 升透明密封袋内。',
+          '锂电池及充电宝仅可放入随身行李携带，切勿托运。',
+          '打印或保存您的行李防丢二维码标签以便识别。'
         ]
       }
     },
@@ -607,24 +639,36 @@ function buildDepartureAlertEmailContent(params: {
           'Préparez cartes d’embarquement, pièce d’identité, passeport et moyens de paiement.',
           'Passez en revue la liste de contrôle à la porte dans GateReady.'
         ]
+      },
+      zh: {
+        tag: '出发前 24 小时提醒',
+        title: `登机前最终核查：${destination}`,
+        lead: `您将于明日（${depDate} ${depTime}）出发前往“${tripName}”。请对照登机前终检清单完成最终核对。`,
+        bullets: [
+          '称重已打包行李并确认随身行李尺寸合规。',
+          '备好登机牌、带照片身份证件、护照及随身现金/银行卡。',
+          '在 GateReady 中查看您的登机口通关核查清单。'
+        ]
       }
     }
   };
 
-  const localized = isFr ? copyMap[params.trigger].fr : copyMap[params.trigger].en;
+  const localized = isFr ? copyMap[params.trigger].fr : isZh ? copyMap[params.trigger].zh : copyMap[params.trigger].en;
   const subject = `GateReady · ${localized.tag}: ${destination}`;
-  const ctaLabel = isFr ? 'Ouvrir mon voyage dans GateReady' : 'Open My Trip in GateReady';
+  const ctaLabel = isFr ? 'Ouvrir mon voyage dans GateReady' : isZh ? '在 GateReady 中打开我的行程' : 'Open My Trip in GateReady';
   const footerNote = isFr
     ? 'Vous recevez ce courriel car les alertes de départ GateReady sont activées pour votre compte.'
-    : 'You are receiving this email because GateReady departure reminders are enabled for your account.';
+    : isZh
+      ? '您收到此邮件是因为您的 GateReady 账户已开启出发提醒。'
+      : 'You are receiving this email because GateReady departure reminders are enabled for your account.';
 
   const bulletHtml = localized.bullets
     .map((b) => `<li style="margin:6px 0;color:#334155;">${escapeHtml(b)}</li>`)
     .join('');
 
   const html = `<!doctype html>
-<html lang="${isFr ? 'fr-CA' : 'en-CA'}">
-<body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0f172a;">
+<html lang="${params.lang}">
+<body style="margin:0;padding:24px;background:#f8fafc;font-family:-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',Roboto,sans-serif;color:#0f172a;">
   <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;overflow:hidden;">
     <div style="background:linear-gradient(135deg,#4c1d95,#312e81);padding:20px 24px;color:#ffffff;">
       <p style="margin:0 0 6px;font-size:11px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;color:#fde68a;">${escapeHtml(localized.tag)}</p>
@@ -788,7 +832,7 @@ app.post('/api/departure-alerts/sync', async (req: Request, res: Response) => {
     const rawKey = typeof body.subscriberKey === 'string' ? body.subscriberKey.trim() : 'default';
     const subscriberKey = (rawKey || 'default').slice(0, 128);
     const email = typeof body.email === 'string' ? body.email.trim().slice(0, 200) : '';
-    const lang: AppLang = body.lang === 'fr-CA' ? 'fr-CA' : 'en-CA';
+    const lang: AppLang = body.lang === 'fr-CA' ? 'fr-CA' : body.lang === 'zh-Hans' ? 'zh-Hans' : 'en-CA';
     const tzOffsetMinutes =
       typeof body.tzOffsetMinutes === 'number' && Number.isFinite(body.tzOffsetMinutes)
         ? Math.max(-840, Math.min(840, Math.round(body.tzOffsetMinutes)))
@@ -1073,6 +1117,14 @@ app.get(['/fr/guides', '/fr/guides/'], (req: Request, res: Response) => {
   }
   return res.redirect(301, `/fr/airlines/${search}`);
 });
+app.get(['/zh/guides', '/zh/guides/'], (req: Request, res: Response) => {
+  const idx = req.originalUrl.indexOf('?');
+  const search = idx >= 0 ? req.originalUrl.slice(idx) : '';
+  if (!search) {
+    return res.redirect(301, '/zh/airlines/');
+  }
+  return res.redirect(301, `/zh/airlines/${search}`);
+});
 
 app.use((req: Request, res: Response, next) => {
   if (req.method !== 'GET' && req.method !== 'HEAD') {
@@ -1108,15 +1160,19 @@ function escapeAttr(val: string): string {
 
 // Setup Vite middleware in dev or static files in production
 async function startServer() {
-  let viteDevServer: any = null;
+  const viteReadyPromise: Promise<any> = !isProduction
+    ? import('vite').then(({ createServer: createViteServer }) =>
+        createViteServer({
+          server: { middlewareMode: true },
+          appType: 'spa'
+        })
+      )
+    : Promise.resolve(null);
 
-  if (!isProduction) {
-    const { createServer: createViteServer } = await import('vite');
-    viteDevServer = await createViteServer({
-      server: { middlewareMode: true },
-      appType: 'spa'
-    });
-  }
+  viteReadyPromise.catch((err) => {
+    console.error('Failed to initialize Vite dev middleware:', err);
+    process.exit(1);
+  });
 
   // Explicit route for llms.txt (plain text/markdown, never SPA fallback)
   app.get('/llms.txt', (_req: Request, res: Response) => {
@@ -1148,6 +1204,9 @@ async function startServer() {
   app.get('/sitemap-fr.xml', (_req: Request, res: Response) => {
     return servePublicOrDistFile(res, 'sitemap-fr.xml', 'application/xml; charset=utf-8');
   });
+  app.get('/sitemap-zh.xml', (_req: Request, res: Response) => {
+    return servePublicOrDistFile(res, 'sitemap-zh.xml', 'application/xml; charset=utf-8');
+  });
 
   async function sendTemplatedPage(
     req: Request,
@@ -1158,7 +1217,6 @@ async function startServer() {
     robotsDirective?: string,
     lang: AppLang = 'en-CA'
   ): Promise<boolean> {
-    const isFr = lang === 'fr-CA';
     const indexPath = isProduction
       ? path.resolve(__dirname, 'dist', 'index.html')
       : path.resolve(__dirname, 'index.html');
@@ -1169,10 +1227,11 @@ async function startServer() {
 
     let template = fs.readFileSync(indexPath, 'utf-8');
 
+    const ogLocale = lang === 'fr-CA' ? 'fr_CA' : lang === 'zh-Hans' ? 'zh_CN' : 'en_CA';
     template = template.replace(/<html\s+lang="[^"]*">/, `<html lang="${lang}">`);
     template = template.replace(
       /<meta\s+property="og:locale"\s+content=".*?"\s*\/?>/,
-      `<meta property="og:locale" content="${isFr ? 'fr_CA' : 'en_CA'}" />`
+      `<meta property="og:locale" content="${ogLocale}" />`
     );
 
     template = template.replace(/<title>.*?<\/title>/, `<title>${meta.title}</title>`);
@@ -1263,8 +1322,11 @@ async function startServer() {
       );
     }
 
-    if (!isProduction && viteDevServer) {
-      template = await viteDevServer.transformIndexHtml(req.originalUrl, template);
+    if (!isProduction) {
+      const viteDevServer = await viteReadyPromise;
+      if (viteDevServer) {
+        template = await viteDevServer.transformIndexHtml(req.originalUrl, template);
+      }
     }
 
     if (robotsDirective) {
@@ -1371,14 +1433,33 @@ async function startServer() {
       );
       if (sent) return;
       res.setHeader('X-Robots-Tag', 'noindex, nofollow');
-      return res.status(404).type('text/html').send(lang === 'fr-CA' ? '<h1>Page introuvable</h1>' : '<h1>Page not found</h1>');
+      return res
+        .status(404)
+        .type('text/html')
+        .send(
+          lang === 'fr-CA'
+            ? '<h1>Page introuvable</h1>'
+            : lang === 'zh-Hans'
+              ? '<h1>页面未找到</h1>'
+              : '<h1>Page not found</h1>'
+        );
     } catch (e) {
       next(e);
     }
   });
 
-  if (!isProduction && viteDevServer) {
-    app.use(viteDevServer.middlewares);
+  if (!isProduction) {
+    app.use(async (req: Request, res: Response, next) => {
+      try {
+        const viteDevServer = await viteReadyPromise;
+        if (viteDevServer) {
+          return viteDevServer.middlewares(req, res, next);
+        }
+        next();
+      } catch (err) {
+        next(err);
+      }
+    });
   } else {
     app.use(express.static(path.resolve(__dirname, 'dist'), { redirect: false }));
     app.get('*', async (req: Request, res: Response) => {
@@ -1392,7 +1473,9 @@ async function startServer() {
           const shellPath =
             lang === 'fr-CA'
               ? path.resolve(__dirname, 'dist', 'fr', subDir, 'index.html')
-              : path.resolve(__dirname, 'dist', subDir, 'index.html');
+              : lang === 'zh-Hans'
+                ? path.resolve(__dirname, 'dist', 'zh', subDir, 'index.html')
+                : path.resolve(__dirname, 'dist', subDir, 'index.html');
           if (fs.existsSync(shellPath)) {
             return res.sendFile(shellPath);
           }
@@ -1400,6 +1483,10 @@ async function startServer() {
         const frIndex = path.resolve(__dirname, 'dist', 'fr', 'index.html');
         if (lang === 'fr-CA' && fs.existsSync(frIndex)) {
           return res.sendFile(frIndex);
+        }
+        const zhIndex = path.resolve(__dirname, 'dist', 'zh', 'index.html');
+        if (lang === 'zh-Hans' && fs.existsSync(zhIndex)) {
+          return res.sendFile(zhIndex);
         }
         return res.sendFile(path.resolve(__dirname, 'dist', 'index.html'));
       }

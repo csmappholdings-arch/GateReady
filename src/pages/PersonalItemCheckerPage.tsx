@@ -7,11 +7,13 @@ import {
 } from '../data/airlineGuidesData';
 import { PERSONAL_ITEM_FAQS } from '../data/faqData';
 import { PERSONAL_ITEM_FAQS_FR } from '../i18n/faqFr';
+import { PERSONAL_ITEM_FAQS_ZH } from '../i18n/faqZh';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
   AUDITED_DIMENSION_AIRLINE_COUNT,
   NO_AUDITED_DIMENSIONS_EN,
   NO_AUDITED_DIMENSIONS_FR,
+  NO_AUDITED_DIMENSIONS_ZH,
   PERSONAL_ITEM_SPECS,
   PERSONAL_ITEM_SPEC_BY_ID,
   UNVERIFIED_DIMENSION_AIRLINE_COUNT,
@@ -21,7 +23,7 @@ import {
 import { getAirlineBaseRegion, getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { ALL_CALCULATOR_REGIONS, BaggageRouteRegion, getRouteRegionLabel } from '../data/routeRegions';
 import { localizeFareFamily } from '../i18n/airlinesFr';
-import { buildAuditedMoneyCallout } from '../utils/auditedFeeCallout';
+import { buildAuditedMoneyCallout, resolveAirlineGuideFromParam } from '../utils/auditedFeeCallout';
 import { ResultConversionCallout } from '../components/ResultConversionCallout';
 import {
   AlertCircle,
@@ -42,27 +44,47 @@ const QUICK_ANSWER_IDS = [
   'aircanada'
 ];
 
+const PERSONAL_CHECKER_UNIT_KEY = 'gateready_personal_checker_unit_v1';
+
+function getInitialPersonalCheckerUnit(isZh: boolean): 'IN' | 'CM' {
+  if (typeof window !== 'undefined') {
+    try {
+      const savedChecker = localStorage.getItem(PERSONAL_CHECKER_UNIT_KEY);
+      if (savedChecker === 'CM' || savedChecker === 'IN') return savedChecker;
+      const savedWeight = localStorage.getItem('gateready_weight_unit');
+      if (savedWeight === 'KG') return 'CM';
+      if (savedWeight === 'LBS') return 'IN';
+      const rawPrefs = localStorage.getItem('gateready_user_preferences');
+      if (rawPrefs) {
+        const parsed = JSON.parse(rawPrefs);
+        if (parsed?.weightUnit === 'KG') return 'CM';
+        if (parsed?.weightUnit === 'LBS') return 'IN';
+      }
+    } catch {}
+  }
+  return isZh ? 'CM' : 'IN';
+}
+
 export const PersonalItemCheckerPage: React.FC = () => {
-  const { lang, isFr, lPath } = useLanguage();
-  const [unit, setUnit] = useState<'IN' | 'CM'>('IN');
-  const [lengthInput, setLengthInput] = useState<string>('17');
-  const [widthInput, setWidthInput] = useState<string>('13');
-  const [heightInput, setHeightInput] = useState<string>('6');
+  const { lang, isFr, isZh, lPath } = useLanguage();
+  const [unit, setUnit] = useState<'IN' | 'CM'>(() => getInitialPersonalCheckerUnit(isZh));
+  const [lengthInput, setLengthInput] = useState<string>(() => (getInitialPersonalCheckerUnit(isZh) === 'CM' ? '43' : '17'));
+  const [widthInput, setWidthInput] = useState<string>(() => (getInitialPersonalCheckerUnit(isZh) === 'CM' ? '33' : '13'));
+  const [heightInput, setHeightInput] = useState<string>(() => (getInitialPersonalCheckerUnit(isZh) === 'CM' ? '15' : '6'));
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [regionFilter, setRegionFilter] = useState<string>('ALL');
+
+  const [hasInteracted, setHasInteracted] = useState<boolean>(false);
 
   const [selectedAirlineId, setSelectedAirlineId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
-      const q = params.get('airline')?.trim().toLowerCase();
+      const q = params.get('airline');
       if (q) {
-        const matched = PERSONAL_ITEM_SPECS.find(
-          (s) =>
-            s.id.toLowerCase() === q ||
-            s.slug.toLowerCase() === q ||
-            s.name.toLowerCase() === q
-        );
-        if (matched) return matched.id;
+        const matchedGuide = resolveAirlineGuideFromParam(q);
+        if (matchedGuide && PERSONAL_ITEM_SPEC_BY_ID[matchedGuide.id]) {
+          return matchedGuide.id;
+        }
       }
     }
     return 'westjet';
@@ -75,6 +97,11 @@ export const PersonalItemCheckerPage: React.FC = () => {
       if (urlRegion && ALL_CALCULATOR_REGIONS.includes(urlRegion)) {
         return urlRegion;
       }
+      const q = params.get('airline');
+      if (q) {
+        const matchedGuide = resolveAirlineGuideFromParam(q);
+        if (matchedGuide) return getAirlineBaseRegion(matchedGuide.id);
+      }
     }
     return getAirlineBaseRegion('westjet');
   });
@@ -82,6 +109,7 @@ export const PersonalItemCheckerPage: React.FC = () => {
   const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>('');
 
   const handleSelectAirline = (airlineId: string) => {
+    setHasInteracted(true);
     setSelectedAirlineId(airlineId);
     setSelectedFareFamilyId('');
     if (!regionManuallySelected && airlineId) {
@@ -121,6 +149,7 @@ export const PersonalItemCheckerPage: React.FC = () => {
   }, [airlineFareFamilies, selectedFareFamilyId]);
 
   const handleUnitToggle = (next: 'IN' | 'CM') => {
+    setHasInteracted(true);
     if (next === unit) return;
     const l = parseFloat(lengthInput);
     const w = parseFloat(widthInput);
@@ -135,6 +164,9 @@ export const PersonalItemCheckerPage: React.FC = () => {
       if (Number.isFinite(h)) setHeightInput((h / 2.54).toFixed(1));
     }
     setUnit(next);
+    try {
+      localStorage.setItem(PERSONAL_CHECKER_UNIT_KEY, next);
+    } catch {}
   };
 
   const quickAnswerSpecs = useMemo(() => {
@@ -188,25 +220,33 @@ export const PersonalItemCheckerPage: React.FC = () => {
     return { fits, over };
   }, [parsedL, parsedW, parsedH, unit]);
 
-  const faqs = isFr ? PERSONAL_ITEM_FAQS_FR : PERSONAL_ITEM_FAQS;
+  const faqs = isZh ? PERSONAL_ITEM_FAQS_ZH : isFr ? PERSONAL_ITEM_FAQS_FR : PERSONAL_ITEM_FAQS;
 
   const resultPromptEn =
     selectedSpec && selectedFit?.verdict === 'TOO_BIG'
       ? `Your bag exceeds ${selectedSpec.name}’s underseat sizer by ${selectedFit.overBy} ${unit === 'IN' ? 'in' : 'cm'} — save your bag dimensions and fare rules to a trip checklist.`
       : selectedSpec && selectedFit?.verdict === 'FITS'
-        ? `Your bag fits ${selectedSpec.name}’s free underseat box — save it to a trip checklist with bag scales & TSA liquid checks.`
+        ? `Your bag fits ${selectedSpec.name}’s free underseat box — save it to a trip checklist with software weight meters & TSA liquid checks.`
         : `Your bag fits ${counts.fits} of ${AUDITED_DIMENSION_AIRLINE_COUNT} airlines with published underseat boxes — save these limits to a trip checklist.`;
 
   const resultPromptFr =
     selectedSpec && selectedFit?.verdict === 'TOO_BIG'
       ? `Votre sac dépasse le gabarit sous le siège de ${selectedSpec.name} de ${selectedFit.overBy} ${unit === 'IN' ? 'po' : 'cm'} — enregistrez ce sac dans un voyage avant de réserver.`
       : selectedSpec && selectedFit?.verdict === 'FITS'
-        ? `Votre sac respecte le gabarit gratuit sous le siège de ${selectedSpec.name} — enregistrez-le dans une liste de voyage avec balances et règles TSA.`
+        ? `Votre sac respecte le gabarit gratuit sous le siège de ${selectedSpec.name} — enregistrez-le dans une liste de voyage avec jauges de poids et règles TSA.`
         : `Votre sac convient à ${counts.fits} compagnies sur ${AUDITED_DIMENSION_AIRLINE_COUNT} avec gabarit publié — enregistrez ces limites dans un voyage.`;
 
+  const resultPromptZh =
+    selectedSpec && selectedFit?.verdict === 'TOO_BIG'
+      ? `您的随身包比 ${selectedSpec.name} 座椅下方测量框多出 ${selectedFit.overBy} ${unit === 'IN' ? 'in' : 'cm'} — 请在订票前将包袋尺寸与票价规则存入行程清单。`
+      : selectedSpec && selectedFit?.verdict === 'FITS'
+        ? `您的随身包符合 ${selectedSpec.name} 免费座椅下方尺寸限制 — 欢迎将其保存至带有重量仪表盘与 TSA 液体核验的行程清单。`
+        : `您的随身包符合已公布座椅下方限度的 ${AUDITED_DIMENSION_AIRLINE_COUNT} 家航司中的 ${counts.fits} 家 — 将这些限额保存至行程清单。`;
+
+  const fareParam = activeFareFamily?.id ? `&fare=${encodeURIComponent(activeFareFamily.id)}` : '';
   const saveTripHref = lPath(
     selectedSpec
-      ? `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(selectedSpec.name)}`
+      ? `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(selectedSpec.name)}${fareParam}`
       : '/?action=new_trip&mode=PLANE'
   );
 
@@ -217,14 +257,20 @@ export const PersonalItemCheckerPage: React.FC = () => {
         <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-800 dark:text-purple-300">
           <Backpack className="w-4 h-4 text-purple-600" />
           <span>
-            {isFr
-              ? 'Réponse directe — Tailles d’article personnel populaires (sous le siège)'
-              : 'Direct Answer — Popular Airline Personal-Item Size Limits (Underseat)'}
+            {isZh
+              ? '直达答案 — 热门航司免费个人物品（座椅下方）尺寸上限'
+              : isFr
+                ? 'Réponse directe — Tailles d’article personnel populaires (sous le siège)'
+                : 'Direct Answer — Popular Airline Personal-Item Size Limits (Underseat)'}
           </span>
         </div>
 
         <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
-          {isFr ? (
+          {isZh ? (
+            <>
+              在北美绝大多数票价（包括 Basic 和 UltraBasic）中，座椅下方个人物品仍可免费携带，但各航司登机口测量框规格差异明显。本检查器共收录 <strong>{TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策条目</strong>（{ACTIVE_AIRLINE_COUNT} 家现役 + {ARCHIVED_AIRLINE_COUNT} 份历史归档）：其中 <strong>{AUDITED_DIMENSION_AIRLINE_COUNT} 家航司</strong>公布了经核查的 长 × 宽 × 高 盒框尺寸，另有 <strong>{UNVERIFIED_DIMENSION_AIRLINE_COUNT} 家航司</strong>未公布固定数字盒框上限（我们如实注明，绝不杜撰数字）。
+            </>
+          ) : isFr ? (
             <>
               Sur la plupart des billets canadiens et américains (y compris Basic et UltraBasic), l’article personnel sous le siège reste gratuit, mais chaque transporteur applique son propre gabarit. Nos tables couvrent les <strong>{TOTAL_AIRLINE_POLICY_ENTRIES} fiches aériennes</strong> ({ACTIVE_AIRLINE_COUNT} actives + {ARCHIVED_AIRLINE_COUNT} archivée) : <strong>{AUDITED_DIMENSION_AIRLINE_COUNT} compagnies</strong> publient des dimensions L × l × H vérifiées et <strong>{UNVERIFIED_DIMENSION_AIRLINE_COUNT} compagnies</strong> ne publient pas de boîte dimensionnelle uniforme (nous l’indiquons honnêtement sans jamais inventer de chiffres).
             </>
@@ -253,7 +299,7 @@ export const PersonalItemCheckerPage: React.FC = () => {
                 </span>
               </div>
               <div className="text-[11px] text-slate-600 dark:text-slate-400">
-                {isFr ? spec.weightLabelFr : spec.weightLabelEn}
+                {isZh ? spec.weightLabelZh : isFr ? spec.weightLabelFr : spec.weightLabelEn}
               </div>
             </div>
           ))}
@@ -265,14 +311,18 @@ export const PersonalItemCheckerPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="space-y-1">
             <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-              {isFr
-                ? 'Testez les dimensions de votre sac (55 compagnies actives + 1 archivée)'
-                : 'Check Your Bag Dimensions (55 Active Airlines + 1 Archived)'}
+              {isZh
+                ? '输入行李包尺寸比对（55 家现役航司 + 1 份归档）'
+                : isFr
+                  ? 'Testez les dimensions de votre sac (55 compagnies actives + 1 archivée)'
+                  : 'Check Your Bag Dimensions (55 Active Airlines + 1 Archived)'}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
-              {isFr
-                ? 'Entrez Longueur × Largeur × Hauteur (roulettes et poignées incluses). La comparaison tient compte de l’orientation.'
-                : 'Enter Length × Width × Height (including handles, wheels, and bulging pockets). Rotation-aware fit check.'}
+              {isZh
+                ? '填写长 × 宽 × 高（包含提手、滑轮及外凸口袋）。支持自动旋转方向贴合判断。'
+                : isFr
+                  ? 'Entrez Longueur × Largeur × Hauteur (roulettes et poignées incluses). La comparaison tient compte de l’orientation.'
+                  : 'Enter Length × Width × Height (including handles, wheels, and bulging pockets). Rotation-aware fit check.'}
             </p>
           </div>
 
@@ -282,14 +332,14 @@ export const PersonalItemCheckerPage: React.FC = () => {
               onClick={() => handleUnitToggle('IN')}
               className={`px-3 py-1 rounded-lg cursor-pointer ${unit === 'IN' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}
             >
-              {isFr ? 'Pouces (po)' : 'Inches (in)'}
+              {isZh ? '英寸 (in)' : isFr ? 'Pouces (po)' : 'Inches (in)'}
             </button>
             <button
               type="button"
               onClick={() => handleUnitToggle('CM')}
               className={`px-3 py-1 rounded-lg cursor-pointer ${unit === 'CM' ? 'bg-purple-600 text-white' : 'text-slate-600 dark:text-slate-300'}`}
             >
-              {isFr ? 'Centimètres (cm)' : 'Centimeters (cm)'}
+              {isZh ? '厘米 (cm)' : isFr ? 'Centimètres (cm)' : 'Centimeters (cm)'}
             </button>
           </div>
         </div>
@@ -297,7 +347,11 @@ export const PersonalItemCheckerPage: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div>
             <label htmlFor="pi-length" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
-              {isFr ? `Longueur (${unit === 'IN' ? 'po' : 'cm'})` : `Length (${unit === 'IN' ? 'in' : 'cm'})`}
+              {isZh
+                ? `长度 (${unit === 'IN' ? 'in' : 'cm'})`
+                : isFr
+                  ? `Longueur (${unit === 'IN' ? 'po' : 'cm'})`
+                  : `Length (${unit === 'IN' ? 'in' : 'cm'})`}
             </label>
             <input
               id="pi-length"
@@ -305,13 +359,20 @@ export const PersonalItemCheckerPage: React.FC = () => {
               min="1"
               step="0.5"
               value={lengthInput}
-              onChange={(e) => setLengthInput(e.target.value)}
+              onChange={(e) => {
+                setHasInteracted(true);
+                setLengthInput(e.target.value);
+              }}
               className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
             />
           </div>
           <div>
             <label htmlFor="pi-width" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
-              {isFr ? `Largeur (${unit === 'IN' ? 'po' : 'cm'})` : `Width (${unit === 'IN' ? 'in' : 'cm'})`}
+              {isZh
+                ? `宽度 (${unit === 'IN' ? 'in' : 'cm'})`
+                : isFr
+                  ? `Largeur (${unit === 'IN' ? 'po' : 'cm'})`
+                  : `Width (${unit === 'IN' ? 'in' : 'cm'})`}
             </label>
             <input
               id="pi-width"
@@ -319,13 +380,20 @@ export const PersonalItemCheckerPage: React.FC = () => {
               min="1"
               step="0.5"
               value={widthInput}
-              onChange={(e) => setWidthInput(e.target.value)}
+              onChange={(e) => {
+                setHasInteracted(true);
+                setWidthInput(e.target.value);
+              }}
               className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
             />
           </div>
           <div>
             <label htmlFor="pi-height" className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
-              {isFr ? `Hauteur / Épaisseur (${unit === 'IN' ? 'po' : 'cm'})` : `Depth / Height (${unit === 'IN' ? 'in' : 'cm'})`}
+              {isZh
+                ? `厚度 / 高度 (${unit === 'IN' ? 'in' : 'cm'})`
+                : isFr
+                  ? `Hauteur / Épaisseur (${unit === 'IN' ? 'po' : 'cm'})`
+                  : `Depth / Height (${unit === 'IN' ? 'in' : 'cm'})`}
             </label>
             <input
               id="pi-height"
@@ -333,7 +401,10 @@ export const PersonalItemCheckerPage: React.FC = () => {
               min="1"
               step="0.5"
               value={heightInput}
-              onChange={(e) => setHeightInput(e.target.value)}
+              onChange={(e) => {
+                setHasInteracted(true);
+                setHeightInput(e.target.value);
+              }}
               className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
             />
           </div>
@@ -344,71 +415,86 @@ export const PersonalItemCheckerPage: React.FC = () => {
           <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-bold flex items-center gap-2">
             <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
             <span>
-              {isFr
-                ? `Conforme : ${counts.fits} sur ${AUDITED_DIMENSION_AIRLINE_COUNT} avec gabarit publié`
-                : `Fits: ${counts.fits} of ${AUDITED_DIMENSION_AIRLINE_COUNT} carriers with published box sizes`}
+              {isZh
+                ? `符合尺寸：${counts.fits} / ${AUDITED_DIMENSION_AIRLINE_COUNT} 家已公布标准框航司`
+                : isFr
+                  ? `Conforme : ${counts.fits} sur ${AUDITED_DIMENSION_AIRLINE_COUNT} avec gabarit publié`
+                  : `Fits: ${counts.fits} of ${AUDITED_DIMENSION_AIRLINE_COUNT} carriers with published box sizes`}
             </span>
           </div>
           <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 font-bold flex items-center gap-2">
             <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
             <span>
-              {isFr
-                ? `Dépasse le gabarit : ${counts.over} compagnies`
-                : `Doesn’t fit: ${counts.over} carriers`}
+              {isZh
+                ? `超出限额：${counts.over} 家航司`
+                : isFr
+                  ? `Dépasse le gabarit : ${counts.over} compagnies`
+                  : `Doesn’t fit: ${counts.over} carriers`}
             </span>
           </div>
           <div className="p-3 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200 font-bold flex items-center gap-2">
             <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
             <span>
-              {isFr
-                ? `${UNVERIFIED_DIMENSION_AIRLINE_COUNT} sans dimensions L × l × H publiées`
-                : `${UNVERIFIED_DIMENSION_AIRLINE_COUNT} airlines without audited box dims`}
+              {isZh
+                ? `${UNVERIFIED_DIMENSION_AIRLINE_COUNT} 家未公布长宽高具体数据`
+                : isFr
+                  ? `${UNVERIFIED_DIMENSION_AIRLINE_COUNT} sans dimensions L × l × H publiées`
+                  : `${UNVERIFIED_DIMENSION_AIRLINE_COUNT} airlines without audited box dims`}
             </span>
           </div>
         </div>
 
         {/* Airline / Fare / Region Selector for Audited Fee Context */}
         <div className="pt-2 border-t border-slate-200 dark:border-slate-700 grid grid-cols-1 md:grid-cols-3 gap-3">
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="personal-item-airline-select"
               className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
             >
-              {isFr ? 'Compagnie (impact tarifaire)' : 'Airline (for fee impact)'}
+              {isZh ? '选择航空公司（查看费用影响）' : isFr ? 'Compagnie (impact tarifaire)' : 'Airline (for fee impact)'}
             </label>
             <select
               id="personal-item-airline-select"
               value={selectedAirlineId}
               onChange={(e) => handleSelectAirline(e.target.value)}
-              className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
+              className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold"
             >
-              <option value="">{isFr ? 'Aucune (aperçu général seulement)' : 'None (general box check only)'}</option>
+              <option value="">
+                {isZh ? '不选航司（仅做通用尺寸比对）' : isFr ? 'Aucune (aperçu général seulement)' : 'None (general box check only)'}
+              </option>
               {[...PERSONAL_ITEM_SPECS]
                 .sort((a, b) => a.name.localeCompare(b.name))
                 .map((spec) => (
                   <option key={spec.id} value={spec.id}>
                     {spec.name}
-                    {spec.isArchived ? (isFr ? ' — Archivée' : ' — Archived') : !spec.hasDimensions ? (isFr ? ' — Sans boîte publiée' : ' — Unverified box') : ''}
+                    {spec.isArchived
+                      ? (isZh ? ' — 已归档' : isFr ? ' — Archivée' : ' — Archived')
+                      : !spec.hasDimensions
+                        ? (isZh ? ' — 未公布数值尺寸' : isFr ? ' — Sans boîte publiée' : ' — Unverified box')
+                        : ''}
                   </option>
                 ))}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="personal-item-fare-select"
               className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
             >
-              {isFr ? 'Famille tarifaire' : 'Fare Tier'}
+              {isZh ? '票价等级 / 舱位组合' : isFr ? 'Famille tarifaire' : 'Fare Tier'}
             </label>
             <select
               id="personal-item-fare-select"
               disabled={airlineFareFamilies.length === 0}
               value={selectedFareFamilyId}
-              onChange={(e) => setSelectedFareFamilyId(e.target.value)}
-              className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
+              onChange={(e) => {
+                setHasInteracted(true);
+                setSelectedFareFamilyId(e.target.value);
+              }}
+              className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
             >
               {airlineFareFamilies.length === 0 ? (
-                <option value="">{isFr ? 'Non applicable' : 'N/A'}</option>
+                <option value="">{isZh ? '不适用' : isFr ? 'Non applicable' : 'N/A'}</option>
               ) : (
                 airlineFareFamilies.map((fam) => (
                   <option key={fam.id} value={fam.id}>
@@ -418,22 +504,23 @@ export const PersonalItemCheckerPage: React.FC = () => {
               )}
             </select>
           </div>
-          <div>
+          <div className="min-w-0">
             <label
               htmlFor="personal-item-region-select"
               className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1"
             >
-              {isFr ? 'Région de l’itinéraire' : 'Route Region'}
+              {isZh ? '航线区域' : isFr ? 'Région de l’itinéraire' : 'Route Region'}
             </label>
             <select
               id="personal-item-region-select"
               disabled={!selectedSpec || selectedSpec.isArchived}
               value={selectedRouteRegion}
               onChange={(e) => {
+                setHasInteracted(true);
                 setSelectedRouteRegion(e.target.value as BaggageRouteRegion);
                 setRegionManuallySelected(true);
               }}
-              className="w-full h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
+              className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-slate-200 dark:border-slate-600 bg-white dark:bg-slate-900 text-slate-900 dark:text-white font-semibold disabled:opacity-50"
             >
               {ALL_CALCULATOR_REGIONS.map((reg) => (
                 <option key={reg} value={reg}>
@@ -446,9 +533,11 @@ export const PersonalItemCheckerPage: React.FC = () => {
 
         <ResultConversionCallout
           hasResult={hasValidDimsResult}
+          hasUserInteracted={hasInteracted}
           moneyCallout={moneyCallout}
           resultPromptEn={resultPromptEn}
           resultPromptFr={resultPromptFr}
+          resultPromptZh={resultPromptZh}
           saveTripHref={saveTripHref}
         />
       </section>
@@ -457,15 +546,17 @@ export const PersonalItemCheckerPage: React.FC = () => {
       <section className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
-            {isFr
-              ? 'Tableau complet des dimensions d’article personnel (55 actives · 1 archivée)'
-              : 'Complete Personal-Item Size Table (55 Active Airlines + 1 Archived)'}
+            {isZh
+              ? '个人物品尺寸完整对照表（55 家现役 + 1 份归档）'
+              : isFr
+                ? 'Tableau complet des dimensions d’article personnel (55 actives · 1 archivée)'
+                : 'Complete Personal-Item Size Table (55 Active Airlines + 1 Archived)'}
           </h2>
           <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
-              placeholder={isFr ? 'Filtrer par compagnie...' : 'Filter by airline...'}
+              placeholder={isZh ? '按航司名称筛选...' : isFr ? 'Filtrer par compagnie...' : 'Filter by airline...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full h-9 pl-8 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
@@ -486,20 +577,34 @@ export const PersonalItemCheckerPage: React.FC = () => {
               }`}
             >
               {reg === 'ALL'
-                ? isFr
-                  ? `Toutes (${TOTAL_AIRLINE_POLICY_ENTRIES})`
-                  : `All (${TOTAL_AIRLINE_POLICY_ENTRIES})`
-                : reg === 'USA' && isFr
-                  ? 'États-Unis'
-                  : reg === 'Asia'
-                    ? isFr
-                      ? 'Asie et Moyen-Orient'
-                      : 'Asia & Middle East'
-                    : reg === 'Latin America' && isFr
-                      ? 'Amérique latine'
-                      : reg === 'Africa' && isFr
-                        ? 'Afrique'
-                        : reg}
+                ? isZh
+                  ? `全部 (${TOTAL_AIRLINE_POLICY_ENTRIES})`
+                  : isFr
+                    ? `Toutes (${TOTAL_AIRLINE_POLICY_ENTRIES})`
+                    : `All (${TOTAL_AIRLINE_POLICY_ENTRIES})`
+                : isZh
+                  ? reg === 'Canada'
+                    ? '加拿大'
+                    : reg === 'USA'
+                      ? '美国'
+                      : reg === 'Europe'
+                        ? '欧洲'
+                        : reg === 'Asia'
+                          ? '亚洲与中东'
+                          : reg === 'Latin America'
+                            ? '拉丁美洲'
+                            : '非洲'
+                  : reg === 'USA' && isFr
+                    ? 'États-Unis'
+                    : reg === 'Asia'
+                      ? isFr
+                        ? 'Asie et Moyen-Orient'
+                        : 'Asia & Middle East'
+                      : reg === 'Latin America' && isFr
+                        ? 'Amérique latine'
+                        : reg === 'Africa' && isFr
+                          ? 'Afrique'
+                          : reg}
             </button>
           ))}
         </div>
@@ -508,10 +613,10 @@ export const PersonalItemCheckerPage: React.FC = () => {
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-50 dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 uppercase font-black tracking-wider text-[10px]">
               <tr>
-                <th className="py-3 px-4">{isFr ? 'Compagnie aérienne' : 'Airline'}</th>
-                <th className="py-3 px-4">{isFr ? 'Article personnel max (po / cm)' : 'Max Personal-Item Size'}</th>
-                <th className="py-3 px-4">{isFr ? 'Limite de poids' : 'Weight Policy'}</th>
-                <th className="py-3 px-4">{isFr ? 'Votre sac' : 'Your Bag Check'}</th>
+                <th className="py-3 px-4">{isZh ? '航空公司' : isFr ? 'Compagnie aérienne' : 'Airline'}</th>
+                <th className="py-3 px-4">{isZh ? '个人物品尺寸上限（in / cm）' : isFr ? 'Article personnel max (po / cm)' : 'Max Personal-Item Size'}</th>
+                <th className="py-3 px-4">{isZh ? '限重规定' : isFr ? 'Limite de poids' : 'Weight Policy'}</th>
+                <th className="py-3 px-4">{isZh ? '您的包尺寸判定' : isFr ? 'Votre sac' : 'Your Bag Check'}</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
@@ -523,7 +628,7 @@ export const PersonalItemCheckerPage: React.FC = () => {
                     </a>
                     {spec.isArchived && (
                       <span className="ml-1.5 inline-block px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 text-[10px] font-black uppercase">
-                        {isFr ? 'Archivée' : 'Archived'}
+                        {isZh ? '已归档' : isFr ? 'Archivée' : 'Archived'}
                       </span>
                     )}
                   </td>
@@ -539,32 +644,34 @@ export const PersonalItemCheckerPage: React.FC = () => {
                       </div>
                     ) : (
                       <span className="text-amber-800 dark:text-amber-300 text-[11px] font-medium">
-                        {isFr ? NO_AUDITED_DIMENSIONS_FR : NO_AUDITED_DIMENSIONS_EN}
+                        {isZh ? NO_AUDITED_DIMENSIONS_ZH : isFr ? NO_AUDITED_DIMENSIONS_FR : NO_AUDITED_DIMENSIONS_EN}
                       </span>
                     )}
                   </td>
                   <td className="py-3 px-4 text-[11px] text-slate-600 dark:text-slate-400">
-                    {isFr ? spec.weightLabelFr : spec.weightLabelEn}
+                    {isZh ? spec.weightLabelZh : isFr ? spec.weightLabelFr : spec.weightLabelEn}
                   </td>
                   <td className="py-3 px-4 font-bold whitespace-nowrap">
                     {fit.verdict === 'FITS' && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px]">
                         <CheckCircle2 className="w-3 h-3" />
-                        {isFr ? 'Conforme' : 'Fits'}
+                        {isZh ? '符合尺寸' : isFr ? 'Conforme' : 'Fits'}
                       </span>
                     )}
                     {fit.verdict === 'TOO_BIG' && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px]">
                         <XCircle className="w-3 h-3" />
-                        {isFr
-                          ? `Trop grand (+${fit.overBy} ${unit === 'IN' ? 'po' : 'cm'})`
-                          : `Doesn't fit (+${fit.overBy} ${unit === 'IN' ? 'in' : 'cm'})`}
+                        {isZh
+                          ? `超出 (+${fit.overBy} ${unit === 'IN' ? 'in' : 'cm'})`
+                          : isFr
+                            ? `Trop grand (+${fit.overBy} ${unit === 'IN' ? 'po' : 'cm'})`
+                            : `Doesn't fit (+${fit.overBy} ${unit === 'IN' ? 'in' : 'cm'})`}
                       </span>
                     )}
                     {(fit.verdict === 'UNVERIFIED' || fit.verdict === 'INVALID') && (
                       <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-amber-100 text-amber-900 text-[11px]">
                         <AlertCircle className="w-3 h-3" />
-                        {isFr ? 'À vérifier' : 'Verify policy'}
+                        {isZh ? '需核对航司原文' : isFr ? 'À vérifier' : 'Verify policy'}
                       </span>
                     )}
                   </td>
@@ -580,7 +687,11 @@ export const PersonalItemCheckerPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <HelpCircle className="w-5 h-5 text-purple-600" />
           <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
-            {isFr ? 'FAQ — Dimensions et limites des articles personnels' : 'Personal-Item Size & Gate Sizer FAQs'}
+            {isZh
+              ? '常见问题 — 个人物品尺寸与登机口量箱器'
+              : isFr
+                ? 'FAQ — Dimensions et limites des articles personnels'
+                : 'Personal-Item Size & Gate Sizer FAQs'}
           </h2>
         </div>
 
@@ -598,26 +709,26 @@ export const PersonalItemCheckerPage: React.FC = () => {
       <section className="pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4">
         <div className="flex flex-wrap gap-3 text-xs font-bold text-purple-600 dark:text-purple-400">
           <a href={lPath('/carry-on-checker/')} className="hover:underline">
-            {isFr ? 'Vérificateur de gabarit cabine →' : 'Carry-On Size Checker →'}
+            {isZh ? '随身行李尺寸检查器 →' : isFr ? 'Vérificateur de gabarit cabine →' : 'Carry-On Size Checker →'}
           </a>
           <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">
-            {isFr ? 'Calculateur de frais de bagages →' : 'Baggage Fee Calculator →'}
+            {isZh ? '行李费用计算器 →' : isFr ? 'Calculateur de frais de bagages →' : 'Baggage Fee Calculator →'}
           </a>
           <a href={lPath('/airlines/flair-airlines-baggage/')} className="hover:underline">
-            {isFr ? 'Guide Flair Airlines →' : 'Flair Airlines Guide →'}
+            {isZh ? 'Flair Airlines 指南 →' : isFr ? 'Guide Flair Airlines →' : 'Flair Airlines Guide →'}
           </a>
           <a href={lPath('/airlines/westjet-baggage/')} className="hover:underline">
-            {isFr ? 'Guide WestJet →' : 'WestJet Guide →'}
+            {isZh ? 'WestJet 指南 →' : isFr ? 'Guide WestJet →' : 'WestJet Guide →'}
           </a>
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isFr ? `Toutes les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches →` : `All ${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Guides →`}
+            {isZh ? `全部 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司指南 →` : isFr ? `Toutes les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches →` : `All ${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Guides →`}
           </a>
         </div>
         <a
           href={lPath('/?action=new_trip&mode=PLANE')}
           className="h-10 px-5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-1.5 shadow-sm shrink-0"
         >
-          <span>{isFr ? 'Planifier mon bagage gratuitement' : 'Plan My Bags Free'}</span>
+          <span>{isZh ? '免费规划我的行李' : isFr ? 'Planifier mon bagage gratuitement' : 'Plan My Bags Free'}</span>
           <ArrowRight className="w-3.5 h-3.5" />
         </a>
       </section>

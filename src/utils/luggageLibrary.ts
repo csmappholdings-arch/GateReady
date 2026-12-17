@@ -99,10 +99,63 @@ const DEFAULT_LUGGAGE_LIBRARY_FR: LuggageProfile[] = [
   }
 ];
 
+const DEFAULT_LUGGAGE_LIBRARY_ZH: LuggageProfile[] = [
+  {
+    id: 'prof_away_carry_on',
+    name: 'Away The Carry-On 登机箱（随身行李）',
+    type: 'CARRY_ON',
+    material: 'HARD_SHELL',
+    emptyBagWeightLbs: 7.1,
+    lengthInches: 21.7,
+    widthInches: 13.7,
+    heightInches: 9.0,
+    brand: 'Away',
+    color: '藏青蓝',
+    notes: '适配主流航司国内及国际航班头顶行李架',
+    isDemo: true,
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 'prof_samsonite_28',
+    name: '新秀丽 Samsonite Winfield 28 英寸托运箱',
+    type: 'CHECKED',
+    material: 'HARD_SHELL',
+    emptyBagWeightLbs: 11.2,
+    lengthInches: 30.5,
+    widthInches: 20.5,
+    heightInches: 13.25,
+    brand: 'Samsonite',
+    color: '炭灰色',
+    notes: '大号万向轮托运行李箱，配 TSA 海关密码锁',
+    isDemo: true,
+    createdAt: new Date().toISOString()
+  },
+  {
+    id: 'prof_patagonia_black_hole',
+    name: 'Patagonia Black Hole 25L 双肩背包',
+    type: 'PERSONAL',
+    material: 'FABRIC',
+    emptyBagWeightLbs: 1.4,
+    lengthInches: 18.0,
+    widthInches: 11.5,
+    heightInches: 6.0,
+    brand: 'Patagonia',
+    color: '黑色',
+    notes: '可放于前排座椅下方的个人物品背包',
+    isDemo: true,
+    createdAt: new Date().toISOString()
+  }
+];
+
 export function getLuggageLibrary(lang?: AppLang): LuggageProfile[] {
   const activeLang =
     lang || (typeof window !== 'undefined' ? detectLangFromPath(window.location.pathname) : 'en-CA');
-  const defaults = activeLang === 'fr-CA' ? DEFAULT_LUGGAGE_LIBRARY_FR : DEFAULT_LUGGAGE_LIBRARY;
+  const defaults =
+    activeLang === 'fr-CA'
+      ? DEFAULT_LUGGAGE_LIBRARY_FR
+      : activeLang === 'zh-Hans'
+        ? DEFAULT_LUGGAGE_LIBRARY_ZH
+        : DEFAULT_LUGGAGE_LIBRARY;
 
   if (typeof window === 'undefined') return defaults;
   try {

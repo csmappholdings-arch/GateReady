@@ -3,14 +3,16 @@ import { PageLayout } from './PageLayout';
 import { ChevronDown, Mail, Clock, HelpCircle } from 'lucide-react';
 import { MAIN_FAQS, POPULAR_BAGGAGE_FAQS } from '../data/faqData';
 import { MAIN_FAQS_FR, POPULAR_BAGGAGE_FAQS_FR } from '../i18n/faqFr';
+import { MAIN_FAQS_ZH, POPULAR_BAGGAGE_FAQS_ZH } from '../i18n/faqZh';
 import { useLanguage } from '../i18n/LanguageContext';
 
 function renderAnswerText(answer: string, privacyHref: string): React.ReactNode {
   const email = 'csmappholdings@gmail.com';
   const privacyEnRegex = /^Privacy Policy \(\/privacy\/?\)$/;
   const privacyFrRegex = /^Politique de confidentialité \(\/fr\/privacy\/?\)$/;
+  const privacyZhRegex = /^隐私政策[（(]\/zh\/privacy\/?[）)]$/;
   const tokenRegex = new RegExp(
-    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy/?\\)|Politique de confidentialité \\(/fr/privacy/?\\)|/(?:fr/)?(?:airlines/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight|outfit-calculator|packing-list-7-day)/)`,
+    `(${email.replace(/\./g, '\\.')}|Privacy Policy \\(/privacy/?\\)|Politique de confidentialité \\(/fr/privacy/?\\)|隐私政策[（(]/zh/privacy/?[）)]|/(?:fr/|zh/)?(?:airlines/[a-z0-9-]+|personal-item-checker|baggage-fee-calculator|carry-on-checker|tsa-liquids-checker|tare-weight|outfit-calculator|packing-list-7-day)/)`,
     'g'
   );
   const parts = answer.split(tokenRegex);
@@ -38,6 +40,13 @@ function renderAnswerText(answer: string, privacyHref: string): React.ReactNode 
             </a>
           );
         }
+        if (privacyZhRegex.test(part)) {
+          return (
+            <a key={idx} href={privacyHref} className="font-bold underline text-purple-600 dark:text-purple-400">
+              隐私政策
+            </a>
+          );
+        }
         if (part.startsWith('/') && part.endsWith('/')) {
           return (
             <a key={idx} href={part} className="font-bold underline text-purple-600 dark:text-purple-400">
@@ -53,9 +62,9 @@ function renderAnswerText(answer: string, privacyHref: string): React.ReactNode 
 
 export const FaqPage: React.FC = () => {
   const [openIndices, setOpenIndices] = useState<Set<number>>(() => new Set([0]));
-  const { isFr, lPath } = useLanguage();
-  const faqs = isFr ? MAIN_FAQS_FR : MAIN_FAQS;
-  const popularFaqs = isFr ? POPULAR_BAGGAGE_FAQS_FR : POPULAR_BAGGAGE_FAQS;
+  const { isFr, isZh, lPath } = useLanguage();
+  const faqs = isZh ? MAIN_FAQS_ZH : isFr ? MAIN_FAQS_FR : MAIN_FAQS;
+  const popularFaqs = isZh ? POPULAR_BAGGAGE_FAQS_ZH : isFr ? POPULAR_BAGGAGE_FAQS_FR : POPULAR_BAGGAGE_FAQS;
   const privacyHref = lPath('/privacy/');
 
   const toggle = (idx: number) => {
@@ -74,17 +83,29 @@ export const FaqPage: React.FC = () => {
     <PageLayout pathname="/faq/">
       <div className="flex items-center gap-2 text-xs text-slate-500 font-medium">
         <Clock className="w-4 h-4 text-purple-600" />
-        <span>{isFr ? 'Dernière mise à jour : 9 décembre 2026' : 'Last updated: December 9, 2026'}</span>
+        <span>
+          {isZh
+            ? '最后更新：2026年12月15日'
+            : isFr
+              ? 'Dernière mise à jour : 9 décembre 2026'
+              : 'Last updated: December 9, 2026'}
+        </span>
       </div>
 
       <section className="space-y-3">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-          {isFr ? 'Des réponses claires à vos questions de voyage' : 'Clear Answers to Traveler Questions'}
+          {isZh
+            ? '清晰解答您的出行与行李疑问'
+            : isFr
+              ? 'Des réponses claires à vos questions de voyage'
+              : 'Clear Answers to Traveler Questions'}
         </h2>
         <p>
-          {isFr
-            ? 'Consultez notre foire aux questions sur les fonctionnalités de GateReady, le calcul des limites de bagages, les dimensions d’articles personnels, l’essai gratuit de 7 jours et la sécurité du compte.'
-            : "Browse our frequently asked questions regarding GateReady's features, baggage limit calculations, personal-item sizes, free trials, and account security."}
+          {isZh
+            ? '查阅关于 GateReady 核心功能、行李限额计算逻辑、个人物品尺寸限制、7 天免费试用以及账户隐私安全的常见问题解答。'
+            : isFr
+              ? 'Consultez notre foire aux questions sur les fonctionnalités de GateReady, le calcul des limites de bagages, les dimensions d’articles personnels, l’essai gratuit de 7 jours et la sécurité du compte.'
+              : "Browse our frequently asked questions regarding GateReady's features, baggage limit calculations, personal-item sizes, free trials, and account security."}
         </p>
       </section>
 
@@ -123,7 +144,7 @@ export const FaqPage: React.FC = () => {
         <div className="flex items-center gap-2">
           <HelpCircle className="w-5 h-5 text-purple-600 shrink-0" />
           <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            {isFr ? 'Questions sur les bagages les plus posées' : 'Baggage questions people actually ask'}
+            {isZh ? '旅客最常询问的行李额度问题' : isFr ? 'Questions sur les bagages les plus posées' : 'Baggage questions people actually ask'}
           </h2>
         </div>
         <div className="grid grid-cols-1 gap-3">
@@ -145,10 +166,14 @@ export const FaqPage: React.FC = () => {
       <section className="p-6 rounded-3xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="font-bold text-slate-900 dark:text-white text-base">
-            {isFr ? 'Vous avez une question qui ne figure pas ici ?' : 'Have a question not listed here?'}
+            {isZh ? '还有未列在此处的问题？' : isFr ? 'Vous avez une question qui ne figure pas ici ?' : 'Have a question not listed here?'}
           </div>
           <div className="text-xs text-slate-600 dark:text-slate-400">
-            {isFr ? 'Notre équipe de soutien chez CSM App Holdings est prête à vous aider.' : 'Our support team at CSM App Holdings is ready to help.'}
+            {isZh
+              ? 'CSM App Holdings 客服团队随时为您提供协助。'
+              : isFr
+                ? 'Notre équipe de soutien chez CSM App Holdings est prête à vous aider.'
+                : 'Our support team at CSM App Holdings is ready to help.'}
           </div>
         </div>
         <a
@@ -156,7 +181,7 @@ export const FaqPage: React.FC = () => {
           className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center gap-2 whitespace-nowrap shadow-xs"
         >
           <Mail className="w-3.5 h-3.5" />
-          <span>{isFr ? 'Contacter le soutien' : 'Contact Support'}</span>
+          <span>{isZh ? '联系支持团队' : isFr ? 'Contacter le soutien' : 'Contact Support'}</span>
         </a>
       </section>
     </PageLayout>

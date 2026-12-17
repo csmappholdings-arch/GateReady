@@ -5,12 +5,15 @@ import {
   LANG_STORAGE_KEY,
   detectLangFromPath,
   localizePath,
+  pickLang,
   stripLangPrefix
 } from './config';
 
 interface LanguageContextValue {
   lang: AppLang;
   isFr: boolean;
+  isZh: boolean;
+  pick: <T>(en: T, fr: T, zh: T) => T;
   lPath: (rawPath: string) => string;
   getSwitchHref: (targetLang: AppLang) => string;
   switchLanguage: (targetLang: AppLang) => void;
@@ -22,11 +25,11 @@ const LanguageContext = createContext<LanguageContextValue | null>(null);
 function resolveInitialLang(): AppLang {
   if (typeof window === 'undefined') return 'en-CA';
   const pathLang = detectLangFromPath(window.location.pathname);
-  if (pathLang === 'fr-CA') {
+  if (pathLang === 'fr-CA' || pathLang === 'zh-Hans') {
     try {
-      localStorage.setItem(LANG_STORAGE_KEY, 'fr-CA');
+      localStorage.setItem(LANG_STORAGE_KEY, pathLang);
     } catch {}
-    return 'fr-CA';
+    return pathLang;
   }
   return 'en-CA';
 }
@@ -58,6 +61,11 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     } catch {}
   }, []);
 
+  const pick = useCallback(
+    <T,>(en: T, fr: T, zh: T): T => pickLang(lang, en, fr, zh),
+    [lang]
+  );
+
   const lPath = useCallback(
     (rawPath: string) => localizePath(rawPath, lang),
     [lang]
@@ -65,7 +73,9 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
 
   const getSwitchHref = useCallback((targetLang: AppLang) => {
     if (typeof window === 'undefined') {
-      return targetLang === 'fr-CA' ? '/fr/' : '/';
+      if (targetLang === 'fr-CA') return '/fr/';
+      if (targetLang === 'zh-Hans') return '/zh/';
+      return '/';
     }
     const base = stripLangPrefix(window.location.pathname);
     const fullWithQuery = `${base}${window.location.search}${window.location.hash}`;
@@ -91,6 +101,8 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       value={{
         lang,
         isFr: lang === 'fr-CA',
+        isZh: lang === 'zh-Hans',
+        pick,
         lPath,
         getSwitchHref,
         switchLanguage,
@@ -110,9 +122,15 @@ export function useLanguage(): LanguageContextValue {
   return {
     lang: fallbackLang,
     isFr: fallbackLang === 'fr-CA',
+    isZh: fallbackLang === 'zh-Hans',
+    pick: <T,>(en: T, fr: T, zh: T) => pickLang(fallbackLang, en, fr, zh),
     lPath: (rawPath: string) => localizePath(rawPath, fallbackLang),
     getSwitchHref: (targetLang: AppLang) => {
-      if (typeof window === 'undefined') return targetLang === 'fr-CA' ? '/fr/' : '/';
+      if (typeof window === 'undefined') {
+        if (targetLang === 'fr-CA') return '/fr/';
+        if (targetLang === 'zh-Hans') return '/zh/';
+        return '/';
+      }
       const base = stripLangPrefix(window.location.pathname);
       return localizePath(`${base}${window.location.search}${window.location.hash}`, targetLang);
     },
@@ -149,12 +167,19 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
   const { lang, getSwitchHref, setPreferredLang } = useLanguage();
   const enHref = getSwitchHref('en-CA');
   const frHref = getSwitchHref('fr-CA');
+  const zhHref = getSwitchHref('zh-Hans');
 
   if (variant === 'footer') {
     return (
       <div
-        className={`inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold ${className}`}
-        aria-label={lang === 'fr-CA' ? 'Sélecteur de langue' : 'Language switcher'}
+        className={`inline-flex flex-wrap items-center gap-1 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900 px-2.5 py-1 text-[11px] font-bold ${className}`}
+        aria-label={
+          lang === 'fr-CA'
+            ? 'Sélecteur de langue'
+            : lang === 'zh-Hans'
+              ? '语言切换'
+              : 'Language switcher'
+        }
       >
         <Globe className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400 shrink-0" />
         <a
@@ -186,6 +211,21 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         >
           Français
         </a>
+        <span className="text-slate-300 dark:text-slate-700">/</span>
+        <a
+          href={zhHref}
+          hrefLang="zh-Hans"
+          lang="zh-Hans"
+          onClick={() => setPreferredLang('zh-Hans')}
+          aria-current={lang === 'zh-Hans' ? 'true' : undefined}
+          className={`px-1.5 py-0.5 rounded-md transition-colors ${
+            lang === 'zh-Hans'
+              ? 'bg-purple-600 text-white'
+              : 'text-slate-600 dark:text-slate-300 hover:text-purple-600 dark:hover:text-purple-300'
+          }`}
+        >
+          简体中文
+        </a>
       </div>
     );
   }
@@ -194,11 +234,13 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     return (
       <div
         className={`flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 text-xs font-bold ${className}`}
-        aria-label={lang === 'fr-CA' ? 'Langue' : 'Language'}
+        aria-label={
+          lang === 'fr-CA' ? 'Langue' : lang === 'zh-Hans' ? '语言' : 'Language'
+        }
       >
         <span className="inline-flex items-center gap-1.5 text-slate-600 dark:text-slate-300">
           <Globe className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-          <span>{lang === 'fr-CA' ? 'Langue' : 'Language'}</span>
+          <span>{lang === 'fr-CA' ? 'Langue' : lang === 'zh-Hans' ? '语言' : 'Language'}</span>
         </span>
         <div className="inline-flex items-center gap-1">
           <a
@@ -207,7 +249,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
             lang="en-CA"
             onClick={() => setPreferredLang('en-CA')}
             aria-current={lang === 'en-CA' ? 'true' : undefined}
-            className={`px-2.5 py-1 rounded-lg transition-colors ${
+            className={`px-2 py-1 rounded-lg transition-colors ${
               lang === 'en-CA'
                 ? 'bg-purple-600 text-white'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-700'
@@ -221,13 +263,27 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
             lang="fr-CA"
             onClick={() => setPreferredLang('fr-CA')}
             aria-current={lang === 'fr-CA' ? 'true' : undefined}
-            className={`px-2.5 py-1 rounded-lg transition-colors ${
+            className={`px-2 py-1 rounded-lg transition-colors ${
               lang === 'fr-CA'
                 ? 'bg-purple-600 text-white'
                 : 'text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-700'
             }`}
           >
             FR
+          </a>
+          <a
+            href={zhHref}
+            hrefLang="zh-Hans"
+            lang="zh-Hans"
+            onClick={() => setPreferredLang('zh-Hans')}
+            aria-current={lang === 'zh-Hans' ? 'true' : undefined}
+            className={`px-2 py-1 rounded-lg transition-colors whitespace-nowrap ${
+              lang === 'zh-Hans'
+                ? 'bg-purple-600 text-white'
+                : 'text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            中文
           </a>
         </div>
       </div>
@@ -238,8 +294,14 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
 
   return (
     <div
-      className={`${hasDisplayUtility ? '' : 'inline-flex '}items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[11px] font-extrabold shrink-0 ${className}`.trim()}
-      aria-label={lang === 'fr-CA' ? 'Changer de langue' : 'Switch language'}
+      className={`${hasDisplayUtility ? '' : 'inline-flex '}items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[10px] sm:text-[11px] font-extrabold shrink-0 whitespace-nowrap ${className}`.trim()}
+      aria-label={
+        lang === 'fr-CA'
+          ? 'Changer de langue'
+          : lang === 'zh-Hans'
+            ? '切换语言'
+            : 'Switch language'
+      }
     >
       <a
         href={enHref}
@@ -248,7 +310,7 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         title="English (Canada)"
         onClick={() => setPreferredLang('en-CA')}
         aria-current={lang === 'en-CA' ? 'true' : undefined}
-        className={`px-2 py-1 rounded-lg transition-colors ${
+        className={`px-1.5 sm:px-2 py-1 rounded-lg transition-colors ${
           lang === 'en-CA'
             ? 'bg-purple-600 text-white shadow-2xs'
             : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
@@ -263,13 +325,28 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
         title="Français (Québec / Canada)"
         onClick={() => setPreferredLang('fr-CA')}
         aria-current={lang === 'fr-CA' ? 'true' : undefined}
-        className={`px-2 py-1 rounded-lg transition-colors ${
+        className={`px-1.5 sm:px-2 py-1 rounded-lg transition-colors ${
           lang === 'fr-CA'
             ? 'bg-purple-600 text-white shadow-2xs'
             : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
         }`}
       >
         FR
+      </a>
+      <a
+        href={zhHref}
+        hrefLang="zh-Hans"
+        lang="zh-Hans"
+        title="简体中文 (Simplified Chinese)"
+        onClick={() => setPreferredLang('zh-Hans')}
+        aria-current={lang === 'zh-Hans' ? 'true' : undefined}
+        className={`px-1.5 sm:px-2 py-1 rounded-lg transition-colors whitespace-nowrap ${
+          lang === 'zh-Hans'
+            ? 'bg-purple-600 text-white shadow-2xs'
+            : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
+        }`}
+      >
+        中文
       </a>
     </div>
   );
