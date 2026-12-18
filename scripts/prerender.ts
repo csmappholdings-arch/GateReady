@@ -13,6 +13,7 @@ import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structur
 import { AppLang, buildHreflangHtml, localizePath } from '../src/i18n/config';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../src/data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../src/data/aircraftData';
+import { auditRedirectsContent } from './checkRedirects';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -500,6 +501,19 @@ async function prerender() {
       .replace(/and \d+ countries; cash budgets/g, `and ${CASH_OR_CARD_COUNTRY_COUNT} countries; cash budgets`);
     fs.writeFileSync(distLlmsPath, llmsContent, 'utf-8');
   }
+
+  const publicRedirectsPath = path.resolve(__dirname, '..', 'public', '_redirects');
+  if (!fs.existsSync(publicRedirectsPath)) {
+    throw new Error('[Prerender] Missing public/_redirects file.');
+  }
+  const distRedirectsPath = path.join(distDir, '_redirects');
+  const distRedirectsContent = fs.existsSync(distRedirectsPath)
+    ? fs.readFileSync(distRedirectsPath, 'utf-8')
+    : fs.readFileSync(publicRedirectsPath, 'utf-8');
+  const redirectAudit = auditRedirectsContent(distRedirectsContent, 'dist/_redirects');
+  console.log(
+    `[Redirects Guard] Verified dist/_redirects: ${redirectAudit.staticRules} static, ${redirectAudit.syntaxDynamicRules} dynamic (${redirectAudit.effectiveDynamicRules} Cloudflare-effective; guard limit <= 90).`
+  );
 
   console.log(
     `[Prerender] Successfully generated ${successCount} prerendered pages (${baseRoutes.length} EN + ${baseRoutes.length} FR + ${baseRoutes.length} ZH) and trilingual alias redirects.`

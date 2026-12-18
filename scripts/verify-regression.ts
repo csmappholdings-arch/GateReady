@@ -109,6 +109,7 @@ import { FEE_MATH_STATEMENT_FR } from '../src/i18n/faqFr';
 import { resolveSingleHopCanonicalRedirect } from '../src/utils/canonicalRedirects';
 import { buildStructuredDataGraph, getCanonicalUrl } from '../src/pages/structuredData';
 import { ADS_CONFIG } from '../src/config/adsConfig';
+import { auditRedirectsContent } from './checkRedirects';
 import { getDaysUntilDeparture } from '../src/utils/countdown';
 import { computeCountdown } from '../src/utils/countdownUtils';
 import type { Bag, Trip } from '../src/types/travel';
@@ -2666,6 +2667,76 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 414-URL sitemap, gloss
     alertsEngineSrc.includes("'zh-Hans'") && alertsEngineSrc.includes("isZh ? 'zh-Hans'"),
     'departureAlertsEngine.ts must render zh-Hans alert emails'
   );
+});
+
+// 30. Dec 17 Cloudflare _redirects Dynamic-Rule Guard, Static-First Ordering & Spot-Checks
+check('Dec 17 Cloudflare _redirects dynamic-rule limit guard (<=90), static-first ordering, zero loops & Dec 17 changelog parity', () => {
+  const redirectsSrc = readRepoFile('public/_redirects');
+  const audit = auditRedirectsContent(redirectsSrc, 'public/_redirects');
+  assert.equal(audit.totalRules, 122, `Expected 122 total _redirects rules preserved, got ${audit.totalRules}`);
+  assert.equal(audit.staticRules, 119, `Expected 119 static rules, got ${audit.staticRules}`);
+  assert.equal(audit.syntaxDynamicRules, 3, `Expected 3 wildcard (*) rules, got ${audit.syntaxDynamicRules}`);
+  assert.equal(audit.effectiveDynamicRules, 3, `Expected 3 Cloudflare-effective dynamic rules, got ${audit.effectiveDynamicRules}`);
+  assert.equal(audit.misplacedStaticAfterDynamic.length, 0, 'Zero static rules may follow dynamic rules');
+  assert.ok(audit.effectiveDynamicRules <= 40, 'Effective dynamic rule count should remain <= 40 target');
+
+  // Guard must fail on static-after-dynamic overflow AND on > 90 dynamic rules
+  const misplacedFixture = `/a/* / 301\n${Array.from({ length: 91 }, (_, i) => `/r${i} /target/ 301`).join('\n')}`;
+  assert.throws(() => auditRedirectsContent(misplacedFixture, 'fixture-misplaced'), /static rule\(s\) appear after a dynamic rule|exceed local limit/);
+  const over90Fixture = Array.from({ length: 91 }, (_, i) => `/d${i}/* /target/ 301`).join('\n');
+  assert.throws(() => auditRedirectsContent(over90Fixture, 'fixture-over90'), /exceed local limit of 90/);
+
+  // Zero redirect loops across canonical pages, guides & calculators
+  const noLoopPaths = [
+    '/',
+    '/fr/',
+    '/zh/',
+    '/pricing/',
+    '/fr/pricing/',
+    '/zh/pricing/',
+    '/airlines/air-canada-baggage/',
+    '/fr/airlines/air-canada-baggage/',
+    '/zh/airlines/air-canada-baggage/',
+    '/airlines/porter-airlines-baggage-calculator/',
+    '/fr/airlines/porter-airlines-baggage-calculator/',
+    '/zh/airlines/porter-airlines-baggage-calculator/'
+  ];
+  for (const p of noLoopPaths) {
+    assert.equal(resolveSingleHopCanonicalRedirect(p), null, `Canonical route ${p} must not redirect (loop guard)`);
+  }
+
+  // Spot-check legacy + dynamic/localized redirects (both _redirects & single-hop canonical handler)
+  const spotChecks: Array<[string, string | null]> = [
+    ['/terminal-maps/yyz', '/'],
+    ['/fr/terminal-maps/yyz', '/fr/'],
+    ['/zh/terminal-maps/pek', '/zh/'],
+    ['/guides', '/airlines/'],
+    ['/fr/guides', '/fr/airlines/'],
+    ['/zh/guides', '/zh/airlines/'],
+    ['/plans', '/pricing/'],
+    ['/zh/checkout', '/zh/pricing/'],
+    ['/airlines/flair-baggage', '/airlines/flair-airlines-baggage/'],
+    ['/fr/airlines/flair-baggage', '/fr/airlines/flair-airlines-baggage/'],
+    ['/zh/airlines/flair-baggage', '/zh/airlines/flair-airlines-baggage/'],
+    ['/zh/airlines/air-canada-calculator', '/zh/airlines/air-canada-baggage-calculator/']
+  ];
+  for (const [src, dest] of spotChecks) {
+    assert.equal(resolveSingleHopCanonicalRedirect(src), dest, `Redirect spot-check mismatch for ${src}`);
+  }
+  const bySource = new Map(audit.rules.map((r) => [r.source, r]));
+  assert.equal(bySource.get('/terminal-maps/*')?.target, '/');
+  assert.equal(bySource.get('/fr/terminal-maps/*')?.target, '/fr/');
+  assert.equal(bySource.get('/zh/terminal-maps/*')?.target, '/zh/');
+  assert.equal(bySource.get('/zh/guides')?.target, '/zh/airlines/');
+  assert.equal(bySource.get('/fr/checkout')?.target, '/fr/pricing/');
+
+  // Changelog parity across React + EN/FR/ZH SSR
+  assert.ok(readRepoFile('src/pages/ChangelogPage.tsx').includes('December 17, 2026'), 'ChangelogPage missing EN Dec 17 entry');
+  assert.ok(readRepoFile('src/pages/ChangelogPage.tsx').includes('17 décembre 2026'), 'ChangelogPage missing FR Dec 17 entry');
+  assert.ok(readRepoFile('src/pages/ChangelogPage.tsx').includes('2026年12月17日'), 'ChangelogPage missing ZH Dec 17 entry');
+  assert.ok(getPageHtmlContent('/changelog/', 'en-CA')?.bodyHtml.includes('December 17, 2026'), 'SSR EN changelog missing Dec 17');
+  assert.ok(getPageHtmlContent('/fr/changelog/', 'fr-CA')?.bodyHtml.includes('17 décembre 2026'), 'SSR FR changelog missing Dec 17');
+  assert.ok(getPageHtmlContent('/zh/changelog/', 'zh-Hans')?.bodyHtml.includes('2026 年 12 月 17 日'), 'SSR ZH changelog missing Dec 17');
 });
 
 let failed = 0;

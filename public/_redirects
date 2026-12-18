@@ -1,12 +1,10 @@
+# Static exact-match redirects (MUST appear before any wildcard/placeholder rules for Cloudflare _redirects)
 /fr/terminal-maps /fr/ 301
 /fr/terminal-maps/ /fr/ 301
-/fr/terminal-maps/* /fr/ 301
 /zh/terminal-maps /zh/ 301
 /zh/terminal-maps/ /zh/ 301
-/zh/terminal-maps/* /zh/ 301
 /terminal-maps / 301
 /terminal-maps/ / 301
-/terminal-maps/* / 301
 /guides /airlines/ 301
 /guides/ /airlines/ 301
 /fr/guides /fr/airlines/ 301
@@ -120,3 +118,9 @@
 /cash-or-card /cash-or-card/ 301
 /fr/cash-or-card /fr/cash-or-card/ 301
 /zh/cash-or-card /zh/cash-or-card/ 301
+
+# Dynamic wildcard/splat redirects (MUST remain at bottom; Cloudflare dynamic limit is 100)
+/fr/terminal-maps/* /fr/ 301
+/zh/terminal-maps/* /zh/ 301
+/terminal-maps/* / 301
+

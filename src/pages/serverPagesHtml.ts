@@ -672,6 +672,12 @@ export function getPageHtmlContent(
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">December 17, 2026 — Cloudflare _redirects Consolidation (No User-Facing Change)</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Static-First _redirects &amp; Build Guard:</strong> Ordered all 119 static exact-match 301 rules before the 3 wildcard (<code>*</code>) dynamic rules (reducing Cloudflare’s counted dynamic rules from 120 to 3 with zero target or status changes) and added a local build check failing above 90 dynamic rules.</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-500">
             <div class="font-bold text-purple-900 text-sm">December 15, 2026 — Simplified Chinese /zh/ (zh-Hans) Launch</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">

@@ -18,6 +18,27 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 2026年12月17日 (Redirects) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-slate-700 text-white font-mono text-xs font-bold shadow-xs">
+              2026年12月17日（基础设施维护）
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              合并优化 Cloudflare _redirects 规则顺序并新增构建校验（无面向用户变更）
+            </span>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Cloudflare _redirects 静态规则前置与动态上限守护（无前端可见变化）</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              将全部 119 条精确静态 301 重定向规则置于 3 条通配符动态规则之前，避免 Cloudflare 将后续静态规则误计为动态规则，同时保留 100% 原有跳转目标与状态码，并在本地构建中加入动态规则数上限校验（超过 90 条自动拦截）。
+            </p>
+          </div>
+        </section>
+
         {/* Version 2026年12月15日 (简体中文上线) */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -133,6 +154,27 @@ export const ChangelogPage: React.FC = () => {
           <p className="text-base text-slate-600 dark:text-slate-300">
             Nous améliorons continuellement GateReady pour offrir des franchises de bagages exactes, des calculs fiables du poids à vide (tare) et une expérience de préparation fluide.
           </p>
+        </section>
+
+        {/* Version 17 décembre 2026 (Redirects) */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-slate-700 text-white font-mono text-xs font-bold shadow-xs">
+              17 décembre 2026 (Infrastructure)
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              Consolidation des règles Cloudflare _redirects et garde de build (aucun changement visible)
+            </span>
+          </div>
+          <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+            <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Réorganisation _redirects statiques avant dynamiques (aucun changement côté utilisateur)</span>
+            </div>
+            <p className="text-xs text-slate-600 dark:text-slate-400">
+              Déplacement des 119 redirections statiques exactes avant les 3 règles génériques (*), réduisant le décompte dynamique Cloudflare de 120 à 3 tout en préservant exactement les mêmes destinations et codes 301, avec ajout d’un contrôle local échouant au build au-delà de 90 règles dynamiques.
+            </p>
+          </div>
         </section>
 
         {/* Version 15 décembre 2026 (Chinois simplifié) */}
@@ -705,6 +747,27 @@ export const ChangelogPage: React.FC = () => {
         <p className="text-base text-slate-600 dark:text-slate-300">
           We continuously refine GateReady to deliver accurate baggage limits, reliable tare calculations, and seamless packing workflows.
         </p>
+      </section>
+
+      {/* Release Dec 17, 2026 (Redirects Consolidation) */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-slate-700 text-white font-mono text-xs font-bold shadow-xs">
+            December 17, 2026 (Infrastructure)
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            Cloudflare _redirects Consolidation &amp; Build Guard (No User-Facing Change)
+          </span>
+        </div>
+        <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2">
+          <div className="font-bold text-slate-900 dark:text-white text-xs flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-purple-600" />
+            <span>Static-First _redirects Consolidation &amp; Dynamic Limit Guard</span>
+          </div>
+          <p className="text-xs text-slate-600 dark:text-slate-400">
+            Reordered public/_redirects so all 119 static exact-match 301 rules precede the 3 wildcard (*) dynamic rules (cutting Cloudflare’s counted dynamic rules from 120 to 3 with identical redirect targets and status codes) and added a local build guard failing above 90 dynamic rules. No user-facing change.
+          </p>
+        </div>
       </section>
 
       {/* Release Dec 15, 2026 (Simplified Chinese Launch) */}

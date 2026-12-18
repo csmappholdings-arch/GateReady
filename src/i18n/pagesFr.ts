@@ -782,6 +782,12 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">17 décembre 2026 — Consolidation _redirects Cloudflare (aucun changement visible)</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Règles statiques en premier et garde de build :</strong> Placement des 119 redirections statiques exactes avant les 3 règles génériques (<code>*</code>) (réduisant le décompte dynamique Cloudflare de 120 à 3 sans modifier aucune redirection ni aucun code 301) et ajout d’un contrôle local échouant au-delà de 90 règles dynamiques.</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-500">
             <div class="font-bold text-purple-900 text-sm">15 décembre 2026 — Lancement du chinois simplifié /zh/ (zh-Hans) sur tout le site</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">

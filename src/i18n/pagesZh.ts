@@ -758,6 +758,12 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady 更新日志</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+            <div class="font-bold text-slate-900 text-sm">2026 年 12 月 17 日 — Cloudflare _redirects 规则合并整理（无面向用户变更）</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>静态规则前置与构建校验：</strong>将全部 119 条精确静态 301 重定向规则移至 3 条通配符（<code>*</code>）动态规则之前，将 Cloudflare 计算的动态规则数由 120 条降至 3 条，完整保留所有原跳转目标与 301 状态码，并在本地构建新增 90 条动态规则上限校验。</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-500">
             <div class="font-bold text-purple-900 text-sm">2026 年 12 月 15 日 — 简体中文版 /zh/ 全面上线</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
