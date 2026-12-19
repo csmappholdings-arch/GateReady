@@ -38,6 +38,11 @@ import {
   FLAIR_BAGGAGE_FAQS_ZH
 } from '../i18n/faqZh';
 import {
+  COMPARISON_FAQS_EN,
+  COMPARISON_FAQS_FR,
+  COMPARISON_FAQS_ZH
+} from '../data/packingComparisonData';
+import {
   AppLang,
   SITE_ORIGIN,
   getCanonicalPathForLang,
@@ -52,6 +57,7 @@ export const FAQ_BY_PATH: Record<string, PlainFaqItem[]> = {
   '/personal-item-checker': PERSONAL_ITEM_FAQS,
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS,
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS,
+  '/packing-list-apps-compared': COMPARISON_FAQS_EN,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS
 };
 
@@ -62,6 +68,7 @@ export const FAQ_BY_PATH_FR: Record<string, PlainFaqItem[]> = {
   '/personal-item-checker': PERSONAL_ITEM_FAQS_FR,
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_FR,
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_FR,
+  '/packing-list-apps-compared': COMPARISON_FAQS_FR,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_FR
 };
 
@@ -72,6 +79,7 @@ export const FAQ_BY_PATH_ZH: Record<string, PlainFaqItem[]> = {
   '/personal-item-checker': PERSONAL_ITEM_FAQS_ZH,
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_ZH,
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_ZH,
+  '/packing-list-apps-compared': COMPARISON_FAQS_ZH,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_ZH
 };
 

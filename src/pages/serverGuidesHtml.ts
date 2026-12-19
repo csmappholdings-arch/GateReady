@@ -18,6 +18,15 @@ import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/a
 import { getAirlineAuditProfile } from '../data/airlineAuditMetadata';
 import { PLAN_DEFINITIONS, TRIAL_TERMS_EXACT, FEE_MATH_STATEMENT } from '../data/planEntitlements';
 import {
+  COMPARISON_CHECKED_DATE,
+  COMPARISON_DIRECT_ANSWER,
+  COMPARISON_LIVE_COUNTS,
+  COMPARISON_ROWS,
+  COMPARISON_TOOLS,
+  TOOL_PROFILES,
+  getComparisonFaqs
+} from '../data/packingComparisonData';
+import {
   TSA_LIQUIDS_TABLE,
   TSA_LIQUIDS_FAQS,
   CARRY_ON_FAQS,
@@ -2353,6 +2362,7 @@ export function getPersonalItemCheckerHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/airlines/flair-airlines-baggage/', lang)}" class="hover:underline">${isZh ? 'Flair Airlines 行李指南 →' : isFr ? 'Guide Flair Airlines →' : 'Flair Airlines Guide →'}</a>
           <a href="${localizePath('/airlines/westjet-baggage/', lang)}" class="hover:underline">${isZh ? 'WestJet 行李指南 →' : isFr ? 'Guide WestJet →' : 'WestJet Guide →'}</a>
           <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isZh ? `全部 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司指南 →` : isFr ? `Toutes les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches →` : `All ${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Guides →`}</a>
+          <a href="${localizePath('/packing-list-apps-compared/', lang)}" class="hover:underline">${isZh ? '打包清单应用对比 →' : isFr ? 'Comparatif applis bagages →' : 'Packing List Apps Compared →'}</a>
         </div>
         <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
           ${isZh ? '免费规划我的行李 →' : isFr ? 'Planifier mon bagage gratuitement →' : 'Plan My Bags Free →'}
@@ -2641,5 +2651,148 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
   `;
 }
 
+export function getPackingListAppsComparedHtml(lang: AppLang = 'en-CA'): string {
+  const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
+  const checkedDate = COMPARISON_CHECKED_DATE[lang];
+  const faqs = getComparisonFaqs(lang);
 
+  const linkifyAnswer = (answer: string): string =>
+    answer.replace(
+      /(\/(?:fr\/|zh\/)?(?:personal-item-checker|baggage-fee-calculator|outfit-calculator|tare-weight|tsa-liquids-checker|pricing|faq)\/)/g,
+      '<a href="$1" class="font-bold underline text-purple-600">$1</a>'
+    );
 
+  const headerCells = COMPARISON_TOOLS.map(
+    (tool) => `
+      <th scope="col" class="py-3.5 px-3.5 align-top min-w-[140px] ${tool.isGateReady ? 'bg-purple-50/70' : ''}">
+        <a href="${tool.officialUrl}" ${tool.isGateReady ? '' : 'target="_blank" rel="noopener noreferrer"'} class="font-black text-sm text-purple-700 hover:underline whitespace-nowrap">${tool.name}${tool.isGateReady ? '' : ' ↗'}</a>
+        <div class="text-[11px] font-medium text-slate-500 mt-0.5 leading-snug">${tool.subtitle[lang]}</div>
+      </th>
+    `
+  ).join('');
+
+  const bodyRows = COMPARISON_ROWS.map(
+    (row) => `
+      <tr class="align-top">
+        <th scope="row" class="sticky left-0 z-10 bg-white py-3.5 px-3.5 font-bold text-slate-900 border-r border-slate-200 leading-snug">${row.label[lang]}</th>
+        ${COMPARISON_TOOLS.map(
+          (tool) => `<td class="py-3.5 px-3.5 leading-relaxed break-words ${tool.isGateReady ? 'bg-purple-50/30 text-slate-900' : 'text-slate-700'}">${row.values[tool.id][lang]}</td>`
+        ).join('')}
+      </tr>
+    `
+  ).join('');
+
+  const profileCards = TOOL_PROFILES.map((tool) => {
+    const isGr = tool.id === 'gateready';
+    return `
+      <div class="p-5 rounded-2xl border space-y-2.5 ${isGr ? 'bg-purple-50/50 border-purple-200' : 'bg-slate-50/80 border-slate-200'}">
+        <div class="flex items-start justify-between gap-3">
+          <h3 class="text-lg font-black text-slate-900">${tool.name}</h3>
+          <a href="${tool.officialUrl}" ${isGr ? '' : 'target="_blank" rel="noopener noreferrer"'} class="text-[11px] font-bold text-purple-600 hover:underline shrink-0">${tool.officialLabel[lang]}${isGr ? '' : ' ↗'}</a>
+        </div>
+        <p class="text-xs text-slate-700 leading-relaxed">${tool.summary[lang]}</p>
+        <p class="text-xs text-slate-700 leading-relaxed"><strong class="text-slate-900">${isZh ? '优势：' : isFr ? 'Points forts : ' : 'Strongest at: '}</strong>${tool.strongestAt[lang]}</p>
+        <p class="text-xs text-slate-700 leading-relaxed"><strong class="text-slate-900">${isZh ? '局限：' : isFr ? 'Limites : ' : 'Trade-offs: '}</strong>${tool.tradeOffs[lang]}</p>
+      </div>
+    `;
+  }).join('');
+
+  const faqCards = faqs
+    .map(
+      (faq) => `
+        <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200 space-y-1.5">
+          <h3 class="font-bold text-slate-900">${faq.question}</h3>
+          <p class="text-slate-600 leading-relaxed">${linkifyAnswer(faq.answer)}</p>
+        </div>
+      `
+    )
+    .join('');
+
+  return `
+    <div class="space-y-6">
+      <section class="p-5 sm:p-6 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-black uppercase tracking-wider text-purple-800">${
+            isZh ? '直接结论 — 四款打包清单应用怎么选' : isFr ? 'Réponse directe — Quelle application choisir' : 'Direct Answer — Which Packing-List App Fits Best'
+          }</div>
+          <span class="text-[11px] font-semibold text-slate-600">${
+            isZh ? `核查日期：${checkedDate}` : isFr ? `Vérifié le : ${checkedDate}` : `Checked ${checkedDate}`
+          }</span>
+        </div>
+        <p class="text-sm text-slate-800 leading-relaxed font-medium">${COMPARISON_DIRECT_ANSWER[lang]}</p>
+        <p class="text-xs text-slate-600 leading-relaxed">${
+          isZh
+            ? `说明：每项竞品信息均于 ${checkedDate} 直接核查自官方站点或官方应用商店页面；未在官方页面明示的功能一律如实标注“官网未提及”。GateReady 当前覆盖 ${COMPARISON_LIVE_COUNTS.activeAirlines} 家现役航空公司 + ${COMPARISON_LIVE_COUNTS.archivedAirlines} 份归档（${COMPARISON_LIVE_COUNTS.auditedPersonalItemDims} 家已核查个人物品盒框尺寸，${COMPARISON_LIVE_COUNTS.unverifiedPersonalItemDims} 家暂无已核查尺寸记录）。`
+            : isFr
+              ? `Méthode : chaque fait concurrent a été vérifié le ${checkedDate} directement sur le site officiel ou la fiche de boutique ; tout élément non précisé est indiqué honnêtement. GateReady couvre actuellement ${COMPARISON_LIVE_COUNTS.activeAirlines} compagnies actives + ${COMPARISON_LIVE_COUNTS.archivedAirlines} archivée (${COMPARISON_LIVE_COUNTS.auditedPersonalItemDims} gabarits personnels vérifiés, ${COMPARISON_LIVE_COUNTS.unverifiedPersonalItemDims} avis sans dimension vérifiée).`
+              : `Methodology: every competitor fact was checked on ${checkedDate} directly against each product’s official website or app-store listing; unstated facts are marked plainly rather than guessed. GateReady currently covers ${COMPARISON_LIVE_COUNTS.activeAirlines} active airlines + ${COMPARISON_LIVE_COUNTS.archivedAirlines} archived (${COMPARISON_LIVE_COUNTS.auditedPersonalItemDims} audited personal-item boxes, ${COMPARISON_LIVE_COUNTS.unverifiedPersonalItemDims} “no audited dimensions on file” notices).`
+        }</p>
+      </section>
+
+      <section class="space-y-3">
+        <div class="flex flex-wrap items-end justify-between gap-2">
+          <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${
+            isZh ? '核心功能与定价对比表' : isFr ? 'Tableau comparatif des fonctions et tarifs' : 'Side-by-Side Feature &amp; Pricing Table'
+          }</h2>
+          <span class="text-[11px] font-medium text-slate-500">${
+            isZh ? '小屏设备可左右滑动查看全部列' : isFr ? 'Faites glisser horizontalement sur petit écran' : 'Scroll horizontally on narrow screens to compare all 4 tools'
+          }</span>
+        </div>
+        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+          <table class="w-full min-w-[680px] text-left text-xs border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-800">
+              <tr>
+                <th scope="col" class="sticky left-0 z-10 bg-slate-50 py-3.5 px-3.5 font-black uppercase tracking-wider text-[10px] min-w-[128px] w-[148px] border-r border-slate-200">${
+                  isZh ? '对比项目' : isFr ? 'Critère' : 'Feature'
+                }</th>
+                ${headerCells}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">
+              ${bodyRows}
+            </tbody>
+          </table>
+        </div>
+        <p class="text-[11px] text-slate-500">${
+          isZh
+            ? `来源：各产品官方网站与官方应用商店页面，核查日期 ${checkedDate}。竞品价格与功能可能随时调整，请以其官方页面为准。`
+            : isFr
+              ? `Sources : sites officiels et fiches de boutique vérifiés le ${checkedDate}. Les prix et fonctionnalités des concurrents peuvent évoluer.`
+              : `Sources: each product’s official website and app-store listing, checked ${checkedDate}. Competitor pricing and features may change at any time.`
+        }</p>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${
+          isZh ? '各工具优缺点简评' : isFr ? 'Points forts et limites par outil' : 'Where Each Tool Is Stronger (and Where It Isn’t)'
+        }</h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          ${profileCards}
+        </div>
+      </section>
+
+      <section class="space-y-4 pt-4 border-t border-slate-200">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${
+          isZh ? '常见问题' : isFr ? 'Questions fréquentes' : 'Frequently Asked Questions'
+        }</h2>
+        <div class="space-y-3 text-xs sm:text-sm">
+          ${faqCards}
+        </div>
+      </section>
+
+      <section class="pt-4 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+        <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-purple-600">
+          <a href="${localizePath('/personal-item-checker/', lang)}" class="hover:underline">${isZh ? '个人物品尺寸检查器 →' : isFr ? 'Vérificateur article personnel →' : 'Personal-Item Checker →'}</a>
+          <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:underline">${isZh ? '行李费用计算器 →' : isFr ? 'Calculateur de frais →' : 'Baggage Fee Calculator →'}</a>
+          <a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:underline">${isZh ? 'TSA / CATSA 液体检查器 →' : isFr ? 'Vérificateur TSA / ACSTA →' : 'TSA &amp; CATSA Liquids Checker →'}</a>
+          <a href="${localizePath('/pricing/', lang)}" class="hover:underline">${isZh ? '方案与定价 →' : isFr ? 'Tarifs et forfaits →' : 'Pricing &amp; Plans →'}</a>
+          <a href="${localizePath('/faq/', lang)}" class="hover:underline">${isZh ? '全部常见问题 →' : isFr ? 'FAQ complète →' : 'Full FAQ →'}</a>
+        </div>
+        <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
+          ${isZh ? '免费试用 GateReady →' : isFr ? 'Essayer GateReady gratuitement →' : 'Try GateReady Free →'}
+        </a>
+      </section>
+    </div>
+  `;
+}

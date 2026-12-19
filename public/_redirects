@@ -118,6 +118,9 @@
 /cash-or-card /cash-or-card/ 301
 /fr/cash-or-card /fr/cash-or-card/ 301
 /zh/cash-or-card /zh/cash-or-card/ 301
+/packing-list-apps-compared /packing-list-apps-compared/ 301
+/fr/packing-list-apps-compared /fr/packing-list-apps-compared/ 301
+/zh/packing-list-apps-compared /zh/packing-list-apps-compared/ 301
 
 # Dynamic wildcard/splat redirects (MUST remain at bottom; Cloudflare dynamic limit is 100)
 /fr/terminal-maps/* /fr/ 301

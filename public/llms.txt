@@ -14,6 +14,7 @@
 - [Carry-On Size & Weight Checker](https://gateready.ca/carry-on-checker/): How airline sizers, carry-on weight caps, Basic/UltraBasic restrictions, and tare weight determine gate pass/fail.
 - [7-Day Carry-On Packing List](https://gateready.ca/packing-list-7-day/): Capsule 5-4-3-2-1 packing list for 7-day carry-on travel with item weights and tare deduction math.
 - [Trip Outfit Calculator](https://gateready.ca/outfit-calculator/): Interactive outfit-count calculator for 1–30 night trips using 3-2-1, 3-3-3, and 5-4-3-2-1 capsule tiers with mid-trip laundry adjustments and bag weight math.
+- [Packing List Apps Compared](https://gateready.ca/packing-list-apps-compared/): Trilingual side-by-side comparison of GateReady vs. PackPoint, Packr, and Packing Pro checked directly against official sites and app-store listings (weather lists, pricing, airline baggage limits, tare weight math, and honest trade-offs).
 - [Pricing & Plans](https://gateready.ca/pricing/): Free (CA$0), Silver (CA$1.99/mo), Gold (CA$3.99/mo), and Platinum (CA$4.99/mo) tiers billed in CAD via Stripe, personal cloud sync, and 14-day guarantee.
 - [Frequently Asked Questions](https://gateready.ca/faq/): 27 direct Q&As covering trials, free accounts, baggage fee estimates, personal-item and carry-on dimensions, Basic/UltraBasic restrictions, TSA 3-1-1 / CATSA rules, referrals, and refunds.
 - [About GateReady](https://gateready.ca/about/): Product overview, operating company (CSM App Holdings), and honesty policy.
@@ -25,9 +26,9 @@
 
 ## Multilingual Mirrors (`en-CA`, `fr-CA`, `zh-Hans`)
 
-- English (`en-CA`): `https://gateready.ca/` (178 prerendered URLs indexed in `/sitemap-en.xml`).
-- French (`fr-CA`): `https://gateready.ca/fr/` (178 prerendered URLs indexed in `/sitemap-fr.xml`).
-- Simplified Chinese (`zh-Hans`): `https://gateready.ca/zh/` (178 prerendered URLs indexed in `/sitemap-zh.xml`), mirroring every guide, checker, calculator (e.g., `/zh/airlines/`, `/zh/baggage-fee-calculator/`, `/zh/personal-item-checker/`, `/zh/airlines/<slug>-baggage/`, `/zh/airlines/<slug>-baggage-calculator/`), and app screen in Mainland Simplified Chinese (`zh-Hans`). First-time `/zh/` visitors default to metric units (`kg` and `cm`) unless a saved preference already exists; airline tables and GateReady plans stay in their official currencies and CAD billing.
+- English (`en-CA`): `https://gateready.ca/` (179 prerendered URLs indexed in `/sitemap-en.xml`).
+- French (`fr-CA`): `https://gateready.ca/fr/` (179 prerendered URLs indexed in `/sitemap-fr.xml`).
+- Simplified Chinese (`zh-Hans`): `https://gateready.ca/zh/` (179 prerendered URLs indexed in `/sitemap-zh.xml`), mirroring every guide, checker, calculator (e.g., `/zh/airlines/`, `/zh/baggage-fee-calculator/`, `/zh/personal-item-checker/`, `/zh/packing-list-apps-compared/`, `/zh/airlines/<slug>-baggage/`, `/zh/airlines/<slug>-baggage-calculator/`), and app screen in Mainland Simplified Chinese (`zh-Hans`). First-time `/zh/` visitors default to metric units (`kg` and `cm`) unless a saved preference already exists; airline tables and GateReady plans stay in their official currencies and CAD billing.
 
 ## Coverage Facts & Honesty Policy
 

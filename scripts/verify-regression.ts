@@ -740,15 +740,15 @@ check('SEO deliverables (53 audited / 23 unverified personal item, 152 EN+FR cal
   assert.equal(faqSchemaEn?.mainEntity?.length, 27, 'EN FAQPage JSON-LD must have 27 questions');
   assert.equal(faqSchemaFr?.mainEntity?.length, 27, 'FR FAQPage JSON-LD must have 27 questions');
 
-  // Sitemaps exact 356 EN+FR trailing-slash URLs
+  // Sitemaps exact 358 EN+FR trailing-slash URLs
   const enSitemap = readRepoFile('public/sitemap-en.xml');
   const frSitemap = readRepoFile('public/sitemap-fr.xml');
   const extractLocs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   const enLocs = extractLocs(enSitemap);
   const frLocs = extractLocs(frSitemap);
-  assert.equal(enLocs.length, 178, `sitemap-en.xml must have 178 URLs, got ${enLocs.length}`);
-  assert.equal(frLocs.length, 178, `sitemap-fr.xml must have 178 URLs, got ${frLocs.length}`);
-  assert.equal(new Set([...enLocs, ...frLocs]).size, 356, 'Combined EN+FR sitemaps must have 356 unique URLs');
+  assert.equal(enLocs.length, 179, `sitemap-en.xml must have 179 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 179, `sitemap-fr.xml must have 179 URLs, got ${frLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs]).size, 358, 'Combined EN+FR sitemaps must have 358 unique URLs');
   for (const url of [...enLocs, ...frLocs]) {
     assert.ok(url.endsWith('/'), `Sitemap URL missing trailing slash: ${url}`);
   }
@@ -998,7 +998,7 @@ check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique title
     ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
-  assert.equal(baseRoutes.length, 178, `Expected 178 base routes, got ${baseRoutes.length}`);
+  assert.equal(baseRoutes.length, 179, `Expected 179 base routes, got ${baseRoutes.length}`);
 
   const canonicalUrlPaths = new Set<string>();
   for (const l of ['en-CA', 'fr-CA', 'zh-Hans'] as AppLang[]) {
@@ -2491,15 +2491,15 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
     assert.equal(offer.priceCurrency, 'CAD', 'All ZH JSON-LD offers must remain CAD');
   }
 
-  // C. Sitemaps & reciprocal hreflang across EN (178) + FR (178) + ZH (178) = 534 URLs
+  // C. Sitemaps & reciprocal hreflang across EN (179) + FR (179) + ZH (179) = 537 URLs
   const extractLocs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   const enLocs = extractLocs(readRepoFile('public/sitemap-en.xml'));
   const frLocs = extractLocs(readRepoFile('public/sitemap-fr.xml'));
   const zhLocs = extractLocs(readRepoFile('public/sitemap-zh.xml'));
-  assert.equal(enLocs.length, 178, `sitemap-en.xml must have 178 URLs, got ${enLocs.length}`);
-  assert.equal(frLocs.length, 178, `sitemap-fr.xml must have 178 URLs, got ${frLocs.length}`);
-  assert.equal(zhLocs.length, 178, `sitemap-zh.xml must have 178 URLs, got ${zhLocs.length}`);
-  assert.equal(new Set([...enLocs, ...frLocs, ...zhLocs]).size, 534, 'Combined EN+FR+ZH sitemaps must have 534 unique URLs');
+  assert.equal(enLocs.length, 179, `sitemap-en.xml must have 179 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 179, `sitemap-fr.xml must have 179 URLs, got ${frLocs.length}`);
+  assert.equal(zhLocs.length, 179, `sitemap-zh.xml must have 179 URLs, got ${zhLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs, ...zhLocs]).size, 537, 'Combined EN+FR+ZH sitemaps must have 537 unique URLs');
   for (const url of zhLocs) {
     assert.ok(url.startsWith('https://gateready.ca/zh/') && url.endsWith('/'), `ZH sitemap URL must start with /zh/ and end with /: ${url}`);
   }
@@ -2562,7 +2562,7 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
     ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
-  assert.equal(zhBaseRoutes.length, 178, 'Expected 178 base routes for ZH mirror');
+  assert.equal(zhBaseRoutes.length, 179, 'Expected 179 base routes for ZH mirror');
   const zhCanonicalSet = new Set(zhLocs.map((u) => new URL(u).pathname));
   const zhTitles = new Set<string>();
   for (const base of zhBaseRoutes) {
@@ -2673,8 +2673,8 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
 check('Dec 17 Cloudflare _redirects dynamic-rule limit guard (<=90), static-first ordering, zero loops & Dec 17 changelog parity', () => {
   const redirectsSrc = readRepoFile('public/_redirects');
   const audit = auditRedirectsContent(redirectsSrc, 'public/_redirects');
-  assert.equal(audit.totalRules, 122, `Expected 122 total _redirects rules preserved, got ${audit.totalRules}`);
-  assert.equal(audit.staticRules, 119, `Expected 119 static rules, got ${audit.staticRules}`);
+  assert.equal(audit.totalRules, 125, `Expected 125 total _redirects rules preserved, got ${audit.totalRules}`);
+  assert.equal(audit.staticRules, 122, `Expected 122 static rules, got ${audit.staticRules}`);
   assert.equal(audit.syntaxDynamicRules, 3, `Expected 3 wildcard (*) rules, got ${audit.syntaxDynamicRules}`);
   assert.equal(audit.effectiveDynamicRules, 3, `Expected 3 Cloudflare-effective dynamic rules, got ${audit.effectiveDynamicRules}`);
   assert.equal(audit.misplacedStaticAfterDynamic.length, 0, 'Zero static rules may follow dynamic rules');
@@ -2794,7 +2794,7 @@ check('Dec 18 send-back & 76-airline expansion (Transat Eco Standard verdict, Sa
 
   // 5. llms.txt reflects /zh/ mirror, 76 entries (75 active + 1 archived), 53 audited / 23 unverified, and Dec 18 date
   const llms = readRepoFile('public/llms.txt');
-  for (const token of ['/zh/', 'zh-Hans', '/sitemap-zh.xml', '76 airline policy entries', '75 active carriers', '53 carriers with audited', '23 carriers without audited', 'December 18, 2026', '178 prerendered URLs']) {
+  for (const token of ['/zh/', 'zh-Hans', '/sitemap-zh.xml', '76 airline policy entries', '75 active carriers', '53 carriers with audited', '23 carriers without audited', 'December 18, 2026', '179 prerendered URLs', '/packing-list-apps-compared/']) {
     assert.ok(llms.includes(token), `public/llms.txt missing "${token}"`);
   }
 
@@ -2837,6 +2837,70 @@ check('Dec 18 send-back & 76-airline expansion (Transat Eco Standard verdict, Sa
     assert.ok(frSm.includes(`/fr/airlines/${slug}/`) && frSm.includes(`/fr/airlines/${slug}-calculator/`), `FR sitemap missing ${slug}`);
     assert.ok(zhSm.includes(`/zh/airlines/${slug}/`) && zhSm.includes(`/zh/airlines/${slug}-calculator/`), `ZH sitemap missing ${slug}`);
   }
+});
+
+// 32. Dec 19 IndexNow + trilingual packing-list comparison page (/packing-list-apps-compared/)
+check('Dec 19 IndexNow key/script & trilingual packing-list comparison page (live counts, official links, banned claims, internal links)', () => {
+  // 1. Public IndexNow hex key file exists and contains only the key
+  const pubFiles = fs.readdirSync(path.join(ROOT, 'public'));
+  const keyFile = pubFiles.find((f) => /^[a-f0-9]{32}\.txt$/.test(f));
+  assert.ok(keyFile, 'Missing public/<32-hex>.txt IndexNow key file');
+  const keyContent = readRepoFile(`public/${keyFile}`);
+  assert.equal(keyContent, keyFile.replace(/\.txt$/, ''), 'IndexNow key file must contain only the key');
+
+  // 2. Non-blocking deploy ping wired into deploy-worker.mjs & submit-indexnow.ts
+  const deploySrc = readRepoFile('scripts/deploy-worker.mjs');
+  const indexNowSrc = readRepoFile('scripts/submit-indexnow.ts');
+  assert.ok(deploySrc.includes('submit-indexnow.ts') && deploySrc.includes('--non-blocking'), 'deploy-worker.mjs must run non-blocking IndexNow ping');
+  assert.ok(indexNowSrc.includes('https://api.indexnow.org/indexnow') && indexNowSrc.includes('--first-submission'), 'submit-indexnow.ts must support IndexNow API and --first-submission');
+
+  // 3. Comparison page EN/FR/ZH SSR, reciprocal hreflang, FAQPage JSON-LD, live counts, official links, zero banned claims
+  const bannedPatterns = /most travelers|la plupart des voyageurs|大多数旅客|gate-change alert|boarding alert|connected to scale|camera scan|live flight data/i;
+  for (const [lang, loc, checkedDate] of [
+    ['en-CA', '/packing-list-apps-compared/', 'December 19, 2026'],
+    ['fr-CA', '/fr/packing-list-apps-compared/', '19 décembre 2026'],
+    ['zh-Hans', '/zh/packing-list-apps-compared/', '2026年12月19日']
+  ] as const) {
+    const page = getPageHtmlContent(loc, lang);
+    assert.ok(page, `Missing SSR page for ${loc}`);
+    const body = page.bodyHtml;
+    assert.ok(body.includes(checkedDate), `${loc} missing checked date ${checkedDate}`);
+    assert.ok(body.includes('https://www.packpnt.com/') && body.includes('https://packr.app/') && body.includes('https://www.quinnscape.com/PackingPro/'), `${loc} missing official competitor links`);
+    assert.ok(body.includes(String(ACTIVE_AIRLINE_COUNT)) && body.includes(String(ARCHIVED_AIRLINE_COUNT)), `${loc} missing live airline counts`);
+    assert.ok(body.includes('53') && body.includes('23'), `${loc} missing live personal-item dim counts`);
+    assert.equal(bannedPatterns.test(body), false, `${loc} contains banned claim phrasing`);
+    const hreflang = buildHreflangHtml(loc);
+    assert.ok(
+      hreflang.includes('hreflang="en-CA"') &&
+        hreflang.includes('hreflang="fr-CA"') &&
+        hreflang.includes('hreflang="zh-Hans"') &&
+        hreflang.includes('hreflang="x-default"'),
+      `${loc} missing reciprocal hreflang`
+    );
+    const graph = buildStructuredDataGraph(page.meta, lang);
+    const faqNode = (graph['@graph'] as Array<Record<string, unknown>>).find((n) => n['@type'] === 'FAQPage') as
+      | { mainEntity?: unknown[] }
+      | undefined;
+    assert.equal(faqNode?.mainEntity?.length, 4, `${loc} FAQPage JSON-LD must have 4 questions`);
+  }
+
+  // 4. Internal links from FAQ hub & Personal-Item Checker (EN/FR/ZH)
+  for (const [lang, faqPath, picPath, expectedHref] of [
+    ['en-CA', '/faq/', '/personal-item-checker/', '/packing-list-apps-compared/'],
+    ['fr-CA', '/fr/faq/', '/fr/personal-item-checker/', '/fr/packing-list-apps-compared/'],
+    ['zh-Hans', '/zh/faq/', '/zh/personal-item-checker/', '/zh/packing-list-apps-compared/']
+  ] as const) {
+    assert.ok(getPageHtmlContent(faqPath, lang)?.bodyHtml.includes(expectedHref), `${faqPath} missing link to ${expectedHref}`);
+    assert.ok(getPageHtmlContent(picPath, lang)?.bodyHtml.includes(expectedHref), `${picPath} missing link to ${expectedHref}`);
+  }
+  assert.ok(readRepoFile('src/pages/FaqPage.tsx').includes('/packing-list-apps-compared/'), 'FaqPage.tsx missing link');
+  assert.ok(readRepoFile('src/pages/PersonalItemCheckerPage.tsx').includes('/packing-list-apps-compared/'), 'PersonalItemCheckerPage.tsx missing link');
+
+  // 5. Static non-slash 301 rules in _redirects keep dynamic rule count <= 40
+  const redirects = readRepoFile('public/_redirects');
+  assert.ok(redirects.includes('/packing-list-apps-compared /packing-list-apps-compared/ 301'));
+  assert.ok(redirects.includes('/fr/packing-list-apps-compared /fr/packing-list-apps-compared/ 301'));
+  assert.ok(redirects.includes('/zh/packing-list-apps-compared /zh/packing-list-apps-compared/ 301'));
 });
 
 let failed = 0;

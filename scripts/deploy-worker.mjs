@@ -23,3 +23,16 @@ if (deployResult.status !== 0) {
 console.log(
   '[Deploy] Successfully deployed gateready Worker with permanent secret inherit bindings and scheduled cron trigger.'
 );
+
+console.log('[Deploy] Sending non-blocking IndexNow ping...');
+try {
+  const pingResult = spawnSync('npx', ['tsx', 'scripts/submit-indexnow.ts', '--deploy', '--non-blocking'], {
+    stdio: 'inherit'
+  });
+  if (pingResult.status !== 0) {
+    console.warn(`[Deploy] IndexNow ping exited with code ${pingResult.status ?? 'unknown'} (continuing; deploy succeeded).`);
+  }
+} catch (err) {
+  console.warn('[Deploy] IndexNow ping could not run (continuing; deploy succeeded):', err instanceof Error ? err.message : String(err));
+}
+

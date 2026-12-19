@@ -211,5 +211,14 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     heading: `Cash-or-Card Destination Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
     subheading: `Free reference guide on card acceptance, suggested daily cash, tipping norms, and cash-only expenses across ${CASH_OR_CARD_COUNTRY_COUNT} destinations worldwide.`,
     schemaType: 'WebApplication'
+  },
+  '/packing-list-apps-compared': {
+    path: '/packing-list-apps-compared/',
+    title: 'Packing List Apps Compared (2026) | GateReady',
+    description: `Honest comparison of GateReady, PackPoint, Packr, and Packing Pro: weather lists, pricing, ${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT} airline rules, and weight math.`,
+    keywords: 'packing list apps compared, best packing list app, GateReady vs PackPoint, Packr vs PackPoint, Packing Pro alternative, airline baggage packing app',
+    heading: 'Packing List Apps Compared',
+    subheading: 'GateReady vs. PackPoint, Packr, and Packing Pro — checked directly against official sites and app-store listings.',
+    schemaType: 'FAQPage'
   }
 };

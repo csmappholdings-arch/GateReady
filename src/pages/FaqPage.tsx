@@ -163,6 +163,22 @@ export const FaqPage: React.FC = () => {
         </div>
       </section>
 
+      <section className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/25 border border-purple-200 dark:border-purple-900/60 text-xs text-slate-700 dark:text-slate-300 flex flex-wrap items-center justify-between gap-2">
+        <span>
+          <strong className="text-slate-900 dark:text-white">
+            {isZh ? '正在对比打包清单应用？' : isFr ? 'Vous comparez les applications de bagages ?' : 'Comparing packing-list apps?'}
+          </strong>{' '}
+          {isZh
+            ? '查看基于官方页面核查的横向对比。'
+            : isFr
+              ? 'Consultez notre comparatif vérifié sur les sites officiels.'
+              : 'Read our side-by-side comparison checked against official sites.'}
+        </span>
+        <a href={lPath('/packing-list-apps-compared/')} className="font-bold text-purple-700 dark:text-purple-300 hover:underline whitespace-nowrap">
+          {isZh ? 'GateReady 对比 PackPoint、Packr 与 Packing Pro →' : isFr ? 'Comparatif des applis de bagages →' : 'Packing List Apps Compared →'}
+        </a>
+      </section>
+
       <section className="p-6 rounded-3xl bg-slate-100 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div>
           <div className="font-bold text-slate-900 dark:text-white text-base">

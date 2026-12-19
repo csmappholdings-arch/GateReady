@@ -146,6 +146,11 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 </a>
               </li>
               <li>
+                <a href={lPath('/packing-list-apps-compared/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isZh ? '打包清单应用对比' : isFr ? 'Comparatif applis bagages' : 'Packing List Apps Compared'}
+                </a>
+              </li>
+              <li>
                 <a href={lPath('/tare-weight/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isZh ? '空箱自重（皮重）指南' : isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Guide'}
                 </a>

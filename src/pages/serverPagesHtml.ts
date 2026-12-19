@@ -21,6 +21,7 @@ import {
   getPersonalItemCheckerHtml,
   getPackingList7DayHtml,
   getOutfitCalculatorHtml,
+  getPackingListAppsComparedHtml,
   getCabinIntelHtml,
   getCashOrCardHtml
 } from './serverGuidesHtml';
@@ -221,6 +222,9 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/outfit-calculator') {
     return { meta, bodyHtml: renderPageShell(meta, getOutfitCalculatorHtml(lang), lang) };
+  }
+  if (normalizedPath === '/packing-list-apps-compared') {
+    return { meta, bodyHtml: renderPageShell(meta, getPackingListAppsComparedHtml(lang), lang) };
   }
   if (normalizedPath === '/cabin-intel') {
     return { meta, bodyHtml: renderPageShell(meta, getCabinIntelHtml(lang), lang) };
@@ -506,6 +510,9 @@ export function getPageHtmlContent(
         <div class="space-y-4 pt-2">
           ${popularCards}
         </div>
+      </section>
+      <section class="mt-6 p-4 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs text-slate-700">
+        <strong class="text-slate-900">Comparing packing-list apps?</strong> Read our <a href="/packing-list-apps-compared/" class="font-bold text-purple-700 underline">side-by-side comparison of GateReady, PackPoint, Packr, and Packing Pro →</a>
       </section>
     `;
   } else if (normalizedPath === '/pricing') {
@@ -1050,6 +1057,7 @@ export function renderPageShell(
               <li><a href="${localizePath('/personal-item-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '个人物品尺寸检查器' : isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}</a></li>
               <li><a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '7 天轻装打包清单' : isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
               <li><a href="${localizePath('/outfit-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '衣物数量与体积计算器' : isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}</a></li>
+              <li><a href="${localizePath('/packing-list-apps-compared/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '打包清单应用对比' : isFr ? 'Comparatif applis bagages' : 'Packing List Apps Compared'}</a></li>
               <li><a href="${localizePath('/tare-weight/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '空箱自重（皮重）指南' : isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide'}</a></li>
               <li><a href="${localizePath('/entry-requirements/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '入境要求查询' : isFr ? 'Exigences d’entrée' : 'Entry Requirements'}</a></li>
               <li><a href="${localizePath('/cabin-intel/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? `机型客舱情报 (${CABIN_INTEL_FAMILY_COUNT} 款机型)` : isFr ? `Infos cabine d’avion (${CABIN_INTEL_FAMILY_COUNT} familles)` : `Aircraft Cabin Intel (${CABIN_INTEL_FAMILY_COUNT} Families)`}</a></li>

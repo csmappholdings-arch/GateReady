@@ -229,6 +229,15 @@ export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
     heading: `现金还是刷卡支付指南（${CASH_OR_CARD_COUNTRY_COUNT} 国）`,
     subheading: `免费查询 ${CASH_OR_CARD_COUNTRY_COUNT} 个国家及地区的银行卡受理度、每日合理现金预算、小费惯例与现金高频消费场景。`,
     schemaType: 'WebApplication'
+  },
+  '/packing-list-apps-compared': {
+    path: '/packing-list-apps-compared/',
+    title: '旅行打包清单应用对比（2026）| GateReady',
+    description: `客观对比 GateReady、PackPoint、Packr 与 Packing Pro：天气清单、价格、${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT} 家航司规则与重量计算。`,
+    keywords: '旅行打包清单应用对比, 哪个打包清单应用好用, GateReady 对比 PackPoint, Packr 对比 Packing Pro, 行李额度应用',
+    heading: '旅行打包清单应用对比',
+    subheading: 'GateReady 对比 PackPoint、Packr 与 Packing Pro — 信息均核查自各产品官方网站与商店页面。',
+    schemaType: 'FAQPage'
   }
 };
 
@@ -582,6 +591,9 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
         <div class="space-y-4 pt-2">
           ${popularCards}
         </div>
+      </section>
+      <section class="mt-6 p-4 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs text-slate-700">
+        <strong class="text-slate-900">正在对比打包清单应用？</strong> 查看 <a href="/zh/packing-list-apps-compared/" class="font-bold text-purple-700 underline">GateReady、PackPoint、Packr 与 Packing Pro 对比 →</a>
       </section>
     `;
   }

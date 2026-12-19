@@ -90,6 +90,7 @@ import { PersonalItemCheckerPage } from './pages/PersonalItemCheckerPage';
 import { AirlineFeeCalculatorPage } from './pages/AirlineFeeCalculatorPage';
 import { PackingList7DayPage } from './pages/PackingList7DayPage';
 import { OutfitCalculatorPage } from './pages/OutfitCalculatorPage';
+import { PackingListAppsComparedPage } from './pages/PackingListAppsComparedPage';
 import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
 import { ReturnPage } from './pages/ReturnPage';
@@ -1943,6 +1944,7 @@ function AppRouter() {
   if (normalized === '/personal-item-checker') return <PersonalItemCheckerPage />;
   if (normalized === '/packing-list-7-day') return <PackingList7DayPage />;
   if (normalized === '/outfit-calculator') return <OutfitCalculatorPage />;
+  if (normalized === '/packing-list-apps-compared') return <PackingListAppsComparedPage />;
   if (normalized === '/terminal-maps' || normalized.startsWith('/terminal-maps/')) {
     if (typeof window !== 'undefined') {
       window.location.replace(localizePath('/', lang));

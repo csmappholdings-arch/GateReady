@@ -240,6 +240,15 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     heading: `Guides Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`,
     subheading: `Référence gratuite sur l’acceptation des cartes, le comptant quotidien conseillé, les pourboires et les dépenses en espèces dans ${CASH_OR_CARD_COUNTRY_COUNT} destinations.`,
     schemaType: 'WebApplication'
+  },
+  '/packing-list-apps-compared': {
+    path: '/packing-list-apps-compared/',
+    title: 'Comparatif applications liste bagages | GateReady',
+    description: `Comparatif honnête de GateReady, PackPoint, Packr et Packing Pro : météo, tarifs, ${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT} règles aériennes et poids des sacs.`,
+    keywords: 'comparatif applications liste de bagages, meilleure appli valise, GateReady vs PackPoint, Packr vs PackPoint, alternative Packing Pro',
+    heading: 'Comparatif des applications de liste de bagages',
+    subheading: 'GateReady face à PackPoint, Packr et Packing Pro — données vérifiées sur les sites officiels et boutiques.',
+    schemaType: 'FAQPage'
   }
 };
 
@@ -606,6 +615,9 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
         <div class="space-y-4 pt-2">
           ${popularCards}
         </div>
+      </section>
+      <section class="mt-6 p-4 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs text-slate-700">
+        <strong class="text-slate-900">Vous comparez les applications de bagages ?</strong> Consultez notre <a href="/fr/packing-list-apps-compared/" class="font-bold text-purple-700 underline">comparatif GateReady, PackPoint, Packr et Packing Pro →</a>
       </section>
     `;
   }
