@@ -1530,7 +1530,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                     <div>
                       <div className="flex items-center gap-1.5">
                         <span className="text-xs font-black text-indigo-950 dark:text-indigo-200">
-                          {isFr ? 'Aller-retour et suivi du retour' : isZh ? '往返行程与返程追踪' : 'Round-Trip & Return Tracking'}
+                          {isFr ? 'Aller-retour et suivi du retour' : isZh ? '往返行程与返程规划' : 'Round-Trip & Return Tracking'}
                         </span>
                         <span className="text-[9px] font-black uppercase tracking-wider bg-amber-400 text-purple-950 px-1.5 py-0.2 rounded-md flex items-center gap-0.5 shadow-2xs">
                           {showLockedUpsells && <Lock className="w-2.5 h-2.5" />} SILVER+
@@ -1543,8 +1543,8 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                               : 'Suivez le compte à rebours du retour et vos franchises aller-retour')
                           : isZh
                           ? (travelType === 'PLANE'
-                              ? '追踪返程航班倒计时、往返双程行李额度及返程日邮件提醒'
-                              : '追踪返程出发倒计时、往返双程行李额度及返程日邮件提醒')
+                              ? '查看返程航班倒计时、往返双程行李额度及返程日邮件提醒'
+                              : '查看返程出发倒计时、往返双程行李额度及返程日邮件提醒')
                           : (travelType === 'PLANE'
                               ? 'Track return flight countdowns, 2-way baggage allowances & return day reminders'
                               : 'Track return departure countdowns, 2-way baggage allowances & return day reminders')}
@@ -1560,7 +1560,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                           isFr
                             ? `Le suivi aller-retour est débloqué avec Silver+. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
                             : isZh
-                            ? `Silver 及以上套餐可解锁往返行程与返程日期追踪。${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+                            ? `Silver 及以上套餐可解锁往返行程与返程日期管理。${activeTrialCtaLabel} — ${activeTrialTermsExact}`
                             : `Round-Trip & Return Date tracking is unlocked on Silver+ plans. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
                           { context: 'return_tracking' }
                         )
@@ -1610,7 +1610,7 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                           isFr
                             ? `Le suivi aller-retour est débloqué avec Silver+. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`
                             : isZh
-                            ? `Silver 及以上套餐可解锁往返行程与返程日期追踪。${activeTrialCtaLabel} — ${activeTrialTermsExact}`
+                            ? `Silver 及以上套餐可解锁往返行程与返程日期管理。${activeTrialCtaLabel} — ${activeTrialTermsExact}`
                             : `Round-Trip & Return Date tracking is unlocked on Silver+ plans. ${activeTrialCtaLabel} — ${activeTrialTermsExact}`,
                           { context: 'return_tracking' }
                         )

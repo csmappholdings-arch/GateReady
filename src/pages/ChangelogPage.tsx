@@ -18,6 +18,38 @@ export const ChangelogPage: React.FC = () => {
           </p>
         </section>
 
+        {/* Version 2026年12月18日 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+              2026年12月18日（体验修复与航司扩充）
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              新增 20 家全球航司（56 → 76 份政策）、随身已含票价卡片、登录后保存到行程、跨语言保留状态与账户注销入口
+            </span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>新增 20 家国际航空公司（总计 76 份政策：75 家在飞 + 1 家已归档）</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                全面新增亚太、中东、欧洲及非洲共 20 家航司的三语行李指南、费率表与 60 个分航司计算器页面：AirAsia、Thai Airways、Malaysia Airlines、EgyptAir、Royal Air Maroc、Saudia、Air New Zealand、Virgin Australia、Cebu Pacific、Norwegian、Brussels Airlines、Aegean Airlines、Pegasus Airlines、flydubai、Air Arabia、Gulf Air、ZIPAIR Tokyo、Jetstar Airways、Vueling 与 Condor（站点地图同步扩展至 178 个页面/语言，共 534 个页面；其中 53 家含实测座椅下个人物品尺寸，23 家如实标明未公布固定箱体尺寸）。本批暂未收录 Scoot 与 Oman Air，原因是其官网公开票价分级/费率表尚缺可直接零猜测对齐的完整结构化字段。
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>含随身行李票价卡片、登录后「保存到行程」修复、跨语言保留与 Porter 跨大西洋数据</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                凡票价已包含免费头顶随身行李（如 Air Transat Eco Standard 加美阳光线，托运 CA$40 / 超重 +CA$100 作为次要参考保留），一律展示「本票价已包含」说明卡片（Flair Bundle、Flair Bare CA$39/CA$49 与 Porter 保持原核定标准）；访客关闭试用弹窗不再影响登录后显示「保存到行程」并附带跳转链接；切换 EN / FR / 中文 时完整保留所选航司、票价、航线、重量与尺寸；在头像菜单、行程总览及设置菜单中直达「注销账户并清除云端数据」；优化简体中文行李核对用语避免误解；更新 /llms.txt 支持 /zh/ 与 76 航司规模，并明确记录 Porter 跨大西洋核查结果（PorterClassic Basic 首件 CA$85 / 第 2 件 CA$100；Standard 首件免费 CA$0 / 第 2 件 CA$100，官方来源：https://www.flyporter.com/en-ca/travel-information/baggage）。
+              </p>
+            </div>
+          </div>
+        </section>
+
         {/* Version 2026年12月17日 (Redirects) */}
         <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
           <div className="flex items-center gap-2 flex-wrap">
@@ -89,7 +121,7 @@ export const ChangelogPage: React.FC = () => {
                 <span>已含免费额度判定、?airline= 路由与 UK ETA</span>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300">
-                当随身行李与首件托运行李费用均为 CA$0 时显示清晰的「本票价已包含」正面标识，访客试用邀请仅在计算或互动后展示（已登录账户持续显示「保存到行程」），支持 ?airline=&lt;slug&gt; 直接定位航司，并在证件清单中加入 UK ETA（与 ESTA、加拿大 eTA 及 ETIAS 并列）。
+                当随身行李与首件托运行李费用均为 CA$0 时显示清晰的「本票价已包含」正面标识，访客试用邀请仅在计算或互动后展示（并自 12 月 18 日起彻底修复访客关闭提示后登录仍稳定显示「保存到行程」），支持 ?airline=&lt;slug&gt; 直接定位航司，并在证件清单中加入 UK ETA（与 ESTA、加拿大 eTA 及 ETIAS 并列）。
               </p>
             </div>
           </div>
@@ -154,6 +186,38 @@ export const ChangelogPage: React.FC = () => {
           <p className="text-base text-slate-600 dark:text-slate-300">
             Nous améliorons continuellement GateReady pour offrir des franchises de bagages exactes, des calculs fiables du poids à vide (tare) et une expérience de préparation fluide.
           </p>
+        </section>
+
+        {/* Version 18 décembre 2026 */}
+        <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+              18 décembre 2026 (Correctifs &amp; 76 compagnies)
+            </span>
+            <span className="text-xs text-slate-500 font-medium">
+              20 nouvelles compagnies (56 → 76 fiches), verdict « Inclus dans ce tarif » généralisé, « Enregistrer » connecté et suppression de compte accessible
+            </span>
+          </div>
+          <div className="space-y-3">
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-purple-600" />
+                <span>Ajout de 20 compagnies aériennes internationales (76 fiches : 75 actives + 1 archivée)</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Publication de 20 guides trilingues (EN/FR/ZH), tableaux de frais et 60 calculateurs dédiés supplémentaires pour AirAsia, Thai Airways, Malaysia Airlines, EgyptAir, Royal Air Maroc, Saudia, Air New Zealand, Virgin Australia, Cebu Pacific, Norwegian, Brussels Airlines, Aegean Airlines, Pegasus Airlines, flydubai, Air Arabia, Gulf Air, ZIPAIR Tokyo, Jetstar Airways, Vueling et Condor (178 URL par langue, soit 534 au total ; 53 transporteurs avec gabarits vérifiés et 23 sans dimensions sous le siège publiées). Scoot et Oman Air ont été volontairement écartés de ce lot faute de grille officielle suffisamment uniforme pour éviter toute estimation.
+              </p>
+            </div>
+            <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+              <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+                <CheckCircle2 className="w-4 h-4 text-purple-600" />
+                <span>Verdicts cabine incluse, état préservé au changement de langue, suppression de compte et source Porter Transatlantique</span>
+              </div>
+              <p className="text-xs text-slate-700 dark:text-slate-300">
+                Tout tarif incluant un bagage de cabine gratuit affiche désormais la carte « Inclus dans ce tarif » (dont Air Transat Éco Standard avec 40 $ CAD en soute / +100 $ CAD excédent en note secondaire ; Flair Bundle, Flair Bare 39 $/49 $ CAD et Porter inchangés) ; le bouton « Enregistrer dans un voyage » reste toujours visible pour les comptes connectés même après fermeture de l’invite invité ; les sélections du calculateur survivent au changement EN/FR/中文 ; l’option « Supprimer le compte et les données » est exposée dans le menu avatar et le tableau de bord ; /llms.txt reflète le miroir /zh/ et les 76 compagnies ; enfin, les barèmes Transatlantiques Porter sont confirmés officiellement (Basic : 85 $ CAD 1er / 100 $ CAD 2e ; Standard : Inclus 0 $ 1er / 100 $ CAD 2e — source : https://www.flyporter.com/en-ca/travel-information/baggage).
+              </p>
+            </div>
+          </div>
         </section>
 
         {/* Version 17 décembre 2026 (Redirects) */}
@@ -228,7 +292,7 @@ export const ChangelogPage: React.FC = () => {
                 <span>Verdict « Inclus dans ce tarif », déclenchement des CTA et hydratation ?action=new_trip</span>
               </div>
               <p className="text-xs text-slate-700 dark:text-slate-300">
-                Affichage d’un badge positif sans chiffres inventés lorsque la cabine et le 1er bagage enregistré sont à 0 $ CA (ex. Flair Bundle, Air Transat Eco Standard Transatlantique, WestJet Econo Transpacifique), affichage de l’invitation d’essai aux visiteurs uniquement après interaction (tout en conservant « Enregistrer dans un voyage » pour les comptes connectés), et préremplissage complet de la compagnie, du tarif, de la liaison et des bagages via /?action=new_trip.
+                Affichage d’un badge positif sans chiffres inventés lorsque la cabine et le 1er bagage enregistré sont à 0 $ CA (ex. Flair Bundle, Air Transat Eco Standard Transatlantique, WestJet Econo Transpacifique), affichage de l’invitation d’essai aux visiteurs uniquement après interaction (l’affichage permanent d’« Enregistrer dans un voyage » sur les outils connectés même après fermeture de l’invite invité ayant ensuite été rétabli le 18 décembre), et préremplissage complet de la compagnie, du tarif, de la liaison et des bagages via /?action=new_trip.
               </p>
             </div>
             <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
@@ -749,6 +813,39 @@ export const ChangelogPage: React.FC = () => {
         </p>
       </section>
 
+      {/* Release Dec 18, 2026 (Send-Back Fixes + 20-Airline Expansion) */}
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="flex items-center gap-2 flex-wrap">
+          <span className="px-2.5 py-1 rounded-full bg-purple-700 text-white font-mono text-xs font-bold shadow-xs">
+            December 18, 2026 (Send-Back &amp; 76-Airline Expansion)
+          </span>
+          <span className="text-xs text-slate-500 font-medium">
+            20 New Airlines (56 → 76 Entries), Carry-On-Included Verdicts, Signed-In Save-to-Trip Fix, Locale-Preserved Inputs &amp; Delete-Account Menu
+          </span>
+        </div>
+
+        <div className="space-y-3">
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <Sparkles className="w-4 h-4 text-purple-600" />
+              <span>Added 20 Global Airlines (56 → 76 Policy Entries: 75 Active + 1 Archived)</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Published audited trilingual EN/FR/ZH guides, fare tables, and 60 new per-airline calculators across 20 carriers: AirAsia, Thai Airways, Malaysia Airlines, EgyptAir, Royal Air Maroc, Saudia, Air New Zealand, Virgin Australia, Cebu Pacific, Norwegian, Brussels Airlines, Aegean Airlines, Pegasus Airlines, flydubai, Air Arabia, Gulf Air, ZIPAIR Tokyo, Jetstar Airways, Vueling, and Condor (expanding sitemaps to 178 URLs per locale / 534 total; 53 carriers with audited underseat dimensions and 23 without fixed box specs). Skipped Scoot and Oman Air in this batch because their published fare-family/route tables lacked consistent zero-guess coverage under our static audit standard.
+            </p>
+          </div>
+          <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">
+            <div className="font-bold text-purple-950 dark:text-purple-200 text-xs flex items-center gap-2">
+              <CheckCircle2 className="w-4 h-4 text-purple-600" />
+              <span>Carry-On-Included Verdicts, Signed-In Save-to-Trip, Cross-Locale State, /llms.txt &amp; Porter Transatlantic Audit</span>
+            </div>
+            <p className="text-xs text-slate-700 dark:text-slate-300">
+              Generalized the &ldquo;Included on this fare&rdquo; verdict card to every fare with a free overhead carry-on (including Air Transat Eco Standard, showing CAD $40 checked / +CAD $100 overweight as secondary details without a headline fee line; Flair Bundle, Flair Bare CAD $39/$49, and Porter unchanged); ensured guest CTA dismissal never suppresses &ldquo;Save to trip&rdquo; once signed in; preserved airline, fare, route, weight, and dimension inputs across EN/FR/中文 locale switches; surfaced &ldquo;Delete Account &amp; Erase Cloud Data&rdquo; directly in the Avatar Menu and Dashboard; tightened Simplified Chinese luggage copy; updated /llms.txt for /zh/ and 76 carriers; and documented Porter Transatlantic checked fees (Basic: CAD $85 1st / CAD $100 2nd; Standard: Included ($0) 1st / CAD $100 2nd; official source: https://www.flyporter.com/en-ca/travel-information/baggage).
+            </p>
+          </div>
+        </div>
+      </section>
+
       {/* Release Dec 17, 2026 (Redirects Consolidation) */}
       <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
         <div className="flex items-center gap-2 flex-wrap">
@@ -821,7 +918,7 @@ export const ChangelogPage: React.FC = () => {
               <span>Included-Fare Verdicts, Result CTA Gating &amp; ?action=new_trip Hydration</span>
             </div>
             <p className="text-xs text-slate-700 dark:text-slate-300">
-              Added positive &ldquo;Included on this fare&rdquo; badges with zero invented fee numbers whenever both carry-on and 1st checked bags are CA$0 (such as Flair Bundle, Air Transat Eco Standard Transatlantic, and WestJet Econo Transpacific), held guest trial CTAs until user interaction while always showing &ldquo;Save to trip&rdquo; for signed-in users, and hydrated full carrier, fare, region, and bag selections from /?action=new_trip.
+              Added positive &ldquo;Included on this fare&rdquo; badges with zero invented fee numbers whenever both carry-on and 1st checked bags are CA$0 (such as Flair Bundle, Air Transat Eco Standard Transatlantic, and WestJet Econo Transpacific), held guest trial CTAs until user interaction (with signed-in &ldquo;Save to trip&rdquo; on standalone checker/calculator results fully restored Dec 18 even after prior guest CTA dismissal), and hydrated full carrier, fare, region, and bag selections from /?action=new_trip.
             </p>
           </div>
           <div className="p-4 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800 space-y-2">

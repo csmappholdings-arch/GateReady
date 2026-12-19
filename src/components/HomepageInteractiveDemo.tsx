@@ -27,6 +27,7 @@ import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { markValueMomentReached } from '../utils/valueMoment';
 import { trackEventOnce } from '../utils/analytics';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 interface HomepageInteractiveDemoProps {
   onCreateOwnTrip: () => void;
@@ -692,10 +693,10 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
         <div className="px-5 sm:px-7 py-4 bg-slate-50 dark:bg-slate-800/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3">
           <p className="text-xs text-slate-600 dark:text-slate-300">
             {isZh
-              ? '数据来源于 55 家在营航司（+1 份历史归档）公开费率表，结合空箱自重（皮重）扣除、TSA 3-1-1 / CATSA 液体安检规定与先确认后移动的分包平衡。'
+              ? `数据来源于 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份历史归档）公开费率表，结合空箱自重（皮重）扣除、TSA 3-1-1 / CATSA 液体安检规定与先确认后移动的分包平衡。`
               : isFr
-                ? 'Propulsé par les barèmes publiés de 55 compagnies actives (+1 guide archivé), la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.'
-                : "Powered by GateReady's published tables across 55 active airlines (+1 archived guide), suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing."}
+                ? `Propulsé par les barèmes publiés de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé), la déduction du poids à vide (tare), les règles liquides TSA 3-1-1 / ACSTA et le rééquilibrage avec confirmation.`
+                : `Powered by GateReady's published tables across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide), suitcase tare deduction, TSA 3-1-1 & CATSA liquid rules, and suggest-first bag balancing.`}
           </p>
           <button
             type="button"

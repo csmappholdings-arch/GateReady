@@ -19,6 +19,11 @@ import {
 } from 'lucide-react';
 import { TravelType } from '../types/travel';
 import { useLanguage } from '../i18n/LanguageContext';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from '../data/airlineGuidesData';
 
 interface TransitNetworkHubProps {
   onOpenAddTrip: (type?: TravelType, destinationCity?: string) => void;
@@ -154,9 +159,9 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>
                   {pick(
-                    '56 airline policy entries (55 active + 1 archived) & luggage rules',
-                    'Gabarits et règles de 56 fiches aériennes (55 actives + 1 archivée)',
-                    '56 条航司政策数据库（55 家现役航司 + 1 份历史归档指南）'
+                    `${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived) & luggage rules`,
+                    `Gabarits et règles de ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches aériennes (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`,
+                    `${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策数据库（${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）`
                   )}
                 </span>
               </div>
@@ -197,7 +202,7 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                           {pick('Commercial Aviation', 'Aviation commerciale', '商业航空')}
                         </span>
                         <span className="text-[9px] font-bold px-1.5 py-0.2 rounded bg-purple-200/70 dark:bg-purple-950 text-purple-800 dark:text-purple-300">
-                          {pick('55 Active · +1 Archived', '55 actives · +1 archivée', '55 现役 · +1 归档')}
+                          {pick(`${ACTIVE_AIRLINE_COUNT} Active · +${ARCHIVED_AIRLINE_COUNT} Archived`, `${ACTIVE_AIRLINE_COUNT} actives · +${ARCHIVED_AIRLINE_COUNT} archivée`, `${ACTIVE_AIRLINE_COUNT} 现役 · +${ARCHIVED_AIRLINE_COUNT} 归档`)}
                         </span>
                       </div>
                       <p className="text-[11px] text-slate-500 dark:text-slate-400">

@@ -4,6 +4,7 @@ import { CarSpaceCapacity } from '../data/allowances';
 import { PLAN_DEFINITIONS, PlanDefinition } from '../data/planEntitlements';
 import { ResolvedEntryRequirement } from '../data/entryRequirementsData';
 import { AIRLINE_LIMITS_ZH, formatVerifiedDateZh } from './airlinesZh';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 export const PLAN_DEFINITIONS_ZH: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', PlanDefinition> = {
   FREE: {
@@ -19,7 +20,7 @@ export const PLAN_DEFINITIONS_ZH: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
       '最多 2 件行李（1 件托运行李 + 1 件随身行李）',
       '智能行李秤（重量测算）',
       'TSA / CATSA 3-1-1 液体规则检查',
-      '55 家在营航司行李额度（+1 份历史归档）',
+      `${ACTIVE_AIRLINE_COUNT} 家在营航司行李额度（+${ARCHIVED_AIRLINE_COUNT} 份历史归档）`,
       '个人云端同步（跨设备保存）'
     ]
   },

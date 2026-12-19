@@ -17,6 +17,7 @@ import { TRIAL_TERMS_EXACT_FR, TRIAL_DROP_NOTE_FR } from '../i18n/faqFr';
 import { TRIAL_TERMS_EXACT_ZH, TRIAL_DROP_NOTE_ZH } from '../i18n/faqZh';
 import { getPlanDefinitionsForLang } from '../i18n/appFr';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT, TOTAL_AIRLINE_POLICY_ENTRIES } from '../data/airlineGuidesData';
 
 export const TermsPage: React.FC = () => {
   const { lang, isFr, isZh, pick, lPath } = useLanguage();
@@ -78,15 +79,15 @@ export const TermsPage: React.FC = () => {
         <p>
           {isZh ? (
             <>
-              GateReady 仅作为自助式个人行李打包清单、重量模拟与行前准备规划工具提供服务。GateReady 所展示的行李费用、登机箱尺寸限制、重量阈值、空箱自重（皮重）扣除、护照有效期缓冲提醒以及随身液体安检核对结果，均属于<strong>源自航空公司公开费率表及机场安检公开指引的参考估算值</strong>。我们的航司参考库涵盖 <strong>56 条政策条目（包含 55 家在飞航空公司及 1 家历史归档条目——Spirit Airlines，已于 2026年5月2日停飞，仅保留作历史参考）</strong>。
+              GateReady 仅作为自助式个人行李打包清单、重量模拟与行前准备规划工具提供服务。GateReady 所展示的行李费用、登机箱尺寸限制、重量阈值、空箱自重（皮重）扣除、护照有效期缓冲提醒以及随身液体安检核对结果，均属于<strong>源自航空公司公开费率表及机场安检公开指引的参考估算值</strong>。我们的航司参考库涵盖 <strong>{TOTAL_AIRLINE_POLICY_ENTRIES} 条政策条目（包含 {ACTIVE_AIRLINE_COUNT} 家在飞航空公司及 {ARCHIVED_AIRLINE_COUNT} 家历史归档条目——Spirit Airlines，已于 2026年5月2日停飞，仅保留作历史参考）</strong>。
             </>
           ) : isFr ? (
             <>
-              GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications de la règle des liquides affichés dans GateReady sont <strong>des estimations de planification tirées de tableaux tarifaires publiés par les transporteurs et de guides publics de sûreté aéroportuaire</strong>. Notre répertoire de référence comprend <strong>56 fiches de politiques aériennes couvrant 55 transporteurs actifs ainsi que 1 guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026)</strong>, conservé à titre de référence uniquement.
+              GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications de la règle des liquides affichés dans GateReady sont <strong>des estimations de planification tirées de tableaux tarifaires publiés par les transporteurs et de guides publics de sûreté aéroportuaire</strong>. Notre répertoire de référence comprend <strong>{TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant {ACTIVE_AIRLINE_COUNT} transporteurs actifs ainsi que {ARCHIVED_AIRLINE_COUNT} guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026)</strong>, conservé à titre de référence uniquement.
             </>
           ) : (
             <>
-              GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and carry-on liquids rule checks displayed within GateReady are <strong>planning estimates derived from published airline fee tables and public airport security guidance</strong>. Our airline reference directory covers <strong>56 airline policy entries spanning 55 active carriers plus 1 archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026)</strong>, preserved strictly for historical reference.
+              GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and carry-on liquids rule checks displayed within GateReady are <strong>planning estimates derived from published airline fee tables and public airport security guidance</strong>. Our airline reference directory covers <strong>{TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries spanning {ACTIVE_AIRLINE_COUNT} active carriers plus {ARCHIVED_AIRLINE_COUNT} archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026)</strong>, preserved strictly for historical reference.
             </>
           )}
         </p>

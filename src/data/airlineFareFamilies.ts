@@ -1,5 +1,5 @@
 // PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
-// Static Airline Fare Family Definitions for the 56 Allowance Engine Airlines
+// Static Airline Fare Family Definitions for the 76 Allowance Engine Airlines
 // Brand rule: Static reference from published airline tables. Never claim live pricing or live availability.
 // Default family is each carrier's standard / main cabin fare (not unbundled basic).
 
@@ -2622,6 +2622,836 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       carryOnFee: 0,
       fareNote: 'Super 6E includes 25 kg domestic checked weight; Stretch includes 30 kg domestic / 40 kg international.'
     }
+  ],
+
+  // ================= DEC 18, 2026 EXPANSION (20 AIRLINES) =================
+  airasia: [
+    {
+      id: 'lowfare',
+      name: 'Low Fare (Unbundled)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 140,
+      secondCheckedFee: 280,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Low Fare includes 7 kg combined carry-on + personal item (0 free checked bags). Prepaid 20 kg international checked baggage starts ~RM 140 (domestic ~RM 45–60).'
+    },
+    {
+      id: 'valuepack',
+      name: 'Value Pack (20 kg Included)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 140,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Value Pack includes 1 prepaid 20 kg checked bag + 7 kg combined cabin allowance.'
+    },
+    {
+      id: 'premiumflex',
+      name: 'Premium Flex / Flatbed',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 140,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Premium Flex includes 20 kg checked baggage (Premium Flatbed 40 kg) + Xtra Carry-On option.'
+    }
+  ],
+
+  thaiairways: [
+    {
+      id: 'standard',
+      name: 'Economy Saver / Standard',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 150,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Regional & Europe–Thailand Economy Saver/Standard includes 23 kg (50 lbs) checked weight + 7 kg carry-on + 1.5 kg personal item.',
+      regionalVariants: {
+        NORTH_AMERICA_SUN: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'US / Canada ↔ Thailand (Piece Concept): Economy Saver/Standard includes 2 free checked bags (23 kg each).'
+        }
+      }
+    },
+    {
+      id: 'flex',
+      name: 'Economy Flexi / Full Flex',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 150,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Flexi (30 kg) and Full Flex (35 kg) Weight Concept checked allowance + 7 kg carry-on.',
+      regionalVariants: {
+        NORTH_AMERICA_SUN: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'US / Canada routes: Economy Flexi & Full Flex include 2 free checked bags (23 kg each).'
+        }
+      }
+    },
+    {
+      id: 'business',
+      name: 'Royal Silk Business',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Royal Silk Business includes 40 kg Weight Concept (2 x 32 kg on Piece Concept routes) ($0).'
+    }
+  ],
+
+  malaysiaairlines: [
+    {
+      id: 'basic',
+      name: 'Economy Basic / Value (20–25 kg)',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 280,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Weight Concept: Economy Basic includes 20 kg (domestic/ASEAN) to 25 kg (international) checked allowance + 7 kg combined carry-on.'
+    },
+    {
+      id: 'lite',
+      name: 'Economy Lite (10 kg Checked)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 280,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Lite includes 10 kg checked baggage + 7 kg combined carry-on + personal item (extra weight prepaid or zone excess ~$280 USD).'
+    },
+    {
+      id: 'flex',
+      name: 'Economy Flex (35 kg)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Flex includes 35 kg Weight Concept checked allowance + 7 kg combined cabin baggage ($0).'
+    },
+    {
+      id: 'business',
+      name: 'Business Class (40 kg / 2 x 32 kg)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 40 kg Weight Concept (up to 32 kg per bag) + 2 x 7 kg cabin bags ($0).'
+    }
+  ],
+
+  egyptair: [
+    {
+      id: 'standard',
+      name: 'Economy Standard',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 135,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Middle East / Europe routes: Economy includes 1 free checked bag (23 kg) + 8 kg carry-on + personal item. 2nd bag ~$135 USD.',
+      regionalVariants: {
+        NORTH_AMERICA_SUN: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'North America ↔ Cairo (Transatlantic): Economy includes 2 free checked bags (23 kg each) + 8 kg carry-on.'
+        },
+        TRANSATLANTIC: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'North America ↔ Egypt/Africa: Economy includes 2 free checked bags (23 kg each).'
+        }
+      }
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg / 70 lbs each) + 2 x 8 kg cabin bags ($0).'
+    }
+  ],
+
+  royalairmaroc: [
+    {
+      id: 'standard',
+      name: 'Economy Classic',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 100,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Europe / Maghreb / Regional: Economy Classic includes 1 free checked bag (23 kg) + 10 kg carry-on + 2 kg personal item. 2nd bag ~€100.',
+      regionalVariants: {
+        NORTH_AMERICA_SUN: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'North America ↔ Casablanca / Africa: Economy Classic includes 2 free checked bags (23 kg each) + 10 kg carry-on.'
+        },
+        TRANSATLANTIC: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'Transatlantic (North America ↔ Morocco): Economy Classic includes 2 free checked bags (23 kg each).'
+        }
+      }
+    },
+    {
+      id: 'essential',
+      name: 'Economy Essential (Carry-On Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 66,
+      secondCheckedFee: 100,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Essential includes 10 kg carry-on + 2 kg personal item (0 checked bags; €66 online Europe / €100 airport; €150 long-haul).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          firstCheckedFee: 150,
+          secondCheckedFee: 150,
+          fareNote: 'Transatlantic Economy Essential includes 10 kg carry-on + personal item; 1st checked bag is €150.'
+        }
+      }
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg / 70 lbs each; 3 pcs on select long-haul) ($0).'
+    }
+  ],
+
+  saudia: [
+    {
+      id: 'standard',
+      name: 'Guest Standard / Flex',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 90,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'International Guest Standard & Flex include 1–2 free checked bags (23 kg) + 7 kg carry-on + personal item.',
+      regionalVariants: {
+        NORTH_AMERICA_SUN: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'US / Canada ↔ Saudi Arabia: Guest Standard & Flex include 2 free checked bags (23 kg each).'
+        },
+        TRANSATLANTIC: {
+          includedCheckedBags: 2,
+          firstCheckedFee: 0,
+          secondCheckedFee: 0,
+          fareNote: 'US / Canada ↔ Middle East: Guest Standard & Flex include 2 free checked bags (23 kg each).'
+        }
+      }
+    },
+    {
+      id: 'basic',
+      name: 'Guest Basic (Promo / Select Routes)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 90,
+      secondCheckedFee: 130,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Select Guest Basic promotional fares include 7 kg carry-on + personal item only (prepaid extra checked bag ~$90 USD).'
+    },
+    {
+      id: 'business',
+      name: 'Business / First Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business & First Class include 2 free checked bags (32 kg / 70 lbs each) + 2 x 7 kg cabin bags ($0).'
+    }
+  ],
+
+  airnewzealand: [
+    {
+      id: 'standard',
+      name: 'Seat+Bag / Economy Standard',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 125,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Canada / US ↔ New Zealand: Economy Standard includes 1 free checked bag (23 kg) + 7 kg carry-on + personal item. 2nd bag CAD $125.',
+      regionalVariants: {
+        DOMESTIC_OTHER: {
+          secondCheckedFee: 70,
+          fareNote: 'NZ Domestic & Trans-Tasman Seat+Bag includes 1 free 23 kg checked bag + 7 kg carry-on.'
+        }
+      }
+    },
+    {
+      id: 'seat',
+      name: 'Seat (Carry-On Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 70,
+      secondCheckedFee: 125,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Seat fare includes 1 free 7 kg carry-on + personal item (0 free checked bags; 1st bag CAD $70, 2nd bag CAD $125).'
+    },
+    {
+      id: 'theworks',
+      name: 'TheWorks / FlexiTime',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 125,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'TheWorks includes 1 free 23 kg checked bag (2 pcs in WorksDeluxe) + 7 kg carry-on.'
+    },
+    {
+      id: 'premium',
+      name: 'Premium Economy / Business Premier',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Premium Economy & Business Premier include 2 free checked bags (23 kg each) + 2 x 7 kg cabin bags ($0).'
+    }
+  ],
+
+  virginaustralia: [
+    {
+      id: 'standard',
+      name: 'Economy Choice / Flex',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 55,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Choice & Flex include 1 free checked bag (23 kg) + 8 kg carry-on + personal item. Extra bag AUD $55 prepaid domestic.'
+    },
+    {
+      id: 'lite',
+      name: 'Economy Lite (Carry-On Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 55,
+      secondCheckedFee: 110,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Lite includes 8 kg carry-on + personal item only (0 checked bags; AUD $55 prepaid domestic, higher at airport).'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg / 70 lbs each) + 14 kg cabin allowance ($0).'
+    }
+  ],
+
+  cebupacific: [
+    {
+      id: 'basic',
+      name: 'GO Basic (Unbundled)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 770,
+      secondCheckedFee: 1540,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'GO Basic includes 10 kg combined carry-on + personal item only (0 free checked bags; domestic 20 kg prepaid from ₱770, international ~₱2,500).'
+    },
+    {
+      id: 'easy',
+      name: 'GO Easy / GO Flexi (20 kg Included)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 770,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'GO Easy & GO Flexi include 1 prepaid 20 kg checked bag + 10 kg combined carry-on allowance.'
+    }
+  ],
+
+  norwegian: [
+    {
+      id: 'lowfare',
+      name: 'LowFare (Under-Seat Only)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 21,
+      secondCheckedFee: 32,
+      carryOnAllowed: false,
+      carryOnFee: 13,
+      carryOnRestrictionNotice: 'Small under-seat bag ONLY (40 x 30 x 20 cm). Overhead cabin bag costs ~€13+ online.',
+      fareNote: 'LowFare includes 1 free under-seat bag (40 x 30 x 20 cm) only. Overhead carry-on starts ~€13 online; 1st 23 kg checked bag starts ~€21 online.'
+    },
+    {
+      id: 'lowfareplus',
+      name: 'LowFare+ (Cabin + 23 kg Checked)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 32,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'LowFare+ includes 1 overhead cabin bag (10 kg combined with under-seat) + 1 free 23 kg checked bag.'
+    },
+    {
+      id: 'flex',
+      name: 'Flex (2 x 23 kg Checked)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Flex includes 15 kg combined cabin allowance + 2 free 23 kg checked bags ($0).'
+    }
+  ],
+
+  brussels: [
+    {
+      id: 'standard',
+      name: 'Economy Classic / Flex',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 80,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Within Europe & Long-Haul: Economy Classic & Flex include 1 free checked bag (23 kg) + 8 kg carry-on + personal item.'
+    },
+    {
+      id: 'light',
+      name: 'Economy Light (Carry-On Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 35,
+      secondCheckedFee: 80,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Within Europe: Economy Light includes 8 kg carry-on + personal item (0 checked bags; €35 online / €65 airport).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          firstCheckedFee: 70,
+          secondCheckedFee: 100,
+          fareNote: 'Transatlantic Economy Light includes 8 kg carry-on + personal item; 1st checked bag €70.'
+        }
+      }
+    },
+    {
+      id: 'basic',
+      name: 'Economy Basic (Europe Personal Item Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 35,
+      secondCheckedFee: 80,
+      carryOnAllowed: false,
+      carryOnFee: 60,
+      carryOnRestrictionNotice: 'Intra-Europe Basic includes under-seat personal item only (40 x 30 x 15 cm); €60 gate fee for overhead bag.',
+      fareNote: 'Intra-Europe Basic fares exclude overhead carry-on and checked baggage (under-seat personal item only).'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg each) + 2 x 8 kg cabin bags ($0).'
+    }
+  ],
+
+  aegean: [
+    {
+      id: 'standard',
+      name: 'Economy Flex',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 30,
+      secondCheckedFee: 60,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Flex includes 1 free 8 kg overhead carry-on + 1 personal item (0 free checked bags; 1st 23 kg bag ~€30+ online).'
+    },
+    {
+      id: 'light',
+      name: 'Economy Light (1 Cabin Piece Total)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 30,
+      secondCheckedFee: 60,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Light allows ONLY 1 cabin piece total (either 1 overhead 8 kg bag OR 1 under-seat personal item) + 0 free checked bags.'
+    },
+    {
+      id: 'comfortflex',
+      name: 'Economy ComfortFlex',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 60,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy ComfortFlex includes 1 overhead carry-on + 1 personal item + 1 free 23 kg checked bag.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg each) + 8 kg cabin bag + personal item ($0).'
+    }
+  ],
+
+  pegasus: [
+    {
+      id: 'light',
+      name: 'Light Fare (Under-Seat Only)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 15,
+      secondCheckedFee: 35,
+      carryOnAllowed: false,
+      carryOnFee: 50,
+      carryOnRestrictionNotice: 'Pegasus Light allows 1 under-seat bag ONLY (40 x 30 x 15 cm, 3 kg). €50 gate fee for unbooked overhead bag.',
+      fareNote: 'Light includes only 1 under-seat bag (40 x 30 x 15 cm, 3 kg). Prepaid 20 kg international checked bag starts ~€15 online; overhead cabin requires Saver+ or add-on.'
+    },
+    {
+      id: 'saver',
+      name: 'Saver / Saver Plus',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 35,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Saver & Saver Plus include 1 overhead cabin bag (8 kg) + 1 personal item (3 kg) + 1 checked bag (20 kg international).'
+    },
+    {
+      id: 'comfortflex',
+      name: 'Comfort Flex',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 35,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Comfort Flex includes 8 kg overhead carry-on + 3 kg under-seat bag + 20 kg checked baggage.'
+    }
+  ],
+
+  flydubai: [
+    {
+      id: 'standard',
+      name: 'Economy Value (20 kg)',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 200,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Weight Concept: Economy Value includes 20 kg checked weight (30 kg on select routes) + 7 kg combined carry-on.'
+    },
+    {
+      id: 'lite',
+      name: 'Economy Lite (Carry-On Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 200,
+      secondCheckedFee: 400,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Lite includes 7 kg combined carry-on + personal item only (0 free checked weight; prepaid 20 kg from ~AED 200).'
+    },
+    {
+      id: 'flex',
+      name: 'Economy Flex (30 kg)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 200,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Flex includes 30 kg Weight Concept checked allowance + 7 kg combined carry-on.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class (40 kg)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 40 kg total checked allowance (max 32 kg/bag) + 14 kg cabin allowance ($0).'
+    }
+  ],
+
+  airarabia: [
+    {
+      id: 'basic',
+      name: 'Basic Fare (10 kg Cabin Only)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 100,
+      secondCheckedFee: 200,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Basic includes 10 kg combined cabin allowance (7 kg overhead + 3 kg under-seat) with 0 free checked baggage (20 kg add-on ~AED 100+).'
+    },
+    {
+      id: 'value',
+      name: 'Value Fare (20 kg Included)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 100,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Value includes 20 kg Weight Concept checked baggage + 10 kg combined cabin allowance.'
+    },
+    {
+      id: 'ultimate',
+      name: 'Ultimate Fare (30–40 kg)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Ultimate includes 30–40 kg Weight Concept checked allowance + 10 kg combined cabin allowance ($0).'
+    }
+  ],
+
+  gulfair: [
+    {
+      id: 'standard',
+      name: 'Economy Light (1 Free Bag)',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 130,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Light includes 1 free 23 kg checked bag + 6 kg carry-on (45 x 40 x 30 cm) + personal item. 2nd bag $130 USD prepaid.'
+    },
+    {
+      id: 'smart',
+      name: 'Economy Smart / Flex (2 Free Bags)',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Smart & Flex include 2 free checked bags (23 kg each) + 6 kg carry-on ($0).'
+    },
+    {
+      id: 'business',
+      name: 'Falcon Gold Business',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Falcon Gold Business includes 2 free checked bags (32 kg / 70 lbs each) + 9 kg cabin allowance ($0).'
+    }
+  ],
+
+  zipair: [
+    {
+      id: 'standard',
+      name: 'Standard (7 kg Cabin Only)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 38,
+      secondCheckedFee: 76,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Standard includes 7 kg combined cabin allowance (40 x 25 x 20 cm + 35 x 25 x 20 cm) only. Checked bags up to 30 kg start ~$38 USD regional / ~$60+ transpacific.'
+    },
+    {
+      id: 'value',
+      name: 'Value Package (1 x 30 kg Included)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 38,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 66,
+      fareNote: 'Value package includes 1 checked bag up to 30 kg (66 lbs) + 7 kg combined cabin allowance.'
+    },
+    {
+      id: 'flexbiz',
+      name: 'Flex Biz (15 kg Cabin + Lounge/Seat)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 38,
+      secondCheckedFee: 76,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Flex Biz boosts combined cabin weight to 15 kg (33 lbs); checked bags up to 30 kg are paid separately.'
+    }
+  ],
+
+  jetstar: [
+    {
+      id: 'basic',
+      name: 'Starter (7 kg Carry-On Only)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 30,
+      secondCheckedFee: 60,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Starter includes 7 kg combined carry-on + personal item only (0 free checked bags; 15–20 kg prepaid starts ~AUD $30 domestic).'
+    },
+    {
+      id: 'plus',
+      name: 'Starter Plus (20 kg Included)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 30,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Starter Plus includes 20 kg Weight Concept checked baggage + 7 kg combined carry-on.'
+    },
+    {
+      id: 'max',
+      name: 'Starter Max / Business (30 kg)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 30,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Starter Max & Business include 30 kg checked weight (Business includes 14 kg cabin allowance across 2 pcs).'
+    }
+  ],
+
+  vueling: [
+    {
+      id: 'basic',
+      name: 'Fly Light (Under-Seat Only)',
+      isDefault: true,
+      includedCheckedBags: 0,
+      firstCheckedFee: 30,
+      secondCheckedFee: 45,
+      carryOnAllowed: false,
+      carryOnFee: 25,
+      carryOnRestrictionNotice: 'Fly Light includes 1 under-seat bag ONLY (40 x 30 x 20 cm). Overhead 10 kg cabin bag costs ~€10–€59 (€25 avg) online.',
+      fareNote: 'Fly Light includes 1 free under-seat bag (40 x 30 x 20 cm) only. Overhead 10 kg cabin bag avg ~€25 online; 1st 20 kg checked bag avg ~€30 online.'
+    },
+    {
+      id: 'optima',
+      name: 'Fly / Optima',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 45,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Fly / Optima bundles include 10 kg overhead cabin bag + 1 personal item and up to 1 checked bag (25 kg on Optima).'
+    },
+    {
+      id: 'grande',
+      name: 'Fly Grande (Cabin + 25 kg Checked)',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 45,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Fly Grande includes 10 kg overhead carry-on + 40 x 30 x 20 cm personal item + 1 x 25 kg checked bag.'
+    }
+  ],
+
+  condor: [
+    {
+      id: 'standard',
+      name: 'Economy Classic',
+      isDefault: true,
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 100,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Within Europe: Economy Classic includes 1 free 20 kg checked bag + 8 kg combined carry-on + personal item.',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          includedCheckedBags: 1,
+          firstCheckedFee: 0,
+          secondCheckedFee: 100,
+          fareNote: 'Transatlantic (North America ↔ Germany): Economy Classic includes 1 free 23 kg (50 lb) checked bag + 8 kg combined carry-on.'
+        }
+      }
+    },
+    {
+      id: 'light',
+      name: 'Economy Light (Carry-On Only)',
+      includedCheckedBags: 0,
+      firstCheckedFee: 75,
+      secondCheckedFee: 100,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Within Europe: Economy Light includes overhead carry-on + personal item (8 kg combined) with 0 free checked bags (€75 EU / €100 long-haul).',
+      regionalVariants: {
+        TRANSATLANTIC: {
+          firstCheckedFee: 100,
+          secondCheckedFee: 120,
+          fareNote: 'Transatlantic Economy Light includes 8 kg combined carry-on + personal item; 1st checked bag €100.'
+        }
+      }
+    },
+    {
+      id: 'flex',
+      name: 'Economy Flex',
+      includedCheckedBags: 1,
+      firstCheckedFee: 0,
+      secondCheckedFee: 100,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      fareNote: 'Economy Flex includes 1 free checked bag (20 kg EU / 23 kg long-haul) + 8 kg combined carry-on.'
+    },
+    {
+      id: 'business',
+      name: 'Business Class',
+      includedCheckedBags: 2,
+      firstCheckedFee: 0,
+      secondCheckedFee: 0,
+      carryOnAllowed: true,
+      carryOnFee: 0,
+      checkedWeightCapLbs: 70,
+      fareNote: 'Business Class includes 2 free checked bags (32 kg / 70 lbs each) + 16 kg combined cabin allowance ($0).'
+    }
   ]
 };
 
@@ -2635,6 +3465,26 @@ export const AIRLINE_BASE_REGION: Record<string, BaggageRouteRegion> = {
   tap: 'WITHIN_EUROPE',
   finnair: 'WITHIN_EUROPE',
   lot: 'WITHIN_EUROPE',
+  brussels: 'WITHIN_EUROPE',
+  aegean: 'WITHIN_EUROPE',
+  norwegian: 'WITHIN_EUROPE',
+  pegasus: 'WITHIN_EUROPE',
+  vueling: 'WITHIN_EUROPE',
+  condor: 'WITHIN_EUROPE',
+  royalairmaroc: 'WITHIN_EUROPE',
+  egyptair: 'WITHIN_EUROPE',
+  saudia: 'DOMESTIC_OTHER',
+  thaiairways: 'DOMESTIC_OTHER',
+  malaysiaairlines: 'DOMESTIC_OTHER',
+  airasia: 'DOMESTIC_OTHER',
+  cebupacific: 'DOMESTIC_OTHER',
+  flydubai: 'DOMESTIC_OTHER',
+  airarabia: 'DOMESTIC_OTHER',
+  gulfair: 'DOMESTIC_OTHER',
+  zipair: 'TRANSPACIFIC',
+  jetstar: 'DOMESTIC_OTHER',
+  virginaustralia: 'DOMESTIC_OTHER',
+  airnewzealand: 'TRANSPACIFIC',
   aerlingus: 'TRANSATLANTIC',
   qantas: 'TRANSPACIFIC'
 };
@@ -2837,7 +3687,71 @@ export function resolveAirlineKey(airlineKeyOrName: string): string | null {
     'china airlines': 'chinaairlines',
     'ci': 'chinaairlines',
     'indigo': 'indigo',
-    '6e': 'indigo'
+    '6e': 'indigo',
+    'airasia': 'airasia',
+    'air asia': 'airasia',
+    'ak': 'airasia',
+    'thai': 'thaiairways',
+    'thaiairways': 'thaiairways',
+    'thai airways': 'thaiairways',
+    'tg': 'thaiairways',
+    'malaysia': 'malaysiaairlines',
+    'malaysiaairlines': 'malaysiaairlines',
+    'malaysia airlines': 'malaysiaairlines',
+    'mh': 'malaysiaairlines',
+    'egyptair': 'egyptair',
+    'egypt air': 'egyptair',
+    'egypt airways': 'egyptair',
+    'ms': 'egyptair',
+    'royalairmaroc': 'royalairmaroc',
+    'royal air maroc': 'royalairmaroc',
+    'at': 'royalairmaroc',
+    'saudia': 'saudia',
+    'saudi arabian airlines': 'saudia',
+    'sv': 'saudia',
+    'airnewzealand': 'airnewzealand',
+    'air new zealand': 'airnewzealand',
+    'nz': 'airnewzealand',
+    'virginaustralia': 'virginaustralia',
+    'virgin australia': 'virginaustralia',
+    'va': 'virginaustralia',
+    'cebupacific': 'cebupacific',
+    'cebu pacific': 'cebupacific',
+    '5j': 'cebupacific',
+    'norwegian': 'norwegian',
+    'norwegian air': 'norwegian',
+    'norwegian air shuttle': 'norwegian',
+    'dy': 'norwegian',
+    'brussels': 'brussels',
+    'brussels airlines': 'brussels',
+    'sn': 'brussels',
+    'aegean': 'aegean',
+    'aegean airlines': 'aegean',
+    'a3': 'aegean',
+    'pegasus': 'pegasus',
+    'pegasus airlines': 'pegasus',
+    'pc': 'pegasus',
+    'flydubai': 'flydubai',
+    'fly dubai': 'flydubai',
+    'fz': 'flydubai',
+    'airarabia': 'airarabia',
+    'air arabia': 'airarabia',
+    'g9': 'airarabia',
+    'gulfair': 'gulfair',
+    'gulf air': 'gulfair',
+    'gf': 'gulfair',
+    'zipair': 'zipair',
+    'zipair tokyo': 'zipair',
+    'zg': 'zipair',
+    'jetstar': 'jetstar',
+    'jetstar airways': 'jetstar',
+    'jq': 'jetstar',
+    'vueling': 'vueling',
+    'vueling airlines': 'vueling',
+    'vy': 'vueling',
+    'condor': 'condor',
+    'condor airlines': 'condor',
+    'de': 'condor'
   };
 
   const matchedId = keyMap[clean] || keyMap[compactClean];

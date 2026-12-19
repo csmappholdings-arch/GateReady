@@ -1,4 +1,9 @@
 import { PlainFaqItem } from './faqData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from './airlineGuidesData';
 
 export interface GuideInternalLink {
   href: string;
@@ -44,7 +49,7 @@ export interface PorterFareComparisonRow {
 }
 
 export const CALCULATOR_INTRO_COPY =
-  'Calculate estimated checked bag fees, carry-on charges, and overweight surcharges across 55 active airlines (+1 archived guide, 56 policy entries total) — completely free, with no account needed. Compare published baggage tables for Turkish Airlines, Air Canada, WestJet, Flair Airlines, and 51 more active carriers before you pack.';
+  `Calculate estimated checked bag fees, carry-on charges, and overweight surcharges across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide, ${TOTAL_AIRLINE_POLICY_ENTRIES} policy entries total) — completely free, with no account needed. Compare published baggage tables for Turkish Airlines, Air Canada, WestJet, Flair Airlines, and ${ACTIVE_AIRLINE_COUNT - 4} more active carriers before you pack.`;
 
 export const SEARCH_STRENGTHENED_GUIDE_LINKS: GuideInternalLink[] = [
   {

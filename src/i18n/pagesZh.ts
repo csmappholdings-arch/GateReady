@@ -11,13 +11,18 @@ import {
 import { OFFICIAL_SOCIAL_LINKS, FACEBOOK_SVG_ICON, INSTAGRAM_SVG_ICON } from '../data/socialLinks';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from '../data/airlineGuidesData';
 
 export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
   '/about': {
     path: '/about/',
     title: '关于 GateReady – 行李打包与航空公司限额助手',
     description:
-      '了解 CSM App Holdings 开发的 GateReady 行李准备应用：自动扣除空箱自重（皮重）、核对 55 家现役航司额度并避免超重费。',
+      `了解 CSM App Holdings 开发的 GateReady 行李准备应用：自动扣除空箱自重（皮重）、核对 ${ACTIVE_AIRLINE_COUNT} 家现役航司额度并避免超重费。`,
     keywords:
       '关于 GateReady, 行李打包应用, 航空公司行李额度, 空箱自重皮重, CSM App Holdings, TSA 3-1-1 液体规则, 出发准备度',
     heading: '关于 GateReady',
@@ -39,7 +44,7 @@ export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
     path: '/how-it-works/',
     title: '使用指南 – GateReady 5 步搞定行前打包',
     description:
-      '5 步了解 GateReady：校准空箱自重（皮重）、核对 TSA / CATSA 3-1-1 液体规则、查询 55 家现役航司 (+1 归档) 限额与出发倒计时提醒。',
+      `5 步了解 GateReady：校准空箱自重（皮重）、核对 TSA / CATSA 3-1-1 液体规则、查询 ${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 限额与出发倒计时提醒。`,
     keywords:
       'GateReady 使用方法, 行李打包指南, 空箱自重皮重计算, 随身行李测量框, TSA CATSA 液体规则, 出发倒计时',
     heading: 'GateReady 如何运作',
@@ -132,7 +137,7 @@ export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
     path: '/changelog/',
     title: '更新日志 – GateReady',
     description:
-      'GateReady 产品更新记录：56 份航司政策数据校对、新功能上线以及合规体验优化日志。',
+      `GateReady 产品更新记录：${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策数据校对、新功能上线以及合规体验优化日志。`,
     keywords: 'GateReady 更新日志, 产品动态, 航司数据库更新, 版本说明',
     heading: 'GateReady 产品更新动态',
     subheading: '持续记录功能发布、体验打磨与航空公司行李数据核查进展。',
@@ -161,9 +166,9 @@ export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker/',
-    title: '随身行李尺寸与限重检查器 (55+1) | GateReady',
+    title: `随身行李尺寸与限重检查器 (${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
     description:
-      '比对 55 家现役航空公司 (+1 归档) 的随身行李尺寸框要求、客舱限重、基础票价限制与空箱自重（皮重）影响。',
+      `比对 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 的随身行李尺寸框要求、客舱限重、基础票价限制与空箱自重（皮重）影响。`,
     keywords:
       '随身行李尺寸检查器, 航空公司随身行李限重, 登机箱测量框, 个人物品与随身行李区别',
     heading: '随身行李尺寸与限重检查器',
@@ -172,13 +177,13 @@ export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
   },
   '/personal-item-checker': {
     path: '/personal-item-checker/',
-    title: '个人物品尺寸检查器 (55 现役+1) | GateReady',
+    title: `个人物品尺寸检查器 (${ACTIVE_AIRLINE_COUNT} 现役+${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
     description:
-      '选择航空公司（55 家现役 +1 归档）并以英寸或厘米核对背包、托特包是否符合座椅下方个人物品尺寸标准。',
+      `选择航空公司（${ACTIVE_AIRLINE_COUNT} 家现役 +${ARCHIVED_AIRLINE_COUNT} 归档）并以英寸或厘米核对背包、托特包是否符合座椅下方个人物品尺寸标准。`,
     keywords:
       '个人物品尺寸检查器, 座椅下方背包尺寸, Flair 个人物品尺寸, WestJet UltraBasic 个人物品, Air Transat 个人物品',
-    heading: '个人物品尺寸检查器（55 现役 · 1 归档）',
-    subheading: '出发前以英寸或厘米快速核对 55 家现役航空公司 (+1 归档) 公布的座椅下方长×宽×高限额。',
+    heading: `个人物品尺寸检查器（${ACTIVE_AIRLINE_COUNT} 现役 · ${ARCHIVED_AIRLINE_COUNT} 归档）`,
+    subheading: `出发前以英寸或厘米快速核对 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 公布的座椅下方长×宽×高限额。`,
     schemaType: 'WebApplication'
   },
   '/packing-list-7-day': {
@@ -232,7 +237,7 @@ export const HUB_PAGES_ZH: Record<string, StaticPageMeta> = {
     path: '/',
     title: 'GateReady – 行李打包与航司额度计算，告别机场超重费',
     description:
-      '免费查询 55 家现役航空公司 (+1 归档) 的随身与托运行李额度、个人物品尺寸，扣除空箱自重（皮重）并测算托运及超重费。',
+      `免费查询 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 的随身与托运行李额度、个人物品尺寸，扣除空箱自重（皮重）并测算托运及超重费。`,
     keywords:
       '航空公司行李额度, 随身行李尺寸限制, 托运行李费用计算器, 行李重量估算, 个人物品尺寸检查, 避免超重费',
     heading: '聪明打包，从容出发，告别机场意外行李费。',
@@ -241,24 +246,24 @@ export const HUB_PAGES_ZH: Record<string, StaticPageMeta> = {
   },
   '/airlines': {
     path: '/airlines/',
-    title: '航空公司行李额度与收费指南 (55 现役+1) | GateReady',
+    title: `航空公司行李额度与收费指南 (${ACTIVE_AIRLINE_COUNT} 现役+${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
     description:
-      '汇总北美、欧洲、亚洲及拉美 55 家现役航空公司 (+1 归档) 的随身行李尺寸框、限重标准与托运行李费用明细。',
+      `汇总北美、欧洲、亚洲及拉美 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 的随身行李尺寸框、限重标准与托运行李费用明细。`,
     keywords:
       '航空公司行李额度汇总, 随身行李测量框尺寸, 各航司托运费率表, 2026 行李新规',
-    heading: '全球航空公司行李额度与收费目录（55 现役 · 1 归档）',
-    subheading: '一键查询 55 家现役航空（外加 1 份归档参考指南）的随身行李尺寸、限重规定与托运收费表。',
+    heading: `全球航空公司行李额度与收费目录（${ACTIVE_AIRLINE_COUNT} 现役 · ${ARCHIVED_AIRLINE_COUNT} 归档）`,
+    subheading: `一键查询 ${ACTIVE_AIRLINE_COUNT} 家现役航空（外加 ${ARCHIVED_AIRLINE_COUNT} 份归档参考指南）的随身行李尺寸、限重规定与托运收费表。`,
     schemaType: 'CollectionPage'
   },
   '/baggage-fee-calculator': {
     path: '/baggage-fee-calculator/',
-    title: '航空公司行李费用计算器 (55 现役航司) | GateReady',
+    title: `航空公司行李费用计算器 (${ACTIVE_AIRLINE_COUNT} 现役航司) | GateReady`,
     description:
-      '免费行李费用计算器（无需登录）：覆盖 55 家现役航司 (+1 归档)，即时对比随身行李、托运行李与超重附加费。',
+      `免费行李费用计算器（无需登录）：覆盖 ${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 归档)，即时对比随身行李、托运行李与超重附加费。`,
     keywords:
       '行李费用计算器, 托运行李价格估算, 随身行李收费, 超重行李费计算, 票价类型对比',
     heading: '航空公司行李费用计算器',
-    subheading: '完全免费的行前费用测算工具 — 出发前对比 55 家现役航空公司 (+1 归档) 的随身与托运行李费用。',
+    subheading: `完全免费的行前费用测算工具 — 出发前对比 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 的随身与托运行李费用。`,
     schemaType: 'WebApplication'
   },
   '/tare-weight': {
@@ -285,8 +290,8 @@ export const HUB_PAGES_ZH: Record<string, StaticPageMeta> = {
     path: '/requirements/',
     title: '出行要求与航司限额总览中心 — GateReady',
     description:
-      '免登录直达 55 家现役航空公司 (+1 归档) 的行李收费与额度标准，以及各国护照有效期与入境须知。',
-    keywords: '出行准备中心, 航空公司行李费率, 护照有效期规定, 55 家现役航司',
+      `免登录直达 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 的行李收费与额度标准，以及各国护照有效期与入境须知。`,
+    keywords: `出行准备中心, 航空公司行李费率, 护照有效期规定, ${ACTIVE_AIRLINE_COUNT} 家现役航司`,
     heading: '航空公司行李收费、限额规定与入境要求',
     subheading: '先查清航司行李收费与护照入境要求，再顺手开启您的专属行程打包清单。',
     schemaType: 'CollectionPage'
@@ -327,11 +332,11 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
             <p class="text-xs text-slate-600 mt-1">按出发国家/地区核对随身洗漱液与非固体食品（美国 TSA 限单瓶 ≤ 3.4 fl oz / 100 mL 装入 1 个 1 夸脱透明密封袋；加拿大 CATSA 限 ≤ 100 mL / 100 g 装入 1 个 1 升密封袋）。最终判定以机场安检员现场决定为准。</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">56 份航司政策库（55 家现役 · 1 份归档）</h3>
-            <p class="text-xs text-slate-600 mt-1">内置 55 家全球现役主流航空公司（涵盖 Air Canada、WestJet、Porter、Delta、United、British Airways、中国国航、南航、东航等）的测量框尺寸（英寸/厘米）与托运上限，外加 1 份历史归档指南（Spirit Airlines，2026 年 5 月 2 日停飞）。</p>
+            <h3 class="font-bold text-slate-900">${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策库（${ACTIVE_AIRLINE_COUNT} 家现役 · ${ARCHIVED_AIRLINE_COUNT} 份归档）</h3>
+            <p class="text-xs text-slate-600 mt-1">内置 ${ACTIVE_AIRLINE_COUNT} 家全球现役主流航空公司（涵盖 Air Canada、WestJet、Porter、Delta、United、British Airways、中国国航、南航、东航等）的测量框尺寸（英寸/厘米）与托运上限，外加 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南（Spirit Airlines，2026 年 5 月 2 日停飞）。</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">行前准备度追踪与倒计时提醒</h3>
+            <h3 class="font-bold text-slate-900">行前准备度评分与倒计时提醒</h3>
             <p class="text-xs text-slate-600 mt-1">提供逐项行李打包清单、锂电池/护照证件/常备药物等安全提示，以及出发倒计时与邮件提醒功能。</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
@@ -473,7 +478,7 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. 行前规划估算性质与航司最终裁量权</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady 仅作为个人行前行李打包规划、重量估算与自查参考工具提供。所有行李收费、随身行李测量框尺寸、限重规定、空箱自重（皮重）扣除、护照有效期提醒及美国 TSA / 加拿大 CATSA 液体规则核查，均依据公开航司费率表及官方安检指南整理。我们的数据库包含 <strong>56 份航司政策记录，涵盖 55 家现役航空公司及 1 份历史归档指南（Spirit Airlines，已于 2026 年 5 月 2 日停飞）</strong>（仅作参考）。航空公司常随时调整票价类型、免费额度与代码共享执飞规则，机场安检人员对随身物品与液体拥有唯一现场决定权。GateReady 不对最终托运收费、登机口放行或安检结果作任何保证；出发前请务必直接向承运航司确认。</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady 仅作为个人行前行李打包规划、重量估算与自查参考工具提供。所有行李收费、随身行李测量框尺寸、限重规定、空箱自重（皮重）扣除、护照有效期提醒及美国 TSA / 加拿大 CATSA 液体规则核查，均依据公开航司费率表及官方安检指南整理。我们的数据库包含 <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策记录，涵盖 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司及 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南（Spirit Airlines，已于 2026 年 5 月 2 日停飞）</strong>（仅作参考）。航空公司常随时调整票价类型、免费额度与代码共享执飞规则，机场安检人员对随身物品与液体拥有唯一现场决定权。GateReady 不对最终托运收费、登机口放行或安检结果作任何保证；出发前请务必直接向承运航司确认。</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. 订阅方案、7 天免费试用与退款政策</h3>
@@ -600,7 +605,7 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
             <div class="space-y-1.5">
               <h3 class="font-bold text-slate-900">Free Starter (CA$0)</h3>
               <p class="text-[11px] font-semibold text-slate-500">适合偶发旅行、整理基础打包清单的旅客。${TRIAL_DROP_NOTE_ZH}</p>
-              <p class="text-xs text-slate-600 mt-1">1 位旅客、1 个进行中行程、最多 2 件行李（1 托运 + 1 随身）、智能重量仪表、TSA 3-1-1 液体规则检查器、55 家现役航司（+1 归档）额度查询、个人云端同步。</p>
+              <p class="text-xs text-slate-600 mt-1">1 位旅客、1 个进行中行程、最多 2 件行李（1 托运 + 1 随身）、智能重量仪表、TSA 3-1-1 液体规则检查器、${ACTIVE_AIRLINE_COUNT} 家现役航司（+${ARCHIVED_AIRLINE_COUNT} 归档）额度查询、个人云端同步。</p>
             </div>
             <a href="/zh/" class="block text-center py-2 rounded-xl border border-slate-300 text-slate-900 font-bold text-xs">${TRIAL_CTA_LABEL_ZH}</a>
           </div>
@@ -681,7 +686,7 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">2. 选择出行方式与执飞航空公司</h3>
-            <p class="text-xs text-slate-600 mt-1">从 55 家现役航空公司（外加 1 份历史归档）及对应票价类型中选择，自动加载公开测量框尺寸与限重。</p>
+            <p class="text-xs text-slate-600 mt-1">从 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（外加 ${ARCHIVED_AIRLINE_COUNT} 份历史归档）及对应票价类型中选择，自动加载公开测量框尺寸与限重。</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">3. 添加箱包并扣除空箱自重（皮重）</h3>
@@ -712,7 +717,7 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">离家前就心中有数</h3>
-            <p class="text-xs text-slate-600 mt-1">对照 55 家现役航司 (+1 归档) 规则的安全/预警/超重软件仪表，精准扣除空箱皮重。</p>
+            <p class="text-xs text-slate-600 mt-1">对照 ${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 归档) 规则的安全/预警/超重软件仪表，精准扣除空箱皮重。</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">从容通过机场安检</h3>
@@ -758,6 +763,14 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady 更新日志</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-600">
+            <div class="font-bold text-purple-900 text-sm">2026 年 12 月 18 日 — 体验回修与扩展至 76 家航空公司（56 → 76）</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>新增 20 家全球航司（75 家在飞 + 1 家已归档）：</strong>正式上线 AirAsia、Thai Airways、Malaysia Airlines、EgyptAir、Royal Air Maroc、Saudia、Air New Zealand、Virgin Australia、Cebu Pacific、Norwegian、Brussels Airlines、Aegean Airlines、Pegasus Airlines、flydubai、Air Arabia、Gulf Air、ZIPAIR Tokyo、Jetstar Airways、Vueling 与 Condor 的三语指南、费率表及 60 个分航司计算器（各语言站点地图扩充至 178 个页面 / 合计 534 页；53 家提供实测个人物品尺寸，23 家如实标明未公布箱体尺寸）。<em>Scoot</em> 与 <em>Oman Air</em> 因官网公开票价分层费率表暂缺无猜测对齐数据而暂未纳入本批。</li>
+              <li><strong>免费随身行李卡片、登录后「保存到行程」与跨语言保留：</strong>所有包含免费头顶随身行李的票价一律呈现「本票价已包含」正面卡片（含 Air Transat Eco Standard，托运 CA$40 / 超重 +CA$100 列为次要参考；Flair Bundle、Flair Bare CA$39/CA$49 与 Porter 保持不变）；访客关闭试用弹窗不再阻塞登录后显示「保存到行程」并附带跳转链接；切换 EN / FR / 中文 时完整保留所选航司、票价、航线、重量与尺寸；在头像菜单与行程总览开放「注销账户并清除云端数据」入口，并修正简体中文核对文案用语。</li>
+              <li><strong>Porter 跨大西洋核查结果与 /llms.txt 更新：</strong>补充记录 Porter 跨大西洋托运标准（<code>PorterClassic Basic</code> 首件 CA$85 / 第 2 件 CA$100；<code>PorterClassic Standard</code> 首件免费 CA$0 / 第 2 件 CA$100，官网依据：<a href="https://www.flyporter.com/en-ca/travel-information/baggage" class="underline font-semibold" rel="noopener noreferrer">flyporter.com</a>），并更新 <code>/llms.txt</code> 的 <code>/zh/</code> 镜像与 76 家航司覆盖概况。</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="font-bold text-slate-900 text-sm">2026 年 12 月 17 日 — Cloudflare _redirects 规则合并整理（无面向用户变更）</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
@@ -775,7 +788,7 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-400">
             <div class="font-bold text-purple-900 text-sm">2026 年 12 月 15 日（后续优化）—「票价已包含」提示卡片、结果触发行动呼吁、?airline= 路由与 UK ETA</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
-              <li><strong>「票价已包含」卡片与按需触发提示：</strong>当某票价类型的随身与第 1 件托运行李均为 CA$0 时显示正面提示且不杜撰任何数字；访客仅在交互后显示试用邀请（已登录用户保持显示「保存到行程」）；支持通过 <code>/?action=new_trip</code> 一键带入航司、票价、区域与箱包配置。</li>
+              <li><strong>「票价已包含」卡片与按需触发提示：</strong>当某票价类型的随身与第 1 件托运行李均为 CA$0 时显示正面提示且不杜撰任何数字；访客仅在交互后显示试用邀请（并自 12 月 18 日起彻底修复访客关闭弹窗后登录仍持续展示「保存到行程」）；支持通过 <code>/?action=new_trip</code> 一键带入航司、票价、区域与箱包配置。</li>
               <li><strong>?airline= 直达与 540px 窄屏体验优化：</strong>所有计算器与检查器全面解析 <code>?airline=&lt;slug&gt;</code>（含 Flair Airlines 等），精简区域下拉文案消除 540px 截断，衣物规划展开时工具栏保留「+ 添加物品」按钮，并在 <a href="/zh/entry-requirements/" class="underline font-semibold">/zh/entry-requirements/</a> 与证件清单新增 <strong>UK ETA</strong>。</li>
             </ul>
           </div>

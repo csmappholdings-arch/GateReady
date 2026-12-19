@@ -326,6 +326,107 @@ const BASELINE_FIRST_BAG_CONTEXT: Record<string, { en: string; fr: string; zh: s
     en: 'Economy Standard · North America Piece Concept (2 free bags)',
     fr: 'Économie Standard · Amérique du Nord à la pièce (2 bagages gratuits)',
     zh: 'Economy Standard · 北美计件制（免费 2 件）'
+  },
+  // Dec 18 Expansion (20)
+  airasia: {
+    en: 'Low Fare · Unbundled Weight Concept (Value Pack includes 20 kg)',
+    fr: 'Low Fare · Tarif sans options au poids (Value Pack inclut 20 kg)',
+    zh: 'Low Fare · 无捆绑计重制（Value Pack 含 20 kg）'
+  },
+  thaiairways: {
+    en: 'Economy Saver / Standard · 23 kg (US & Canada: 2 free bags)',
+    fr: 'Économie Saver / Standard · 23 kg (É.-U. et Canada : 2 bagages gratuits)',
+    zh: 'Economy Saver / Standard · 23 kg（美加线免费 2 件）'
+  },
+  malaysiaairlines: {
+    en: 'Economy Basic / Value · Weight Concept 20–25 kg (Lite: 10 kg)',
+    fr: 'Économie Basic / Value · Concept au poids 20–25 kg (Lite : 10 kg)',
+    zh: 'Economy Basic / Value · 计重制 20–25 kg（Lite：10 kg）'
+  },
+  egyptair: {
+    en: 'Economy Standard · 1 free bag (North America: 2 free bags)',
+    fr: 'Économie Standard · 1 bagage gratuit (Amérique du Nord : 2 bagages gratuits)',
+    zh: 'Economy Standard · 免费 1 件（北美线免费 2 件）'
+  },
+  royalairmaroc: {
+    en: 'Economy Classic · Europe & Maghreb (North America: 2 free bags; Essential: €66+)',
+    fr: 'Économie Classic · Europe et Maghreb (Amérique du Nord : 2 gratuits ; Essential : 66 €+)',
+    zh: 'Economy Classic · 欧洲及北非线（北美免费 2 件；Essential：€66 起）'
+  },
+  saudia: {
+    en: 'Guest Standard & Flex · 1–2 free bags (US & Canada: 2 free bags)',
+    fr: 'Guest Standard et Flex · 1–2 bagages gratuits (É.-U. et Canada : 2 gratuits)',
+    zh: 'Guest Standard & Flex · 免费 1–2 件（美加线免费 2 件）'
+  },
+  airnewzealand: {
+    en: 'Seat+Bag & Economy Standard (Seat carry-on-only fare: CAD $70)',
+    fr: 'Seat+Bag et Économie Standard (Tarif Seat sans bagage : 70 $ CAD)',
+    zh: 'Seat+Bag 与 Economy Standard（仅手提 Seat 票：CA$70）'
+  },
+  virginaustralia: {
+    en: 'Economy Choice & Flex (Lite carry-on-only fare: AUD $55 prepaid)',
+    fr: 'Économie Choice et Flex (Tarif Lite sans bagage : 55 $ AUD prépayé)',
+    zh: 'Economy Choice & Flex（仅随身 Lite 票：预付 AU$55）'
+  },
+  cebupacific: {
+    en: 'GO Basic · Domestic Prepaid 20 kg (GO Easy / Flexi include 20 kg)',
+    fr: 'GO Basic · Intérieur prépayé 20 kg (GO Easy / Flexi incluent 20 kg)',
+    zh: 'GO Basic · 菲律宾国内预购 20 kg（GO Easy / Flexi 已含 20 kg）'
+  },
+  norwegian: {
+    en: 'LowFare Unbundled · 23 kg Online (LowFare+ includes cabin & 1 checked)',
+    fr: 'LowFare sans options · 23 kg en ligne (LowFare+ inclut cabine et 1 bagage)',
+    zh: 'LowFare 无捆绑票 · 线上 23 kg（LowFare+ 含随身与 1 件托运）'
+  },
+  brussels: {
+    en: 'Economy Classic & Flex · Europe & Long-Haul (Light: €35 EU / €70 Long-Haul)',
+    fr: 'Économie Classic et Flex · Europe et long-courrier (Light : 35 € UE / 70 € long-courrier)',
+    zh: 'Economy Classic & Flex · 欧洲及长途线（Light：欧洲 €35 / 长途 €70）'
+  },
+  aegean: {
+    en: 'Economy Flex & Light · Europe (ComfortFlex includes 1 free bag)',
+    fr: 'Économie Flex et Light · Europe (ComfortFlex inclut 1 bagage gratuit)',
+    zh: 'Economy Flex & Light · 欧洲线（ComfortFlex 免费含 1 件）'
+  },
+  pegasus: {
+    en: 'Light Unbundled · International 20 kg Prepaid (Saver+ includes 20 kg)',
+    fr: 'Tarif Light sans options · 20 kg prépayé international (Saver+ inclut 20 kg)',
+    zh: 'Light 无捆绑票 · 国际线预购 20 kg（Saver+ 已含 20 kg）'
+  },
+  flydubai: {
+    en: 'Economy Value (20 kg) & Flex (30 kg) · Lite excludes checked weight',
+    fr: 'Économie Value (20 kg) et Flex (30 kg) · Lite sans bagage enregistré',
+    zh: 'Economy Value（20 kg）与 Flex（30 kg）· Lite 不含托运'
+  },
+  airarabia: {
+    en: 'Basic Fare · 10 kg Cabin Only (Value includes 20 kg checked)',
+    fr: 'Tarif Basic · 10 kg cabine seulement (Value inclut 20 kg en soute)',
+    zh: 'Basic 票 · 仅 10 kg 客舱行李（Value 已含 20 kg 托运）'
+  },
+  gulfair: {
+    en: 'Economy Light (1 free bag) · Smart & Flex include 2 free bags',
+    fr: 'Économie Light (1 bagage gratuit) · Smart et Flex incluent 2 gratuits',
+    zh: 'Economy Light（免费 1 件）· Smart & Flex 免费含 2 件'
+  },
+  zipair: {
+    en: 'Standard · 7 kg Cabin Only (Value package adds 1 x 30 kg checked)',
+    fr: 'Standard · 7 kg cabine seulement (Value inclut 1 x 30 kg en soute)',
+    zh: 'Standard · 仅 7 kg 客舱行李（Value 套餐含 1 件 30 kg 托运）'
+  },
+  jetstar: {
+    en: 'Starter · Domestic 15–20 kg Prepaid (Starter Plus includes 20 kg)',
+    fr: 'Starter · Intérieur 15–20 kg prépayé (Starter Plus inclut 20 kg)',
+    zh: 'Starter · 澳洲国内预购 15–20 kg（Starter Plus 已含 20 kg）'
+  },
+  vueling: {
+    en: 'Fly Light · Unbundled Europe (Fly Grande includes cabin & 25 kg bag)',
+    fr: 'Fly Light · Tarif sans options Europe (Fly Grande inclut cabine et 25 kg)',
+    zh: 'Fly Light · 欧洲无捆绑票（Fly Grande 含随身及 25 kg 托运）'
+  },
+  condor: {
+    en: 'Economy Classic & Flex (Economy Light: €75 EU / €100 Long-Haul)',
+    fr: 'Économie Classic et Flex (Économie Light : 75 € UE / 100 € long-courrier)',
+    zh: 'Economy Classic & Flex（Economy Light：欧洲 €75 / 长途 €100）'
   }
 };
 
@@ -1307,6 +1408,326 @@ const RAW_AIRLINE_GUIDES: AirlineGuideItem[] = [
     metaDescription: 'IndiGo baggage rules: strict 15.4 lbs (7 kg) carry-on + 3 kg personal bag, 15 kg domestic (20–30 kg international) Weight Concept checked allowance, and prepaid ₹ INR fee tables.',
     keywords: 'IndiGo baggage allowance, IndiGo carry on weight 7kg, IndiGo 15kg domestic baggage, IndiGo excess baggage fees INR',
     h1: 'IndiGo Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'airasia',
+    slug: 'airasia-baggage',
+    canonicalPath: '/airlines/airasia-baggage',
+    aliases: ['air-asia-baggage'],
+    name: 'AirAsia',
+    region: 'Asia',
+    countryLabel: 'Malaysia',
+    flag: '🇲🇾',
+    limits: airlineLimits.find((l) => l.id === 'airasia')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'airasia')!,
+    title: 'AirAsia Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'AirAsia baggage allowance & fees: 22 x 14 x 9 in carry-on (7 kg combined), 40 x 30 x 10 cm personal item, and MYR prepaid checked weight tiers.',
+    keywords: 'AirAsia baggage allowance, AirAsia 7kg carry on limit, AirAsia personal item size, AirAsia checked baggage fees MYR',
+    h1: 'AirAsia Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'thaiairways',
+    slug: 'thai-airways-baggage',
+    canonicalPath: '/airlines/thai-airways-baggage',
+    aliases: ['thaiairways-baggage'],
+    name: 'Thai Airways',
+    region: 'Asia',
+    countryLabel: 'Thailand',
+    flag: '🇹🇭',
+    limits: airlineLimits.find((l) => l.id === 'thaiairways')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'thaiairways')!,
+    title: 'Thai Airways Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Thai Airways baggage allowance & fees: 56 x 45 x 25 cm (7 kg) carry-on, 23 kg Economy checked (2 x 23 kg US/Canada), and Royal Silk rules.',
+    keywords: 'Thai Airways baggage allowance, Thai Airways carry on 7kg, Thai Airways 23kg checked baggage, Thai Airways Royal Silk baggage',
+    h1: 'Thai Airways Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'malaysiaairlines',
+    slug: 'malaysia-airlines-baggage',
+    canonicalPath: '/airlines/malaysia-airlines-baggage',
+    aliases: ['malaysiaairlines-baggage'],
+    name: 'Malaysia Airlines',
+    region: 'Asia',
+    countryLabel: 'Malaysia',
+    flag: '🇲🇾',
+    limits: airlineLimits.find((l) => l.id === 'malaysiaairlines')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'malaysiaairlines')!,
+    title: 'Malaysia Airlines Baggage & Fees – GateReady Guide',
+    metaDescription: 'Malaysia Airlines baggage rules: 56 x 36 x 23 cm (7 kg) carry-on, Economy Lite 10 kg / Basic 20–25 kg / Flex 35 kg Weight Concept.',
+    keywords: 'Malaysia Airlines baggage allowance, Malaysia Airlines Economy Lite 10kg, Malaysia Airlines 7kg carry on, Malaysia Airlines weight concept',
+    h1: 'Malaysia Airlines Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'egyptair',
+    slug: 'egyptair-baggage',
+    canonicalPath: '/airlines/egyptair-baggage',
+    aliases: ['egypt-air-baggage', 'egypt-airways-baggage'],
+    name: 'EgyptAir',
+    region: 'Africa',
+    countryLabel: 'Egypt',
+    flag: '🇪🇬',
+    limits: airlineLimits.find((l) => l.id === 'egyptair')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'egyptair')!,
+    title: 'EgyptAir Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'EgyptAir baggage allowance: 55 x 40 x 23 cm (8 kg) carry-on, 1 free 23 kg bag (2 x 23 kg free North America), and excess fees.',
+    keywords: 'EgyptAir baggage allowance, EgyptAir 8kg carry on, EgyptAir 2 free checked bags North America, EgyptAir baggage fees',
+    h1: 'EgyptAir Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'royalairmaroc',
+    slug: 'royal-air-maroc-baggage',
+    canonicalPath: '/airlines/royal-air-maroc-baggage',
+    aliases: ['royalairmaroc-baggage', 'ram-baggage'],
+    name: 'Royal Air Maroc',
+    region: 'Africa',
+    countryLabel: 'Morocco',
+    flag: '🇲🇦',
+    limits: airlineLimits.find((l) => l.id === 'royalairmaroc')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'royalairmaroc')!,
+    title: 'Royal Air Maroc Baggage & Fees – GateReady Guide',
+    metaDescription: 'Royal Air Maroc baggage policy: 55 x 40 x 25 cm (10 kg) carry-on, 40 x 30 x 15 cm personal item, Economy Classic vs Essential checked rules.',
+    keywords: 'Royal Air Maroc baggage allowance, RAM 10kg carry on, Royal Air Maroc Economy Essential fees, Royal Air Maroc North America',
+    h1: 'Royal Air Maroc Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'saudia',
+    slug: 'saudia-baggage',
+    canonicalPath: '/airlines/saudia-baggage',
+    aliases: ['saudi-arabian-airlines-baggage'],
+    name: 'Saudia',
+    region: 'Asia',
+    countryLabel: 'Saudi Arabia',
+    flag: '🇸🇦',
+    limits: airlineLimits.find((l) => l.id === 'saudia')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'saudia')!,
+    title: 'Saudia Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Saudia baggage rules: 56 x 45 x 25 cm (7 kg) Guest carry-on, 1–2 free 23 kg checked bags (2 x 23 kg US/Canada), and Business limits.',
+    keywords: 'Saudia baggage allowance, Saudia 7kg carry on, Saudia US Canada 2 free checked bags, Saudia Guest Basic baggage',
+    h1: 'Saudia Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'airnewzealand',
+    slug: 'air-new-zealand-baggage',
+    canonicalPath: '/airlines/air-new-zealand-baggage',
+    aliases: ['airnewzealand-baggage'],
+    name: 'Air New Zealand',
+    region: 'Asia',
+    countryLabel: 'New Zealand',
+    flag: '🇳🇿',
+    limits: airlineLimits.find((l) => l.id === 'airnewzealand')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'airnewzealand')!,
+    title: 'Air New Zealand Baggage & Fees – GateReady Guide',
+    metaDescription: 'Air New Zealand baggage allowance: 7 kg carry-on (118 linear cm), 35 x 30 x 15 cm personal item, Seat vs Seat+Bag & CAD international fees.',
+    keywords: 'Air New Zealand baggage allowance, Air New Zealand 7kg carry on, Air New Zealand Seat vs Seat+Bag, Air New Zealand Canada fees',
+    h1: 'Air New Zealand Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'virginaustralia',
+    slug: 'virgin-australia-baggage',
+    canonicalPath: '/airlines/virgin-australia-baggage',
+    aliases: ['virginaustralia-baggage'],
+    name: 'Virgin Australia',
+    region: 'Asia',
+    countryLabel: 'Australia',
+    flag: '🇦🇺',
+    limits: airlineLimits.find((l) => l.id === 'virginaustralia')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'virginaustralia')!,
+    title: 'Virgin Australia Baggage & Fees – GateReady Guide',
+    metaDescription: 'Virgin Australia baggage rules: 56 x 36 x 23 cm (8 kg) carry-on, 45 x 33 x 20 cm personal item, Economy Lite vs Choice & Flex 23 kg rules.',
+    keywords: 'Virgin Australia baggage allowance, Virgin Australia 8kg carry on, Virgin Australia Lite vs Choice, Virgin Australia checked bag AUD',
+    h1: 'Virgin Australia Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'cebupacific',
+    slug: 'cebu-pacific-baggage',
+    canonicalPath: '/airlines/cebu-pacific-baggage',
+    aliases: ['cebupacific-baggage'],
+    name: 'Cebu Pacific',
+    region: 'Asia',
+    countryLabel: 'Philippines',
+    flag: '🇵🇭',
+    limits: airlineLimits.find((l) => l.id === 'cebupacific')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'cebupacific')!,
+    title: 'Cebu Pacific Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Cebu Pacific baggage rules: 56 x 36 x 23 cm carry-on (10 kg combined), 35 x 20 x 20 cm under-seat bag, GO Basic vs GO Easy prepaid PHP fees.',
+    keywords: 'Cebu Pacific baggage allowance, Cebu Pacific 10kg hand carry, Cebu Pacific GO Basic vs GO Easy, Cebu Pacific baggage fees PHP',
+    h1: 'Cebu Pacific Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'norwegian',
+    slug: 'norwegian-air-baggage',
+    canonicalPath: '/airlines/norwegian-air-baggage',
+    aliases: ['norwegian-baggage', 'norwegian-air-shuttle-baggage'],
+    name: 'Norwegian Air Shuttle',
+    region: 'Europe',
+    countryLabel: 'Norway',
+    flag: '🇳🇴',
+    limits: airlineLimits.find((l) => l.id === 'norwegian')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'norwegian')!,
+    title: 'Norwegian Air Shuttle Baggage & Fees – GateReady Guide',
+    metaDescription: 'Norwegian Air Shuttle baggage rules: 40 x 30 x 20 cm free under-seat bag on LowFare, overhead 10 kg cabin add-on, LowFare+ & Flex 23 kg rules.',
+    keywords: 'Norwegian Air baggage allowance, Norwegian LowFare underseat bag, Norwegian LowFare+ checked baggage, Norwegian carry on fee EUR',
+    h1: 'Norwegian Air Shuttle Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'brussels',
+    slug: 'brussels-airlines-baggage',
+    canonicalPath: '/airlines/brussels-airlines-baggage',
+    aliases: ['brussels-baggage'],
+    name: 'Brussels Airlines',
+    region: 'Europe',
+    countryLabel: 'Belgium',
+    flag: '🇧🇪',
+    limits: airlineLimits.find((l) => l.id === 'brussels')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'brussels')!,
+    title: 'Brussels Airlines Baggage & Fees – GateReady Guide',
+    metaDescription: 'Brussels Airlines baggage allowance: 55 x 40 x 23 cm (8 kg) carry-on, 40 x 30 x 15 cm personal item, Classic vs Light & Europe Basic rules.',
+    keywords: 'Brussels Airlines baggage allowance, Brussels Airlines 8kg carry on, Brussels Airlines Light vs Classic, Brussels Airlines Basic fee',
+    h1: 'Brussels Airlines Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'aegean',
+    slug: 'aegean-airlines-baggage',
+    canonicalPath: '/airlines/aegean-airlines-baggage',
+    aliases: ['aegean-baggage'],
+    name: 'Aegean Airlines',
+    region: 'Europe',
+    countryLabel: 'Greece',
+    flag: '🇬🇷',
+    limits: airlineLimits.find((l) => l.id === 'aegean')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'aegean')!,
+    title: 'Aegean Airlines Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Aegean Airlines baggage policy: 56 x 45 x 25 cm (8 kg) carry-on, Light 1-piece cabin rule vs Flex & ComfortFlex 23 kg checked bag.',
+    keywords: 'Aegean Airlines baggage allowance, Aegean Light 1 piece rule, Aegean Flex vs ComfortFlex, Aegean Airlines 8kg carry on',
+    h1: 'Aegean Airlines Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'pegasus',
+    slug: 'pegasus-airlines-baggage',
+    canonicalPath: '/airlines/pegasus-airlines-baggage',
+    aliases: ['pegasus-baggage'],
+    name: 'Pegasus Airlines',
+    region: 'Europe',
+    countryLabel: 'Turkey',
+    flag: '🇹🇷',
+    limits: airlineLimits.find((l) => l.id === 'pegasus')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'pegasus')!,
+    title: 'Pegasus Airlines Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Pegasus Airlines baggage policy: 40 x 30 x 15 cm (3 kg) under-seat bag on Light fares, €50 gate carry-on penalty, and Saver+ 20 kg rules.',
+    keywords: 'Pegasus Airlines baggage allowance, Pegasus Light underseat bag 40x30x15, Pegasus Saver Plus 20kg, Pegasus gate fee',
+    h1: 'Pegasus Airlines Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'flydubai',
+    slug: 'flydubai-baggage',
+    canonicalPath: '/airlines/flydubai-baggage',
+    aliases: ['fly-dubai-baggage'],
+    name: 'flydubai',
+    region: 'Asia',
+    countryLabel: 'United Arab Emirates',
+    flag: '🇦🇪',
+    limits: airlineLimits.find((l) => l.id === 'flydubai')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'flydubai')!,
+    title: 'flydubai Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'flydubai baggage rules: 55 x 38 x 20 cm (7 kg) combined carry-on, 33 x 25 x 20 cm personal bag, Lite vs Value 20 kg & Flex 30 kg rules.',
+    keywords: 'flydubai baggage allowance, flydubai 7kg carry on, flydubai Lite vs Value, flydubai checked baggage weight AED',
+    h1: 'flydubai Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'airarabia',
+    slug: 'air-arabia-baggage',
+    canonicalPath: '/airlines/air-arabia-baggage',
+    aliases: ['airarabia-baggage'],
+    name: 'Air Arabia',
+    region: 'Asia',
+    countryLabel: 'United Arab Emirates',
+    flag: '🇦🇪',
+    limits: airlineLimits.find((l) => l.id === 'airarabia')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'airarabia')!,
+    title: 'Air Arabia Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Air Arabia baggage rules: 10 kg combined cabin allowance (55 x 40 x 20 cm + 33 x 25 x 20 cm), Basic vs Value 20 kg & Ultimate tiers.',
+    keywords: 'Air Arabia baggage allowance, Air Arabia 10kg cabin bag, Air Arabia Basic vs Value 20kg, Air Arabia checked bag fees AED',
+    h1: 'Air Arabia Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'gulfair',
+    slug: 'gulf-air-baggage',
+    canonicalPath: '/airlines/gulf-air-baggage',
+    aliases: ['gulfair-baggage'],
+    name: 'Gulf Air',
+    region: 'Asia',
+    countryLabel: 'Bahrain',
+    flag: '🇧🇭',
+    limits: airlineLimits.find((l) => l.id === 'gulfair')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'gulfair')!,
+    title: 'Gulf Air Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Gulf Air baggage rules: 45 x 40 x 30 cm (6 kg) carry-on, Economy Light 1 free 23 kg bag vs Smart/Flex 2 bags, and Falcon Gold Business.',
+    keywords: 'Gulf Air baggage allowance, Gulf Air 6kg carry on 45x40x30, Gulf Air Economy Light vs Smart, Gulf Air Falcon Gold baggage',
+    h1: 'Gulf Air Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'zipair',
+    slug: 'zipair-baggage',
+    canonicalPath: '/airlines/zipair-baggage',
+    aliases: ['zipair-tokyo-baggage'],
+    name: 'ZIPAIR',
+    region: 'Asia',
+    countryLabel: 'Japan',
+    flag: '🇯🇵',
+    limits: airlineLimits.find((l) => l.id === 'zipair')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'zipair')!,
+    title: 'ZIPAIR Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'ZIPAIR baggage rules: 40 x 25 x 20 cm + 35 x 25 x 20 cm (7 kg combined free, upgradable to 15 kg), plus 30 kg Value checked bag pricing.',
+    keywords: 'ZIPAIR baggage allowance, ZIPAIR 7kg carry on limit, ZIPAIR 30kg checked bag fee, ZIPAIR Value vs Standard',
+    h1: 'ZIPAIR Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'jetstar',
+    slug: 'jetstar-baggage',
+    canonicalPath: '/airlines/jetstar-baggage',
+    aliases: ['jetstar-airways-baggage'],
+    name: 'Jetstar',
+    region: 'Asia',
+    countryLabel: 'Australia',
+    flag: '🇦🇺',
+    limits: airlineLimits.find((l) => l.id === 'jetstar')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'jetstar')!,
+    title: 'Jetstar Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Jetstar baggage policy: 56 x 36 x 23 cm (strict 7 kg combined carry-on), Starter AUD $30+ checked add-on vs Plus 20 kg & Max 30 kg.',
+    keywords: 'Jetstar baggage allowance, Jetstar 7kg carry on limit, Jetstar Starter vs Plus, Jetstar checked baggage AUD',
+    h1: 'Jetstar Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'vueling',
+    slug: 'vueling-baggage',
+    canonicalPath: '/airlines/vueling-baggage',
+    aliases: ['vueling-airlines-baggage'],
+    name: 'Vueling',
+    region: 'Europe',
+    countryLabel: 'Spain',
+    flag: '🇪🇸',
+    limits: airlineLimits.find((l) => l.id === 'vueling')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'vueling')!,
+    title: 'Vueling Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Vueling baggage allowance: 40 x 30 x 20 cm free under-seat bag on Fly Light, 55 x 40 x 20 cm (10 kg) overhead add-on, Optima & Fly Grande.',
+    keywords: 'Vueling baggage allowance, Vueling Fly Light underseat bag 40x30x20, Vueling overhead cabin bag fee, Vueling checked bag EUR',
+    h1: 'Vueling Baggage Allowance & Fee Guide'
+  },
+  {
+    id: 'condor',
+    slug: 'condor-baggage',
+    canonicalPath: '/airlines/condor-baggage',
+    aliases: ['condor-airlines-baggage'],
+    name: 'Condor',
+    region: 'Europe',
+    countryLabel: 'Germany',
+    flag: '🇩🇪',
+    limits: airlineLimits.find((l) => l.id === 'condor')!,
+    fees: AIRLINE_BAGGAGE_FEES.find((f) => f.airlineId === 'condor')!,
+    title: 'Condor Baggage Allowance & Fees – GateReady Guide',
+    metaDescription: 'Condor baggage rules: 55 x 40 x 23 cm carry-on (8 kg combined), 40 x 30 x 15 cm personal item, Economy Light vs Classic 20/23 kg rules.',
+    keywords: 'Condor baggage allowance, Condor 8kg carry on limit, Condor Economy Light vs Classic, Condor checked baggage fees EUR',
+    h1: 'Condor Baggage Allowance & Fee Guide'
   }
 ];
 
@@ -1362,6 +1783,18 @@ export const AIRLINE_GUIDES: AirlineGuideItem[] = RAW_AIRLINE_GUIDES.map((guide)
 export const TOTAL_AIRLINE_POLICY_ENTRIES = AIRLINE_GUIDES.length;
 export const ARCHIVED_AIRLINE_COUNT = AIRLINE_GUIDES.filter((g) => isArchivedAirlineGuide(g)).length;
 export const ACTIVE_AIRLINE_COUNT = TOTAL_AIRLINE_POLICY_ENTRIES - ARCHIVED_AIRLINE_COUNT;
+
+export function hasAuditedPersonalDimensions(personalLimit: string): boolean {
+  return (
+    /(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*in\b/i.test(personalLimit) ||
+    /(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*x\s*(\d+(?:\.\d+)?)\s*cm\b/i.test(personalLimit)
+  );
+}
+
+export const AUDITED_PERSONAL_DIM_COUNT = AIRLINE_GUIDES.filter((g) =>
+  hasAuditedPersonalDimensions(g.limits.personalLimit)
+).length;
+export const UNVERIFIED_PERSONAL_DIM_COUNT = TOTAL_AIRLINE_POLICY_ENTRIES - AUDITED_PERSONAL_DIM_COUNT;
 
 export function getAirlineCalculatorBaseSlug(guide: Pick<AirlineGuideItem, 'slug'>): string {
   return guide.slug.replace(/-baggage$/, '');

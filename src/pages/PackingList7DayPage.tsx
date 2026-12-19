@@ -6,6 +6,7 @@ import { PACKING_7_DAY_CAPSULE_ZH, PACKING_LIST_7_DAY_FAQS_ZH } from '../i18n/fa
 import { useLanguage } from '../i18n/LanguageContext';
 import { Scale, CheckCircle2, HelpCircle, ArrowRight } from 'lucide-react';
 import { Capsule7DayScaleShowcase } from '../components/RealUiShowcases';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 export const PackingList7DayPage: React.FC = () => {
   const { isFr, isZh, lPath } = useLanguage();
@@ -294,7 +295,7 @@ export const PackingList7DayPage: React.FC = () => {
             {isZh ? '空箱自重（皮重）指南 →' : isFr ? 'Guide du poids à vide (tare) →' : 'Tare Weight Guide →'}
           </a>
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isZh ? '55 家现役航司 (+1 历史归档) →' : isFr ? '55 compagnies actives (+1 archivé) →' : '55 Active Airlines (+1 Archived Guide) →'}
+            {isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 历史归档) →` : isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}
           </a>
         </div>
         <a

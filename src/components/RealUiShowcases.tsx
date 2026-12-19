@@ -392,7 +392,7 @@ export const DepartureReadinessShowcasePanel: React.FC<{
       <div className="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
         <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
           {isZh
-            ? '跨五个维度实时追踪装箱进度、航司重量余量、出入境证件及登机前确认事项。'
+            ? '跨五个维度实时计算装箱进度、航司重量余量、出入境证件及登机前确认事项。'
             : isFr
               ? 'Suit les bagages emballés, la marge de poids des compagnies, les documents de voyage et les tâches avant le départ.'
               : 'Tracks packed bags, airline weight headroom, travel documents, and departure tasks across five checks.'}

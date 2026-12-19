@@ -54,6 +54,7 @@ import {
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { AccountSyncModal } from './AccountSyncModal';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 import { CompanionsModal } from './CompanionsModal';
 import { deleteUserAccountAndData, getCurrentUserAuthProviders } from '../lib/firebase';
 import { subscribeToIncomingInvites } from '../lib/companions';
@@ -331,14 +332,23 @@ export const Header: React.FC<HeaderProps> = ({
       }
     };
 
+    const handleOpenDeleteAccount = () => {
+      setUserMenuOpen(false);
+      setSettingsOpen(false);
+      setMobileMenuOpen(false);
+      setShowDeleteAccountModal(true);
+    };
+
     document.addEventListener('mousedown', handleClickOutside);
     document.addEventListener('touchstart', handleClickOutside);
     window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('gateready:open-delete-account', handleOpenDeleteAccount);
 
     return () => {
       document.removeEventListener('mousedown', handleClickOutside);
       document.removeEventListener('touchstart', handleClickOutside);
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('gateready:open-delete-account', handleOpenDeleteAccount);
     };
   }, []);
 
@@ -579,7 +589,7 @@ export const Header: React.FC<HeaderProps> = ({
                         {pick('Airline Baggage Guides', 'Guides des bagages', '航司行李政策指南')}
                       </div>
                       <div className="text-[10px] text-slate-500">
-                        {pick('55 active airlines (+1 archived)', '55 compagnies actives (+1 archivée)', '55 家现役航司 (+1 份归档参考)')}
+                        {pick(`${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived)`, `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`, `${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 份归档参考)`)}
                       </div>
                     </div>
                   </a>
@@ -1270,6 +1280,22 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <LogOut className="w-3.5 h-3.5 text-rose-500" />
                     <span>{pick('Sign Out', 'Déconnexion', '退出登录')}</span>
+                  </button>
+                </div>
+
+                {/* Danger Zone: Delete Account & Erase Cloud Data */}
+                <div className="pt-2 border-t border-rose-100 dark:border-rose-950/40">
+                  <button
+                    type="button"
+                    data-testid="avatar-menu-delete-account"
+                    onClick={() => {
+                      setUserMenuOpen(false);
+                      setShowDeleteAccountModal(true);
+                    }}
+                    className="w-full h-9 px-3 rounded-xl text-left text-xs font-semibold text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 flex items-center gap-2 transition-colors cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+                    <span>{pick('Delete Account & Erase Cloud Data', 'Supprimer le compte et les données', '注销账户并清除云端数据')}</span>
                   </button>
                 </div>
               </div>
@@ -1997,7 +2023,7 @@ export const Header: React.FC<HeaderProps> = ({
                   >
                     <span className="flex items-center gap-2">
                       <Plane className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
-                      {pick('55 Airlines (+1 Archived)', '55 compagnies (+1 archivée)', '55 家航司 (+1 归档)')}
+                      {pick(`${ACTIVE_AIRLINE_COUNT} Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`, `${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)`, `${ACTIVE_AIRLINE_COUNT} 家航司 (+${ARCHIVED_AIRLINE_COUNT} 归档)`)}
                     </span>
                     <span className="text-[10px] font-bold text-purple-600 dark:text-purple-400">
                       {pick('Browse', 'Parcourir', '浏览')}
@@ -2849,7 +2875,7 @@ export const Header: React.FC<HeaderProps> = ({
                           {pick('Airline Baggage Guides', 'Guides bagages par compagnie', '航司行李规定指南')}
                         </div>
                         <div className="text-[10px] text-slate-500">
-                          {pick('55 active airlines (+1 archived)', '55 compagnies actives (+1 archivée)', '55 家在营航司（+1 份归档）')}
+                          {pick(`${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived)`, `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`, `${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份归档）`)}
                         </div>
                       </div>
                     </a>

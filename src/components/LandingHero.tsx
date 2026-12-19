@@ -53,6 +53,11 @@ import {
 import { SEARCH_STRENGTHENED_GUIDE_LINKS_FR } from '../i18n/airlinesFr';
 import { SEARCH_STRENGTHENED_GUIDE_LINKS_ZH } from '../i18n/airlinesZh';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from '../data/airlineGuidesData';
 import { useAuth } from '../context/AuthContext';
 
 interface LandingHeroProps {
@@ -117,11 +122,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     ? [
         {
           q: 'GateReady 真的可以免费使用吗？',
-          a: '是的！GateReady 提供永久免费的 Free Starter 方案。您无需绑定信用卡即可创建 1 个进行中行程、追踪最多 2 件行李、查询 55 家现役航司（外加 1 份归档参考指南）的行李额度、核查美国 TSA 3-1-1 与加拿大 CATSA 液体规则，并在所有个人设备间安全启用云端同步。'
+          a: `是的！GateReady 提供永久免费的 Free Starter 方案。您无需绑定信用卡即可创建 1 个进行中行程、规划最多 2 件行李、查询 ${ACTIVE_AIRLINE_COUNT} 家现役航司（外加 ${ARCHIVED_AIRLINE_COUNT} 份归档参考指南）的行李额度、核查美国 TSA 3-1-1 与加拿大 CATSA 液体规则，并在所有个人设备间安全启用云端同步。`
         },
         {
           q: '7 天 Platinum 试用包含哪些权益？',
-          a: `${TRIAL_TERMS_EXACT_ZH} 试用期间可零额外费用体验不限数量行李追踪、空箱自重（皮重）扣除、多成员家庭协作打包、PDF 清单导出及防丢二维码标签。`
+          a: `${TRIAL_TERMS_EXACT_ZH} 试用期间可零额外费用体验不限数量行李规划、空箱自重（皮重）扣除、多成员家庭协作打包、PDF 清单导出及防丢二维码标签。`
         },
         {
           q: 'Free 免费版支持云端同步吗？',
@@ -133,7 +138,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         },
         {
           q: '你们的航司行李数据更新及时吗？',
-          a: '我们的数据库涵盖北美、欧洲、亚洲、拉美与非洲 55 家现役航空公司（外加 1 份历史归档指南），包括 Air Canada、WestJet、Porter、Delta、United、American、British Airways 和 Lufthansa，均依航司官方公布费率逐票价类型核对行李额度。'
+          a: `我们的数据库涵盖北美、欧洲、亚洲、拉美与非洲 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（外加 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南，共 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份条目），包括 Air Canada、WestJet、Porter、Delta、United、American、British Airways 和 Lufthansa，均依航司官方公布费率逐票价类型核对行李额度。`
         },
         {
           q: '我可以随时取消或调整订阅方案吗？',
@@ -144,7 +149,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     ? [
         {
           q: 'GateReady est-il vraiment gratuit ?',
-          a: 'Oui ! GateReady propose un forfait Free 100 % gratuit pour toujours. Vous pouvez créer 1 voyage actif, suivre jusqu’à 2 bagages, consulter les limites de 55 compagnies aériennes actives (+1 fiche archivée), vérifier les liquides TSA 3-1-1 / ACSTA et synchroniser vos données sur vos appareils sans carte de crédit.'
+          a: `Oui ! GateReady propose un forfait Free 100 % gratuit pour toujours. Vous pouvez créer 1 voyage actif, suivre jusqu’à 2 bagages, consulter les limites de ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée), vérifier les liquides TSA 3-1-1 / ACSTA et synchroniser vos données sur vos appareils sans carte de crédit.`
         },
         {
           q: 'Qu’est-ce qui est inclus dans l’essai Platinum de 7 jours ?',
@@ -160,7 +165,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         },
         {
           q: 'Vos données de bagages aériens sont-elles à jour ?',
-          a: 'Notre base couvre 55 transporteurs actifs (+1 fiche historique archivée) en Amérique du Nord, en Europe, en Asie, en Amérique latine et en Afrique (Air Canada, WestJet, Porter, Delta, United, American, British Airways, Lufthansa, etc.) avec des franchises vérifiées selon les tarifs publiés.'
+          a: `Notre base couvre ${ACTIVE_AIRLINE_COUNT} transporteurs actifs (+${ARCHIVED_AIRLINE_COUNT} fiche historique archivée, soit ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches) en Amérique du Nord, en Europe, en Asie, en Amérique latine et en Afrique (Air Canada, WestJet, Porter, Delta, United, American, British Airways, Lufthansa, etc.) avec des franchises vérifiées selon les tarifs publiés.`
         },
         {
           q: 'Puis-je annuler ou modifier mon abonnement en tout temps ?',
@@ -170,7 +175,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     : [
         {
           q: 'Is GateReady really free to use?',
-          a: 'Yes! GateReady offers a 100% free starter plan forever. You can create 1 active trip, track up to 2 bags, look up baggage limits across 55 active airlines (+1 archived guide), run US TSA 3-1-1 & Canadian CATSA liquids audits, and sync your data securely across all your personal devices with no credit card required.'
+          a: `Yes! GateReady offers a 100% free starter plan forever. You can create 1 active trip, track up to 2 bags, look up baggage limits across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide), run US TSA 3-1-1 & Canadian CATSA liquids audits, and sync your data securely across all your personal devices with no credit card required.`
         },
         {
           q: 'What is included in the 7-day Platinum trial?',
@@ -186,7 +191,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         },
         {
           q: 'How current is your airline baggage information?',
-          a: 'Our airline rule database covers 55 active carriers (+1 archived historical entry) across North America, Europe, Asia, Latin America, and Africa (including Air Canada, WestJet, Porter, Delta, United, American, British Airways, and Lufthansa) with verified fare family allowances audited against published airline tariffs.'
+          a: `Our airline rule database covers ${ACTIVE_AIRLINE_COUNT} active carriers (+${ARCHIVED_AIRLINE_COUNT} archived historical entry, ${TOTAL_AIRLINE_POLICY_ENTRIES} total) across North America, Europe, Asia, Latin America, and Africa (including Air Canada, WestJet, Porter, Delta, United, American, British Airways, and Lufthansa) with verified fare family allowances audited against published airline tariffs.`
         },
         {
           q: 'Can I cancel or upgrade my subscription anytime?',
@@ -201,7 +206,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       <section className="relative w-full pt-8 pb-12 sm:pt-14 sm:pb-18 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden bg-gradient-to-b from-purple-950/20 via-transparent to-transparent">
         <div className="w-full max-w-[1550px] mx-auto text-center space-y-6 sm:space-y-8">
           
-          {/* Top Corridor & Airline Directory Ticker (55 Active + 1 Archived) */}
+          {/* Top Corridor & Airline Directory Ticker */}
           <div className="flex items-center justify-center gap-2 sm:gap-4 flex-wrap text-[11px] font-mono tracking-widest uppercase text-purple-700/90 dark:text-purple-300/90 bg-purple-100/70 dark:bg-purple-950/50 border border-purple-200/90 dark:border-purple-800/60 px-5 py-2 rounded-full w-full max-w-5xl mx-auto shadow-2xs">
             <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
             <span className="font-bold text-purple-900 dark:text-purple-200">
@@ -218,7 +223,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
             <span>BRITISH AIRWAYS</span>
             <span className="text-purple-300 dark:text-purple-600">·</span>
             <span className="font-bold text-purple-700 dark:text-purple-300">
-              {isZh ? '55 家现役 · 1 份归档' : isFr ? '55 ACTIVES · 1 ARCHIVÉE' : '55 ACTIVE · 1 ARCHIVED'}
+              {isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役 · ${ARCHIVED_AIRLINE_COUNT} 份归档` : isFr ? `${ACTIVE_AIRLINE_COUNT} ACTIVES · ${ARCHIVED_AIRLINE_COUNT} ARCHIVÉE` : `${ACTIVE_AIRLINE_COUNT} ACTIVE · ${ARCHIVED_AIRLINE_COUNT} ARCHIVED`}
             </span>
           </div>
 
@@ -365,10 +370,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 </div>
                 <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                   {isZh
-                    ? '1 个进行中行程、最多 2 件行李、55 家现役航司（+1 份归档）、行李费用计算器、TSA 3-1-1 与 CATSA 液体审查、旅行证件夹及个人云端同步。'
+                    ? `1 个进行中行程、最多 2 件行李、${ACTIVE_AIRLINE_COUNT} 家现役航司（+${ARCHIVED_AIRLINE_COUNT} 份归档）、行李费用计算器、TSA 3-1-1 与 CATSA 液体审查、旅行证件夹及个人云端同步。`
                     : isFr
-                      ? '1 voyage actif, jusqu’à 2 bagages, franchises de 55 compagnies actives (+1 archivée), calculateur de frais, vérification TSA 3-1-1 / ACSTA et synchronisation infonuagique personnelle.'
-                      : '1 active trip, up to 2 bags, 55 active airline rules (+1 archived), fee calculator, TSA 3-1-1 & CATSA liquids audit, Travel Wallet, and personal cloud sync.'}
+                      ? `1 voyage actif, jusqu’à 2 bagages, franchises de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée), calculateur de frais, vérification TSA 3-1-1 / ACSTA et synchronisation infonuagique personnelle.`
+                      : `1 active trip, up to 2 bags, ${ACTIVE_AIRLINE_COUNT} active airline rules (+${ARCHIVED_AIRLINE_COUNT} archived), fee calculator, TSA 3-1-1 & CATSA liquids audit, Travel Wallet, and personal cloud sync.`}
                 </p>
               </div>
               <div className="p-3.5 sm:p-4 rounded-2xl bg-purple-50/90 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-800/70 shadow-2xs flex flex-col justify-between gap-2">
@@ -408,7 +413,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           <div className="pt-2 flex items-center justify-center gap-6 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
-              <span>{isZh ? '55 家现役航司费率表（+1 份归档）' : isFr ? 'Barèmes de 55 compagnies actives (+1 archivée)' : '55 Active Airline Tables (+1 Archived)'}</span>
+              <span>{isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司费率表（+${ARCHIVED_AIRLINE_COUNT} 份归档）` : isFr ? `Barèmes de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `${ACTIVE_AIRLINE_COUNT} Active Airline Tables (+${ARCHIVED_AIRLINE_COUNT} Archived)`}</span>
             </span>
             <span className="flex items-center gap-1.5">
               <Scale className="w-4 h-4 text-purple-500" />
@@ -426,7 +431,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
 
           {/* Direct Guide & Checker Links */}
           <nav aria-label={isZh ? '出行核查工具与指南' : isFr ? 'Vérificateurs et guides de voyage' : 'Travel checkers and guides'} className="pt-1 flex items-center justify-center gap-x-4 gap-y-2 flex-wrap text-xs font-semibold text-purple-700 dark:text-purple-300">
-            <a href={lPath('/airlines/')} className="hover:underline">{isZh ? '55 家现役航司指南（+1 份归档）' : isFr ? '55 compagnies actives (+1 archivée)' : '55 Active Airline Guides (+1 Archived)'}</a>
+            <a href={lPath('/airlines/')} className="hover:underline">{isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司指南（+${ARCHIVED_AIRLINE_COUNT} 份归档）` : isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `${ACTIVE_AIRLINE_COUNT} Active Airline Guides (+${ARCHIVED_AIRLINE_COUNT} Archived)`}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
             <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">{isZh ? '行李费用计算器' : isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</a>
             <span className="text-slate-300 dark:text-slate-700">·</span>
@@ -485,10 +490,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </h2>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
                 {isZh
-                  ? '展开了解 GateReady 如何助您规避行李超重费、对比 55 家现役航司（+1 份归档指南）、扣除空箱自重（皮重）以及查看常见问题。'
+                  ? `展开了解 GateReady 如何助您规避行李超重费、对比 ${ACTIVE_AIRLINE_COUNT} 家现役航司（+${ARCHIVED_AIRLINE_COUNT} 份归档指南）、扣除空箱自重（皮重）以及查看常见问题。`
                   : isFr
-                    ? 'Dépliez pour découvrir comment GateReady évite les frais d’excédent de poids, compare 55 compagnies aériennes actives (+1 fiche archivée), déduit le poids à vide des valises et répond aux questions fréquentes.'
-                    : 'Expand to explore how GateReady helps avoid overweight bag fees, compare 55 active airlines (+1 archived guide), deduct suitcase tare, and answer common questions.'}
+                    ? `Dépliez pour découvrir comment GateReady évite les frais d’excédent de poids, compare ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée), déduit le poids à vide des valises et répond aux questions fréquentes.`
+                    : `Expand to explore how GateReady helps avoid overweight bag fees, compare ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide), deduct suitcase tare, and answer common questions.`}
               </p>
             </div>
             <span className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-700 dark:text-purple-300 shrink-0 px-3.5 py-2 rounded-xl bg-white dark:bg-slate-800 border border-purple-200 dark:border-purple-800 shadow-2xs">
@@ -582,7 +587,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         : 'United Basic Economy bans overhead roller bags entirely. WestJet charges if your bag is over 22 lbs. Ryanair and easyJet enforce strict sizer boxes with steep gate-check penalties.'}
                   </p>
                   <div className="pt-2 text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
-                    <span>{isZh ? 'GateReady 方案：55 家现役航司（+1 份归档）票价指南' : isFr ? 'Solution GateReady : guides tarifaires pour 55 compagnies (+1 archivée)' : 'GateReady Solution: 55 active airline (+1 archived) fare guides'}</span>
+                    <span>{isZh ? `GateReady 方案：${ACTIVE_AIRLINE_COUNT} 家现役航司（+${ARCHIVED_AIRLINE_COUNT} 份归档）票价指南` : isFr ? `Solution GateReady : guides tarifaires pour ${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `GateReady Solution: ${ACTIVE_AIRLINE_COUNT} active airline (+${ARCHIVED_AIRLINE_COUNT} archived) fare guides`}</span>
                   </div>
                 </div>
 
@@ -653,10 +658,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </h3>
                   <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
                     {isZh
-                      ? '从 55 家现役航空公司（+1 份归档指南）中选择您的航班。GateReady 会立即调取对应机票档位的公开随身尺寸、限重与收费规则。'
+                      ? `从 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（+${ARCHIVED_AIRLINE_COUNT} 份归档指南）中选择您的航班。GateReady 会立即调取对应机票档位的公开随身尺寸、限重与收费规则。`
                       : isFr
-                        ? 'Sélectionnez votre vol parmi 55 transporteurs actifs (+1 fiche archivée). GateReady charge aussitôt les dimensions cabine, limites de poids et frais de bagages publiés pour votre tarif.'
-                        : 'Select your flight from 55 active airlines (+1 archived guide). GateReady immediately pulls published carry-on dimensions, weight caps, and baggage fees tailored to your ticket tier.'}
+                        ? `Sélectionnez votre vol parmi ${ACTIVE_AIRLINE_COUNT} transporteurs actifs (+${ARCHIVED_AIRLINE_COUNT} fiche archivée). GateReady charge aussitôt les dimensions cabine, limites de poids et frais de bagages publiés pour votre tarif.`
+                        : `Select your flight from ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide). GateReady immediately pulls published carry-on dimensions, weight caps, and baggage fees tailored to your ticket tier.`}
                   </p>
                 </div>
 
@@ -1176,7 +1181,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <span>{isZh ? '免费行李情报工具' : isFr ? 'Info bagages gratuite' : 'Free Baggage Intelligence'}</span>
             </div>
             <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              {isZh ? '对比 55 家现役航空（+1 份归档指南）并估算行李费用' : isFr ? 'Comparez 55 compagnies actives (+1 archivée) et calculez vos frais' : 'Compare 55 Active Airlines (+1 Archived) & Calculate Baggage Fees'}
+              {isZh ? `对比 ${ACTIVE_AIRLINE_COUNT} 家现役航空（+${ARCHIVED_AIRLINE_COUNT} 份归档指南）并估算行李费用` : isFr ? `Comparez ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée) et calculez vos frais` : `Compare ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived) & Calculate Baggage Fees`}
             </h2>
           </div>
           <span className="inline-flex items-center gap-1.5 text-xs font-bold text-purple-600 dark:text-purple-400 shrink-0 px-3 py-1.5 rounded-xl bg-purple-50 dark:bg-purple-950/60 border border-purple-200/70 dark:border-purple-800/60">
@@ -1209,7 +1214,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                     className="h-11 px-6 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs flex items-center gap-2 border border-slate-200 dark:border-slate-700 transition-all"
                   >
                     <Plane className="w-4 h-4 text-purple-600" />
-                    <span>{isZh ? '浏览 55 家现役航司（+1 归档）' : isFr ? 'Parcourir 55 compagnies (+1 archivée)' : 'Browse 55 Active Airlines (+1 Archived)'}</span>
+                    <span>{isZh ? `浏览 ${ACTIVE_AIRLINE_COUNT} 家现役航司（+${ARCHIVED_AIRLINE_COUNT} 归档）` : isFr ? `Parcourir ${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `Browse ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`}</span>
                   </a>
                 </div>
               </div>

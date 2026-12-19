@@ -62,6 +62,7 @@ import { trackEvent } from '../utils/analytics';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 import {
   subscribeToIncomingInvites,
   acceptCompanionInvite,
@@ -616,7 +617,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             {pick(
               "Let's get your next trip ready. Track baggage limits, deduct empty suitcase tare weight, and monitor departure readiness.",
               'Préparez votre prochain voyage. Suivez les limites de bagages, déduisez le poids à vide (tare) des valises et vérifiez votre état de préparation.',
-              '开始规划您的下一段旅程。追踪行李限额、扣除空箱自重（皮重）并实时掌握登机准备就绪度。'
+              '开始规划您的下一段旅程。核查行李限额、扣除空箱自重（皮重）并实时掌握登机准备就绪度。'
             )}
           </p>
 
@@ -902,9 +903,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {pick(
-                  'Calculate carry-on and checked luggage fees across 55 active airlines (+1 archived guide) by fare family (Basic Economy, Standard, Flex).',
-                  'Calculez les frais de bagages de cabine et enregistrés pour 55 compagnies aériennes actives (+1 fiche archivée) selon votre classe tarifaire.',
-                  '按舱位票价类型（如 Basic Economy、Standard、Flex）估算 55 家现役航司（另含 1 份归档参考指南）的随身及托运行李费用。'
+                  `Calculate carry-on and checked luggage fees across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) by fare family (Basic Economy, Standard, Flex).`,
+                  `Calculez les frais de bagages de cabine et enregistrés pour ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée) selon votre classe tarifaire.`,
+                  `按舱位票价类型（如 Basic Economy、Standard、Flex）估算 ${ACTIVE_AIRLINE_COUNT} 家现役航司（另含 ${ARCHIVED_AIRLINE_COUNT} 份归档参考指南）的随身及托运行李费用。`
                 )}
               </p>
             </div>
@@ -914,7 +915,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
 
-          {/* Card 2: Airline Baggage Guides (55 Active + 1 Archived) */}
+          {/* Card 2: Airline Baggage Guides */}
           <div 
             onClick={() => handleQuickCardClick('airline_guides', lPath('/airlines'))}
             className="p-5 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm hover:shadow-md hover:border-purple-300 dark:hover:border-purple-700 transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
@@ -924,7 +925,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <Plane className="w-5 h-5" />
               </div>
               <h3 className="font-bold text-sm text-slate-900 dark:text-white group-hover:text-purple-600 transition-colors">
-                {pick('55 Active Airline Guides (+1 Archived)', 'Guides de 55 compagnies (+1 archivée)', '55 家现役航司指南（+1 归档参考）')}
+                {pick(`${ACTIVE_AIRLINE_COUNT} Active Airline Guides (+${ARCHIVED_AIRLINE_COUNT} Archived)`, `Guides de ${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)`, `${ACTIVE_AIRLINE_COUNT} 家现役航司指南（+${ARCHIVED_AIRLINE_COUNT} 归档参考）`)}
               </h3>
               <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
                 {pick(
@@ -1905,6 +1906,40 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               ))}
             </div>
           )}
+        </section>
+      )}
+
+      {/* ================= 7. ACCOUNT DATA & PERMANENT DELETION (Signed-in Users) ================= */}
+      {user && (
+        <section
+          data-testid="dashboard-account-deletion-section"
+          className="rounded-3xl border border-rose-200/80 dark:border-rose-900/50 bg-rose-50/40 dark:bg-rose-950/20 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+        >
+          <div className="space-y-1 min-w-0">
+            <h3 className="text-xs font-black uppercase tracking-wider text-rose-800 dark:text-rose-300">
+              {pick('Account Data & Deletion', 'Données du compte et suppression', '账户数据与注销')}
+            </h3>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {pick(
+                `Signed in as ${user.email || 'your account'}. Permanently delete your GateReady account and erase all synced trips, checklists, and Travel Wallet records from Cloud Firestore at any time.`,
+                `Connecté en tant que ${user.email || 'votre compte'}. Supprimez définitivement votre compte GateReady et effacez tous vos voyages, listes et documents Cloud Firestore à tout moment.`,
+                `当前登录账号：${user.email || '您的账户'}。您可随时永久注销 GateReady 账户并立即清除 Cloud Firestore 中保存的所有行程、清单与出行证件库数据。`
+              )}
+            </p>
+          </div>
+          <button
+            type="button"
+            data-testid="dashboard-delete-account-btn"
+            onClick={() => {
+              if (typeof window !== 'undefined') {
+                window.dispatchEvent(new CustomEvent('gateready:open-delete-account'));
+              }
+            }}
+            className="h-9 px-4 rounded-xl border border-rose-300 dark:border-rose-800 bg-white dark:bg-slate-900 hover:bg-rose-600 hover:text-white dark:hover:bg-rose-600 text-rose-700 dark:text-rose-300 text-xs font-bold inline-flex items-center justify-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+          >
+            <Trash2 className="w-3.5 h-3.5" />
+            <span>{pick('Delete Account & Erase Cloud Data', 'Supprimer le compte et les données', '注销账户并清除云端数据')}</span>
+          </button>
         </section>
       )}
 

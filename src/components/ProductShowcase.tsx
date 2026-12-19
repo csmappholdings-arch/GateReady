@@ -20,6 +20,7 @@ import {
 } from 'lucide-react';
 import { trackEvent } from '../utils/analytics';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 import { AppLang } from '../i18n/config';
 import { getLiquidsPassLabel } from '../constants/uiLabels';
 
@@ -96,10 +97,10 @@ function getShowcaseFeatures(lang: AppLang): ShowcaseFeatureSpec[] {
       badge: isZh ? '2. 软件秤与空箱自重（皮重）' : isFr ? '2. Balances de poids et tare à vide' : '2. Weight Meters & Empty Bag Tare',
       headline: isZh ? '起飞前心中有数，告别超重焦虑。' : isFr ? 'Connaissez le poids de vos valises avant de partir.' : 'Know Your Bag Weight Before You Fly.',
       summary: isZh
-        ? '依据 55 家在营航司（+1 份归档参考）公开标准，先计入空箱自重（个人包 1.5–3.0 lb、随身箱 5.5–7.0 lb、托运箱 8.5–10.5 lb），精准测算行李毛重。'
+        ? `依据 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份归档参考）公开标准，先计入空箱自重（个人包 1.5–3.0 lb、随身箱 5.5–7.0 lb、托运箱 8.5–10.5 lb），精准测算行李毛重。`
         : isFr
-          ? 'Modélisez avec précision le poids brut en déduisant le poids à vide de la valise (1,5–3,0 lb personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré) selon les règles de 55 compagnies aériennes actives (+1 fiche archivée).'
-          : 'Model gross packed weight accurately by deducting empty suitcase tare (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) against published rules for 55 active airlines (+1 archived guide).',
+          ? `Modélisez avec précision le poids brut en déduisant le poids à vide de la valise (1,5–3,0 lb personnel, 5,5–7,0 lb cabine, 8,5–10,5 lb enregistré) selon les règles de ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée).`
+          : `Model gross packed weight accurately by deducting empty suitcase tare (1.5–3.0 lbs personal, 5.5–7.0 lbs carry-on, 8.5–10.5 lbs checked) against published rules for ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide).`,
       highlights: isZh
         ? [
             '绿（安全）、橙（注意 ≥75%）、红（超重）三色进度条精准对照航司上限',
@@ -212,10 +213,10 @@ function getShowcaseFeatures(lang: AppLang): ShowcaseFeatureSpec[] {
       badge: isZh ? '5. 出发前就绪状态审核' : isFr ? '5. État de préparation au départ' : '5. Departure Readiness',
       headline: isZh ? '临行核查无遗漏，胸有成竹去机场。' : isFr ? 'Quittez la maison avec la certitude d’être prêt.' : "Leave Home Knowing You're Prepared.",
       summary: isZh
-        ? '在单一出发前审核界面中统一核对护照有效期提示、55 家在营航司（+1 份归档参考）公布费用规则与旅行证件夹订座记录（PNR）。'
+        ? `在单一出发前审核界面中统一核对护照有效期提示、${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份归档参考）公布费用规则与旅行证件夹订座记录（PNR）。`
         : isFr
-          ? 'Vérifiez la validité du passeport, les barèmes publiés de 55 compagnies aériennes actives (+1 fiche archivée) et vos codes PNR dans le Portefeuille de voyage avant le départ.'
-          : 'Verify passport validity guidelines, 55 active airline published fee tables (+1 archived guide), and Travel Wallet PNR records in a single pre-departure review.',
+          ? `Vérifiez la validité du passeport, les barèmes publiés de ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée) et vos codes PNR dans le Portefeuille de voyage avant le départ.`
+          : `Verify passport validity guidelines, ${ACTIVE_AIRLINE_COUNT} active airline published fee tables (+${ARCHIVED_AIRLINE_COUNT} archived guide), and Travel Wallet PNR records in a single pre-departure review.`,
       highlights: isZh
         ? [
             '0–100 出发准备度综合评分，涵盖行李、证件、液体与核心物品',
@@ -496,7 +497,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
             <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
               <div className="text-[10px] uppercase font-bold text-slate-400">{isZh ? '行李合规性' : isFr ? 'Conformité bagages' : 'Bag Compliance'}</div>
               <div className="font-black text-emerald-400">{isZh ? '所有行李均未超出航司上限' : isFr ? 'Tous les bagages sous les limites' : 'All Bags Under Carrier Caps'}</div>
-              <div className="text-[11px] text-slate-400">{isZh ? '依据 55 家在营航司费率表（+1 归档）测算' : isFr ? 'Estimations selon 55 barèmes actifs (+1 archivé)' : 'Estimates from 55 active airline tables (+1 archived)'}</div>
+              <div className="text-[11px] text-slate-400">{isZh ? `依据 ${ACTIVE_AIRLINE_COUNT} 家在营航司费率表（+${ARCHIVED_AIRLINE_COUNT} 归档）测算` : isFr ? `Estimations selon ${ACTIVE_AIRLINE_COUNT} barèmes actifs (+${ARCHIVED_AIRLINE_COUNT} archivé)` : `Estimates from ${ACTIVE_AIRLINE_COUNT} active airline tables (+${ARCHIVED_AIRLINE_COUNT} archived)`}</div>
             </div>
             <div className="p-3 rounded-xl bg-slate-900 border border-slate-800 space-y-1">
               <div className="text-[10px] uppercase font-bold text-slate-400">{isZh ? '旅行证件与证件夹' : isFr ? 'Documents et portefeuille' : 'Travel Documents & Wallet'}</div>

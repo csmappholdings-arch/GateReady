@@ -14,6 +14,7 @@ import { useAuthOptional } from '../context/AuthContext';
 import { useSubscriptionOptional } from '../context/SubscriptionContext';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 interface LandingQuickCheckersProps {
   onBuildPackingList?: (config: {
@@ -73,7 +74,7 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
                 <Receipt className="w-6 h-6" />
               </div>
               <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-400 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800">
-                {isZh ? '55 家在营 · 1 家归档' : isFr ? '55 actives · 1 archivée' : '55 Active · 1 Archived'}
+                {isZh ? `${ACTIVE_AIRLINE_COUNT} 家在营 · ${ARCHIVED_AIRLINE_COUNT} 家归档` : isFr ? `${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée` : `${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived`}
               </span>
             </div>
 
@@ -88,10 +89,10 @@ const LandingQuickCheckersComponent: React.FC<LandingQuickCheckersProps> = () =>
 
             <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
               {isZh
-                ? '计算 55 家在营航司（+1 份归档指南）的托运行李与随身行李收费，对比不同票价等级包含额度并估算总费用。'
+                ? `计算 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份归档指南）的托运行李与随身行李收费，对比不同票价等级包含额度并估算总费用。`
                 : isFr
-                  ? 'Calculez les frais de bagages enregistrés et de cabine sur 55 compagnies aériennes actives (+1 fiche archivée), comparez les classes tarifaires et estimez vos coûts totaux.'
-                  : 'Calculate checked and carry-on luggage fees across 55 active airlines (+1 archived guide), compare fare-family inclusions, and estimate total costs.'}
+                  ? `Calculez les frais de bagages enregistrés et de cabine sur ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée), comparez les classes tarifaires et estimez vos coûts totaux.`
+                  : `Calculate checked and carry-on luggage fees across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide), compare fare-family inclusions, and estimate total costs.`}
             </p>
           </div>
 

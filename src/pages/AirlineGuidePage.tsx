@@ -3,6 +3,9 @@ import {
   AirlineGuideItem,
   ACTIVE_AIRLINE_COUNT,
   ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  AUDITED_PERSONAL_DIM_COUNT,
+  UNVERIFIED_PERSONAL_DIM_COUNT,
   getAirlineGuideBySlug,
   getAirlineGuideByAnySlug,
   getAirlineGuideById,
@@ -1027,10 +1030,10 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 </div>
                 <div className="text-[11px] text-slate-600">
                   {isZh
-                    ? '对照 55 家在飞（+1 条归档）航司实测您的随身包 长 × 宽 × 高'
+                    ? `对照 ${ACTIVE_AIRLINE_COUNT} 家在飞（+${ARCHIVED_AIRLINE_COUNT} 条归档）航司实测您的随身包 长 × 宽 × 高`
                     : isFr
-                      ? 'Testez votre sac sur 55 compagnies actives (+1 archivée)'
-                      : 'Test your bag L × W × H across 55 active (+1 archived) airlines'}
+                      ? `Testez votre sac sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`
+                      : `Test your bag L × W × H across ${ACTIVE_AIRLINE_COUNT} active (+${ARCHIVED_AIRLINE_COUNT} archived) airlines`}
                 </div>
               </a>
               <a
@@ -1098,7 +1101,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 {isZh ? '全航司费用计算器 →' : isFr ? 'Calculateur multi-compagnies →' : 'All-Airlines Fee Calculator →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isZh ? '对比 55 家在飞航司收费表（+1 条归档）' : isFr ? 'Comparez 55 compagnies actives (+1 archivée)' : 'Compare 55 active airline fee tables (+1 archived)'}
+                {isZh ? `对比 ${ACTIVE_AIRLINE_COUNT} 家在飞航司收费表（+${ARCHIVED_AIRLINE_COUNT} 条归档）` : isFr ? `Comparez ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `Compare ${ACTIVE_AIRLINE_COUNT} active airline fee tables (+${ARCHIVED_AIRLINE_COUNT} archived)`}
               </div>
             </a>
             <a
@@ -1120,7 +1123,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 {isZh ? '个人物品尺寸检查器 →' : isFr ? 'Vérificateur article personnel →' : 'Personal-Item Size Checker →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isZh ? '核查 39 项官方公布尺寸 + 17 项未公布提示' : isFr ? 'Comparez 39 formats audités + 17 sans boîte publiée' : 'Check 39 audited box specs & 17 unverified policies'}
+                {isZh ? `核查 ${AUDITED_PERSONAL_DIM_COUNT} 项官方公布尺寸 + ${UNVERIFIED_PERSONAL_DIM_COUNT} 项未公布提示` : isFr ? `Comparez ${AUDITED_PERSONAL_DIM_COUNT} formats audités + ${UNVERIFIED_PERSONAL_DIM_COUNT} sans boîte publiée` : `Check ${AUDITED_PERSONAL_DIM_COUNT} audited box specs & ${UNVERIFIED_PERSONAL_DIM_COUNT} unverified policies`}
               </div>
             </a>
             <a
@@ -1164,7 +1167,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 {isZh ? '随身行李尺寸与限重检查 →' : isFr ? 'Vérificateur bagage de cabine →' : 'Carry-On Size & Weight Checker →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isZh ? '对照 56 份航司标准核验行李箱尺寸' : isFr ? 'Vérifiez si votre valise entre en cabine' : 'Verify sizer dimensions across 56 carrier tables'}
+                {isZh ? `对照 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司标准核验行李箱尺寸` : isFr ? 'Vérifiez si votre valise entre en cabine' : `Verify sizer dimensions across ${TOTAL_AIRLINE_POLICY_ENTRIES} carrier tables`}
               </div>
             </a>
             <a
@@ -1175,7 +1178,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 {isZh ? 'GateReady 方案与多行程同步 →' : isFr ? 'Forfaits Silver, Gold et Platinum →' : 'GateReady Plans & Multi-Trip Sync →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isZh ? '云端保存行程、追踪行李重量并多端同步' : isFr ? 'Synchronisation infonuagique, balances et alertes' : 'Save trips, track bag weights & sync across devices'}
+                {isZh ? '云端保存行程、测算行李重量并多端同步' : isFr ? 'Synchronisation infonuagique, balances et alertes' : 'Save trips, track bag weights & sync across devices'}
               </div>
             </a>
           </div>

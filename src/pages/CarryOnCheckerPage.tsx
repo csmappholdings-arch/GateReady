@@ -36,11 +36,55 @@ const COMPARISON_IDS = [
   'singapore'
 ];
 
+const CARRYON_CHECKER_STORAGE_KEY = 'gateready_carryon_checker_state_v1';
+
+interface StoredCarryOnCheckerState {
+  selectedId?: string;
+  bagMaterial?: 'FABRIC' | 'HARDSHELL';
+  packedItemsWeightLbs?: string;
+}
+
+function readStoredCarryOnState(): StoredCarryOnCheckerState {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(CARRYON_CHECKER_STORAGE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as StoredCarryOnCheckerState;
+  } catch {
+    return {};
+  }
+}
+
 export const CarryOnCheckerPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
-  const [selectedId, setSelectedId] = useState<string>('aircanada');
-  const [bagMaterial, setBagMaterial] = useState<'FABRIC' | 'HARDSHELL'>('HARDSHELL');
-  const [packedItemsWeightLbs, setPackedItemsWeightLbs] = useState<string>('13.0');
+  const initialStored = useMemo(() => readStoredCarryOnState(), []);
+  const [selectedId, setSelectedId] = useState<string>(() =>
+    initialStored.selectedId && AIRLINE_GUIDES.some((g) => g.id === initialStored.selectedId)
+      ? initialStored.selectedId
+      : 'aircanada'
+  );
+  const [bagMaterial, setBagMaterial] = useState<'FABRIC' | 'HARDSHELL'>(() =>
+    initialStored.bagMaterial === 'FABRIC' || initialStored.bagMaterial === 'HARDSHELL'
+      ? initialStored.bagMaterial
+      : 'HARDSHELL'
+  );
+  const [packedItemsWeightLbs, setPackedItemsWeightLbs] = useState<string>(() =>
+    typeof initialStored.packedItemsWeightLbs === 'string' && initialStored.packedItemsWeightLbs !== ''
+      ? initialStored.packedItemsWeightLbs
+      : '13.0'
+  );
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const payload: StoredCarryOnCheckerState = {
+        selectedId,
+        bagMaterial,
+        packedItemsWeightLbs
+      };
+      localStorage.setItem(CARRYON_CHECKER_STORAGE_KEY, JSON.stringify(payload));
+    } catch {}
+  }, [selectedId, bagMaterial, packedItemsWeightLbs]);
 
   const featuredGuides = useMemo(() => {
     const map = new Map(AIRLINE_GUIDES.map((g) => [g.id, g]));

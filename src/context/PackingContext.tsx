@@ -2195,3 +2195,7 @@ export const usePacking = (): PackingContextType => {
   }
   return context;
 };
+
+export const usePackingOptional = (): PackingContextType | undefined => {
+  return useContext(PackingContext);
+};

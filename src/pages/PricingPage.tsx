@@ -32,6 +32,7 @@ import {
   SmartLuggageScalesPanel,
   DepartureReadinessShowcasePanel
 } from '../components/RealUiShowcases';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 export const PricingPage: React.FC = () => {
   const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('yearly');
@@ -628,7 +629,7 @@ export const PricingPage: React.FC = () => {
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '55 家现役航司规则与费率（+1 归档参考）' : isFr ? 'Règles et frais de 55 compagnies actives (+1 archivée)' : '55 Active Airline Rules & Fees (+1 Archived)'}</td>
+                <td className="p-4 font-semibold">{isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司规则与费率（+${ARCHIVED_AIRLINE_COUNT} 归档参考）` : isFr ? `Règles et frais de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `${ACTIVE_AIRLINE_COUNT} Active Airline Rules & Fees (+${ARCHIVED_AIRLINE_COUNT} Archived)`}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>

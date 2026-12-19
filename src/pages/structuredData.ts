@@ -12,6 +12,7 @@ import {
 } from '../data/faqData';
 import { FLAIR_BAGGAGE_FAQS } from '../data/airlineGuideSections';
 import {
+  ACTIVE_AIRLINE_COUNT,
   getAirlineGuideBySlug,
   getAirlineGuideByCalculatorSlug
 } from '../data/airlineGuidesData';
@@ -174,7 +175,7 @@ export function buildStructuredDataGraph(
                 '@type': 'HowToStep',
                 position: 2,
                 name: '选择出行方式与执飞航空公司',
-                text: '从 55 家现役全球航空公司中选择承运航司与票价类型，自动加载公开尺寸与限重标准。'
+                text: `从 ${ACTIVE_AIRLINE_COUNT} 家现役全球航空公司中选择承运航司与票价类型，自动加载公开尺寸与限重标准。`
               },
               {
                 '@type': 'HowToStep',
@@ -207,7 +208,7 @@ export function buildStructuredDataGraph(
                 '@type': 'HowToStep',
                 position: 2,
                 name: 'Choisissez le mode de transport et la compagnie',
-                text: 'Sélectionnez votre compagnie aérienne parmi 55 transporteurs actifs et votre famille tarifaire pour charger les gabarits et limites de poids publiés.'
+                text: `Sélectionnez votre compagnie aérienne parmi ${ACTIVE_AIRLINE_COUNT} transporteurs actifs et votre famille tarifaire pour charger les gabarits et limites de poids publiés.`
               },
               {
                 '@type': 'HowToStep',
@@ -239,7 +240,7 @@ export function buildStructuredDataGraph(
                 '@type': 'HowToStep',
                 position: 2,
                 name: 'Select Travel Mode & Operating Airline',
-                text: 'Pick your airline across 55 active global carriers and your booked fare family to load published size and weight limits.'
+                text: `Pick your airline across ${ACTIVE_AIRLINE_COUNT} active global carriers and your booked fare family to load published size and weight limits.`
               },
               {
                 '@type': 'HowToStep',

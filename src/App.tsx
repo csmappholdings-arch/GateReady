@@ -59,6 +59,11 @@ import { FreeLimitCheckerModal } from './components/FreeLimitCheckerModal';
 import { AdPlacement } from './components/AdPlacement';
 import { TravelType, BagType, BagMaterial, getUserPresetWeightLbs } from './types/travel';
 import { deriveSeatClassFromFareFamily } from './data/airlineFareFamilies';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from './data/airlineGuidesData';
 import { resolveAirlineGuideFromParam } from './utils/auditedFeeCallout';
 import { AboutPage } from './pages/AboutPage';
 import { PrivacyPage } from './pages/PrivacyPage';
@@ -247,14 +252,28 @@ function PackingAppContent() {
     }
   }, []);
 
+  const [pendingOwnedTripId, setPendingOwnedTripId] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const tripId = params.get('trip') || params.get('tripId');
+        const ownerUid = params.get('owner');
+        if (tripId && !ownerUid) {
+          return tripId;
+        }
+      } catch {}
+    }
+    return null;
+  });
+
   // Phase 2: Personalized Travel Dashboard & Workspace State
   // Root path (/) or (/fr/) MUST always render the public homepage, even for authenticated or returning users,
-  // unless an invite link or shared trip deep-link is active.
+  // unless an invite link or shared/owned trip deep-link is active.
   const [appView, setAppView] = useState<'dashboard' | 'workspace' | 'home'>(() => {
     if (typeof window !== 'undefined') {
       const base = getCanonicalBasePath(window.location.pathname);
       const params = new URLSearchParams(window.location.search);
-      if ((params.get('trip') || params.get('tripId')) && params.get('owner')) return 'workspace';
+      if (params.get('trip') || params.get('tripId')) return 'workspace';
       if (params.get('invite')?.trim()) return 'dashboard';
       if (base === '/dashboard') return 'dashboard';
     }
@@ -276,13 +295,20 @@ function PackingAppContent() {
         setPendingInviteId(urlInvite);
       }
       if (tripId && ownerUid) {
+        setPendingOwnedTripId(null);
         setSharedLinkTarget({ tripId, ownerUid });
+        setAppView('workspace');
+      } else if (tripId && !ownerUid) {
+        setSharedLinkTarget(null);
+        setPendingOwnedTripId(tripId);
         setAppView('workspace');
       } else if (urlInvite || base === '/dashboard') {
         setSharedLinkTarget(null);
+        setPendingOwnedTripId(null);
         setAppView('dashboard');
       } else if (base === '/') {
         setSharedLinkTarget(null);
+        setPendingOwnedTripId(null);
         setAppView('home');
       }
     };
@@ -306,13 +332,24 @@ function PackingAppContent() {
     };
   }, [sharedLinkTarget, authLoading, user, verifyAndOpenSharedTrip]);
 
+  // Auto-select owned or local trip deep-linked via /dashboard?trip=<id>
+  useEffect(() => {
+    if (!pendingOwnedTripId) return;
+    const match = trips.find((t) => t.id === pendingOwnedTripId);
+    if (match) {
+      selectTrip(match);
+      setAppView('workspace');
+      setPendingOwnedTripId(null);
+    }
+  }, [pendingOwnedTripId, trips, selectTrip]);
+
   useEffect(() => {
     if (appView === 'home') {
       const homeMeta = getPageMetaForLang('/', lang) ?? {
         path: '/',
         title: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
         description:
-          'Check baggage allowances for 55 active airlines (+1 archived), model suitcase tare weight, and calculate checked bag fees before leaving home.',
+          `Check baggage allowances for ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived), model suitcase tare weight, and calculate checked bag fees before leaving home.`,
         keywords:
           'airline baggage allowance, carry-on baggage restrictions, airline baggage fees, luggage weight calculator, carry-on size checker, travel packing checklist, checked baggage allowance, avoid overweight baggage fees',
         heading: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
@@ -714,10 +751,10 @@ function PackingAppContent() {
       ? (isTrain ? 'Voitures et prises au siège' : isBus ? 'Sièges et commodités' : isCruise ? 'Cabine et navire' : isCar ? 'Coffre et alimentation 12 V' : 'Cabine avion et prises')
       : (isTrain ? 'Train Coach & In-Seat Power' : isBus ? 'Bus Seating & Amenities' : isCruise ? 'Stateroom & Ship Amenities' : isCar ? 'Vehicle Cargo & 12V Power' : 'Aircraft Cabin & In-Seat Power');
   const tab4Title = isZh
-    ? (isTrain ? '铁路行李规定' : isBus ? '巴士行李规定' : isCruise ? '邮轮行李政策' : isCar ? '自驾打包指南' : '航司额度（55+1）')
+    ? (isTrain ? '铁路行李规定' : isBus ? '巴士行李规定' : isCruise ? '邮轮行李政策' : isCar ? '自驾打包指南' : `航司额度（${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT}）`)
     : isFr
-      ? (isTrain ? 'Règles bagages train' : isBus ? 'Règles bagages autocar' : isCruise ? 'Règles bagages croisière' : isCar ? 'Guide voiture' : 'Franchises (55 actives +1)')
-      : (isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : 'Airline Allowances (55+1)');
+      ? (isTrain ? 'Règles bagages train' : isBus ? 'Règles bagages autocar' : isCruise ? 'Règles bagages croisière' : isCar ? 'Guide voiture' : `Franchises (${ACTIVE_AIRLINE_COUNT} actives +${ARCHIVED_AIRLINE_COUNT})`)
+      : (isTrain ? 'Rail Baggage Guidelines' : isBus ? 'Bus Luggage Guidelines' : isCruise ? 'Cruise Baggage Policies' : isCar ? 'Road Trip Packing Guide' : `Airline Allowances (${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT})`);
   const tab5Title = isZh
     ? (isTrain ? '乘车出发清单' : isBus ? '乘车出发清单' : isCruise ? '登船准备清单' : isCar ? '自驾出发清单' : '登机口安检准备清单')
     : isFr
@@ -1592,10 +1629,10 @@ function PackingAppContent() {
                   className="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline shrink-0"
                 >
                   {isZh
-                    ? '浏览 55 家在营航司（+1 份归档指南）→'
+                    ? `浏览 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份归档指南）→`
                     : isFr
-                      ? 'Parcourir 55 compagnies actives (+1 guide archivé) →'
-                      : 'Browse 55 Active Airlines (+1 Archived Guide) →'}
+                      ? `Parcourir ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé) →`
+                      : `Browse ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}
                 </a>
               </div>
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
@@ -1716,7 +1753,7 @@ function PackingAppContent() {
         }}
       />
 
-      {/* 56 Airline Allowance Intel Directory Modal */}
+      {/* Dynamic Airline Allowance Intel Directory Modal */}
       <AirlineGuidesModal
         isOpen={showAirlineGuidesModal}
         onClose={() => setShowAirlineGuidesModal(false)}
@@ -1862,27 +1899,13 @@ function AppRouter() {
     if (typeof window !== 'undefined') {
       window.history.replaceState({}, '', `${localizePath('/pricing/', lang)}${window.location.search || ''}`);
     }
-    return (
-      <AuthProvider>
-        <PricingPage />
-      </AuthProvider>
-    );
+    return <PricingPage />;
   }
   if (normalized === '/pricing') {
-    return (
-      <AuthProvider>
-        <PricingPage />
-      </AuthProvider>
-    );
+    return <PricingPage />;
   }
   if (normalized === '/return') {
-    return (
-      <AuthProvider>
-        <SubscriptionProvider>
-          <ReturnPage />
-        </SubscriptionProvider>
-      </AuthProvider>
-    );
+    return <ReturnPage />;
   }
   if (normalized === '/how-it-works') return <HowItWorksPage />;
   if (normalized === '/demo') return <DemoPage />;
@@ -1928,22 +1951,18 @@ function AppRouter() {
   }
   if (normalized === '/cabin-intel') {
     return (
-      <AuthProvider>
-        <SubscriptionProvider>
-          <CabinIntelPage />
-          <SubscriptionModal />
-        </SubscriptionProvider>
-      </AuthProvider>
+      <>
+        <CabinIntelPage />
+        <SubscriptionModal />
+      </>
     );
   }
   if (normalized === '/cash-or-card') {
     return (
-      <AuthProvider>
-        <SubscriptionProvider>
-          <CashOrCardPage />
-          <SubscriptionModal />
-        </SubscriptionProvider>
-      </AuthProvider>
+      <>
+        <CashOrCardPage />
+        <SubscriptionModal />
+      </>
     );
   }
   if (normalized === '/feedback') {
@@ -1955,17 +1974,11 @@ function AppRouter() {
 
   if (normalized === '/' || normalized === '/dashboard') {
     return (
-      <AuthProvider>
-        <SubscriptionProvider>
-          <TravelWalletProvider>
-            <PackingProvider>
-              <PackingAppContent />
-              <SubscriptionModal />
-              <TravelWalletModal />
-            </PackingProvider>
-          </TravelWalletProvider>
-        </SubscriptionProvider>
-      </AuthProvider>
+      <>
+        <PackingAppContent />
+        <SubscriptionModal />
+        <TravelWalletModal />
+      </>
     );
   }
 
@@ -1975,7 +1988,15 @@ function AppRouter() {
 export default function App() {
   return (
     <LanguageProvider>
-      <AppRouter />
+      <AuthProvider>
+        <SubscriptionProvider>
+          <TravelWalletProvider>
+            <PackingProvider>
+              <AppRouter />
+            </PackingProvider>
+          </TravelWalletProvider>
+        </SubscriptionProvider>
+      </AuthProvider>
     </LanguageProvider>
   );
 }

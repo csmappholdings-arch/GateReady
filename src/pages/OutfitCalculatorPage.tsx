@@ -57,6 +57,7 @@ interface StoredCalcState {
   hasLaundry: boolean;
   tripType: OutfitTripType;
   unit: 'LBS' | 'KG';
+  unitExplicit?: boolean;
   packMode: OutfitPackMode;
   carryOnShell: 'HARD_SHELL' | 'FABRIC';
   checkedSize: 'medium' | 'large';
@@ -66,6 +67,7 @@ interface StoredCalcState {
   airlineId?: string;
   fareFamilyId?: string;
   routeRegion?: BaggageRouteRegion;
+  regionManuallySelected?: boolean;
 }
 
 function readStoredCalcState(): Partial<StoredCalcState> {
@@ -89,7 +91,7 @@ export const OutfitCalculatorPage: React.FC = () => {
   const [hasLaundry, setHasLaundry] = useState<boolean>(() => Boolean(initialStored.hasLaundry));
   const [tripType, setTripType] = useState<OutfitTripType>(() => initialStored.tripType || 'casual');
   const [unit, setUnit] = useState<'LBS' | 'KG'>(() => {
-    if (initialStored.unit) return initialStored.unit;
+    if (initialStored.unitExplicit && initialStored.unit) return initialStored.unit;
     if (typeof window !== 'undefined') {
       try {
         const savedWeight = localStorage.getItem('gateready_weight_unit');
@@ -101,8 +103,10 @@ export const OutfitCalculatorPage: React.FC = () => {
         }
       } catch {}
     }
+    if (initialStored.unit) return initialStored.unit;
     return isZh ? 'KG' : 'LBS';
   });
+  const [unitExplicit, setUnitExplicit] = useState<boolean>(() => Boolean(initialStored.unitExplicit));
   const [packMode, setPackMode] = useState<OutfitPackMode>(
     () => initialStored.packMode || 'CARRY_ON_ONLY'
   );
@@ -163,7 +167,7 @@ export const OutfitCalculatorPage: React.FC = () => {
         );
   });
   const [regionManuallySelected, setRegionManuallySelected] = useState<boolean>(
-    () => Boolean(urlParamsInit.region || initialStored.routeRegion)
+    () => Boolean(urlParamsInit.region || initialStored.regionManuallySelected)
   );
   const [fareFamilyId, setFareFamilyId] = useState<string>(() =>
     urlParamsInit.airlineId ? '' : initialStored.fareFamilyId || ''
@@ -219,6 +223,7 @@ export const OutfitCalculatorPage: React.FC = () => {
         hasLaundry,
         tripType,
         unit,
+        unitExplicit,
         packMode,
         carryOnShell,
         checkedSize,
@@ -227,13 +232,15 @@ export const OutfitCalculatorPage: React.FC = () => {
         customDays,
         airlineId,
         fareFamilyId,
-        routeRegion
+        routeRegion,
+        regionManuallySelected
       };
       localStorage.setItem(OUTFIT_CALC_STORAGE_KEY, JSON.stringify(payload));
     } catch {}
   }, [
     hasInteracted,
     initialStored.unit,
+    unitExplicit,
     nights,
     hasLaundry,
     tripType,
@@ -246,7 +253,8 @@ export const OutfitCalculatorPage: React.FC = () => {
     customDays,
     airlineId,
     fareFamilyId,
-    routeRegion
+    routeRegion,
+    regionManuallySelected
   ]);
 
   const ladder = useMemo(
@@ -418,6 +426,7 @@ export const OutfitCalculatorPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setHasInteracted(true);
+                setUnitExplicit(true);
                 setUnit('LBS');
               }}
               className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors duration-150 ${
@@ -430,6 +439,7 @@ export const OutfitCalculatorPage: React.FC = () => {
               type="button"
               onClick={() => {
                 setHasInteracted(true);
+                setUnitExplicit(true);
                 setUnit('KG');
               }}
               className={`px-3 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors duration-150 ${
@@ -1153,6 +1163,26 @@ export const OutfitCalculatorPage: React.FC = () => {
                           ? `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeOutfitAirline.name)}&checked=${checkedParam}&carryon=1${fareParam}`
                           : `/?action=new_trip&mode=PLANE&checked=${checkedParam}&carryon=1`
                       )}
+                      saveConfig={{
+                        airlineName: activeOutfitAirline?.name,
+                        fareFamilyId: activeOutfitFareFamily?.id,
+                        bags: [
+                          {
+                            type: 'CARRY_ON',
+                            label: isZh ? '随身登机箱' : isFr ? 'Valise de cabine' : 'Carry-On Roller',
+                            material: carryOnShell
+                          },
+                          ...(packMode === 'CARRY_ON_PLUS_CHECKED'
+                            ? [
+                                {
+                                  type: 'CHECKED' as const,
+                                  label: isZh ? '托运行李' : isFr ? 'Bagage enregistré' : 'Checked Suitcase',
+                                  material: 'HARD_SHELL' as const
+                                }
+                              ]
+                            : [])
+                        ]
+                      }}
                     />
                   );
                 })()}

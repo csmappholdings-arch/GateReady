@@ -1,4 +1,10 @@
-import { AirlineGuideItem, getBaselineFirstBagContext } from '../data/airlineGuidesData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  AirlineGuideItem,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  getBaselineFirstBagContext
+} from '../data/airlineGuidesData';
 import { AirlineFeeData, BagFeeCalculationResult, getSplitBagUsdNotes, AIRLINE_BAGGAGE_FEES } from '../data/baggageFeeData';
 import { AirlineFareFamily } from '../data/airlineFareFamilies';
 import { getRouteRegionShortLabel } from '../data/routeRegions';
@@ -14,6 +20,7 @@ import {
 export function formatVerifiedDateZh(dateStr: string): string {
   if (!dateStr) return dateStr;
   const map: Record<string, string> = {
+    'December 18, 2026': '2026 年 12 月 18 日',
     'December 4, 2026': '2026 年 12 月 4 日',
     'November 30, 2026': '2026 年 11 月 30 日',
     'November 27, 2026': '2026 年 11 月 27 日',
@@ -38,7 +45,7 @@ export function formatFeeAmountZh(amount: number, currencySymbol: string, curren
 }
 
 export const CALCULATOR_INTRO_COPY_ZH =
-  '免费计算 55 家现役航空公司（外加 1 份历史归档指南，共 56 条政策记录）的托运行李、随身行李及超重费估算金额 — 无需注册账户。出发打包前即可在线对比 Turkish Airlines、Air Canada、WestJet、Flair Airlines 等 55 家现役航司的公开收费标准。';
+  `免费计算 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（外加 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南，共 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条政策记录）的托运行李、随身行李及超重费估算金额 — 无需注册账户。出发打包前即可在线对比 Turkish Airlines、Air Canada、WestJet、Flair Airlines 等 ${ACTIVE_AIRLINE_COUNT} 家现役航司的公开收费标准。`;
 
 export const SEARCH_STRENGTHENED_GUIDE_LINKS_ZH: GuideInternalLink[] = [
   {
@@ -671,6 +678,126 @@ const ZH_GUIDE_META: Record<string, ZhGuideMeta> = {
     h1: 'IndiGo 航空行李额度与收费指南',
     keywords: 'IndiGo 行李额度, IndiGo 7 kg 随身限重, 印度国内 15 kg 计重制',
     countryLabel: '印度'
+  },
+  airasia: {
+    title: 'AirAsia 行李额度与费用指南 | GateReady',
+    h1: 'AirAsia（亚洲航空）行李额度与收费指南',
+    keywords: 'AirAsia 行李额度, 亚航 7 kg 随身限重, 亚航个人物品尺寸, 亚航托运费 MYR',
+    countryLabel: '马来西亚'
+  },
+  thaiairways: {
+    title: 'Thai Airways 行李额度与费用指南 | GateReady',
+    h1: 'Thai Airways（泰国国际航空）行李额度与收费指南',
+    keywords: 'Thai Airways 行李额度, 泰航 7 kg 随身行李, 泰航 23 kg 托运额度, Royal Silk',
+    countryLabel: '泰国'
+  },
+  malaysiaairlines: {
+    title: 'Malaysia Airlines 行李指南 | GateReady',
+    h1: 'Malaysia Airlines（马来西亚航空）行李额度与收费指南',
+    keywords: 'Malaysia Airlines 行李额度, 马航 Economy Lite 10 kg, 马航 7 kg 随身限重',
+    countryLabel: '马来西亚'
+  },
+  egyptair: {
+    title: 'EgyptAir 行李额度与费用指南 | GateReady',
+    h1: 'EgyptAir（埃及航空）行李额度与收费指南',
+    keywords: 'EgyptAir 行李额度, 埃及航空 8 kg 随身行李, 埃及航空北美免费 2 件托运',
+    countryLabel: '埃及'
+  },
+  royalairmaroc: {
+    title: 'Royal Air Maroc 行李指南 | GateReady',
+    h1: 'Royal Air Maroc（摩洛哥皇家航空）行李额度与收费指南',
+    keywords: 'Royal Air Maroc 行李额度, RAM 10 kg 随身行李, Essential 与 Classic 托运规则',
+    countryLabel: '摩洛哥'
+  },
+  saudia: {
+    title: 'Saudia 行李额度与费用指南 | GateReady',
+    h1: 'Saudia（沙特阿拉伯航空）行李额度与收费指南',
+    keywords: 'Saudia 行李额度, 沙特航空 7 kg 随身行李, 沙特航空美加免费 2 件托运',
+    countryLabel: '沙特阿拉伯'
+  },
+  airnewzealand: {
+    title: 'Air New Zealand 行李指南 | GateReady',
+    h1: 'Air New Zealand（新西兰航空）行李额度与收费指南',
+    keywords: 'Air New Zealand 行李额度, 新西兰航空 7 kg 随身限重, Seat 与 Seat+Bag 对比',
+    countryLabel: '新西兰'
+  },
+  virginaustralia: {
+    title: 'Virgin Australia 行李指南 | GateReady',
+    h1: 'Virgin Australia（维珍澳洲航空）行李额度与收费指南',
+    keywords: 'Virgin Australia 行李额度, 维珍澳洲 8 kg 随身限重, Lite 与 Choice 托运规则',
+    countryLabel: '澳大利亚'
+  },
+  cebupacific: {
+    title: 'Cebu Pacific 行李指南 | GateReady',
+    h1: 'Cebu Pacific（宿务太平洋航空）行李额度与收费指南',
+    keywords: 'Cebu Pacific 行李额度, 宿务太平洋 10 kg 手提限重, GO Basic 预购托运 PHP',
+    countryLabel: '菲律宾'
+  },
+  norwegian: {
+    title: 'Norwegian Air 行李指南 | GateReady',
+    h1: 'Norwegian Air Shuttle（挪威航空）行李额度与收费指南',
+    keywords: 'Norwegian Air 行李额度, LowFare 座椅下方小包, LowFare+ 托运行李',
+    countryLabel: '挪威'
+  },
+  brussels: {
+    title: 'Brussels Airlines 行李指南 | GateReady',
+    h1: 'Brussels Airlines（布鲁塞尔航空）行李额度与收费指南',
+    keywords: 'Brussels Airlines 行李额度, 布鲁塞尔航空 8 kg 随身限重, Light 与 Classic',
+    countryLabel: '比利时'
+  },
+  aegean: {
+    title: 'Aegean Airlines 行李指南 | GateReady',
+    h1: 'Aegean Airlines（爱琴海航空）行李额度与收费指南',
+    keywords: 'Aegean Airlines 行李额度, 爱琴海航空 Light 单件规则, Flex 与 ComfortFlex',
+    countryLabel: '希腊'
+  },
+  pegasus: {
+    title: 'Pegasus Airlines 行李指南 | GateReady',
+    h1: 'Pegasus Airlines（飞马航空）行李额度与收费指南',
+    keywords: 'Pegasus Airlines 行李额度, 飞马航空 Light 40x30x15 规定, Saver Plus 20 kg',
+    countryLabel: '土耳其'
+  },
+  flydubai: {
+    title: 'flydubai 行李额度与费用指南 | GateReady',
+    h1: 'flydubai（迪拜航空）行李额度与收费指南',
+    keywords: 'flydubai 行李额度, flydubai 7 kg 随身限重, Lite 与 Value 20 kg 计重制',
+    countryLabel: '阿联酋'
+  },
+  airarabia: {
+    title: 'Air Arabia 行李额度与费用指南 | GateReady',
+    h1: 'Air Arabia（阿拉伯航空）行李额度与收费指南',
+    keywords: 'Air Arabia 行李额度, 阿拉伯航空 10 kg 客舱行李, Basic 与 Value 20 kg',
+    countryLabel: '阿联酋'
+  },
+  gulfair: {
+    title: 'Gulf Air 行李额度与费用指南 | GateReady',
+    h1: 'Gulf Air（海湾航空）行李额度与收费指南',
+    keywords: 'Gulf Air 行李额度, 海湾航空 6 kg 随身行李, Economy Light 与 Falcon Gold',
+    countryLabel: '巴林'
+  },
+  zipair: {
+    title: 'ZIPAIR 行李额度与费用指南 | GateReady',
+    h1: 'ZIPAIR（日本全日低成本航空）行李额度与收费指南',
+    keywords: 'ZIPAIR 行李额度, ZIPAIR 7 kg 随身限重, ZIPAIR 30 kg 托运费用',
+    countryLabel: '日本'
+  },
+  jetstar: {
+    title: 'Jetstar 行李额度与费用指南 | GateReady',
+    h1: 'Jetstar（捷星航空）行李额度与收费指南',
+    keywords: 'Jetstar 行李额度, 捷星航空 7 kg 随身限重, Starter 与 Plus 20 kg 托运',
+    countryLabel: '澳大利亚'
+  },
+  vueling: {
+    title: 'Vueling 行李额度与费用指南 | GateReady',
+    h1: 'Vueling（伏林航空）行李额度与收费指南',
+    keywords: 'Vueling 行李额度, Fly Light 40x30x20 座椅下方包, 头顶随身行李收费 EUR',
+    countryLabel: '西班牙'
+  },
+  condor: {
+    title: 'Condor 行李额度与费用指南 | GateReady',
+    h1: 'Condor（神鹰航空）行李额度与收费指南',
+    keywords: 'Condor 行李额度, Condor 8 kg 随身限重, Economy Light 与 Classic 23 kg',
+    countryLabel: '德国'
   }
 };
 
@@ -1131,6 +1258,166 @@ export const AIRLINE_LIMITS_ZH: Record<string, ZhAllowanceText> = {
     carryOnWeightLimit: '随身行李严格限重 15.4 lb（7 kg）（另可带最高 3 kg 个人小包）',
     checkedWeightLimit: '印度国内 Saver/Flexi 33 lb（15 kg，Super 6E 25 kg，Lite 0 kg）；国际 44–66 lb（20–30 kg）；单件上限 70 lb（32 kg）',
     notes: '印度最大航司，采用计重制；国内 Lite 票不含免费托运，国际航班含 20–30 kg。'
+  },
+  airasia: {
+    personalLimit: '15.7 x 11.8 x 3.9 in（40 x 30 x 10 cm）— 放入座椅下方的手袋、电脑包或小背包',
+    carryOnLimit: '22 x 14 x 9 in（56 x 36 x 23 cm）',
+    checkedLimit: '119 x 81 x 119 cm，单件上限 70 lb（32 kg）（预购计重制 20–40 kg）',
+    carryOnWeightLimit: '15.4 lb（7 kg）合并限重（头顶随身行李 + 个人物品合计）',
+    checkedWeightLimit: '预购重量档位（20 / 25 / 30 / 40 kg；Value Pack 含 20 kg）；单件上限 70 lb（32 kg）',
+    notes: '低成本航司，登机口严格执行头顶随身行李与个人物品合计 7 kg（15.4 lb）上限。'
+  },
+  thaiairways: {
+    personalLimit: '15 x 10 x 5 in（37.5 x 25 x 12.5 cm），限重 3.3 lb（1.5 kg）— 手袋、外套或轻薄电脑包',
+    carryOnLimit: '22 x 18 x 10 in（56 x 45 x 25 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Economy Saver/Standard 50 lb（23 kg）（Flexi/Full Flex 30–35 kg）',
+    carryOnWeightLimit: '经济舱与 Royal Silk 商务舱 15.4 lb（7 kg，1 件）；个人物品上限 1.5 kg',
+    checkedWeightLimit: 'Saver/Standard 50 lb（23 kg，Flexi 30–35 kg；美加计件制 2 x 23 kg）；商务舱 2 x 70 lb（32 kg）',
+    notes: '曼谷（BKK）星空联盟国家航司；Economy Saver/Standard 含 23 kg（往返美加含 2 x 23 kg）。'
+  },
+  malaysiaairlines: {
+    personalLimit: '1 件小型个人物品（手袋、电脑包或公文包），须放入前排座椅下方',
+    carryOnLimit: '22 x 14 x 9 in（56 x 36 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm）— Economy Lite 10 kg、Basic 20–25 kg、Flex 35 kg（单件上限 32 kg）',
+    carryOnWeightLimit: '经济舱合并限重 15.4 lb（7 kg）（商务舱 2 件合计上限 14 kg）',
+    checkedWeightLimit: '计重制（Lite 10 kg，Basic 20–25 kg，Flex 35 kg；商务舱 40 kg）；单件上限 70 lb（32 kg）',
+    notes: '吉隆坡（KUL）寰宇一家航司，国际航线主要采用计重制（往返美洲适用计件制）。'
+  },
+  egyptair: {
+    personalLimit: '1 件小型个人物品（手袋、轻薄公文包或电脑包），放入座椅下方',
+    carryOnLimit: '21.7 x 15.7 x 9.1 in（55 x 40 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），经济舱免费 1–2 件各 ≤ 50 lb（23 kg，北美线 2 x 23 kg）',
+    carryOnWeightLimit: '经济舱 17.6 lb（8 kg，1 件）；商务舱 2 件每件上限 8 kg',
+    checkedWeightLimit: '经济舱 50 lb（23 kg，区域/欧洲 1 件；北美线 2 件）；商务舱 2 x 70 lb（32 kg）',
+    notes: '开罗（CAI）星空联盟航司；往返北美跨大西洋经济舱免费含 2 件 23 kg 托运行李。'
+  },
+  royalairmaroc: {
+    personalLimit: '15.7 x 11.8 x 5.9 in（40 x 30 x 15 cm），限重 4.4 lb（2 kg）— 手袋或轻薄电脑包',
+    carryOnLimit: '21.7 x 15.7 x 9.8 in（55 x 40 x 25 cm）',
+    checkedLimit: '三边之和 80 线性英寸（203 cm），Economy Classic 50 lb（23 kg，北美/跨大西洋线 2 x 23 kg）',
+    carryOnWeightLimit: '随身行李限重 22 lb（10 kg）另加 4.4 lb（2 kg）个人物品',
+    checkedWeightLimit: 'Economy Classic 50 lb（23 kg，欧洲/北非 1 件；北美 2 件；Essential 0 件）；商务舱 2 x 70 lb（32 kg）',
+    notes: '卡萨布兰卡（CMN）寰宇一家航司；北美 Classic 免费含 2 件 23 kg 托运，Essential 不含免费托运。'
+  },
+  saudia: {
+    personalLimit: '1 件个人物品（手袋、小型公文包或电脑包），放入座椅下方',
+    carryOnLimit: '22 x 18 x 10 in（56 x 45 x 25 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Guest Standard/Flex 免费 1–2 件各 ≤ 50 lb（23 kg，美加线 2 x 23 kg）',
+    carryOnWeightLimit: 'Guest 经济舱 15.4 lb（7 kg，1 件）；商务/头等舱 2 x 15.4 lb（7 kg）+ 西装袋',
+    checkedWeightLimit: 'Guest Standard/Flex 50 lb（23 kg，部分特惠 Basic 0 件）；商务/头等舱 2 x 70 lb（32 kg）',
+    notes: '吉达/利雅得天合联盟航司；美加线 Guest Standard 与 Flex 免费含 2 件 23 kg，商务舱含 2 x 32 kg。'
+  },
+  airnewzealand: {
+    personalLimit: '13.8 x 11.8 x 5.9 in（35 x 30 x 15 cm）— 免费放入座椅下方的小手袋或电脑包',
+    carryOnLimit: '21.7 x 15.7 x 9 in（55 x 40 x 23 cm，三边之和 ≤ 118 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Economy Standard / Seat+Bag 50 lb（23 kg）（Seat 票 0 件）',
+    carryOnWeightLimit: '经济舱与 Seat 票价 15.4 lb（7 kg，1 件）；豪华经济舱与 Business Premier 2 x 7 kg',
+    checkedWeightLimit: 'Economy Standard / Seat+Bag 50 lb（23 kg，Seat：0 件；TheWorks 1–2 件；豪经/商务：2 x 23 kg）',
+    notes: '奥克兰（AKL）星空联盟航司；Seat 仅含随身行李，Seat+Bag 与长途 Economy Standard 含 1 件 23 kg 托运。'
+  },
+  virginaustralia: {
+    personalLimit: '17.7 x 13 x 7.9 in（45 x 33 x 20 cm）— 免费放入座椅下方的手袋、电脑包或小背包',
+    carryOnLimit: '22 x 14 x 9 in（56 x 36 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Economy Choice 与 Flex 50 lb（23 kg）（Lite 票 0 件）',
+    carryOnWeightLimit: '经济舱（Choice/Flex/Lite）17.6 lb（8 kg）；商务舱 2 件合计上限 14 kg',
+    checkedWeightLimit: 'Choice/Flex 50 lb（23 kg，1 件；Lite 0 件）；商务舱 2 x 70 lb（32 kg）',
+    notes: 'Economy Lite 不含免费托运行李；Choice 与 Flex 免费含 1 件 23 kg 托运及 8 kg 随身行李。'
+  },
+  cebupacific: {
+    personalLimit: '13.8 x 7.9 x 7.9 in（35 x 20 x 20 cm）— 放入座椅下方的小手袋或电脑包',
+    carryOnLimit: '22 x 14 x 9 in（56 x 36 x 23 cm）',
+    checkedLimit: '单件外箱上限 99 x 99 x 99 cm；预购 CEB Baggage 20 / 24 / 32 kg 档位（GO Basic 不含托运）',
+    carryOnWeightLimit: 'Cebu Pacific（5J）喷气客机客舱合并限重 22 lb（10 kg）（Cebgo DG 支线机 7 kg）',
+    checkedWeightLimit: 'GO Basic：0 kg；GO Easy / GO Flexi 含 20 kg 预购托运；单件上限 70 lb（32 kg）',
+    notes: '马尼拉/宿务低成本航司；GO Basic 含随身 + 个人物品（合并 10 kg），托运须另外预购或选 GO Easy/Flexi。'
+  },
+  norwegian: {
+    personalLimit: '15.7 x 11.8 x 7.9 in（40 x 30 x 20 cm）— 所有票价均免费含座椅下方小包',
+    carryOnLimit: '21.7 x 15.7 x 9 in（55 x 40 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（上限 250 x 79 x 112 cm），LowFare+ 50 lb（23 kg）（Flex 2 x 23 kg；LowFare 0 件）',
+    carryOnWeightLimit: 'LowFare / LowFare+ 客舱合并限重 22 lb（10 kg，LowFare 不含头顶行李）；Flex 33 lb（15 kg）',
+    checkedWeightLimit: 'LowFare：0；LowFare+：1 x 50 lb（23 kg）；Flex：2 x 50 lb（23 kg）— 付费超重上限 32 kg',
+    notes: 'LowFare 仅含座椅下方小包（40 x 30 x 20 cm）；LowFare+ 与 Flex 包含头顶随身行李与 23 kg 托运。'
+  },
+  brussels: {
+    personalLimit: '15.7 x 11.8 x 5.9 in（40 x 30 x 15 cm）— 放入前排座椅下方的小包',
+    carryOnLimit: '21.7 x 15.7 x 9 in（55 x 40 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Economy Classic 与 Flex 50 lb（23 kg）（Light/Basic 0 件）',
+    carryOnWeightLimit: '经济舱 17.6 lb（8 kg，1 件；欧洲 Basic 不含头顶随身行李）；商务舱 2 x 8 kg',
+    checkedWeightLimit: 'Classic/Flex 50 lb（23 kg，Light/Basic：0 件）；商务舱 2 x 70 lb（32 kg）',
+    notes: '布鲁塞尔（BRU）汉莎集团枢纽；欧洲 Basic 不含头顶行李，Classic 与 Flex 含 1 件 23 kg 托运。'
+  },
+  aegean: {
+    personalLimit: '1 件小型座椅下方个人物品（手袋或轻薄电脑包；Light 票价客舱仅限携带 1 件）',
+    carryOnLimit: '22 x 17.7 x 9.8 in（空客 56 x 45 x 25 cm；Olympic Air 55 x 40 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），ComfortFlex 50 lb（23 kg）（Light 与 Flex 不含托运）',
+    carryOnWeightLimit: '经济舱 17.6 lb（8 kg）（Light 仅限 1 件头顶或 1 件个人物品二选一；Flex/ComfortFlex 两者皆含）',
+    checkedWeightLimit: 'ComfortFlex 50 lb（23 kg，Light/Flex：0 件）；商务舱 2 x 70 lb（32 kg）',
+    notes: '希腊星空联盟航司；Light 客舱仅可携带 1 件（头顶箱或座椅小包二选一），ComfortFlex 含 1 件 23 kg 托运。'
+  },
+  pegasus: {
+    personalLimit: '15.7 x 11.8 x 5.9 in（40 x 30 x 15 cm），限重 6.6 lb（3 kg）— 所有票价免费含座椅下方小包',
+    carryOnLimit: '21.7 x 15.7 x 9 in（55 x 40 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Saver / Saver Plus / Comfort Flex 44 lb（20 kg）（Light：0）',
+    carryOnWeightLimit: '头顶随身行李 17.6 lb（8 kg）（Saver+ 已含；Light 票价不含头顶随身行李）',
+    checkedWeightLimit: 'Light：0；Saver / Saver Plus / Comfort Flex：国际 44 lb（20 kg）（土耳其国内 15–20 kg；上限 32 kg）',
+    notes: '伊斯坦布尔（SAW）低成本航司；Light 仅免费含 40 x 30 x 15 cm（3 kg）座椅下方小包。'
+  },
+  flydubai: {
+    personalLimit: '13 x 9.8 x 7.9 in（33 x 25 x 20 cm）— 放入座椅下方的手袋或电脑包',
+    carryOnLimit: '21.7 x 15 x 7.9 in（55 x 38 x 20 cm）',
+    checkedLimit: '29.5 x 21.7 x 13.8 in（75 x 55 x 35 cm），计重制 20–40 kg（Lite：0 kg；单件上限 32 kg）',
+    carryOnWeightLimit: '经济舱合并限重 15.4 lb（7 kg）（商务舱 2 件合计上限 14 kg）',
+    checkedWeightLimit: 'Lite：0 kg；Value：20 kg（部分航线 30 kg）；Flex：30 kg；商务舱：40 kg（单件上限 32 kg）',
+    notes: '迪拜（DXB）计重制航司；Lite 不含托运，Value 与 Flex 含 20–30 kg 托运额度。'
+  },
+  airarabia: {
+    personalLimit: '13 x 9.8 x 7.9 in（33 x 25 x 20 cm），限重 6.6 lb（3 kg）— 小手袋或轻薄电脑包',
+    carryOnLimit: '21.7 x 15.7 x 7.9 in（55 x 40 x 20 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Value/Ultimate 计重制 20–40 kg（Basic：0 kg；单件上限 32 kg）',
+    carryOnWeightLimit: '客舱合并限重 22 lb（10 kg）（头顶随身行李 7 kg + 座椅下方包 3 kg）',
+    checkedWeightLimit: 'Basic：0 kg；Value：预购 20 kg 档位；Ultimate：30–40 kg（单件上限 32 kg）',
+    notes: '阿联酋低成本航司，客舱合并限重 10 kg（7 kg + 3 kg）；Basic 不含免费托运行李。'
+  },
+  gulfair: {
+    personalLimit: '1 件小型个人物品（手袋、电脑内胆包或免税袋），放入座椅下方',
+    carryOnLimit: '17.7 x 15.7 x 11.8 in（45 x 40 x 30 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Economy Light 50 lb（23 kg，1 件）/ Smart & Flex（2 件）',
+    carryOnWeightLimit: '经济舱 13.2 lb（6 kg，1 件）；Falcon Gold 商务舱 20 lb（9 kg）随身箱 + 西装袋',
+    checkedWeightLimit: '经济舱 50 lb（23 kg，Light 1 件；Smart/Flex 2 件）；Falcon Gold 商务舱 2 x 70 lb（32 kg）',
+    notes: '巴林（BAH）航司，经济舱随身尺寸较为紧凑（45 x 40 x 30 cm / 6 kg），干线票价含 1–2 件 23 kg 托运。'
+  },
+  zipair: {
+    personalLimit: '13.8 x 9.8 x 7.9 in（35 x 25 x 20 cm）— 免费放入座椅下方的手袋或电脑包',
+    carryOnLimit: '15.7 x 9.8 x 7.9 in（40 x 25 x 20 cm）',
+    checkedLimit: '三边之和 80 线性英寸（203 cm），付费托运单件上限 66 lb（30 kg）（Standard 不含托运）',
+    carryOnWeightLimit: '客舱免费合并限重 15.4 lb（7 kg）（起飞 >24h 线上可升级至 12 kg 或 15 kg）',
+    checkedWeightLimit: 'Standard / Flex Biz：0 件免费（按件付费上限 66 lb / 30 kg）；Value 套餐含 1 x 30 kg',
+    notes: '日航旗下东京成田（NRT）长途低成本航司；Standard 仅含 7 kg 客舱行李，Value 套餐含 1 件 30 kg 托运。'
+  },
+  jetstar: {
+    personalLimit: '1 件小型座椅下方物品（手袋或小随身袋；新尺寸测量框将于 2027 年 2 月起实行）',
+    carryOnLimit: '22 x 14 x 9 in（56 x 36 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm）/ 单件上限 70 lb（32 kg）；计重制 15–40 kg（Starter：0 kg）',
+    carryOnWeightLimit: 'Starter/Plus/Max 合并限重 15.4 lb（7 kg）（可选购 +7 kg 升级；商务舱 2 件合计 14 kg）',
+    checkedWeightLimit: 'Starter：0 kg；Starter Plus：20 kg；Starter Max / 商务舱：30 kg（单件上限 32 kg）',
+    notes: '澳洲航空旗下低成本航司，登机口严格称重 7 kg 合并随身行李（2027 年 2 月 2 日起实行 40 x 30 x 20 cm 座椅下方框规则）。'
+  },
+  vueling: {
+    personalLimit: '15.7 x 11.8 x 7.9 in（40 x 30 x 20 cm）— 所有票价免费含座椅下方小包',
+    carryOnLimit: '21.7 x 15.7 x 7.9 in（55 x 40 x 20 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），44–55 lb（20–25 kg）重量档位（Fly Light 不含托运与头顶行李）',
+    carryOnWeightLimit: '头顶随身行李 22 lb（10 kg）（Fly / Optima / Fly Grande 已含；Fly Light 不含头顶行李）',
+    checkedWeightLimit: 'Fly Light：0；Fly / Optima：可选 25 kg；Fly Grande：含 1 x 25 kg（预购 15/20/25/30 kg 档位；上限 32 kg）',
+    notes: '巴塞罗那（BCN）IAG 旗下低成本航司；Fly Light 仅含 40 x 30 x 20 cm 座椅下方小包。'
+  },
+  condor: {
+    personalLimit: '15.7 x 11.8 x 5.9 in（40 x 30 x 15 cm）— 免费放入前排座椅下方的小包',
+    carryOnLimit: '21.6 x 15.7 x 9 in（55 x 40 x 23 cm）',
+    checkedLimit: '三边之和 62 线性英寸（158 cm），Economy Classic 欧洲线 44 lb（20 kg）/ 长途线 50 lb（23 kg）（Light：0）',
+    carryOnWeightLimit: '经济舱合并限重 17.6 lb（8 kg）（商务舱 35.2 lb / 16 kg；Economy Zero 不含头顶行李）',
+    checkedWeightLimit: 'Economy Light/Zero：0；Classic 与 Flex：1 x 44 lb（20 kg）欧洲 / 50 lb（23 kg）长途；商务舱：2 x 32 kg',
+    notes: '法兰克福（FRA）休闲航司；Economy Light 含随身 + 个人物品（合并 8 kg）但不含免费托运，Classic 含 1 件托运。'
   }
 };
 
@@ -1349,6 +1636,108 @@ const AIRLINE_FEES_ZH: Record<string, ZhFeeText> = {
     firstCheckedUsdNote: '首件免费（印度国内 Saver 15 kg / 国际 20–30 kg）',
     secondCheckedUsdNote: '约 ~$22 USD（₹1,800 预付增重/额外件）',
     feeNotes: '计重制航司：印度国内 Saver / Flexi 免费含 15 kg 托运（Super 6E 25 kg；Lite 0 kg）；国际航线含 20–30 kg。超重按 ₹500–₹600/kg 计费（约 ₹3,000 每 5 kg）。'
+  },
+  airasia: {
+    usdEquivalentNote: '约 ~$31 USD（预购 20 kg 档位）/ ~$62 USD（加购重量）',
+    firstCheckedUsdNote: '约 ~$31 USD（国际线预购 20 kg 约 RM 140；Low Fare 不含托运）',
+    secondCheckedUsdNote: '约 ~$62 USD（额外预购行李/重量约 RM 280）',
+    feeNotes: 'Low Fare 仅含 7 kg 合并随身行李与个人物品，不含免费托运（国际线预购 20 kg 约 RM 140 起，国内约 RM 45–60；Value Pack 含 20 kg）。机场超重按公斤计费。'
+  },
+  thaiairways: {
+    feeNotes: 'Economy Saver / Standard 在区域及欧洲–泰国线免费含 23 kg（50 lb）计重额度，往返美加线免费含 2 x 23 kg。Flexi 含 30–35 kg；Royal Silk 商务舱含 2 x 32 kg。'
+  },
+  malaysiaairlines: {
+    feeNotes: '国际线计重制：Economy Lite 含 10 kg、Basic 含 20–25 kg、Flex 含 35 kg（商务舱 40 kg；美洲航线计件制 2 x 23 kg）。国际额外分区行李费约 $280 USD；每 5 kg 超重约 $83 USD 起。'
+  },
+  egyptair: {
+    feeNotes: '干线经济舱免费含 1 件 23 kg 托运行李（北美/跨大西洋航线免费含 2 x 23 kg）+ 8 kg 随身行李。额外加件欧洲约 $135 USD / 北美约 $200 USD；24–32 kg 超重欧洲 +$75 / 北美 +$100 USD。'
+  },
+  royalairmaroc: {
+    usdEquivalentNote: 'Classic 首件免费（北美免费 2 件）/ 欧洲第 2 件约 ~$109 USD',
+    firstCheckedUsdNote: 'Economy Classic 首件免费（Essential：欧洲线上 €66 / 长途 €150）',
+    secondCheckedUsdNote: '约 ~$109 USD（欧洲 €100 / 长途 €150）',
+    feeNotes: 'Economy Classic 免费含 1 件 23 kg 托运（北美/跨大西洋含 2 x 23 kg）+ 10 kg 随身行李。Economy Essential 不含托运（欧洲线上 €66 / 机场 €100；长途 €150）。24–32 kg 超重 +€75。'
+  },
+  saudia: {
+    feeNotes: 'Guest Standard 与 Flex 免费含 1–2 件 23 kg 托运（美加航线 2 x 23 kg）+ 7 kg 随身行李。部分特惠 Guest Basic 不含托运（预购额外件约 $90 USD；商务舱含 2 x 32 kg）。'
+  },
+  airnewzealand: {
+    usdEquivalentNote: 'Seat+Bag / Standard 首件免费 / 国际第 2 件约 ~$93 USD',
+    firstCheckedUsdNote: 'Seat+Bag 与 Standard 首件免费（Seat 仅随身票首件 CA$70）',
+    secondCheckedUsdNote: '约 ~$93 USD（加拿大–新西兰/澳洲第 2 件 CA$125）',
+    feeNotes: '加拿大/跨太平洋 Seat+Bag 与 Economy Standard 免费含 1 件 23 kg 托运 + 7 kg 随身行李（Seat 仅手提票首件托运 CA$70）。第 2 件线上 CA$125；24–32 kg 超重 +CA$125。'
+  },
+  virginaustralia: {
+    usdEquivalentNote: 'Choice / Flex 首件免费 / 第 2 件约 ~$36 USD',
+    firstCheckedUsdNote: 'Choice 与 Flex 首件免费（Lite 票：预付 AUD $55）',
+    secondCheckedUsdNote: '约 ~$36 USD（国内预付 AUD $55 / 机场 AUD $110+）',
+    feeNotes: 'Economy Choice 与 Flex 免费含 1 件 23 kg 托运 + 8 kg 随身行李。Economy Lite 不含托运（澳洲国内预付 AUD $55，机场更贵）。24–32 kg 超重国内 +AUD $65 / 国际 +AUD $110。'
+  },
+  cebupacific: {
+    usdEquivalentNote: '约 ~$13 USD（国内预购 20 kg）/ ~$26 USD（额外 20 kg）',
+    firstCheckedUsdNote: '约 ~$13 USD（国内预购 20 kg ₱770 起 / 国际约 ₱2,500；GO Basic 为 0）',
+    secondCheckedUsdNote: '约 ~$26 USD（额外预购重量/件约 ₱1,540）',
+    feeNotes: 'GO Basic 含 10 kg 合并随身与个人物品，不含免费托运（菲律宾国内预购 20 kg ₱770 起，国际约 ₱2,500+）。GO Easy 与 GO Flexi 含 20 kg 托运。'
+  },
+  norwegian: {
+    usdEquivalentNote: '约 ~$14 USD（头顶随身箱）/ ~$23 USD（LowFare 首件托运）',
+    firstCheckedUsdNote: '约 ~$23 USD（LowFare 线上 23 kg €21 起；LowFare+ 与 Flex €0）',
+    secondCheckedUsdNote: '约 ~$35 USD（线上 23 kg €32 起；Flex €0）',
+    feeNotes: 'LowFare 仅含座椅下方小包（40 x 30 x 20 cm）；加购头顶行李线上约 €13 起，首件 23 kg 托运线上约 €21 起。LowFare+ 含随身箱 + 1 x 23 kg；Flex 含 2 x 23 kg。'
+  },
+  brussels: {
+    usdEquivalentNote: 'Classic / Flex 首件免费 / 第 2 件约 ~$87 USD',
+    firstCheckedUsdNote: 'Classic 与 Flex 首件免费（Light/Basic：欧洲线上 €35 / 长途 €70）',
+    secondCheckedUsdNote: '约 ~$87 USD（第 2 件托运 €80）',
+    feeNotes: 'Economy Classic 与 Flex 免费含 1 件 23 kg 托运 + 8 kg 随身行李。Economy Light 不含托运（欧洲线上 €35 / 长途 €70）；欧洲 Basic 也不含头顶随身行李（登机口罚款 €60）。'
+  },
+  aegean: {
+    usdEquivalentNote: '约 ~$33 USD（Flex/Light 线上首件）/ ~$65 USD（第 2 件）',
+    firstCheckedUsdNote: '约 ~$33 USD（Flex/Light 线上 €30 起；ComfortFlex €0）',
+    secondCheckedUsdNote: '约 ~$65 USD（加购 23 kg 托运 €60）',
+    feeNotes: 'Flex 含 1 件 8 kg 头顶随身行李 + 1 件个人物品（0 免费托运，线上均值 €30+）。Light 客舱仅可带 1 件总行李（头顶或座椅下方二选一）。ComfortFlex 免 1 件 23 kg；商务舱含 2 x 32 kg。'
+  },
+  pegasus: {
+    usdEquivalentNote: '约 ~$16 USD（Light 国际预购 20 kg）/ ~$55 USD 登机口随身罚款',
+    firstCheckedUsdNote: '约 ~$16 USD（Light 国际预购 20 kg €15 起；Saver / Saver+ €0）',
+    secondCheckedUsdNote: '约 ~$38 USD（额外托运额度 €35 起）',
+    feeNotes: 'Light 仅含 40 x 30 x 15 cm（3 kg）座椅下方小包（未购买头顶随身额度至登机口罚 €50）。Saver、Saver Plus 与 Comfort Flex 含 20 kg 国际托运 + 8 kg 头顶随身行李。'
+  },
+  flydubai: {
+    usdEquivalentNote: 'Value / Flex 首件免费（20–30 kg）/ 额外重量约 ~$54 USD',
+    firstCheckedUsdNote: 'Value（20 kg）与 Flex（30 kg）已含；Lite 不含托运（约 AED 200 起）',
+    secondCheckedUsdNote: '约 ~$54 USD（预购额外行李/重量约 AED 200）',
+    feeNotes: '计重制航司：Value 含 20 kg（部分航线 30 kg）、Flex 含 30 kg 免费托运 + 7 kg 合并随身行李。Lite 仅含 7 kg 随身（托运预购约 AED 200 起）。商务舱含 40 kg。'
+  },
+  airarabia: {
+    usdEquivalentNote: '约 ~$27 USD（Basic 预购 20 kg）/ ~$54 USD（加购重量）',
+    firstCheckedUsdNote: '约 ~$27 USD（Basic 20 kg 档位 AED 100 起；Value/Ultimate AED 0）',
+    secondCheckedUsdNote: '约 ~$54 USD（额外预购 20 kg 约 AED 200）',
+    feeNotes: 'Basic 含 10 kg 合并客舱行李（7 kg 头顶 + 3 kg 座椅下方），不含免费托运（20 kg 加购约 AED 100+）。Value 含 20 kg；Ultimate 含 30–40 kg。'
+  },
+  gulfair: {
+    feeNotes: 'Economy Light 免费含 1 件 23 kg 托运 + 6 kg 紧凑型随身行李（45 x 40 x 30 cm）；Economy Smart 与 Flex 免费含 2 件 23 kg。加购额外件预付 $130 USD（机场 $165）；Falcon Gold 商务舱含 2 x 32 kg。'
+  },
+  zipair: {
+    feeNotes: 'Standard 仅免费含 7 kg 合并客舱行李（40 x 25 x 20 cm + 35 x 25 x 20 cm；线上可升级至 15 kg）。单件上限 30 kg（66 lb）托运区域线约 $38 USD 起 / 跨太平洋线约 $60+ USD 起；Value 套餐含 1 件 30 kg。'
+  },
+  jetstar: {
+    usdEquivalentNote: '约 ~$20 USD（Starter 澳洲国内 15 kg）/ ~$40 USD 加购档位',
+    firstCheckedUsdNote: '约 ~$20 USD（Starter 预购 AUD $30 起；Plus / Max AUD $0）',
+    secondCheckedUsdNote: '约 ~$40 USD（加购重量/件 AUD $60）',
+    feeNotes: 'Starter 仅含严格的 7 kg 合并随身行李（0 免费托运；澳洲国内 15–20 kg 线上 AUD $30 起，机场更贵）。Starter Plus 含 20 kg；Starter Max 与商务舱含 30 kg。'
+  },
+  vueling: {
+    usdEquivalentNote: '约 ~$27 USD（头顶随身箱）/ ~$33 USD（Fly Light 首件托运）',
+    firstCheckedUsdNote: '约 ~$33 USD（Fly Light/Optima 线上 20 kg 均值 €30；Fly Grande €0）',
+    secondCheckedUsdNote: '约 ~$49 USD（额外托运 €45）',
+    feeNotes: 'Fly Light 仅含 40 x 30 x 20 cm 座椅下方小包（10 kg 头顶箱 €10–€59 / 均值约 €25；20 kg 托运 €14–€96 / 均值约 €30）。Optima 含随身或托运；Fly Grande 两者皆含。'
+  },
+  condor: {
+    usdEquivalentNote: 'Classic / Flex 首件免费 / 第 2 件约 ~$109 USD',
+    firstCheckedUsdNote: 'Economy Classic 与 Flex 首件免费（Light：欧洲 €75 / 长途 €100）',
+    secondCheckedUsdNote: '约 ~$109 USD（第 2 件托运 €100）',
+    feeNotes: 'Economy Classic 与 Flex 免费含 1 件托运（欧洲 20 kg / 长途 23 kg）+ 8 kg 合并客舱行李。Economy Light 含随身与个人物品但不含免费托运（欧洲 €75 / 长途 €100）。商务舱含 2 x 32 kg。'
   }
 };
 
@@ -1537,7 +1926,11 @@ export function translateCarryOnRestrictionNoticeZh(s?: string): string | undefi
     .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead trolley bag requires Priority fee \(€15–€25\)\./i, '仅限小型个人包袋（40 x 30 x 20 cm）；头顶拉杆箱需另购 Priority 优先权（€15–€25）。')
     .replace(/Intra-Europe Saver allows under-seat personal item free; 10 kg overhead cabin bag costs €9\.99 online \(€35 at gate\)\./i, '欧洲区内 Saver 免费含座椅下方个人物品；10 kg 头顶行李线上 €9.99（登机口 €35）。')
     .replace(/LATAM Basic fares permit a free under-seat personal item only \(no overhead carry-on\)\./i, 'LATAM Basic 票价仅免费包含 1 件座椅下方个人物品（不含头顶随身行李）。')
-    .replace(/Avianca Basic & Light fares include an under-seat personal item only \(overhead carry-on requires fee or Classic\+\)\./i, 'Avianca Basic 与 Light 票价仅含座椅下方个人物品（头顶随身行李需另付费或选 Classic+）。');
+    .replace(/Avianca Basic & Light fares include an under-seat personal item only \(overhead carry-on requires fee or Classic\+\)\./i, 'Avianca Basic 与 Light 票价仅含座椅下方个人物品（头顶随身行李需另付费或选 Classic+）。')
+    .replace(/Small under-seat bag ONLY \(40 x 30 x 20 cm\)\. Overhead cabin bag costs ~€13\+ online\./i, '仅限座椅下方小包（40 x 30 x 20 cm）；头顶随身箱线上约 €13 起。')
+    .replace(/Intra-Europe Basic includes under-seat personal item only \(40 x 30 x 15 cm\); €60 gate fee for overhead bag\./i, '欧洲区内 Basic 仅含座椅下方个人物品（40 x 30 x 15 cm）；带至登机口加收 €60。')
+    .replace(/Pegasus Light allows 1 under-seat bag ONLY \(40 x 30 x 15 cm, 3 kg\)\. €50 gate fee for unbooked overhead bag\./i, 'Pegasus Light 仅限 1 件座椅下方小包（40 x 30 x 15 cm，3 kg）；未加购头顶行李至登机口罚 €50。')
+    .replace(/Fly Light includes 1 under-seat bag ONLY \(40 x 30 x 20 cm\)\. Overhead 10 kg cabin bag costs ~€10–€59 \(€25 avg\) online\./i, 'Fly Light 仅含 1 件座椅下方小包（40 x 30 x 20 cm）；10 kg 头顶随身箱线上约 €10–€59（均值 €25）。');
 }
 
 export const FARE_FAMILY_NAME_MAP_ZH: Record<string, string> = {
@@ -1642,6 +2035,56 @@ export const FARE_FAMILY_NAME_MAP_ZH: Record<string, string> = {
   'Discount Fare': 'Discount 折扣票',
   'Saver / Flexi Plus (15 kg Domestic / 20–30 kg Intl)': 'Saver / Flexi Plus（国内 15 kg / 国际 20–30 kg）',
   'Lite Fare (Cabin Bag Only)': 'Lite 票（仅随身行李）',
+  'Low Fare (Unbundled)': 'Low Fare（无捆绑基础票）',
+  'Value Pack (20 kg Included)': 'Value Pack 套餐（含 20 kg 托运）',
+  'Premium Flex / Flatbed': 'Premium Flex / 豪华平躺舱',
+  'Economy Saver / Standard': 'Economy Saver / Standard',
+  'Economy Flexi / Full Flex': 'Economy Flexi / Full Flex',
+  'Royal Silk Business': 'Royal Silk 皇家丝绸商务舱',
+  'Economy Basic / Value (20–25 kg)': 'Economy Basic / Value（20–25 kg）',
+  'Economy Lite (10 kg Checked)': 'Economy Lite（含 10 kg 托运）',
+  'Economy Flex (35 kg)': 'Economy Flex（35 kg）',
+  'Business Class (40 kg / 2 x 32 kg)': '商务舱（40 kg / 2 x 32 kg）',
+  'Economy Essential (Carry-On Only)': 'Economy Essential（仅限随身行李）',
+  'Guest Standard / Flex': 'Guest Standard / Flex',
+  'Guest Basic (Promo / Select Routes)': 'Guest Basic（特惠/部分航线）',
+  'Seat+Bag / Economy Standard': 'Seat+Bag / Economy Standard',
+  'Seat (Carry-On Only)': 'Seat（仅限随身行李）',
+  'TheWorks / FlexiTime': 'TheWorks / FlexiTime',
+  'Premium Economy / Business Premier': '豪华经济舱 / Business Premier',
+  'Economy Choice / Flex': 'Economy Choice / Flex',
+  'Economy Lite (Carry-On Only)': 'Economy Lite（仅限随身行李）',
+  'GO Basic (Unbundled)': 'GO Basic（无捆绑基础票）',
+  'GO Easy / GO Flexi (20 kg Included)': 'GO Easy / GO Flexi（含 20 kg 托运）',
+  'LowFare (Under-Seat Only)': 'LowFare（仅限座椅下方小包）',
+  'LowFare+ (Cabin + 23 kg Checked)': 'LowFare+（随身 + 23 kg 托运）',
+  'Flex (2 x 23 kg Checked)': 'Flex（含 2 x 23 kg 托运）',
+  'Economy Classic / Flex': 'Economy Classic / Flex',
+  'Economy Light (Carry-On Only)': 'Economy Light（仅限随身行李）',
+  'Economy Basic (Europe Personal Item Only)': 'Economy Basic（欧洲仅限个人物品）',
+  'Economy Light (1 Cabin Piece Total)': 'Economy Light（客舱限带 1 件总计）',
+  'Economy ComfortFlex': 'Economy ComfortFlex',
+  'Light Fare (Under-Seat Only)': 'Light 票（仅限座椅下方小包）',
+  'Saver / Saver Plus': 'Saver / Saver Plus',
+  'Comfort Flex': 'Comfort Flex',
+  'Economy Value (20 kg)': 'Economy Value（20 kg）',
+  'Economy Flex (30 kg)': 'Economy Flex（30 kg）',
+  'Business Class (40 kg)': '商务舱（40 kg）',
+  'Basic Fare (10 kg Cabin Only)': 'Basic 票（仅 10 kg 客舱行李）',
+  'Value Fare (20 kg Included)': 'Value 票（含 20 kg 托运）',
+  'Ultimate Fare (30–40 kg)': 'Ultimate 票（30–40 kg）',
+  'Economy Light (1 Free Bag)': 'Economy Light（免费 1 件）',
+  'Economy Smart / Flex (2 Free Bags)': 'Economy Smart / Flex（免费 2 件）',
+  'Falcon Gold Business': 'Falcon Gold 商务舱',
+  'Standard (7 kg Cabin Only)': 'Standard（仅 7 kg 客舱行李）',
+  'Value Package (1 x 30 kg Included)': 'Value 套餐（含 1 x 30 kg 托运）',
+  'Flex Biz (15 kg Cabin + Lounge/Seat)': 'Flex Biz（15 kg 客舱 + 贵宾室/选座）',
+  'Starter (7 kg Carry-On Only)': 'Starter（仅 7 kg 随身行李）',
+  'Starter Plus (20 kg Included)': 'Starter Plus（含 20 kg 托运）',
+  'Starter Max / Business (30 kg)': 'Starter Max / 商务舱（30 kg）',
+  'Fly Light (Under-Seat Only)': 'Fly Light（仅限座椅下方小包）',
+  'Fly / Optima': 'Fly / Optima',
+  'Fly Grande (Cabin + 25 kg Checked)': 'Fly Grande（随身 + 25 kg 托运）',
   'Standard / Published Policy': '航司标准公布政策'
 };
 

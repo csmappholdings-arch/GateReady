@@ -22,6 +22,11 @@ import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import { PLAN_DEFINITIONS_FR } from './appFr';
 import { STATIC_PAGES_ZH, HUB_PAGES_ZH } from './pagesZh';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from '../data/airlineGuidesData';
 
 export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   '/about': {
@@ -50,7 +55,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/how-it-works/',
     title: 'Comment ça fonctionne – Visite de l’application GateReady',
     description:
-      'Visite étape par étape : calcul du poids à vide (tare), règle 3-1-1 TSA / ACSTA, franchises de 55 compagnies actives (+1 archivée) et rappels.',
+      `Visite étape par étape : calcul du poids à vide (tare), règle 3-1-1 TSA / ACSTA, franchises de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée) et rappels.`,
     keywords:
       'comment fonctionne GateReady, guide préparation bagages, déduction poids à vide tare, gabarit bagage de cabine, règle TSA ACSTA, compte à rebours départ',
     heading: 'Comment fonctionne GateReady',
@@ -143,7 +148,7 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/changelog/',
     title: 'Journal des modifications – GateReady',
     description:
-      'Nouveautés de GateReady : mises à jour de la base des 56 fiches aériennes, correctifs produit et améliorations de conformité.',
+      `Nouveautés de GateReady : mises à jour de la base des ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches aériennes, correctifs produit et améliorations de conformité.`,
     keywords: 'journal modifications GateReady, nouveautés, mises à jour base bagages, notes de version',
     heading: 'Nouveautés dans GateReady',
     subheading: 'Journal continu des mises à jour produit, améliorations et révisions des données aériennes.',
@@ -172,9 +177,9 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker/',
-    title: 'Vérificateur bagage de cabine (55+1) | GateReady',
+    title: `Vérificateur bagage de cabine (${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
     description:
-      'Vérifiez dimensions en cabine, plafonds de poids, restrictions Base/UltraBasic et tare sur 55 compagnies aériennes actives (+1 archivée).',
+      `Vérifiez dimensions en cabine, plafonds de poids, restrictions Base/UltraBasic et tare sur ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} archivée).`,
     keywords:
       'vérificateur format bagage de cabine, poids limite cabine par compagnie, gabarit bagage de cabine, article personnel vs bagage de cabine',
     heading: 'Vérificateur de format et poids du bagage de cabine',
@@ -183,13 +188,13 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/personal-item-checker': {
     path: '/personal-item-checker/',
-    title: 'Vérificateur d’article personnel (55+1) | GateReady',
+    title: `Vérificateur d’article personnel (${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
     description:
-      'Vérifiez si votre sac à dos ou fourre-tout respecte les limites sous le siège sur 55 compagnies actives (+1 archivée) en po ou cm.',
+      `Vérifiez si votre sac à dos ou fourre-tout respecte les limites sous le siège sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée) en po ou cm.`,
     keywords:
       'vérificateur article personnel, dimensions sac sous le siège, taille article personnel Flair, WestJet UltraBasic sac personnel, Air Transat article personnel',
-    heading: 'Vérificateur de taille d’article personnel (55 actives · 1 archivée)',
-    subheading: 'Vérifiez les limites L × l × H publiées sous le siège en pouces ou centimètres pour 55 compagnies actives (+1 archivée) avant d’embarquer.',
+    heading: `Vérificateur de taille d’article personnel (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`,
+    subheading: `Vérifiez les limites L × l × H publiées sous le siège en pouces ou centimètres pour ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée) avant d’embarquer.`,
     schemaType: 'WebApplication'
   },
   '/packing-list-7-day': {
@@ -243,7 +248,7 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/',
     title: 'GateReady.ca – Préparez vos bagages, évitez les frais',
     description:
-      'Vérifiez les franchises de 55 compagnies aériennes actives (+1 archivée), calculez le poids à vide (tare) et estimez vos frais avant de partir.',
+      `Vérifiez les franchises de ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} archivée), calculez le poids à vide (tare) et estimez vos frais avant de partir.`,
     keywords:
       'franchise de bagages, bagage de cabine dimensions, frais de bagages compagnie aérienne, calculateur poids valise, liste de vérification des bagages, éviter supplément excédent de poids',
     heading: 'Préparez vos bagages intelligemment. Voyagez prêt. Évitez les frais surprises.',
@@ -252,24 +257,24 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
   },
   '/airlines': {
     path: '/airlines/',
-    title: 'Guides franchises bagages (55 actives +1) | GateReady',
+    title: `Guides franchises bagages (${ACTIVE_AIRLINE_COUNT} actives +${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
     description:
-      'Gabarits de cabine publiés, limites de poids et tableaux de frais enregistrés pour 55 compagnies aériennes actives (+1 fiche archivée).',
+      `Gabarits de cabine publiés, limites de poids et tableaux de frais enregistrés pour ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée).`,
     keywords:
       'franchise bagages compagnies aériennes, format bagage cabine par compagnie, frais bagage enregistré, limites bagages 2026',
-    heading: 'Répertoire des franchises et frais de bagages (55 actives · 1 archivée)',
-    subheading: 'Gabarits de cabine publiés, limites de poids et frais de bagages pour 55 transporteurs actifs (+1 fiche archivée).',
+    heading: `Répertoire des franchises et frais de bagages (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`,
+    subheading: `Gabarits de cabine publiés, limites de poids et frais de bagages pour ${ACTIVE_AIRLINE_COUNT} transporteurs actifs (+${ARCHIVED_AIRLINE_COUNT} fiche archivée).`,
     schemaType: 'CollectionPage'
   },
   '/baggage-fee-calculator': {
     path: '/baggage-fee-calculator/',
-    title: 'Calculateur de frais de bagages (55 actives) | GateReady',
+    title: `Calculateur de frais de bagages (${ACTIVE_AIRLINE_COUNT} actives) | GateReady`,
     description:
-      'Calculateur gratuit de frais de bagages, sans compte requis : comparez bagage enregistré, cabine et surpoids sur 55 compagnies actives.',
+      `Calculateur gratuit de frais de bagages, sans compte requis : comparez bagage enregistré, cabine et surpoids sur ${ACTIVE_AIRLINE_COUNT} compagnies actives.`,
     keywords:
       'calculateur frais de bagages, frais bagage compagnie aérienne, estimer frais bagage enregistré, supplément excédent de poids, familles tarifaires',
     heading: 'Calculateur de frais de bagages aériens',
-    subheading: 'Calculateur gratuit — estimez les frais de bagage enregistré et de cabine sur 55 compagnies actives (+1 fiche archivée) avant d’arriver à l’aéroport.',
+    subheading: `Calculateur gratuit — estimez les frais de bagage enregistré et de cabine sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée) avant d’arriver à l’aéroport.`,
     schemaType: 'WebApplication'
   },
   '/tare-weight': {
@@ -296,8 +301,8 @@ export const HUB_PAGES_FR: Record<string, StaticPageMeta> = {
     path: '/requirements/',
     title: 'Carrefour des exigences de voyage — GateReady',
     description:
-      'Consultez immédiatement les frais de bagages publiés pour 55 compagnies actives (+1 archivée) et les règles de validité du passeport.',
-    keywords: 'carrefour exigences voyage, calculateur frais bagages, validité passeport, 55 compagnies aériennes actives',
+      `Consultez immédiatement les frais de bagages publiés pour ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée) et les règles de validité du passeport.`,
+    keywords: `carrefour exigences voyage, calculateur frais bagages, validité passeport, ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives`,
     heading: 'Frais de bagages par compagnie, franchises et exigences d’entrée',
     subheading: 'Consultez les barèmes de bagages publiés et les règles de passeport avant de créer votre voyage.',
     schemaType: 'CollectionPage'
@@ -351,8 +356,8 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
             <p class="text-xs text-slate-600 mt-1">Évalue les liquides et aliments non solides selon les règles du pays de départ (TSA É.-U. ≤ 3,4 oz liq. / 100 mL dans 1 sac refermable de 1 pinte ; ACSTA Canada ≤ 100 mL / 100 g dans 1 sac refermable de 1 L). La décision finale appartient aux agents au point de contrôle.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">Base de référence de 56 fiches (55 actives · 1 archivée)</h3>
-            <p class="text-xs text-slate-600 mt-1">Dimensions des gabarits de cabine (po et cm) et plafonds enregistrés précalibrés pour 55 grands transporteurs actifs (Air Canada, WestJet, Porter, Delta, United, British Airways) plus 1 fiche historique archivée (Spirit Airlines, vols cessés le 2 mai 2026).</p>
+            <h3 class="font-bold text-slate-900">Base de référence de ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)</h3>
+            <p class="text-xs text-slate-600 mt-1">Dimensions des gabarits de cabine (po et cm) et plafonds enregistrés précalibrés pour ${ACTIVE_AIRLINE_COUNT} grands transporteurs actifs (Air Canada, WestJet, Porter, Delta, United, British Airways) plus ${ARCHIVED_AIRLINE_COUNT} fiche historique archivée (Spirit Airlines, vols cessés le 2 mai 2026).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Suivi de l’indice de préparation avant le départ</h3>
@@ -497,7 +502,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Estimations de planification et autorité des transporteurs</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications TSA (É.-U.) / ACSTA (Canada) sont des estimations tirées de tableaux tarifaires publiés et de guides publics de sûreté. Notre répertoire comprend <strong>56 fiches de politiques aériennes couvrant 55 transporteurs actifs ainsi que 1 guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026)</strong>, conservé à titre de référence uniquement. Les compagnies modifient fréquemment leurs franchises, frais tarifaires et règles de partage de code sans préavis, et les agents de sûreté aéroportuaire (TSA, ACSTA et autorités internationales) détiennent l’autorité exclusive au contrôle. GateReady ne garantit ni le montant final des frais, ni l’acceptation à l’enregistrement, ni le passage au contrôle de sûreté ; vous demeurez seul responsable de vérifier les règles en vigueur avant le départ.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady est fourni strictement à titre d’outil personnel autonome de préparation des bagages, de modélisation du poids et de planification avant le départ. Les frais de bagages, dimensions des gabarits en cabine, plafonds de poids, déductions de poids à vide (tare), avis de validité de passeport et vérifications TSA (É.-U.) / ACSTA (Canada) sont des estimations tirées de tableaux tarifaires publiés et de guides publics de sûreté. Notre répertoire comprend <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs ainsi que ${ARCHIVED_AIRLINE_COUNT} guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026)</strong>, conservé à titre de référence uniquement. Les compagnies modifient fréquemment leurs franchises, frais tarifaires et règles de partage de code sans préavis, et les agents de sûreté aéroportuaire (TSA, ACSTA et autorités internationales) détiennent l’autorité exclusive au contrôle. GateReady ne garantit ni le montant final des frais, ni l’acceptation à l’enregistrement, ni le passage au contrôle de sûreté ; vous demeurez seul responsable de vérifier les règles en vigueur avant le départ.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Forfaits, abonnements, essai gratuit de 7 jours et remboursements</h3>
@@ -705,7 +710,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">2. Choisissez votre mode de transport et votre compagnie</h3>
-            <p class="text-xs text-slate-600 mt-1">Sélectionnez parmi 55 compagnies aériennes actives (+1 fiche archivée) et familles tarifaires pour charger les gabarits de cabine et plafonds de poids publiés.</p>
+            <p class="text-xs text-slate-600 mt-1">Sélectionnez parmi ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée) et familles tarifaires pour charger les gabarits de cabine et plafonds de poids publiés.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">3. Ajoutez vos bagages et réglez le poids à vide (tare)</h3>
@@ -736,7 +741,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Connaissez le poids de vos valises avant de partir.</h3>
-            <p class="text-xs text-slate-600 mt-1">Jauges Sécuritaire, Attention et Surpoids calibrées sur 55 barèmes aériens actifs (+1 archivé) avec déduction du poids à vide (tare).</p>
+            <p class="text-xs text-slate-600 mt-1">Jauges Sécuritaire, Attention et Surpoids calibrées sur ${ACTIVE_AIRLINE_COUNT} barèmes aériens actifs (+${ARCHIVED_AIRLINE_COUNT} archivé) avec déduction du poids à vide (tare).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Préparez vos valises avec confiance.</h3>
@@ -782,6 +787,14 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Journal des modifications GateReady</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-600">
+            <div class="font-bold text-purple-900 text-sm">18 décembre 2026 — Correctifs de suivi et expansion à 76 compagnies aériennes (56 → 76)</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>Ajout de 20 compagnies internationales (75 actives + 1 archivée) :</strong> Guides trilingues EN/FR/ZH, barèmes et 60 nouveaux calculateurs dédiés pour AirAsia, Thai Airways, Malaysia Airlines, EgyptAir, Royal Air Maroc, Saudia, Air New Zealand, Virgin Australia, Cebu Pacific, Norwegian, Brussels Airlines, Aegean Airlines, Pegasus Airlines, flydubai, Air Arabia, Gulf Air, ZIPAIR Tokyo, Jetstar Airways, Vueling et Condor (178 URL par langue / 534 au total ; 53 gabarits sous le siège vérifiés et 23 non publiés). <em>Scoot</em> et <em>Oman Air</em> ont été écartés de ce lot faute de grille tarifaire officielle uniforme sans estimation.</li>
+              <li><strong>Verdicts cabine incluse, « Enregistrer » connecté et changement de langue :</strong> Affiche la carte « Inclus dans ce tarif » dès qu’un bagage cabine est inclus (dont Air Transat Éco Standard avec 40 $ CAD en soute / +100 $ CAD excédent en note secondaire ; Flair Bundle, Flair Bare 39 $/49 $ CAD et Porter inchangés), maintient « Enregistrer dans un voyage » après connexion même si l’invite invité a été fermée, conserve les sélections du calculateur entre EN/FR/中文 et expose « Supprimer le compte et les données » dans le menu avatar et le tableau de bord.</li>
+              <li><strong>Barèmes Transatlantiques Porter et /llms.txt :</strong> Consigne officielle des frais Porter Transatlantique (<code>PorterClassic Basic</code> : 85 $ CAD 1er / 100 $ CAD 2e ; <code>PorterClassic Standard</code> : Inclus 0 $ 1er / 100 $ CAD 2e ; source : <a href="https://www.flyporter.com/en-ca/travel-information/baggage" class="underline font-semibold" rel="noopener noreferrer">flyporter.com</a>) et mise à jour de <code>/llms.txt</code> pour <code>/zh/</code> et les 76 compagnies.</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="font-bold text-slate-900 text-sm">17 décembre 2026 — Consolidation _redirects Cloudflare (aucun changement visible)</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
@@ -798,7 +811,7 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-400">
             <div class="font-bold text-purple-900 text-sm">15 décembre 2026 (Suivi) — Mention « Inclus dans ce tarif », déclenchement des CTA, paramètre ?airline= et UK ETA</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
-              <li><strong>Mention « Inclus dans ce tarif » et CTA après action :</strong> Affiche un badge positif sans frais inventés lorsque cabine et 1er bagage enregistré sont à 0 $ CA, attend une interaction avant de proposer l’essai aux visiteurs (tout en affichant « Enregistrer dans un voyage » aux comptes connectés) et préremplit compagnie, tarif, liaison et bagages via <code>/?action=new_trip</code>.</li>
+              <li><strong>Mention « Inclus dans ce tarif » et CTA après action :</strong> Affiche un badge positif sans frais inventés lorsque cabine et 1er bagage enregistré sont à 0 $ CA, attend une interaction avant de proposer l’essai aux visiteurs (l’affichage permanent d’« Enregistrer dans un voyage » pour les comptes connectés même après fermeture de l’invite invité ayant été rétabli le 18 décembre) et préremplit compagnie, tarif, liaison et bagages via <code>/?action=new_trip</code>.</li>
               <li><strong>Paramètre ?airline= et ergonomie 540 px :</strong> Résout <code>?airline=&lt;slug&gt;</code> sur <a href="/fr/baggage-fee-calculator/" class="underline font-semibold">/fr/baggage-fee-calculator/</a>, <a href="/fr/personal-item-checker/" class="underline font-semibold">/fr/personal-item-checker/</a> et <a href="/fr/outfit-calculator/" class="underline font-semibold">/fr/outfit-calculator/</a>, raccourcit les libellés de liaison sans troncature, ajoute un bouton accessible « + Ajouter un article » dans la barre d’outils et corrige l’espacement des compteurs d’articles.</li>
               <li><strong>UK ETA et jauges de poids logicielles :</strong> Ajout de <strong>UK ETA</strong> aux côtés d’ESTA, AVE et ETIAS dans <a href="/fr/entry-requirements/" class="underline font-semibold">/fr/entry-requirements/</a> et la liste des documents de voyage, et précision des jauges de poids logicielles.</li>
             </ul>

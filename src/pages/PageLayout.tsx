@@ -12,6 +12,7 @@ import {
 } from '../i18n/config';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getPageMetaForLang } from '../i18n/pagesFr';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 export function applySeoHead(
   meta: Pick<StaticPageMeta, 'path' | 'title' | 'description' | 'keywords' | 'heading' | 'subheading' | 'schemaType'> & {
@@ -132,8 +133,8 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
     ),
     description: pick(
       'Smart trip packing checklist, calibrated luggage weight scale, and airline baggage allowance guide.',
-      'Liste de vérification des bagages, balance avec tare et guide des franchises de 55 compagnies aériennes actives (+1 fiche archivée).',
-      '智能行李打包清单、空箱自重（皮重）扣除与 55 家在飞航空公司（+1 家已归档）行李额度指南。'
+      `Liste de vérification des bagages, balance avec tare et guide des franchises de ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée).`,
+      `智能行李打包清单、空箱自重（皮重）扣除与 ${ACTIVE_AIRLINE_COUNT} 家在飞航空公司（+${ARCHIVED_AIRLINE_COUNT} 家已归档）行李额度指南。`
     ),
     keywords: 'GateReady, baggage fees, travel packing',
     heading: pick('GateReady Information', 'Renseignements GateReady', 'GateReady 出行资讯'),

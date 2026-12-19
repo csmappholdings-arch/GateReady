@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { SocialLinks } from '../components/SocialLinks';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT, TOTAL_AIRLINE_POLICY_ENTRIES } from '../data/airlineGuidesData';
 
 export const AboutPage: React.FC = () => {
   const { isFr, isZh, pick, lPath } = useLanguage();
@@ -98,17 +99,17 @@ export const AboutPage: React.FC = () => {
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
               <span>
                 {pick(
-                  '56 Airline Policy Entries (55 Active · 1 Archived)',
-                  '56 fiches de politiques aériennes (55 actives · 1 archivée)',
-                  '56 条航司政策条目（55 家在飞 · 1 家已归档）'
+                  `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`,
+                  `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`,
+                  `${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策条目（${ACTIVE_AIRLINE_COUNT} 家在飞 · ${ARCHIVED_AIRLINE_COUNT} 家已归档）`
                 )}
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {pick(
-                'Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps across 56 airline policy entries covering 55 active carriers, plus one archived historical airline guide (Spirit Airlines, flight operations ceased May 2, 2026), including Air Canada, WestJet, Delta, United, and British Airways.',
-                'Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, vols cessés le 2 mai 2026), dont Air Canada, WestJet, Delta, United et British Airways.',
-                '预设 56 条航空公司政策条目中的随身行李尺寸（英寸与厘米）与托运行李限重，覆盖 55 家在飞航空公司及 1 份历史归档指南（Spirit Airlines，已于 2026年5月2日停飞），包含 Air Canada、WestJet、Delta、United 与 British Airways 等主要航司。'
+                `Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers, plus one archived historical airline guide (Spirit Airlines, flight operations ceased May 2, 2026), including Air Canada, WestJet, Delta, United, and British Airways.`,
+                `Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, vols cessés le 2 mai 2026), dont Air Canada, WestJet, Delta, United et British Airways.`,
+                `预设 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航空公司政策条目中的随身行李尺寸（英寸与厘米）与托运行李限重，覆盖 ${ACTIVE_AIRLINE_COUNT} 家在飞航空公司及 1 份历史归档指南（Spirit Airlines，已于 2026年5月2日停飞），包含 Air Canada、WestJet、Delta、United 与 British Airways 等主要航司。`
               )}
             </p>
           </div>
@@ -116,7 +117,7 @@ export const AboutPage: React.FC = () => {
           <div className="p-4 rounded-2xl bg-purple-50/50 dark:bg-purple-950/20 border border-purple-100 dark:border-purple-900/40 space-y-1.5">
             <div className="flex items-center gap-2 font-black text-slate-900 dark:text-white">
               <FileText className="w-4 h-4 text-indigo-500" />
-              <span>{pick('Departure Readiness Tracking', 'Suivi de l’indice de préparation avant le départ', '出发准备度实时追踪')}</span>
+              <span>{pick('Departure Readiness Tracking', 'Suivi de l’indice de préparation avant le départ', '出发准备度实时评分')}</span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {pick(

@@ -131,11 +131,11 @@ export const SubscriptionModal: React.FC = () => {
                 badge: '解锁无限行程',
                 heading: '添加更多当前行程',
                 subtitle:
-                  '您的 Silver 套餐包含 2 个当前行程。升级至 Gold（CA$3.99/月或 CA$29.99/年）或 Platinum（CA$4.99/月或 CA$39.99/年），即可同时追踪无限个当前行程。',
+                  '您的 Silver 套餐包含 2 个当前行程。升级至 Gold（CA$3.99/月或 CA$29.99/年）或 Platinum（CA$4.99/月或 CA$39.99/年），即可同时管理无限个当前行程。',
                 reasonTitle: '解锁无限个当前行程',
                 reasonCopy:
                   paywallReason ||
-                  '同时追踪三个或更多当前行程，分别设置航司行李额度、行李皮重和出发前检查清单。'
+                  '同时规划三个或更多当前行程，分别设置航司行李额度、行李皮重和出发前检查清单。'
               }
             : isFr
             ? {
@@ -256,10 +256,10 @@ export const SubscriptionModal: React.FC = () => {
       case 'return_tracking':
         return isZh
           ? {
-              badge: '往返行程追踪',
-              heading: '解锁返程追踪与倒计时',
+              badge: '往返行程管理',
+              heading: '解锁返程管理与倒计时',
               subtitle:
-                '开通 Silver（CA$1.99/月）、Gold（CA$3.99/月）或 Platinum（CA$4.99/月），即可追踪返程日期、往返行李额度以及返程当日检查清单。',
+                '开通 Silver（CA$1.99/月）、Gold（CA$3.99/月）或 Platinum（CA$4.99/月），即可规划返程日期、往返行李额度以及返程当日检查清单。',
               reasonTitle: '统一管理去程与返程',
               reasonCopy:
                 paywallReason ||

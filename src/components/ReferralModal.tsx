@@ -107,7 +107,7 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
             {pick(
               'Give a friend 1 free month of GateReady Platinum (CA$4.99 value). When they create an account and sign in, you both get 1 month of Platinum automatically credited (CA$4.99 value each) and tracked!',
               'Offrez à un ami 1 mois gratuit de GateReady Platinum (valeur de 4,99 $ CA). Lorsqu’il crée un compte et se connecte, vous recevez tous les deux 1 mois de Platinum automatiquement crédité (valeur de 4,99 $ CA chacun) et suivi !',
-              '向好友赠送 1 个月免费 GateReady Platinum（价值 CA$4.99）。当好友创建账户并登录后，双方均将自动获得 1 个月免费 Platinum（每人价值 CA$4.99）并实时追踪到期时间！'
+              '向好友赠送 1 个月免费 GateReady Platinum（价值 CA$4.99）。当好友创建账户并登录后，双方均将自动获得 1 个月免费 Platinum（每人价值 CA$4.99）并实时显示到期时间！'
             )}
           </p>
         </div>
@@ -133,7 +133,7 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                   {pick(
                     'Referral bonuses are tied strictly to authenticated accounts. You must create an account and sign in so the 1 Free Month of Platinum (CA$4.99 value) can be applied and accurately tracked.',
                     'Les crédits de parrainage sont liés exclusivement aux comptes authentifiés. Vous devez créer un compte et vous connecter afin d’appliquer et de suivre votre mois gratuit de Platinum (valeur de 4,99 $ CA).',
-                    '推荐奖励严格绑定至已验证账户。您必须先创建账户并登录，系统才能将 1 个月免费 Platinum（价值 CA$4.99）正确发放至您的账户并启动追踪。'
+                    '推荐奖励严格绑定至已验证账户。您必须先创建账户并登录，系统才能将 1 个月免费 Platinum（价值 CA$4.99）正确发放至您的账户并开始计期。'
                   )}
                 </p>
               </div>
@@ -180,7 +180,7 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                   <p className="text-slate-700 dark:text-slate-200">
                     {isZh ? (
                       <>
-                        <strong className="text-slate-900 dark:text-white font-bold">30 天倒计时实时追踪</strong>：精准记录免费权益剩余时间，确保足额享受 1 个月 Platinum，期满自动终止，绝不自动扣费。
+                        <strong className="text-slate-900 dark:text-white font-bold">30 天倒计时实时显示</strong>：精准记录免费权益剩余时间，确保足额享受 1 个月 Platinum，期满自动终止，绝不自动扣费。
                       </>
                     ) : isFr ? (
                       <>
@@ -355,7 +355,7 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                     {pick(
                       'You automatically receive 1 Month of Free Platinum (CA$4.99 value) per signup, tracked with an active countdown until the month ends and is removed.',
                       'Vous recevez automatiquement 1 mois gratuit de Platinum (valeur de 4,99 $ CA) par inscription, suivi avec un décompte actif jusqu’à l’expiration du mois.',
-                      '每邀请一位好友完成注册，您都将自动获赠 1 个月免费 Platinum（价值 CA$4.99），并通过实时倒计时追踪至满月到期自动结束。'
+                      '每邀请一位好友完成注册，您都将自动获赠 1 个月免费 Platinum（价值 CA$4.99），并通过实时倒计时显示至满月到期自动结束。'
                     )}
                   </span>
                 </div>
@@ -366,7 +366,7 @@ export const ReferralModal: React.FC<ReferralModalProps> = ({ isOpen, onClose, o
                 <div className="text-left">
                   <p className="font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
                     <Zap className="w-3.5 h-3.5 text-amber-500 fill-amber-500" />
-                    <span>{pick('Test Referral Tracking (Interactive Simulator)', 'Tester le suivi de parrainage (Simulateur)', '测试推荐追踪（交互模拟器）')}</span>
+                    <span>{pick('Test Referral Tracking (Interactive Simulator)', 'Tester le suivi de parrainage (Simulateur)', '测试推荐计期（交互模拟器）')}</span>
                   </p>
                   <p className="text-[10px] text-slate-500 dark:text-slate-400">
                     {pick(

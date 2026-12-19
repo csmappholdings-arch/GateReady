@@ -1,4 +1,5 @@
 // PROTECTED — do not modify except under the Protected Code Rule (see PROTECTED.md).
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from './airlineGuidesData';
 export const TRIAL_CTA_LABEL = 'Start free — 7 days of Platinum, no card';
 export const TRIAL_SECONDARY_CTA_LABEL = 'See plans';
 export const TRIAL_DROP_NOTE = 'After day 7 you drop to Free — nothing is charged.';
@@ -44,7 +45,7 @@ export const PLAN_DEFINITIONS: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM', P
       '2 bags max (1 checked + 1 carry-on)',
       'Smart Luggage Scales',
       'TSA 3-1-1 liquids checker',
-      '55 active airlines (+1 archived guide) baggage lookup',
+      `${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) baggage lookup`,
       'Personal cloud sync (all your devices)'
     ]
   },

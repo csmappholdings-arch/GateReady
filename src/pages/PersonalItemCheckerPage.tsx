@@ -45,20 +45,59 @@ const QUICK_ANSWER_IDS = [
 ];
 
 const PERSONAL_CHECKER_UNIT_KEY = 'gateready_personal_checker_unit_v1';
+const PERSONAL_CHECKER_STATE_KEY = 'gateready_personal_checker_state_v1';
 
-function getInitialPersonalCheckerUnit(isZh: boolean): 'IN' | 'CM' {
+interface StoredPersonalCheckerState {
+  unit?: 'IN' | 'CM';
+  unitExplicit?: boolean;
+  lengthInput?: string;
+  widthInput?: string;
+  heightInput?: string;
+  selectedAirlineId?: string;
+  selectedFareFamilyId?: string;
+  selectedRouteRegion?: BaggageRouteRegion;
+  regionManuallySelected?: boolean;
+}
+
+function readStoredPersonalCheckerState(): StoredPersonalCheckerState {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(PERSONAL_CHECKER_STATE_KEY);
+    if (!raw) return {};
+    return JSON.parse(raw) as StoredPersonalCheckerState;
+  } catch {
+    return {};
+  }
+}
+
+function getSavedGlobalDimUnit(): 'IN' | 'CM' | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const savedWeight = localStorage.getItem('gateready_weight_unit');
+    if (savedWeight === 'KG') return 'CM';
+    if (savedWeight === 'LBS') return 'IN';
+    const rawPrefs = localStorage.getItem('gateready_user_preferences');
+    if (rawPrefs) {
+      const parsed = JSON.parse(rawPrefs);
+      if (parsed?.weightUnit === 'KG') return 'CM';
+      if (parsed?.weightUnit === 'LBS') return 'IN';
+    }
+  } catch {}
+  return null;
+}
+
+function getInitialPersonalCheckerUnit(isZh: boolean, stored?: StoredPersonalCheckerState): 'IN' | 'CM' {
   if (typeof window !== 'undefined') {
     try {
       const savedChecker = localStorage.getItem(PERSONAL_CHECKER_UNIT_KEY);
       if (savedChecker === 'CM' || savedChecker === 'IN') return savedChecker;
-      const savedWeight = localStorage.getItem('gateready_weight_unit');
-      if (savedWeight === 'KG') return 'CM';
-      if (savedWeight === 'LBS') return 'IN';
-      const rawPrefs = localStorage.getItem('gateready_user_preferences');
-      if (rawPrefs) {
-        const parsed = JSON.parse(rawPrefs);
-        if (parsed?.weightUnit === 'KG') return 'CM';
-        if (parsed?.weightUnit === 'LBS') return 'IN';
+      if (stored?.unitExplicit && (stored.unit === 'CM' || stored.unit === 'IN')) {
+        return stored.unit;
+      }
+      const globalUnit = getSavedGlobalDimUnit();
+      if (globalUnit) return globalUnit;
+      if (stored?.unit === 'CM' || stored?.unit === 'IN') {
+        return stored.unit;
       }
     } catch {}
   }
@@ -67,46 +106,104 @@ function getInitialPersonalCheckerUnit(isZh: boolean): 'IN' | 'CM' {
 
 export const PersonalItemCheckerPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
-  const [unit, setUnit] = useState<'IN' | 'CM'>(() => getInitialPersonalCheckerUnit(isZh));
-  const [lengthInput, setLengthInput] = useState<string>(() => (getInitialPersonalCheckerUnit(isZh) === 'CM' ? '43' : '17'));
-  const [widthInput, setWidthInput] = useState<string>(() => (getInitialPersonalCheckerUnit(isZh) === 'CM' ? '33' : '13'));
-  const [heightInput, setHeightInput] = useState<string>(() => (getInitialPersonalCheckerUnit(isZh) === 'CM' ? '15' : '6'));
+  const initialStored = useMemo(() => readStoredPersonalCheckerState(), []);
+  const urlParamsInit = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { airlineId: undefined as string | undefined, region: undefined as BaggageRouteRegion | undefined };
+    }
+    const params = new URLSearchParams(window.location.search);
+    const q = params.get('airline');
+    const matchedGuide = q ? resolveAirlineGuideFromParam(q) : undefined;
+    const validAirlineId =
+      matchedGuide && PERSONAL_ITEM_SPEC_BY_ID[matchedGuide.id] ? matchedGuide.id : undefined;
+    const rawRegion = params.get('region') as BaggageRouteRegion | null;
+    const validRegion = rawRegion && ALL_CALCULATOR_REGIONS.includes(rawRegion) ? rawRegion : undefined;
+    return { airlineId: validAirlineId, region: validRegion };
+  }, []);
+
+  const initialUnit = useMemo(() => getInitialPersonalCheckerUnit(isZh, initialStored), [isZh, initialStored]);
+  const [unit, setUnit] = useState<'IN' | 'CM'>(initialUnit);
+  const [unitExplicit, setUnitExplicit] = useState<boolean>(() => Boolean(initialStored.unitExplicit));
+  const [lengthInput, setLengthInput] = useState<string>(() => {
+    if (initialStored.lengthInput) return initialStored.lengthInput;
+    return initialUnit === 'CM' ? '43' : '17';
+  });
+  const [widthInput, setWidthInput] = useState<string>(() => {
+    if (initialStored.widthInput) return initialStored.widthInput;
+    return initialUnit === 'CM' ? '33' : '13';
+  });
+  const [heightInput, setHeightInput] = useState<string>(() => {
+    if (initialStored.heightInput) return initialStored.heightInput;
+    return initialUnit === 'CM' ? '15' : '6';
+  });
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [regionFilter, setRegionFilter] = useState<string>('ALL');
 
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
 
   const [selectedAirlineId, setSelectedAirlineId] = useState<string>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const q = params.get('airline');
-      if (q) {
-        const matchedGuide = resolveAirlineGuideFromParam(q);
-        if (matchedGuide && PERSONAL_ITEM_SPEC_BY_ID[matchedGuide.id]) {
-          return matchedGuide.id;
-        }
+    if (urlParamsInit.airlineId) return urlParamsInit.airlineId;
+    if (typeof initialStored.selectedAirlineId === 'string') {
+      if (initialStored.selectedAirlineId === '' || PERSONAL_ITEM_SPEC_BY_ID[initialStored.selectedAirlineId]) {
+        return initialStored.selectedAirlineId;
       }
     }
     return 'westjet';
   });
 
   const [selectedRouteRegion, setSelectedRouteRegion] = useState<BaggageRouteRegion>(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const urlRegion = params.get('region') as BaggageRouteRegion | null;
-      if (urlRegion && ALL_CALCULATOR_REGIONS.includes(urlRegion)) {
-        return urlRegion;
-      }
-      const q = params.get('airline');
-      if (q) {
-        const matchedGuide = resolveAirlineGuideFromParam(q);
-        if (matchedGuide) return getAirlineBaseRegion(matchedGuide.id);
-      }
+    if (urlParamsInit.region) return urlParamsInit.region;
+    if (urlParamsInit.airlineId) return getAirlineBaseRegion(urlParamsInit.airlineId);
+    if (initialStored.selectedRouteRegion && ALL_CALCULATOR_REGIONS.includes(initialStored.selectedRouteRegion)) {
+      return initialStored.selectedRouteRegion;
     }
-    return getAirlineBaseRegion('westjet');
+    const baseAirline =
+      typeof initialStored.selectedAirlineId === 'string' && initialStored.selectedAirlineId
+        ? initialStored.selectedAirlineId
+        : 'westjet';
+    return getAirlineBaseRegion(baseAirline);
   });
-  const [regionManuallySelected, setRegionManuallySelected] = useState<boolean>(false);
-  const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>('');
+  const [regionManuallySelected, setRegionManuallySelected] = useState<boolean>(
+    () => Boolean(urlParamsInit.region || initialStored.regionManuallySelected)
+  );
+  const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>(() =>
+    urlParamsInit.airlineId ? '' : initialStored.selectedFareFamilyId || ''
+  );
+
+  React.useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!hasInteracted && !initialStored.selectedAirlineId && !initialStored.lengthInput && !urlParamsInit.airlineId) {
+      return;
+    }
+    try {
+      const payload: StoredPersonalCheckerState = {
+        unit,
+        unitExplicit,
+        lengthInput,
+        widthInput,
+        heightInput,
+        selectedAirlineId,
+        selectedFareFamilyId,
+        selectedRouteRegion,
+        regionManuallySelected
+      };
+      localStorage.setItem(PERSONAL_CHECKER_STATE_KEY, JSON.stringify(payload));
+    } catch {}
+  }, [
+    hasInteracted,
+    initialStored.selectedAirlineId,
+    initialStored.lengthInput,
+    urlParamsInit.airlineId,
+    unit,
+    unitExplicit,
+    lengthInput,
+    widthInput,
+    heightInput,
+    selectedAirlineId,
+    selectedFareFamilyId,
+    selectedRouteRegion,
+    regionManuallySelected
+  ]);
 
   const handleSelectAirline = (airlineId: string) => {
     setHasInteracted(true);
@@ -150,6 +247,7 @@ export const PersonalItemCheckerPage: React.FC = () => {
 
   const handleUnitToggle = (next: 'IN' | 'CM') => {
     setHasInteracted(true);
+    setUnitExplicit(true);
     if (next === unit) return;
     const l = parseFloat(lengthInput);
     const w = parseFloat(widthInput);
@@ -249,6 +347,25 @@ export const PersonalItemCheckerPage: React.FC = () => {
       ? `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(selectedSpec.name)}${fareParam}`
       : '/?action=new_trip&mode=PLANE'
   );
+  const saveConfig = useMemo(() => {
+    const dimLabel = `${lengthInput}×${widthInput}×${heightInput} ${unit === 'CM' ? 'cm' : 'in'}`;
+    const bagType = selectedFit?.verdict === 'TOO_BIG' && activeFareFamily?.carryOnAllowed ? 'CARRY_ON' : 'PERSONAL';
+    return {
+      airlineName: selectedSpec?.name,
+      fareFamilyId: activeFareFamily?.id,
+      bags: [
+        {
+          type: bagType as 'PERSONAL' | 'CARRY_ON',
+          label: isZh
+            ? `${bagType === 'CARRY_ON' ? '随身登机箱' : '个人随身包'} (${dimLabel})`
+            : isFr
+              ? `${bagType === 'CARRY_ON' ? 'Valise de cabine' : 'Article personnel'} (${dimLabel})`
+              : `${bagType === 'CARRY_ON' ? 'Carry-On' : 'Personal Item'} (${dimLabel})`,
+          material: (bagType === 'CARRY_ON' ? 'HARD_SHELL' : 'FABRIC') as 'HARD_SHELL' | 'FABRIC'
+        }
+      ]
+    };
+  }, [selectedSpec?.name, activeFareFamily?.id, activeFareFamily?.carryOnAllowed, selectedFit?.verdict, lengthInput, widthInput, heightInput, unit, isZh, isFr]);
 
   return (
     <PageLayout pathname="/personal-item-checker/">
@@ -312,10 +429,10 @@ export const PersonalItemCheckerPage: React.FC = () => {
           <div className="space-y-1">
             <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
               {isZh
-                ? '输入行李包尺寸比对（55 家现役航司 + 1 份归档）'
+                ? `输入行李包尺寸比对（${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份归档）`
                 : isFr
-                  ? 'Testez les dimensions de votre sac (55 compagnies actives + 1 archivée)'
-                  : 'Check Your Bag Dimensions (55 Active Airlines + 1 Archived)'}
+                  ? `Testez les dimensions de votre sac (${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`
+                  : `Check Your Bag Dimensions (${ACTIVE_AIRLINE_COUNT} Active Airlines + ${ARCHIVED_AIRLINE_COUNT} Archived)`}
             </h2>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {isZh
@@ -547,10 +664,10 @@ export const PersonalItemCheckerPage: React.FC = () => {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
             {isZh
-              ? '个人物品尺寸完整对照表（55 家现役 + 1 份归档）'
+              ? `个人物品尺寸完整对照表（${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档）`
               : isFr
-                ? 'Tableau complet des dimensions d’article personnel (55 actives · 1 archivée)'
-                : 'Complete Personal-Item Size Table (55 Active Airlines + 1 Archived)'}
+                ? `Tableau complet des dimensions d’article personnel (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
+                : `Complete Personal-Item Size Table (${ACTIVE_AIRLINE_COUNT} Active Airlines + ${ARCHIVED_AIRLINE_COUNT} Archived)`}
           </h2>
           <div className="relative w-full sm:w-64">
             <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />

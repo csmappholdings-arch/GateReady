@@ -1,4 +1,10 @@
 import { PlainFaqItem, TsaLiquidRuleRow, CapsulePackingItem } from '../data/faqData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  UNVERIFIED_PERSONAL_DIM_COUNT
+} from '../data/airlineGuidesData';
 
 export const TRIAL_CTA_LABEL_FR = 'Commencez gratuitement — 7 jours de Platinum, sans carte';
 export const TRIAL_SECONDARY_CTA_LABEL_FR = 'Voir les forfaits';
@@ -13,7 +19,7 @@ export const FEE_MATH_YEARLY_FRAME_FR =
 export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Comment fonctionnent le compte gratuit et l’essai Platinum de 7 jours ?',
-    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de 55 compagnies actives et 1 guide archivé, et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
+    answer: `GateReady est entièrement gratuit pour commencer. ${TRIAL_TERMS_EXACT_FR} Pendant que l’essai de 7 jours est actif, tous les niveaux et fonctionnalités sont débloqués : voyages illimités, bagages illimités, déduction du poids à vide (tare), rééquilibrage intelligent des bagages et étiquettes de récupération QR d’urgence. L’accès au forfait Free (1 voyage actif, 2 bagages, consultation des franchises de ${ACTIVE_AIRLINE_COUNT} compagnies actives et ${ARCHIVED_AIRLINE_COUNT} guide archivé, et synchronisation infonuagique personnelle) demeure vôtre pour toujours.`
   },
   {
     question: 'Que se passe-t-il au 7e jour à la fin de l’essai ?',
@@ -22,7 +28,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Les frais de bagages affichés sont-ils exacts ou estimatifs ?',
     answer:
-      'Les frais de bagages présentés dans GateReady sont des estimations calculées à partir des barèmes publiés pour 56 fiches de politiques aériennes couvrant 55 transporteurs actifs, ainsi qu’un guide historique archivé. Les transporteurs ajustent fréquemment leurs tarifs selon la classe tarifaire (Basic Economy vs Main Cabin vs Premium), le type d’itinéraire (intérieur vs transocéanique), le statut de fidélité et le mode de paiement (prépayé en ligne ou au comptoir de l’aéroport). Vérifiez toujours votre franchise exacte et vos frais sur votre confirmation de réservation ou le site officiel de votre transporteur avant le départ.'
+      `Les frais de bagages présentés dans GateReady sont des estimations calculées à partir des barèmes publiés pour ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé. Les transporteurs ajustent fréquemment leurs tarifs selon la classe tarifaire (Basic Economy vs Main Cabin vs Premium), le type d’itinéraire (intérieur vs transocéanique), le statut de fidélité et le mode de paiement (prépayé en ligne ou au comptoir de l’aéroport). Vérifiez toujours votre franchise exacte et vos frais sur votre confirmation de réservation ou le site officiel de votre transporteur avant le départ.`
   },
   {
     question: 'Qu’arrive-t-il à ma liste de vérification si j’utilise GateReady sans créer de compte ?',
@@ -52,7 +58,7 @@ export const MAIN_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'Quelles compagnies aériennes figurent dans la base de données des franchises ?',
     answer:
-      'GateReady répertorie 56 fiches de politiques aériennes couvrant 55 transporteurs actifs (plus un guide historique archivé pour Spirit Airlines, qui a cessé ses vols le 2 mai 2026) au Canada, aux États-Unis, en Europe, en Asie-Pacifique, en Amérique latine et en Afrique — dont Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo et bien d’autres.'
+      `GateReady répertorie ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs (plus un guide historique archivé pour Spirit Airlines, qui a cessé ses vols le 2 mai 2026) au Canada, aux États-Unis, en Europe, en Asie-Pacifique, en Amérique latine et en Afrique — dont Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo, Thai Airways, AirAsia, Air New Zealand et bien d’autres.`
   },
   {
     question: 'Comment supprimer mon compte et mes données ?',
@@ -179,7 +185,7 @@ export const CARRY_ON_FAQS_FR: PlainFaqItem[] = [
   {
     question: 'GateReady utilise-t-il la caméra du téléphone pour mesurer ma valise ?',
     answer:
-      'Non. GateReady compare le profil de votre bagage et la compagnie sélectionnée aux dimensions de gabarit et plafonds de poids publiés dans notre base de référence vérifiée (55 compagnies actives et 1 guide archivé).'
+      `Non. GateReady compare le profil de votre bagage et la compagnie sélectionnée aux dimensions de gabarit et plafonds de poids publiés dans notre base de référence vérifiée (${ACTIVE_AIRLINE_COUNT} compagnies actives et ${ARCHIVED_AIRLINE_COUNT} guide archivé).`
   }
 ];
 
@@ -310,9 +316,9 @@ export const PERSONAL_ITEM_FAQS_FR: PlainFaqItem[] = [
       'Oui. Les gabarits d’aéroport mesurent l’enveloppe totale du sac, y compris les roulettes, poignées et poches extérieures trop remplies. Un sac à dos souple légèrement plus grand ne passe que s’il se compresse aisément dans le cadre métallique sans forcer.'
   },
   {
-    question: 'Pourquoi 17 compagnies n’affichent-elles aucune dimension L × l × H vérifiée dans cet outil ?',
+    question: `Pourquoi ${UNVERIFIED_PERSONAL_DIM_COUNT} compagnies n’affichent-elles aucune dimension L × l × H vérifiée dans cet outil ?`,
     answer:
-      'Des compagnies comme Alaska Airlines, Hawaiian Airlines, Virgin Atlantic, ANA, Japan Airlines, Korean Air, Qantas, Qatar Airways, Etihad, Air India, Asiana, Ethiopian Airlines, Aeromexico, Air China, China Southern, China Eastern et IndiGo ne publient pas de dimensions uniformes L × l × H dans notre table vérifiée — GateReady affiche donc « Aucune dimension vérifiée au dossier — consultez directement la politique de la compagnie avant votre départ » plutôt que d’inventer des chiffres.'
+      'Des compagnies comme Alaska Airlines, Hawaiian Airlines, Virgin Atlantic, ANA, Japan Airlines, Korean Air, Qantas, Qatar Airways, Etihad, Air India, Asiana, Ethiopian Airlines, Aeromexico, Air China, China Southern, China Eastern, IndiGo, Malaysia Airlines, EgyptAir, Saudia, Aegean Airlines, Gulf Air et Jetstar ne publient pas de dimensions uniformes courantes L × l × H dans notre table vérifiée — GateReady affiche donc « Aucune dimension vérifiée au dossier — consultez directement la politique de la compagnie avant votre départ » plutôt que d’inventer des chiffres.'
   },
   {
     question: 'Quelles compagnies appliquent une limite de poids pour l’article personnel ?',
@@ -422,7 +428,7 @@ export const POPULAR_BAGGAGE_FAQS_FR: PlainFaqItem[] = [
     id: 'spirit-airlines-archived-status',
     question: 'Pourquoi Spirit Airlines porte-t-elle la mention Archivée dans GateReady ?',
     answer:
-      'Spirit Airlines a cessé ses vols le 2 mai 2026 ; GateReady conserve sa fiche uniquement à titre de référence historique archivée parmi nos 56 entrées de politiques aériennes (55 transporteurs actifs + 1 guide archivé).'
+      `Spirit Airlines a cessé ses vols le 2 mai 2026 ; GateReady conserve sa fiche uniquement à titre de référence historique archivée parmi nos ${TOTAL_AIRLINE_POLICY_ENTRIES} entrées de politiques aériennes (${ACTIVE_AIRLINE_COUNT} transporteurs actifs + ${ARCHIVED_AIRLINE_COUNT} guide archivé).`
   }
 ];
 

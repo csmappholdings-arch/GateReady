@@ -652,7 +652,7 @@ export const AccountSyncModal: React.FC<AccountSyncModalProps> = ({
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />
-                      <span>{pick('Track luggage weights', 'Suivre le poids des bagages', '实时追踪行李重量')}</span>
+                      <span>{pick('Track luggage weights', 'Suivre le poids des bagages', '实时计算行李重量')}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Check className="w-3.5 h-3.5 text-purple-600 shrink-0" />

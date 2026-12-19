@@ -1,4 +1,10 @@
 import { PlainFaqItem, TsaLiquidRuleRow, CapsulePackingItem } from '../data/faqData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  UNVERIFIED_PERSONAL_DIM_COUNT
+} from '../data/airlineGuidesData';
 
 export const TRIAL_CTA_LABEL_ZH = '免费开始 — 7 天 Platinum 试用，无需信用卡';
 export const TRIAL_SECONDARY_CTA_LABEL_ZH = '查看方案';
@@ -13,7 +19,7 @@ export const FEE_MATH_YEARLY_FRAME_ZH =
 export const MAIN_FAQS_ZH: PlainFaqItem[] = [
   {
     question: '免费账户和 7 天 Platinum 试用如何运作？',
-    answer: `GateReady 完全可免费起步。${TRIAL_TERMS_EXACT_ZH} 在 7 天试用有效期内，所有等级功能全部解锁：不限行程数量、不限行李数量、空箱自重（皮重）扣除、智能重新分配行李优化以及行李防丢二维码标签。试用结束后，Free 免费版权益（1 个进行中行程、最多 2 件行李、55 家现役航司及 1 家归档参考指南的行李额度查询，以及个人云端同步）仍将永久保留。`
+    answer: `GateReady 完全可免费起步。${TRIAL_TERMS_EXACT_ZH} 在 7 天试用有效期内，所有等级功能全部解锁：不限行程数量、不限行李数量、空箱自重（皮重）扣除、智能重新分配行李优化以及行李防丢二维码标签。试用结束后，Free 免费版权益（1 个进行中行程、最多 2 件行李、${ACTIVE_AIRLINE_COUNT} 家现役航司及 ${ARCHIVED_AIRLINE_COUNT} 家归档参考指南的行李额度查询，以及个人云端同步）仍将永久保留。`
   },
   {
     question: '第 7 天试用结束时会发生什么？',
@@ -22,7 +28,7 @@ export const MAIN_FAQS_ZH: PlainFaqItem[] = [
   {
     question: '显示的行李费用是精确金额还是估算值？',
     answer:
-      'GateReady 显示的行李费用为根据公开航司费率表计算出的估算值，共收录 56 份航司政策条目（涵盖 55 家现役航空公司及 1 份历史归档指南）。航空公司常会依票价类型（如 Basic Economy 与 Main Cabin 或商务舱）、航线区域（国内线与跨洋线）、常旅客会员等级，以及提前线上预付或机场柜台现场缴费而调整价格。出行前请务必以机票预订确认单或航空公司官网公布的规则为准。'
+      `GateReady 显示的行李费用为根据公开航司费率表计算出的估算值，共收录 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策条目（涵盖 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司及 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）。航空公司常会依票价类型（如 Basic Economy 与 Main Cabin 或商务舱）、航线区域（国内线与跨洋线）、常旅客会员等级，以及提前线上预付或机场柜台现场缴费而调整价格。出行前请务必以机票预订确认单或航空公司官网公布的规则为准。`
   },
   {
     question: '如果不注册登录，直接使用 GateReady，我的行李打包清单会怎样？',
@@ -52,7 +58,7 @@ export const MAIN_FAQS_ZH: PlainFaqItem[] = [
   {
     question: '行李额度数据库包含哪些航空公司？',
     answer:
-      'GateReady 共收录 56 份航司政策条目，覆盖 55 家现役航空公司（外加 1 份因 2026 年 5 月 2 日停飞而归档的历史参考指南 Spirit Airlines），横跨加拿大、美国、欧洲、亚太、拉美及非洲地区——包括 Air Canada、WestJet、Porter Airlines、Delta Air Lines、United Airlines、American Airlines、Southwest Airlines、British Airways、Air France、Lufthansa、Aer Lingus、Copa Airlines、LATAM Airlines、Ethiopian Airlines、Emirates、Singapore Airlines、IndiGo 等众多航司。'
+      `GateReady 共收录 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策条目，覆盖 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（外加 1 份因 2026 年 5 月 2 日停飞而归档的历史参考指南 Spirit Airlines），横跨加拿大、美国、欧洲、亚太、拉美及非洲地区——包括 Air Canada、WestJet、Porter Airlines、Delta Air Lines、United Airlines、American Airlines、Southwest Airlines、British Airways、Air France、Lufthansa、Aer Lingus、Copa Airlines、LATAM Airlines、Ethiopian Airlines、Emirates、Singapore Airlines、IndiGo、Thai Airways、AirAsia、Air New Zealand 等众多航司。`
   },
   {
     question: '如何删除我的账户与个人数据？',
@@ -179,7 +185,7 @@ export const CARRY_ON_FAQS_ZH: PlainFaqItem[] = [
   {
     question: 'GateReady 会调用手机摄像头来测量我的行李箱吗？',
     answer:
-      '不会。GateReady 将您选择的行李规格及航空公司，与经核实的航司测量框尺寸和限重参考数据库（55 家现役航司 + 1 份归档参考指南）进行比对。'
+      `不会。GateReady 将您选择的行李规格及航空公司，与经核实的航司测量框尺寸和限重参考数据库（${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份归档参考指南）进行比对。`
   }
 ];
 
@@ -310,9 +316,9 @@ export const PERSONAL_ITEM_FAQS_ZH: PlainFaqItem[] = [
       '包含。机场登机口测量框测量的是包袋的整体外廓尺寸，包括滚轮、提手及塞鼓的外袋。略高于 17 英寸的软质双肩包，只有在无需强行按压即可平滑塞入金属框时才可通过检查。'
   },
   {
-    question: '为什么此工具中有 17 家航司没有显示经核查的 长 × 宽 × 高 尺寸？',
+    question: `为什么此工具中有 ${UNVERIFIED_PERSONAL_DIM_COUNT} 家航司没有显示经核查的 长 × 宽 × 高 尺寸？`,
     answer:
-      '包括 Alaska Airlines、Hawaiian Airlines、Virgin Atlantic、ANA、Japan Airlines、Korean Air、Qantas、Qatar Airways、Etihad Airways、Air India、Asiana Airlines、Ethiopian Airlines、Aeromexico、Air China、China Southern Airlines、China Eastern Airlines 与 IndiGo 在内的 17 家航司未在我们的已核查费率表中公布统一的长 × 宽 × 高数字框尺寸——因此 GateReady 诚实标注“暂无已核查尺寸记录 — 出行前请直接向航空公司确认政策”，而绝不捏造任何数字。'
+      `包括 Alaska Airlines、Hawaiian Airlines、Virgin Atlantic、ANA、Japan Airlines、Korean Air、Qantas、Qatar Airways、Etihad Airways、Air India、Asiana Airlines、Ethiopian Airlines、Aeromexico、Air China、China Southern Airlines、China Eastern Airlines、IndiGo、Malaysia Airlines、EgyptAir、Saudia、Aegean Airlines、Gulf Air 与 Jetstar 在内的 ${UNVERIFIED_PERSONAL_DIM_COUNT} 家航司未在我们的已核查费率表中公布当前统一的长 × 宽 × 高数字框尺寸——因此 GateReady 诚实标注“暂无已核查尺寸记录 — 出行前请直接向航空公司确认政策”，而绝不捏造任何数字。`
   },
   {
     question: '哪些航空公司对个人物品有单独限重或合并限重？',
@@ -422,7 +428,7 @@ export const POPULAR_BAGGAGE_FAQS_ZH: PlainFaqItem[] = [
     id: 'spirit-airlines-archived-status',
     question: '为什么 Spirit Airlines 在 GateReady 中显示为“已归档”？',
     answer:
-      'Spirit Airlines 已于 2026 年 5 月 2 日停止航班运营；GateReady 在 56 份航司政策条目（55 家现役航空公司 + 1 份历史归档指南）中仅将其作为历史参考数据保留。'
+      `Spirit Airlines 已于 2026 年 5 月 2 日停止航班运营；GateReady 在 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策条目（${ACTIVE_AIRLINE_COUNT} 家现役航空公司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）中仅将其作为历史参考数据保留。`
   }
 ];
 

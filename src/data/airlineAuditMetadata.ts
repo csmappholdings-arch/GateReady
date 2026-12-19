@@ -52,7 +52,16 @@ const DYNAMIC_ULCC_IDS = new Set([
   'suncountry',
   'ryanair',
   'easyjet',
-  'wizzair'
+  'wizzair',
+  'airasia',
+  'cebupacific',
+  'norwegian',
+  'pegasus',
+  'flydubai',
+  'airarabia',
+  'zipair',
+  'jetstar',
+  'vueling'
 ]);
 
 const WEIGHT_TIER_OR_WEIGHT_CONCEPT_IDS = new Set([
@@ -61,7 +70,15 @@ const WEIGHT_TIER_OR_WEIGHT_CONCEPT_IDS = new Set([
   'wizzair',
   'indigo',
   'singapore',
-  'qantas'
+  'qantas',
+  'airasia',
+  'malaysiaairlines',
+  'cebupacific',
+  'flydubai',
+  'airarabia',
+  'jetstar',
+  'vueling',
+  'zipair'
 ]);
 
 export function getAirlineAuditProfile(guide: AirlineGuideItem): AirlineAuditProfile {
@@ -154,13 +171,34 @@ export function getAirlineAuditProfile(guide: AirlineGuideItem): AirlineAuditPro
     oversizeThresholdEn = '>58 x 46 x 67 in (max hold dims)';
     oversizeThresholdFr = '>58 x 46 x 67 po (format max soute)';
     oversizeThresholdZh = '>58 x 46 x 67 in（货舱尺寸上限）';
-  } else if (id === 'jal') {
+  } else if (id === 'jal' || id === 'royalairmaroc' || id === 'zipair') {
     oversizeLabelEn = 'Oversize Bag (>80 linear in)';
     oversizeLabelFr = 'Bagage hors format (>80 po linéaires)';
     oversizeLabelZh = '超大超规费（>80 线性英寸）';
     oversizeThresholdEn = '>80 linear in (203 cm)';
     oversizeThresholdFr = '>80 po linéaires (203 cm)';
     oversizeThresholdZh = '>80 线性英寸（203 cm）';
+  } else if (id === 'airasia') {
+    oversizeLabelEn = 'Oversize Bag (>119 x 81 x 119 cm)';
+    oversizeLabelFr = 'Bagage hors format (>119 x 81 x 119 cm)';
+    oversizeLabelZh = '超大超规费（>119 x 81 x 119 cm）';
+    oversizeThresholdEn = '>46.8 x 31.9 x 46.8 in (max hold dims)';
+    oversizeThresholdFr = '>46,8 x 31,9 x 46,8 po (format max soute)';
+    oversizeThresholdZh = '>46.8 x 31.9 x 46.8 in（托运尺寸上限）';
+  } else if (id === 'flydubai') {
+    oversizeLabelEn = 'Oversize Bag (>75 x 55 x 35 cm)';
+    oversizeLabelFr = 'Bagage hors format (>75 x 55 x 35 cm)';
+    oversizeLabelZh = '超大超规费（>75 x 55 x 35 cm）';
+    oversizeThresholdEn = '>29.5 x 21.7 x 13.8 in (75 x 55 x 35 cm)';
+    oversizeThresholdFr = '>29,5 x 21,7 x 13,8 po (75 x 55 x 35 cm)';
+    oversizeThresholdZh = '>29.5 x 21.7 x 13.8 in（75 x 55 x 35 cm）';
+  } else if (id === 'cebupacific') {
+    oversizeLabelEn = 'Oversize Bag (>99 x 99 x 99 cm)';
+    oversizeLabelFr = 'Bagage hors format (>99 x 99 x 99 cm)';
+    oversizeLabelZh = '超大超规费（>99 x 99 x 99 cm）';
+    oversizeThresholdEn = '>39 x 39 x 39 in (99 x 99 x 99 cm)';
+    oversizeThresholdFr = '>39 x 39 x 39 po (99 x 99 x 99 cm)';
+    oversizeThresholdZh = '>39 x 39 x 39 in（99 x 99 x 99 cm）';
   }
 
   // Derive accurate overweight surcharge label matching carrier weight limits
@@ -212,6 +250,34 @@ export function getAirlineAuditProfile(guide: AirlineGuideItem): AirlineAuditPro
     overweightThresholdEn = 'Exceeding 15 kg domestic / 20–30 kg international cap (max 32 kg/bag)';
     overweightThresholdFr = 'Au-delà de 15 kg intérieur / 20–30 kg international (max 32 kg/sac)';
     overweightThresholdZh = '超出印度国内 15 kg / 国际 20–30 kg 额度（单件上限 32 kg）';
+  } else if (id === 'airasia' || id === 'cebupacific' || id === 'flydubai' || id === 'airarabia' || id === 'jetstar') {
+    overweightRowLabelEn = 'Excess Weight Fee (Per kg / Prepaid Tier)';
+    overweightRowLabelFr = 'Supplément de poids (Par kg / Palier prépayé)';
+    overweightRowLabelZh = '超重附加费（按公斤 / 预购档位）';
+    overweightThresholdEn = 'Exceeding prepaid 20 / 25 / 30 kg tier (max 32 kg / 70 lbs per bag)';
+    overweightThresholdFr = 'Au-delà du palier prépayé 20 / 25 / 30 kg (max 32 kg / 70 lb par sac)';
+    overweightThresholdZh = '超出已购 20 / 25 / 30 kg 重量档位（单件上限 32 kg / 70 lb）';
+  } else if (id === 'malaysiaairlines') {
+    overweightRowLabelEn = 'Excess Weight Fee (Weight Concept)';
+    overweightRowLabelFr = 'Supplément de poids (Concept au poids)';
+    overweightRowLabelZh = '超重附加费（计重制）';
+    overweightThresholdEn = 'Exceeding 10 kg Lite / 20–25 kg Basic / 35 kg Flex weight pool (max 32 kg/bag)';
+    overweightThresholdFr = 'Au-delà de 10 kg Lite / 20–25 kg Basic / 35 kg Flex (max 32 kg/sac)';
+    overweightThresholdZh = '超出 Lite 10 kg / Basic 20–25 kg / Flex 35 kg 额度（单件上限 32 kg）';
+  } else if (id === 'zipair') {
+    overweightRowLabelEn = 'Heavy Checked Bag (>30 kg / 66 lbs)';
+    overweightRowLabelFr = 'Bagage lourd (>30 kg / 66 lb)';
+    overweightRowLabelZh = '超重托运行李（>30 kg / 66 lb）';
+    overweightThresholdEn = 'Exceeding booked 30 kg (66 lb) checked piece limit';
+    overweightThresholdFr = 'Au-delà de la limite de 30 kg (66 lb) par bagage';
+    overweightThresholdZh = '超出每件 30 kg（66 lb）托运上限';
+  } else if (id === 'vueling') {
+    overweightRowLabelEn = 'Excess Weight Fee (Exceeding 20 / 25 kg Tier)';
+    overweightRowLabelFr = 'Supplément de poids (Au-delà de 20 / 25 kg)';
+    overweightRowLabelZh = '超重费（超出 20 / 25 kg 档位）';
+    overweightThresholdEn = 'Exceeding booked 15 / 20 / 25 / 30 kg bag tier (max 32 kg/bag)';
+    overweightThresholdFr = 'Au-delà du palier réservé 15 / 20 / 25 / 30 kg (max 32 kg/sac)';
+    overweightThresholdZh = '超出所购 15 / 20 / 25 / 30 kg 托运额度（单件上限 32 kg）';
   }
 
   let verificationBadgeEn = 'Published Carrier Schedule · Verified';

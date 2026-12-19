@@ -10,6 +10,7 @@ import { PublicHeader } from '../components/PublicHeader';
 import { applySeoHead } from './PageLayout';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { getPageMetaForLang } from '../i18n/pagesFr';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT, TOTAL_AIRLINE_POLICY_ENTRIES } from '../data/airlineGuidesData';
 
 export const RequirementsPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
@@ -78,7 +79,7 @@ export const RequirementsPage: React.FC = () => {
                   <Receipt className="w-6 h-6" />
                 </div>
                 <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 bg-purple-50 px-2.5 py-1 rounded-full border border-purple-200">
-                  {isZh ? '55 家现役 · 1 份归档' : isFr ? '55 actives · 1 archivée' : '55 Active · 1 Archived'}
+                  {isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役 · ${ARCHIVED_AIRLINE_COUNT} 份归档` : isFr ? `${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée` : `${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived`}
                 </span>
               </div>
 
@@ -97,10 +98,10 @@ export const RequirementsPage: React.FC = () => {
 
               <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
                 {isZh
-                  ? '覆盖 56 份航司政策条目（55 家现役航司 + 1 份历史归档指南），按票价类型对比已含行李额度，快速估算托运与随身行李总费用。'
+                  ? `覆盖 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策条目（${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南），按票价类型对比已含行李额度，快速估算托运与随身行李总费用。`
                   : isFr
-                    ? 'Calculez les frais de bagage enregistré et de bagage de cabine sur 56 fiches de politiques aériennes (55 compagnies actives, plus 1 guide archivé), comparez les franchises des familles tarifaires et estimez le coût total.'
-                    : 'Calculate checked and carry-on luggage fees across 56 airline policy entries (55 active carriers plus 1 archived guide), compare fare-family inclusions, and estimate total costs.'}
+                    ? `Calculez les frais de bagage enregistré et de bagage de cabine sur ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} compagnies actives, plus ${ARCHIVED_AIRLINE_COUNT} guide archivé), comparez les franchises des familles tarifaires et estimez le coût total.`
+                    : `Calculate checked and carry-on luggage fees across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived guide), compare fare-family inclusions, and estimate total costs.`}
               </p>
             </div>
 

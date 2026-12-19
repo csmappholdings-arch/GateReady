@@ -190,8 +190,8 @@ export const TripCountdownBanner: React.FC<TripCountdownBannerProps> = ({
                 <p className="text-[11px] text-purple-200/80 mt-0.5">
                   {isZh
                     ? isFlight
-                      ? '选择出行日期即可追踪起飞时间并开启实时倒计时。'
-                      : '选择出行日期即可追踪出发时间并开启实时倒计时。'
+                      ? '选择出行日期即可记录起飞时间并开启实时倒计时。'
+                      : '选择出行日期即可记录出发时间并开启实时倒计时。'
                     : isFr
                       ? isFlight
                         ? 'Choisissez votre date de voyage pour suivre le décollage et lancer le minuteur en direct.'

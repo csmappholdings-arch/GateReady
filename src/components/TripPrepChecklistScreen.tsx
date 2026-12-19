@@ -1230,7 +1230,7 @@ export const TripPrepChecklistScreen: React.FC<TripPrepChecklistScreenProps> = (
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400">
                 {isZh ? (
-                  <>追踪前往 <strong className="text-indigo-600 dark:text-indigo-300">{city}</strong> 行程的伴手礼采购总额、烟酒限额及海关申报阈值。</>
+                  <>计算前往 <strong className="text-indigo-600 dark:text-indigo-300">{city}</strong> 行程的伴手礼采购总额、烟酒限额及海关申报阈值。</>
                 ) : isFr ? (
                   <>Suivez la valeur de vos souvenirs, limites d’alcool et seuils fiscaux pour <strong className="text-indigo-600 dark:text-indigo-300">{city}</strong>.</>
                 ) : (

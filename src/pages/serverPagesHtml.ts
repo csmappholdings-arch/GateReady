@@ -1,5 +1,8 @@
 import { STATIC_PAGES, StaticPageMeta } from './pageMetadata';
 import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
   getAirlineGuideBySlug,
   getAirlineGuideByCalculatorSlug
 } from '../data/airlineGuidesData';
@@ -60,7 +63,7 @@ export function getPageHtmlContent(
       : {
           path: '/',
           title: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
-          description: 'Check baggage allowances for 55 active airlines (+1 archived), model suitcase tare weight, and calculate checked bag fees before leaving home.',
+          description: `Check baggage allowances for ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived), model suitcase tare weight, and calculate checked bag fees before leaving home.`,
           keywords: 'airline baggage allowance, carry-on baggage restrictions, airline baggage fees, luggage weight calculator, carry-on size checker, travel packing checklist, checked baggage allowance, avoid overweight baggage fees',
           heading: 'Pack Smart. Fly Prepared. Avoid Surprise Baggage Fees.',
           subheading: 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.',
@@ -111,11 +114,11 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/airlines', lang)!
       : {
           path: '/airlines/',
-          title: 'Airline Baggage Guides (55 Active + 1 Archived) | GateReady',
-          description: 'Published carry-on sizes, weight caps, and checked bag fee tables for 55 active airlines (+1 archived) across North America, Europe, and Asia.',
+          title: `Airline Baggage Guides (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived) | GateReady`,
+          description: `Published carry-on sizes, weight caps, and checked bag fee tables for ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived) across North America, Europe, and Asia.`,
           keywords: 'airline baggage allowance, carry on dimensions by airline, checked baggage fees by airline, airline baggage limits 2026, luggage scale',
           heading: 'Airline Baggage Allowance & Fee Directory',
-          subheading: 'Published carry-on sizers, weight caps, and baggage fees for 55 active global airlines (+1 archived guide).',
+          subheading: `Published carry-on sizers, weight caps, and baggage fees for ${ACTIVE_AIRLINE_COUNT} active global airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide).`,
           schemaType: 'CollectionPage'
         };
 
@@ -130,11 +133,11 @@ export function getPageHtmlContent(
       ? getPageMetaForLang('/baggage-fee-calculator', lang)!
       : {
           path: '/baggage-fee-calculator/',
-          title: 'Baggage Fee Calculator (55 Active Airlines) | GateReady',
-          description: 'Free baggage fee calculator — no account needed. Estimate checked bag, carry-on, and overweight fees for 55 active airlines (+1 archived).',
+          title: `Baggage Fee Calculator (${ACTIVE_AIRLINE_COUNT} Active Airlines) | GateReady`,
+          description: `Free baggage fee calculator — no account needed. Estimate checked bag, carry-on, and overweight fees for ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived).`,
           keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
           heading: 'Airline Baggage Fee Calculator',
-          subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 55 active airlines (+1 archived guide) before heading to the airport.',
+          subheading: `Free airline baggage fee calculator — estimate checked bag fees across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) before heading to the airport.`,
           schemaType: 'WebApplication'
         };
 
@@ -188,8 +191,8 @@ export function getPageHtmlContent(
       : {
           path: '/requirements/',
           title: 'Travel Requirements Hub — GateReady',
-          description: 'Look up published airline checked bag fees across 55 active airlines (+1 archived) and passport validity rules before creating a trip.',
-          keywords: 'travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, 55 airlines baggage',
+          description: `Look up published airline checked bag fees across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived) and passport validity rules before creating a trip.`,
+          keywords: `travel requirements hub, baggage fee calculator, entry requirements quick-check, passport validity rules, ${ACTIVE_AIRLINE_COUNT} airlines baggage`,
           heading: 'Baggage Fees by Airline, Luggage Allowances & Entry Requirements',
           subheading: 'Look up published airline checked luggage fees and passport validity rules right now before creating a trip.',
           schemaType: 'CollectionPage'
@@ -266,8 +269,8 @@ export function getPageHtmlContent(
             <p class="text-xs text-slate-600 mt-1">Evaluates toiletry bottles and non-solid food sizes against departure-country limits (US TSA ≤ 3.4 fl oz / 100 mL in 1 quart zip bag; Canada CATSA ≤ 100 mL / 100 g in 1 L resealable bag). Final clearance rests with checkpoint officers.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
-            <h3 class="font-bold text-slate-900">56-Entry Airline Baggage Reference (55 Active · 1 Archived)</h3>
-            <p class="text-xs text-slate-600 mt-1">Pre-calibrated carry-on sizer dimensions (inches &amp; cm) and checked weight caps for 55 active global carriers (including Air Canada, WestJet, Delta, United, and British Airways), plus 1 archived historical guide (Spirit Airlines, ceased operations May 2, 2026).</p>
+            <h3 class="font-bold text-slate-900">${TOTAL_AIRLINE_POLICY_ENTRIES}-Entry Airline Baggage Reference (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)</h3>
+            <p class="text-xs text-slate-600 mt-1">Pre-calibrated carry-on sizer dimensions (inches &amp; cm) and checked weight caps for ${ACTIVE_AIRLINE_COUNT} active global carriers (including Air Canada, WestJet, Delta, United, and British Airways), plus ${ARCHIVED_AIRLINE_COUNT} archived historical guide (Spirit Airlines, ceased operations May 2, 2026).</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Departure Readiness Tracking</h3>
@@ -408,7 +411,7 @@ export function getPageHtmlContent(
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">2. Planning Estimates &amp; Official Carrier Authority</h3>
-        <p class="text-xs text-slate-600 leading-relaxed">GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and US TSA / Canadian CATSA liquids rule checks displayed within GateReady are planning estimates derived from published airline fee tables and public airport security guidance. Our airline reference directory covers <strong>56 airline policy entries spanning 55 active carriers plus 1 archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026)</strong>, preserved strictly for historical reference. Airlines modify luggage allowances, fare-family fees, route/seasonal pricing, and codeshare operating-carrier rules without notice, and airport security screening officers exercise sole authority over screening clearance. GateReady does not guarantee carrier fee totals, airport check-in acceptance, or security screening clearance. You remain solely responsible for verifying current rules directly with your operating carrier and official screening authorities prior to departure.</p>
+        <p class="text-xs text-slate-600 leading-relaxed">GateReady is provided strictly as a self-service personal packing, weight modeling, and travel-readiness planning tool. Baggage fees, carry-on sizer dimensions, weight thresholds, tare weight deductions, passport buffer notices, and US TSA / Canadian CATSA liquids rule checks displayed within GateReady are planning estimates derived from published airline fee tables and public airport security guidance. Our airline reference directory covers <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries spanning ${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026)</strong>, preserved strictly for historical reference. Airlines modify luggage allowances, fare-family fees, route/seasonal pricing, and codeshare operating-carrier rules without notice, and airport security screening officers exercise sole authority over screening clearance. GateReady does not guarantee carrier fee totals, airport check-in acceptance, or security screening clearance. You remain solely responsible for verifying current rules directly with your operating carrier and official screening authorities prior to departure.</p>
       </section>
       <section class="space-y-3 pt-4 border-t border-slate-200">
         <h3 class="text-xl font-bold text-slate-900">3. Plans, Subscriptions, 7-Day Free Trial &amp; Refunds</h3>
@@ -603,7 +606,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">2. Select Travel Mode &amp; Operating Airline</h3>
-            <p class="text-xs text-slate-600 mt-1">Choose from 55 active airlines (+1 archived guide) and fare families to load published carry-on sizer dimensions and checked luggage weight limits.</p>
+            <p class="text-xs text-slate-600 mt-1">Choose from ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) and fare families to load published carry-on sizer dimensions and checked luggage weight limits.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">3. Add Luggage &amp; Calibrate Suitcase Tare Weight</h3>
@@ -632,7 +635,7 @@ export function getPageHtmlContent(
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Know Your Bag Weight Before You Fly.</h3>
-            <p class="text-xs text-slate-600 mt-1">Safe, Caution, and Overweight headroom bars calibrated across 55 active airline tables (+1 archived guide) with empty suitcase tare deduction.</p>
+            <p class="text-xs text-slate-600 mt-1">Safe, Caution, and Overweight headroom bars calibrated across ${ACTIVE_AIRLINE_COUNT} active airline tables (+${ARCHIVED_AIRLINE_COUNT} archived guide) with empty suitcase tare deduction.</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <h3 class="font-bold text-slate-900">Pack With Confidence. Forget Less.</h3>
@@ -672,6 +675,14 @@ export function getPageHtmlContent(
       <section class="space-y-3">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">GateReady Product Changelog</h2>
         <div class="space-y-4 pt-2">
+          <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-600">
+            <div class="font-bold text-purple-900 text-sm">December 18, 2026 — Send-Back Fixes &amp; 76-Airline Coverage Expansion (56 → 76)</div>
+            <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
+              <li><strong>20 New Global Airlines (75 Active + 1 Archived):</strong> Added audited EN/FR/ZH guides, fee tables, and 60 new per-airline calculators for AirAsia, Thai Airways, Malaysia Airlines, EgyptAir, Royal Air Maroc, Saudia, Air New Zealand, Virgin Australia, Cebu Pacific, Norwegian, Brussels Airlines, Aegean Airlines, Pegasus Airlines, flydubai, Air Arabia, Gulf Air, ZIPAIR Tokyo, Jetstar Airways, Vueling, and Condor (178 URLs per locale / 534 total; 53 audited underseat box dims, 23 honestly unmarked). Skipped <em>Scoot</em> and <em>Oman Air</em> pending consistent fare-family fee breakdown without guesswork.</li>
+              <li><strong>Carry-On-Included Verdicts &amp; Signed-In Save-to-Trip:</strong> Shows the &ldquo;Included on this fare&rdquo; verdict card on every fare with free overhead carry-on (including Air Transat Eco Standard, listing CAD $40 checked / +CAD $100 overweight as secondary details without a headline money line; Flair Bundle, Flair Bare CAD $39/$49, and Porter unchanged), keeps &ldquo;Save to trip&rdquo; visible for signed-in users even after guest CTA dismissal, preserves checker inputs across EN/FR/中文 switches, and surfaces &ldquo;Delete Account &amp; Erase Cloud Data&rdquo; in the avatar menu and dashboard.</li>
+              <li><strong>Porter Transatlantic Source &amp; /llms.txt Sync:</strong> Confirmed Porter Airlines Transatlantic checked fees (<code>PorterClassic Basic</code>: CAD $85 1st / CAD $100 2nd; <code>PorterClassic Standard</code>: Included ($0) 1st / CAD $100 2nd; source: <a href="https://www.flyporter.com/en-ca/travel-information/baggage" class="underline font-semibold" rel="noopener noreferrer">flyporter.com</a>), tightened Simplified Chinese luggage copy, and updated <code>/llms.txt</code> for <code>/zh/</code> and 76 policy entries.</li>
+            </ul>
+          </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="font-bold text-slate-900 text-sm">December 17, 2026 — Cloudflare _redirects Consolidation (No User-Facing Change)</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
@@ -688,7 +699,7 @@ export function getPageHtmlContent(
           <div class="p-4 rounded-2xl bg-purple-50 border-2 border-purple-400">
             <div class="font-bold text-purple-900 text-sm">December 15, 2026 (Send-Back) — Included-Fare Verdicts, Result CTA Timing, ?airline= Routing &amp; UK ETA</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
-              <li><strong>Included-Fare Verdicts &amp; CTA Gating:</strong> Surfaces explicit &ldquo;Included on this fare&rdquo; badges when carry-on and 1st checked bags are CA$0 (zero invented numbers), holds guest trial CTAs until user interaction while always showing &ldquo;Save to trip&rdquo; for signed-in users, and hydrates full carrier/fare/region/bag selections on <code>/?action=new_trip</code>.</li>
+              <li><strong>Included-Fare Verdicts &amp; CTA Gating:</strong> Surfaces explicit &ldquo;Included on this fare&rdquo; badges when carry-on and 1st checked bags are CA$0 (zero invented numbers), holds guest trial CTAs until user interaction (with signed-in &ldquo;Save to trip&rdquo; on standalone checker/calculator results fully restored Dec 18 even after prior guest CTA dismissal), and hydrates full carrier/fare/region/bag selections on <code>/?action=new_trip</code>.</li>
               <li><strong>?airline= Slug Resolution &amp; Narrow-Viewport Controls:</strong> Resolves <code>?airline=&lt;slug&gt;</code> links across <a href="/baggage-fee-calculator/" class="underline font-semibold">/baggage-fee-calculator/</a>, <a href="/personal-item-checker/" class="underline font-semibold">/personal-item-checker/</a>, and <a href="/outfit-calculator/" class="underline font-semibold">/outfit-calculator/</a>, shortens route-region selector labels so 540px mobile selects never truncate, keeps an accessible <code>+ Add Item</code> button inside the checklist toolbar, and normalizes packed-count strings.</li>
               <li><strong>UK ETA &amp; Software Weight Meter Copy:</strong> Added <strong>UK ETA</strong> alongside ESTA, Canada eTA, and ETIAS across <a href="/entry-requirements/" class="underline font-semibold">/entry-requirements/</a> and the travel documents checklist, and clarified software weight meters across guides and tools.</li>
             </ul>
@@ -1175,7 +1186,7 @@ export function getNotFoundPageHtml(
           ${isZh ? '返回 GateReady 首页' : isFr ? 'Retour à l’accueil GateReady' : 'Back to GateReady Home'}
         </a>
         <a href="${localizePath('/airlines/', lang)}" class="w-full sm:w-auto h-10 px-5 rounded-xl border border-slate-300 bg-white text-slate-800 font-bold text-xs inline-flex items-center justify-center">
-          ${isZh ? '浏览 55 家现役航司 (+1 归档)' : isFr ? 'Parcourir 55 compagnies (+1 archivée)' : 'Browse 55 Active Airlines (+1 Archived)'}
+          ${isZh ? `浏览 ${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 归档)` : isFr ? `Parcourir ${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `Browse ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`}
         </a>
       </div>
     </section>

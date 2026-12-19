@@ -32,7 +32,11 @@ import { BagType } from '../types/travel';
 import { trackEvent } from '../utils/analytics';
 import { TRIAL_TERMS_EXACT } from '../data/planEntitlements';
 import { getCarrierCarryOnPolicy } from '../utils/bagWeightAnalysis';
-import { isArchivedAirlineGuide } from '../data/airlineGuidesData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  isArchivedAirlineGuide
+} from '../data/airlineGuidesData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit } from '../i18n/appFr';
 import { localizeFareFamily, translateBagFeeResult } from '../i18n/airlinesFr';
@@ -317,7 +321,7 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
               />
             </div>
 
-            {/* 3. Airline Selector (55 active airlines + 1 archived) */}
+            {/* 3. Airline Selector */}
             <div className="min-w-0">
               <label
                 htmlFor="preview-airline-select"
@@ -326,10 +330,10 @@ export const InteractiveTripPreview: React.FC<InteractiveTripPreviewProps> = ({
                 <Plane className="w-3.5 h-3.5 text-purple-400" />
                 <span>
                   {isZh
-                    ? '航空公司（55 家在营 · 1 家归档）'
+                    ? `航空公司（${ACTIVE_AIRLINE_COUNT} 家在营 · ${ARCHIVED_AIRLINE_COUNT} 家归档）`
                     : isFr
-                      ? 'Compagnie aérienne (55 actives · 1 archivée)'
-                      : 'Airline (55 Active · 1 Archived)'}
+                      ? `Compagnie aérienne (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
+                      : `Airline (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`}
                 </span>
               </label>
               <select

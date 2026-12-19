@@ -88,7 +88,7 @@ export function calculateTravelReadinessScore(
       id: 'bag_add',
       title: isZh ? '添加您的第一件行李' : isFr ? 'Ajouter votre premier bagage' : 'Add Your First Bag',
       description: isZh
-        ? '配置随身箱或托运箱以追踪重量、体积与航司限额。'
+        ? '配置随身箱或托运箱以测算重量、体积与航司限额。'
         : isFr
           ? 'Configurez votre valise de cabine ou enregistrée pour suivre le poids et les limites.'
           : 'Configure your carry-on or checked suitcase to track weights and limits.',

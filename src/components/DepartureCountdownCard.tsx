@@ -390,8 +390,8 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 <p className="text-xs text-slate-500 dark:text-slate-400">
                   {isZh
                     ? isFlight
-                      ? '选择出发日期即可追踪起飞时间并查看当日重要提醒。'
-                      : '选择出发日期即可追踪启程时间并查看当日重要提醒。'
+                      ? '选择出发日期即可记录起飞时间并查看当日重要提醒。'
+                      : '选择出发日期即可记录启程时间并查看当日重要提醒。'
                     : isFr
                       ? isFlight
                         ? 'Choisissez votre date de voyage pour suivre le décollage et voir les rappels du jour J.'
@@ -544,7 +544,7 @@ export const DepartureCountdownCard: React.FC<DepartureCountdownCardProps> = ({ 
                 <div className="flex items-center gap-2">
                   <Crown className="w-4 h-4 fill-amber-500 text-amber-500 shrink-0" />
                   <span className="text-xs font-semibold text-amber-950 dark:text-amber-200">
-                    {isZh ? 'Silver+ 出发追踪' : isFr ? 'Suivi du départ Silver+' : 'Silver+ Departure Tracking'}
+                    {isZh ? 'Silver+ 出发倒计时' : isFr ? 'Suivi du départ Silver+' : 'Silver+ Departure Tracking'}
                   </span>
                 </div>
                 <button

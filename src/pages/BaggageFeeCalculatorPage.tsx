@@ -65,6 +65,36 @@ export interface InteractiveBaggageCalculatorCardProps {
   onOpenTripBuilder?: (carrier: string, checkedCount: number, carryOnCount: number) => void;
 }
 
+const FEE_CALC_STORAGE_KEY = 'gateready_fee_calculator_state_v1';
+
+interface StoredFeeCalcState {
+  selectedAirlineName?: string;
+  selectedRouteRegion?: BaggageRouteRegion;
+  regionManuallySelected?: boolean;
+  selectedFareFamilyId?: string;
+  checkedCount?: number;
+  carryOnCount?: number;
+}
+
+function getFeeCalcStorageKey(initialAirlineName?: string): string {
+  if (initialAirlineName) {
+    const slug = initialAirlineName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    return `${FEE_CALC_STORAGE_KEY}_${slug}`;
+  }
+  return FEE_CALC_STORAGE_KEY;
+}
+
+function readStoredFeeCalcState(initialAirlineName?: string): StoredFeeCalcState {
+  if (typeof window === 'undefined') return {};
+  try {
+    const raw = localStorage.getItem(getFeeCalcStorageKey(initialAirlineName));
+    if (!raw) return {};
+    return JSON.parse(raw) as StoredFeeCalcState;
+  } catch {
+    return {};
+  }
+}
+
 export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalculatorCardProps> = ({
   initialAirlineName,
   navigateOnAirlineChange = false,
@@ -73,59 +103,94 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
   onOpenTripBuilder
 }) => {
   const { lang, isFr, isZh, lPath } = useLanguage();
+  const initialStored = useMemo(() => readStoredFeeCalcState(initialAirlineName), [initialAirlineName]);
+  const urlParamsInit = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { airlineName: undefined as string | undefined, airlineId: undefined as string | undefined, region: undefined as BaggageRouteRegion | undefined };
+    }
+    const params = new URLSearchParams(window.location.search);
+    const urlAirline = params.get('airline');
+    const guideMatch = urlAirline ? resolveAirlineGuideFromParam(urlAirline) : undefined;
+    const rawRegion = params.get('region') as BaggageRouteRegion | null;
+    const validRegion = rawRegion && ALL_CALCULATOR_REGIONS.includes(rawRegion) ? rawRegion : undefined;
+    return {
+      airlineName: guideMatch?.name,
+      airlineId: guideMatch?.id,
+      region: validRegion
+    };
+  }, []);
 
-  // Query param support: ?airline=WestJet or ?airline=flair-airlines
+  // Query param support: ?airline=WestJet or ?airline=flair-airlines; otherwise preserve across locale switch
   const [selectedAirlineName, setSelectedAirlineName] = useState(() => {
     if (initialAirlineName) return initialAirlineName;
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const urlAirline = params.get('airline');
-      if (urlAirline) {
-        const guideMatch = resolveAirlineGuideFromParam(urlAirline);
-        if (guideMatch) return guideMatch.name;
-      }
+    if (urlParamsInit.airlineName) return urlParamsInit.airlineName;
+    if (initialStored.selectedAirlineName) {
+      const matched = AIRLINE_BAGGAGE_FEES.find(
+        (a) => a.airlineName.toLowerCase() === initialStored.selectedAirlineName?.toLowerCase()
+      );
+      if (matched) return matched.airlineName;
     }
     return 'WestJet'; // Default WestJet to immediately demonstrate published fare families & fees
   });
 
   const [selectedRouteRegion, setSelectedRouteRegion] = useState<BaggageRouteRegion>(() => {
+    if (urlParamsInit.region) return urlParamsInit.region;
     if (initialAirlineName) {
+      if (initialStored.selectedRouteRegion && ALL_CALCULATOR_REGIONS.includes(initialStored.selectedRouteRegion)) {
+        return initialStored.selectedRouteRegion;
+      }
       const matched = AIRLINE_BAGGAGE_FEES.find(
         (a) => a.airlineName.toLowerCase() === initialAirlineName.toLowerCase()
       );
       if (matched) return getAirlineBaseRegion(matched.airlineId);
     }
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const urlRegion = params.get('region') as BaggageRouteRegion | null;
-      if (urlRegion && ALL_CALCULATOR_REGIONS.includes(urlRegion)) {
-        return urlRegion;
-      }
-      const urlAirline = params.get('airline');
-      if (urlAirline) {
-        const guideMatch = resolveAirlineGuideFromParam(urlAirline);
-        if (guideMatch) return getAirlineBaseRegion(guideMatch.id);
-      }
+    if (urlParamsInit.airlineId) return getAirlineBaseRegion(urlParamsInit.airlineId);
+    if (initialStored.selectedRouteRegion && ALL_CALCULATOR_REGIONS.includes(initialStored.selectedRouteRegion)) {
+      return initialStored.selectedRouteRegion;
+    }
+    if (initialStored.selectedAirlineName) {
+      const matched = AIRLINE_BAGGAGE_FEES.find(
+        (a) => a.airlineName.toLowerCase() === initialStored.selectedAirlineName?.toLowerCase()
+      );
+      if (matched) return getAirlineBaseRegion(matched.airlineId);
     }
     return 'NORTH_AMERICA_SUN';
   });
-  const [regionManuallySelected, setRegionManuallySelected] = useState(false);
+  const [regionManuallySelected, setRegionManuallySelected] = useState(
+    () => Boolean(urlParamsInit.region || initialStored.regionManuallySelected)
+  );
 
   const [selectedCabin] = useState<string>('Main Cabin / Economy');
-  const [checkedCount, setCheckedCount] = useState<number>(initialCheckedCount);
-  const [carryOnCount, setCarryOnCount] = useState<number>(initialCarryOnCount);
+  const [checkedCount, setCheckedCount] = useState<number>(() =>
+    typeof initialStored.checkedCount === 'number' ? initialStored.checkedCount : initialCheckedCount
+  );
+  const [carryOnCount, setCarryOnCount] = useState<number>(() =>
+    typeof initialStored.carryOnCount === 'number' ? initialStored.carryOnCount : initialCarryOnCount
+  );
   const [hasInteracted, setHasInteracted] = useState<boolean>(false);
 
+  const prevInitialAirlineRef = React.useRef(initialAirlineName);
   useEffect(() => {
     if (!initialAirlineName) return;
+    const isInitialAirlineChange = prevInitialAirlineRef.current !== initialAirlineName;
+    prevInitialAirlineRef.current = initialAirlineName;
     setSelectedAirlineName(initialAirlineName);
-    setSelectedFareFamilyId('');
-    setRegionManuallySelected(false);
-    const nextRec = AIRLINE_BAGGAGE_FEES.find(
-      (a) => a.airlineName.toLowerCase() === initialAirlineName.toLowerCase()
-    );
-    if (nextRec) {
-      setSelectedRouteRegion(getAirlineBaseRegion(nextRec.airlineId));
+    if (isInitialAirlineChange) {
+      const storedForNext = readStoredFeeCalcState(initialAirlineName);
+      setSelectedFareFamilyId(storedForNext.selectedFareFamilyId || '');
+      setRegionManuallySelected(Boolean(storedForNext.regionManuallySelected));
+      if (storedForNext.selectedRouteRegion && ALL_CALCULATOR_REGIONS.includes(storedForNext.selectedRouteRegion)) {
+        setSelectedRouteRegion(storedForNext.selectedRouteRegion);
+      } else {
+        const nextRec = AIRLINE_BAGGAGE_FEES.find(
+          (a) => a.airlineName.toLowerCase() === initialAirlineName.toLowerCase()
+        );
+        if (nextRec) {
+          setSelectedRouteRegion(getAirlineBaseRegion(nextRec.airlineId));
+        }
+      }
+      if (typeof storedForNext.checkedCount === 'number') setCheckedCount(storedForNext.checkedCount);
+      if (typeof storedForNext.carryOnCount === 'number') setCarryOnCount(storedForNext.carryOnCount);
     }
   }, [initialAirlineName]);
 
@@ -139,7 +204,9 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
     );
   }, [activeRecord, selectedRouteRegion, lang]);
 
-  const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>('');
+  const [selectedFareFamilyId, setSelectedFareFamilyId] = useState<string>(() =>
+    urlParamsInit.airlineName ? '' : initialStored.selectedFareFamilyId || ''
+  );
 
   useEffect(() => {
     if (!selectedFareFamilyId || !airlineFareFamilies.some((f) => f.id === selectedFareFamilyId)) {
@@ -147,6 +214,33 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
       setSelectedFareFamilyId(defaultFam ? defaultFam.id : '');
     }
   }, [airlineFareFamilies, selectedFareFamilyId]);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if (!hasInteracted && !initialStored.selectedAirlineName && !initialStored.selectedFareFamilyId) return;
+    try {
+      const payload: StoredFeeCalcState = {
+        selectedAirlineName: initialAirlineName ? undefined : selectedAirlineName,
+        selectedRouteRegion,
+        regionManuallySelected,
+        selectedFareFamilyId,
+        checkedCount,
+        carryOnCount
+      };
+      localStorage.setItem(getFeeCalcStorageKey(initialAirlineName), JSON.stringify(payload));
+    } catch {}
+  }, [
+    hasInteracted,
+    initialAirlineName,
+    initialStored.selectedAirlineName,
+    initialStored.selectedFareFamilyId,
+    selectedAirlineName,
+    selectedRouteRegion,
+    regionManuallySelected,
+    selectedFareFamilyId,
+    checkedCount,
+    carryOnCount
+  ]);
 
   const activeGuide = useMemo(() => {
     return AIRLINE_GUIDES.find((g) => g.name === activeRecord.airlineName);
@@ -673,6 +767,15 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
               saveTripHref={lPath(
                 `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`
               )}
+              saveConfig={{
+                airlineName: activeRecord.airlineName,
+                fareFamilyId: activeFareFamily?.id || selectedFareFamilyId,
+                bags: simulatedBags.map((b) => ({
+                  type: b.type,
+                  label: b.label,
+                  material: b.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL'
+                }))
+              }}
               onSaveToTrip={handleStartTripWithBags}
             />
           </div>
@@ -722,11 +825,11 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
     applySeoHead(
       meta || {
         path: '/baggage-fee-calculator/',
-        title: 'Baggage Fee Calculator — Checked Bag Fees for 55 Active Airlines (+1 Archived) | GateReady',
-        description: 'Free baggage fee calculator — no account needed. Estimate checked bag fees across 55 active airlines (+1 archived guide) including Turkish Airlines, Air Canada, WestJet, and Flair.',
+        title: `Baggage Fee Calculator — Checked Bag Fees for ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived) | GateReady`,
+        description: `Free baggage fee calculator — no account needed. Estimate checked bag fees across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) including Turkish Airlines, Air Canada, WestJet, and Flair.`,
         keywords: 'baggage fee calculator, airline luggage fees, calculate baggage fees by airline, overweight baggage cost, carry on fee calculator, fare families luggage',
         heading: 'Airline Baggage Fee Calculator',
-        subheading: 'Free airline baggage fee calculator — estimate checked bag fees across 55 active airlines (+1 archived guide) before heading to the airport.',
+        subheading: `Free airline baggage fee calculator — estimate checked bag fees across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) before heading to the airport.`,
         schemaType: 'WebApplication'
       },
       lang
@@ -799,10 +902,10 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
 
           <p className="text-sm sm:text-base text-slate-600 max-w-2xl mx-auto leading-relaxed">
             {isZh
-              ? '使用 GateReady 免费独立费用计算器，在线估算 55 家现役航空公司（+1 份历史归档指南）的托运行李费、随身行李收费及不同票价等级的包含额度。'
+              ? `使用 GateReady 免费独立费用计算器，在线估算 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（+${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）的托运行李费、随身行李收费及不同票价等级的包含额度。`
               : isFr
-                ? 'Estimez les frais de bagage enregistré, les frais de bagage de cabine et les franchises par famille tarifaire sur 55 compagnies aériennes actives (+1 guide archivé) avec le calculateur gratuit GateReady.'
-                : "Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across 55 active airlines (+1 archived historical guide) with GateReady's standalone fee calculator."}
+                ? `Estimez les frais de bagage enregistré, les frais de bagage de cabine et les franchises par famille tarifaire sur ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé) avec le calculateur gratuit GateReady.`
+                : `Estimate checked bag fees, carry-on charges, and fare-family luggage inclusions across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived historical guide) with GateReady's standalone fee calculator.`}
           </p>
 
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2 text-xs text-slate-500">
@@ -936,7 +1039,7 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
           </div>
         </section>
 
-        {/* Full 56-Entry (55 Active + 1 Archived) Published Fee Table */}
+        {/* Full Published Fee Table */}
         <section className="bg-white rounded-3xl border border-purple-100 shadow-xs p-6 sm:p-8 space-y-4">
           <div className="space-y-1 pb-2 border-b border-slate-100">
             <h2 className="text-lg font-black text-slate-900">

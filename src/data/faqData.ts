@@ -1,4 +1,10 @@
 import { TRIAL_TERMS_EXACT } from './planEntitlements';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  UNVERIFIED_PERSONAL_DIM_COUNT
+} from './airlineGuidesData';
 
 export interface PlainFaqItem {
   id?: string;
@@ -12,7 +18,7 @@ export interface PlainFaqItem {
 export const MAIN_FAQS: PlainFaqItem[] = [
   {
     question: 'How do the free account and 7-day Platinum trial work?',
-    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, baggage allowance lookup for 55 active airlines plus 1 archived guide, and personal cloud sync) remains yours forever.`
+    answer: `GateReady is completely free to start. ${TRIAL_TERMS_EXACT} While the 7-day trial is active, all tiers and features are unlocked: unlimited trips, unlimited bags, suitcase tare deduction, smart bag rebalancing, and emergency QR luggage tags. Free starter access (1 active trip, 2 bags, baggage allowance lookup for ${ACTIVE_AIRLINE_COUNT} active airlines plus ${ARCHIVED_AIRLINE_COUNT} archived guide, and personal cloud sync) remains yours forever.`
   },
   {
     question: 'What happens at day 7 when the trial ends?',
@@ -20,7 +26,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Are baggage fees exact or estimates?',
-    answer: `Baggage fees shown in GateReady are estimates calculated from published airline fee tables covering 56 airline policy entries (55 active carriers, plus 1 archived historical airline guide). Airlines frequently adjust luggage fees based on ticket class (Basic Economy vs Main Cabin vs Premium), route type (domestic vs transoceanic), frequent flyer status, and whether fees are prepaid online or paid at the airport ticket counter. Always confirm your specific allowance and fees on your airline's official booking confirmation or website before heading to the airport.`
+    answer: `Baggage fees shown in GateReady are estimates calculated from published airline fee tables covering ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers, plus ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide). Airlines frequently adjust luggage fees based on ticket class (Basic Economy vs Main Cabin vs Premium), route type (domestic vs transoceanic), frequent flyer status, and whether fees are prepaid online or paid at the airport ticket counter. Always confirm your specific allowance and fees on your airline's official booking confirmation or website before heading to the airport.`
   },
   {
     question: 'What happens to my packing list if I use GateReady without signing up?',
@@ -44,7 +50,7 @@ export const MAIN_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Which airlines are included in the allowance database?',
-    answer: `GateReady includes 56 airline policy entries covering 55 active carriers (plus one archived historical guide for Spirit Airlines, which ceased flight operations May 2, 2026) across Canada, the US, Europe, Asia-Pacific, Latin America, and Africa—including Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo, and many others.`
+    answer: `GateReady includes ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers (plus one archived historical guide for Spirit Airlines, which ceased flight operations May 2, 2026) across Canada, the US, Europe, Asia-Pacific, Latin America, and Africa—including Air Canada, WestJet, Porter, Delta, United, American Airlines, Southwest, British Airways, Air France, Lufthansa, Aer Lingus, Copa Airlines, LATAM Airlines, Ethiopian Airlines, Emirates, Singapore Airlines, IndiGo, Thai Airways, AirAsia, Air New Zealand, and many others.`
   },
   {
     question: 'How do I delete my account and my data?',
@@ -158,7 +164,7 @@ export const CARRY_ON_FAQS: PlainFaqItem[] = [
   },
   {
     question: 'Does GateReady use a phone camera to measure my suitcase?',
-    answer: 'No. GateReady compares your selected bag profile and airline against published carrier sizer dimensions and weight caps from our verified reference database (55 active airlines plus 1 archived guide).'
+    answer: `No. GateReady compares your selected bag profile and airline against published carrier sizer dimensions and weight caps from our verified reference database (${ACTIVE_AIRLINE_COUNT} active airlines plus ${ARCHIVED_AIRLINE_COUNT} archived guide).`
   }
 ];
 
@@ -216,8 +222,8 @@ export const PERSONAL_ITEM_FAQS: PlainFaqItem[] = [
     answer: 'Yes. Airport gate sizers measure the entire bag envelope including wheels, handles, and overstuffed exterior pockets. A soft backpack slightly taller than 17 in can only pass if it compresses flat inside the metal sizer frame without forcing.'
   },
   {
-    question: 'Why do 17 airlines show no audited L × W × H dimensions in this checker?',
-    answer: 'Airlines such as Alaska Airlines, Hawaiian Airlines, Virgin Atlantic, ANA, Japan Airlines, Korean Air, Qantas, Qatar Airways, Etihad, Air India, Asiana, Ethiopian Airlines, Aeromexico, Air China, China Southern, China Eastern, and IndiGo do not publish uniform L × W × H personal-item boxes in our audited table—so GateReady displays "No audited dimensions on file — check the airline\'s policy directly before travel" rather than inventing dimensions.'
+    question: `Why do ${UNVERIFIED_PERSONAL_DIM_COUNT} airlines show no audited L × W × H dimensions in this checker?`,
+    answer: 'Airlines such as Alaska Airlines, Hawaiian Airlines, Virgin Atlantic, ANA, Japan Airlines, Korean Air, Qantas, Qatar Airways, Etihad, Air India, Asiana, Ethiopian Airlines, Aeromexico, Air China, China Southern, China Eastern, IndiGo, Malaysia Airlines, EgyptAir, Saudia, Aegean Airlines, Gulf Air, and Jetstar do not publish uniform current L × W × H personal-item boxes in our audited table—so GateReady displays "No audited dimensions on file — check the airline\'s policy directly before travel" rather than inventing dimensions.'
   },
   {
     question: 'Which airlines enforce a weight limit on personal items?',
@@ -309,7 +315,7 @@ export const POPULAR_BAGGAGE_FAQS: PlainFaqItem[] = [
   {
     id: 'spirit-airlines-archived-status',
     question: 'Why is Spirit Airlines marked Archived in GateReady?',
-    answer: 'Spirit Airlines ceased flight operations on May 2, 2026; GateReady retains its entry strictly as an archived historical reference among our 56 policy entries (55 active carriers + 1 archived guide).'
+    answer: `Spirit Airlines ceased flight operations on May 2, 2026; GateReady retains its entry strictly as an archived historical reference among our ${TOTAL_AIRLINE_POLICY_ENTRIES} policy entries (${ACTIVE_AIRLINE_COUNT} active carriers + ${ARCHIVED_AIRLINE_COUNT} archived guide).`
   }
 ];
 

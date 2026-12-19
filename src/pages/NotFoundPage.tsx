@@ -4,6 +4,7 @@ import { AppFooter } from '../components/AppFooter';
 import { PublicHeader } from '../components/PublicHeader';
 import { applySeoHead } from './PageLayout';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 export const NotFoundPage: React.FC = () => {
   const { lang, isFr, isZh, pick, lPath } = useLanguage();
@@ -98,9 +99,9 @@ export const NotFoundPage: React.FC = () => {
               <Plane className="w-4 h-4 text-purple-600 dark:text-purple-400" />
               <span>
                 {pick(
-                  'Browse 55 Active Airlines (+1 Archived)',
-                  'Parcourir 55 compagnies (+1 archivée)',
-                  '浏览 55 家在飞航司（+1 家已归档）'
+                  `Browse ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived)`,
+                  `Parcourir ${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)`,
+                  `浏览 ${ACTIVE_AIRLINE_COUNT} 家在飞航司（+${ARCHIVED_AIRLINE_COUNT} 家已归档）`
                 )}
               </span>
             </a>

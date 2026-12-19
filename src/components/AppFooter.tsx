@@ -7,6 +7,11 @@ import { SocialLinks } from './SocialLinks';
 import { useSubscriptionOptional } from '../context/SubscriptionContext';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from '../data/airlineGuidesData';
 
 interface AppFooterProps {
   onOpenPricing?: () => void;
@@ -51,10 +56,10 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {isZh
-                ? '校准空箱自重（皮重）称重仪表、美加 TSA / CATSA 3-1-1 液体合规检查与 56 份航司政策指南（55 家在营航司，1 份已归档指南）。'
+                ? `校准空箱自重（皮重）称重仪表、美加 TSA / CATSA 3-1-1 液体合规检查与 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策指南（${ACTIVE_AIRLINE_COUNT} 家在营航司，${ARCHIVED_AIRLINE_COUNT} 份已归档指南）。`
                 : isFr
-                  ? 'Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et 56 fiches de politiques aériennes (55 actives, 1 archivée).'
-                  : 'Calibrated luggage tare weight meters, US TSA 3-1-1 & Canadian CATSA compliance, and 56 airline policy entries (55 active carriers, 1 archived guide).'}
+                  ? `Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} actives, ${ARCHIVED_AIRLINE_COUNT} archivée).`
+                  : `Calibrated luggage tare weight meters, US TSA 3-1-1 & Canadian CATSA compliance, and ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers, ${ARCHIVED_AIRLINE_COUNT} archived guide).`}
             </p>
           </div>
 

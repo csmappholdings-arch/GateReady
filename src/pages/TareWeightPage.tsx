@@ -12,6 +12,7 @@ import { PublicHeader } from '../components/PublicHeader';
 import { applySeoHead } from './PageLayout';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { getPageMetaForLang } from '../i18n/pagesFr';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 export const TareWeightPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
@@ -400,10 +401,10 @@ export const TareWeightPage: React.FC = () => {
           <a href={lPath('/airlines/')} className="text-purple-700 hover:text-purple-900 underline flex items-center gap-1.5">
             <span>
               {isZh
-                ? '← 浏览 55 家现役航司名录 (+1 归档指南)'
+                ? `← 浏览 ${ACTIVE_AIRLINE_COUNT} 家现役航司名录 (+${ARCHIVED_AIRLINE_COUNT} 归档指南)`
                 : isFr
-                  ? '← Répertoire de 55 compagnies actives (+1 guide archivé)'
-                  : '← Directory of 55 Active Airlines (+1 Archived Guide)'}
+                  ? `← Répertoire de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé)`
+                  : `← Directory of ${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide)`}
             </span>
           </a>
           <div className="flex flex-wrap items-center justify-center gap-3 text-slate-500">

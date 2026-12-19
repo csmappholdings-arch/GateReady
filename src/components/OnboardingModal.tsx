@@ -23,6 +23,7 @@ import { useAuth } from '../context/AuthContext';
 import { usePacking } from '../context/PackingContext';
 import { TravelType } from '../types/travel';
 import { useLanguage } from '../i18n/LanguageContext';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 export interface UserPreferences {
   preferredAirline?: string;
@@ -237,9 +238,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                 </h3>
                 <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
                   {pick(
-                    'GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across 55 active airlines (+1 archived guide) before you leave home.',
-                    'GateReady vous aide à organiser vos bagages, déduire le poids à vide de vos valises, vérifier les liquides selon la règle 3-1-1 de la TSA et consulter les franchises publiées de 55 compagnies actives (+1 guide archivé) avant de quitter la maison.',
-                    'GateReady 帮您在出门前规划行李件数、扣除空箱自重（皮重）、核对 TSA/CATSA 3-1-1 液体规范，并查询 55 家在营航司（+1 份已归档指南）的官方行李限额。'
+                    `GateReady helps you organize your luggage, deduct empty suitcase tare weight, audit TSA 3-1-1 liquids, and check published baggage allowances across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) before you leave home.`,
+                    `GateReady vous aide à organiser vos bagages, déduire le poids à vide de vos valises, vérifier les liquides selon la règle 3-1-1 de la TSA et consulter les franchises publiées de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé) avant de quitter la maison.`,
+                    `GateReady 帮您在出门前规划行李件数、扣除空箱自重（皮重）、核对 TSA/CATSA 3-1-1 液体规范，并查询 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档指南）的官方行李限额。`
                   )}
                 </p>
               </div>
@@ -259,9 +260,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   <span>
                     {pick(
-                      'Compare 55 active carrier fare families & overhead sizers (+1 archived)',
-                      'Comparez les familles tarifaires et gabarits de 55 transporteurs actifs (+1 archivé)',
-                      '对比 55 家在营航司（+1 份已归档）的票价档位限额与行李尺寸框标准'
+                      `Compare ${ACTIVE_AIRLINE_COUNT} active carrier fare families & overhead sizers (+${ARCHIVED_AIRLINE_COUNT} archived)`,
+                      `Comparez les familles tarifaires et gabarits de ${ACTIVE_AIRLINE_COUNT} transporteurs actifs (+${ARCHIVED_AIRLINE_COUNT} archivé)`,
+                      `对比 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档）的票价档位限额与行李尺寸框标准`
                     )}
                   </span>
                 </div>
@@ -467,9 +468,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                     </h4>
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug mt-0.5">
                       {pick(
-                        'Check fare baggage fees, TSA/CATSA liquids rules, and sizer dimensions across 55 active airlines (+1 archived).',
-                        'Vérifiez les frais par tarif, les liquides TSA / ACSTA et les gabarits de 55 compagnies actives (+1 archivée).',
-                        '查询 55 家在营航司（+1 份已归档）的分票价行李费、TSA/CATSA 液体规定及行李框尺寸标准。'
+                        `Check fare baggage fees, TSA/CATSA liquids rules, and sizer dimensions across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived).`,
+                        `Vérifiez les frais par tarif, les liquides TSA / ACSTA et les gabarits de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée).`,
+                        `查询 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档）的分票价行李费、TSA/CATSA 液体规定及行李框尺寸标准。`
                       )}
                     </p>
                   </div>
@@ -506,9 +507,9 @@ export const OnboardingModal: React.FC<OnboardingModalProps> = ({
                   </div>
                   <p className="text-[11px] text-slate-500 leading-snug">
                     {pick(
-                      'Pick your carrier and fare tier (Basic, Standard, Flex) to inspect carry-on/checked limits & fees across 55 active carriers (+1 archived).',
-                      'Sélectionnez votre transporteur et tarif (Base, Standard, Flex) pour voir dimensions, poids max et frais sur 55 compagnies actives (+1 archivée).',
-                      '选择航司与票价档位（基础、标准、灵活），查看 55 家在营航司（+1 份已归档）的手提/托运限额与收费。'
+                      `Pick your carrier and fare tier (Basic, Standard, Flex) to inspect carry-on/checked limits & fees across ${ACTIVE_AIRLINE_COUNT} active carriers (+${ARCHIVED_AIRLINE_COUNT} archived).`,
+                      `Sélectionnez votre transporteur et tarif (Base, Standard, Flex) pour voir dimensions, poids max et frais sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée).`,
+                      `选择航司与票价档位（基础、标准、灵活），查看 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档）的手提/托运限额与收费。`
                     )}
                   </p>
                 </div>

@@ -1041,7 +1041,7 @@ export const TripBanner: React.FC<TripBannerProps> = ({
                     onClick={() => openPaywall(pick(
                       'Round-Trip & Return Date tracking is a Silver+ feature. Upgrade to track your return journey.',
                       'Le suivi aller-retour et des dates de retour est une fonctionnalité Silver+. Passez à un forfait supérieur pour suivre votre retour.',
-                      '往返行程与返程日期追踪属于 Silver+ 功能。升级方案即可完整追踪返程日程。'
+                      '往返行程与返程日期管理属于 Silver+ 功能。升级方案即可完整管理返程日程。'
                     ))}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-indigo-200 dark:border-indigo-700 bg-indigo-50/50 dark:bg-indigo-950/40 text-indigo-700 dark:text-indigo-300 flex items-center justify-between cursor-pointer hover:bg-indigo-100 transition-colors"
                     title={pick('Click to unlock return schedule with Silver+', 'Cliquer pour débloquer le calendrier de retour avec Silver+', '点击升级 Silver+ 解锁返程日程')}

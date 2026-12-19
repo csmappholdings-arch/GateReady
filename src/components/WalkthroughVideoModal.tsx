@@ -35,6 +35,7 @@ import { useSubscription } from '../context/SubscriptionContext';
 import { hasReachedValueMoment } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { AppLang } from '../i18n/config';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 interface WalkthroughStep {
   id: string;
@@ -63,7 +64,7 @@ function getWalkthroughSteps(lang: AppLang): WalkthroughStep[] {
         color: 'from-purple-600 to-indigo-600',
         features: [
           '全面适配 5 大出行方式：航班、铁路、邮轮、大巴、自驾',
-          '支持全球机场、车站自动补全及 55 家在营航司（+1 份已归档指南）',
+          `支持全球机场、车站自动补全及 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档指南）`,
           '支持家庭、单人及团队出行的多出行人档案管理'
         ],
         mockupType: 'TRIP_SETUP'
@@ -167,7 +168,7 @@ function getWalkthroughSteps(lang: AppLang): WalkthroughStep[] {
         color: 'from-purple-600 to-indigo-600',
         features: [
           'Les 5 modes synchronisés : avion, train, croisière, autocar, voiture',
-          'Saisie semi-automatique des aéroports, gares et 55 compagnies aériennes actives (+1 fiche archivée)',
+          `Saisie semi-automatique des aéroports, gares et ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée)`,
           'Profils multi-voyageurs pour familles, solos et voyages de groupe'
         ],
         mockupType: 'TRIP_SETUP'
@@ -269,7 +270,7 @@ function getWalkthroughSteps(lang: AppLang): WalkthroughStep[] {
     color: 'from-purple-600 to-indigo-600',
     features: [
       'All 5 major transit modes synced: Air, Rail, Cruise, Bus, Car',
-      'Global airport & station auto-complete across 55 active airlines (+1 archived guide)',
+      `Global airport & station auto-complete across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide)`,
       'Multi-traveler profiles for families, solo explorers, and group trips'
     ],
     mockupType: 'TRIP_SETUP'

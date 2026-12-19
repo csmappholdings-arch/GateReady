@@ -373,7 +373,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
                 {pick(
                   'Who are you packing for? Enter yourself or the first family member to unlock personalized luggage tracking.',
                   'Pour qui préparez-vous ce voyage ? Entrez votre nom ou celui du premier voyageur pour suivre vos bagages.',
-                  '您正在为谁打包？输入您本人或第一位同行家人的姓名，即可开启专属行李追踪。'
+                  '您正在为谁打包？输入您本人或第一位同行家人的姓名，即可开启专属行李打包规划。'
                 )}
               </p>
             </div>
@@ -1249,7 +1249,7 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
             </h3>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-md mx-auto mb-5 leading-relaxed">
               {isZh
-                ? `添加个人物品包（背包、随身包）、登机随身箱或托运大箱，即可追踪清单、核对${isFlight ? '航司' : '承运方'}限额并估算重量。`
+                ? `添加个人物品包（背包、随身包）、登机随身箱或托运大箱，即可管理清单、核对${isFlight ? '航司' : '承运方'}限额并估算重量。`
                 : isFr
                   ? `Ajoutez un article personnel (sac à dos, sac à main), un bagage à main ou une valise enregistrée pour suivre vos articles, vérifier les limites ${isFlight ? 'des compagnies aériennes' : 'du transporteur'} et calculer le poids.`
                   : `Add a Personal Item (backpack, purse), Carry-On Bag, or Checked Suitcase to track items, check ${isFlight ? 'airline' : 'carrier'} limits, and calculate bag weight.`}

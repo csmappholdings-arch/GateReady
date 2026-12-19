@@ -15,6 +15,11 @@
 
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES
+} from '../data/airlineGuidesData';
 
 export interface StaticPageMeta {
   path: string;
@@ -48,7 +53,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/how-it-works': {
     path: '/how-it-works/',
     title: 'How It Works – GateReady Packing App Tour',
-    description: 'Step-by-step GateReady tour: suitcase tare deduction, TSA 3-1-1 & CATSA liquids audit, 55 active airlines (+1 archived), and departure countdown.',
+    description: `Step-by-step GateReady tour: suitcase tare deduction, TSA 3-1-1 & CATSA liquids audit, ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived), and departure countdown.`,
     keywords: 'how GateReady works, packing app tutorial, tare weight deduction, airline sizer dimensions, TSA CATSA liquids compliance, family packing list, departure countdown, luggage scale',
     heading: 'How GateReady Works',
     subheading: 'Your step-by-step packing companion from list creation to the boarding gate.',
@@ -129,7 +134,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/changelog': {
     path: '/changelog/',
     title: 'Changelog & Updates – GateReady',
-    description: 'Track recent GateReady releases, security updates, baggage fee database revisions across 56 airline entries, and packing tool fixes.',
+    description: `Track recent GateReady releases, security updates, baggage fee database revisions across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline entries, and packing tool fixes.`,
     keywords: 'GateReady changelog, product updates, baggage fee database updates, airline luggage rules revisions, release notes, version history GateReady',
     heading: 'What’s New in GateReady',
     subheading: 'A continuous log of product updates, feature refinements, and airline database revisions.',
@@ -155,8 +160,8 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/carry-on-checker': {
     path: '/carry-on-checker/',
-    title: 'Carry-On Size & Weight Checker (55+1) | GateReady',
-    description: 'Check carry-on sizer dimensions, cabin weight caps, Basic/UltraBasic restrictions, and tare weight across 55 active airlines (+1 archived).',
+    title: `Carry-On Size & Weight Checker (${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
+    description: `Check carry-on sizer dimensions, cabin weight caps, Basic/UltraBasic restrictions, and tare weight across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived).`,
     keywords: 'carry on size checker, carry on weight limit by airline, airline carry on sizer dimensions, personal item vs carry on, Air Canada WestJet Delta carry on limit',
     heading: 'Carry-On Size & Weight Checker',
     subheading: 'How airport gate sizers, weight caps, fare restrictions, and empty bag tare determine cabin pass or fail.',
@@ -164,11 +169,11 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   },
   '/personal-item-checker': {
     path: '/personal-item-checker/',
-    title: 'Personal Item Size Checker (55 Active + 1) | GateReady',
-    description: 'Check if your backpack or tote fits underseat personal-item limits across 55 active airlines (+1 archived) in inches or cm before boarding.',
+    title: `Personal Item Size Checker (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT}) | GateReady`,
+    description: `Check if your backpack or tote fits underseat personal-item limits across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived) in inches or cm before boarding.`,
     keywords: 'personal item size checker, airline personal item dimensions, underseat bag sizer, Flair personal item size, WestJet UltraBasic personal item, Air Transat underseat bag, Sun Country personal item limit',
-    heading: 'Personal-Item Size Checker (55 Active Airlines + 1 Archived)',
-    subheading: 'Check exact published L × W × H underseat bag limits in inches or cm across 56 airline policy entries before boarding.',
+    heading: `Personal-Item Size Checker (${ACTIVE_AIRLINE_COUNT} Active Airlines + ${ARCHIVED_AIRLINE_COUNT} Archived)`,
+    subheading: `Check exact published L × W × H underseat bag limits in inches or cm across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries before boarding.`,
     schemaType: 'WebApplication'
   },
   '/packing-list-7-day': {

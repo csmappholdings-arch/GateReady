@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { getLiquidsPassLabel } from '../constants/uiLabels';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT, TOTAL_AIRLINE_POLICY_ENTRIES } from '../data/airlineGuidesData';
 
 export const HowItWorksPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
@@ -115,10 +116,10 @@ export const HowItWorksPage: React.FC = () => {
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isZh
-                  ? '选择出行方式（飞机、自驾、火车、邮轮或长途巴士）。若为乘机出行，可从 55 家现役航空公司（+1 份历史归档参考，共 56 份政策条目）及票价类型（如 Basic Economy 与 Standard）中选取。GateReady 会自动加载公布的行李测量框尺寸与限重标准。'
+                  ? `选择出行方式（飞机、自驾、火车、邮轮或长途巴士）。若为乘机出行，可从 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（+${ARCHIVED_AIRLINE_COUNT} 份历史归档参考，共 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份政策条目）及票价类型（如 Basic Economy 与 Standard）中选取。GateReady 会自动加载公布的行李测量框尺寸与限重标准。`
                   : isFr
-                    ? 'Sélectionnez votre mode (Avion, Voiture, Train, Croisière ou Autobus). En avion, choisissez parmi 55 compagnies actives (+1 guide archivé, soit 56 fiches de politiques) et votre famille tarifaire (ex. Base vs Standard). GateReady charge automatiquement les gabarits de cabine et les franchises de poids.'
-                    : 'Choose your travel mode (Flight, Road Trip, Train, Cruise, or Bus). For flights, select from 55 active global airlines (+1 archived historical guide, 56 policy entries total) and your booked fare family (e.g. Basic Economy vs Standard). GateReady automatically loads published carry-on dimensions and checked baggage weight limits.'}
+                    ? `Sélectionnez votre mode (Avion, Voiture, Train, Croisière ou Autobus). En avion, choisissez parmi ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé, soit ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques) et votre famille tarifaire (ex. Base vs Standard). GateReady charge automatiquement les gabarits de cabine et les franchises de poids.`
+                    : `Choose your travel mode (Flight, Road Trip, Train, Cruise, or Bus). For flights, select from ${ACTIVE_AIRLINE_COUNT} active global airlines (+${ARCHIVED_AIRLINE_COUNT} archived historical guide, ${TOTAL_AIRLINE_POLICY_ENTRIES} policy entries total) and your booked fare family (e.g. Basic Economy vs Standard). GateReady automatically loads published carry-on dimensions and checked baggage weight limits.`}
               </p>
             </div>
           </div>
@@ -335,7 +336,7 @@ export const HowItWorksPage: React.FC = () => {
         </div>
         <div className="flex flex-wrap gap-2.5 text-xs font-bold">
           <a href={lPath('/airlines/')} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100">
-            {isZh ? '55 家现役航司 (+1 归档参考指南) →' : isFr ? '55 compagnies actives (+1 guide archivé) →' : '55 Active Airlines (+1 Archived Guide) →'}
+            {isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 归档参考指南) →` : isFr ? `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}
           </a>
           <a href={lPath('/baggage-fee-calculator/')} className="px-3 py-1.5 rounded-xl bg-white dark:bg-slate-900 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 hover:bg-purple-100">
             {isZh ? '行李费用计算器 →' : isFr ? 'Calculateur de frais de bagages →' : 'Baggage Fee Calculator →'}

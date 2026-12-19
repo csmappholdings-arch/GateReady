@@ -4,6 +4,7 @@ import { CarSpaceCapacity, getDefaultChecklistForMode, tsa311Rules } from '../da
 import { PLAN_DEFINITIONS, PlanDefinition } from '../data/planEntitlements';
 import { ResolvedEntryRequirement } from '../data/entryRequirementsData';
 import { AIRLINE_LIMITS_FR, formatVerifiedDateFr } from './airlinesFr';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 import {
   PLAN_DEFINITIONS_ZH,
   CAR_CAPACITIES_ZH,
@@ -27,7 +28,7 @@ export const PLAN_DEFINITIONS_FR: Record<'FREE' | 'SILVER' | 'GOLD' | 'PLATINUM'
       'Max 2 bagages (1 enregistré + 1 bagage de cabine)',
       'Balances à bagages intelligentes',
       'Vérificateur de liquides règle 3-1-1',
-      'Franchises de 55 compagnies actives (+1 guide archivé)',
+      `Franchises de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé)`,
       'Synchronisation infonuagique personnelle (tous vos appareils)'
     ]
   },

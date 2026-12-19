@@ -1,5 +1,11 @@
 import { AppLang } from './config';
-import { AirlineGuideItem, getBaselineFirstBagContext } from '../data/airlineGuidesData';
+import {
+  ACTIVE_AIRLINE_COUNT,
+  ARCHIVED_AIRLINE_COUNT,
+  AirlineGuideItem,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
+  getBaselineFirstBagContext
+} from '../data/airlineGuidesData';
 import { AirlineFeeData, BagFeeCalculationResult, getSplitBagUsdNotes, AIRLINE_BAGGAGE_FEES } from '../data/baggageFeeData';
 import { AirlineFareFamily } from '../data/airlineFareFamilies';
 import { getRouteRegionShortLabel } from '../data/routeRegions';
@@ -28,6 +34,7 @@ import {
 export function formatVerifiedDateFr(dateStr: string): string {
   if (!dateStr) return dateStr;
   const map: Record<string, string> = {
+    'December 18, 2026': '18 décembre 2026',
     'December 4, 2026': '4 décembre 2026',
     'November 30, 2026': '30 novembre 2026',
     'November 27, 2026': '27 novembre 2026',
@@ -65,7 +72,7 @@ export function formatFeeAmountFr(amount: number, currencySymbol: string, curren
 }
 
 export const CALCULATOR_INTRO_COPY_FR =
-  'Calculez les frais estimatifs pour bagage enregistré, bagage de cabine et supplément pour excédent de poids sur 55 compagnies aériennes actives (+1 guide archivé, 56 fiches au total) — entièrement gratuit, sans compte requis. Comparez les barèmes publiés pour Turkish Airlines, Air Canada, WestJet, Flair Airlines et 51 autres transporteurs actifs avant de faire vos valises.';
+  `Calculez les frais estimatifs pour bagage enregistré, bagage de cabine et supplément pour excédent de poids sur ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé, ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches au total) — entièrement gratuit, sans compte requis. Comparez les barèmes publiés pour Turkish Airlines, Air Canada, WestJet, Flair Airlines et ${ACTIVE_AIRLINE_COUNT - 4} autres transporteurs actifs avant de faire vos valises.`;
 
 export const SEARCH_STRENGTHENED_GUIDE_LINKS_FR: GuideInternalLink[] = [
   {
@@ -698,6 +705,126 @@ const FR_GUIDE_META: Record<string, FrGuideMeta> = {
     h1: 'Guide des franchises et frais de bagages IndiGo',
     keywords: 'franchise bagages IndiGo, limite 7 kg cabine IndiGo, 15 kg intérieur Inde IndiGo, frais excédent INR',
     countryLabel: 'Inde'
+  },
+  airasia: {
+    title: 'Franchise et frais de bagages AirAsia – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages AirAsia',
+    keywords: 'franchise bagages AirAsia, limite 7 kg cabine AirAsia, article personnel AirAsia, frais soute MYR',
+    countryLabel: 'Malaisie'
+  },
+  thaiairways: {
+    title: 'Franchise et frais de bagages Thai Airways – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Thai Airways',
+    keywords: 'franchise bagages Thai Airways, limite 7 kg cabine Thai Airways, bagages 23 kg Thai Airways, Royal Silk',
+    countryLabel: 'Thaïlande'
+  },
+  malaysiaairlines: {
+    title: 'Franchise et frais Malaysia Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Malaysia Airlines',
+    keywords: 'franchise bagages Malaysia Airlines, Economy Lite 10 kg Malaysia, limite 7 kg cabine Malaysia',
+    countryLabel: 'Malaisie'
+  },
+  egyptair: {
+    title: 'Franchise et frais de bagages EgyptAir – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages EgyptAir',
+    keywords: 'franchise bagages EgyptAir, limite 8 kg cabine EgyptAir, 2 bagages gratuits Amérique du Nord EgyptAir',
+    countryLabel: 'Égypte'
+  },
+  royalairmaroc: {
+    title: 'Franchise et frais Royal Air Maroc – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Royal Air Maroc',
+    keywords: 'franchise bagages Royal Air Maroc, limite 10 kg cabine RAM, tarif Essential Classic Royal Air Maroc',
+    countryLabel: 'Maroc'
+  },
+  saudia: {
+    title: 'Franchise et frais de bagages Saudia – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Saudia',
+    keywords: 'franchise bagages Saudia, limite 7 kg cabine Saudia, 2 bagages gratuits É.-U. Canada Saudia',
+    countryLabel: 'Arabie saoudite'
+  },
+  airnewzealand: {
+    title: 'Franchise et frais Air New Zealand – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Air New Zealand',
+    keywords: 'franchise bagages Air New Zealand, limite 7 kg cabine Air New Zealand, Seat vs Seat+Bag, frais CAD',
+    countryLabel: 'Nouvelle-Zélande'
+  },
+  virginaustralia: {
+    title: 'Franchise et frais Virgin Australia – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Virgin Australia',
+    keywords: 'franchise bagages Virgin Australia, limite 8 kg cabine Virgin Australia, Lite vs Choice bagages',
+    countryLabel: 'Australie'
+  },
+  cebupacific: {
+    title: 'Franchise et frais Cebu Pacific – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Cebu Pacific',
+    keywords: 'franchise bagages Cebu Pacific, limite 10 kg cabine Cebu Pacific, GO Basic vs GO Easy frais PHP',
+    countryLabel: 'Philippines'
+  },
+  norwegian: {
+    title: 'Franchise et frais Norwegian Air – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Norwegian Air Shuttle',
+    keywords: 'franchise bagages Norwegian, sac sous le siège LowFare Norwegian, LowFare+ bagage enregistré',
+    countryLabel: 'Norvège'
+  },
+  brussels: {
+    title: 'Franchise et frais Brussels Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Brussels Airlines',
+    keywords: 'franchise bagages Brussels Airlines, limite 8 kg cabine Brussels, tarif Light vs Classic Brussels',
+    countryLabel: 'Belgique'
+  },
+  aegean: {
+    title: 'Franchise et frais Aegean Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Aegean Airlines',
+    keywords: 'franchise bagages Aegean Airlines, règle 1 pièce Light Aegean, Flex vs ComfortFlex bagages',
+    countryLabel: 'Grèce'
+  },
+  pegasus: {
+    title: 'Franchise et frais Pegasus Airlines – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Pegasus Airlines',
+    keywords: 'franchise bagages Pegasus Airlines, tarif Light 40x30x15 Pegasus, Saver Plus 20 kg Pegasus',
+    countryLabel: 'Turquie'
+  },
+  flydubai: {
+    title: 'Franchise et frais de bagages flydubai – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages flydubai',
+    keywords: 'franchise bagages flydubai, limite 7 kg cabine flydubai, tarif Lite vs Value 20 kg flydubai',
+    countryLabel: 'Émirats arabes unis'
+  },
+  airarabia: {
+    title: 'Franchise et frais de bagages Air Arabia – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Air Arabia',
+    keywords: 'franchise bagages Air Arabia, limite 10 kg cabine Air Arabia, Basic vs Value 20 kg Air Arabia',
+    countryLabel: 'Émirats arabes unis'
+  },
+  gulfair: {
+    title: 'Franchise et frais de bagages Gulf Air – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Gulf Air',
+    keywords: 'franchise bagages Gulf Air, limite 6 kg cabine Gulf Air, Economy Light vs Smart Falcon Gold',
+    countryLabel: 'Bahreïn'
+  },
+  zipair: {
+    title: 'Franchise et frais de bagages ZIPAIR – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages ZIPAIR',
+    keywords: 'franchise bagages ZIPAIR, limite 7 kg cabine ZIPAIR, bagage enregistré 30 kg Value ZIPAIR',
+    countryLabel: 'Japon'
+  },
+  jetstar: {
+    title: 'Franchise et frais de bagages Jetstar – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Jetstar',
+    keywords: 'franchise bagages Jetstar, limite 7 kg cabine Jetstar, Starter vs Plus 20 kg bagages AUD',
+    countryLabel: 'Australie'
+  },
+  vueling: {
+    title: 'Franchise et frais de bagages Vueling – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Vueling',
+    keywords: 'franchise bagages Vueling, sac sous le siège Fly Light Vueling, bagage cabine Vueling EUR',
+    countryLabel: 'Espagne'
+  },
+  condor: {
+    title: 'Franchise et frais de bagages Condor – Guide GateReady',
+    h1: 'Guide des franchises et frais de bagages Condor',
+    keywords: 'franchise bagages Condor, limite 8 kg cabine Condor, Economy Light vs Classic 23 kg Condor',
+    countryLabel: 'Allemagne'
   }
 };
 
@@ -1158,6 +1285,166 @@ export const AIRLINE_LIMITS_FR: Record<string, FrAllowanceText> = {
     carryOnWeightLimit: '15,4 lb (7 kg) stricte en cabine (plus jusqu’à 3 kg pour le sac personnel)',
     checkedWeightLimit: '33 lb (15 kg) intérieur Saver/Flexi (25 kg Super 6E ; 0 kg Lite) ; 44–66 lb (20–30 kg) international ; max 70 lb (32 kg)/bagage',
     notes: 'La plus grande compagnie d’Inde fonctionne au concept au poids. Les tarifs intérieurs Lite excluent les bagages en soute gratuits ; l’international inclut 20–30 kg.'
+  },
+  airasia: {
+    personalLimit: '15,7 x 11,8 x 3,9 po (40 x 30 x 10 cm) — sac à main, sac d’ordinateur ou petit sac à dos sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm)',
+    checkedLimit: '119 x 81 x 119 cm, max 70 lb (32 kg) par pièce (concept au poids prépayé 20–40 kg)',
+    carryOnWeightLimit: '15,4 lb (7 kg) combinés (total bagage de cabine + article personnel)',
+    checkedWeightLimit: 'Paliers prépayés (20 / 25 / 30 / 40 kg ; Value Pack inclut 20 kg) ; max 70 lb (32 kg) par pièce',
+    notes: 'Transporteur à bas prix appliquant strictement un plafond combiné de 7 kg (15,4 lb) pour la cabine et l’article personnel.'
+  },
+  thaiairways: {
+    personalLimit: '15 x 10 x 5 po (37,5 x 25 x 12,5 cm), max 3,3 lb (1,5 kg) — sac à main, manteau ou étui mince',
+    carryOnLimit: '22 x 18 x 10 po (56 x 45 x 25 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie Saver/Standard (Flexi/Full Flex 30–35 kg)',
+    carryOnWeightLimit: '15,4 lb (7 kg) Économie et Royal Silk Affaires (1 pièce) ; article personnel max 1,5 kg',
+    checkedWeightLimit: '50 lb (23 kg) Saver/Standard (30–35 kg Flexi ; É.-U./Canada à la pièce 2 x 23 kg) ; Affaires 2 x 70 lb (32 kg)',
+    notes: 'Compagnie nationale Star Alliance à Bangkok (BKK). Saver/Standard inclut 23 kg (2 x 23 kg vers les Amériques).'
+  },
+  malaysiaairlines: {
+    personalLimit: '1 petit article personnel (sac à main, sac d’ordinateur ou mallette) à glisser sous le siège devant vous',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm) — Economy Lite 10 kg, Basic 20–25 kg, Flex 35 kg (max 32 kg/pièce)',
+    carryOnWeightLimit: '15,4 lb (7 kg) combinés Économie (Affaires 2 pièces jusqu’à 14 kg au total)',
+    checkedWeightLimit: 'Concept au poids (Lite 10 kg, Basic 20–25 kg, Flex 35 kg ; Affaires 40 kg) ; max 70 lb (32 kg)/pièce',
+    notes: 'Transporteur oneworld à Kuala Lumpur (KUL) utilisant le concept au poids (concept à la pièce sur les vols Amériques).'
+  },
+  egyptair: {
+    personalLimit: '1 petit article personnel (sac à main, mallette mince ou sac d’ordinateur) sous le siège',
+    carryOnLimit: '21,7 x 15,7 x 9,1 po (55 x 40 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 1–2 bagages gratuits jusqu’à 50 lb (23 kg) en Économie (2 x 23 kg Amérique du Nord)',
+    carryOnWeightLimit: '17,6 lb (8 kg) Économie (1 pièce) ; Affaires 2 pièces jusqu’à 8 kg chacune',
+    checkedWeightLimit: '50 lb (23 kg) Économie (1 pièce régional/Europe ; 2 pièces Amérique du Nord) ; Affaires 2 x 70 lb (32 kg)',
+    notes: 'Transporteur Star Alliance au Caire (CAI). Les tarifs transatlantiques Amérique du Nord incluent 2 bagages gratuits de 23 kg.'
+  },
+  royalairmaroc: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm), max 4,4 lb (2 kg) — sac à main ou étui mince sous le siège',
+    carryOnLimit: '21,7 x 15,7 x 9,8 po (55 x 40 x 25 cm)',
+    checkedLimit: '80 po linéaires (203 cm), 50 lb (23 kg) Économie Classic (2 x 23 kg Amérique du Nord/Transatlantique)',
+    carryOnWeightLimit: '22 lb (10 kg) bagage de cabine plus 4,4 lb (2 kg) article personnel',
+    checkedWeightLimit: '50 lb (23 kg) Classic (1 pièce UE/Maghreb ; 2 pièces Amérique du Nord ; Essential 0) ; Affaires 2 x 70 lb (32 kg)',
+    notes: 'Transporteur oneworld à Casablanca (CMN). Les tarifs Classic Amérique du Nord incluent 2 bagages gratuits de 23 kg ; Essential exclut la soute.'
+  },
+  saudia: {
+    personalLimit: '1 article personnel (sac à main, petite mallette ou sac d’ordinateur) sous le siège',
+    carryOnLimit: '22 x 18 x 10 po (56 x 45 x 25 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 1–2 bagages gratuits jusqu’à 50 lb (23 kg) Guest Standard/Flex (É.-U./Canada 2 x 23 kg)',
+    carryOnWeightLimit: '15,4 lb (7 kg) Guest Class (1 pièce) ; Affaires/Première 2 x 15,4 lb (7 kg) + housse à vêtements',
+    checkedWeightLimit: '50 lb (23 kg) Guest Standard/Flex (Basic promo 0 sur certaines liaisons) ; Affaires/Première 2 x 70 lb (32 kg)',
+    notes: 'Transporteur SkyTeam à Djeddah/Riyad. Guest Standard et Flex É.-U./Canada incluent 2 bagages gratuits de 23 kg ; Affaires 2 x 32 kg.'
+  },
+  airnewzealand: {
+    personalLimit: '13,8 x 11,8 x 5,9 po (35 x 30 x 15 cm) — petit sac à main ou sac d’ordinateur gratuit sous le siège',
+    carryOnLimit: '21,7 x 15,7 x 9 po (55 x 40 x 23 cm, max 118 cm linéaires)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie Standard / Seat+Bag (tarif Seat : 0)',
+    carryOnWeightLimit: '15,4 lb (7 kg) Économie et Seat (1 pièce) ; Économie Privilège et Business Premier 2 x 7 kg',
+    checkedWeightLimit: '50 lb (23 kg) Économie Standard / Seat+Bag (Seat : 0 ; TheWorks 1–2 pièces ; Privilège/Affaires : 2 x 23 kg)',
+    notes: 'Transporteur Star Alliance à Auckland (AKL). Les tarifs Seat excluent la soute ; Seat+Bag et Standard incluent 1 x 23 kg.'
+  },
+  virginaustralia: {
+    personalLimit: '17,7 x 13 x 7,9 po (45 x 33 x 20 cm) — sac à main, sac d’ordinateur ou petit sac à dos sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie Choice et Flex (tarif Lite : 0)',
+    carryOnWeightLimit: '17,6 lb (8 kg) Économie (Choice/Flex/Lite) ; Classe Affaires 2 pièces jusqu’à 14 kg au total',
+    checkedWeightLimit: '50 lb (23 kg) Choice/Flex (1 pièce incluse ; Lite 0) ; Classe Affaires 2 x 70 lb (32 kg)',
+    notes: 'Economy Lite exclut les bagages enregistrés gratuits ; Choice et Flex incluent 1 bagage gratuit de 23 kg et 8 kg en cabine.'
+  },
+  cebupacific: {
+    personalLimit: '13,8 x 7,9 x 7,9 po (35 x 20 x 20 cm) — petit sac à main ou sac d’ordinateur sous le siège',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm)',
+    checkedLimit: 'Format max 99 x 99 x 99 cm ; paliers prépayés CEB Baggage 20 / 24 / 32 kg (GO Basic sans soute)',
+    carryOnWeightLimit: '22 lb (10 kg) combinés en cabine sur vols réactés Cebu Pacific 5J (7 kg sur turbopropulseurs Cebgo DG)',
+    checkedWeightLimit: 'GO Basic : 0 kg ; GO Easy / GO Flexi incluent 20 kg prépayés ; max 70 lb (32 kg)/pièce',
+    notes: 'Transporteur à bas prix de Manille/Cebu. GO Basic inclut cabine + article personnel (10 kg combinés) ; soute prépayée requise.'
+  },
+  norwegian: {
+    personalLimit: '15,7 x 11,8 x 7,9 po (40 x 30 x 20 cm) — sac sous le siège gratuit sur tous les tarifs',
+    carryOnLimit: '21,7 x 15,7 x 9 po (55 x 40 x 23 cm)',
+    checkedLimit: '62 po linéaires (250 x 79 x 112 cm max), 50 lb (23 kg) sur LowFare+ (Flex 2 x 23 kg ; LowFare 0)',
+    carryOnWeightLimit: '22 lb (10 kg) combinés sur LowFare / LowFare+ (LowFare sans bagage en coffre) ; 33 lb (15 kg) sur Flex',
+    checkedWeightLimit: 'LowFare : 0 ; LowFare+ : 1 x 50 lb (23 kg) ; Flex : 2 x 50 lb (23 kg) — max 70 lb (32 kg) avec supplément',
+    notes: 'LowFare inclut uniquement le sac sous le siège (40 x 30 x 20 cm) ; bagage en coffre + 23 kg en soute inclus sur LowFare+ et Flex.'
+  },
+  brussels: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm) — petit sac sous le siège devant vous',
+    carryOnLimit: '21,7 x 15,7 x 9 po (55 x 40 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie Classic et Flex (Light/Basic : 0)',
+    carryOnWeightLimit: '17,6 lb (8 kg) Économie (1 pièce ; Basic Europe exclut le bagage en coffre) ; Affaires 2 x 8 kg',
+    checkedWeightLimit: '50 lb (23 kg) Classic/Flex (Light/Basic : 0) ; Classe Affaires 2 x 70 lb (32 kg)',
+    notes: 'Plaque tournante Lufthansa Group à Bruxelles (BRU). Basic intra-Europe exclut la cabine en coffre ; Classic et Flex incluent 1 x 23 kg.'
+  },
+  aegean: {
+    personalLimit: '1 petit article personnel sous le siège (sac à main ou étui mince ; Light limite à 1 pièce en cabine au total)',
+    carryOnLimit: '22 x 17,7 x 9,8 po (56 x 45 x 25 cm Airbus ; 55 x 40 x 23 cm Olympic Air)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) ComfortFlex (Light et Flex sans bagage en soute)',
+    carryOnWeightLimit: '17,6 lb (8 kg) Économie (Light : 1 valise cabine OU 1 sac personnel ; Flex/ComfortFlex : les deux)',
+    checkedWeightLimit: '50 lb (23 kg) ComfortFlex (Light/Flex : 0) ; Classe Affaires 2 x 70 lb (32 kg)',
+    notes: 'Transporteur Star Alliance grec. Light autorise 1 seule pièce en cabine (coffre OU sous le siège) ; ComfortFlex inclut 1 x 23 kg en soute.'
+  },
+  pegasus: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm), max 6,6 lb (3 kg) — gratuit sous le siège sur tous les tarifs',
+    carryOnLimit: '21,7 x 15,7 x 9 po (55 x 40 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 44 lb (20 kg) sur Saver / Saver Plus / Comfort Flex (Light : 0)',
+    carryOnWeightLimit: '17,6 lb (8 kg) bagage de cabine en coffre (inclus sur Saver+ ; exclu sur Light)',
+    checkedWeightLimit: 'Light : 0 ; Saver / Saver Plus / Comfort Flex : 44 lb (20 kg) international (15–20 kg intérieur ; max 32 kg)',
+    notes: 'Transporteur à bas prix d’Istanbul (SAW). Light inclut uniquement le sac sous le siège (40 x 30 x 15 cm, 3 kg).'
+  },
+  flydubai: {
+    personalLimit: '13 x 9,8 x 7,9 po (33 x 25 x 20 cm) — sac à main ou sac d’ordinateur sous le siège',
+    carryOnLimit: '21,7 x 15 x 7,9 po (55 x 38 x 20 cm)',
+    checkedLimit: '29,5 x 21,7 x 13,8 po (75 x 55 x 35 cm), concept au poids 20–40 kg (Lite : 0 kg ; max 32 kg/pièce)',
+    carryOnWeightLimit: '15,4 lb (7 kg) combinés Économie (Affaires 2 pièces jusqu’à 14 kg au total)',
+    checkedWeightLimit: 'Lite : 0 kg ; Value : 20 kg (30 kg certaines liaisons) ; Flex : 30 kg ; Affaires : 40 kg (max 32 kg/sac)',
+    notes: 'Transporteur de Dubaï (DXB) au concept au poids. Lite exclut la soute ; Value/Flex incluent 20–30 kg.'
+  },
+  airarabia: {
+    personalLimit: '13 x 9,8 x 7,9 po (33 x 25 x 20 cm), max 6,6 lb (3 kg) — petit sac à main ou sac d’ordinateur',
+    carryOnLimit: '21,7 x 15,7 x 7,9 po (55 x 40 x 20 cm)',
+    checkedLimit: '62 po linéaires (158 cm), concept au poids 20–40 kg sur Value/Ultimate (Basic : 0 kg ; max 32 kg/sac)',
+    carryOnWeightLimit: '22 lb (10 kg) combinés en cabine (7 kg en coffre + 3 kg sous le siège)',
+    checkedWeightLimit: 'Basic : 0 kg ; Value : palier 20 kg ; Ultimate : 30–40 kg (max 32 kg par bagage)',
+    notes: 'Transporteur émirati appliquant 10 kg combinés en cabine (7 kg + 3 kg). Basic exclut les bagages enregistrés.'
+  },
+  gulfair: {
+    personalLimit: '1 petit article personnel (sac à main, étui d’ordinateur ou sac hors taxes) sous le siège',
+    carryOnLimit: '17,7 x 15,7 x 11,8 po (45 x 40 x 30 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 50 lb (23 kg) Économie Light (1 pièce) / Smart et Flex (2 pièces)',
+    carryOnWeightLimit: '13,2 lb (6 kg) Économie (1 pièce) ; Falcon Gold Affaires 20 lb (9 kg) + housse',
+    checkedWeightLimit: '50 lb (23 kg) Économie (Light 1 pièce ; Smart/Flex 2 pièces) ; Falcon Gold Affaires 2 x 70 lb (32 kg)',
+    notes: 'Compagnie du Bahreïn (BAH) avec gabarit cabine compact (45 x 40 x 30 cm / 6 kg) et 1–2 bagages gratuits de 23 kg.'
+  },
+  zipair: {
+    personalLimit: '13,8 x 9,8 x 7,9 po (35 x 25 x 20 cm) — sac à main ou sac d’ordinateur inclus sous le siège',
+    carryOnLimit: '15,7 x 9,8 x 7,9 po (40 x 25 x 20 cm)',
+    checkedLimit: '80 po linéaires (203 cm), jusqu’à 66 lb (30 kg) par bagage payant (Standard sans soute)',
+    carryOnWeightLimit: '15,4 lb (7 kg) combinés gratuits en cabine (extensible en ligne à 12 kg ou 15 kg >24 h)',
+    checkedWeightLimit: 'Standard / Flex Biz : 0 inclus (payant jusqu’à 66 lb / 30 kg par sac) ; forfait Value inclut 1 x 30 kg',
+    notes: 'Filiale long-courrier de JAL à Tokyo Narita (NRT). Le tarif Standard inclut uniquement 7 kg en cabine ; Value ajoute 1 x 30 kg en soute.'
+  },
+  jetstar: {
+    personalLimit: '1 petit article sous le siège (sac à main ou petit sac ; nouveau gabarit à partir de fév. 2027)',
+    carryOnLimit: '22 x 14 x 9 po (56 x 36 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm) / max 70 lb (32 kg) par pièce ; concept au poids 15–40 kg (Starter : 0 kg)',
+    carryOnWeightLimit: '15,4 lb (7 kg) combinés Starter/Plus/Max (option +7 kg ; Affaires 2 pièces jusqu’à 14 kg)',
+    checkedWeightLimit: 'Starter : 0 kg ; Starter Plus : 20 kg ; Starter Max / Affaires : 30 kg (max 32 kg/sac)',
+    notes: 'Filiale à bas prix de Qantas contrôlant strictement les 7 kg combinés à la porte (gabarit sous le siège 40 x 30 x 20 cm dès le 2 fév. 2027).'
+  },
+  vueling: {
+    personalLimit: '15,7 x 11,8 x 7,9 po (40 x 30 x 20 cm) — gratuit sous le siège sur tous les tarifs',
+    carryOnLimit: '21,7 x 15,7 x 7,9 po (55 x 40 x 20 cm)',
+    checkedLimit: '62 po linéaires (158 cm), paliers de poids 44–55 lb (20–25 kg) (Fly Light sans soute ni coffre)',
+    carryOnWeightLimit: '22 lb (10 kg) bagage en coffre (inclus sur Fly/Optima/Fly Grande ; exclu sur Fly Light)',
+    checkedWeightLimit: 'Fly Light : 0 ; Fly/Optima : option 25 kg ; Fly Grande : 1 x 25 kg inclus (paliers 15/20/25/30 kg ; max 32 kg)',
+    notes: 'Transporteur IAG basé à Barcelone (BCN). Fly Light inclut seulement le sac sous le siège (40 x 30 x 20 cm).'
+  },
+  condor: {
+    personalLimit: '15,7 x 11,8 x 5,9 po (40 x 30 x 15 cm) — petit sac gratuit sous le siège avant',
+    carryOnLimit: '21,6 x 15,7 x 9 po (55 x 40 x 23 cm)',
+    checkedLimit: '62 po linéaires (158 cm), 44 lb (20 kg) Europe / 50 lb (23 kg) long-courrier sur Économie Classic (Light : 0)',
+    carryOnWeightLimit: '17,6 lb (8 kg) combinés Économie (35,2 lb / 16 kg Classe Affaires ; Économie Zero sans coffre)',
+    checkedWeightLimit: 'Économie Light/Zero : 0 ; Classic & Flex : 1 x 44 lb (20 kg) Europe / 50 lb (23 kg) long-courrier ; Affaires : 2 x 32 kg',
+    notes: 'Transporteur loisirs de Francfort (FRA). Économie Light inclut cabine + article personnel (8 kg combinés) sans bagage en soute ; Classic inclut 1 bagage.'
   }
 };
 
@@ -1376,6 +1663,108 @@ const AIRLINE_FEES_FR: Record<string, FrFeeText> = {
     firstCheckedUsdNote: '1er bagage GRATUIT (15 kg intérieur Saver / 20–30 kg international)',
     secondCheckedUsdNote: 'env. ~22 $ USD (1 800 ₹ poids supplémentaire / pièce prépayée)',
     feeNotes: 'Transporteur au concept au poids : Inde intérieur Saver/Flexi inclut 15 kg enregistrés gratuits (Super 6E 25 kg ; Lite 0 kg) ; les liaisons internationales incluent 20–30 kg. Excédent de poids 500–600 ₹/kg (env. 3 000 ₹ par tranche de 5 kg).'
+  },
+  airasia: {
+    usdEquivalentNote: 'env. ~31 $ USD (palier prépayé 20 kg) / ~62 $ USD (poids supplémentaire)',
+    firstCheckedUsdNote: 'env. ~31 $ USD (140 RM prépayé int. 20 kg ; Low Fare sans soute)',
+    secondCheckedUsdNote: 'env. ~62 $ USD (280 RM bagage / poids supplémentaire prépayé)',
+    feeNotes: 'Low Fare inclut 7 kg combinés (cabine + article personnel) sans bagage enregistré gratuit (20 kg international prépayé dès ~140 RM ; intérieur ~45–60 RM ; Value Pack inclut 20 kg). Excédent facturé au kilo à l’aéroport.'
+  },
+  thaiairways: {
+    feeNotes: 'Économie Saver/Standard inclut 23 kg (50 lb) au concept au poids sur les liaisons régionales/Europe et 2 x 23 kg gratuits vers É.-U./Canada. Flexi inclut 30–35 kg ; Royal Silk Affaires inclut 2 x 32 kg.'
+  },
+  malaysiaairlines: {
+    feeNotes: 'Concept au poids international : Economy Lite inclut 10 kg, Basic 20–25 kg, Flex 35 kg (Affaires 40 kg ; concept à la pièce 2 x 23 kg Amériques). Excédent international env. 280 $ USD ; supplément par tranche de 5 kg dès ~83 $ USD.'
+  },
+  egyptair: {
+    feeNotes: 'Économie inclut 1 bagage gratuit de 23 kg (2 x 23 kg gratuits sur Amérique du Nord/Transatlantique) + 8 kg en cabine. Pièce supplémentaire env. 135 $ USD Europe / 200 $ Amérique du Nord ; excédent 24–32 kg +75 $ Europe / +100 $ Amérique du Nord.'
+  },
+  royalairmaroc: {
+    usdEquivalentNote: '1er bagage GRATUIT en Classic (2 gratuits AN) / env. ~109 $ USD 2e bagage UE',
+    firstCheckedUsdNote: '1er bagage GRATUIT en Classic (Essential : 66 € en ligne UE / 150 € long-courrier)',
+    secondCheckedUsdNote: 'env. ~109 $ USD (100 € Europe / 150 € long-courrier)',
+    feeNotes: 'Economy Classic inclut 1 bagage gratuit de 23 kg (2 x 23 kg Amérique du Nord/Transatlantique) + 10 kg en cabine. Economy Essential exclut la soute (66 € en ligne / 100 € aéroport Europe ; 150 € long-courrier). Excédent 24–32 kg +75 €.'
+  },
+  saudia: {
+    feeNotes: 'Guest Standard et Flex incluent 1–2 bagages gratuits de 23 kg (2 x 23 kg sur É.-U./Canada) + 7 kg en cabine. Certains tarifs promotionnels Guest Basic excluent la soute (env. 90 $ USD prépayé ; Affaires 2 x 32 kg).'
+  },
+  airnewzealand: {
+    usdEquivalentNote: '1er bagage GRATUIT sur Seat+Bag / Standard / env. ~93 $ USD 2e bagage int.',
+    firstCheckedUsdNote: '1er bagage GRATUIT sur Seat+Bag et Standard (tarif Seat : 70 $ CAD 1er bagage)',
+    secondCheckedUsdNote: 'env. ~93 $ USD (125 $ CAD 2e bagage Canada–NZ / Australie)',
+    feeNotes: 'Canada/Transpacifique Seat+Bag et Économie Standard incluent 1 bagage gratuit de 23 kg + 7 kg en cabine (le tarif Seat sans bagage facture 70 $ CAD pour le 1er bagage). 2e bagage 125 $ CAD en ligne ; excédent 24–32 kg +125 $ CAD.'
+  },
+  virginaustralia: {
+    usdEquivalentNote: '1er bagage GRATUIT sur Choice / Flex / env. ~36 $ USD 2e bagage',
+    firstCheckedUsdNote: '1er bagage GRATUIT sur Choice et Flex (tarif Lite : 55 $ AUD prépayé)',
+    secondCheckedUsdNote: 'env. ~36 $ USD (55 $ AUD intérieur prépayé / 110 $+ AUD aéroport)',
+    feeNotes: 'Economy Choice et Flex incluent 1 bagage gratuit de 23 kg + 8 kg en cabine. Economy Lite exclut la soute (55 $ AUD prépayé intérieur ; plus élevé à l’aéroport). Excédent 24–32 kg +65 $ AUD intérieur / +110 $ AUD international.'
+  },
+  cebupacific: {
+    usdEquivalentNote: 'env. ~13 $ USD (20 kg intérieur prépayé) / ~26 $ USD (20 kg suppl.)',
+    firstCheckedUsdNote: 'env. ~13 $ USD (770 ₱+ intérieur 20 kg / ~2 500 ₱ int. prépayé ; 0 sur GO Basic)',
+    secondCheckedUsdNote: 'env. ~26 $ USD (1 540 ₱ poids / bagage supplémentaire prépayé)',
+    feeNotes: 'GO Basic inclut 10 kg combinés (cabine + article personnel) sans bagage en soute (20 kg intérieur prépayé dès 770 ₱, international ~2 500 ₱+). GO Easy / GO Flexi incluent 20 kg en soute.'
+  },
+  norwegian: {
+    usdEquivalentNote: 'env. ~14 $ USD bagage en coffre / ~23 $ USD 1er bagage en soute (LowFare)',
+    firstCheckedUsdNote: 'env. ~23 $ USD (21 €+ LowFare en ligne 23 kg ; 0 € sur LowFare+ et Flex)',
+    secondCheckedUsdNote: 'env. ~35 $ USD (32 €+ en ligne 23 kg ; 0 € sur Flex)',
+    feeNotes: 'LowFare inclut seulement le sac sous le siège (40 x 30 x 20 cm) ; l’ajout d’un bagage en coffre commence dès ~13 € en ligne et le 1er bagage de 23 kg dès ~21 €. LowFare+ inclut cabine + 1 x 23 kg ; Flex inclut 2 x 23 kg.'
+  },
+  brussels: {
+    usdEquivalentNote: '1er bagage GRATUIT sur Classic / Flex / env. ~87 $ USD 2e bagage',
+    firstCheckedUsdNote: '1er bagage GRATUIT sur Classic et Flex (Light/Basic : 35 € UE / 70 € long-courrier)',
+    secondCheckedUsdNote: 'env. ~87 $ USD (80 € 2e bagage enregistré)',
+    feeNotes: 'Economy Classic et Flex incluent 1 bagage gratuit de 23 kg + 8 kg en cabine. Economy Light exclut la soute (35 € en ligne UE / 70 € long-courrier) ; Basic intra-Europe exclut aussi le bagage en coffre (60 € à la porte).'
+  },
+  aegean: {
+    usdEquivalentNote: 'env. ~33 $ USD (1er bagage Flex/Light en ligne) / ~65 $ USD (2e bagage)',
+    firstCheckedUsdNote: 'env. ~33 $ USD (30 €+ en ligne Flex/Light ; 0 € sur ComfortFlex)',
+    secondCheckedUsdNote: 'env. ~65 $ USD (60 € bagage supplémentaire 23 kg)',
+    feeNotes: 'Flex inclut 1 bagage cabine 8 kg + 1 article personnel (0 soute ; ~30 €+ en ligne). Light autorise 1 seule pièce en cabine (coffre OU sous le siège). ComfortFlex inclut 1 x 23 kg gratuit ; Affaires 2 x 32 kg.'
+  },
+  pegasus: {
+    usdEquivalentNote: 'env. ~16 $ USD (20 kg prépayé Light) / ~55 $ USD pénalité porte cabine',
+    firstCheckedUsdNote: 'env. ~16 $ USD (15 €+ int. prépayé 20 kg sur Light ; 0 € sur Saver / Saver+)',
+    secondCheckedUsdNote: 'env. ~38 $ USD (35 €+ franchise soute supplémentaire)',
+    feeNotes: 'Light inclut seulement le sac sous le siège 40 x 30 x 15 cm (3 kg ; pénalité de 50 € à la porte pour valise en coffre non réservée). Saver, Saver Plus et Comfort Flex incluent 20 kg en soute + 8 kg en coffre.'
+  },
+  flydubai: {
+    usdEquivalentNote: '1er bagage GRATUIT sur Value / Flex (20–30 kg) / env. ~54 $ USD poids suppl.',
+    firstCheckedUsdNote: '1er bagage GRATUIT sur Value (20 kg) et Flex (30 kg) ; Lite sans soute (~200+ AED)',
+    secondCheckedUsdNote: 'env. ~54 $ USD (200 AED bagage / palier supplémentaire prépayé)',
+    feeNotes: 'Concept au poids : Value inclut 20 kg (30 kg certaines lignes) et Flex inclut 30 kg en soute + 7 kg combinés en cabine. Lite inclut 7 kg en cabine seulement (soute dès ~200 AED). Affaires inclut 40 kg.'
+  },
+  airarabia: {
+    usdEquivalentNote: 'env. ~27 $ USD (palier prépayé 20 kg Basic) / ~54 $ USD poids suppl.',
+    firstCheckedUsdNote: 'env. ~27 $ USD (100+ AED palier 20 kg Basic ; 0 AED sur Value/Ultimate)',
+    secondCheckedUsdNote: 'env. ~54 $ USD (200 AED palier 20 kg supplémentaire prépayé)',
+    feeNotes: 'Basic inclut 10 kg combinés en cabine (7 kg coffre + 3 kg sous le siège) sans bagage enregistré (option 20 kg dès ~100 AED). Value inclut 20 kg ; Ultimate inclut 30–40 kg.'
+  },
+  gulfair: {
+    feeNotes: 'Economy Light inclut 1 bagage gratuit de 23 kg + 6 kg cabine compacte (45 x 40 x 30 cm) ; Economy Smart et Flex incluent 2 x 23 kg gratuits. Pièce supplémentaire 130 $ USD prépayée (165 $ aéroport) ; Falcon Gold Affaires 2 x 32 kg.'
+  },
+  zipair: {
+    feeNotes: 'Standard inclut uniquement 7 kg combinés en cabine (40 x 25 x 20 cm + 35 x 25 x 20 cm ; extensible jusqu’à 15 kg en ligne). Bagages enregistrés jusqu’à 30 kg (66 lb) dès ~38 $ USD régional / ~60 $+ transpacifique prépayé ; Value inclut 1 x 30 kg.'
+  },
+  jetstar: {
+    usdEquivalentNote: 'env. ~20 $ USD (Starter 15 kg intérieur) / ~40 $ USD palier suppl.',
+    firstCheckedUsdNote: 'env. ~20 $ USD (30+ $ AUD Starter prépayé ; 0 $ AUD sur Plus / Max)',
+    secondCheckedUsdNote: 'env. ~40 $ USD (60 $ AUD palier / poids supplémentaire)',
+    feeNotes: 'Starter inclut uniquement 7 kg combinés en cabine (0 soute ; 15–20 kg intérieur dès 30 $ AUD en ligne, plus cher à l’aéroport). Starter Plus inclut 20 kg ; Starter Max et Affaires incluent 30 kg.'
+  },
+  vueling: {
+    usdEquivalentNote: 'env. ~27 $ USD bagage en coffre / ~33 $ USD 1er bagage soute (Fly Light)',
+    firstCheckedUsdNote: 'env. ~33 $ USD (30 € moy. en ligne 20 kg Fly Light/Optima ; 0 € Fly Grande)',
+    secondCheckedUsdNote: 'env. ~49 $ USD (45 € bagage supplémentaire en soute)',
+    feeNotes: 'Fly Light inclut seulement le sac sous le siège 40 x 30 x 20 cm (bagage cabine 10 kg : 10–59 € / ~25 € moy. ; bagage soute 20 kg : 14–96 € / ~30 € moy.). Optima ajoute soute ou cabine ; Fly Grande inclut les deux.'
+  },
+  condor: {
+    usdEquivalentNote: '1er bagage GRATUIT sur Classic / Flex / env. ~109 $ USD 2e bagage',
+    firstCheckedUsdNote: '1er bagage GRATUIT sur Classic et Flex (Light : 75 € UE / 100 € long-courrier)',
+    secondCheckedUsdNote: 'env. ~109 $ USD (100 € 2e bagage enregistré)',
+    feeNotes: 'Economy Classic et Flex incluent 1 bagage gratuit (20 kg Europe / 23 kg long-courrier) + 8 kg combinés en cabine. Economy Light inclut cabine + article personnel sans soute gratuite (75 € Europe / 100 € long-courrier). Affaires inclut 2 x 32 kg.'
   }
 };
 
@@ -1593,7 +1982,11 @@ export function translateCarryOnRestrictionNotice(s?: string): string | undefine
     .replace(/Small personal bag ONLY \(40 x 30 x 20 cm\)\. Overhead trolley bag requires Priority fee \(€15–€25\)\./i, 'Petit sac personnel UNIQUEMENT (40 x 30 x 20 cm). La valise en coffre exige l’option Priority (15–25 €).')
     .replace(/Intra-Europe Saver allows under-seat personal item free; 10 kg overhead cabin bag costs €9\.99 online \(€35 at gate\)\./i, 'Intra-Europe Saver autorise l’article personnel sous le siège gratuitement ; le bagage de cabine 10 kg coûte 9,99 € en ligne (35 € à la porte).')
     .replace(/LATAM Basic fares permit a free under-seat personal item only \(no overhead carry-on\)\./i, 'Les tarifs LATAM Basic n’autorisent qu’un article personnel gratuit sous le siège (aucun bagage en coffre).')
-    .replace(/Avianca Basic & Light fares include an under-seat personal item only \(overhead carry-on requires fee or Classic\+\)\./i, 'Les tarifs Avianca Basic et Light n’incluent qu’un article personnel sous le siège (le bagage en coffre exige un supplément ou Classic+).');
+    .replace(/Avianca Basic & Light fares include an under-seat personal item only \(overhead carry-on requires fee or Classic\+\)\./i, 'Les tarifs Avianca Basic et Light n’incluent qu’un article personnel sous le siège (le bagage en coffre exige un supplément ou Classic+).')
+    .replace(/Small under-seat bag ONLY \(40 x 30 x 20 cm\)\. Overhead cabin bag costs ~€13\+ online\./i, 'Petit sac sous le siège UNIQUEMENT (40 x 30 x 20 cm). Le bagage de cabine en coffre coûte env. 13 €+ en ligne.')
+    .replace(/Intra-Europe Basic includes under-seat personal item only \(40 x 30 x 15 cm\); €60 gate fee for overhead bag\./i, 'Basic intra-Europe n’inclut que l’article personnel sous le siège (40 x 30 x 15 cm) ; frais de 60 € à la porte pour un bagage en coffre.')
+    .replace(/Pegasus Light allows 1 under-seat bag ONLY \(40 x 30 x 15 cm, 3 kg\)\. €50 gate fee for unbooked overhead bag\./i, 'Pegasus Light n’autorise qu’un sac sous le siège (40 x 30 x 15 cm, 3 kg). Frais de 50 € à la porte pour un bagage en coffre non réservé.')
+    .replace(/Fly Light includes 1 under-seat bag ONLY \(40 x 30 x 20 cm\)\. Overhead 10 kg cabin bag costs ~€10–€59 \(€25 avg\) online\./i, 'Fly Light n’inclut qu’un sac sous le siège (40 x 30 x 20 cm). Le bagage cabine de 10 kg coûte env. 10–59 € (25 € en moy.) en ligne.');
 }
 
 export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
@@ -1698,6 +2091,56 @@ export const FARE_FAMILY_NAME_MAP_FR: Record<string, string> = {
   'Discount Fare': 'Tarif Discount',
   'Saver / Flexi Plus (15 kg Domestic / 20–30 kg Intl)': 'Saver / Flexi Plus (15 kg intérieur / 20–30 kg int.)',
   'Lite Fare (Cabin Bag Only)': 'Tarif Lite (bagage cabine seulement)',
+  'Low Fare (Unbundled)': 'Tarif Low Fare (sans options)',
+  'Value Pack (20 kg Included)': 'Forfait Value Pack (20 kg inclus)',
+  'Premium Flex / Flatbed': 'Premium Flex / Flatbed',
+  'Economy Saver / Standard': 'Économie Saver / Standard',
+  'Economy Flexi / Full Flex': 'Économie Flexi / Full Flex',
+  'Royal Silk Business': 'Royal Silk Classe Affaires',
+  'Economy Basic / Value (20–25 kg)': 'Économie Basic / Value (20–25 kg)',
+  'Economy Lite (10 kg Checked)': 'Économie Lite (10 kg enregistré)',
+  'Economy Flex (35 kg)': 'Économie Flex (35 kg)',
+  'Business Class (40 kg / 2 x 32 kg)': 'Classe Affaires (40 kg / 2 x 32 kg)',
+  'Economy Essential (Carry-On Only)': 'Économie Essential (cabine seulement)',
+  'Guest Standard / Flex': 'Guest Standard / Flex',
+  'Guest Basic (Promo / Select Routes)': 'Guest Basic (Promo / liaisons choisies)',
+  'Seat+Bag / Economy Standard': 'Seat+Bag / Économie Standard',
+  'Seat (Carry-On Only)': 'Seat (cabine seulement)',
+  'TheWorks / FlexiTime': 'TheWorks / FlexiTime',
+  'Premium Economy / Business Premier': 'Économie Privilège / Business Premier',
+  'Economy Choice / Flex': 'Économie Choice / Flex',
+  'Economy Lite (Carry-On Only)': 'Économie Lite (cabine seulement)',
+  'GO Basic (Unbundled)': 'GO Basic (sans options)',
+  'GO Easy / GO Flexi (20 kg Included)': 'GO Easy / GO Flexi (20 kg inclus)',
+  'LowFare (Under-Seat Only)': 'LowFare (sous le siège seulement)',
+  'LowFare+ (Cabin + 23 kg Checked)': 'LowFare+ (cabine + 23 kg soute)',
+  'Flex (2 x 23 kg Checked)': 'Flex (2 x 23 kg soute)',
+  'Economy Classic / Flex': 'Économie Classic / Flex',
+  'Economy Light (Carry-On Only)': 'Économie Light (cabine seulement)',
+  'Economy Basic (Europe Personal Item Only)': 'Économie Basic (Europe article personnel seulement)',
+  'Economy Light (1 Cabin Piece Total)': 'Économie Light (1 pièce cabine au total)',
+  'Economy ComfortFlex': 'Économie ComfortFlex',
+  'Light Fare (Under-Seat Only)': 'Tarif Light (sous le siège seulement)',
+  'Saver / Saver Plus': 'Saver / Saver Plus',
+  'Comfort Flex': 'Comfort Flex',
+  'Economy Value (20 kg)': 'Économie Value (20 kg)',
+  'Economy Flex (30 kg)': 'Économie Flex (30 kg)',
+  'Business Class (40 kg)': 'Classe Affaires (40 kg)',
+  'Basic Fare (10 kg Cabin Only)': 'Tarif Basic (10 kg cabine seulement)',
+  'Value Fare (20 kg Included)': 'Tarif Value (20 kg inclus)',
+  'Ultimate Fare (30–40 kg)': 'Tarif Ultimate (30–40 kg)',
+  'Economy Light (1 Free Bag)': 'Économie Light (1 bagage gratuit)',
+  'Economy Smart / Flex (2 Free Bags)': 'Économie Smart / Flex (2 bagages gratuits)',
+  'Falcon Gold Business': 'Falcon Gold Affaires',
+  'Standard (7 kg Cabin Only)': 'Standard (7 kg cabine seulement)',
+  'Value Package (1 x 30 kg Included)': 'Forfait Value (1 x 30 kg inclus)',
+  'Flex Biz (15 kg Cabin + Lounge/Seat)': 'Flex Biz (15 kg cabine + salon/siège)',
+  'Starter (7 kg Carry-On Only)': 'Starter (7 kg cabine seulement)',
+  'Starter Plus (20 kg Included)': 'Starter Plus (20 kg inclus)',
+  'Starter Max / Business (30 kg)': 'Starter Max / Affaires (30 kg)',
+  'Fly Light (Under-Seat Only)': 'Fly Light (sous le siège seulement)',
+  'Fly / Optima': 'Fly / Optima',
+  'Fly Grande (Cabin + 25 kg Checked)': 'Fly Grande (cabine + 25 kg soute)',
   'Standard / Published Policy': 'Politique standard publiée'
 };
 

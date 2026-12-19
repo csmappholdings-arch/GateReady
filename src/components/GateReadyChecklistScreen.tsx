@@ -310,7 +310,7 @@ export const GateReadyChecklistScreen: React.FC<GateReadyChecklistScreenProps> =
               <p className="text-xs sm:text-sm text-purple-200 mt-1 max-w-md">
                 {trip.name} · {trip.companyName || (isZh ? getModeLabelZh(trip.travelType) : isFr ? getModeLabelFr(trip.travelType) : trip.travelType)} · {trip.bags.length}{' '}
                 {isZh
-                  ? '件已追踪行李'
+                  ? '件已规划行李'
                   : isFr
                     ? (trip.bags.length === 1 ? 'bagage suivi' : 'bagages suivis')
                     : (trip.bags.length === 1 ? 'bag tracked' : 'bags tracked')}

@@ -2,6 +2,7 @@ import React, { useEffect, useMemo } from 'react';
 import {
   ACTIVE_AIRLINE_COUNT,
   ARCHIVED_AIRLINE_COUNT,
+  TOTAL_AIRLINE_POLICY_ENTRIES,
   formatAirlineFee,
   getAirlineCalculatorPath,
   getAirlineGuideByCalculatorSlug,
@@ -471,8 +472,8 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                 {isZh
                   ? `核查 ${ACTIVE_AIRLINE_COUNT} 家在飞航司（+${ARCHIVED_AIRLINE_COUNT} 条归档）座椅下包袋是否合规`
                   : isFr
-                    ? 'Testez votre sac sur 55 compagnies actives (+1 archivée)'
-                    : 'Check underseat bag fit across 55 active (+1 archived) airlines'}
+                    ? `Testez votre sac sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`
+                    : `Check underseat bag fit across ${ACTIVE_AIRLINE_COUNT} active (+${ARCHIVED_AIRLINE_COUNT} archived) airlines`}
               </div>
             </a>
 
@@ -481,7 +482,7 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
               className="p-3.5 rounded-2xl bg-purple-50/70 hover:bg-purple-100/70 border border-purple-200 transition-colors block space-y-1"
             >
               <div className="font-bold text-purple-900">
-                {isZh ? '对比全部 56 条航司费率 →' : isFr ? 'Comparer les 56 fiches aériennes →' : 'Compare All 56 Policy Entries →'}
+                {isZh ? `对比全部 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司费率 →` : isFr ? `Comparer les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches aériennes →` : `Compare All ${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries →`}
               </div>
               <div className="text-[11px] text-slate-600">
                 {isZh

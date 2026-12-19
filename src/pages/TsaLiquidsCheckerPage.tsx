@@ -14,6 +14,7 @@ import {
   ExternalLink
 } from 'lucide-react';
 import { TsaCheckerShowcasePanel } from '../components/RealUiShowcases';
+import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 
 type SecurityAuthority = 'BOTH' | 'US' | 'CA';
 
@@ -567,7 +568,7 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
             {isZh ? '行李费用计算器 →' : isFr ? 'Calculateur de frais de bagages →' : 'Baggage Fee Calculator →'}
           </a>
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isZh ? '55 家现役航司指南 (+1 归档) →' : isFr ? 'Guides de 55 compagnies actives (+1 archivé) →' : '55 Active Airlines (+1 Archived Guide) →'}
+            {isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司指南 (+${ARCHIVED_AIRLINE_COUNT} 归档) →` : isFr ? `Guides de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivé) →` : `${ACTIVE_AIRLINE_COUNT} Active Airlines (+${ARCHIVED_AIRLINE_COUNT} Archived Guide) →`}
           </a>
         </div>
         <a
