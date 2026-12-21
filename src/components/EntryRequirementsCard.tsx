@@ -239,7 +239,13 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
               {passportValidity.message}
             </p>
             <a
-              href={lPath('/entry-requirements')}
+              href={(() => {
+                const params = new URLSearchParams();
+                if (destinationText) params.set('destination', destinationText);
+                if (trip.departureDate?.trim()) params.set('date', trip.departureDate.trim());
+                const qs = params.toString();
+                return qs ? `${lPath('/entry-requirements')}?${qs}` : lPath('/entry-requirements');
+              })()}
               className="inline-block mt-1 font-bold text-amber-950 dark:text-amber-100 underline hover:no-underline"
             >
               {isZh

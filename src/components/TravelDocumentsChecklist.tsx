@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import { useLanguage } from '../i18n/LanguageContext';
 import { trackEvent } from '../utils/analytics';
+import { EntryFormsSection } from './EntryFormsSection';
 
 interface TravelDocumentsChecklistProps {
   trip: Trip;
@@ -31,7 +32,7 @@ interface DocItemConfig {
 function getDocumentItems(
   travelType: TravelType,
   lang: string,
-  lPath: (p: string) => string
+  entryReqHref: string
 ): DocItemConfig[] {
   const isFlight = travelType === 'PLANE';
   const isCar = travelType === 'CAR';
@@ -48,7 +49,7 @@ function getDocumentItems(
           : '确认护照在返程日期之后仍有至少 6 个月有效期。',
         tag: '关键必查',
         recommendation: '许多国家和地区会拒绝护照有效期不足 6 个月的旅客入境。请检查空白签证页及内页是否完好无损。',
-        officialLink: lPath('/entry-requirements'),
+        officialLink: entryReqHref,
         linkText: '查看 6 个月护照规定'
       },
       {
@@ -57,7 +58,7 @@ function getDocumentItems(
         subtitle: '确认目的地是否要求提前申请电子签（e-Visa）、旅游卡或可办理落地签。',
         tag: '必办项',
         recommendation: '出发前请核对持加拿大、美国及其他常见护照前往目的地的具体签证政策。',
-        officialLink: lPath('/entry-requirements'),
+        officialLink: entryReqHref,
         linkText: '快速查阅官方入境门户'
       },
       {
@@ -133,7 +134,7 @@ function getDocumentItems(
           : 'Vérifiez que votre passeport est valide au moins 6 mois après votre date de retour.',
         tag: 'Critique',
         recommendation: 'Plusieurs destinations refusent l’entrée si le passeport expire dans moins de 6 mois. Vérifiez les pages vierges et l’absence de dégâts d’eau.',
-        officialLink: lPath('/entry-requirements'),
+        officialLink: entryReqHref,
         linkText: 'Règles de passeport (6 mois)'
       },
       {
@@ -142,7 +143,7 @@ function getDocumentItems(
         subtitle: 'Confirmez si votre destination exige un visa électronique (e-Visa), une carte touristique ou un visa à l’arrivée.',
         tag: 'Obligatoire',
         recommendation: 'Vérifiez les règles de visa par pays pour les passeports canadiens et américains avant le départ.',
-        officialLink: lPath('/entry-requirements'),
+        officialLink: entryReqHref,
         linkText: 'Portails d’entrée officiels'
       },
       {
@@ -217,7 +218,7 @@ function getDocumentItems(
         : 'Verify your passport has at least 6 months validity remaining beyond your return date.',
       tag: 'Critical',
       recommendation: 'Many international destinations deny entry if your passport expires within 6 months. Check for clean pages and no water damage.',
-      officialLink: lPath('/entry-requirements'),
+      officialLink: entryReqHref,
       linkText: 'Check 6-Month Passport Rules'
     },
     {
@@ -226,7 +227,7 @@ function getDocumentItems(
       subtitle: 'Confirm whether your destination mandates an e-Visa, tourist card, or visa upon arrival.',
       tag: 'Required',
       recommendation: 'Review country-specific visa rules for Canadian and US passport holders prior to departure day.',
-      officialLink: lPath('/entry-requirements'),
+      officialLink: entryReqHref,
       linkText: 'Quick-Check Entry Portals'
     },
     {
@@ -298,9 +299,19 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
 }) => {
   const { lang, isFr, isZh, pick, lPath } = useLanguage();
   const currentDocs: TravelDocumentChecklist = trip.travelDocuments || {};
+  const entryReqHref = React.useMemo(() => {
+    const base = lPath('/entry-requirements');
+    const params = new URLSearchParams();
+    const dest = trip.destinationCountry?.trim() || trip.destinationCity?.trim() || '';
+    if (dest) params.set('destination', dest);
+    if (trip.departureDate?.trim()) params.set('date', trip.departureDate.trim());
+    const qs = params.toString();
+    return qs ? `${base}?${qs}` : base;
+  }, [lPath, trip.destinationCountry, trip.destinationCity, trip.departureDate]);
+
   const documentItems = React.useMemo(
-    () => getDocumentItems(trip.travelType, lang, lPath),
-    [trip.travelType, lang, lPath]
+    () => getDocumentItems(trip.travelType, lang, entryReqHref),
+    [trip.travelType, lang, entryReqHref]
   );
 
   const handleToggle = (key: keyof TravelDocumentChecklist) => {
@@ -381,6 +392,28 @@ export const TravelDocumentsChecklistScreen: React.FC<TravelDocumentsChecklistPr
           </p>
         </div>
       </div>
+
+      {/* Trip-contextual Official Entry Forms (link-out only, timing from trip departure date) */}
+      {(trip.destinationCountry?.trim() || trip.destinationCity?.trim()) && (
+        <div className="rounded-3xl overflow-hidden border border-purple-200 dark:border-purple-900/60 shadow-sm bg-white dark:bg-slate-900">
+          <EntryFormsSection
+            tripId={trip.id}
+            destinationCountry={trip.destinationCountry}
+            destinationCity={trip.destinationCity}
+            arrivalDate={trip.departureDate}
+            filedForms={trip.filedEntryForms}
+            onToggleFormFiled={(formId, nextFiled) => {
+              onUpdateTripDetails(trip.id, {
+                filedEntryForms: {
+                  ...(trip.filedEntryForms || {}),
+                  [formId]: nextFiled
+                }
+              });
+            }}
+            className="border-t-0"
+          />
+        </div>
+      )}
 
       {/* Checklist Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">

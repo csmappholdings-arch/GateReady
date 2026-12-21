@@ -169,25 +169,41 @@ export const EntryFormsSection: React.FC<EntryFormsSectionProps> = ({
                   <span>{combinedSummary}</span>
                 </span>
               )}
-              <span
-                className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${
-                  form.isRequired
-                    ? 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700'
-                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800'
-                }`}
-              >
-                {form.isRequired
-                  ? isZh
-                    ? '必需'
-                    : isFr
-                      ? 'Requis'
-                      : 'Required'
-                  : isZh
-                    ? '选填'
-                    : isFr
-                      ? 'Facultatif'
-                      : 'Optional'}
-              </span>
+              {(() => {
+                const reqStatus = form.requirementStatus ?? (form.isRequired ? 'REQUIRED' : 'OPTIONAL');
+                const badgeClass =
+                  reqStatus === 'CHECK_EXEMPTION'
+                    ? 'bg-amber-50 text-amber-900 border-amber-200 dark:bg-amber-950/60 dark:text-amber-200 dark:border-amber-800'
+                    : reqStatus === 'OPTIONAL'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/50 dark:text-emerald-200 dark:border-emerald-800'
+                      : 'bg-slate-100 text-slate-800 border-slate-200 dark:bg-slate-800 dark:text-slate-200 dark:border-slate-700';
+                const badgeLabel =
+                  reqStatus === 'CHECK_EXEMPTION'
+                    ? isZh
+                      ? '核查豁免'
+                      : isFr
+                        ? 'Vérifier l’exemption'
+                        : 'Check exemption'
+                    : reqStatus === 'OPTIONAL'
+                      ? isZh
+                        ? '选填'
+                        : isFr
+                          ? 'Facultatif'
+                          : 'Optional'
+                      : isZh
+                        ? '必需'
+                        : isFr
+                          ? 'Requis'
+                          : 'Required';
+                return (
+                  <span
+                    data-requirement-status={reqStatus}
+                    className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider border ${badgeClass}`}
+                  >
+                    {badgeLabel}
+                  </span>
+                );
+              })()}
             </div>
 
             <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">

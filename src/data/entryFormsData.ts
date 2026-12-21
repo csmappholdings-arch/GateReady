@@ -27,6 +27,8 @@ export interface LocalizedText {
   zh: string;
 }
 
+export type EntryFormRequirementStatus = 'REQUIRED' | 'OPTIONAL' | 'CHECK_EXEMPTION';
+
 export interface EntryFormRecord {
   id: string;
   country: string;
@@ -36,6 +38,7 @@ export interface EntryFormRecord {
   type: EntryFormType;
   coversCategories: EntryFormCategory[];
   isRequired: boolean; // false for optional online portals such as Visit Japan Web
+  requirementStatus?: EntryFormRequirementStatus; // Overrides REQUIRED/OPTIONAL badge for conditional forms like K-ETA
   isAuthorisation: boolean; // true when approval does not guarantee entry
   isFree: boolean;
   whoMustFile: LocalizedText;
@@ -281,6 +284,7 @@ export const ENTRY_FORMS_REGISTRY: EntryFormRecord[] = [
     type: 'IMMIGRATION_ARRIVAL_CARD',
     coversCategories: ['IMMIGRATION', 'CUSTOMS'],
     isRequired: false, // Optional online route — paper forms still accepted
+    requirementStatus: 'OPTIONAL',
     isAuthorisation: false,
     isFree: true,
     whoMustFile: {
@@ -565,7 +569,8 @@ export const ENTRY_FORMS_REGISTRY: EntryFormRecord[] = [
     formName: 'K-ETA',
     type: 'TRAVEL_AUTHORISATION',
     coversCategories: ['AUTHORISATION'],
-    isRequired: true,
+    isRequired: false,
+    requirementStatus: 'CHECK_EXEMPTION',
     isAuthorisation: true,
     isFree: false,
     whoMustFile: {
@@ -609,7 +614,7 @@ const EXTRA_COUNTRY_ALIASES: Array<{ country: string; label: LocalizedText; alia
 
 // Localized country aliases for common destinations so Chinese/French trip strings also resolve cleanly
 const MULTILINGUAL_ALIASES: Record<string, string[]> = {
-  Taiwan: ['taiwan', 'taïwan', 'taipei', 'kaohsiung', 'taichung', '台湾', '台北', '高雄', '台中'],
+  Taiwan: ['taiwan', 'taïwan', 'taipei', 'tpe', 'kaohsiung', 'taichung', '台湾', '台北', '高雄', '台中'],
   Thailand: ['thailand', 'thaïlande', 'bangkok', 'phuket', 'chiang mai', '泰国', '曼谷', '普吉', '清迈'],
   Malaysia: ['malaysia', 'malaisie', 'kuala lumpur', 'penang', 'langkawi', '马来西亚', '吉隆坡', '槟城'],
   Singapore: ['singapore', 'singapour', 'changi', '新加坡'],

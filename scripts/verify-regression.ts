@@ -2955,14 +2955,26 @@ check('33. Entry Forms registry: official gov URLs, timing math, multi-leg, EN/F
   assert.equal(jpForms[0].isRequired, false);
   assert.ok(jpForms[0].coversCategories.includes('IMMIGRATION') && jpForms[0].coversCategories.includes('CUSTOMS'));
 
-  // 4. South Korea e-Arrival Card + K-ETA with exemption-check wording (no hard-coded end date)
+  // 4. South Korea e-Arrival Card + K-ETA with CHECK_EXEMPTION badge & exemption-check wording (no hard-coded end date)
   const krForms = getEntryFormsForCountry('South Korea');
   assert.equal(krForms.length, 2);
   const kEta = krForms.find((f) => f.formName === 'K-ETA');
   assert.ok(kEta, 'Missing South Korea K-ETA');
+  assert.equal(kEta.requirementStatus, 'CHECK_EXEMPTION', 'K-ETA must use CHECK_EXEMPTION badge instead of REQUIRED');
+  assert.equal(kEta.isRequired, false, 'K-ETA must not be flagged unconditionally required');
   assert.ok(kEta.fee.en.includes('KRW 10,000'), 'K-ETA fee must display KRW 10,000');
   assert.ok(kEta.whoMustFile.en.toLowerCase().includes('check whether your passport is currently exempt'));
   assert.equal(/dec(?:ember)?\s+31,\s*202[67]/i.test(JSON.stringify(kEta)), false, 'K-ETA must not hard-code exemption end date');
+
+  // 4b. Jan 20, 2027 Taipei trip (city-only, as created by AddTripDialog) -> TWAC, "Filing opens Jan 13, 2027"
+  const taipeiLegs = resolveEntryFormCountries({ destinationCity: 'Taipei', defaultArrivalDate: '2027-01-20' });
+  assert.deepEqual(taipeiLegs.map((l) => l.country), ['Taiwan']);
+  const taipeiWindow = computeFilingWindowState(twForms[0], taipeiLegs[0].arrivalDate, 'en-CA', '2026-12-21');
+  assert.equal(taipeiWindow.state, 'OPENS_FUTURE');
+  if (taipeiWindow.state === 'OPENS_FUTURE') {
+    assert.equal(taipeiWindow.opensDateIso, '2027-01-13');
+    assert.ok(taipeiWindow.label.includes('Jan 13, 2027'), `Unexpected Taipei filing-opens label: ${taipeiWindow.label}`);
+  }
 
   // 5. UK ETA £20, US ESTA US$40.62, Canada eTA CAD 7, Cambodia e-Arrival verified 7 days
   assert.ok(getEntryFormsForCountry('United Kingdom')[0].fee.en.includes('£20'));
@@ -2979,18 +2991,39 @@ check('33. Entry Forms registry: official gov URLs, timing math, multi-leg, EN/F
   const multiLeg = resolveEntryFormCountries({ destinationCountry: 'Taipei, Taiwan → Tokyo, Japan → Seoul, South Korea' });
   assert.deepEqual(multiLeg.map((l) => l.country), ['Taiwan', 'Japan', 'South Korea']);
 
-  // 7. Scam guard & UI wiring + ETIAS "not yet in operation" copy check
+  // 7. Scam guard, workspace Travel Documents wiring, Quick-Check query params, K-ETA labels & zero ETIAS under Entry Forms
   assert.ok(ENTRY_FORMS_SCAM_GUARD.en.includes('Arrival cards are free'));
   assert.ok(ENTRY_FORMS_SCAM_GUARD.fr.includes('gratuites'));
   assert.ok(ENTRY_FORMS_SCAM_GUARD.zh.includes('一律免费'));
-  assert.ok(readRepoFile('src/components/EntryRequirementsCard.tsx').includes('EntryFormsSection'));
+  const cardSrc = readRepoFile('src/components/EntryRequirementsCard.tsx');
+  assert.ok(cardSrc.includes('EntryFormsSection') && cardSrc.includes("params.set('destination'"));
+  const docsSrc = readRepoFile('src/components/TravelDocumentsChecklist.tsx');
+  assert.ok(
+    docsSrc.includes('EntryFormsSection') &&
+      docsSrc.includes("params.set('destination', dest)") &&
+      docsSrc.includes("params.set('date', trip.departureDate.trim())"),
+    'TravelDocumentsChecklist must render EntryFormsSection and pass destination/date query params'
+  );
+  const formsSrc = readRepoFile('src/components/EntryFormsSection.tsx');
+  assert.ok(formsSrc.includes('No online arrival form found for'));
+  assert.ok(formsSrc.includes('Check exemption') && formsSrc.includes('Vérifier l’exemption') && formsSrc.includes('核查豁免'));
+  assert.equal(/ETIAS/i.test(formsSrc), false, 'EntryFormsSection must contain no ETIAS text');
   const epSrc = readRepoFile('src/pages/EntryRequirementsPage.tsx');
-  assert.ok(epSrc.includes('EntryFormsSection') && epSrc.includes('not yet in operation'));
-  assert.ok(readRepoFile('src/components/EntryFormsSection.tsx').includes('No online arrival form found for'));
-  assert.ok(readRepoFile('src/data/entryRequirementsData.ts').includes('£20 fee'));
-  assert.equal(readRepoFile('src/data/entryRequirementsData.ts').includes('£10 fee'), false);
+  assert.ok(
+    epSrc.includes('EntryFormsSection') &&
+      epSrc.includes("sp.get('destination')") &&
+      epSrc.includes('arrivalDate={arrivalDate || undefined}') &&
+      epSrc.includes('not yet in operation'),
+    'EntryRequirementsPage must read destination/date query params and pass arrivalDate to EntryFormsSection'
+  );
+  const entryDbSrc = readRepoFile('src/data/entryRequirementsData.ts');
+  assert.ok(entryDbSrc.includes('£20 fee'));
+  assert.equal(entryDbSrc.includes('£10 fee'), false);
+  assert.equal(/ETIAS/i.test(entryDbSrc), false, 'France Traveler Notice directly under Entry Forms must not contain ETIAS');
   assert.ok(readRepoFile('src/i18n/appFr.ts').includes('20 £'));
   assert.ok(readRepoFile('src/i18n/appZh.ts').includes('£20'));
+  assert.equal(/ETIAS/i.test(readRepoFile('src/i18n/appFr.ts')), false, 'appFr France Traveler Notice must not contain ETIAS');
+  assert.equal(/ETIAS/i.test(readRepoFile('src/i18n/appZh.ts')), false, 'appZh France Traveler Notice must not contain ETIAS');
   assert.ok(getEntryRequirementsHtml('en-CA').includes('ETIAS is not yet in operation'));
   assert.ok(getEntryRequirementsHtml('fr-CA').includes('n’est pas encore en vigueur'));
   assert.ok(getEntryRequirementsHtml('zh-Hans').includes('ETIAS 尚未启用'));

@@ -26,11 +26,35 @@ import {
 } from '../data/entryRequirementsData';
 import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 import { EntryFormsSection } from '../components/EntryFormsSection';
+import { resolveSingleCountry } from '../data/entryFormsData';
+
+const KNOWN_DROPDOWN_COUNTRIES = new Set([
+  ...ENTRY_REQUIREMENTS_DATABASE.map((i) => i.destinationCountry),
+  'Cambodia'
+]);
+
+function readInitialEntryParams(): { destination: string; arrivalDate: string } {
+  if (typeof window === 'undefined') {
+    return { destination: 'Japan', arrivalDate: '' };
+  }
+  const sp = new URLSearchParams(window.location.search);
+  const rawDest = (sp.get('destination') || sp.get('country') || '').trim();
+  const rawDate = (sp.get('date') || sp.get('arrival') || '').trim();
+  let resolvedDest = 'Japan';
+  if (rawDest) {
+    const match = resolveSingleCountry(rawDest);
+    resolvedDest = match.matched ? match.country : rawDest;
+  }
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : '';
+  return { destination: resolvedDest, arrivalDate: validDate };
+}
 
 export const EntryRequirementsPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
+  const initialParams = useMemo(() => readInitialEntryParams(), []);
   const [nationality, setNationality] = useState<PassportNationality>('CA');
-  const [destinationCountry, setDestinationCountry] = useState<string>('Japan');
+  const [destinationCountry, setDestinationCountry] = useState<string>(initialParams.destination);
+  const [arrivalDate, setArrivalDate] = useState<string>(initialParams.arrivalDate);
 
   // Static entry requirement lookup
   const rawEntryData: ResolvedEntryRequirement = useMemo(() => {
@@ -190,9 +214,9 @@ export const EntryRequirementsPage: React.FC = () => {
               </div>
             </div>
 
-            {/* Inputs Panel: Passport Toggle & Destination Country */}
+            {/* Inputs Panel: Passport Toggle, Destination Country & Optional Arrival Date */}
             <div className="p-4 sm:p-5 space-y-4 border-b border-purple-100/70 bg-purple-50/20">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
                 {/* Passport Nationality Switcher */}
                 <div>
                   <label className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5">
@@ -239,6 +263,9 @@ export const EntryRequirementsPage: React.FC = () => {
                     onChange={(e) => setDestinationCountry(e.target.value)}
                     className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
                   >
+                    {!KNOWN_DROPDOWN_COUNTRIES.has(destinationCountry) && (
+                      <option value={destinationCountry}>{destinationCountry}</option>
+                    )}
                     {ENTRY_REQUIREMENTS_DATABASE.map((item) => (
                       <option key={item.countryCode} value={item.destinationCountry}>
                         {isZh
@@ -252,6 +279,24 @@ export const EntryRequirementsPage: React.FC = () => {
                       {isZh ? '柬埔寨' : isFr ? 'Cambodge' : 'Cambodia'}
                     </option>
                   </select>
+                </div>
+
+                {/* Optional Arrival Date (for live Filing Opens date math) */}
+                <div>
+                  <label
+                    htmlFor="entry-arrival-date-input"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 cursor-pointer select-none"
+                  >
+                    {isZh ? '抵达日期（选填）' : isFr ? 'Date d’arrivée (optionnel)' : 'Arrival Date (Optional)'}
+                  </label>
+                  <input
+                    id="entry-arrival-date-input"
+                    name="arrivalDate"
+                    type="date"
+                    value={arrivalDate}
+                    onChange={(e) => setArrivalDate(e.target.value)}
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 shadow-2xs"
+                  />
                 </div>
               </div>
             </div>
@@ -328,6 +373,7 @@ export const EntryRequirementsPage: React.FC = () => {
             {/* Official Entry Forms (link-out only, guest-accessible) */}
             <EntryFormsSection
               destinationCountry={destinationCountry}
+              arrivalDate={arrivalDate || undefined}
               showFiledToggle={false}
             />
 

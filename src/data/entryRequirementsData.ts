@@ -141,7 +141,7 @@ export const ENTRY_REQUIREMENTS_DATABASE: EntryRequirementRecord[] = [
       maxStay: '90 days within any 180-day period (Schengen Area)',
       passportValidityRule: 'Must be valid at least 3 months beyond intended departure date from Schengen Area',
       officialSourceUrl: 'https://travel.gc.ca/destinations/france',
-      notes: 'Passport must have been issued within the last 10 years. EU ETIAS is not yet in operation.'
+      notes: 'Passport must have been issued within the last 10 years.'
     },
     us: {
       visaStatusType: 'VISA_FREE',

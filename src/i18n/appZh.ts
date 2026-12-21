@@ -480,8 +480,8 @@ const ENTRY_NOTES_EXACT_ZH: Record<string, string> = {
     '登机前必须办妥英国电子旅行授权（UK ETA）。请通过官方 UK ETA 应用或 gov.uk/eta 申请（费用 £20）。',
   'UK Electronic Travel Authorisation (ETA) required prior to travel. Valid for multiple entries over 2 years.':
     '出发前须先获批英国电子旅行授权（UK ETA）。2 年有效期内可多次入境。',
-  'Passport must have been issued within the last 10 years. EU ETIAS is not yet in operation.':
-    '护照签发日期须在最近 10 年以内。欧洲 ETIAS 尚未启用。',
+  'Passport must have been issued within the last 10 years.':
+    '护照签发日期须在最近 10 年以内。',
   'Ensure passport has at least 2 blank pages and was issued within past 10 years.':
     '请确认护照至少有 2 页空白页且签发未满 10 年。',
   'Must declare presence if arriving from another Schengen country without border controls.':
