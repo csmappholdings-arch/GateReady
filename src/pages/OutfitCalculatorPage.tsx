@@ -1,5 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
+import { trackEventOnce } from '../utils/analytics';
 import { useLanguage } from '../i18n/LanguageContext';
 import { OUTFIT_CALCULATOR_FAQS } from '../data/faqData';
 import { OUTFIT_CALCULATOR_FAQS_FR } from '../i18n/faqFr';
@@ -83,6 +84,13 @@ function readStoredCalcState(): Partial<StoredCalcState> {
 
 export const OutfitCalculatorPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
+  useEffect(() => {
+    trackEventOnce(
+      'free_tool_opened',
+      { tool: 'outfit_calculator', lang },
+      'free_tool_opened:outfit_calculator'
+    );
+  }, [lang]);
   const initialStored = useMemo(() => readStoredCalcState(), []);
 
   const [nights, setNights] = useState<number>(() =>

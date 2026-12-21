@@ -5,7 +5,7 @@
  * - Brand: GateReady (gateready.ca)
  * - Owner: CSM App Holdings
  * - Support Contact: csmappholdings@gmail.com (ONLY contact method)
- * - Plans: Free $0, Silver $1.99/mo or $19.99/yr, Gold $3.99/mo or $29.99/yr, Platinum $4.99/mo or $39.99/yr
+ * - Plans: Free CA$0, Silver CA$1.99/mo or CA$19.99/yr, Gold CA$3.99/mo or CA$29.99/yr, Platinum CA$4.99/mo or CA$39.99/yr
  * - 14-day money-back guarantee, checkout via Stripe
  * - Free signup = 7-day full Platinum trial, no card, returns to Free at day 7
  * - Guest trips in localStorage, Firebase for accounts, no data sale

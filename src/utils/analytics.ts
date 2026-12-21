@@ -49,6 +49,9 @@ export type AnalyticsEventType =
   | 'premium_feature_clicked'
   | 'upgrade_page_viewed'
   | 'upgrade_button_clicked'
+  // Free Tool & Guide Discovery Events
+  | 'free_tool_opened'
+  | 'airline_guide_viewed'
   // Interactive Product Showcase Events
   | 'product_showcase_tab_selected'
   | 'product_showcase_cta_click'

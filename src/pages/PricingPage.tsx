@@ -552,11 +552,15 @@ export const PricingPage: React.FC = () => {
           </p>
         </div>
 
+        <p className="md:hidden text-[11px] font-semibold text-purple-700 dark:text-purple-300 text-center">
+          {isZh ? '左右滑动查看全部四个方案对比 →' : isFr ? 'Glissez horizontalement pour comparer les 4 forfaits →' : 'Swipe horizontally to compare all 4 plans →'}
+        </p>
+
         <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto shadow-sm">
-          <table className="w-full text-xs text-left border-collapse">
+          <table className="w-full min-w-[640px] text-xs text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
-                <th className="p-4 font-bold text-slate-900 dark:text-white">
+                <th className="sticky left-0 z-10 bg-slate-50 dark:bg-slate-800 p-3.5 sm:p-4 font-bold text-slate-900 dark:text-white border-r border-slate-200/80 dark:border-slate-700 min-w-[140px]">
                   {isZh ? '功能特性' : isFr ? 'Fonctionnalité' : 'Feature'}
                 </th>
                 <th className="p-4 font-bold text-slate-700 dark:text-slate-300">
@@ -587,91 +591,91 @@ export const PricingPage: React.FC = () => {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '单次行程同行人数' : isFr ? 'Voyageurs par voyage' : 'Travelers per trip'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '单次行程同行人数' : isFr ? 'Voyageurs par voyage' : 'Travelers per trip'}</td>
                 <td className="p-4">{isZh ? '1 位旅客' : isFr ? '1 voyageur' : '1 traveler'}</td>
                 <td className="p-4">{isZh ? '1 位旅客' : isFr ? '1 voyageur' : '1 traveler'}</td>
                 <td className="p-4 font-bold text-amber-600">{isZh ? '2 位旅客' : isFr ? '2 voyageurs' : '2 travelers'}</td>
                 <td className="p-4 font-bold text-indigo-600">{isZh ? '不限旅客人数' : isFr ? 'Voyageurs illimités' : 'Unlimited travelers'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '可保存的进行中行程' : isFr ? 'Voyages actifs enregistrés' : 'Active saved trips'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '可保存的进行中行程' : isFr ? 'Voyages actifs enregistrés' : 'Active saved trips'}</td>
                 <td className="p-4">{isZh ? '1 个进行中行程' : isFr ? '1 voyage actif' : '1 active trip'}</td>
                 <td className="p-4">{isZh ? '2 个进行中行程' : isFr ? '2 voyages actifs' : '2 active trips'}</td>
                 <td className="p-4 font-bold text-amber-600">{isZh ? '不限数量' : isFr ? 'Illimité' : 'Unlimited'}</td>
                 <td className="p-4 font-bold text-indigo-600">{isZh ? '不限数量' : isFr ? 'Illimité' : 'Unlimited'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '可添加行李件数' : isFr ? 'Bagages autorisés' : 'Bags allowed'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '可添加行李件数' : isFr ? 'Bagages autorisés' : 'Bags allowed'}</td>
                 <td className="p-4">{isZh ? '2 件（最多 1 件托运）' : isFr ? '2 bagages (max 1 enregistré)' : '2 bags (max 1 checked)'}</td>
                 <td className="p-4 font-bold text-purple-600">{isZh ? '不限行李件数' : isFr ? 'Bagages illimités' : 'Unlimited bags'}</td>
                 <td className="p-4 font-bold text-amber-600">{isZh ? '不限行李件数' : isFr ? 'Bagages illimités' : 'Unlimited bags'}</td>
                 <td className="p-4 font-bold text-indigo-600">{isZh ? '不限行李件数' : isFr ? 'Bagages illimités' : 'Unlimited bags'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '空箱自重（皮重）扣除' : isFr ? 'Déduction du poids à vide (tare)' : 'Suitcase Tare Weight Deduction'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '空箱自重（皮重）扣除' : isFr ? 'Déduction du poids à vide (tare)' : 'Suitcase Tare Weight Deduction'}</td>
                 <td className="p-4 text-slate-400">—</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '重新分配行李智能优化' : isFr ? 'Rééquilibrer les bagages (sur suggestion uniquement)' : 'Smart Bag Rebalance Optimizer'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '重新分配行李智能优化' : isFr ? 'Rééquilibrer les bagages (sur suggestion uniquement)' : 'Smart Bag Rebalance Optimizer'}</td>
                 <td className="p-4 text-slate-400">—</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? 'TSA / CATSA 3-1-1 液体规则核查' : isFr ? 'Vérification liquides règle 3-1-1 TSA / ACSTA' : 'TSA 3-1-1 & CATSA Liquids Compliance'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? 'TSA / CATSA 3-1-1 液体规则核查' : isFr ? 'Vérification liquides règle 3-1-1 TSA / ACSTA' : 'TSA 3-1-1 & CATSA Liquids Compliance'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司规则与费率（+${ARCHIVED_AIRLINE_COUNT} 归档参考）` : isFr ? `Règles et frais de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `${ACTIVE_AIRLINE_COUNT} Active Airline Rules & Fees (+${ARCHIVED_AIRLINE_COUNT} Archived)`}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司规则与费率（+${ARCHIVED_AIRLINE_COUNT} 归档参考）` : isFr ? `Règles et frais de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `${ACTIVE_AIRLINE_COUNT} Active Airline Rules & Fees (+${ARCHIVED_AIRLINE_COUNT} Archived)`}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '机舱行李架信息（10 大主流机型系列）' : isFr ? 'Infos cabine d’avion (10 familles)' : 'Aircraft Cabin Intelligence (10 Families)'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '机舱行李架信息（10 大主流机型系列）' : isFr ? 'Infos cabine d’avion (10 familles)' : 'Aircraft Cabin Intelligence (10 Families)'}</td>
                 <td className="p-4 text-slate-500">{isZh ? '预览（Boeing 737）' : isFr ? 'Aperçu (Boeing 737)' : 'Preview (Boeing 737)'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 全部机型' : isFr ? '✓ Accès complet' : '✓ Full Cabin Intel'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 全部机型' : isFr ? '✓ Accès complet' : '✓ Full Cabin Intel'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 全部机型' : isFr ? '✓ Accès complet' : '✓ Full Cabin Intel'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '旅行证件夹（常旅客号与预订号 PNR）' : isFr ? 'Portefeuille de voyage (fidélité et codes PNR)' : 'Travel Wallet (Loyalty Numbers & PNR Codes)'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '旅行证件夹（常旅客号与预订号 PNR）' : isFr ? 'Portefeuille de voyage (fidélité et codes PNR)' : 'Travel Wallet (Loyalty Numbers & PNR Codes)'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '可打印 PDF 行李打包清单' : isFr ? 'Listes PDF imprimables' : 'Printable PDF Packing Manifests'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '可打印 PDF 行李打包清单' : isFr ? 'Listes PDF imprimables' : 'Printable PDF Packing Manifests'}</td>
                 <td className="p-4 text-slate-500">{isZh ? '预览（带水印）' : isFr ? 'Aperçu / Filigrane' : 'Preview / Watermarked'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 无水印纯净导出' : isFr ? '✓ PDF sans filigrane' : '✓ Clean Unwatermarked'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 无水印纯净导出' : isFr ? '✓ PDF sans filigrane' : '✓ Clean Unwatermarked'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 无水印纯净导出' : isFr ? '✓ PDF sans filigrane' : '✓ Clean Unwatermarked'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '行李防丢二维码标签（紧急联络卡）' : isFr ? 'Étiquettes de récupération QR d’urgence' : 'Emergency QR Luggage Recovery Tags'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '行李防丢二维码标签（紧急联络卡）' : isFr ? 'Étiquettes de récupération QR d’urgence' : 'Emergency QR Luggage Recovery Tags'}</td>
                 <td className="p-4 text-slate-500">{isZh ? '预览（带水印）' : isFr ? 'Aperçu / Filigrane' : 'Preview / Watermarked'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 完整可打印标签' : isFr ? '✓ Étiquettes complètes' : '✓ Full Printable Tags'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 完整可打印标签' : isFr ? '✓ Étiquettes complètes' : '✓ Full Printable Tags'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 完整可打印标签' : isFr ? '✓ Étiquettes complètes' : '✓ Full Printable Tags'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '个人云端同步（跨所有设备）' : isFr ? 'Synchronisation infonuagique personnelle (tous vos appareils)' : 'Personal Cloud Sync (All Your Devices)'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '个人云端同步（跨所有设备）' : isFr ? 'Synchronisation infonuagique personnelle (tous vos appareils)' : 'Personal Cloud Sync (All Your Devices)'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'}</td>
               </tr>
               <tr>
-                <td className="p-4 font-semibold">{isZh ? '同行人与家庭成员实时协同' : isFr ? 'Synchronisation compagnons et famille' : 'Companion & Family Member Sync'}</td>
+                <td className="sticky left-0 z-10 bg-white dark:bg-slate-900 border-r border-slate-100 dark:border-slate-800 p-3.5 sm:p-4 font-semibold">{isZh ? '同行人与家庭成员实时协同' : isFr ? 'Synchronisation compagnons et famille' : 'Companion & Family Member Sync'}</td>
                 <td className="p-4">{isZh ? '1 位旅客（仅限本人）' : isFr ? '1 voyageur (vous)' : '1 traveler (self)'}</td>
                 <td className="p-4">{isZh ? '1 位旅客（仅限本人）' : isFr ? '1 voyageur (vous)' : '1 traveler (self)'}</td>
                 <td className="p-4 text-emerald-600 font-bold">{isZh ? '✓ 2 位旅客（双人）' : isFr ? '✓ 2 voyageurs (Couples)' : '✓ 2 Travelers (Couples)'}</td>

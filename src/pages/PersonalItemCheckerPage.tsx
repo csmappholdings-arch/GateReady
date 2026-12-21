@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
+import { trackEventOnce } from '../utils/analytics';
 import {
   ACTIVE_AIRLINE_COUNT,
   ARCHIVED_AIRLINE_COUNT,
@@ -106,6 +107,13 @@ function getInitialPersonalCheckerUnit(isZh: boolean, stored?: StoredPersonalChe
 
 export const PersonalItemCheckerPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
+  useEffect(() => {
+    trackEventOnce(
+      'free_tool_opened',
+      { tool: 'personal_item_checker', lang },
+      'free_tool_opened:personal_item_checker'
+    );
+  }, [lang]);
   const initialStored = useMemo(() => readStoredPersonalCheckerState(), []);
   const urlParamsInit = useMemo(() => {
     if (typeof window === 'undefined') {

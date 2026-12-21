@@ -226,6 +226,85 @@ export const AboutPage: React.FC = () => {
         )}
       </section>
 
+      <section className="space-y-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          {pick(
+            'How Airline Policies Are Researched & Maintained',
+            'Comment nous recherchons et tenons à jour les politiques aériennes',
+            '航司行李政策如何核查与维护'
+          )}
+        </h2>
+        <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+          {pick(
+            `Each of our ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical guide) is researched directly from published airline baggage pages, checked against fare-family rules, and stamped with its actual last-verified date. When a carrier ceases operations, its guide is moved to archived historical reference rather than counted as active. When an airline does not publish an audited L × W × H personal-item box size, GateReady says so plainly instead of guessing. Because airlines revise fees and rules without notice, always confirm final allowances on your ticket before departure.`,
+            `Chacune de nos ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} transporteurs actifs et ${ARCHIVED_AIRLINE_COUNT} guide historique archivé) est vérifiée directement à partir des pages bagages officielles publiées par chaque compagnie, comparée selon les familles tarifaires et accompagnée de sa date réelle de vérification. Lorsqu’un transporteur cesse ses activités, sa fiche est archivée à titre historique et n’est plus comptée comme active. Si aucune dimension L × l × H officielle vérifiée n’est disponible pour l’article personnel, GateReady l’indique clairement au lieu d’inventer une taille. Comme les compagnies modifient leurs frais sans préavis, vérifiez toujours votre billet avant le départ.`,
+            `我们收录的 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策（${ACTIVE_AIRLINE_COUNT} 家现役航空公司与 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）均直接核查自各航司官方公开行李政策页面，按不同票价类型整理并标注实际核查日期。已停飞航司会转为历史归档参考，不再计入现役数量。若某家航司未公开经核查的个人物品长×宽×高盒框尺寸，GateReady 会如实标注，绝不臆测。由于航司可能随时调整规则和费用，出行前仍请以机票订单与航司官网为准。`
+          )}
+        </p>
+      </section>
+
+      <section className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100 dark:border-slate-800">
+        <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+          <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+            {pick('Language Availability', 'Langues disponibles', '支持语言')}
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {pick(
+              'GateReady is available in English (en-CA), French (fr-CA), and Simplified Chinese (zh-Hans) across public guides, baggage calculators, and the trip workspace. Airline fees are displayed in each carrier’s published currency, while GateReady subscriptions are billed in Canadian dollars (CA$ / CAD).',
+              'GateReady est offert en anglais (en-CA), en français (fr-CA) et en chinois simplifié (zh-Hans) pour l’ensemble des guides publics, calculateurs et outils de voyage. Les frais aériens respectent la devise publiée par chaque transporteur et les abonnements GateReady sont facturés en dollars canadiens ($ CA / CAD).',
+              'GateReady 的公开指南、行李费用计算器与行程工作区均提供英语（en-CA）、法语（fr-CA）和简体中文（zh-Hans）三种语言版本。航司费用保留官方公布币种，GateReady 订阅方案统一以加元（CA$ / CAD）结算。'
+            )}
+          </p>
+        </div>
+        <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 space-y-2">
+          <h2 className="text-base font-black text-slate-900 dark:text-white tracking-tight">
+            {pick('Free Tools & Paid Plans', 'Outils gratuits et forfaits payants', '免费工具与付费方案')}
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            {pick(
+              'All airline guides, baggage fee calculators, carry-on and personal-item checkers, and the TSA / CATSA liquids checker are free to use without an account. Free accounts start at CA$0 (1 active trip, 2 bags, personal cloud sync) and include a 7-day full Platinum trial with no card required. Paid plans — Silver (CA$1.99/mo or CA$19.99/yr), Gold (CA$3.99/mo or CA$29.99/yr), and Platinum (CA$4.99/mo or CA$39.99/yr) — are billed in CAD via Stripe with a 14-day money-back guarantee.',
+              'Tous les guides aériens, calculateurs de frais, vérificateurs cabine et article personnel ainsi que le vérificateur de liquides TSA / ACSTA sont gratuits sans compte. Le forfait Free commence à 0 $ CA (1 voyage actif, 2 bagages, synchronisation personnelle) avec un essai Platinum complet de 7 jours sans carte. Les forfaits Silver (1,99 $ CA/mois ou 19,99 $ CA/an), Gold (3,99 $ CA/mois ou 29,99 $ CA/an) et Platinum (4,99 $ CA/mois ou 39,99 $ CA/an) sont facturés en CAD via Stripe avec garantie de remboursement de 14 jours.',
+              '所有航司指南、行李费用计算器、随身/个人物品检查器以及 TSA / CATSA 液体检查器均无需注册即可免费使用。Free 账户永久 CA$0（1 个进行中行程、2 件行李、个人云端同步），注册即赠 7 天无绑卡 Platinum 全功能试用。付费方案为 Silver（CA$1.99/月或 CA$19.99/年）、Gold（CA$3.99/月或 CA$29.99/年）与 Platinum（CA$4.99/月或 CA$39.99/年），均经 Stripe 以加元结算并享 14 天退款保证。'
+            )}
+          </p>
+        </div>
+      </section>
+
+      <section className="p-6 rounded-3xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-900/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight">
+            {pick('Try GateReady’s Free Packing Tools', 'Essayez les outils gratuits GateReady', '免费体验 GateReady 实用工具')}
+          </h2>
+          <p className="text-xs text-slate-600 dark:text-slate-300">
+            {pick(
+              'Check airline baggage fees, sizer dimensions, and TSA / CATSA liquids rules before your next flight — no account required.',
+              'Vérifiez les frais de bagages, les gabarits et les règles de liquides TSA / ACSTA avant votre prochain vol — sans compte requis.',
+              '下次起飞前免注册即可查询航司行李费用、随身尺寸限制及 TSA / CATSA 液体安检规则。'
+            )}
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <a
+            href={lPath('/baggage-fee-calculator/')}
+            className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center transition-colors"
+          >
+            {pick('Baggage Fee Calculator', 'Calculateur de frais', '行李费用计算器')}
+          </a>
+          <a
+            href={lPath('/carry-on-checker/')}
+            className="h-9 px-4 rounded-xl border border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-900 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-purple-800 dark:text-purple-200 font-bold text-xs inline-flex items-center justify-center transition-colors"
+          >
+            {pick('Carry-On Checker', 'Vérificateur cabine', '随身行李检查器')}
+          </a>
+          <a
+            href={lPath('/pricing/')}
+            className="h-9 px-3 rounded-xl text-purple-700 dark:text-purple-300 font-bold text-xs inline-flex items-center justify-center hover:underline"
+          >
+            {pick('View Plans →', 'Voir les forfaits →', '查看方案 →')}
+          </a>
+        </div>
+      </section>
+
       <section className="space-y-3 pt-4 border-t border-slate-100 dark:border-slate-800">
         <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
           {pick('Who Makes GateReady', 'Qui exploite GateReady', '谁开发并运营 GateReady')}

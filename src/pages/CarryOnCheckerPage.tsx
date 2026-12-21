@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
+import { trackEventOnce } from '../utils/analytics';
 import {
   AIRLINE_GUIDES,
   ACTIVE_AIRLINE_COUNT,
@@ -57,6 +58,13 @@ function readStoredCarryOnState(): StoredCarryOnCheckerState {
 
 export const CarryOnCheckerPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
+  useEffect(() => {
+    trackEventOnce(
+      'free_tool_opened',
+      { tool: 'carry_on_checker', lang },
+      'free_tool_opened:carry_on_checker'
+    );
+  }, [lang]);
   const initialStored = useMemo(() => readStoredCarryOnState(), []);
   const [selectedId, setSelectedId] = useState<string>(() =>
     initialStored.selectedId && AIRLINE_GUIDES.some((g) => g.id === initialStored.selectedId)

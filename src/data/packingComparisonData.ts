@@ -138,7 +138,7 @@ export const COMPARISON_ROWS: ComparisonRow[] = [
     },
     values: {
       gateready: {
-        'en-CA': 'Free $0; Silver CA$1.99/mo (CA$19.99/yr); Gold CA$3.99/mo (CA$29.99/yr); Platinum CA$4.99/mo (CA$39.99/yr). 7-day Platinum trial on signup, no card. 14-day money-back guarantee on paid tiers.',
+        'en-CA': 'Free CA$0; Silver CA$1.99/mo (CA$19.99/yr); Gold CA$3.99/mo (CA$29.99/yr); Platinum CA$4.99/mo (CA$39.99/yr). 7-day Platinum trial on signup, no card. 14-day money-back guarantee on paid tiers.',
         'fr-CA': 'Gratuit 0 $ ; Silver 1,99 $ CA/mois (19,99 $ CA/an) ; Gold 3,99 $ CA/mois (29,99 $ CA/an) ; Platinum 4,99 $ CA/mois (39,99 $ CA/an). Essai Platinum 7 jours sans carte. Garantie 14 jours.',
         'zh-Hans': 'Free CA$0；Silver CA$1.99/月（CA$19.99/年）；Gold CA$3.99/月（CA$29.99/年）；Platinum CA$4.99/月（CA$39.99/年）。注册享 7 天 Platinum 试用（免绑卡）；付费方案享 14 天退款保证。'
       },

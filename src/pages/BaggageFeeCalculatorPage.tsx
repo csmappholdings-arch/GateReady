@@ -27,6 +27,7 @@ import { PublicHeader } from '../components/PublicHeader';
 import { applySeoHead } from './PageLayout';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { getPageMetaForLang } from '../i18n/pagesFr';
+import { trackEventOnce } from '../utils/analytics';
 import {
   CALCULATOR_INTRO_COPY_FR,
   SEARCH_STRENGTHENED_GUIDE_LINKS_FR,
@@ -833,6 +834,11 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         schemaType: 'WebApplication'
       },
       lang
+    );
+    trackEventOnce(
+      'free_tool_opened',
+      { tool: 'baggage_fee_calculator', lang },
+      'free_tool_opened:baggage_fee_calculator'
     );
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);

@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { PageLayout } from './PageLayout';
+import { trackEventOnce } from '../utils/analytics';
 import { TSA_LIQUIDS_TABLE, TSA_LIQUIDS_FAQS } from '../data/faqData';
 import { TSA_LIQUIDS_TABLE_FR, TSA_LIQUIDS_FAQS_FR } from '../i18n/faqFr';
 import { TSA_LIQUIDS_TABLE_ZH, TSA_LIQUIDS_FAQS_ZH } from '../i18n/faqZh';
@@ -19,7 +20,14 @@ import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGui
 type SecurityAuthority = 'BOTH' | 'US' | 'CA';
 
 export const TsaLiquidsCheckerPage: React.FC = () => {
-  const { isFr, isZh, lPath } = useLanguage();
+  const { lang, isFr, isZh, lPath } = useLanguage();
+  useEffect(() => {
+    trackEventOnce(
+      'free_tool_opened',
+      { tool: 'tsa_liquids_checker', lang },
+      'free_tool_opened:tsa_liquids_checker'
+    );
+  }, [lang]);
   const [authority, setAuthority] = useState<SecurityAuthority>('BOTH');
   const [containerValue, setContainerValue] = useState<string>('3.0');
   const [unit, setUnit] = useState<'OZ' | 'ML'>('OZ');

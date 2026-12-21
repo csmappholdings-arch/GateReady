@@ -369,6 +369,34 @@ export function getStaticInnerHtmlZh(normalizedPath: string): string | null {
       </section>
 
       <section class="space-y-3 pt-6 border-t border-slate-200">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">航司行李政策如何核查与维护</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">我们收录的 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策（${ACTIVE_AIRLINE_COUNT} 家现役航空公司与 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）均直接核查自各航司官方公开行李政策页面，按不同票价类型整理并标注实际核查日期。已停飞航司会转为历史归档参考，不再计入现役数量。若某家航司未公开经核查的个人物品长&times;宽&times;高盒框尺寸，GateReady 会如实标注，绝不臆测。</p>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 border-t border-slate-200">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h2 class="text-base font-black text-slate-900">支持语言</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">GateReady 的公开指南、行李费用计算器与行程工作区均提供英语（en-CA）、法语（fr-CA）和简体中文（zh-Hans）三种语言版本。航司费用保留官方公布币种，GateReady 订阅方案统一以加元（CA$ / CAD）结算。</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h2 class="text-base font-black text-slate-900">免费工具与付费方案</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">所有航司指南、行李费用计算器、随身/个人物品检查器以及 TSA / CATSA 液体检查器均无需注册即可免费使用。Free 账户永久 CA$0（1 个进行中行程、2 件行李、个人云端同步），注册即赠 7 天无绑卡 Platinum 全功能试用。Silver（CA$1.99/月或 CA$19.99/年）、Gold（CA$3.99/月或 CA$29.99/年）与 Platinum（CA$4.99/月或 CA$39.99/年）均经 Stripe 以加元结算并享 14 天退款保证。</p>
+        </div>
+      </section>
+
+      <section class="p-5 rounded-3xl bg-purple-50 border border-purple-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-6">
+        <div class="space-y-1">
+          <h2 class="text-base font-black text-slate-900">免费体验 GateReady 实用工具</h2>
+          <p class="text-xs text-slate-600">下次起飞前免注册即可查询航司行李费用、随身尺寸限制及 TSA / CATSA 液体安检规则。</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="/zh/baggage-fee-calculator/" class="h-9 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">行李费用计算器</a>
+          <a href="/zh/carry-on-checker/" class="h-9 px-4 rounded-xl border border-purple-300 bg-white text-purple-800 font-bold text-xs inline-flex items-center">随身行李检查器</a>
+          <a href="/zh/pricing/" class="h-9 px-3 text-purple-700 font-bold text-xs inline-flex items-center underline">查看方案 &rarr;</a>
+        </div>
+      </section>
+
+      <section class="space-y-3 pt-6 border-t border-slate-200">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">关于运营主体</h2>
         <p class="text-slate-700">GateReady 由 <strong>CSM App Holdings</strong> 独立设计与运营。</p>
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between flex-wrap gap-3">

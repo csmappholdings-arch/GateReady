@@ -5,7 +5,7 @@ export const LANG_STORAGE_KEY = 'gateready_lang';
 
 /**
  * Canonical Quebec / North American French (fr-CA) terminology glossary.
- * Used consistently across public pages, SSR HTML, 56 airline guides, and the web app.
+ * Used consistently across public pages, SSR HTML, 75 active airline guides (+1 archived), and the web app.
  */
 export const FR_CA_GLOSSARY = {
   checkedBag: 'bagage enregistré',
@@ -27,7 +27,7 @@ export const FR_CA_GLOSSARY = {
 
 /**
  * Fixed Mainland Simplified Chinese (zh-Hans) terminology glossary.
- * Enforced consistently across public pages, SSR HTML, 56 airline guides, and the web app.
+ * Enforced consistently across public pages, SSR HTML, 75 active airline guides (+1 archived), and the web app.
  */
 export const ZH_HANS_GLOSSARY = {
   checkedBag: '托运行李',

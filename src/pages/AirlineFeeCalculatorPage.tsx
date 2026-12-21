@@ -32,6 +32,7 @@ import { getAirlineCalculatorPageMeta } from './airlineCalculatorMeta';
 import { InteractiveBaggageCalculatorCard } from './BaggageFeeCalculatorPage';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { stripLangPrefix } from '../i18n/config';
+import { trackEventOnce } from '../utils/analytics';
 import {
   formatAirlineFeeFr,
   getAirlineGuideFaqs,
@@ -81,6 +82,16 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
   useEffect(() => {
     if (!rawGuide) return;
     applySeoHead(getAirlineCalculatorPageMeta(rawGuide, lang), lang);
+    trackEventOnce(
+      'airline_guide_viewed',
+      { airline_id: rawGuide.id, page_type: 'calculator', lang },
+      `airline_guide_viewed:calculator:${rawGuide.id}`
+    );
+    trackEventOnce(
+      'free_tool_opened',
+      { tool: 'airline_baggage_fee_calculator', airline_id: rawGuide.id, lang },
+      `free_tool_opened:airline_baggage_fee_calculator:${rawGuide.id}`
+    );
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }

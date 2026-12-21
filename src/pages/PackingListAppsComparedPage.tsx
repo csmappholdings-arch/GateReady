@@ -281,14 +281,41 @@ export const PackingListAppsComparedPage: React.FC = () => {
         </div>
       </section>
 
-      {/* Internal Links to Checkers, Calculators & Pricing (zero redirects) */}
+      {/* Standalone baggage-checker context + Internal Links */}
+      <section className="p-4 sm:p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 space-y-2 text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
+        <h2 className="text-sm font-black text-slate-900 dark:text-white">
+          {isZh
+            ? '需要的是行李费用与尺寸检查器，而非纯打包清单？'
+            : isFr
+              ? 'Vous cherchez un vérificateur de bagages plutôt qu’une simple liste ?'
+              : 'Comparing Packing-List Apps vs. Standalone Baggage Checkers'}
+        </h2>
+        <p>
+          {isZh
+            ? `一般的行程规划或天气清单应用侧重“要带什么衣服”。GateReady 同时把重点放在“能不能登机、会不会加收行李费”：免注册即可使用覆盖 ${COMPARISON_LIVE_COUNTS.activeAirlines} 家现役航司（+${COMPARISON_LIVE_COUNTS.archivedAirlines} 份归档）的行李费用计算器、随身行李尺寸检查器、个人物品尺寸检查器以及 TSA / CATSA 液体规则核查工具。`
+            : isFr
+              ? `Les applications de voyage ou de météo vous aident surtout à savoir quoi emporter. GateReady complète cela avec la conformité aérienne : vérifiez sans compte les frais enregistrés, les gabarits cabine et d’article personnel (${COMPARISON_LIVE_COUNTS.activeAirlines} compagnies actives + ${COMPARISON_LIVE_COUNTS.archivedAirlines} archivée) ainsi que les règles TSA / ACSTA.`
+              : `Weather-based packing apps focus on what to bring; trip organizers focus on itineraries. GateReady focuses on whether your bags clear airline limits before you leave home — with free, no-account tools covering ${COMPARISON_LIVE_COUNTS.activeAirlines} active airlines (+${COMPARISON_LIVE_COUNTS.archivedAirlines} archived), carry-on size and weight limits, audited personal-item boxes, checked bag fees, and TSA / CATSA liquids rules.`}
+        </p>
+      </section>
+
       <section className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <div className="flex flex-wrap gap-x-4 gap-y-2 text-xs font-bold text-purple-600 dark:text-purple-400">
           <a href={lPath('/personal-item-checker/')} className="hover:underline">
             {isZh ? '个人物品尺寸检查器 →' : isFr ? 'Vérificateur article personnel →' : 'Personal-Item Checker →'}
           </a>
+          <a href={lPath('/carry-on-checker/')} className="hover:underline">
+            {isZh ? '随身行李尺寸检查器 →' : isFr ? 'Vérificateur bagage cabine →' : 'Carry-On Size Checker →'}
+          </a>
           <a href={lPath('/baggage-fee-calculator/')} className="hover:underline">
             {isZh ? '行李费用计算器 →' : isFr ? 'Calculateur de frais →' : 'Baggage Fee Calculator →'}
+          </a>
+          <a href={lPath('/airlines/')} className="hover:underline">
+            {isZh
+              ? `全部 ${COMPARISON_LIVE_COUNTS.activeAirlines} 家现役航司指南 →`
+              : isFr
+                ? `${COMPARISON_LIVE_COUNTS.activeAirlines} guides aériens actifs →`
+                : `${COMPARISON_LIVE_COUNTS.activeAirlines} Active Airline Guides →`}
           </a>
           <a href={lPath('/tsa-liquids-checker/')} className="hover:underline">
             {isZh ? 'TSA / CATSA 液体检查器 →' : isFr ? 'Vérificateur TSA / ACSTA →' : 'TSA & CATSA Liquids Checker →'}

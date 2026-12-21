@@ -393,6 +393,34 @@ export function getStaticInnerHtmlFr(normalizedPath: string): string | null {
       </section>
 
       <section class="space-y-3 pt-6 border-t border-slate-200">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Comment nous recherchons et tenons à jour les politiques aériennes</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">Chacune de nos ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} transporteurs actifs et ${ARCHIVED_AIRLINE_COUNT} guide historique archivé) est vérifiée directement à partir des pages bagages officielles publiées par chaque compagnie, comparée selon les familles tarifaires et accompagnée de sa date réelle de vérification. Lorsqu’un transporteur cesse ses activités, sa fiche est archivée à titre historique et n’est plus comptée comme active. Si aucune dimension L &times; l &times; H officielle vérifiée n’est disponible pour l’article personnel, GateReady l’indique clairement au lieu d’inventer une taille.</p>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 border-t border-slate-200">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h2 class="text-base font-black text-slate-900">Langues disponibles</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">GateReady est offert en anglais (en-CA), en français (fr-CA) et en chinois simplifié (zh-Hans) pour l’ensemble des guides publics, calculateurs et outils de voyage. Les frais aériens respectent la devise publiée par chaque transporteur et les abonnements GateReady sont facturés en dollars canadiens ($ CA / CAD).</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h2 class="text-base font-black text-slate-900">Outils gratuits et forfaits payants</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">Tous les guides aériens, calculateurs de frais, vérificateurs cabine et article personnel ainsi que le vérificateur de liquides TSA / ACSTA sont gratuits sans compte. Le forfait Free commence à 0 $ CA (1 voyage actif, 2 bagages, synchronisation personnelle) avec essai Platinum 7 jours sans carte. Silver (1,99 $ CA/mois ou 19,99 $ CA/an), Gold (3,99 $ CA/mois ou 29,99 $ CA/an) et Platinum (4,99 $ CA/mois ou 39,99 $ CA/an) sont facturés en CAD via Stripe avec garantie 14 jours.</p>
+        </div>
+      </section>
+
+      <section class="p-5 rounded-3xl bg-purple-50 border border-purple-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-6">
+        <div class="space-y-1">
+          <h2 class="text-base font-black text-slate-900">Essayez les outils gratuits GateReady</h2>
+          <p class="text-xs text-slate-600">Vérifiez les frais de bagages, les gabarits et les règles de liquides TSA / ACSTA avant votre prochain vol — sans compte requis.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="/fr/baggage-fee-calculator/" class="h-9 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">Calculateur de frais</a>
+          <a href="/fr/carry-on-checker/" class="h-9 px-4 rounded-xl border border-purple-300 bg-white text-purple-800 font-bold text-xs inline-flex items-center">Vérificateur cabine</a>
+          <a href="/fr/pricing/" class="h-9 px-3 text-purple-700 font-bold text-xs inline-flex items-center underline">Voir les forfaits &rarr;</a>
+        </div>
+      </section>
+
+      <section class="space-y-3 pt-6 border-t border-slate-200">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Qui exploite GateReady</h2>
         <p class="text-slate-700">GateReady est conçu et exploité par <strong>CSM App Holdings</strong>.</p>
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between flex-wrap gap-3">

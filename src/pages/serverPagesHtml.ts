@@ -301,6 +301,34 @@ export function getPageHtmlContent(
       </section>
 
       <section class="space-y-3 pt-6 border-t border-slate-200">
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">How Airline Policies Are Researched &amp; Maintained</h2>
+        <p class="text-sm text-slate-700 leading-relaxed">Each of our ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical guide) is researched directly from published airline baggage pages, checked against fare-family rules, and stamped with its actual last-verified date. When a carrier ceases operations, its guide is moved to archived historical reference rather than counted as active. When an airline does not publish an audited L &times; W &times; H personal-item box size, GateReady says so plainly instead of guessing. Because airlines revise fees and rules without notice, always confirm final allowances on your ticket before departure.</p>
+      </section>
+
+      <section class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-6 border-t border-slate-200">
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h2 class="text-base font-black text-slate-900">Language Availability</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">GateReady is available in English (en-CA), French (fr-CA), and Simplified Chinese (zh-Hans) across public guides, baggage calculators, and the trip workspace. Airline fees are displayed in each carrier’s published currency, while GateReady subscriptions are billed in Canadian dollars (CA$ / CAD).</p>
+        </div>
+        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+          <h2 class="text-base font-black text-slate-900">Free Tools &amp; Paid Plans</h2>
+          <p class="text-xs text-slate-600 leading-relaxed">All airline guides, baggage fee calculators, carry-on and personal-item checkers, and the TSA / CATSA liquids checker are free to use without an account. Free accounts start at CA$0 (1 active trip, 2 bags, personal cloud sync) and include a 7-day full Platinum trial with no card required. Paid plans — Silver (CA$1.99/mo or CA$19.99/yr), Gold (CA$3.99/mo or CA$29.99/yr), and Platinum (CA$4.99/mo or CA$39.99/yr) — are billed in CAD via Stripe with a 14-day money-back guarantee.</p>
+        </div>
+      </section>
+
+      <section class="p-5 rounded-3xl bg-purple-50 border border-purple-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mt-6">
+        <div class="space-y-1">
+          <h2 class="text-base font-black text-slate-900">Try GateReady’s Free Packing Tools</h2>
+          <p class="text-xs text-slate-600">Check airline baggage fees, sizer dimensions, and TSA / CATSA liquids rules before your next flight — no account required.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 shrink-0">
+          <a href="/baggage-fee-calculator/" class="h-9 px-4 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">Baggage Fee Calculator</a>
+          <a href="/carry-on-checker/" class="h-9 px-4 rounded-xl border border-purple-300 bg-white text-purple-800 font-bold text-xs inline-flex items-center">Carry-On Checker</a>
+          <a href="/pricing/" class="h-9 px-3 text-purple-700 font-bold text-xs inline-flex items-center underline">View Plans &rarr;</a>
+        </div>
+      </section>
+
+      <section class="space-y-3 pt-6 border-t border-slate-200">
         <h2 class="text-2xl font-black text-slate-900 tracking-tight">Who Makes GateReady</h2>
         <p class="text-slate-700">GateReady is developed and operated by <strong>CSM App Holdings</strong>.</p>
         <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between flex-wrap gap-3">
@@ -969,7 +997,7 @@ export function getPageHtmlContent(
             <div class="font-bold text-slate-900 text-sm">Earlier October 2026</div>
             <ul class="text-xs text-slate-700 mt-2 space-y-1 list-disc list-inside">
               <li>Strict Free plan enforcement (1 traveler, 2 bags max, max 1 checked).</li>
-              <li>Referral program transparency ($4.99 value labeled).</li>
+              <li>Referral program transparency (CA$4.99 value labeled).</li>
               <li>Per-airline fee calculation matrix for 42 carriers.</li>
               <li>Standardized luggage tare weight presets.</li>
               <li>Overweight warning percentages and carrier carry-on limits.</li>

@@ -36,6 +36,7 @@ import { applySeoHead } from './PageLayout';
 import { NotFoundPage } from './NotFoundPage';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { stripLangPrefix } from '../i18n/config';
+import { trackEventOnce } from '../utils/analytics';
 import {
   CARRY_ON_WEIGHT_LIMIT_SECTIONS_FR,
   JAL_CABIN_BREAKDOWN_FR,
@@ -112,10 +113,15 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
       },
       lang
     );
+    trackEventOnce(
+      'airline_guide_viewed',
+      { airline_id: rawGuide?.id || guide.id, page_type: 'guide', lang },
+      `airline_guide_viewed:guide:${rawGuide?.id || guide.id}`
+    );
     if (typeof window !== 'undefined') {
       window.scrollTo(0, 0);
     }
-  }, [guide, lang, isFr, isZh]);
+  }, [guide, rawGuide, lang, isFr, isZh]);
 
   if (!guide || !rawGuide) {
     return <NotFoundPage />;
