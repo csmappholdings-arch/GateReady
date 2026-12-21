@@ -74,13 +74,13 @@ function getWalkthroughSteps(lang: AppLang): WalkthroughStep[] {
         title: '2. 智能行李计重条与 3-1-1 液体核查',
         tagline: '告别意外超重罚款与安检没收',
         description:
-          '按件打包行李，采用校准后的软件计重仪表对照航司官方上限（托运通常 50 lb / 23 kg，登机箱 22 lb / 10 kg）。分段颜色预警会在接近高额超重费前提示您，TSA / CATSA 3-1-1 核查器确保随身洗漱瓶合规。',
+          '按件管理行李重量，对照航司公布的限重标准（具体因航司而异，常见托运上限 50 lb / 23 kg）。接近上限时会有颜色提醒，TSA / CATSA 3-1-1 核查器帮您快速检查随身液体容器。',
         duration: 7,
         icon: Luggage,
         color: 'from-blue-600 to-indigo-600',
         features: [
-          '带安全余量提示的软件计重仪表，提前防范高额超重费',
-          'TSA/CATSA 3-1-1 随身液体合规核查（单瓶 ≤ 100 mL / 3.4 oz）',
+          '分段颜色提醒，帮您在超重收费前留出余量',
+          'TSA / CATSA 3-1-1 随身液体合规核查（单瓶 ≤ 100 mL / 3.4 oz）',
           '一键套用打包模板：商务差旅、海滩度假、滑雪、婴幼儿装备'
         ],
         mockupType: 'BAGGAGE_WEIGHT'
@@ -178,13 +178,13 @@ function getWalkthroughSteps(lang: AppLang): WalkthroughStep[] {
         title: '2. Jauges de poids et liquides 3-1-1',
         tagline: 'Évitez les frais d’excédent et les saisies au contrôle',
         description:
-          'Préparez chaque bagage avec des jauges calibrées selon les plafonds publiés (50 lb / 23 kg en soute, 22 lb en cabine). Les barres de couleur signalent les seuils critiques tandis que le vérificateur TSA / ACSTA 3-1-1 contrôle vos contenants.',
+          'Suivez le poids de chaque bagage selon les plafonds publiés par votre compagnie (varie selon le transporteur ; souvent 50 lb / 23 kg en soute). Les barres de couleur vous avertissent avant la limite et le vérificateur TSA / ACSTA 3-1-1 contrôle vos flacons.',
         duration: 7,
         icon: Luggage,
         color: 'from-blue-600 to-indigo-600',
         features: [
-          'Jauges de poids calibrées avec marge avant les frais de surpoids',
-          'Vérification des liquides 3-1-1 (≤ 100 mL / 3,4 oz par contenant)',
+          'Alertes couleur avec marge avant les frais de surpoids',
+          'Vérification des liquides TSA / ACSTA 3-1-1 (≤ 100 mL / 3,4 oz par contenant)',
           'Modèles en 1 clic : affaires, plage, ski, trousse bébé et bambin'
         ],
         mockupType: 'BAGGAGE_WEIGHT'
@@ -262,78 +262,78 @@ function getWalkthroughSteps(lang: AppLang): WalkthroughStep[] {
   return [
   {
     id: 'intro',
-    title: '1. Multi-Modal Global Transit Network',
-    tagline: 'Flights, High-Speed Rail, Cruises, Buses & Road Trips',
-    description: 'Gate Ready syncs across all 5 world travel networks. Whether flying with carry-on liquid limits, taking European or Japanese rail, embarking on an ocean cruise, boarding an express coach, or hitting the open highway, Gate Ready tailors regulations and allowances to your journey.',
+    title: '1. Five Travel Modes in One Place',
+    tagline: 'Flights, Rail, Cruises, Buses & Road Trips',
+    description: 'GateReady adapts rules and bag limits to your trip type—whether you are flying with carry-on liquid rules, taking rail in Europe or Japan, cruising, riding an express coach, or driving.',
     duration: 6.5,
     icon: Plane,
     color: 'from-purple-600 to-indigo-600',
     features: [
-      'All 5 major transit modes synced: Air, Rail, Cruise, Bus, Car',
-      `Global airport & station auto-complete across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide)`,
-      'Multi-traveler profiles for families, solo explorers, and group trips'
+      'Five travel modes: Air, Rail, Cruise, Bus, and Car',
+      `Airport and station search plus ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide)`,
+      'Traveler profiles for solo trips, couples, families, and groups'
     ],
     mockupType: 'TRIP_SETUP'
   },
   {
     id: 'bags',
-    title: '2. Smart Luggage Scales & TSA 3-1-1 Liquids',
-    tagline: 'Eliminate surprise overweight fees & security confiscations',
-    description: 'Pack bag-by-bag with calibrated digital weight meters matched to airline caps (50 lbs / 23 kg checked, 22 lbs carry-on). Color-coded warning bars warn you before you hit steep overweight fees, while the automated TSA 3-1-1 checker ensures every toiletry bottle is compliant.',
+    title: '2. Bag Weight Meters & 3-1-1 Liquids Check',
+    tagline: 'Catch overweight bags and liquid issues before leaving home',
+    description: 'Track estimated weight bag by bag against your airline’s published limits (caps vary by carrier; commonly 50 lbs / 23 kg checked). Color bars warn you before the limit, and the TSA / CATSA 3-1-1 checker flags carry-on bottles over 100 mL.',
     duration: 7,
     icon: Luggage,
     color: 'from-blue-600 to-indigo-600',
     features: [
-      'Calibrated bag weight meters with headroom warnings before steep overweight fees trigger',
-      'TSA 3-1-1 liquids compliance verification (under 3.4 oz / 100 ml per bottle)',
-      '1-tap luggage presets: Business, Beach Resort, Ski Trip, Toddler & Baby kits'
+      'Color-coded weight meters with headroom warnings before fees apply',
+      'TSA & CATSA 3-1-1 liquids check (3.4 fl oz / 100 mL max per container)',
+      'One-tap packing presets for business, beach, ski, baby, and toddler trips'
     ],
     mockupType: 'BAGGAGE_WEIGHT'
   },
   {
     id: 'intel',
-    title: '3. Destination Climate & Currency Advisor',
-    tagline: 'Pack for local weather and cash vs. digital payments',
-    description: 'Gate Ready provides destination seasonal climate norms to recommend rain layers, warm coats, or sun protection. It also calculates your destination payment profile—specifying whether you will need local cash (e.g., Japan, Germany) or if digital tap-to-pay is accepted everywhere.',
+    title: '3. Seasonal Climate & Cash-or-Card Guide',
+    tagline: 'Pack for typical weather and know how to pay locally',
+    description: 'GateReady shows seasonal weather norms to suggest layers, rain gear, or sun protection, plus whether a destination leans toward cash (like Japan or Germany) or tap-to-pay cards.',
     duration: 6.5,
     icon: CloudSun,
     color: 'from-amber-500 to-rose-500',
     features: [
-      'Destination seasonal climate norms with tailored packing suggestions',
-      'Local currency breakdown: Cash vs. Contactless card mix for 50+ countries',
-      'Pre-departure home security, passport validity & medication checklists'
+      'Seasonal climate norms with matching packing suggestions',
+      'Cash vs. contactless card guidance for 50+ countries',
+      'Pre-departure checklists for home, passport validity, and medications'
     ],
     mockupType: 'TRIP_INTEL'
   },
   {
     id: 'cabin',
-    title: '4. [Silver+] Aircraft Cabin Intel & In-Seat Power',
-    tagline: 'AC power outlets, USB-C watts & overhead bin dimensions',
-    description: 'Never get stuck with a dead laptop or a gate-checked roller bag. Gate Ready Silver+ provides seat-back electrical outlet maps (110V AC vs USB-C PD wattages) and overhead bin clearances for 20+ commercial aircraft (Boeing 787, 737 MAX, Airbus A350, A321neo) and train coach classes.',
+    title: '4. [Silver+] Cabin Power & Overhead Bin Specs',
+    tagline: 'Outlets, USB-C wattage & bin sizes before you board',
+    description: 'Check in-seat outlet specs (110V AC and USB-C PD wattage) and overhead bin notes for 20+ commercial aircraft (Boeing 787, 737 MAX, Airbus A350, A321neo) plus major rail lines.',
     duration: 6.5,
     icon: Zap,
     color: 'from-violet-600 to-purple-600',
     isPro: true,
     features: [
-      'In-seat AC power outlet availability & USB-C fast-charging wattage specs',
-      'Overhead bin geometry & pivot bin warnings to prevent gate-checking',
-      'Rail coach luggage rack space for Amtrak, Eurostar, Shinkansen & VIA Rail'
+      'In-seat 110V AC outlet availability and USB-C charging wattage',
+      'Overhead bin fit notes to help avoid gate-checking',
+      'Luggage rack details for Amtrak, Eurostar, Shinkansen, and VIA Rail'
     ],
     mockupType: 'CABIN_PLUGS'
   },
   {
     id: 'recovery',
-    title: '5. [Silver+] Privacy QR Luggage Tags & PDF Exports',
-    tagline: 'Conceal home address with instant WhatsApp bag recovery',
-    description: 'Gate Ready Silver+ issues smart privacy-safe QR luggage tags. Unlike traditional luggage tags that display your home address to onlookers, these QR tags allow airlines and good Samaritans to contact you directly via WhatsApp or encrypted phone. Export high-resolution formatted PDF lists for one-tap printing.',
+    title: '5. [Silver+] Privacy QR Bag Tags & PDF Export',
+    tagline: 'Hide your home address while staying reachable',
+    description: 'Create QR luggage tags that hide your street address while letting airlines or anyone who finds your bag reach you by WhatsApp or phone. Export printable PDF packing lists anytime.',
     duration: 6.5,
     icon: QrCode,
     color: 'from-emerald-600 to-teal-600',
     isPro: true,
     features: [
-      'Privacy-safe QR luggage tags protecting your home address from public view',
-      'Direct WhatsApp & phone contact recovery if airline mishandles luggage',
-      'High-resolution formatted PDF packing lists and departure audit exports'
+      'QR luggage tags that keep your home address private',
+      'Direct WhatsApp and phone contact if a bag goes missing',
+      'Formatted PDF packing lists and departure checklists for printing'
     ],
     mockupType: 'QR_RECOVERY'
   },
@@ -505,9 +505,9 @@ export const WalkthroughVideoModal: React.FC<WalkthroughVideoModalProps> = ({
             </div>
             <div>
               <h3 className="text-xs sm:text-sm font-black flex items-center gap-2">
-                <span>{pick('Gate Ready Product Tour & Guide', 'Visite guidée GateReady', 'GateReady 功能导览与使用指南')}</span>
+                <span>{pick('GateReady Product Tour', 'Visite guidée GateReady', 'GateReady 功能导览')}</span>
                 <span className="text-[10px] bg-purple-500/30 text-purple-300 border border-purple-400/30 font-bold px-2 py-0.2 rounded-full hidden sm:inline">
-                  {pick('Interactive Walkthrough', 'Visite interactive', '互动演示')}
+                  {pick('Interactive Slide Tour', 'Visite interactive', '互动幻灯片导览')}
                 </span>
                 {step.isPro && (
                   <span className="text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-400 to-amber-500 text-purple-950 px-2 py-0.2 rounded-full flex items-center gap-1 shadow-sm">

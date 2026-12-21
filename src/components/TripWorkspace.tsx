@@ -509,7 +509,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-800 dark:text-slate-200">{pick('1. Packing', '1. Contenu', '1. 物品打包')}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.packing.score}/30</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.packing.score}/30 {pick('pts', 'pts', '分')}</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.packing.percentage}%` }} />
@@ -524,7 +524,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-800 dark:text-slate-200">{pick('2. Baggage', '2. Bagages', '2. 行李重量')}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.baggage.score}/30</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.baggage.score}/30 {pick('pts', 'pts', '分')}</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.baggage.percentage}%` }} />
@@ -539,7 +539,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-800 dark:text-slate-200">{pick('3. Travellers', '3. Voyageurs', '3. 旅客配置')}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.travellers.score}/15</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.travellers.score}/15 {pick('pts', 'pts', '分')}</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.travellers.percentage}%` }} />
@@ -554,7 +554,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
               >
                 <div className="flex items-center justify-between gap-2 text-xs">
                   <span className="font-bold text-slate-800 dark:text-slate-200">{pick('4. Documents', '4. Documents', '4. 证件核验')}</span>
-                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.documents.score}/15</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.documents.score}/15 {pick('pts', 'pts', '分')}</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.documents.percentage}%` }} />
@@ -575,7 +575,7 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                       isFlight ? '5. 登机终检' : '5. 出发终检'
                     )}
                   </span>
-                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.finalReview.score}/10</span>
+                  <span className="font-black text-purple-700 dark:text-purple-300 shrink-0">{score.categories.finalReview.score}/10 {pick('pts', 'pts', '分')}</span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                   <div className="h-full bg-purple-600 rounded-full" style={{ width: `${score.categories.finalReview.percentage}%` }} />

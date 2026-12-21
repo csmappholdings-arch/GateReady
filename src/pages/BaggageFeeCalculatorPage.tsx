@@ -942,17 +942,17 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
             {isZh
-              ? '航空公司公开费率总览 · 核验于 2026 年 11 月 30 日'
+              ? '航空公司公开费率总览 · 核验区间 2026 年 11 月 26 日 – 12 月 18 日'
               : isFr
-                ? 'Résumé des barèmes publiés · Vérifié le 30 novembre 2026'
-                : 'Published Airline Fee Summary · Verified November 30, 2026'}
+                ? 'Résumé des barèmes publiés · Vérifiés du 26 nov. au 18 déc. 2026'
+                : 'Published Airline Fee Summary · Verified Nov 26 – Dec 18, 2026'}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isZh
-              ? '北美多数主流全服务航司对第 1 件托运行李收费 $35–$55（其中 Delta、American、United 与 Southwest Main/Basic 线上预付均价约 $45；相比机场柜台线下缴费通常立省 $5–$15），经济舱普遍实行 50 lb (23 kg) 标准限重并在 51–70 lb 区间加收 $100–$150 固定超重附加费；超低成本航司（如 Frontier、Allegiant、Flair 与 Ryanair，其中 Frontier 托运上限为 40 lb）对头顶随身行李额外收费。以下金额全部摘自截至 2026 年 11 月 30 日核验的航司公开收费表 — 实际费用受动态定价、航线、票价组合、会员等级及实际承运航司规则影响，预订时务必以航司确认页面为准。'
+              ? '北美多数主流全服务航司对第 1 件托运行李收费 $35–$55（其中 Delta、American、United 与 Southwest Main/Basic 线上预付均价约 $45；相比机场柜台线下缴费通常立省 $5–$15），经济舱普遍实行 50 lb (23 kg) 标准限重并在 51–70 lb 区间加收 $100–$150 固定超重附加费；超低成本航司（如 Frontier、Allegiant、Flair 与 Ryanair，其中 Frontier 托运上限为 40 lb）对头顶随身行李额外收费。以下金额全部摘自各航司公开收费表（逐家核验日期介于 2026 年 11 月 26 日至 12 月 18 日，详见下表）— 实际费用受动态定价、航线、票价组合、会员等级及实际承运航司规则影响，预订时务必以航司确认页面为准。'
               : isFr
-                ? 'La plupart des transporteurs nord-américains classiques facturent 35–55 $ pour un 1er bagage enregistré (Delta, American, United et Southwest Main/Basic à 45 $ prépayé en ligne ; rabais de 5–15 $ en ligne par rapport au comptoir), appliquent un plafond de 50 lb (23 kg) en Économie avec suppléments fixes de 100–150 $ pour excédent de poids (51–70 lb), et les transporteurs à très bas prix (Frontier, Allegiant, Flair et Ryanair, avec limite de 40 lb sur Frontier) facturent un supplément pour le bagage de cabine en coffre supérieur. Les montants ci-dessous proviennent de barèmes publiés statiques vérifiés jusqu’au 30 novembre 2026 — la tarification dynamique, la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant s’appliquent.'
-                : 'Most legacy North American airlines charge $35–$55 for a 1st checked bag (with Delta, American, United, and Southwest Main/Basic at $45 prepaid/online; prepaid savings of $5–$15 online vs. airport counter), enforce a 50 lb (23 kg) weight threshold on Economy tickets with $100–$150 flat overweight surcharges for 51–70 lbs, and require ultra-low-cost carriers (such as Frontier, Allegiant, Flair, and Ryanair, with 40 lb limits on Frontier) to pay extra for overhead carry-on bags. Figures below come from static published airline fee tables verified through November 30, 2026—dynamic pricing, routes, fare families, loyalty status, and operating carrier rules apply, so always confirm exact itinerary fees with your airline at booking.'}
+                ? 'La plupart des transporteurs nord-américains classiques facturent 35–55 $ pour un 1er bagage enregistré (Delta, American, United et Southwest Main/Basic à 45 $ prépayé en ligne ; rabais de 5–15 $ en ligne par rapport au comptoir), appliquent un plafond de 50 lb (23 kg) en Économie avec suppléments fixes de 100–150 $ pour excédent de poids (51–70 lb), et les transporteurs à très bas prix (Frontier, Allegiant, Flair et Ryanair, avec limite de 40 lb sur Frontier) facturent un supplément pour le bagage de cabine en coffre supérieur. Les montants ci-dessous proviennent de barèmes publiés statiques vérifiés individuellement du 26 novembre au 18 décembre 2026 (dates par compagnie ci-dessous) — la tarification dynamique, la liaison, la famille tarifaire, le statut de fidélité et le transporteur exploitant s’appliquent.'
+                : 'Most legacy North American airlines charge $35–$55 for a 1st checked bag (with Delta, American, United, and Southwest Main/Basic at $45 prepaid/online; prepaid savings of $5–$15 online vs. airport counter), enforce a 50 lb (23 kg) weight threshold on Economy tickets with $100–$150 flat overweight surcharges for 51–70 lbs, and require ultra-low-cost carriers (such as Frontier, Allegiant, Flair, and Ryanair, with 40 lb limits on Frontier) to pay extra for overhead carry-on bags. Figures below come from static published airline fee tables verified individually between November 26 and December 18, 2026 (see each carrier’s date in the table below)—dynamic pricing, routes, fare families, loyalty status, and operating carrier rules apply, so always confirm exact itinerary fees with your airline at booking.'}
           </p>
         </section>
 
@@ -1051,10 +1051,10 @@ export const BaggageFeeCalculatorPage: React.FC<BaggageFeeCalculatorPageProps> =
             </h2>
             <p className="text-xs text-slate-600">
               {isZh
-                ? '估算数值来自截至 2026 年 11 月 30 日核验的公开航司费用表（Spirit Airlines 作为历史政策档案保留）。动态票价、Basic/UltraBasic 低价票种、代码共享实际承运方及特定航线规定均可能影响费用 — 订票时请再确认。'
+                ? '估算数值来自各航司公开费用表（逐家核验日期介于 2026 年 11 月 26 日至 12 月 18 日，Spirit Airlines 作为历史政策档案保留）。动态票价、Basic/UltraBasic 低价票种、代码共享实际承运方及特定航线规定均可能影响费用 — 订票时请再确认。'
                 : isFr
-                  ? 'Estimations d’après les barèmes publiés des compagnies vérifiés jusqu’au 30 novembre 2026 (Spirit Airlines figure à titre de fiche historique archivée). La tarification dynamique, les tarifs Basic/UltraBasic, les vols en partage de code et les règles par liaison peuvent modifier les frais — confirmez à la réservation.'
-                  : 'Estimates from published airline tables verified through November 30, 2026 (Spirit Airlines is retained as an archived historical entry). Dynamic pricing, Basic/UltraBasic fares, codeshare operating carriers, and route rules may change fees—confirm at booking.'}
+                  ? 'Estimations d’après les barèmes publiés des compagnies vérifiés individuellement du 26 novembre au 18 décembre 2026 (Spirit Airlines figure à titre de fiche historique archivée). La tarification dynamique, les tarifs Basic/UltraBasic, les vols en partage de code et les règles par liaison peuvent modifier les frais — confirmez à la réservation.'
+                  : 'Estimates from published airline tables verified individually between November 26 and December 18, 2026 (Spirit Airlines is retained as an archived historical entry). Dynamic pricing, Basic/UltraBasic fares, codeshare operating carriers, and route rules may change fees—confirm at booking.'}
             </p>
           </div>
           <div className="overflow-x-auto rounded-2xl border border-slate-200">

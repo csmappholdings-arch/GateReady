@@ -2633,6 +2633,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       includedCheckedBags: 0,
       firstCheckedFee: 140,
       secondCheckedFee: 280,
+      checkedWeightCapLbs: 70,
       carryOnAllowed: true,
       carryOnFee: 0,
       fareNote: 'Low Fare includes 7 kg combined carry-on + personal item (0 free checked bags). Prepaid 20 kg international checked baggage starts ~RM 140 (domestic ~RM 45–60).'
@@ -2643,6 +2644,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       includedCheckedBags: 1,
       firstCheckedFee: 0,
       secondCheckedFee: 140,
+      checkedWeightCapLbs: 70,
       carryOnAllowed: true,
       carryOnFee: 0,
       fareNote: 'Value Pack includes 1 prepaid 20 kg checked bag + 7 kg combined cabin allowance.'
@@ -2653,6 +2655,7 @@ export const AIRLINE_FARE_FAMILIES_DATA: Record<string, AirlineFareFamily[]> = {
       includedCheckedBags: 1,
       firstCheckedFee: 0,
       secondCheckedFee: 140,
+      checkedWeightCapLbs: 70,
       carryOnAllowed: true,
       carryOnFee: 0,
       fareNote: 'Premium Flex includes 20 kg checked baggage (Premium Flatbed 40 kg) + Xtra Carry-On option.'

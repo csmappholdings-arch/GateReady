@@ -323,11 +323,11 @@ const ShowcaseArchitecturalFallback: React.FC<{
                   {isZh ? '打包进度' : isFr ? 'Avancement' : 'Packing Progress'}
                 </span>
                 <span className="text-[11px] font-bold text-purple-300 tabular-nums">
-                  {isZh ? '26 / 30 件物品' : isFr ? '26 / 30 articles' : '26 / 30 items'}
+                  {isZh ? '25 / 27 件物品' : isFr ? '25 / 27 articles' : '25 / 27 items'}
                 </span>
               </div>
               <div className="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-                <div className="h-full bg-purple-500 rounded-full w-[87%]" />
+                <div className="h-full bg-purple-500 rounded-full w-[93%]" />
               </div>
               <div className="text-[11px] text-slate-400">
                 {isZh ? 'TSA / CATSA 通过 · 已存 PNR 订座代码' : isFr ? 'TSA / ACSTA conforme · PNR Portefeuille enregistré' : 'TSA 3-1-1 / CATSA passed · Travel Wallet PNR saved'}

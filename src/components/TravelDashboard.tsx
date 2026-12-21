@@ -808,9 +808,15 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 <strong>{pick('Bags Allowed:', 'Bagages permis :', '可添加行李：')}</strong> {totalBagsCount} / {planLimits.bags === 999 ? pick('Unlimited', 'Illimité', '不限') : pick(`${planLimits.bags} max`, `${planLimits.bags} max`, `最多 ${planLimits.bags} 件`)}
               </span>
               <span>·</span>
-              <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
-                ✓ {getCloudSyncLabel(lang)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', lang)}
-              </span>
+              {user ? (
+                <span className="text-emerald-600 dark:text-emerald-400 font-semibold">
+                  ✓ {getCloudSyncLabel(lang)} · {getCloudSyncStatusLabel('synced', lang)}
+                </span>
+              ) : (
+                <span className="text-slate-500 dark:text-slate-400 font-semibold">
+                  {getCloudSyncStatusLabel('guest', lang)}
+                </span>
+              )}
             </div>
           </div>
 

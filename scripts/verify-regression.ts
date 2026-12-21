@@ -339,9 +339,10 @@ check('Canonical Liquids Pass, Cloud Sync labels & non-Google avatar protection'
 
   const dashSrc = readRepoFile('src/components/TravelDashboard.tsx');
   assert.ok(
-    dashSrc.includes("getCloudSyncLabel(lang)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', lang)}") ||
-      dashSrc.includes("getCloudSyncLabel(isFr)} · {getCloudSyncStatusLabel(user ? 'synced' : 'guest', isFr)}"),
-    'TravelDashboard.tsx must display canonical sync label and status'
+    dashSrc.includes("getCloudSyncLabel(lang)} · {getCloudSyncStatusLabel('synced', lang)}") &&
+      dashSrc.includes("getCloudSyncStatusLabel('guest', lang)") &&
+      !dashSrc.includes("getCloudSyncStatusLabel(user ? 'synced' : 'guest', lang)"),
+    'TravelDashboard.tsx must show canonical Cloud Sync · status when signed in and standalone Local Only for guests'
   );
 });
 

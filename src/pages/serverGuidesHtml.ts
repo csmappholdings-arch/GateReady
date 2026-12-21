@@ -916,14 +916,14 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
 
       <div class="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs sm:text-sm text-purple-950 leading-relaxed space-y-1">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
-          isZh ? '公开航司费用摘要 · 已核查至 2026 年 11 月 30 日' : isFr ? 'Résumé des frais publiés · Vérifié le 30 novembre 2026' : 'Published Airline Fee Summary · Verified November 30, 2026'
+          isZh ? '公开航司费用摘要 · 核查区间 2026 年 11 月 26 日 – 12 月 18 日' : isFr ? 'Résumé des frais publiés · Vérifiés du 26 nov. au 18 déc. 2026' : 'Published Airline Fee Summary · Verified Nov 26 – Dec 18, 2026'
         }</div>
         <p>${
           isZh
-            ? '<strong>独立行李费用计算器：</strong> 众多北美传统航司对第 1 件托运行李收取线上预付 $35–$45（机场柜台 $40–$55），标准经济舱单件上限通常为 50 lb（23 kg），51–70 lb 超重费为 $100–$150；而超低成本航司（ULCC）或受限的 Basic / Light 票价会对头顶随身行李额外收费。下表数值均取自截至 2026 年 11 月 30 日核查的航司公开费率表 — 实际费用随航线、票价类型、购票渠道、会员等级与实际承运方而异，请以预订页为准。'
+            ? '<strong>独立行李费用计算器：</strong> 众多北美传统航司对第 1 件托运行李收取线上预付 $35–$45（机场柜台 $40–$55），标准经济舱单件上限通常为 50 lb（23 kg），51–70 lb 超重费为 $100–$150；而超低成本航司（ULCC）或受限的 Basic / Light 票价会对头顶随身行李额外收费。下表数值均取自各航司公开费率表（逐家核查日期介于 2026 年 11 月 26 日至 12 月 18 日，见下表“已核查”列）— 实际费用随航线、票价类型、购票渠道、会员等级与实际承运方而异，请以预订页为准。'
             : isFr
-              ? '<strong>Calculateur autonome de frais de bagages :</strong> Plusieurs grands transporteurs nord-américains facturent de 35 $ à 45 $ prépayés (40 $ à 55 $ au comptoir) pour un 1er bagage enregistré, plafonnent les bagages Économie à 50 lb (23 kg) avec un supplément pour excédent de poids de 100 $ à 150 $ pour 51–70 lb, et facturent le bagage de cabine en coffre sur les transporteurs à très bas prix ou tarifs Base/Light. Tous les montants proviennent de barèmes publiés vérifiés jusqu’au 30 novembre 2026 — confirmez toujours au moment de réserver.'
-              : '<strong>Standalone Baggage Fee Calculator:</strong> Many legacy North American airlines charge $35–$45 prepaid ($40–$55 airport counter) for a 1st checked bag, cap standard Economy bags at 50 lbs (23 kg) with $100–$150 overweight surcharges for 51–70 lbs, and apply extra overhead carry-on fees on ultra-low-cost carriers or restricted Light/Basic fares. All figures below reflect static published carrier fee tables verified through November 30, 2026 — fees vary dynamically by route, fare family, booking channel, loyalty status, and operating carrier; confirm at booking.'
+              ? '<strong>Calculateur autonome de frais de bagages :</strong> Plusieurs grands transporteurs nord-américains facturent de 35 $ à 45 $ prépayés (40 $ à 55 $ au comptoir) pour un 1er bagage enregistré, plafonnent les bagages Économie à 50 lb (23 kg) avec un supplément pour excédent de poids de 100 $ à 150 $ pour 51–70 lb, et facturent le bagage de cabine en coffre sur les transporteurs à très bas prix ou tarifs Base/Light. Tous les montants proviennent de barèmes publiés vérifiés individuellement du 26 novembre au 18 décembre 2026 (dates par compagnie ci-dessous) — confirmez toujours au moment de réserver.'
+              : '<strong>Standalone Baggage Fee Calculator:</strong> Many legacy North American airlines charge $35–$45 prepaid ($40–$55 airport counter) for a 1st checked bag, cap standard Economy bags at 50 lbs (23 kg) with $100–$150 overweight surcharges for 51–70 lbs, and apply extra overhead carry-on fees on ultra-low-cost carriers or restricted Light/Basic fares. All figures below reflect static published carrier fee tables verified individually between November 26 and December 18, 2026 (per-carrier dates shown in table below) — fees vary dynamically by route, fare family, booking channel, loyalty status, and operating carrier; confirm at booking.'
         }</p>
       </div>
 
@@ -965,10 +965,10 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
         }</h2>
         <p class="text-xs text-slate-600">${
           isZh
-            ? `以下为 GateReady 跟踪的 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策记录（${ACTIVE_AIRLINE_COUNT} 家现役航司及 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南，核查至 2026 年 11 月 30 日）的公开标准经济舱费用参考表：`
+            ? `以下为 GateReady 跟踪的 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策记录（${ACTIVE_AIRLINE_COUNT} 家现役航司及 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南，逐家核查于 2026 年 11 月 26 日至 12 月 18 日）的公开标准经济舱费用参考表：`
             : isFr
-              ? `Tableau complet des frais standards Économie sur les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches suivies par GateReady (${ACTIVE_AIRLINE_COUNT} transporteurs actifs, plus ${ARCHIVED_AIRLINE_COUNT} guide historique archivé — vérifié jusqu’au 30 novembre 2026) :`
-              : `Complete static published standard economy fee table across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide — verified through November 30, 2026):`
+              ? `Tableau complet des frais standards Économie sur les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches suivies par GateReady (${ACTIVE_AIRLINE_COUNT} transporteurs actifs, plus ${ARCHIVED_AIRLINE_COUNT} guide historique archivé — vérifiés individuellement du 26 nov. au 18 déc. 2026) :`
+              : `Complete static published standard economy fee table across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide — verified individually Nov 26 – Dec 18, 2026):`
         }</p>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -1430,7 +1430,7 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
             <div class="text-xs font-bold text-slate-500 uppercase">${isZh ? '免费起步' : isFr ? 'Départ' : 'Starter'}</div>
             <h3 class="font-black text-lg text-slate-900">${plans.FREE.name} (${plans.FREE.formattedMonthly})</h3>
-            <p class="text-xs text-slate-600 mt-1">${plans.FREE.features.join(isZh ? '、' : ', ')}。</p>
+            <p class="text-xs text-slate-600 mt-1">${plans.FREE.features.join(isZh ? '、' : ', ')}${isZh ? '。' : '.'}</p>
           </div>
           <div class="p-4 rounded-2xl bg-purple-50 border border-purple-200">
             <div class="text-xs font-bold text-purple-700 uppercase">${isZh ? '个人专业版' : isFr ? 'Solo Pro' : 'Solo Pro'}</div>
@@ -2403,13 +2403,20 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
     }));
   const personalSpec = PERSONAL_ITEM_SPEC_BY_ID[rawGuide.id];
   const is40Lb = /^40\s*lbs?/i.test(rawGuide.limits.checkedWeightLimit || '');
-  const overweightBand = isZh || isFr
-    ? is40Lb
-      ? '41–70 lb (19–32 kg)'
-      : '51–70 lb (24–32 kg)'
-    : is40Lb
-      ? '41–70 lbs (19–32 kg)'
-      : '51–70 lbs (24–32 kg)';
+  const isAirAsia = rawGuide.id === 'airasia';
+  const overweightBand = isAirAsia
+    ? isZh
+      ? '超出已购 20 / 25 / 30 kg 档位（单件上限 70 lb / 32 kg）'
+      : isFr
+        ? 'Au-delà du palier prépayé 20 / 25 / 30 kg (max 70 lb / 32 kg)'
+        : 'Exceeding prepaid 20 / 25 / 30 kg tier (max 70 lbs / 32 kg)'
+    : isZh || isFr
+      ? is40Lb
+        ? '41–70 lb (19–32 kg)'
+        : '51–70 lb (24–32 kg)'
+      : is40Lb
+        ? '41–70 lbs (19–32 kg)'
+        : '51–70 lbs (24–32 kg)';
 
   const firstBagStr = fmtFee(guide.fees.firstCheckedFee, guide.fees.currencySymbol, guide.fees.currency, lang);
   const secondBagStr = fmtFee(guide.fees.secondCheckedFee, guide.fees.currencySymbol, guide.fees.currency, lang);
@@ -2683,6 +2690,26 @@ export function getPackingListAppsComparedHtml(lang: AppLang = 'en-CA'): string 
     `
   ).join('');
 
+  const mobileComparisonCards = COMPARISON_ROWS.map(
+    (row) => `
+      <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-black text-xs text-slate-900">${row.label[lang]}</div>
+        <dl class="divide-y divide-slate-100 text-xs">
+          ${COMPARISON_TOOLS.map(
+            (tool) => `
+              <div class="px-4 py-2.5 space-y-0.5 ${tool.isGateReady ? 'bg-purple-50/40' : ''}">
+                <dt class="font-bold text-purple-700">
+                  <a href="${tool.officialUrl}" ${tool.isGateReady ? '' : 'target="_blank" rel="noopener noreferrer"'} class="hover:underline">${tool.name}${tool.isGateReady ? '' : ' ↗'}</a>
+                </dt>
+                <dd class="leading-relaxed break-words ${tool.isGateReady ? 'text-slate-900' : 'text-slate-700'}">${row.values[tool.id][lang]}</dd>
+              </div>
+            `
+          ).join('')}
+        </dl>
+      </div>
+    `
+  ).join('');
+
   const profileCards = TOOL_PROFILES.map((tool) => {
     const isGr = tool.id === 'gateready';
     return `
@@ -2731,15 +2758,13 @@ export function getPackingListAppsComparedHtml(lang: AppLang = 'en-CA'): string 
       </section>
 
       <section class="space-y-3">
-        <div class="flex flex-wrap items-end justify-between gap-2">
-          <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${
-            isZh ? '核心功能与定价对比表' : isFr ? 'Tableau comparatif des fonctions et tarifs' : 'Side-by-Side Feature &amp; Pricing Table'
-          }</h2>
-          <span class="text-[11px] font-medium text-slate-500">${
-            isZh ? '小屏设备可左右滑动查看全部列' : isFr ? 'Faites glisser horizontalement sur petit écran' : 'Scroll horizontally on narrow screens to compare all 4 tools'
-          }</span>
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${
+          isZh ? '核心功能与定价对比表' : isFr ? 'Tableau comparatif des fonctions et tarifs' : 'Side-by-Side Feature &amp; Pricing Table'
+        }</h2>
+        <div class="md:hidden space-y-3">
+          ${mobileComparisonCards}
         </div>
-        <div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white">
           <table class="w-full min-w-[680px] text-left text-xs border-collapse">
             <thead class="bg-slate-50 border-b border-slate-200 text-slate-800">
               <tr>

@@ -70,26 +70,63 @@ export const PackingListAppsComparedPage: React.FC = () => {
         </p>
       </section>
 
-      {/* Side-by-side comparison table (scrollable without clipping at 390px and 540px, CJK safe) */}
+      {/* Side-by-side comparison: stacked cards on narrow screens (no horizontal scroll at 390px), table on md+ */}
       <section className="space-y-3">
-        <div className="flex flex-wrap items-end justify-between gap-2">
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            {isZh
-              ? '核心功能与定价对比表'
-              : isFr
-                ? 'Tableau comparatif des fonctions et tarifs'
-                : 'Side-by-Side Feature & Pricing Table'}
-          </h2>
-          <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-            {isZh
-              ? '小屏设备可左右滑动查看全部列'
-              : isFr
-                ? 'Faites glisser horizontalement sur petit écran'
-                : 'Scroll horizontally on narrow screens to compare all 4 tools'}
-          </span>
+        <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+          {isZh
+            ? '核心功能与定价对比表'
+            : isFr
+              ? 'Tableau comparatif des fonctions et tarifs'
+              : 'Side-by-Side Feature & Pricing Table'}
+        </h2>
+
+        {/* Mobile stacked cards (< md) */}
+        <div className="md:hidden space-y-3">
+          {COMPARISON_ROWS.map((row) => (
+            <div
+              key={row.id}
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
+            >
+              <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 font-black text-xs text-slate-900 dark:text-white">
+                {row.label[lang]}
+              </div>
+              <dl className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                {COMPARISON_TOOLS.map((tool) => (
+                  <div
+                    key={tool.id}
+                    className={`px-4 py-2.5 space-y-0.5 ${
+                      tool.isGateReady ? 'bg-purple-50/40 dark:bg-purple-950/20' : ''
+                    }`}
+                  >
+                    <dt className="font-bold text-purple-700 dark:text-purple-300">
+                      <a
+                        href={tool.officialUrl}
+                        target={tool.isGateReady ? undefined : '_blank'}
+                        rel={tool.isGateReady ? undefined : 'noopener noreferrer'}
+                        className="inline-flex items-center gap-1 hover:underline"
+                      >
+                        <span>{tool.name}</span>
+                        {!tool.isGateReady && <ExternalLink className="w-3 h-3 shrink-0" />}
+                      </a>
+                    </dt>
+                    <dd
+                      className={`leading-relaxed break-words ${
+                        tool.isGateReady
+                          ? 'text-slate-900 dark:text-slate-100'
+                          : 'text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {row.values[tool.id][lang]}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
         </div>
 
-        <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+        {/* Desktop side-by-side table (md+) */}
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
           <table className="w-full min-w-[680px] text-left text-xs border-collapse">
             <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
               <tr>

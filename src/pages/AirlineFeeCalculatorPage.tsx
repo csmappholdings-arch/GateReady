@@ -125,17 +125,24 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
     }));
   const personalSpec = PERSONAL_ITEM_SPEC_BY_ID[rawGuide.id];
   const is40Lb = /^40\s*lbs?/i.test(rawGuide.limits.checkedWeightLimit || '');
-  const overweightTierLabel = isZh
-    ? is40Lb
-      ? '41–70 lb（19–32 kg）'
-      : '51–70 lb（24–32 kg）'
-    : isFr
+  const isAirAsia = rawGuide.id === 'airasia';
+  const overweightTierLabel = isAirAsia
+    ? isZh
+      ? '超出已购 20 / 25 / 30 kg 档位（单件上限 70 lb / 32 kg）'
+      : isFr
+        ? 'Au-delà du palier prépayé 20 / 25 / 30 kg (max 70 lb / 32 kg)'
+        : 'Exceeding prepaid 20 / 25 / 30 kg tier (max 70 lbs / 32 kg)'
+    : isZh
       ? is40Lb
-        ? '41–70 lb (19–32 kg)'
-        : '51–70 lb (24–32 kg)'
-      : is40Lb
-        ? '41–70 lbs (19–32 kg)'
-        : '51–70 lbs (24–32 kg)';
+        ? '41–70 lb（19–32 kg）'
+        : '51–70 lb（24–32 kg）'
+      : isFr
+        ? is40Lb
+          ? '41–70 lb (19–32 kg)'
+          : '51–70 lb (24–32 kg)'
+        : is40Lb
+          ? '41–70 lbs (19–32 kg)'
+          : '51–70 lbs (24–32 kg)';
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">

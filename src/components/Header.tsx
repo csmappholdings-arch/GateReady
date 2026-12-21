@@ -1484,10 +1484,10 @@ export const Header: React.FC<HeaderProps> = ({
                       </div>
                       <div>
                         <p className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                          {pick('Video Walkthrough Tour', 'Visite guidée vidéo', '视频功能导览')}
+                          {pick('Product Tour', 'Visite guidée', '功能导览')}
                         </p>
                         <p className="text-[10px] text-slate-400">
-                          {pick('How Gate Ready works & feature guide', 'Fonctionnement et guide des outils', '快速了解工作流程与核心工具')}
+                          {pick('How GateReady works & feature guide', 'Fonctionnement et guide des outils', '快速了解工作流程与核心工具')}
                         </p>
                       </div>
                     </div>
@@ -1498,7 +1498,7 @@ export const Header: React.FC<HeaderProps> = ({
                       }}
                       className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950/60 hover:bg-purple-100 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 transition-colors cursor-pointer"
                     >
-                      {pick('Watch', 'Voir', '观看')}
+                      {pick('Open', 'Ouvrir', '打开')}
                     </button>
                   </div>
                 )}
@@ -3233,7 +3233,7 @@ export const Header: React.FC<HeaderProps> = ({
                           <Play className="w-4 h-4 text-purple-600 shrink-0" />
                           <div>
                             <p className="font-semibold text-slate-800 dark:text-slate-200">
-                              {pick('Video Walkthrough', 'Visite guidée vidéo', '视频功能导览')}
+                              {pick('Product Tour', 'Visite guidée', '功能导览')}
                             </p>
                             <p className="text-[10px] text-slate-400">
                               {pick('App feature guide', 'Guide des fonctionnalités', '核心功能演示')}
@@ -3248,7 +3248,7 @@ export const Header: React.FC<HeaderProps> = ({
                           }}
                           className="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-50 dark:bg-purple-950 text-purple-700 dark:text-purple-300 hover:bg-purple-100 cursor-pointer"
                         >
-                          {pick('Watch', 'Voir', '观看')}
+                          {pick('Open', 'Ouvrir', '打开')}
                         </button>
                       </div>
                     )}
