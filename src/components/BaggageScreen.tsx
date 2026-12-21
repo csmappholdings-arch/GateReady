@@ -80,7 +80,8 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
     updateItemQuantity,
     addItemToBag,
     activePackerFilter,
-    resetAllPacked
+    resetAllPacked,
+    updateTripDetails
   } = usePacking();
   const { isPro, canAddBag, openPaywall } = useSubscription();
   const { loading: authLoading, hasCachedAuth } = useAuth();
@@ -606,8 +607,18 @@ export const BaggageScreen: React.FC<BaggageScreenProps> = ({
       {/* Destination Weather & Clothing Advisor (Quick Access on Packing Screen) */}
       <DestinationWeatherAdvisor trip={trip} />
 
-      {/* Feature 2: Entry Requirements (Passport validity + Visa rules, CA/US) */}
-      <EntryRequirementsCard trip={trip} />
+      {/* Feature 2: Entry Requirements (Passport validity + Visa rules + Entry Forms, CA/US) */}
+      <EntryRequirementsCard
+        trip={trip}
+        onToggleFormFiled={(formId, nextFiled) => {
+          updateTripDetails(trip.id, {
+            filedEntryForms: {
+              ...(trip.filedEntryForms || {}),
+              [formId]: nextFiled
+            }
+          }).catch(() => {});
+        }}
+      />
 
       {/* Feature 1: Baggage Fee Estimator (Airline Bag Fees & Overweight Calculator) */}
       {isFlight && <BaggageFeeEstimatorCard trip={trip} />}

@@ -20,16 +20,19 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { localizeEntryRequirement, formatDestinationTravelHeadingFr } from '../i18n/appFr';
 import { formatDestinationTravelHeadingZh } from '../i18n/appZh';
 import { formatLocalizedLocation } from '../data/transitStationsData';
+import { EntryFormsSection } from './EntryFormsSection';
 
 interface EntryRequirementsCardProps {
   trip: Trip;
   onOpenEditDestination?: () => void;
+  onToggleFormFiled?: (formId: string, nextFiled: boolean) => void;
   className?: string;
 }
 
 export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
   trip,
   onOpenEditDestination,
+  onToggleFormFiled,
   className = ''
 }) => {
   const { lang, isFr, isZh, lPath } = useLanguage();
@@ -322,6 +325,16 @@ export const EntryRequirementsCard: React.FC<EntryRequirementsCardProps> = ({
           </div>
         </div>
       </div>
+
+      {/* Official Entry Forms (link-out only, destination-driven, guest-accessible) */}
+      <EntryFormsSection
+        tripId={trip.id}
+        destinationCountry={destinationCountry}
+        destinationCity={destinationCity}
+        arrivalDate={trip.departureDate}
+        filedForms={trip.filedEntryForms}
+        onToggleFormFiled={onToggleFormFiled}
+      />
 
       {/* Advisory Notes if present */}
       {entryData.notes && (

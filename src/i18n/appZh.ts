@@ -476,12 +476,12 @@ const ENTRY_NOTES_EXACT_ZH: Record<string, string> = {
     '在主要国际机场入境时通过电子系统直接签发入境记录（FMM）。',
   'Electronic entry stamp issued upon arrival. Keep digital entry record safely.':
     '抵达时签发电子入境许可记录，请妥善保存电子凭证。',
-  'UK Electronic Travel Authorisation (ETA) required before boarding. Apply via official UK ETA app (£10 fee).':
-    '登机前必须办妥英国电子旅行授权（UK ETA）。请通过官方 UK ETA 应用申请（费用 £10）。',
+  'UK Electronic Travel Authorisation (ETA) required before boarding. Apply via official UK ETA app or gov.uk/eta (£20 fee).':
+    '登机前必须办妥英国电子旅行授权（UK ETA）。请通过官方 UK ETA 应用或 gov.uk/eta 申请（费用 £20）。',
   'UK Electronic Travel Authorisation (ETA) required prior to travel. Valid for multiple entries over 2 years.':
     '出发前须先获批英国电子旅行授权（UK ETA）。2 年有效期内可多次入境。',
-  'Passport must have been issued within the last 10 years. ETIAS authorization required once operational.':
-    '护照签发日期须在最近 10 年以内。欧洲 ETIAS 正式启用后出发前须提前申请。',
+  'Passport must have been issued within the last 10 years. EU ETIAS is not yet in operation.':
+    '护照签发日期须在最近 10 年以内。欧洲 ETIAS 尚未启用。',
   'Ensure passport has at least 2 blank pages and was issued within past 10 years.':
     '请确认护照至少有 2 页空白页且签发未满 10 年。',
   'Must declare presence if arriving from another Schengen country without border controls.':

@@ -71,6 +71,13 @@ import { computeRebalanceSuggestions } from '../src/utils/rebalanceAlgorithm';
 import { buildAuditedMoneyCallout, resolveAirlineGuideFromParam } from '../src/utils/auditedFeeCallout';
 import { ALL_CALCULATOR_REGIONS, getRouteRegionLabel } from '../src/data/routeRegions';
 import { getAirlineCalculatorPageHtml, getAirlinePageHtml, getEntryRequirementsHtml } from '../src/pages/serverGuidesHtml';
+import {
+  ENTRY_FORMS_REGISTRY,
+  ENTRY_FORMS_SCAM_GUARD,
+  computeFilingWindowState,
+  getEntryFormsForCountry,
+  resolveEntryFormCountries
+} from '../src/data/entryFormsData';
 import { scanItemForLiquids } from '../src/utils/liquidScanner';
 import { FLAIR_BAGGAGE_FAQS } from '../src/data/airlineGuideSections';
 import { MAIN_FAQS, POPULAR_BAGGAGE_FAQS } from '../src/data/faqData';
@@ -2901,6 +2908,92 @@ check('Dec 19 IndexNow key/script & trilingual packing-list comparison page (liv
   assert.ok(redirects.includes('/packing-list-apps-compared /packing-list-apps-compared/ 301'));
   assert.ok(redirects.includes('/fr/packing-list-apps-compared /fr/packing-list-apps-compared/ 301'));
   assert.ok(redirects.includes('/zh/packing-list-apps-compared /zh/packing-list-apps-compared/ 301'));
+});
+
+check('33. Entry Forms registry: official gov URLs, timing math, multi-leg, EN/FR/ZH parity, no ETIAS', () => {
+  // 1. Official gov domains only, https only, no ETIAS
+  const allowedHostPattern = /(\.gov\.tw|\.go\.th|\.gov\.my|\.gov\.sg|\.go\.id|\.gov\.ph|\.go\.kr|\.go\.jp|\.gov\.kh|gov\.uk|cbp\.dhs\.gov|canada\.ca|homeaffairs\.gov\.au|immigration\.govt\.nz)$/;
+  assert.ok(ENTRY_FORMS_REGISTRY.length >= 16, 'Expected all V1 arrival cards + travel authorisations');
+  for (const form of ENTRY_FORMS_REGISTRY) {
+    assert.ok(!/etias/i.test(form.id) && !/etias/i.test(form.formName), `ETIAS must never be listed in Entry Forms registry: ${form.id}`);
+    const parsed = new URL(form.officialUrl);
+    assert.equal(parsed.protocol, 'https:', `${form.id} must use https://`);
+    assert.ok(allowedHostPattern.test(parsed.hostname), `${form.id} host ${parsed.hostname} is not an approved official government domain`);
+    assert.ok(form.lastVerified && /^\d{4}-\d{2}-\d{2}$/.test(form.lastVerified), `${form.id} missing ISO lastVerified`);
+    assert.ok(form.whoMustFile.en && form.whoMustFile.fr && form.whoMustFile.zh, `${form.id} missing trilingual whoMustFile`);
+    assert.ok(form.filingWindow.en && form.filingWindow.fr && form.filingWindow.zh, `${form.id} missing trilingual filingWindow`);
+    assert.ok(form.fee.en && form.fee.fr && form.fee.zh, `${form.id} missing trilingual fee`);
+    if (form.isAuthorisation) {
+      assert.ok(/does not guarantee entry/i.test(form.notes?.en || ''), `${form.id} authorisation must state approval does not guarantee entry`);
+      assert.ok(/ne garantit pas l’entrée/i.test(form.notes?.fr || ''), `${form.id} FR authorisation must state approval does not guarantee entry`);
+      assert.ok((form.notes?.zh || '').includes('不保证一定准予入境'), `${form.id} ZH authorisation must state approval does not guarantee entry`);
+    }
+    const combinedText = JSON.stringify(form);
+    assert.equal(/we file for you|guaranteed entry|guarantee entry(?!\.)/i.test(combinedText.replace(/does not guarantee entry/gi, '')), false, `${form.id} contains banned claim wording`);
+  }
+
+  // 2. Taiwan TWAC 7-day filing window math
+  const twForms = getEntryFormsForCountry('Taiwan');
+  assert.equal(twForms.length, 1);
+  assert.equal(twForms[0].formName, 'TWAC');
+  assert.equal(twForms[0].windowDaysBefore, 7);
+  assert.equal(twForms[0].isFree, true);
+  const twFuture = computeFilingWindowState(twForms[0], '2027-01-10', 'en-CA', '2026-12-21');
+  assert.equal(twFuture.state, 'OPENS_FUTURE');
+  if (twFuture.state === 'OPENS_FUTURE') {
+    assert.equal(twFuture.opensDateIso, '2027-01-03');
+    assert.ok(twFuture.label.includes('Filing opens'), `Unexpected label: ${twFuture.label}`);
+  }
+  const twOpen = computeFilingWindowState(twForms[0], '2027-01-10', 'en-CA', '2027-01-06');
+  assert.equal(twOpen.state, 'OPEN_NOW');
+  assert.equal(computeFilingWindowState(twForms[0], undefined, 'en-CA', '2026-12-21').state, 'NO_DATE');
+
+  // 3. Japan Visit Japan Web optional & combined
+  const jpForms = getEntryFormsForCountry('Japan');
+  assert.equal(jpForms.length, 1);
+  assert.equal(jpForms[0].formName, 'Visit Japan Web');
+  assert.equal(jpForms[0].isRequired, false);
+  assert.ok(jpForms[0].coversCategories.includes('IMMIGRATION') && jpForms[0].coversCategories.includes('CUSTOMS'));
+
+  // 4. South Korea e-Arrival Card + K-ETA with exemption-check wording (no hard-coded end date)
+  const krForms = getEntryFormsForCountry('South Korea');
+  assert.equal(krForms.length, 2);
+  const kEta = krForms.find((f) => f.formName === 'K-ETA');
+  assert.ok(kEta, 'Missing South Korea K-ETA');
+  assert.ok(kEta.fee.en.includes('KRW 10,000'), 'K-ETA fee must display KRW 10,000');
+  assert.ok(kEta.whoMustFile.en.toLowerCase().includes('check whether your passport is currently exempt'));
+  assert.equal(/dec(?:ember)?\s+31,\s*202[67]/i.test(JSON.stringify(kEta)), false, 'K-ETA must not hard-code exemption end date');
+
+  // 5. UK ETA £20, US ESTA US$40.62, Canada eTA CAD 7, Cambodia e-Arrival verified 7 days
+  assert.ok(getEntryFormsForCountry('United Kingdom')[0].fee.en.includes('£20'));
+  assert.ok(getEntryFormsForCountry('United States')[0].fee.en.includes('US$40.62'));
+  assert.ok(getEntryFormsForCountry('Canada')[0].fee.en.includes('CAD 7'));
+  const khForms = getEntryFormsForCountry('Cambodia');
+  assert.equal(khForms.length, 1);
+  assert.equal(khForms[0].officialUrl, 'https://arrival.gov.kh/');
+  assert.equal(khForms[0].isFree, true);
+
+  // 6. Empty state for countries without online arrival form + multi-leg itinerary order
+  assert.equal(getEntryFormsForCountry('France').length, 0);
+  assert.equal(getEntryFormsForCountry('Peru').length, 0);
+  const multiLeg = resolveEntryFormCountries({ destinationCountry: 'Taipei, Taiwan → Tokyo, Japan → Seoul, South Korea' });
+  assert.deepEqual(multiLeg.map((l) => l.country), ['Taiwan', 'Japan', 'South Korea']);
+
+  // 7. Scam guard & UI wiring + ETIAS "not yet in operation" copy check
+  assert.ok(ENTRY_FORMS_SCAM_GUARD.en.includes('Arrival cards are free'));
+  assert.ok(ENTRY_FORMS_SCAM_GUARD.fr.includes('gratuites'));
+  assert.ok(ENTRY_FORMS_SCAM_GUARD.zh.includes('一律免费'));
+  assert.ok(readRepoFile('src/components/EntryRequirementsCard.tsx').includes('EntryFormsSection'));
+  const epSrc = readRepoFile('src/pages/EntryRequirementsPage.tsx');
+  assert.ok(epSrc.includes('EntryFormsSection') && epSrc.includes('not yet in operation'));
+  assert.ok(readRepoFile('src/components/EntryFormsSection.tsx').includes('No online arrival form found for'));
+  assert.ok(readRepoFile('src/data/entryRequirementsData.ts').includes('£20 fee'));
+  assert.equal(readRepoFile('src/data/entryRequirementsData.ts').includes('£10 fee'), false);
+  assert.ok(readRepoFile('src/i18n/appFr.ts').includes('20 £'));
+  assert.ok(readRepoFile('src/i18n/appZh.ts').includes('£20'));
+  assert.ok(getEntryRequirementsHtml('en-CA').includes('ETIAS is not yet in operation'));
+  assert.ok(getEntryRequirementsHtml('fr-CA').includes('n’est pas encore en vigueur'));
+  assert.ok(getEntryRequirementsHtml('zh-Hans').includes('ETIAS 尚未启用'));
 });
 
 let failed = 0;

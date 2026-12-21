@@ -1198,7 +1198,7 @@ export function getEntryRequirementsHtml(lang: AppLang = 'en-CA'): string {
           </div>
           <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-1">
             <strong class="block text-slate-900 font-bold">🇪🇺 ${isZh ? '欧盟：europa.eu/youreurope' : isFr ? 'Union européenne : europa.eu/youreurope' : 'European Union: europa.eu/youreurope'}</strong>
-            <p class="text-slate-600">${isZh ? '申根区出入境规范、180 天内最多停留 90 天规则及即将实行的 ETIAS 电子授权。' : isFr ? 'Règles d’entrée dans l’espace Schengen, séjours de 90/180 jours et autorisation ETIAS à venir.' : 'Schengen entry/exit regulations, short-stay 90/180-day limits, and upcoming ETIAS requirements.'}</p>
+            <p class="text-slate-600">${isZh ? '申根区出入境规范与 180 天内最多停留 90 天规则（ETIAS 尚未启用）。' : isFr ? 'Règles d’entrée dans l’espace Schengen et séjours de 90/180 jours (ETIAS n’est pas encore en vigueur).' : 'Schengen entry/exit regulations and short-stay 90/180-day limits (ETIAS is not yet in operation).'}</p>
             <a href="https://europa.eu/youreurope" target="_blank" rel="noopener noreferrer" class="text-purple-600 underline font-semibold block pt-1">${isZh ? '访问 europa.eu ↗' : isFr ? 'Visiter europa.eu ↗' : 'Visit europa.eu ↗'}</a>
           </div>
         </div>

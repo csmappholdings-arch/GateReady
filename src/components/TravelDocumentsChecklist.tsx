@@ -82,7 +82,7 @@ function getDocumentItems(
         title: '电子旅行授权（ESTA / eTA / UK ETA / ETIAS）',
         subtitle: '确保行程所需的各项入境电子授权均已获批并处于有效状态。',
         tag: '电子授权',
-        recommendation: '美国过境/入境：ESTA；加拿大：eTA；英国：UK ETA；欧洲（实施后）：ETIAS。务必至少提前 72 小时提交申请。'
+        recommendation: '美国过境/入境：ESTA；加拿大：eTA；英国：UK ETA；欧洲：ETIAS（尚未启用）。务必至少提前 72 小时提交申请。'
       },
       {
         key: 'travelInsuranceReviewed',
@@ -167,7 +167,7 @@ function getDocumentItems(
         title: 'Autorisations électroniques de voyage (ESTA / AVE / UK ETA / ETIAS)',
         subtitle: 'Assurez-vous que les autorisations préalables requises sont approuvées et actives.',
         tag: 'Autorisation élec.',
-        recommendation: 'Pour les États-Unis : ESTA. Pour le Canada : AVE. Pour le Royaume-Uni : ETA. Pour l’Europe : ETIAS (lorsque requis). Soumettez au moins 72 heures à l’avance.'
+        recommendation: 'Pour les États-Unis : ESTA. Pour le Canada : AVE. Pour le Royaume-Uni : ETA. Pour l’Europe : ETIAS (n’est pas encore en vigueur). Soumettez au moins 72 heures à l’avance.'
       },
       {
         key: 'travelInsuranceReviewed',
@@ -251,7 +251,7 @@ function getDocumentItems(
       title: 'Electronic Travel Authorizations (ESTA / eTA / UK ETA / ETIAS)',
       subtitle: 'Ensure applicable pre-travel clearance authorizations are approved and active.',
       tag: 'Electronic Auth',
-      recommendation: 'For US transit/entry: ESTA. For Canada: eTA. For the UK: UK ETA. For Europe: ETIAS (when in effect). Always submit at least 72 hours prior.'
+      recommendation: 'For US transit/entry: ESTA. For Canada: eTA. For the UK: UK ETA. For Europe: ETIAS (not yet in operation). Always submit at least 72 hours prior.'
     },
     {
       key: 'travelInsuranceReviewed',

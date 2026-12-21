@@ -25,6 +25,7 @@ import {
   ResolvedEntryRequirement
 } from '../data/entryRequirementsData';
 import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
+import { EntryFormsSection } from '../components/EntryFormsSection';
 
 export const EntryRequirementsPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
@@ -247,6 +248,9 @@ export const EntryRequirementsPage: React.FC = () => {
                             : item.destinationCountry}
                       </option>
                     ))}
+                    <option value="Cambodia">
+                      {isZh ? '柬埔寨' : isFr ? 'Cambodge' : 'Cambodia'}
+                    </option>
                   </select>
                 </div>
               </div>
@@ -320,6 +324,12 @@ export const EntryRequirementsPage: React.FC = () => {
                 </div>
               </div>
             </div>
+
+            {/* Official Entry Forms (link-out only, guest-accessible) */}
+            <EntryFormsSection
+              destinationCountry={destinationCountry}
+              showFiledToggle={false}
+            />
 
             {/* Traveler Notice if available */}
             {entryData.notes && (
@@ -455,10 +465,10 @@ export const EntryRequirementsPage: React.FC = () => {
                 <div className="text-[11px] text-slate-500 mt-0.5">europa.eu/youreurope</div>
                 <p className="text-slate-600 mt-1">
                   {isZh
-                    ? '申根区边境入境规则、90/180 天短期停留天数计算器及欧洲 ETIAS 旅行授权规定。'
+                    ? '申根区边境入境规则、90/180 天短期停留天数计算器（ETIAS 尚未启用）。'
                     : isFr
-                      ? 'Règles frontalières Schengen, calculateur de séjour 90/180 jours et autorisation ETIAS.'
-                      : 'Schengen border regulations, 90/180-day short-stay calculator, and ETIAS requirements.'}
+                      ? 'Règles frontalières Schengen et calculateur de séjour 90/180 jours (ETIAS n’est pas encore en vigueur).'
+                      : 'Schengen border regulations and 90/180-day short-stay calculator (ETIAS is not yet in operation).'}
                 </p>
               </div>
               <ExternalLink className="w-4 h-4 text-slate-400 group-hover:text-purple-600 shrink-0 ml-2" />
@@ -579,10 +589,10 @@ export const EntryRequirementsPage: React.FC = () => {
               <strong className="block text-slate-900 font-bold">{isZh ? '🇪🇺 欧洲 ETIAS：' : isFr ? '🇪🇺 ETIAS (Europe) :' : '🇪🇺 Europe ETIAS:'}</strong>
               <p className="text-slate-600 leading-relaxed">
                 {isZh
-                  ? '即将实施的欧洲电子旅行许可，适用于免签访客前往 30 个欧洲申根区及关联国家。'
+                  ? '欧洲 ETIAS 尚未启用，目前不存在官方申请入口，请勿向任何第三方网站付费申请。'
                   : isFr
-                    ? 'Autorisation de voyage européenne à venir pour les voyageurs exemptés de visa visitant 30 pays européens de l’espace Schengen.'
-                    : 'Upcoming European travel authorization for visa-exempt visitors traveling to 30 European countries in the Schengen Area.'}
+                    ? 'L’autorisation européenne ETIAS n’est pas encore en vigueur — aucun formulaire de demande officiel n’existe pour le moment.'
+                    : 'ETIAS is not yet in operation — no official application exists, so avoid any third-party site offering to file it.'}
               </p>
             </div>
           </div>

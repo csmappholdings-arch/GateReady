@@ -655,6 +655,7 @@ export interface Trip {
   gateChecklist?: GateCheckItem[];
   travelDocuments?: TravelDocumentChecklist;
   passportExpiryDate?: string; // Optional passport expiry (YYYY-MM-DD) for 6-month rule verification
+  filedEntryForms?: Record<string, boolean>; // Link-out Entry Forms "filed ✓" tracking (never stores passport numbers)
   modeProfiles?: Partial<Record<TravelType, ModeProfile>>;
   outfitPlan?: TripOutfitPlan;
   shareToken?: string;

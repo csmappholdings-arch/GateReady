@@ -649,12 +649,12 @@ const ENTRY_NOTES_EXACT_FR: Record<string, string> = {
     'Formulaire d’entrée (FMM) délivré électroniquement à l’arrivée dans les principaux aéroports internationaux.',
   'Electronic entry stamp issued upon arrival. Keep digital entry record safely.':
     'Tampon d’entrée électronique délivré à l’arrivée. Conservez précieusement votre preuve d’entrée numérique.',
-  'UK Electronic Travel Authorisation (ETA) required before boarding. Apply via official UK ETA app (£10 fee).':
-    'Autorisation électronique de voyage du Royaume-Uni (ETA) obligatoire avant l’embarquement. Demandez-la via l’application officielle UK ETA (frais de 10 £).',
+  'UK Electronic Travel Authorisation (ETA) required before boarding. Apply via official UK ETA app or gov.uk/eta (£20 fee).':
+    'Autorisation électronique de voyage du Royaume-Uni (ETA) obligatoire avant l’embarquement. Demandez-la via l’application officielle UK ETA ou gov.uk/eta (frais de 20 £).',
   'UK Electronic Travel Authorisation (ETA) required prior to travel. Valid for multiple entries over 2 years.':
     'Autorisation électronique de voyage du Royaume-Uni (ETA) requise avant le voyage. Valide pour des entrées multiples pendant 2 ans.',
-  'Passport must have been issued within the last 10 years. ETIAS authorization required once operational.':
-    'Le passeport doit avoir été délivré au cours des 10 dernières années. L’autorisation ETIAS sera requise dès son entrée en vigueur.',
+  'Passport must have been issued within the last 10 years. EU ETIAS is not yet in operation.':
+    'Le passeport doit avoir été délivré au cours des 10 dernières années. L’autorisation européenne ETIAS n’est pas encore en vigueur.',
   'Ensure passport has at least 2 blank pages and was issued within past 10 years.':
     'Assurez-vous que votre passeport compte au moins 2 pages vierges et a été délivré au cours des 10 dernières années.',
   'Must declare presence if arriving from another Schengen country without border controls.':

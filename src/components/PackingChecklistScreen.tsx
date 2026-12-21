@@ -930,8 +930,18 @@ export const PackingChecklistScreen: React.FC<PackingChecklistScreenProps> = ({
         {/* Destination Weather & Clothing Packing Advisor */}
         <DestinationWeatherAdvisor trip={trip} />
 
-        {/* Feature 2: Entry Requirements (Passport validity + Visa rules, CA/US) */}
-        <EntryRequirementsCard trip={trip} />
+        {/* Feature 2: Entry Requirements (Passport validity + Visa rules + Entry Forms, CA/US) */}
+        <EntryRequirementsCard
+          trip={trip}
+          onToggleFormFiled={(formId, nextFiled) => {
+            updateTripDetails(trip.id, {
+              filedEntryForms: {
+                ...(trip.filedEntryForms || {}),
+                [formId]: nextFiled
+              }
+            }).catch(() => {});
+          }}
+        />
 
         {/* Interactive Live Departure Countdown & Smart Reminders (Pro exclusive) */}
         <DepartureCountdownCard trip={trip} />

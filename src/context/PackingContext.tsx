@@ -118,7 +118,7 @@ interface PackingContextType {
   updateItemPacker: (tripId: string, bagId: string, itemId: string, packedFor: string) => void;
   updateTripDetails: (
     tripId: string,
-    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>,
+    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'filedEntryForms' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>,
     options?: { skipShareSync?: boolean }
   ) => Promise<Trip>;
   personalItems: PersonalItem[];
@@ -1680,7 +1680,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
 
   const updateTripDetails = async (
     tripId: string,
-    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>,
+    details: Partial<Pick<Trip, 'name' | 'companyName' | 'seatClassOrCarSize' | 'fareFamily' | 'flightNumber' | 'travelType' | 'departureDate' | 'departureTime' | 'aircraftType' | 'isReturnRepackMode' | 'returnTripDate' | 'returnTripTime' | 'souvenirBufferEnabled' | 'souvenirBufferLbs' | 'originCity' | 'destinationCity' | 'destinationCountry' | 'luggageTags' | 'gateChecklist' | 'bags' | 'passportExpiryDate' | 'filedEntryForms' | 'modeProfiles' | 'familyMembers' | 'travelerMembers' | 'travelDocuments' | 'outfitPlan' | 'shareToken' | 'isArchived' | 'sharedWith'>>,
     options?: { skipShareSync?: boolean }
   ): Promise<Trip> => {
     const isSharedTrip = sharedTripsRef.current.some((t) => t.id === tripId);
@@ -1726,6 +1726,7 @@ export const PackingProvider: React.FC<{ children: React.ReactNode }> = ({ child
       ...(details.gateChecklist !== undefined ? { gateChecklist: details.gateChecklist } : {}),
       ...(details.bags !== undefined ? { bags: details.bags } : {}),
       ...(details.passportExpiryDate !== undefined ? { passportExpiryDate: details.passportExpiryDate } : {}),
+      ...(details.filedEntryForms !== undefined ? { filedEntryForms: details.filedEntryForms } : {}),
       ...(details.modeProfiles !== undefined ? { modeProfiles: details.modeProfiles } : {}),
       ...(details.familyMembers !== undefined ? { familyMembers: details.familyMembers } : {}),
       ...(details.travelerMembers !== undefined ? { travelerMembers: details.travelerMembers } : {}),

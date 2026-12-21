@@ -117,7 +117,7 @@ export const ENTRY_REQUIREMENTS_DATABASE: EntryRequirementRecord[] = [
       maxStay: 'Up to 180 days (6 months)',
       passportValidityRule: 'Must be valid for duration of intended stay',
       officialSourceUrl: 'https://travel.gc.ca/destinations/united-kingdom',
-      notes: 'UK Electronic Travel Authorisation (ETA) required before boarding. Apply via official UK ETA app (£10 fee).'
+      notes: 'UK Electronic Travel Authorisation (ETA) required before boarding. Apply via official UK ETA app or gov.uk/eta (£20 fee).'
     },
     us: {
       visaStatusType: 'ETA_ESTA_REQUIRED',
@@ -141,7 +141,7 @@ export const ENTRY_REQUIREMENTS_DATABASE: EntryRequirementRecord[] = [
       maxStay: '90 days within any 180-day period (Schengen Area)',
       passportValidityRule: 'Must be valid at least 3 months beyond intended departure date from Schengen Area',
       officialSourceUrl: 'https://travel.gc.ca/destinations/france',
-      notes: 'Passport must have been issued within the last 10 years. ETIAS authorization required once operational.'
+      notes: 'Passport must have been issued within the last 10 years. EU ETIAS is not yet in operation.'
     },
     us: {
       visaStatusType: 'VISA_FREE',
@@ -237,7 +237,7 @@ export const ENTRY_REQUIREMENTS_DATABASE: EntryRequirementRecord[] = [
       maxStay: 'Up to 90 days',
       passportValidityRule: 'Must be valid for duration of intended stay',
       officialSourceUrl: 'https://travel.gc.ca/destinations/japan',
-      notes: 'Complete Visit Japan Web electronic customs & immigration declaration QR code prior to departure.'
+      notes: 'Optional Visit Japan Web online portal generates immigration and customs QR codes before departure (paper cards remain accepted).'
     },
     us: {
       visaStatusType: 'VISA_FREE',
