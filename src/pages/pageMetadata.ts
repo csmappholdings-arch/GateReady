@@ -220,5 +220,14 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     heading: 'Packing List Apps Compared',
     subheading: 'GateReady vs. PackPoint, Packr, and Packing Pro — checked directly against official sites and app-store listings.',
     schemaType: 'FAQPage'
+  },
+  '/one-bag-every-airline': {
+    path: '/one-bag-every-airline/',
+    title: `One Bag, Every Airline – Check ${ACTIVE_AIRLINE_COUNT} Airlines | GateReady`,
+    description: `Enter bag dimensions and packed weight once to check fit, overages, audited fees, and official policy links across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived).`,
+    keywords: 'will my carry-on fit, one bag every airline, bag size checker all airlines, luggage dimensions comparison, carry-on weight limit checker, personal item size check',
+    heading: 'One Bag, Every Airline',
+    subheading: `Check fit, overages, audited fee risks, and official policy source links across all ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived).`,
+    schemaType: 'WebApplication'
   }
 };

@@ -10,6 +10,7 @@
 - [Baggage Fee Calculator](https://gateready.ca/baggage-fee-calculator/): Interactive checked bag, carry-on, and fare-family fee estimator across 75 active carriers (+1 archived historical policy).
 - [Per-Airline Baggage Fee Calculators (76 Pages per Locale)](https://gateready.ca/airlines/flair-airlines-baggage-calculator/): Dedicated per-airline fee calculators across all 76 policy entries (e.g., `/airlines/flair-airlines-baggage-calculator/`, `/airlines/air-transat-baggage-calculator/`, `/airlines/westjet-baggage-calculator/`, `/airlines/sun-country-airlines-baggage-calculator/`, `/airlines/air-canada-baggage-calculator/`, `/airlines/airasia-baggage-calculator/`, plus `/fr/airlines/*-baggage-calculator/` and `/zh/airlines/*-baggage-calculator/`), with fare-family route tables and interactive bag totals.
 - [Personal-Item Size Checker](https://gateready.ca/personal-item-checker/): Standalone interactive underseat bag size & weight checker across 75 active airlines (+1 archived guide; 53 carriers with audited L x W x H dimensions; 23 carriers without audited L x W x H dimensions explicitly advise travelers to confirm directly with the airline rather than inventing numbers).
+- [One Bag, Every Airline](https://gateready.ca/one-bag-every-airline/): Guest-accessible cross-airline bag-fit checker covering personal items, carry-ons, and checked bags across all 75 active airlines (+1 archived guide) with live cm/in & kg/lb conversion, inline SVG measure diagrams, official source policy links (75/75 active), verified dates, audited fee consequences, shareable URLs, and honest "dimensions not audited" notices.
 - [TSA 3-1-1 & CATSA Liquids Checker](https://gateready.ca/tsa-liquids-checker/): Rule-based guide distinguishing US TSA (≤ 3.4 fl oz / 100 mL, 1 quart-sized zip bag) and Canadian CATSA (≤ 100 mL / 100 g, 1 clear resealable bag ≤ 1 L) carry-on rules with official tsa.gov and catsa-acsta.gc.ca references.
 - [Carry-On Size & Weight Checker](https://gateready.ca/carry-on-checker/): How airline sizers, carry-on weight caps, Basic/UltraBasic restrictions, and tare weight determine gate pass/fail.
 - [7-Day Carry-On Packing List](https://gateready.ca/packing-list-7-day/): Capsule 5-4-3-2-1 packing list for 7-day carry-on travel with item weights and tare deduction math.
@@ -26,9 +27,9 @@
 
 ## Multilingual Mirrors (`en-CA`, `fr-CA`, `zh-Hans`)
 
-- English (`en-CA`): `https://gateready.ca/` (179 prerendered URLs indexed in `/sitemap-en.xml`).
-- French (`fr-CA`): `https://gateready.ca/fr/` (179 prerendered URLs indexed in `/sitemap-fr.xml`).
-- Simplified Chinese (`zh-Hans`): `https://gateready.ca/zh/` (179 prerendered URLs indexed in `/sitemap-zh.xml`), mirroring every guide, checker, calculator (e.g., `/zh/airlines/`, `/zh/baggage-fee-calculator/`, `/zh/personal-item-checker/`, `/zh/packing-list-apps-compared/`, `/zh/airlines/<slug>-baggage/`, `/zh/airlines/<slug>-baggage-calculator/`), and app screen in Mainland Simplified Chinese (`zh-Hans`). First-time `/zh/` visitors default to metric units (`kg` and `cm`) unless a saved preference already exists; airline tables and GateReady plans stay in their official currencies and CAD billing.
+- English (`en-CA`): `https://gateready.ca/` (180 prerendered URLs indexed in `/sitemap-en.xml`).
+- French (`fr-CA`): `https://gateready.ca/fr/` (180 prerendered URLs indexed in `/sitemap-fr.xml`).
+- Simplified Chinese (`zh-Hans`): `https://gateready.ca/zh/` (180 prerendered URLs indexed in `/sitemap-zh.xml`), mirroring every guide, checker, calculator (e.g., `/zh/airlines/`, `/zh/baggage-fee-calculator/`, `/zh/personal-item-checker/`, `/zh/one-bag-every-airline/`, `/zh/packing-list-apps-compared/`, `/zh/airlines/<slug>-baggage/`, `/zh/airlines/<slug>-baggage-calculator/`), and app screen in Mainland Simplified Chinese (`zh-Hans`). First-time `/zh/` visitors default to metric units (`kg` and `cm`) unless a saved preference already exists; airline tables and GateReady plans stay in their official currencies and CAD billing.
 
 ## Coverage Facts & Honesty Policy
 

@@ -50,6 +50,8 @@ import { TRIAL_CTA_LABEL_ZH, TRIAL_TERMS_EXACT_ZH } from '../i18n/faqZh';
 import { hasReachedValueMoment, VALUE_MOMENT_EVENT } from '../utils/valueMoment';
 import { useLanguage } from '../i18n/LanguageContext';
 import { localizeFareFamily } from '../i18n/airlinesFr';
+import { getLuggageLibrary } from '../utils/luggageLibrary';
+import { LuggageProfile } from '../types/travel';
 
 interface AddTripDialogProps {
   isOpen: boolean;
@@ -1921,6 +1923,56 @@ export const AddTripDialog: React.FC<AddTripDialogProps> = ({
                   </button>
                 </div>
               </div>
+
+              {/* Saved Bags Quick-Prefill (from One Bag Every Airline & Luggage Library) */}
+              {(() => {
+                const savedProfiles: LuggageProfile[] = getLuggageLibrary(lang).filter((p) => !p.isDemo);
+                if (savedProfiles.length === 0) return null;
+                return (
+                  <div className="pt-2 border-t border-purple-100 dark:border-purple-900/40 space-y-2">
+                    <span className="text-[11px] font-bold text-purple-950 dark:text-purple-300 uppercase tracking-wider block">
+                      {isFr ? 'Mes bagages enregistrés' : isZh ? '从已保存行李快速添加' : 'Add from your saved bags'}
+                    </span>
+                    <div className="flex flex-wrap gap-2">
+                      {savedProfiles.slice(0, 8).map((prof) => (
+                        <button
+                          key={prof.id}
+                          type="button"
+                          onClick={() => {
+                            const primary = familyMembers[0] || (isFr ? 'Voyageur' : isZh ? '旅客' : 'Traveler');
+                            const limitCheck = canAddBag(bags as any, prof.type);
+                            if (!limitCheck.allowed) {
+                              if (!isPro && !showPreValueFlow) {
+                                openPaywall(limitCheck.reason, { context: 'bag_limit' });
+                                return;
+                              }
+                              setBagError(limitCheck.reason || '');
+                              return;
+                            }
+                            setBagError('');
+                            setBags((prev) => [
+                              ...prev,
+                              {
+                                type: prof.type,
+                                label: prof.name,
+                                assignedTo: primary,
+                                material: prof.material,
+                                emptyBagWeightLbs:
+                                  prof.emptyBagWeightLbs > 0
+                                    ? prof.emptyBagWeightLbs
+                                    : getUserPresetWeightLbs(prof.type, prof.material)
+                              }
+                            ]);
+                          }}
+                          className="px-3 py-1.5 rounded-xl border border-purple-200 dark:border-purple-800 bg-white dark:bg-slate-800 hover:border-purple-500 text-xs font-bold text-purple-900 dark:text-purple-200 cursor-pointer transition-colors"
+                        >
+                          + {prof.name}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* Active Bags List */}
               <div className="pt-2 border-t border-purple-100 dark:border-purple-900/40">

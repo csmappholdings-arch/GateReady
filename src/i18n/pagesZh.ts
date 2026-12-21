@@ -238,6 +238,15 @@ export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
     heading: '旅行打包清单应用对比',
     subheading: 'GateReady 对比 PackPoint、Packr 与 Packing Pro — 信息均核查自各产品官方网站与商店页面。',
     schemaType: 'FAQPage'
+  },
+  '/one-bag-every-airline': {
+    path: '/one-bag-every-airline/',
+    title: `一包测全球航司：对比 ${ACTIVE_AIRLINE_COUNT} 家航司 | GateReady`,
+    description: `一次输入行李尺寸与装满总重，立即对比 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档指南）的通过情况、超标数值、收费与官方链接。`,
+    keywords: '登机箱能否带上飞机, 一包测全球航司, 多航司行李尺寸对比, 随身行李限重检查, 个人物品尺寸核对',
+    heading: '一包测全球航司',
+    subheading: `一次输入即可对照 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档）官方行李标准与收费后果。`,
+    schemaType: 'WebApplication'
   }
 };
 

@@ -121,6 +121,9 @@
 /packing-list-apps-compared /packing-list-apps-compared/ 301
 /fr/packing-list-apps-compared /fr/packing-list-apps-compared/ 301
 /zh/packing-list-apps-compared /zh/packing-list-apps-compared/ 301
+/one-bag-every-airline /one-bag-every-airline/ 301
+/fr/one-bag-every-airline /fr/one-bag-every-airline/ 301
+/zh/one-bag-every-airline /zh/one-bag-every-airline/ 301
 
 # Dynamic wildcard/splat redirects (MUST remain at bottom; Cloudflare dynamic limit is 100)
 /fr/terminal-maps/* /fr/ 301

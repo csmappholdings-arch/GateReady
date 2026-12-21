@@ -7,6 +7,17 @@ import { airlineLimits } from '../src/data/allowances';
 import { AIRLINE_BAGGAGE_FEES } from '../src/data/baggageFeeData';
 import { AIRLINE_FARE_FAMILIES_DATA } from '../src/data/airlineFareFamilies';
 import {
+  ONE_BAG_AIRLINE_ENTRIES,
+  ONE_BAG_ACTIVE_COUNT,
+  ONE_BAG_SOURCE_URL_COUNT,
+  ONE_BAG_MISSING_SOURCE_AIRLINES,
+  getAuditedDimensionCountForType,
+  evaluateBagAgainstAirline,
+  encodeBagQueryParams,
+  decodeBagQueryParams
+} from '../src/utils/oneBagChecker';
+import { getOneBagEveryAirlineHtml } from '../src/pages/serverOneBagHtml';
+import {
   ACTIVE_AIRLINE_COUNT,
   AIRLINE_GUIDES,
   ARCHIVED_AIRLINE_COUNT,
@@ -754,9 +765,9 @@ check('SEO deliverables (53 audited / 23 unverified personal item, 152 EN+FR cal
   const extractLocs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   const enLocs = extractLocs(enSitemap);
   const frLocs = extractLocs(frSitemap);
-  assert.equal(enLocs.length, 179, `sitemap-en.xml must have 179 URLs, got ${enLocs.length}`);
-  assert.equal(frLocs.length, 179, `sitemap-fr.xml must have 179 URLs, got ${frLocs.length}`);
-  assert.equal(new Set([...enLocs, ...frLocs]).size, 358, 'Combined EN+FR sitemaps must have 358 unique URLs');
+  assert.equal(enLocs.length, 180, `sitemap-en.xml must have 180 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 180, `sitemap-fr.xml must have 180 URLs, got ${frLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs]).size, 360, 'Combined EN+FR sitemaps must have 360 unique URLs');
   for (const url of [...enLocs, ...frLocs]) {
     assert.ok(url.endsWith('/'), `Sitemap URL missing trailing slash: ${url}`);
   }
@@ -1006,7 +1017,7 @@ check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique title
     ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
-  assert.equal(baseRoutes.length, 179, `Expected 179 base routes, got ${baseRoutes.length}`);
+  assert.equal(baseRoutes.length, 180, `Expected 180 base routes, got ${baseRoutes.length}`);
 
   const canonicalUrlPaths = new Set<string>();
   for (const l of ['en-CA', 'fr-CA', 'zh-Hans'] as AppLang[]) {
@@ -2504,10 +2515,10 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
   const enLocs = extractLocs(readRepoFile('public/sitemap-en.xml'));
   const frLocs = extractLocs(readRepoFile('public/sitemap-fr.xml'));
   const zhLocs = extractLocs(readRepoFile('public/sitemap-zh.xml'));
-  assert.equal(enLocs.length, 179, `sitemap-en.xml must have 179 URLs, got ${enLocs.length}`);
-  assert.equal(frLocs.length, 179, `sitemap-fr.xml must have 179 URLs, got ${frLocs.length}`);
-  assert.equal(zhLocs.length, 179, `sitemap-zh.xml must have 179 URLs, got ${zhLocs.length}`);
-  assert.equal(new Set([...enLocs, ...frLocs, ...zhLocs]).size, 537, 'Combined EN+FR+ZH sitemaps must have 537 unique URLs');
+  assert.equal(enLocs.length, 180, `sitemap-en.xml must have 180 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 180, `sitemap-fr.xml must have 180 URLs, got ${frLocs.length}`);
+  assert.equal(zhLocs.length, 180, `sitemap-zh.xml must have 180 URLs, got ${zhLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs, ...zhLocs]).size, 540, 'Combined EN+FR+ZH sitemaps must have 540 unique URLs');
   for (const url of zhLocs) {
     assert.ok(url.startsWith('https://gateready.ca/zh/') && url.endsWith('/'), `ZH sitemap URL must start with /zh/ and end with /: ${url}`);
   }
@@ -2570,7 +2581,7 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
     ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
-  assert.equal(zhBaseRoutes.length, 179, 'Expected 179 base routes for ZH mirror');
+  assert.equal(zhBaseRoutes.length, 180, 'Expected 180 base routes for ZH mirror');
   const zhCanonicalSet = new Set(zhLocs.map((u) => new URL(u).pathname));
   const zhTitles = new Set<string>();
   for (const base of zhBaseRoutes) {
@@ -2681,8 +2692,8 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
 check('Dec 17 Cloudflare _redirects dynamic-rule limit guard (<=90), static-first ordering, zero loops & Dec 17 changelog parity', () => {
   const redirectsSrc = readRepoFile('public/_redirects');
   const audit = auditRedirectsContent(redirectsSrc, 'public/_redirects');
-  assert.equal(audit.totalRules, 125, `Expected 125 total _redirects rules preserved, got ${audit.totalRules}`);
-  assert.equal(audit.staticRules, 122, `Expected 122 static rules, got ${audit.staticRules}`);
+  assert.equal(audit.totalRules, 128, `Expected 128 total _redirects rules preserved, got ${audit.totalRules}`);
+  assert.equal(audit.staticRules, 125, `Expected 125 static rules, got ${audit.staticRules}`);
   assert.equal(audit.syntaxDynamicRules, 3, `Expected 3 wildcard (*) rules, got ${audit.syntaxDynamicRules}`);
   assert.equal(audit.effectiveDynamicRules, 3, `Expected 3 Cloudflare-effective dynamic rules, got ${audit.effectiveDynamicRules}`);
   assert.equal(audit.misplacedStaticAfterDynamic.length, 0, 'Zero static rules may follow dynamic rules');
@@ -2802,7 +2813,7 @@ check('Dec 18 send-back & 76-airline expansion (Transat Eco Standard verdict, Sa
 
   // 5. llms.txt reflects /zh/ mirror, 76 entries (75 active + 1 archived), 53 audited / 23 unverified, and Dec 18 date
   const llms = readRepoFile('public/llms.txt');
-  for (const token of ['/zh/', 'zh-Hans', '/sitemap-zh.xml', '76 airline policy entries', '75 active carriers', '53 carriers with audited', '23 carriers without audited', 'December 18, 2026', '179 prerendered URLs', '/packing-list-apps-compared/']) {
+  for (const token of ['/zh/', 'zh-Hans', '/sitemap-zh.xml', '76 airline policy entries', '75 active carriers', '53 carriers with audited', '23 carriers without audited', 'December 18, 2026', '180 prerendered URLs', '/packing-list-apps-compared/', '/one-bag-every-airline/']) {
     assert.ok(llms.includes(token), `public/llms.txt missing "${token}"`);
   }
 
@@ -3028,6 +3039,83 @@ check('33. Entry Forms registry: official gov URLs, timing math, multi-leg, EN/F
   assert.ok(getEntryRequirementsHtml('en-CA').includes('ETIAS is not yet in operation'));
   assert.ok(getEntryRequirementsHtml('fr-CA').includes('n’est pas encore en vigueur'));
   assert.ok(getEntryRequirementsHtml('zh-Hans').includes('ETIAS 尚未启用'));
+});
+
+// 34. One Bag, Every Airline checker + official source transparency (75/75 active)
+check('One Bag Every Airline checker & source transparency (75/75 official links, 53/23 personal honesty, AirAsia 70 lb / Air Canada 50 lb, EN/FR/ZH parity)', () => {
+  assert.equal(ONE_BAG_ACTIVE_COUNT, 75, 'Expected 75 active airlines');
+  assert.equal(ONE_BAG_SOURCE_URL_COUNT, 75, `Expected 75/75 active official source URLs, got ${ONE_BAG_SOURCE_URL_COUNT}`);
+  assert.deepEqual(ONE_BAG_MISSING_SOURCE_AIRLINES, [], 'Expected zero active airlines missing official URL');
+
+  const pCounts = getAuditedDimensionCountForType('PERSONAL');
+  assert.equal(pCounts.audited, 53, 'Personal item audited count must stay 53');
+  assert.equal(pCounts.unverified, 23, 'Personal item unverified count must stay 23');
+
+  // Verify every unverified personal-item airline produces NOT_AUDITED (never guessed)
+  for (const e of ONE_BAG_AIRLINE_ENTRIES.filter((x) => x.specs.PERSONAL.dimensionMode === 'NONE')) {
+    const res = evaluateBagAgainstAirline(e, {
+      bagType: 'PERSONAL', length: 40, width: 30, height: 15, packedWeight: 4, tareWeight: 0.7, dimensionUnit: 'CM', weightUnit: 'KG'
+    });
+    assert.equal(res.verdict, 'NOT_AUDITED', `${e.id} personal item must be NOT_AUDITED`);
+  }
+
+  // Spot-check AirAsia 70 lb checked cap vs Air Canada 50 lb Economy cap
+  const airasia = ONE_BAG_AIRLINE_ENTRIES.find((x) => x.id === 'airasia')!;
+  assert.equal(airasia.specs.CHECKED.weightCapLb, 70, 'AirAsia checked cap must be 70 lb');
+  assert.equal(
+    evaluateBagAgainstAirline(airasia, {
+      bagType: 'CHECKED', length: 68, width: 45, height: 28, packedWeight: 28, tareWeight: 4, dimensionUnit: 'CM', weightUnit: 'KG'
+    }).verdict,
+    'FITS'
+  );
+  const aircanada = ONE_BAG_AIRLINE_ENTRIES.find((x) => x.id === 'aircanada')!;
+  assert.equal(aircanada.specs.CHECKED.weightCapLb, 50, 'Air Canada Economy checked cap must be 50 lb');
+  assert.equal(
+    evaluateBagAgainstAirline(aircanada, {
+      bagType: 'CHECKED', length: 68, width: 45, height: 28, packedWeight: 28, tareWeight: 4, dimensionUnit: 'CM', weightUnit: 'KG'
+    }).verdict,
+    'OVER'
+  );
+  assert.equal(
+    evaluateBagAgainstAirline(aircanada, {
+      bagType: 'CARRY_ON', length: 55, width: 36, height: 23, packedWeight: 8, tareWeight: 3, dimensionUnit: 'CM', weightUnit: 'KG'
+    }).verdict,
+    'FIT_WITH_CAVEAT'
+  );
+
+  // Spot-check Ryanair carry-on over by 3 cm depth (23 vs 20 cm)
+  const ryanair = ONE_BAG_AIRLINE_ENTRIES.find((x) => x.id === 'ryanair')!;
+  const ryRes = evaluateBagAgainstAirline(ryanair, {
+    bagType: 'CARRY_ON', length: 55, width: 36, height: 23, packedWeight: 8, tareWeight: 3, dimensionUnit: 'CM', weightUnit: 'KG'
+  });
+  assert.equal(ryRes.verdict, 'GATE_CHECK_RISK');
+  assert.equal(ryRes.dimOverByCm, 3);
+
+  // Spot-check archived Spirit
+  const spirit = ONE_BAG_AIRLINE_ENTRIES.find((x) => x.id === 'spirit')!;
+  assert.equal(
+    evaluateBagAgainstAirline(spirit, {
+      bagType: 'CARRY_ON', length: 50, width: 35, height: 20, packedWeight: 6, tareWeight: 2, dimensionUnit: 'CM', weightUnit: 'KG'
+    }).verdict,
+    'ARCHIVED'
+  );
+
+  // URL param encode/decode round-trip
+  const qs = encodeBagQueryParams({
+    bagType: 'CARRY_ON', length: 55, width: 36, height: 23, packedWeight: 8.5, tareWeight: 3.1, dimensionUnit: 'CM', weightUnit: 'KG'
+  }, 'Away Carry-On');
+  const decoded = decodeBagQueryParams(`?${qs}`, 'en-CA');
+  assert.ok(decoded && decoded.input.length === 55 && decoded.input.packedWeight === 8.5 && decoded.bagName === 'Away Carry-On');
+
+  // EN/FR/ZH sitemaps + SSR + firestore.rules sync allowlist
+  assert.ok(readRepoFile('public/sitemap-en.xml').includes('https://gateready.ca/one-bag-every-airline/'));
+  assert.ok(readRepoFile('public/sitemap-fr.xml').includes('https://gateready.ca/fr/one-bag-every-airline/'));
+  assert.ok(readRepoFile('public/sitemap-zh.xml').includes('https://gateready.ca/zh/one-bag-every-airline/'));
+  assert.ok(getOneBagEveryAirlineHtml('en-CA').includes('official baggage policy ↗'));
+  assert.ok(getOneBagEveryAirlineHtml('fr-CA').includes('politique bagages officielle'));
+  assert.ok(getOneBagEveryAirlineHtml('zh-Hans').includes('官方行李政策'));
+  const rulesSrc = readRepoFile('firestore.rules');
+  assert.ok(rulesSrc.includes("'luggageLibrary'") && rulesSrc.includes("'unitPrefs'"));
 });
 
 let failed = 0;

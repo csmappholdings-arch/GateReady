@@ -58,7 +58,7 @@ service cloud.firestore {
         'referralCode', 'referralsCount', 'referralCreditsMonths',
         'hasClaimedReferralMonth', 'referralFreeMonthStartedAt',
         'referralFreeMonthExpiresAt', 'referredByCode',
-        'travelWallet', 'updatedAt'
+        'travelWallet', 'luggageLibrary', 'unitPrefs', 'updatedAt'
       ])
       && (!('userId' in data) || (data.userId is string && data.userId == userId))
       && (!('email' in data) || (data.email is string && data.email.size() <= 320))
@@ -83,6 +83,8 @@ service cloud.firestore {
       && (!('referralFreeMonthExpiresAt' in data) || (data.referralFreeMonthExpiresAt is string && data.referralFreeMonthExpiresAt.size() <= 64))
       && (!('referredByCode' in data) || (data.referredByCode is string && data.referredByCode.size() <= 64))
       && (!('travelWallet' in data) || (data.travelWallet is list && data.travelWallet.size() <= 100))
+      && (!('luggageLibrary' in data) || (data.luggageLibrary is list && data.luggageLibrary.size() <= 50))
+      && (!('unitPrefs' in data) || (data.unitPrefs is map && data.unitPrefs.keys().hasOnly(['dimensionUnit', 'weightUnit'])))
       && (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
     }
 

@@ -43,6 +43,11 @@ import {
   COMPARISON_FAQS_ZH
 } from '../data/packingComparisonData';
 import {
+  ONE_BAG_FAQS_EN,
+  ONE_BAG_FAQS_FR,
+  ONE_BAG_FAQS_ZH
+} from '../data/oneBagFaqs';
+import {
   AppLang,
   SITE_ORIGIN,
   getCanonicalPathForLang,
@@ -58,6 +63,7 @@ export const FAQ_BY_PATH: Record<string, PlainFaqItem[]> = {
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS,
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS,
   '/packing-list-apps-compared': COMPARISON_FAQS_EN,
+  '/one-bag-every-airline': ONE_BAG_FAQS_EN,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS
 };
 
@@ -69,6 +75,7 @@ export const FAQ_BY_PATH_FR: Record<string, PlainFaqItem[]> = {
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_FR,
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_FR,
   '/packing-list-apps-compared': COMPARISON_FAQS_FR,
+  '/one-bag-every-airline': ONE_BAG_FAQS_FR,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_FR
 };
 
@@ -80,6 +87,7 @@ export const FAQ_BY_PATH_ZH: Record<string, PlainFaqItem[]> = {
   '/packing-list-7-day': PACKING_LIST_7_DAY_FAQS_ZH,
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_ZH,
   '/packing-list-apps-compared': COMPARISON_FAQS_ZH,
+  '/one-bag-every-airline': ONE_BAG_FAQS_ZH,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_ZH
 };
 
@@ -359,6 +367,7 @@ export function buildStructuredDataGraph(
     '/tsa-liquids-checker',
     '/carry-on-checker',
     '/personal-item-checker',
+    '/one-bag-every-airline',
     '/outfit-calculator',
     '/entry-requirements',
     '/cabin-intel',

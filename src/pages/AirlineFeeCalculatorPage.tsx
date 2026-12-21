@@ -340,15 +340,34 @@ export const AirlineFeeCalculatorPage: React.FC<AirlineFeeCalculatorPageProps> =
                     ? `Frais ${guide.name} par famille tarifaire et région`
                     : `${guide.name} Baggage Fees by Fare Family & Route`}
               </h2>
-              <a
-                href={guide.fees.officialBaggagePageUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-xs font-bold text-purple-700 hover:underline inline-flex items-center gap-1"
-              >
-                <span>{isZh ? '航司官方来源' : isFr ? 'Source officielle' : 'Official Source'}</span>
-                <ExternalLink className="w-3 h-3" />
-              </a>
+              <div className="text-xs text-slate-600 inline-flex items-center flex-wrap gap-1.5">
+                {guide.fees.officialBaggagePageUrl ? (
+                  <a
+                    href={guide.fees.officialBaggagePageUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-bold text-purple-700 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>
+                      {isZh
+                        ? `来源：${guide.name} 官方行李政策 ↗`
+                        : isFr
+                          ? `Source : politique bagages officielle ${guide.name} ↗`
+                          : `Source: ${guide.name} official baggage policy ↗`}
+                    </span>
+                  </a>
+                ) : null}
+                {guide.fees.lastVerified && (
+                  <span>
+                    {guide.fees.officialBaggagePageUrl ? '· ' : ''}
+                    {isZh
+                      ? `已核查 ${guide.fees.lastVerified}`
+                      : isFr
+                        ? `Vérifié le ${guide.fees.lastVerified}`
+                        : `Verified ${guide.fees.lastVerified}`}
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="space-y-4">

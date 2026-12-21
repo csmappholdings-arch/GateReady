@@ -25,6 +25,7 @@ import {
   getCabinIntelHtml,
   getCashOrCardHtml
 } from './serverGuidesHtml';
+import { getOneBagEveryAirlineHtml } from './serverOneBagHtml';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import {
   PLAN_DEFINITIONS,
@@ -225,6 +226,9 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/packing-list-apps-compared') {
     return { meta, bodyHtml: renderPageShell(meta, getPackingListAppsComparedHtml(lang), lang) };
+  }
+  if (normalizedPath === '/one-bag-every-airline') {
+    return { meta, bodyHtml: renderPageShell(meta, getOneBagEveryAirlineHtml(lang), lang) };
   }
   if (normalizedPath === '/cabin-intel') {
     return { meta, bodyHtml: renderPageShell(meta, getCabinIntelHtml(lang), lang) };
@@ -1083,6 +1087,7 @@ export function renderPageShell(
               <li><a href="${localizePath('/tsa-liquids-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? 'TSA / CATSA 3-1-1 液体规则检查器' : isFr ? 'Vérificateur liquides TSA / ACSTA' : 'TSA &amp; CATSA Liquids Checker'}</a></li>
               <li><a href="${localizePath('/carry-on-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '随身行李尺寸检查器' : isFr ? 'Vérificateur bagage de cabine' : 'Carry-On Size Checker'}</a></li>
               <li><a href="${localizePath('/personal-item-checker/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '个人物品尺寸检查器' : isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}</a></li>
+              <li><a href="${localizePath('/one-bag-every-airline/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '一包测全球航司' : isFr ? 'Un sac, toutes les compagnies' : 'One Bag, Every Airline'}</a></li>
               <li><a href="${localizePath('/packing-list-7-day/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '7 天轻装打包清单' : isFr ? 'Liste de bagages 7 jours' : '7-Day Packing List'}</a></li>
               <li><a href="${localizePath('/outfit-calculator/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '衣物数量与体积计算器' : isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}</a></li>
               <li><a href="${localizePath('/packing-list-apps-compared/', lang)}" class="hover:text-purple-300 transition-colors">${isZh ? '打包清单应用对比' : isFr ? 'Comparatif applis bagages' : 'Packing List Apps Compared'}</a></li>

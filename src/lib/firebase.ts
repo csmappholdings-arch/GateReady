@@ -1077,3 +1077,67 @@ export async function revokeSharedPackingList(token: string): Promise<void> {
     handleFirestoreError(err, OperationType.DELETE, path, { rethrow: false });
   }
 }
+
+export async function syncUserUnitPrefsToCloud(
+  userId: string,
+  unitPrefs: { dimensionUnit: 'CM' | 'IN'; weightUnit: 'KG' | 'LB' }
+): Promise<void> {
+  if (!userId) return;
+  try {
+    await setDoc(
+      doc(db, 'users', userId),
+      { unitPrefs, updatedAt: new Date().toISOString() },
+      { merge: true }
+    );
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `users/${userId}`, { rethrow: false });
+  }
+}
+
+export async function syncUserLuggageLibraryToCloud(
+  userId: string,
+  luggageLibrary: any[]
+): Promise<void> {
+  if (!userId || !Array.isArray(luggageLibrary)) return;
+  try {
+    await setDoc(
+      doc(db, 'users', userId),
+      {
+        luggageLibrary: stripUndefinedDeep(luggageLibrary.slice(0, 50)),
+        updatedAt: new Date().toISOString()
+      },
+      { merge: true }
+    );
+  } catch (err) {
+    handleFirestoreError(err, OperationType.WRITE, `users/${userId}`, { rethrow: false });
+  }
+}
+
+export async function loadUserBagPrefsFromCloud(userId: string): Promise<{
+  unitPrefs?: { dimensionUnit: 'CM' | 'IN'; weightUnit: 'KG' | 'LB' };
+  luggageLibrary?: any[];
+} | null> {
+  if (!userId) return null;
+  try {
+    const snap = await getDoc(doc(db, 'users', userId));
+    if (!snap.exists()) return null;
+    const d = snap.data();
+    const out: {
+      unitPrefs?: { dimensionUnit: 'CM' | 'IN'; weightUnit: 'KG' | 'LB' };
+      luggageLibrary?: any[];
+    } = {};
+    if (d?.unitPrefs && (d.unitPrefs.dimensionUnit === 'CM' || d.unitPrefs.dimensionUnit === 'IN') && (d.unitPrefs.weightUnit === 'KG' || d.unitPrefs.weightUnit === 'LB')) {
+      out.unitPrefs = {
+        dimensionUnit: d.unitPrefs.dimensionUnit,
+        weightUnit: d.unitPrefs.weightUnit
+      };
+    }
+    if (Array.isArray(d?.luggageLibrary)) {
+      out.luggageLibrary = d.luggageLibrary;
+    }
+    return out;
+  } catch {
+    return null;
+  }
+}
+

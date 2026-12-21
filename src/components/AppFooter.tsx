@@ -136,6 +136,11 @@ export const AppFooter: React.FC<AppFooterProps> = ({
                 </a>
               </li>
               <li>
+                <a href={lPath('/one-bag-every-airline/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                  {isZh ? '一包测全球航司' : isFr ? 'Un sac, toutes les compagnies' : 'One Bag, Every Airline'}
+                </a>
+              </li>
+              <li>
                 <a href={lPath('/packing-list-7-day/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
                   {isZh ? '7 天打包清单' : isFr ? 'Liste de vérification 7 jours' : '7-Day Packing List'}
                 </a>

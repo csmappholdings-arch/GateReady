@@ -646,9 +646,30 @@ export function getAirlinePageHtml(rawGuide: AirlineGuideItem, lang: AppLang = '
               : "Estimate from published airline fee tables. Dynamic pricing, fare families, route/seasonal rules, loyalty status, and codeshare operating-carrier terms vary — always confirm at booking or on the carrier's official website."}
         </p>
         <div class="pt-1 flex items-center justify-between flex-wrap gap-3">
-          <a href="${guide.fees.officialBaggagePageUrl}" target="_blank" rel="noopener noreferrer" class="text-purple-700 hover:text-purple-900 font-bold underline">
-            ${isZh ? `来源：${guide.name} 官方行李政策页面 ↗` : isFr ? `Source : Page officielle des bagages ${guide.name} ↗` : `Source: Official ${guide.name} Baggage Page ↗`}
-          </a>
+          <span class="inline-flex items-center flex-wrap gap-1.5">
+            ${
+              guide.fees.officialBaggagePageUrl
+                ? `<a href="${guide.fees.officialBaggagePageUrl}" target="_blank" rel="noopener noreferrer" class="text-purple-700 hover:text-purple-900 font-bold underline">${
+                    isZh
+                      ? `来源：${guide.name} 官方行李政策 ↗`
+                      : isFr
+                        ? `Source : politique bagages officielle ${guide.name} ↗`
+                        : `Source: ${guide.name} official baggage policy ↗`
+                  }</a>`
+                : ''
+            }
+            ${
+              guide.fees.lastVerified
+                ? `<span class="text-slate-600">${guide.fees.officialBaggagePageUrl ? '· ' : ''}${
+                    isZh
+                      ? `已核查 ${guide.fees.lastVerified}`
+                      : isFr
+                        ? `Vérifié le ${guide.fees.lastVerified}`
+                        : `Verified ${guide.fees.lastVerified}`
+                  }</span>`
+                : ''
+            }
+          </span>
           <a href="${localizePath('/contact/', lang)}" class="text-slate-600 hover:text-purple-700 font-medium underline">
             ${isZh ? '发现数据有误？联系我们' : isFr ? 'Signaler une erreur ? Contactez-nous' : 'Spotted an error? Contact us'}
           </a>
@@ -2643,15 +2664,32 @@ export function getAirlineCalculatorPageHtml(rawGuide: AirlineGuideItem, lang: A
 
       <!-- Source Standard -->
       <section class="p-4 rounded-2xl bg-slate-100 border border-slate-200 text-xs text-slate-600 flex items-center justify-between flex-wrap gap-2">
-        <span>${
-          isZh
-            ? `依据 ${guide.name} 公开费率表估算（已核查 ${guide.fees.lastVerified}）。订票前请务必向承运航司确认。`
-            : isFr
-              ? `Estimations issues des barèmes publiés ${guide.name} (vérifié le ${guide.fees.lastVerified}). Confirmez toujours lors de la réservation.`
-              : `Estimates from published ${guide.name} tables (verified ${guide.fees.lastVerified}). Always confirm with carrier at booking.`
-        }</span>
-        <a href="${guide.fees.officialBaggagePageUrl}" target="_blank" rel="noopener noreferrer" class="text-purple-700 font-bold underline">
-          ${isZh ? '官方网站来源 ↗' : isFr ? 'Source officielle ↗' : 'Official Source ↗'}
+        <span class="inline-flex items-center flex-wrap gap-1.5">
+          ${
+            guide.fees.officialBaggagePageUrl
+              ? `<a href="${guide.fees.officialBaggagePageUrl}" target="_blank" rel="noopener noreferrer" class="text-purple-700 font-bold underline">${
+                  isZh
+                    ? `来源：${guide.name} 官方行李政策 ↗`
+                    : isFr
+                      ? `Source : politique bagages officielle ${guide.name} ↗`
+                      : `Source: ${guide.name} official baggage policy ↗`
+                }</a>`
+              : ''
+          }
+          ${
+            guide.fees.lastVerified
+              ? `<span>${guide.fees.officialBaggagePageUrl ? '· ' : ''}${
+                  isZh
+                    ? `已核查 ${guide.fees.lastVerified}`
+                    : isFr
+                      ? `Vérifié le ${guide.fees.lastVerified}`
+                      : `Verified ${guide.fees.lastVerified}`
+                }</span>`
+              : ''
+          }
+        </span>
+        <a href="${localizePath('/one-bag-every-airline/', lang)}" class="text-purple-700 font-bold underline whitespace-nowrap">
+          ${isZh ? '一包测全球航司 →' : isFr ? 'Tester mon sac sur 75 compagnies →' : 'Test one bag across 75 airlines →'}
         </a>
       </section>
     </div>

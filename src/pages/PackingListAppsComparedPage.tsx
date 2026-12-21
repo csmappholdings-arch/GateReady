@@ -304,6 +304,9 @@ export const PackingListAppsComparedPage: React.FC = () => {
           <a href={lPath('/personal-item-checker/')} className="hover:underline">
             {isZh ? '个人物品尺寸检查器 →' : isFr ? 'Vérificateur article personnel →' : 'Personal-Item Checker →'}
           </a>
+          <a href={lPath('/one-bag-every-airline/')} className="hover:underline">
+            {isZh ? '一包测全球航司 →' : isFr ? 'Un sac, toutes les compagnies →' : 'One Bag, Every Airline →'}
+          </a>
           <a href={lPath('/carry-on-checker/')} className="hover:underline">
             {isZh ? '随身行李尺寸检查器 →' : isFr ? 'Vérificateur bagage cabine →' : 'Carry-On Size Checker →'}
           </a>

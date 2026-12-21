@@ -315,6 +315,42 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
             <strong className="text-slate-800">{isZh ? '数据核查状态：' : isFr ? 'Vérification des données : ' : 'Data Audit Status: '}</strong>
             {isZh ? audit.transparencyNoteZh : isFr ? audit.transparencyNoteFr : audit.transparencyNoteEn}
           </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-0.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {guide.fees.officialBaggagePageUrl ? (
+                <a
+                  href={guide.fees.officialBaggagePageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-purple-700 hover:text-purple-900 font-bold underline"
+                >
+                  <span>
+                    {isZh
+                      ? `来源：${guide.name} 官方行李政策 ↗`
+                      : isFr
+                        ? `Source : politique bagages officielle ${guide.name} ↗`
+                        : `Source: ${guide.name} official baggage policy ↗`}
+                  </span>
+                </a>
+              ) : null}
+              {guide.fees.lastVerified && (
+                <span>
+                  {guide.fees.officialBaggagePageUrl ? '· ' : ''}
+                  {isZh
+                    ? `已核查 ${guide.fees.lastVerified}`
+                    : isFr
+                      ? `Vérifié le ${guide.fees.lastVerified}`
+                      : `Verified ${guide.fees.lastVerified}`}
+                </span>
+              )}
+            </div>
+            <a
+              href={lPath('/one-bag-every-airline/')}
+              className="text-purple-700 hover:text-purple-900 font-bold underline whitespace-nowrap"
+            >
+              {isZh ? '一包测全球航司 →' : isFr ? 'Tester mon sac sur 75 compagnies →' : 'Test your bag on 75 airlines →'}
+            </a>
+          </div>
         </section>
 
         {isTurkish && (
@@ -976,17 +1012,34 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 : `All allowances, size sizer limits, and baggage fees shown above are compiled directly from published tables provided by ${guide.name}. Airlines frequently adjust fee structures, seasonal baggage embargoes, and cabin tier allowances. You should always verify your specific itinerary baggage rules on the carrier's website before arriving at the airport.`}
           </p>
           <div className="pt-2 flex items-center justify-between flex-wrap gap-3">
-            <a
-              href={guide.fees.officialBaggagePageUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 text-purple-700 hover:text-purple-900 font-bold underline cursor-pointer"
-            >
-              <span>
-                {isZh ? `来源：${guide.name} 官方行李页面` : isFr ? `Source : Page officielle des bagages ${guide.name}` : `Source: Official ${guide.name} Baggage Page`}
-              </span>
-              <ExternalLink className="w-3.5 h-3.5" />
-            </a>
+            <div className="inline-flex items-center flex-wrap gap-1.5">
+              {guide.fees.officialBaggagePageUrl ? (
+                <a
+                  href={guide.fees.officialBaggagePageUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-purple-700 hover:text-purple-900 font-bold underline cursor-pointer"
+                >
+                  <span>
+                    {isZh
+                      ? `来源：${guide.name} 官方行李政策 ↗`
+                      : isFr
+                        ? `Source : politique bagages officielle ${guide.name} ↗`
+                        : `Source: ${guide.name} official baggage policy ↗`}
+                  </span>
+                </a>
+              ) : null}
+              {guide.fees.lastVerified && (
+                <span className="text-slate-600 font-medium">
+                  {guide.fees.officialBaggagePageUrl ? '· ' : ''}
+                  {isZh
+                    ? `已核查 ${guide.fees.lastVerified}`
+                    : isFr
+                      ? `Vérifié le ${guide.fees.lastVerified}`
+                      : `Verified ${guide.fees.lastVerified}`}
+                </span>
+              )}
+            </div>
             <a
               href={lPath('/contact/')}
               className="inline-flex items-center gap-1 text-slate-600 hover:text-purple-700 font-medium underline cursor-pointer"

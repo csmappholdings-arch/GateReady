@@ -851,6 +851,9 @@ export const PersonalItemCheckerPage: React.FC = () => {
           <a href={lPath('/packing-list-apps-compared/')} className="hover:underline">
             {isZh ? '打包清单应用对比 →' : isFr ? 'Comparatif des applis de bagages →' : 'Packing List Apps Compared →'}
           </a>
+          <a href={lPath('/one-bag-every-airline/')} className="hover:underline">
+            {isZh ? '一包测全球航司 →' : isFr ? 'Un sac, toutes les compagnies →' : 'One Bag, Every Airline →'}
+          </a>
         </div>
         <a
           href={lPath('/?action=new_trip&mode=PLANE')}

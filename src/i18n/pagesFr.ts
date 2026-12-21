@@ -249,6 +249,15 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     heading: 'Comparatif des applications de liste de bagages',
     subheading: 'GateReady face à PackPoint, Packr et Packing Pro — données vérifiées sur les sites officiels et boutiques.',
     schemaType: 'FAQPage'
+  },
+  '/one-bag-every-airline': {
+    path: '/one-bag-every-airline/',
+    title: `Un sac, toutes les compagnies (${ACTIVE_AIRLINE_COUNT}) | GateReady`,
+    description: `Saisissez votre sac une fois pour vérifier compatibilité, écarts, frais et sources officielles sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée).`,
+    keywords: 'mon bagage de cabine passe-t-il, un sac toutes les compagnies, comparateur dimensions valise, vérificateur poids bagage cabine',
+    heading: 'Un sac, toutes les compagnies',
+    subheading: `Comparez votre bagage sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée), avec sources officielles vérifiées.`,
+    schemaType: 'WebApplication'
   }
 };
 
