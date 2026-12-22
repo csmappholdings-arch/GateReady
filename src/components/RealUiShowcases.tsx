@@ -84,10 +84,10 @@ export const SmartLuggageScalesPanel: React.FC<{
   const renderMeter = (label: string, status: ReturnType<typeof computeBagWeightStatus>, subMeta: string) => {
     const pct = status.hasNoWeightLimit ? 48 : Math.min(status.pct, 100);
     const barClass = status.isOverweight
-      ? 'bg-rose-500'
+      ? 'bg-orange-600'
       : status.isNearLimit
         ? 'bg-amber-500'
-        : 'bg-emerald-500';
+        : 'bg-blue-600';
     return (
       <div className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200/80 dark:border-slate-700/80 space-y-1.5">
         <div className="flex items-center justify-between gap-2 text-xs">
@@ -99,7 +99,7 @@ export const SmartLuggageScalesPanel: React.FC<{
                 {' '}/ {status.limitLbs} {isZh ? 'lb 上限' : isFr ? 'lb max' : 'lb cap'}
               </span>
             ) : (
-              <span className="font-medium text-emerald-600 dark:text-emerald-400">
+              <span className="font-medium text-blue-700 dark:text-blue-300">
                 {isZh ? ' · 航司不限随身重量' : isFr ? ' · Aucun plafond de poids' : ' · No carrier weight cap'}
               </span>
             )}
@@ -373,13 +373,13 @@ export const DepartureReadinessShowcasePanel: React.FC<{
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">{cat.label}</span>
                 <span className="font-bold text-slate-600 dark:text-slate-300 tabular-nums shrink-0">
-                  {cat.score}/{cat.max}
+                  {cat.score}/{cat.max} pts
                 </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
                 <div
                   className={`h-full rounded-full ${
-                    cat.percentage >= 90 ? 'bg-emerald-500' : cat.percentage >= 60 ? 'bg-purple-600' : 'bg-amber-500'
+                    cat.percentage >= 90 ? 'bg-blue-600' : cat.percentage >= 60 ? 'bg-purple-600' : 'bg-amber-500'
                   }`}
                   style={{ width: `${Math.min(cat.percentage, 100)}%` }}
                 />

@@ -51,6 +51,7 @@ import {
 import { trackEvent, trackEventOnce } from './utils/analytics';
 import { VALUE_MOMENT_EVENT } from './utils/valueMoment';
 import { AppFooter } from './components/AppFooter';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { TrialNudgeBanner } from './components/TrialNudgeBanner';
 import { TrialExpiredModal } from './components/TrialExpiredModal';
 import { ReferralModal } from './components/ReferralModal';
@@ -1188,7 +1189,7 @@ function PackingAppContent() {
   const currentBag = currentTrip?.bags.find((b) => b.id === (targetBagId || selectedBagId)) || currentTrip?.bags[0];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-16 md:pb-0">
       {/* 7-Day Platinum Trial Expiry Warning Banner (Days 6-7) */}
       <TrialNudgeBanner />
 
@@ -1595,8 +1596,8 @@ function PackingAppContent() {
                 setShowAccountModal(true);
               }}
               onExploreTools={() => {
-                const el = document.getElementById('interactive-trip-preview');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
+                const el = document.getElementById('travel-tools-index');
+                if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
               }}
             />
 
@@ -1856,6 +1857,47 @@ function PackingAppContent() {
         }}
         onOpenReferral={() => setShowReferralModal(true)}
         onOpenAirlineGuides={() => setShowAirlineGuidesModal(true)}
+      />
+
+      {/* Mobile Bottom Navigation */}
+      <MobileBottomNav
+        currentView={appView === 'home' ? 'landing' : appView}
+        onOpenHome={() => {
+          setAppView('home');
+          if (typeof window !== 'undefined') {
+            window.history.pushState({}, '', lPath('/'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        onOpenTools={() => {
+          if (appView === 'home') {
+            const el = document.getElementById('travel-tools-index');
+            if (el) {
+              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              return;
+            }
+          }
+          if (typeof window !== 'undefined') {
+            window.location.href = lPath('/one-bag-every-airline/');
+          }
+        }}
+        onOpenTrips={() => {
+          setAppView('dashboard');
+          if (typeof window !== 'undefined') {
+            window.history.pushState({}, '', lPath('/dashboard/'));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+        }}
+        onOpenWallet={() => {
+          if (typeof window !== 'undefined') {
+            window.location.href = lPath('/dashboard/?open=wallet');
+          }
+        }}
+        onOpenAccount={() => {
+          setAccountModalOrigin('header');
+          setAccountModalMode(user ? undefined : 'signin');
+          setShowAccountModal(true);
+        }}
       />
     </div>
   );

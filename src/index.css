@@ -6,6 +6,44 @@
   --font-sans: "Plus Jakarta Sans", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Noto Sans SC", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
+/* Colourblind-safe status tokens & dark-mode form control legibility */
+:root {
+  color-scheme: light;
+  --gr-brand: #7e22ce;
+  --gr-status-fit-fg: #1d4ed8;
+  --gr-status-caveat-fg: #b45309;
+  --gr-status-over-fg: #c2410c;
+}
+
+.dark {
+  color-scheme: dark;
+  --gr-brand: #a855f7;
+  --gr-status-fit-fg: #93c5fd;
+  --gr-status-caveat-fg: #fcd34d;
+  --gr-status-over-fg: #fdba74;
+}
+
+.dark input:not([type="checkbox"]):not([type="radio"]):not([type="range"]),
+.dark select,
+.dark textarea {
+  color-scheme: dark;
+}
+
+.dark input[type="number"]::-webkit-inner-spin-button,
+.dark input[type="number"]::-webkit-outer-spin-button {
+  opacity: 0.9;
+}
+
+/* Consistent focus-visible ring across keyboard interactions */
+:focus-visible {
+  outline: 2px solid #9333ea;
+  outline-offset: 2px;
+}
+
+.safe-area-pb {
+  padding-bottom: max(0.35rem, env(safe-area-inset-bottom));
+}
+
 @media print {
   /* Hide non-printable navigation, banners, headers and modal overlay chrome */
   header,

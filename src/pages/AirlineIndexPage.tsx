@@ -161,7 +161,7 @@ export const AirlineIndexPage: React.FC = () => {
                 }
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full h-11 pl-10 pr-4 text-xs font-semibold rounded-2xl border border-purple-200 bg-white text-slate-900 shadow-xs focus:outline-hidden focus:border-purple-600"
+                className="w-full h-11 pl-10 pr-4 text-xs font-semibold rounded-2xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 shadow-xs focus:outline-hidden focus:border-purple-600 dark:focus:border-purple-400"
               />
             </div>
 

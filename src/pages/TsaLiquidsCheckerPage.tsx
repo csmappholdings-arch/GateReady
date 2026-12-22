@@ -426,17 +426,19 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
         <div
           className={`p-4 rounded-2xl border text-xs space-y-1 ${
             ruleVerdict.status === 'OVER_311'
-              ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-200'
+              ? 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800 text-orange-950 dark:text-orange-200'
               : ruleVerdict.status === 'EXEMPT'
                 ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-200 dark:border-amber-800 text-amber-950 dark:text-amber-200'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
+                : 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-950 dark:text-blue-200'
           }`}
         >
           <div className="font-black flex items-center gap-1.5">
             {ruleVerdict.status === 'OVER_311' ? (
-              <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+              <AlertTriangle className="w-4 h-4 text-orange-700 dark:text-orange-300 shrink-0" />
+            ) : ruleVerdict.status === 'EXEMPT' ? (
+              <AlertTriangle className="w-4 h-4 text-amber-700 dark:text-amber-300 shrink-0" />
             ) : (
-              <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-blue-700 dark:text-blue-300 shrink-0" />
             )}
             <span>{ruleVerdict.label}</span>
           </div>
@@ -500,12 +502,12 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
                     <td className="py-3 px-4 font-mono text-[11px]">{row.size}</td>
                     <td className="py-3 px-4 font-bold">
                       <span
-                        className={`inline-block px-2 py-0.5 rounded-md text-[11px] ${
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] ${
                           row.carryOnAllowed === 'Yes'
-                            ? 'bg-emerald-100 text-emerald-800'
+                            ? 'bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-200 dark:border-blue-800'
                             : row.carryOnAllowed === 'No (Checked Only)'
-                              ? 'bg-rose-100 text-rose-800'
-                              : 'bg-amber-100 text-amber-800'
+                              ? 'bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-200 border-orange-200 dark:border-orange-800'
+                              : 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border-amber-200 dark:border-amber-800'
                         }`}
                       >
                         {statusText}

@@ -194,7 +194,7 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
                   {isFr ? 'Nom / surnom de la valise *' : isZh ? '行李箱名称 / 昵称 *' : 'Suitcase Name / Nickname *'}
                 </label>
                 <input
@@ -203,19 +203,19 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder={isFr ? 'ex. Valise cabine Away, Delsey bleue de papa' : isZh ? '例如：Away 登机万向轮箱、蓝色 28 寸托运箱' : "e.g. Away Carry-On Spinner, Dad's Blue Delsey"}
-                  className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white focus:ring-2 focus:ring-purple-500"
+                  className="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-purple-500 focus:outline-none"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
                     {isFr ? 'Type de bagage' : isZh ? '行李类型' : 'Bag Type'}
                   </label>
                   <select
                     value={type}
                     onChange={(e) => setType(e.target.value as BagType)}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   >
                     <option value="PERSONAL">{isFr ? 'Article personnel (Sac à dos / Fourre-tout)' : isZh ? '个人随身物品（双肩包 / 托特包）' : 'Personal Item (Daypack/Tote)'}</option>
                     <option value="CARRY_ON">{isFr ? 'Bagage de cabine à roulettes' : isZh ? '登机箱 / 滚轮拉杆箱' : 'Carry-On Spinner / Roller'}</option>
@@ -224,13 +224,13 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
                     {isFr ? 'Matériau de la coque' : isZh ? '箱体材质' : 'Shell Material'}
                   </label>
                   <select
                     value={material}
                     onChange={(e) => setMaterial(e.target.value as BagMaterial)}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   >
                     <option value="HARD_SHELL">{isFr ? 'Coque rigide (Polycarbonate / ABS)' : isZh ? '硬壳材质（PC / ABS）' : 'Hard Shell (Polycarbonate/ABS)'}</option>
                     <option value="FABRIC">{isFr ? 'Tissu souple (Nylon balistique)' : isZh ? '软面织物（防弹尼龙）' : 'Fabric / Softside (Ballistic Nylon)'}</option>
@@ -241,15 +241,15 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
               {/* Empty tare weight */}
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                     {isFr ? 'Poids à vide (tare, en lb) *' : isZh ? '空箱重量（自重，lb）*' : 'Empty Bag Tare Weight (lbs) *'}
                   </label>
-                  <span className="text-[10px] text-purple-600 font-semibold">
+                  <span className="text-[10px] text-purple-700 dark:text-purple-300 font-semibold">
                     {isFr ? 'Déduit automatiquement le poids de la coque' : isZh ? '自动计入空箱自重' : 'Deducts shell weight automatically'}
                   </span>
                 </div>
                 <div className="relative">
-                  <Scale className="w-4 h-4 text-slate-400 absolute left-3 top-3" />
+                  <Scale className="w-4 h-4 text-slate-400 dark:text-slate-400 absolute left-3 top-3" />
                   <input
                     type="number"
                     step="0.1"
@@ -258,14 +258,14 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                     required
                     value={emptyBagWeightLbs}
                     onChange={(e) => setEmptyBagWeightLbs(parseFloat(e.target.value) || 0)}
-                    className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-white"
+                    className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] tabular-nums focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* Dimensions */}
               <div>
-                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
                   {isFr ? 'Dimensions (Pouces : Longueur × Largeur × Hauteur)' : isZh ? '尺寸（英寸：长 × 宽 × 高）' : 'Dimensions (Inches: Length × Width × Height)'}
                 </label>
                 <div className="grid grid-cols-3 gap-2">
@@ -277,7 +277,7 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                     placeholder={isFr ? 'Long. (ex. 22)' : isZh ? '长（如 22）' : 'L (e.g. 22)'}
                     value={lengthInches || ''}
                     onChange={(e) => setLengthInches(parseFloat(e.target.value) || 0)}
-                    className="h-9 px-2 text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    className="h-10 px-2 text-center rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] tabular-nums font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   />
                   <input
                     type="number"
@@ -287,7 +287,7 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                     placeholder={isFr ? 'Larg. (ex. 14)' : isZh ? '宽（如 14）' : 'W (e.g. 14)'}
                     value={widthInches || ''}
                     onChange={(e) => setWidthInches(parseFloat(e.target.value) || 0)}
-                    className="h-9 px-2 text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    className="h-10 px-2 text-center rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] tabular-nums font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   />
                   <input
                     type="number"
@@ -297,14 +297,14 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                     placeholder={isFr ? 'Haut. (ex. 9)' : isZh ? '高（如 9）' : 'H (e.g. 9)'}
                     value={heightInches || ''}
                     onChange={(e) => setHeightInches(parseFloat(e.target.value) || 0)}
-                    className="h-9 px-2 text-center rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    className="h-10 px-2 text-center rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark] tabular-nums font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
                     {isFr ? 'Marque (facultatif)' : isZh ? '品牌（选填）' : 'Brand (Optional)'}
                   </label>
                   <input
@@ -312,11 +312,11 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                     value={brand}
                     onChange={(e) => setBrand(e.target.value)}
                     placeholder={isFr ? 'ex. Away, Samsonite' : isZh ? '例如：Away、新秀丽' : 'e.g. Away, Samsonite'}
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">
+                  <label className="block text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1">
                     {isFr ? 'Couleur (facultatif)' : isZh ? '颜色（选填）' : 'Color (Optional)'}
                   </label>
                   <input
@@ -324,7 +324,7 @@ export const LuggageLibraryModal: React.FC<LuggageLibraryModalProps> = ({
                     value={color}
                     onChange={(e) => setColor(e.target.value)}
                     placeholder={isFr ? 'ex. Bleu marine, Or rose' : isZh ? '例如：藏青色、玫瑰金' : 'e.g. Navy, Rose Gold'}
-                    className="w-full h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800"
+                    className="w-full h-10 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-800 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:ring-2 focus:ring-purple-500 focus:outline-none"
                   />
                 </div>
               </div>

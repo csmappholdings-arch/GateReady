@@ -252,7 +252,7 @@ export const EntryRequirementsPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="entry-destination-country-select"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 cursor-pointer select-none"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 dark:text-purple-200 mb-1.5 cursor-pointer select-none"
                   >
                     {isZh ? '目的地国家 / 地区' : isFr ? 'Pays de destination' : 'Destination Country'}
                   </label>
@@ -261,7 +261,7 @@ export const EntryRequirementsPage: React.FC = () => {
                     name="destinationCountry"
                     value={destinationCountry}
                     onChange={(e) => setDestinationCountry(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-purple-500 dark:focus:border-purple-400 cursor-pointer shadow-2xs relative z-10 pointer-events-auto [color-scheme:light] dark:[color-scheme:dark]"
                   >
                     {!KNOWN_DROPDOWN_COUNTRIES.has(destinationCountry) && (
                       <option value={destinationCountry}>{destinationCountry}</option>
@@ -285,7 +285,7 @@ export const EntryRequirementsPage: React.FC = () => {
                 <div>
                   <label
                     htmlFor="entry-arrival-date-input"
-                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1.5 cursor-pointer select-none"
+                    className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 dark:text-purple-200 mb-1.5 cursor-pointer select-none"
                   >
                     {isZh ? '抵达日期（选填）' : isFr ? 'Date d’arrivée (optionnel)' : 'Arrival Date (Optional)'}
                   </label>
@@ -295,7 +295,7 @@ export const EntryRequirementsPage: React.FC = () => {
                     type="date"
                     value={arrivalDate}
                     onChange={(e) => setArrivalDate(e.target.value)}
-                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 shadow-2xs"
+                    className="w-full h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-purple-500 dark:focus:border-purple-400 shadow-2xs [color-scheme:light] dark:[color-scheme:dark]"
                   />
                 </div>
               </div>

@@ -49,7 +49,7 @@ import {
   TRIAL_TERMS_EXACT_ZH
 } from '../i18n/faqZh';
 import {
-  AlertCircle,
+  AlertTriangle,
   Bookmark,
   Briefcase,
   Check,
@@ -462,10 +462,10 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
         keywords:
           'will my carry-on fit, bag size checker all airlines, luggage dimensions comparison, one bag every airline, carry-on weight limit checker, personal item size check',
         heading: isZh
-          ? '一包测全球航司'
+          ? `一次核对全部 ${ONE_BAG_ACTIVE_COUNT} 家在营航司（+${ONE_BAG_ARCHIVED_COUNT} 份已归档）`
           : isFr
-            ? 'Un sac, toutes les compagnies'
-            : 'One Bag, Every Airline',
+            ? `Vérifiez votre bagage sur ${ONE_BAG_ACTIVE_COUNT} compagnies actives (+ ${ONE_BAG_ARCHIVED_COUNT} archivée)`
+            : `Check Your Bag Against ${ONE_BAG_ACTIVE_COUNT} Active Airlines (+${ONE_BAG_ARCHIVED_COUNT} Archived)`,
         subheading: isZh
           ? `一次输入，即时核对 ${ONE_BAG_ACTIVE_COUNT} 家在营航司（+${ONE_BAG_ARCHIVED_COUNT} 份已归档）官方行李标准与收费后果。`
           : isFr
@@ -474,29 +474,27 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
         schemaType: 'WebApplication'
       }}
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-10 overflow-x-hidden">
-        {/* Hero */}
-        <section className="space-y-4">
-          <div className="flex flex-wrap items-center gap-2 text-xs font-bold text-purple-800">
-            <span className="inline-flex items-center gap-1.5 bg-purple-100 border border-purple-200 px-3 py-1 rounded-full">
-              <Luggage className="w-3.5 h-3.5" />
-              <span>
-                {isZh
-                  ? `${ONE_BAG_ACTIVE_COUNT} 家在营航司 · ${ONE_BAG_SOURCE_URL_COUNT}/${ONE_BAG_ACTIVE_COUNT} 含官方链接`
-                  : isFr
-                    ? `${ONE_BAG_ACTIVE_COUNT} compagnies actives · ${ONE_BAG_SOURCE_URL_COUNT}/${ONE_BAG_ACTIVE_COUNT} sources officielles`
-                    : `${ONE_BAG_ACTIVE_COUNT} active airlines · ${ONE_BAG_SOURCE_URL_COUNT}/${ONE_BAG_ACTIVE_COUNT} official source links`}
-              </span>
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 py-8 sm:py-12 space-y-8 overflow-x-hidden">
+        {/* Intro */}
+        <section className="space-y-3">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-semibold text-purple-700 dark:text-purple-300">
+            <Luggage className="w-4 h-4 shrink-0" />
+            <span>
+              {isZh
+                ? `${ONE_BAG_ACTIVE_COUNT} 家在营 + ${ONE_BAG_ARCHIVED_COUNT} 份已归档 · ${ONE_BAG_SOURCE_URL_COUNT}/${ONE_BAG_ACTIVE_COUNT} 含官方来源链接`
+                : isFr
+                  ? `${ONE_BAG_ACTIVE_COUNT} actives + ${ONE_BAG_ARCHIVED_COUNT} archivée · ${ONE_BAG_SOURCE_URL_COUNT}/${ONE_BAG_ACTIVE_COUNT} liens officiels`
+                  : `${ONE_BAG_ACTIVE_COUNT} active + ${ONE_BAG_ARCHIVED_COUNT} archived · ${ONE_BAG_SOURCE_URL_COUNT}/${ONE_BAG_ACTIVE_COUNT} official source links`}
             </span>
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-slate-900 leading-tight">
+          <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white leading-snug">
             {isZh
-              ? '这只行李箱能上哪些航班？一次测遍全部 75 家航司'
+              ? '这只行李箱能上哪些航班？'
               : isFr
-                ? 'Votre bagage passe-t-il ? Vérifiez-le sur 75 compagnies en une fois'
-                : 'Will My Bag Fit? Check One Bag Across Every Airline'}
-          </h1>
-          <p className="text-sm sm:text-base text-slate-600 max-w-3xl leading-relaxed">
+                ? 'Votre bagage passe-t-il sur toutes vos compagnies ?'
+                : 'Will your bag fit — or trigger a fee?'}
+          </h2>
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
             {isZh
               ? '无需逐个打开航空公司网页。输入您的个人物品、随身登机箱或托运行李尺寸及装满后总重，立即查看哪家航司通过、超标几厘米或几公斤、基础票价是否可能被强制托运或收费，并直达各航司官方行李政策原文。游客可免费完整使用，无需注册。'
               : isFr
@@ -506,10 +504,10 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
         </section>
 
         {/* Main Checker Card */}
-        <section className="bg-white border border-purple-200/80 rounded-3xl shadow-sm p-4 sm:p-6 lg:p-8 space-y-6">
+        <section className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-2xl shadow-sm p-4 sm:p-6 lg:p-8 space-y-6">
           {/* Step 1: Bag Type */}
           <div className="space-y-3">
-            <div className="text-xs font-black uppercase tracking-wider text-purple-800">
+            <div className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
               {isZh ? '第一步：选择行李类型' : isFr ? 'Étape 1 : Choisir le type de bagage' : 'Step 1: Choose bag type'}
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
@@ -528,23 +526,23 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                         applyPreset(firstPreset.dimsCm, firstPreset.defaultWeightKg, firstPreset.defaultTareKg);
                       }
                     }}
-                    className={`p-4 rounded-2xl border-2 text-left transition-all cursor-pointer space-y-1.5 ${
+                    className={`min-h-[44px] p-4 rounded-xl border-2 text-left transition-colors cursor-pointer space-y-1.5 ${
                       active
-                        ? 'border-purple-600 bg-purple-50/70 shadow-xs'
-                        : 'border-slate-200 bg-white hover:border-purple-300'
+                        ? 'border-purple-600 dark:border-purple-400 bg-purple-50/70 dark:bg-purple-950/40'
+                        : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800/60 hover:border-purple-300 dark:hover:border-purple-500'
                     }`}
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-2 font-black text-sm text-slate-900">
-                        <Icon className={`w-4 h-4 ${active ? 'text-purple-700' : 'text-slate-500'}`} />
+                      <span className="inline-flex items-center gap-2 font-bold text-sm text-slate-900 dark:text-white">
+                        <Icon className={`w-4 h-4 ${active ? 'text-purple-700 dark:text-purple-300' : 'text-slate-500 dark:text-slate-400'}`} />
                         <span>{isZh ? meta.labelZh : isFr ? meta.labelFr : meta.labelEn}</span>
                       </span>
-                      {active && <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />}
+                      {active && <CheckCircle2 className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0" />}
                     </div>
-                    <p className="text-xs text-slate-600 leading-snug">
+                    <p className="text-xs text-slate-600 dark:text-slate-300 leading-snug">
                       {isZh ? meta.explainerZh : isFr ? meta.explainerFr : meta.explainerEn}
                     </p>
-                    <p className="text-[11px] font-semibold text-purple-800">
+                    <p className="text-[11px] font-semibold text-purple-700 dark:text-purple-300">
                       {dimensionUnit === 'CM' ? meta.rangeCm : meta.rangeIn}
                     </p>
                   </button>
@@ -554,17 +552,17 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
           </div>
 
           {/* Step 2: Inputs + Measure Guide */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-2 border-t border-slate-100">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 pt-4 border-t border-slate-100 dark:border-slate-800">
             {/* Inputs column */}
             <div className="lg:col-span-7 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <div className="text-xs font-black uppercase tracking-wider text-purple-800">
+                <div className="text-xs font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
                   {isZh ? '第二步：输入行李尺寸与重量' : isFr ? 'Étape 2 : Dimensions et poids' : 'Step 2: Enter dimensions & weight'}
                 </div>
                 {/* Unit toggles */}
                 <div className="flex flex-wrap items-center gap-2">
                   <div
-                    className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200"
+                    className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700"
                     role="group"
                     aria-label={isZh ? '尺寸单位' : isFr ? 'Unité de dimension' : 'Dimension unit'}
                   >
@@ -573,10 +571,10 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                         key={u}
                         type="button"
                         onClick={() => handleToggleDimensionUnit(u)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-black cursor-pointer transition-colors ${
+                        className={`min-h-[36px] min-w-[44px] px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                           dimensionUnit === u
                             ? 'bg-purple-600 text-white shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {u.toLowerCase()}
@@ -584,7 +582,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                     ))}
                   </div>
                   <div
-                    className="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200"
+                    className="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 border border-slate-200 dark:border-slate-700"
                     role="group"
                     aria-label={isZh ? '重量单位' : isFr ? 'Unité de poids' : 'Weight unit'}
                   >
@@ -593,10 +591,10 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                         key={u}
                         type="button"
                         onClick={() => handleToggleWeightUnit(u)}
-                        className={`px-2.5 py-1 rounded-lg text-xs font-black cursor-pointer transition-colors ${
+                        className={`min-h-[36px] min-w-[44px] px-2.5 py-1 rounded-lg text-xs font-bold cursor-pointer transition-colors ${
                           weightUnit === u
                             ? 'bg-purple-600 text-white shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                            : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                         }`}
                       >
                         {u.toLowerCase()}
@@ -609,7 +607,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
               {/* Saved bags quick-fill */}
               {savedBags.length > 0 && (
                 <div className="space-y-1.5">
-                  <div className="text-[11px] font-bold text-slate-500">
+                  <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                     {isZh ? '快速载入已保存行李：' : isFr ? 'Charger un bagage enregistré :' : 'Load a saved bag:'}
                   </div>
                   <div className="flex flex-wrap gap-2">
@@ -618,7 +616,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                         key={sb.id}
                         type="button"
                         onClick={() => applySavedBag(sb)}
-                        className="px-2.5 py-1 rounded-xl border border-slate-200 bg-slate-50 hover:border-purple-400 hover:bg-purple-50 text-xs font-semibold text-slate-700 cursor-pointer transition-colors"
+                        className="min-h-[36px] px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition-colors"
                       >
                         {sb.name}
                       </button>
@@ -650,7 +648,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                   }
                 ].map((f) => (
                   <label key={f.id} htmlFor={f.id} className="block space-y-1 min-w-0">
-                    <span className="text-[11px] font-bold text-slate-700 block truncate">
+                    <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block truncate">
                       {f.label} ({dimensionUnit.toLowerCase()})
                     </span>
                     <input
@@ -661,7 +659,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                       inputMode="decimal"
                       value={f.val}
                       onChange={(e) => f.set(e.target.value)}
-                      className="w-full h-11 px-3 rounded-xl border border-slate-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm font-bold text-slate-900 bg-white"
+                      className="w-full h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/50 outline-none text-sm font-bold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark]"
                     />
                   </label>
                 ))}
@@ -670,7 +668,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
               {/* Weight + optional tare weight */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <label htmlFor="bag-wt" className="block space-y-1">
-                  <span className="text-[11px] font-bold text-slate-700 block">
+                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block">
                     {isZh
                       ? `装满后总重 (${weightUnit.toLowerCase()})`
                       : isFr
@@ -685,12 +683,12 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                     inputMode="decimal"
                     value={packedWeightStr}
                     onChange={(e) => setPackedWeightStr(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-slate-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm font-bold text-slate-900 bg-white"
+                    className="w-full h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/50 outline-none text-sm font-bold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark]"
                   />
                 </label>
 
                 <label htmlFor="bag-tare" className="block space-y-1">
-                  <span className="text-[11px] font-bold text-slate-700 block">
+                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block">
                     {isZh
                       ? `空箱皮重，可选 (${weightUnit.toLowerCase()})`
                       : isFr
@@ -706,13 +704,13 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                     placeholder={weightUnit === 'KG' ? 'e.g. 3.1' : 'e.g. 6.8'}
                     value={tareWeightStr}
                     onChange={(e) => setTareWeightStr(e.target.value)}
-                    className="w-full h-11 px-3 rounded-xl border border-slate-300 focus:border-purple-500 focus:ring-2 focus:ring-purple-200 outline-none text-sm font-bold text-slate-900 bg-white"
+                    className="w-full h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 focus:border-purple-500 dark:focus:border-purple-400 focus:ring-2 focus:ring-purple-200 dark:focus:ring-purple-900/50 outline-none text-sm font-bold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 placeholder:text-slate-400 dark:placeholder:text-slate-500 [color-scheme:light] dark:[color-scheme:dark]"
                   />
                 </label>
               </div>
 
               {netContentsWeight !== null && (
-                <div className="text-xs text-slate-600 bg-purple-50/70 border border-purple-200 rounded-xl px-3.5 py-2">
+                <div className="text-xs text-slate-700 dark:text-slate-200 bg-purple-50/70 dark:bg-purple-950/35 border border-purple-200 dark:border-purple-800 rounded-xl px-3.5 py-2">
                   {isZh
                     ? `净衣物物品重量约为 ${netContentsWeight} ${weightUnit.toLowerCase()}（总重 ${parsedInput.packedWeight} − 空箱 ${parsedInput.tareWeight}）。航司按装满总重核查。`
                     : isFr
@@ -723,7 +721,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
 
               {/* One-tap example presets */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-bold text-slate-500">
+                <div className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
                   {isZh ? '一键示例尺寸（仅供参考）：' : isFr ? 'Exemples rapides (repères uniquement) :' : 'One-tap example sizes (labelled examples):'}
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -732,7 +730,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                       key={p.id}
                       type="button"
                       onClick={() => applyPreset(p.dimsCm, p.defaultWeightKg, p.defaultTareKg)}
-                      className="px-3 py-1.5 rounded-xl border border-purple-200 bg-purple-50/50 hover:bg-purple-100 text-xs font-bold text-purple-900 cursor-pointer transition-colors"
+                      className="min-h-[36px] px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:border-purple-400 hover:bg-purple-50 dark:hover:bg-purple-950/40 text-xs font-semibold text-slate-800 dark:text-slate-200 cursor-pointer transition-colors"
                     >
                       {isZh ? p.labelZh : isFr ? p.labelFr : p.labelEn}
                     </button>
@@ -741,9 +739,9 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
               </div>
 
               {/* Optional bag label + Save & Share row */}
-              <div className="pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-end gap-2.5">
                 <label htmlFor="bag-name" className="block space-y-1 flex-1 min-w-0">
-                  <span className="text-[11px] font-bold text-slate-700 block">
+                  <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200 block">
                     {isZh ? '行李名称（保存时使用，可选）' : isFr ? 'Nom du bagage (optionnel pour enregistrer)' : 'Bag name (optional when saving)'}
                   </span>
                   <input
@@ -755,14 +753,14 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                     }
                     value={bagName}
                     onChange={(e) => setBagName(e.target.value)}
-                    className="w-full h-10 px-3 rounded-xl border border-slate-300 focus:border-purple-500 outline-none text-xs font-semibold text-slate-900 bg-white"
+                    className="w-full h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 focus:border-purple-500 dark:focus:border-purple-400 outline-none text-xs font-semibold text-slate-900 dark:text-slate-100 bg-white dark:bg-slate-800 placeholder:text-slate-400 dark:placeholder:text-slate-500"
                   />
                 </label>
 
                 <button
                   type="button"
                   onClick={handleSaveBag}
-                  className="h-10 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                  className="h-11 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
                 >
                   <Bookmark className="w-3.5 h-3.5" />
                   <span>{isZh ? '保存此行李' : isFr ? 'Enregistrer ce sac' : 'Save this bag'}</span>
@@ -771,9 +769,9 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyShareLink}
-                  className="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-black inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
+                  className="h-11 px-4 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 border border-slate-200 dark:border-slate-700 text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors shrink-0"
                 >
-                  {copiedLink ? <Check className="w-3.5 h-3.5 text-emerald-600" /> : <Share2 className="w-3.5 h-3.5" />}
+                  {copiedLink ? <Check className="w-3.5 h-3.5 text-blue-600 dark:text-blue-400" /> : <Share2 className="w-3.5 h-3.5" />}
                   <span>
                     {copiedLink
                       ? isZh
@@ -791,9 +789,9 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
               </div>
 
               {saveFeedback === 'SAVED' && (
-                <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 flex flex-wrap items-center justify-between gap-2">
+                <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-xs text-blue-900 dark:text-blue-200 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-bold inline-flex items-center gap-1.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-blue-700 dark:text-blue-300" />
                     {isZh
                       ? '已保存到我的行李库，创建行程时可直接预填。'
                       : isFr
@@ -804,7 +802,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenTripBuilder(undefined, bagType === 'CHECKED' ? 1 : 0, bagType === 'CARRY_ON' ? 1 : 0)}
-                      className="text-xs font-black text-emerald-800 underline cursor-pointer"
+                      className="text-xs font-bold text-blue-800 dark:text-blue-200 underline cursor-pointer"
                     >
                       {isZh ? '创建行程 →' : isFr ? 'Créer un voyage →' : 'Create trip →'}
                     </button>
@@ -813,7 +811,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
               )}
 
               {!user && (
-                <p className="text-[11px] text-slate-500 leading-relaxed">
+                <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-relaxed">
                   {isZh
                     ? `免费账户可在所有设备上云同步已保存行李与单位偏好。${trialTerms}`
                     : isFr
@@ -835,43 +833,47 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
           </div>
         </section>
 
-        {/* Live Summary Bar */}
+        {/* Live Summary Bar (colourblind-safe: Blue = Fits, Amber = Caveat, Vermillion = Over) */}
         <section className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-          <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-0.5">
-            <div className="text-[11px] font-black uppercase tracking-wider text-emerald-800">
-              {isZh ? '符合标准' : isFr ? 'Compatible' : 'Fits'}
+          <div className="p-4 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-blue-700 dark:text-blue-300">
+              <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
+              <span>{isZh ? '符合标准' : isFr ? 'Compatible' : 'Fits'}</span>
             </div>
-            <div className="text-2xl font-black text-emerald-900">{summaryCounts.fits}</div>
+            <div className="text-2xl font-black text-blue-900 dark:text-blue-100 tabular-nums">{summaryCounts.fits}</div>
           </div>
-          <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-0.5">
-            <div className="text-[11px] font-black uppercase tracking-wider text-amber-800">
-              {isZh ? '符合但有限制' : isFr ? 'Avec réserve' : 'Fits with caveat'}
+          <div className="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
+              <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+              <span>{isZh ? '符合但有限制' : isFr ? 'Avec réserve' : 'Fits with caveat'}</span>
             </div>
-            <div className="text-2xl font-black text-amber-900">{summaryCounts.caveat}</div>
+            <div className="text-2xl font-black text-amber-900 dark:text-amber-100 tabular-nums">{summaryCounts.caveat}</div>
           </div>
-          <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-0.5">
-            <div className="text-[11px] font-black uppercase tracking-wider text-rose-800">
-              {isZh ? '超标 / 托运风险' : isFr ? 'Dépassement / Risque' : 'Over / Fee risk'}
+          <div className="p-4 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-orange-700 dark:text-orange-300">
+              <XCircle className="w-3.5 h-3.5 shrink-0" />
+              <span>{isZh ? '超标 / 托运风险' : isFr ? 'Dépassement / Risque' : 'Over / Fee risk'}</span>
             </div>
-            <div className="text-2xl font-black text-rose-900">{summaryCounts.over}</div>
+            <div className="text-2xl font-black text-orange-900 dark:text-orange-100 tabular-nums">{summaryCounts.over}</div>
           </div>
-          <div className="p-4 rounded-2xl bg-slate-100 border border-slate-200 space-y-0.5">
-            <div className="text-[11px] font-black uppercase tracking-wider text-slate-700">
-              {isZh ? '无已核查尺寸' : isFr ? 'Non vérifié' : 'Not audited'}
+          <div className="p-4 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700 space-y-1">
+            <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+              <Info className="w-3.5 h-3.5 shrink-0" />
+              <span>{isZh ? '无已核查尺寸' : isFr ? 'Non vérifié' : 'Not audited'}</span>
             </div>
-            <div className="text-2xl font-black text-slate-900">{summaryCounts.notAudited}</div>
+            <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums">{summaryCounts.notAudited}</div>
           </div>
         </section>
 
         {/* Honest data-coverage note */}
-        <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-2xl px-4 py-3 flex items-start gap-2.5 leading-relaxed">
-          <Info className="w-4 h-4 text-purple-600 shrink-0 mt-0.5" />
+        <div className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 flex items-start gap-2.5 leading-relaxed">
+          <Info className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
           <span>
             {isZh
-              ? `当前「${BAG_TYPE_META[bagType].labelZh}」类型共 ${dimAuditCounts.audited} 条有已核查尺寸记录，${dimAuditCounts.unverified} 条无公开尺寸（不作猜测，直接提示查看航司指南）。Spirit Airlines（已于 2026 年 5 月停运）标记为已归档。`
+              ? `当前「${BAG_TYPE_META[bagType].labelZh}」类型共 ${dimAuditCounts.audited} 条有已核查尺寸记录，${dimAuditCounts.unverified} 条无公开尺寸（不作猜测，直接提示查看航司指南）。Spirit Airlines（已于 2026 年 5 月停运）标记为已归档。总覆盖：${ONE_BAG_ACTIVE_COUNT} 家在营 + ${ONE_BAG_ARCHIVED_COUNT} 份已归档。`
               : isFr
-                ? `Pour « ${BAG_TYPE_META[bagType].labelFr} » : ${dimAuditCounts.audited} entrées disposent de dimensions vérifiées et ${dimAuditCounts.unverified} n’ont pas de dimensions publiées vérifiées (aucune estimation inventée). Spirit Airlines est archivée (cessation en mai 2026).`
-                : `For ${BAG_TYPE_META[bagType].labelEn}: ${dimAuditCounts.audited} entries have audited dimension limits and ${dimAuditCounts.unverified} have no audited dimensions on file (never guessed — see airline guide directly). Spirit Airlines is labelled archived (ceased May 2, 2026).`}
+                ? `Pour « ${BAG_TYPE_META[bagType].labelFr} » : ${dimAuditCounts.audited} entrées disposent de dimensions vérifiées et ${dimAuditCounts.unverified} n’ont pas de dimensions publiées vérifiées (aucune estimation inventée). Spirit Airlines est archivée (cessation en mai 2026). Couverture totale : ${ONE_BAG_ACTIVE_COUNT} actives + ${ONE_BAG_ARCHIVED_COUNT} archivée.`
+                : `For ${BAG_TYPE_META[bagType].labelEn}: ${dimAuditCounts.audited} entries have audited dimension limits and ${dimAuditCounts.unverified} have no audited dimensions on file (never guessed — see airline guide directly). Spirit Airlines is labelled archived (ceased May 2, 2026). Total coverage: ${ONE_BAG_ACTIVE_COUNT} active + ${ONE_BAG_ARCHIVED_COUNT} archived.`}
           </span>
         </div>
 
@@ -887,14 +889,14 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                 placeholder={
                   isZh ? '搜索航司名称或地区…' : isFr ? 'Rechercher une compagnie ou région…' : 'Search airline or region…'
                 }
-                className="w-full h-10 pl-9 pr-3 rounded-xl border border-slate-300 bg-white text-xs font-semibold text-slate-900 outline-none focus:border-purple-500"
+                className="w-full h-11 pl-9 pr-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-semibold text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500 outline-none focus:border-purple-500 dark:focus:border-purple-400"
               />
             </div>
 
             <button
               type="button"
               onClick={() => setShowFilters((v) => !v)}
-              className="sm:hidden h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-700 inline-flex items-center justify-center gap-1.5"
+              className="sm:hidden h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 inline-flex items-center justify-center gap-1.5"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
               <span>{isZh ? '筛选与排序' : isFr ? 'Filtres & tri' : 'Filters & sort'}</span>
@@ -905,7 +907,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                 value={regionFilter}
                 onChange={(e) => setRegionFilter(e.target.value)}
                 aria-label={isZh ? '按地区筛选' : isFr ? 'Filtrer par région' : 'Filter by region'}
-                className="h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                className="h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-purple-500 dark:focus:border-purple-400 [color-scheme:light] dark:[color-scheme:dark]"
               >
                 {REGION_OPTIONS.map((r) => (
                   <option key={r} value={r}>
@@ -918,7 +920,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                 value={allianceFilter}
                 onChange={(e) => setAllianceFilter(e.target.value as AirlineAllianceId | 'ALL')}
                 aria-label={isZh ? '按联盟筛选' : isFr ? 'Filtrer par alliance' : 'Filter by alliance'}
-                className="h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                className="h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-purple-500 dark:focus:border-purple-400 [color-scheme:light] dark:[color-scheme:dark]"
               >
                 <option value="ALL">{getAllianceLabel('ALL', lang)}</option>
                 {ALLIANCE_OPTIONS.map((a) => (
@@ -932,7 +934,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                 value={sortMode}
                 onChange={(e) => setSortMode(e.target.value as SortMode)}
                 aria-label={isZh ? '排序方式' : isFr ? 'Trier par' : 'Sort by'}
-                className="h-10 px-3 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800 outline-none focus:border-purple-500"
+                className="h-11 px-3 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-800 text-xs font-bold text-slate-800 dark:text-slate-100 outline-none focus:border-purple-500 dark:focus:border-purple-400 [color-scheme:light] dark:[color-scheme:dark]"
               >
                 <option value="FIT_THEN_FEE">
                   {isZh ? '按匹配度与费用排序' : isFr ? 'Compatibilité puis frais' : 'Best fit, then fee'}
@@ -957,12 +959,12 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
 
               const badgeClass =
                 v.verdict === 'FITS'
-                  ? 'bg-emerald-100 text-emerald-900 border-emerald-200'
+                  ? 'bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border-blue-300 dark:border-blue-700'
                   : v.verdict === 'FIT_WITH_CAVEAT'
-                    ? 'bg-amber-100 text-amber-900 border-amber-200'
+                    ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-900 dark:text-amber-200 border-amber-300 dark:border-amber-700'
                     : v.verdict === 'OVER' || v.verdict === 'GATE_CHECK_RISK'
-                      ? 'bg-rose-100 text-rose-900 border-rose-200'
-                      : 'bg-slate-200 text-slate-800 border-slate-300';
+                      ? 'bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-200 border-orange-300 dark:border-orange-700'
+                      : 'bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 border-slate-300 dark:border-slate-600';
 
               const badgeLabel =
                 v.verdict === 'FITS'
@@ -1005,7 +1007,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                 v.verdict === 'FITS'
                   ? CheckCircle2
                   : v.verdict === 'FIT_WITH_CAVEAT'
-                    ? AlertCircle
+                    ? AlertTriangle
                     : v.verdict === 'OVER' || v.verdict === 'GATE_CHECK_RISK'
                       ? XCircle
                       : Info;
@@ -1039,30 +1041,30 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
               return (
                 <article
                   key={entry.id}
-                  className={`rounded-2xl border p-4 flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm ${
+                  className={`rounded-xl border p-4 flex flex-col justify-between gap-3 transition-shadow hover:shadow-sm ${
                     entry.isArchived
-                      ? 'bg-slate-50 border-slate-300 opacity-90'
+                      ? 'bg-slate-50 dark:bg-slate-900/60 border-slate-300 dark:border-slate-700 opacity-90'
                       : v.verdict === 'FITS'
-                        ? 'bg-white border-emerald-200/90'
+                        ? 'bg-white dark:bg-slate-900 border-blue-200 dark:border-blue-800/80'
                         : v.verdict === 'FIT_WITH_CAVEAT'
-                          ? 'bg-white border-amber-200/90'
+                          ? 'bg-white dark:bg-slate-900 border-amber-200 dark:border-amber-800/80'
                           : v.verdict === 'OVER' || v.verdict === 'GATE_CHECK_RISK'
-                            ? 'bg-white border-rose-200/90'
-                            : 'bg-slate-50/70 border-slate-200'
+                            ? 'bg-white dark:bg-slate-900 border-orange-200 dark:border-orange-800/80'
+                            : 'bg-slate-50/70 dark:bg-slate-900/70 border-slate-200 dark:border-slate-700'
                   }`}
                 >
                   <div className="space-y-2.5">
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <h3 className="font-black text-sm text-slate-900 leading-snug">
+                        <h3 className="font-bold text-sm text-slate-900 dark:text-white leading-snug">
                           {entry.flag} {entry.name}
                         </h3>
-                        <p className="text-[11px] text-slate-500 truncate">
+                        <p className="text-[11px] text-slate-600 dark:text-slate-400 truncate">
                           {regionLabel(entry.region)} · {getAllianceLabel(entry.alliance, lang)}
                         </p>
                       </div>
                       <span
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-black border shrink-0 ${badgeClass}`}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[11px] font-bold border shrink-0 ${badgeClass}`}
                       >
                         <Icon className="w-3 h-3 shrink-0" />
                         <span>{badgeLabel}</span>
@@ -1070,24 +1072,24 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                     </div>
 
                     {/* Limits */}
-                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 rounded-xl px-2.5 py-2 border border-slate-100">
+                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-50 dark:bg-slate-800/70 rounded-lg px-2.5 py-2 border border-slate-100 dark:border-slate-700">
                       <div className="min-w-0">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">
+                        <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
                           {isZh ? '尺寸上限' : isFr ? 'Dimensions' : 'Size limit'}
                         </div>
-                        <div className="font-bold text-slate-800 truncate">{dimText}</div>
+                        <div className="font-bold text-slate-800 dark:text-slate-100 truncate">{dimText}</div>
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[10px] font-bold uppercase text-slate-400">
+                        <div className="text-[10px] font-bold uppercase text-slate-500 dark:text-slate-400">
                           {isZh ? '重量上限' : isFr ? 'Poids max' : 'Weight limit'}
                         </div>
-                        <div className="font-bold text-slate-800 truncate">{wtText}</div>
+                        <div className="font-bold text-slate-800 dark:text-slate-100 truncate">{wtText}</div>
                       </div>
                     </div>
 
                     {/* Over-by / Under-by readout */}
                     {!entry.isArchived && (v.dimOverByCm !== null || v.weightOverByKg !== null) && (
-                      <div className="text-xs font-bold text-rose-700 space-y-0.5">
+                      <div className="text-xs font-bold text-orange-700 dark:text-orange-300 space-y-0.5">
                         {v.dimOverByCm !== null && (
                           <div>
                             {isZh
@@ -1113,7 +1115,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                       v.verdict === 'FITS' &&
                       v.dimUnderByCm !== null &&
                       spec.dimensionMode !== 'NONE' && (
-                        <div className="text-xs text-emerald-700 font-semibold">
+                        <div className="text-xs text-blue-700 dark:text-blue-300 font-semibold">
                           {isZh
                             ? `尺寸余量约 ${dimensionUnit === 'CM' ? `${v.dimUnderByCm} cm` : `${v.dimUnderByIn} in`}`
                             : isFr
@@ -1123,16 +1125,16 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                       )}
 
                     {caveatLine && (
-                      <p className="text-[11px] text-slate-600 leading-snug">{caveatLine}</p>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">{caveatLine}</p>
                     )}
 
                     {/* Audited fee consequence */}
                     {!entry.isArchived && (
-                      <div className="text-[11px] font-semibold text-slate-700">
+                      <div className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">
                         {feeLine ? (
-                          <span className="text-rose-800">{feeLine}</span>
+                          <span className="text-orange-700 dark:text-orange-300">{feeLine}</span>
                         ) : (
-                          <span className="text-slate-500">
+                          <span className="text-slate-500 dark:text-slate-400">
                             {isZh
                               ? '费用因票价而异 — 请查看指南'
                               : isFr
@@ -1145,28 +1147,28 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
                   </div>
 
                   {/* Guide + Official source transparency */}
-                  <div className="pt-2.5 border-t border-slate-100 space-y-1.5 text-[11px]">
+                  <div className="pt-2.5 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-[11px]">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <a
                         href={lPath(entry.canonicalPath)}
-                        className="font-bold text-purple-700 hover:text-purple-900 underline"
+                        className="font-bold text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-purple-200 underline"
                       >
                         {isZh ? '查看航司指南 →' : isFr ? 'Guide complet →' : 'Airline guide →'}
                       </a>
                       <a
                         href={lPath(entry.calculatorPath)}
-                        className="font-semibold text-slate-600 hover:text-purple-700 underline"
+                        className="font-semibold text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300 underline"
                       >
                         {isZh ? '费用计算器' : isFr ? 'Calculateur' : 'Fee calculator'}
                       </a>
                     </div>
-                    <div className="text-slate-500 leading-snug break-words">
+                    <div className="text-slate-500 dark:text-slate-400 leading-snug break-words">
                       {entry.officialBaggagePageUrl ? (
                         <a
                           href={entry.officialBaggagePageUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="text-purple-700 hover:underline font-medium"
+                          className="text-purple-700 dark:text-purple-300 hover:underline font-medium"
                         >
                           {isZh
                             ? `来源：${entry.name} 官方行李政策 ↗`
@@ -1194,13 +1196,13 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
         </section>
 
         {/* Conversion callout */}
-        <section className="rounded-3xl bg-purple-600 text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
+        <section className="rounded-2xl bg-purple-700 dark:bg-purple-800 text-white p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
           <div className="space-y-2 max-w-2xl">
-            <div className="inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-purple-200">
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-purple-200">
               <Sparkles className="w-4 h-4" />
               <span>{isZh ? '保存您的行李，告别每次重新测量' : isFr ? 'Enregistrez vos sacs une seule fois' : 'Save your bags once, pack every trip'}</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black tracking-tight">
+            <h2 className="text-xl sm:text-2xl font-bold tracking-tight">
               {isZh
                 ? '免费账户云同步行李尺寸与空箱皮重，自动匹配每趟航班'
                 : isFr
@@ -1213,7 +1215,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
             <button
               type="button"
               onClick={handleSaveBag}
-              className="h-11 px-5 rounded-xl bg-white text-purple-800 hover:bg-purple-50 text-xs font-black inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-11 px-5 rounded-xl bg-white text-purple-800 hover:bg-purple-50 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Bookmark className="w-4 h-4" />
               <span>{user ? (isZh ? '保存此行李' : isFr ? 'Enregistrer ce sac' : 'Save this bag') : trialCta}</span>
@@ -1221,7 +1223,7 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
             <button
               type="button"
               onClick={handleCopyShareLink}
-              className="h-11 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
+              className="h-11 px-4 rounded-xl bg-purple-900/60 hover:bg-purple-900 text-white border border-purple-400/40 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer transition-colors"
             >
               <Copy className="w-4 h-4" />
               <span>{isZh ? '复制分享链接' : isFr ? 'Copier le lien' : 'Copy share link'}</span>
@@ -1233,34 +1235,34 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
         <section className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 text-xs">
           <a
             href={lPath('/carry-on-checker/')}
-            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-purple-400 transition-colors space-y-1"
+            className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors space-y-1"
           >
-            <div className="font-black text-slate-900">
+            <div className="font-bold text-slate-900 dark:text-white">
               {isZh ? '单航司随身行李检查器 →' : isFr ? 'Vérificateur cabine par compagnie →' : 'Carry-On Size Checker →'}
             </div>
-            <p className="text-slate-600">
+            <p className="text-slate-600 dark:text-slate-300">
               {isZh ? '按特定航司和票价类型核对头顶随身箱' : isFr ? 'Vérifiez selon une compagnie et une famille tarifaire' : 'Deep-dive checks by airline and fare tier'}
             </p>
           </a>
           <a
             href={lPath('/personal-item-checker/')}
-            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-purple-400 transition-colors space-y-1"
+            className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors space-y-1"
           >
-            <div className="font-black text-slate-900">
+            <div className="font-bold text-slate-900 dark:text-white">
               {isZh ? '座椅下方个人物品检查器 →' : isFr ? 'Vérificateur article personnel →' : 'Personal-Item Checker →'}
             </div>
-            <p className="text-slate-600">
+            <p className="text-slate-600 dark:text-slate-300">
               {isZh ? '对比 53 家已核查航司的座椅下方包尺寸' : isFr ? '53 transporteurs avec dimensions vérifiées' : '53 carriers with audited under-seat dimensions'}
             </p>
           </a>
           <a
             href={lPath('/packing-list-apps-compared/')}
-            className="p-4 rounded-2xl bg-white border border-slate-200 hover:border-purple-400 transition-colors space-y-1"
+            className="p-4 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 hover:border-purple-400 dark:hover:border-purple-500 transition-colors space-y-1"
           >
-            <div className="font-black text-slate-900">
+            <div className="font-bold text-slate-900 dark:text-white">
               {isZh ? '打包清单应用对比 →' : isFr ? 'Comparatif applis bagages →' : 'Packing List Apps Compared →'}
             </div>
-            <p className="text-slate-600">
+            <p className="text-slate-600 dark:text-slate-300">
               {isZh ? '对比 GateReady 与独立行李检查工具及清单应用' : isFr ? 'GateReady face aux vérificateurs et applis de liste' : 'Compare GateReady against standalone checkers & apps'}
             </p>
           </a>
@@ -1269,16 +1271,16 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
         {/* FAQs */}
         <section className="space-y-4">
           <div className="flex items-center gap-2">
-            <HelpCircle className="w-5 h-5 text-purple-600" />
-            <h2 className="text-xl font-black text-slate-900">
+            <HelpCircle className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+            <h2 className="text-xl font-bold text-slate-900 dark:text-white">
               {isZh ? '常见问题' : isFr ? 'Questions fréquentes' : 'Frequently Asked Questions'}
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {faqs.map((faq, idx) => (
-              <div key={idx} className="p-5 rounded-2xl bg-white border border-slate-200 space-y-1.5">
-                <h3 className="font-black text-sm text-slate-900">{faq.question}</h3>
-                <p className="text-xs text-slate-600 leading-relaxed">{faq.answer}</p>
+              <div key={idx} className="p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 space-y-1.5">
+                <h3 className="font-bold text-sm text-slate-900 dark:text-white">{faq.question}</h3>
+                <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">{faq.answer}</p>
               </div>
             ))}
           </div>

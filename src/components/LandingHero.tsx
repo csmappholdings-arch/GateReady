@@ -24,7 +24,13 @@ import {
   ChevronRight,
   Shield,
   HelpCircle,
-  RefreshCw
+  RefreshCw,
+  X,
+  Briefcase,
+  Shirt,
+  CalendarDays,
+  GitCompare,
+  Globe
 } from 'lucide-react';
 import { getLiquidsPassLabel } from '../constants/uiLabels';
 import { trackEvent, trackEventOnce } from '../utils/analytics';
@@ -94,6 +100,20 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const [isReasonsSectionOpen, setIsReasonsSectionOpen] = useState(false);
   const [openSections, setOpenSections] = useState<Record<string, boolean>>({});
+  const [announcementDismissed, setAnnouncementDismissed] = useState<boolean>(() => {
+    try {
+      return typeof window !== 'undefined' && localStorage.getItem('gateready_onebag_banner_dismissed_v1') === 'true';
+    } catch {
+      return false;
+    }
+  });
+
+  const dismissAnnouncement = () => {
+    setAnnouncementDismissed(true);
+    try {
+      localStorage.setItem('gateready_onebag_banner_dismissed_v1', 'true');
+    } catch {}
+  };
 
   const toggleSection = (key: string) => {
     setOpenSections((prev) => ({ ...prev, [key]: !prev[key] }));
@@ -109,11 +129,11 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
     if (onExploreTools) {
       onExploreTools();
     } else {
-      const el = document.getElementById('interactive-trip-preview');
+      const el = document.getElementById('travel-tools-index');
       if (el) {
-        el.scrollIntoView({ behavior: 'smooth' });
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
       } else {
-        window.location.href = lPath('/baggage-fee-calculator/');
+        window.location.href = lPath('/one-bag-every-airline/');
       }
     }
   };
@@ -202,139 +222,415 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
   return (
     <div className="relative w-full flex flex-col items-center">
       
-      {/* ================= SECTION 1: HERO SECTION ================= */}
-      <section className="relative w-full pt-8 pb-12 sm:pt-14 sm:pb-18 px-4 sm:px-6 lg:px-8 xl:px-12 overflow-hidden bg-gradient-to-b from-purple-950/20 via-transparent to-transparent">
-        <div className="w-full max-w-[1550px] mx-auto text-center space-y-6 sm:space-y-8">
-          
-          {/* Top Corridor & Airline Directory Ticker */}
-          <div className="flex items-center justify-center gap-2 sm:gap-4 flex-wrap text-[11px] font-mono tracking-widest uppercase text-purple-700/90 dark:text-purple-300/90 bg-purple-100/70 dark:bg-purple-950/50 border border-purple-200/90 dark:border-purple-800/60 px-5 py-2 rounded-full w-full max-w-5xl mx-auto shadow-2xs">
-            <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
-            <span className="font-bold text-purple-900 dark:text-purple-200">
-              {isZh ? '全球航空公司索引：' : isFr ? 'RÉPERTOIRE AÉRIEN MONDIAL :' : 'GLOBAL AIRLINE DIRECTORY:'}
-            </span>
-            <span>AIR CANADA</span>
-            <span className="text-purple-300 dark:text-purple-600">·</span>
-            <span>WESTJET</span>
-            <span className="text-purple-300 dark:text-purple-600">·</span>
-            <span>DELTA</span>
-            <span className="text-purple-300 dark:text-purple-600">·</span>
-            <span>UNITED</span>
-            <span className="text-purple-300 dark:text-purple-600">·</span>
-            <span>BRITISH AIRWAYS</span>
-            <span className="text-purple-300 dark:text-purple-600">·</span>
-            <span className="font-bold text-purple-700 dark:text-purple-300">
-              {isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役 · ${ARCHIVED_AIRLINE_COUNT} 份归档` : isFr ? `${ACTIVE_AIRLINE_COUNT} ACTIVES · ${ARCHIVED_AIRLINE_COUNT} ARCHIVÉE` : `${ACTIVE_AIRLINE_COUNT} ACTIVE · ${ARCHIVED_AIRLINE_COUNT} ARCHIVED`}
-            </span>
-          </div>
-
-          {/* Main Headline & Supporting Subhead */}
-          <div className="space-y-4 w-full max-w-5xl mx-auto">
-            <p className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-purple-100/80 dark:bg-purple-950/60 border border-purple-200 dark:border-purple-800/70 text-xs sm:text-sm font-black uppercase tracking-wider text-purple-800 dark:text-purple-200">
-              {isZh
-                ? (hasCreatedTrips ? '欢迎回到 GateReady' : '欢迎来到 GateReady')
-                : isFr
-                  ? (hasCreatedTrips ? 'Bon retour sur GateReady' : 'Bienvenue sur GateReady')
-                  : (hasCreatedTrips ? 'Welcome Back to GateReady' : 'Welcome to GateReady')}
-            </p>
-            <h1 className="text-3xl sm:text-5xl md:text-6xl lg:text-7xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.08]">
-              {isZh ? '聪明出行，精准打包。' : isFr ? 'Voyagez futé. Préparez mieux.' : 'Travel Smarter. Pack Better.'}
-              <span className="block mt-2 text-transparent bg-clip-text bg-gradient-to-r from-purple-600 via-indigo-600 to-purple-800">
-                {isZh ? '告别机场柜台意外收费。' : isFr ? 'Évitez les surprises à l’aéroport.' : 'Avoid Airport Surprises.'}
+      {/* Dismissible One Bag Launch Announcement Strip (non-popup) */}
+      {!announcementDismissed && (
+        <div className="w-full bg-purple-50 dark:bg-purple-950/50 border-b border-purple-200 dark:border-purple-800/70 px-4 py-2.5">
+          <div className="max-w-[1550px] mx-auto flex items-center justify-between gap-3 text-xs">
+            <a
+              href={lPath('/one-bag-every-airline/')}
+              className="flex items-center gap-2 text-slate-900 dark:text-slate-100 hover:text-purple-700 dark:hover:text-purple-300 font-bold min-w-0 flex-1"
+            >
+              <span className="text-[10px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300 shrink-0">
+                {isZh ? '新功能' : isFr ? 'Nouveau' : 'New'}
               </span>
+              <span className="truncate">
+                {isZh
+                  ? `一包测全球航司：输入一次尺寸与重量，测遍 ${ACTIVE_AIRLINE_COUNT} 家在营 + ${ARCHIVED_AIRLINE_COUNT} 份归档航司`
+                  : isFr
+                    ? `Un sac, toutes les compagnies : testez votre bagage sur ${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée`
+                    : `One Bag, Every Airline — check your bag against ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airlines`}
+              </span>
+              <ArrowRight className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300 shrink-0 hidden sm:inline" />
+            </a>
+            <button
+              type="button"
+              onClick={dismissAnnouncement}
+              aria-label={isZh ? '关闭提示' : isFr ? 'Fermer la bannière' : 'Dismiss announcement'}
+              className="w-8 h-8 rounded-lg hover:bg-purple-100 dark:hover:bg-purple-900/50 text-slate-500 dark:text-slate-400 flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              <X className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
+
+      {/* ================= SECTION 1: HERO SECTION (THREE PILLARS) ================= */}
+      <section className="relative w-full pt-8 pb-10 sm:pt-12 sm:pb-14 px-4 sm:px-6 lg:px-8 xl:px-12 bg-white dark:bg-slate-950 border-b border-slate-200 dark:border-slate-800">
+        <div className="w-full max-w-[1400px] mx-auto text-center space-y-6 sm:space-y-7">
+
+          {/* Main Headline & Supporting Outcome Copy */}
+          <div className="space-y-3.5 w-full max-w-4xl mx-auto">
+            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black text-slate-900 dark:text-white tracking-tight leading-[1.08]">
+              {isZh
+                ? '行李能带吗？要填哪些表？现金还是刷卡？'
+                : isFr
+                  ? 'Votre sac passe-t-il ? Quels formulaires ? Carte ou comptant ?'
+                  : 'Will your bag fit? What forms do you need? Cash or card?'}
             </h1>
-            <p className="text-base sm:text-lg md:text-xl text-slate-600 dark:text-slate-300 max-w-3xl mx-auto leading-relaxed font-normal">
+            <p className="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-normal">
               {isZh
-                ? '出发前先查清各航司行李额度、估算行李箱重量并核算可能产生的托运或超重费。'
+                ? `出发前一站式核对 ${ACTIVE_AIRLINE_COUNT} 家在营 + ${ARCHIVED_AIRLINE_COUNT} 份归档航司行李标准、官方入境申报表与 ${CASH_OR_CARD_COUNTRY_COUNT} 国支付指南。`
                 : isFr
-                  ? 'Comprenez vos franchises de bagages, estimez le poids de vos valises et vérifiez les frais potentiels des compagnies aériennes avant de partir.'
-                  : 'Understand your baggage allowances, estimate luggage weight and check potential airline fees before you leave home.'}
-            </p>
-            <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed font-medium">
-              {isZh
-                ? '想让飞行更从容？免费创建您的首个行程，在家提前核对航司限重、空箱自重（皮重）及 TSA 3-1-1 / CATSA 液体规定。'
-                : isFr
-                  ? 'Prêt pour un vol sans stress ? Créez votre premier voyage gratuitement et vérifiez les limites aériennes, le poids à vide des valises et les règles TSA 3-1-1 / ACSTA avant le départ.'
-                  : 'Ready for a stress-free flight? Start free with your first trip and check airline limits, suitcase tare weight, and US TSA 3-1-1 / Canadian CATSA rules before leaving home.'}
-            </p>
-            <p className="text-xs sm:text-sm font-semibold tracking-wide text-purple-600 dark:text-purple-400 uppercase">
-              {isZh
-                ? '化繁为简的出行伙伴，从打包收拾一路护航到登机口。'
-                : isFr
-                  ? 'Un seul compagnon de voyage simple. Des bagages jusqu’à la porte d’embarquement.'
-                  : 'One simple travel companion. From packing to departure.'}
+                  ? `Vérifiez en un seul endroit les règles bagages de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+ ${ARCHIVED_AIRLINE_COUNT} archivée), les formulaires officiels d’entrée et ${CASH_OR_CARD_COUNTRY_COUNT} guides paiement.`
+                  : `Check ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airlines, official entry forms, and ${CASH_OR_CARD_COUNTRY_COUNT} country cash-or-card guides — all before you leave home.`}
             </p>
           </div>
 
           {/* Primary and Secondary Call to Action Buttons */}
-          <div className="space-y-3 pt-2">
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5 flex-wrap max-w-4xl mx-auto">
-              
-              {/* Primary CTA: Create Your Trip */}
+          <div className="space-y-3">
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 flex-wrap max-w-3xl mx-auto">
+              <a
+                href={lPath('/one-bag-every-airline/')}
+                onClick={() => trackEvent('primary_cta_click', { location: 'hero_one_bag' })}
+                className="w-full sm:w-auto h-12 px-7 rounded-xl bg-purple-700 hover:bg-purple-800 active:scale-98 text-white font-bold text-sm tracking-wide flex items-center justify-center gap-2 shadow-sm transition-colors"
+              >
+                <Luggage className="w-4 h-4 shrink-0" />
+                <span>{isZh ? '测遍 75 家航司行李' : isFr ? 'Tester mon sac (75 compagnies)' : 'Check Your Bag Against 75 Airlines'}</span>
+                <ArrowRight className="w-4 h-4 shrink-0" />
+              </a>
+
               <button
                 type="button"
                 onClick={handlePrimaryClick}
-                className="w-full sm:w-auto h-13 px-8 rounded-2xl bg-gradient-to-r from-purple-600 via-purple-700 to-indigo-700 hover:from-purple-500 hover:to-indigo-600 active:scale-98 text-white font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2.5 shadow-xl shadow-purple-600/30 transition-all cursor-pointer border border-purple-400/40"
+                className="w-full sm:w-auto h-12 px-6 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-bold text-sm tracking-wide flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
-                <span>{isZh ? '创建您的行程' : isFr ? 'Créer votre voyage' : 'Create Your Trip'}</span>
-                <ArrowRight className="w-4.5 h-4.5" />
+                <span>{isZh ? '创建您的行程' : isFr ? 'Créer votre voyage' : 'Plan My Trip'}</span>
               </button>
 
-              {/* Secondary CTA: Create Free Account (visitors only) */}
-              {onOpenAccountSync && !user && !isPro && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    trackEvent('registration_started', { origin: 'hero_cta' });
-                    onOpenAccountSync('signup');
-                  }}
-                  className="w-full sm:w-auto h-13 px-7 rounded-2xl bg-white dark:bg-slate-800 hover:bg-purple-50 dark:hover:bg-slate-700 border-2 border-purple-400 dark:border-purple-500 text-purple-900 dark:text-purple-100 font-black text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
-                >
-                  <Cloud className="w-4.5 h-4.5 text-purple-600 dark:text-purple-400 shrink-0" />
-                  <span>{isZh ? '创建免费账户' : isFr ? 'Créer un compte gratuit' : 'Create Free Account'}</span>
-                </button>
-              )}
-
-              {/* Tertiary CTA: Explore Travel Tools */}
               <button
                 type="button"
                 onClick={handleSecondaryClick}
-                className="w-full sm:w-auto h-13 px-7 rounded-2xl bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border-2 border-slate-300 dark:border-slate-600 text-slate-800 dark:text-slate-100 font-bold text-sm sm:text-base tracking-wide flex items-center justify-center gap-2 shadow-sm transition-all cursor-pointer"
+                className="w-full sm:w-auto h-12 px-5 rounded-xl text-purple-700 dark:text-purple-300 hover:bg-purple-50 dark:hover:bg-purple-950/40 font-bold text-sm flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <Calculator className="w-4.5 h-4.5 text-purple-600 dark:text-purple-400" />
+                <Calculator className="w-4 h-4 shrink-0" />
                 <span>{isZh ? '探索出行工具' : isFr ? 'Explorer les outils voyage' : 'Explore Travel Tools'}</span>
               </button>
             </div>
+          </div>
 
-              {/* Clear value assurance, live sample demo jump, & trial notice */}
-            <div className="flex items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500 dark:text-slate-400 pt-1 flex-wrap max-w-4xl mx-auto">
-              <button
-                type="button"
-                onClick={() => {
-                  trackEventOnce('sample_demo_started', { source: 'hero_sample_btn' }, 'sample_demo_started');
-                  const demoEl = document.getElementById('see-it-in-action');
-                  if (demoEl) {
-                    demoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                  } else {
-                    onLoadDemo();
-                  }
-                }}
-                className="px-3.5 py-1.5 rounded-xl bg-amber-100/90 dark:bg-amber-950/60 border border-amber-300 dark:border-amber-700 text-amber-950 dark:text-amber-200 font-black hover:bg-amber-200/80 dark:hover:bg-amber-900/60 cursor-pointer inline-flex items-center gap-1.5 transition-colors shadow-2xs"
-              >
-                <Luggage className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
-                <span>{isZh ? '体验交互式示例行程（免注册）' : isFr ? 'Essayer le voyage exemple (sans inscription)' : 'Try interactive sample trip (no account)'}</span>
-                <ArrowRight className="w-3.5 h-3.5 shrink-0" />
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  trackEventOnce('sample_demo_started', { source: 'hero_workspace_sample_link' }, 'sample_demo_started');
-                  onLoadDemo();
-                }}
-                className="text-purple-700 dark:text-purple-300 font-bold hover:underline cursor-pointer inline-flex items-center gap-0.5 transition-colors"
-              >
-                <span>{isZh ? '在工作区中打开示例行程 →' : isFr ? 'Ouvrir l’exemple dans l’espace de travail →' : 'Open sample trip workspace →'}</span>
-              </button>
+          {/* 3 PILLAR FEATURED CARDS (Above / near fold) */}
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-left pt-2">
+            {/* Pillar 1: Baggage Checks (One Bag launch card) */}
+            <a
+              href={lPath('/one-bag-every-airline/')}
+              className="group p-5 rounded-2xl bg-purple-50/70 dark:bg-purple-950/30 border border-purple-300 dark:border-purple-700 hover:border-purple-500 transition-colors flex flex-col justify-between gap-4 shadow-xs"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-10 h-10 rounded-xl bg-purple-700 text-white flex items-center justify-center shrink-0">
+                    <Luggage className="w-5 h-5" />
+                  </span>
+                  <span className="text-[11px] font-black uppercase tracking-wider text-purple-700 dark:text-purple-300">
+                    {isZh ? '新功能 · 行李核查' : isFr ? 'Nouveau · Bagages' : 'New · Baggage checks'}
+                  </span>
+                </div>
+                <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  {isZh
+                    ? '一次核对全部 75 家航司'
+                    : isFr
+                      ? 'Vérifiez votre sac sur 75 compagnies'
+                      : 'Check Your Bag Against 75 Airlines'}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {isZh
+                    ? '选择行李类型（个人物品、登机箱或托运箱），输入尺寸重量，立即查看哪些航司符合标准、超标多少与官方依据。'
+                    : isFr
+                      ? 'Choisissez un type de bagage — article personnel, cabine ou soute — entrez sa taille et voyez où il passe.'
+                      : 'Pick a bag type — personal item, carry-on, or checked — enter its size, see where it fits.'}
+                </p>
+              </div>
+              <div className="flex items-center justify-between text-xs font-bold text-purple-700 dark:text-purple-300 pt-2 border-t border-purple-200/70 dark:border-purple-800/60">
+                <span>{isZh ? `${ACTIVE_AIRLINE_COUNT} 在营 + ${ARCHIVED_AIRLINE_COUNT} 归档` : isFr ? `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée` : `${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived`}</span>
+                <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  {isZh ? '立即检测' : isFr ? 'Tester' : 'Open checker'}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+            </a>
+
+            {/* Pillar 2: Customs & Entry Checks */}
+            <a
+              href={lPath('/entry-requirements/')}
+              className="group p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-400 transition-colors flex flex-col justify-between gap-4 shadow-xs"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-700 text-white flex items-center justify-center shrink-0">
+                    <ShieldCheck className="w-5 h-5" />
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {isZh ? '入境与海关' : isFr ? 'Entrée et douanes' : 'Customs & entry'}
+                  </span>
+                </div>
+                <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  {isZh
+                    ? '入境申报表与护照核查'
+                    : isFr
+                      ? 'Formulaires d’entrée et passeport'
+                      : 'Entry Forms & Passport Check'}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {isZh
+                    ? '查询目的地必办在线申报表（如 TWAC、TDAC、MDAC、ESTA），查看开放申报时间并直达政府官方网站。'
+                    : isFr
+                      ? 'Repérez les formulaires officiels requis avant l’arrivée (TWAC, TDAC, MDAC, ESTA) avec liens gouvernementaux directs.'
+                      : 'See required arrival cards and travel authorisations (TWAC, TDAC, MDAC, ESTA) with direct links to official government portals.'}
+                </p>
+              </div>
+              <div className="flex items-center justify-between text-xs font-bold text-purple-700 dark:text-purple-300 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <span>{isZh ? '纯官方链接直达' : isFr ? 'Liens officiels directs' : 'Official gov links only'}</span>
+                <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  {isZh ? '查看要求' : isFr ? 'Vérifier' : 'Check entry'}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+            </a>
+
+            {/* Pillar 3: Cash or No Cash */}
+            <a
+              href={lPath('/cash-or-card/')}
+              className="group p-5 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-400 transition-colors flex flex-col justify-between gap-4 shadow-xs"
+            >
+              <div className="space-y-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="w-10 h-10 rounded-xl bg-slate-900 dark:bg-slate-700 text-white flex items-center justify-center shrink-0">
+                    <Wallet className="w-5 h-5" />
+                  </span>
+                  <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                    {isZh ? '当地支付' : isFr ? 'Paiements' : 'Cash or no cash'}
+                  </span>
+                </div>
+                <h2 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">
+                  {isZh
+                    ? `现金还是刷卡（${CASH_OR_CARD_COUNTRY_COUNT} 国）`
+                    : isFr
+                      ? `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
+                      : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  {isZh
+                    ? '落地前掌握当地刷卡接受度、日常现金建议、小费文化与 ATM 动态货币转换 (DCC) 避坑要点。'
+                    : isFr
+                      ? 'Acceptation des cartes, comptant quotidien conseillé, pourboires et pièges DCC avant d’atterrir.'
+                      : 'Know card acceptance, daily cash to carry, tipping norms, and dynamic currency conversion tips before landing.'}
+                </p>
+              </div>
+              <div className="flex items-center justify-between text-xs font-bold text-purple-700 dark:text-purple-300 pt-2 border-t border-slate-200 dark:border-slate-800">
+                <span>{isZh ? `覆盖 ${CASH_OR_CARD_COUNTRY_COUNT} 个国家/地区` : isFr ? `${CASH_OR_CARD_COUNTRY_COUNT} pays couverts` : `${CASH_OR_CARD_COUNTRY_COUNT} destinations`}</span>
+                <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
+                  {isZh ? '查看指南' : isFr ? 'Explorer' : 'Browse guides'}
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </span>
+              </div>
+            </a>
+          </div>
+
+          {/* Secondary Connecting Layer: Trip Planning */}
+          <div className="rounded-xl bg-slate-100/80 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 px-4 py-3 flex flex-col sm:flex-row items-center justify-between gap-3 text-left">
+            <div className="flex items-center gap-2.5 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
+              <Globe className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
+              <span>
+                <strong className="text-slate-900 dark:text-white">
+                  {isZh ? '行程规划串联一切：' : isFr ? 'Planification de voyage : ' : 'Trip planning ties it together: '}
+                </strong>
+                {isZh
+                  ? '行李能不能带、入境要填什么、箱里已装什么，全部一站式管理。'
+                  : isFr
+                    ? 'tout sur un seul site : gabarit des bagages, formalités requises et liste emballée.'
+                    : 'everything in one site — does it fit, what you need, what you packed.'}
+              </span>
             </div>
+            <button
+              type="button"
+              onClick={handlePrimaryClick}
+              className="text-xs font-bold text-purple-700 dark:text-purple-300 hover:underline whitespace-nowrap shrink-0 cursor-pointer inline-flex items-center gap-1"
+            >
+              <span>{isZh ? '开始创建行程' : isFr ? 'Créer un voyage' : 'Start a trip free'}</span>
+              <ArrowRight className="w-3.5 h-3.5" />
+            </button>
+          </div>
+        </div>
+      </section>
+
+      {/* ================= TOOLS INDEX CARD GRID (#travel-tools-index) ================= */}
+      <section
+        id="travel-tools-index"
+        className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 space-y-4 scroll-mt-20"
+      >
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+          <div>
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              {isZh ? '全部免费出行核查工具' : isFr ? 'Tous les outils de voyage gratuits' : 'Travel Tools & Checkers'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
+              {isZh
+                ? '无需注册即可直接使用的行李、入境、支付与打包工具。'
+                : isFr
+                  ? 'Accès libre sans compte aux vérificateurs de bagages, formalités et guides paiement.'
+                  : 'Free to use as a guest — no account needed to check bags, forms, or cash rules.'}
+            </p>
+          </div>
+          <a
+            href={lPath('/airlines/')}
+            className="text-xs font-bold text-purple-700 dark:text-purple-300 hover:underline shrink-0"
+          >
+            {isZh
+              ? `浏览 ${ACTIVE_AIRLINE_COUNT} 在营 + ${ARCHIVED_AIRLINE_COUNT} 归档航司 →`
+              : isFr
+                ? `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée →`
+                : `Browse ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airlines →`}
+          </a>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+          {[
+            {
+              href: '/one-bag-every-airline/',
+              icon: Luggage,
+              title: isZh ? '一包测全球航司' : isFr ? 'Un sac, toutes les compagnies' : 'One Bag, Every Airline',
+              desc: isZh ? `行李能带吗？测遍 ${ACTIVE_AIRLINE_COUNT} 家航司` : isFr ? `Votre sac passe-t-il ? ${ACTIVE_AIRLINE_COUNT} compagnies` : `Will your bag fit? Check ${ACTIVE_AIRLINE_COUNT} airlines`,
+              isNew: true
+            },
+            {
+              href: '/baggage-fee-calculator/',
+              icon: Calculator,
+              title: isZh ? '行李费用计算器' : isFr ? 'Calculateur de frais' : 'Baggage Fee Calculator',
+              desc: isZh ? '按票价类型估算随身与托运费用' : isFr ? 'Estimer les frais selon votre tarif' : 'Compare checked & carry-on fees by fare'
+            },
+            {
+              href: '/carry-on-checker/',
+              icon: Briefcase,
+              title: isZh ? '登机箱尺寸检查器' : isFr ? 'Vérificateur cabine' : 'Carry-On Size Checker',
+              desc: isZh ? '核对头顶行李架尺寸与重量上限' : isFr ? 'Dimensions des coffres par compagnie' : 'Check overhead bin sizes & weight caps'
+            },
+            {
+              href: '/personal-item-checker/',
+              icon: Briefcase,
+              title: isZh ? '个人物品尺寸检查器' : isFr ? 'Article personnel' : 'Personal-Item Checker',
+              desc: isZh ? '座椅下方随身包尺寸对比' : isFr ? 'Dimensions sous le siège vérifiées' : 'Check under-seat bag limits across airlines'
+            },
+            {
+              href: '/tsa-liquids-checker/',
+              icon: Droplets,
+              title: isZh ? 'TSA / CATSA 液体检查器' : isFr ? 'Liquides TSA / ACSTA' : 'Liquids Checker',
+              desc: isZh ? '核对 100 ml / 3.4 oz 随身安检规则' : isFr ? 'Règle 100 ml / 3,4 oz en cabine' : 'Check 100 ml / 3.4 oz security rules'
+            },
+            {
+              href: '/entry-requirements/',
+              icon: ShieldCheck,
+              title: isZh ? '入境要求与申报表' : isFr ? 'Entrée et formulaires' : 'Entry Requirements & Forms',
+              desc: isZh ? 'TWAC、TDAC、MDAC、ESTA 官方链接' : isFr ? 'TWAC, TDAC, MDAC, ESTA officiels' : 'Official arrival cards & passport validity'
+            },
+            {
+              href: '/cash-or-card/',
+              icon: Wallet,
+              title: isZh ? `现金还是刷卡（${CASH_OR_CARD_COUNTRY_COUNT} 国）` : isFr ? `Comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash or Card (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
+              desc: isZh ? '刷卡普及度、每日现金与小费指南' : isFr ? 'Cartes, comptant et pourboires' : 'What to carry & tipping rules by country'
+            },
+            {
+              href: '/outfit-calculator/',
+              icon: Shirt,
+              title: isZh ? '穿搭计算器' : isFr ? 'Calculateur de tenues' : 'Outfit Calculator',
+              desc: isZh ? '按行程天数与洗衣次数估算衣物' : isFr ? 'Vêtements selon durée et lessive' : 'Estimate tops, bottoms & laundry count'
+            },
+            {
+              href: '/packing-list-7-day/',
+              icon: CalendarDays,
+              title: isZh ? '7 天登机箱打包清单' : isFr ? 'Liste cabine 7 jours' : '7-Day Packing List',
+              desc: isZh ? '一包轻装胶囊衣橱清单参考' : isFr ? 'Garde-robe capsule pour 7 jours' : 'Carry-on capsule packing blueprint'
+            },
+            {
+              href: '/tare-weight/',
+              icon: Scale,
+              title: isZh ? '行李箱空重（皮重）指南' : isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide',
+              desc: isZh ? '装衣前先了解空箱自身重量' : isFr ? 'Poids des valises vides avant départ' : 'How much empty luggage steals from caps'
+            },
+            {
+              href: '/cabin-intel/',
+              icon: Plane,
+              title: isZh ? '机型客舱情报' : isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel',
+              desc: isZh ? '头顶行李架空间、座椅尺寸与电源' : isFr ? 'Coffres, dimensions sièges et prises' : 'Overhead bins, seat specs & outlets'
+            },
+            {
+              href: '/packing-list-apps-compared/',
+              icon: GitCompare,
+              title: isZh ? '打包应用横向对比' : isFr ? 'Comparatif applis bagages' : 'Packing Apps Compared',
+              desc: isZh ? '对比 GateReady 与独立查尺/清单工具' : isFr ? 'GateReady face aux autres outils' : 'Compare features vs standalone checkers'
+            }
+          ].map((tool) => {
+            const Icon = tool.icon;
+            return (
+              <a
+                key={tool.href}
+                href={lPath(tool.href)}
+                className={`p-4 rounded-2xl border transition-colors flex items-start gap-3 ${
+                  tool.isNew
+                    ? 'bg-purple-50/60 dark:bg-purple-950/30 border-purple-300 dark:border-purple-700 hover:border-purple-500'
+                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-purple-400'
+                }`}
+              >
+                <span
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    tool.isNew
+                      ? 'bg-purple-700 text-white'
+                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
+                  }`}
+                >
+                  <Icon className="w-4 h-4" />
+                </span>
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      {tool.title}
+                    </span>
+                    {tool.isNew && (
+                      <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 shrink-0">
+                        {isZh ? '新' : isFr ? 'Nouveau' : 'New'}
+                      </span>
+                    )}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                    {tool.desc}
+                  </p>
+                </div>
+              </a>
+            );
+          })}
+        </div>
+      </section>
+
+      {/* Keep remaining hero action strip compact */}
+      <section className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 pb-6">
+        <div className="space-y-3">
+          <div className="flex items-center justify-center gap-x-3 gap-y-2 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
+            <button
+              type="button"
+              onClick={() => {
+                trackEventOnce('sample_demo_started', { source: 'hero_sample_btn' }, 'sample_demo_started');
+                const demoEl = document.getElementById('see-it-in-action');
+                if (demoEl) {
+                  demoEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                } else {
+                  onLoadDemo();
+                }
+              }}
+              className="px-3.5 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700 text-amber-900 dark:text-amber-200 font-bold hover:bg-amber-100 dark:hover:bg-amber-900/60 cursor-pointer inline-flex items-center gap-1.5 transition-colors min-h-[40px]"
+            >
+              <Luggage className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
+              <span>{isZh ? '体验交互式示例行程（免注册）' : isFr ? 'Essayer le voyage exemple (sans inscription)' : 'Try interactive sample trip (no account)'}</span>
+              <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                trackEventOnce('sample_demo_started', { source: 'hero_workspace_sample_link' }, 'sample_demo_started');
+                onLoadDemo();
+              }}
+              className="text-purple-700 dark:text-purple-300 font-bold hover:underline cursor-pointer inline-flex items-center gap-0.5 min-h-[40px]"
+            >
+              <span>{isZh ? '在工作区中打开示例行程 →' : isFr ? 'Ouvrir l’exemple dans l’espace de travail →' : 'Open sample trip workspace →'}</span>
+            </button>
+          </div>
 
             <div className="flex items-center justify-center gap-x-3 gap-y-1.5 text-xs text-slate-500 dark:text-slate-400 flex-wrap max-w-4xl mx-auto">
               {onOpenAccountSync && !user && !isPro ? (
@@ -407,7 +703,6 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 </div>
               </div>
             </div>
-          </div>
 
           {/* Value Assurance Badges */}
           <div className="pt-2 flex items-center justify-center gap-6 text-xs text-slate-500 dark:text-slate-400 flex-wrap">
@@ -553,9 +848,9 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               </p>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div className="p-6 rounded-3xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-rose-100 dark:bg-rose-950 text-rose-600 flex items-center justify-center font-bold text-lg">
-                    💸
+                <div className="p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                  <div className="w-11 h-11 rounded-xl bg-orange-100 dark:bg-orange-950/60 text-orange-700 dark:text-orange-300 flex items-center justify-center">
+                    <AlertTriangle className="w-5 h-5" />
                   </div>
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">
                     {isZh ? '超重费处罚 ($100–$150)' : isFr ? 'Pénalités pour excédent de poids (100 $–150 $)' : 'Overweight Bag Penalties ($100–$150)'}
@@ -567,14 +862,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         ? 'Dépasser la limite de 50 lb (23 kg) d’à peine 1,5 lb peut entraîner des frais de 100 $ à 150 $ au comptoir d’enregistrement. Le poids de la valise vide accapare déjà 8,5 à 10,5 lb.'
                         : 'Exceeding the 50 lb (23 kg) limit by even 1.5 lbs can trigger a punitive $100 to $150 overweight fee at the check-in desk. Empty suitcase weight alone can consume 8.5–10.5 lbs of your allowance before packing.'}
                   </p>
-                  <div className="pt-2 text-[11px] font-bold text-rose-600 dark:text-rose-400 flex items-center gap-1">
+                  <div className="pt-2 text-[11px] font-bold text-orange-700 dark:text-orange-300 flex items-center gap-1">
                     <span>{isZh ? 'GateReady 方案：空箱自重（皮重）扣除' : isFr ? 'Solution GateReady : déduction du poids à vide (tare)' : 'GateReady Solution: Empty suitcase tare deduction'}</span>
                   </div>
                 </div>
 
-                <div className="p-6 rounded-3xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-amber-100 dark:bg-amber-950 text-amber-600 flex items-center justify-center font-bold text-lg">
-                    📐
+                <div className="p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                  <div className="w-11 h-11 rounded-xl bg-amber-100 dark:bg-amber-950/60 text-amber-800 dark:text-amber-300 flex items-center justify-center">
+                    <Scale className="w-5 h-5" />
                   </div>
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">
                     {isZh ? '登机口测量框与票价限制' : isFr ? 'Gabarits et restrictions tarifaires cachées' : 'Hidden Sizer & Fare Restrictions'}
@@ -586,14 +881,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                         ? 'United Basic Economy exclut les valises de cabine en coffre supérieur. D’autres transporteurs facturent ou enregistrent d’office en porte d’embarquement si le gabarit est dépassé.'
                         : 'United Basic Economy bans overhead roller bags entirely. WestJet charges if your bag is over 22 lbs. Ryanair and easyJet enforce strict sizer boxes with steep gate-check penalties.'}
                   </p>
-                  <div className="pt-2 text-[11px] font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+                  <div className="pt-2 text-[11px] font-bold text-amber-800 dark:text-amber-300 flex items-center gap-1">
                     <span>{isZh ? `GateReady 方案：${ACTIVE_AIRLINE_COUNT} 家现役航司（+${ARCHIVED_AIRLINE_COUNT} 份归档）票价指南` : isFr ? `Solution GateReady : guides tarifaires pour ${ACTIVE_AIRLINE_COUNT} compagnies (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `GateReady Solution: ${ACTIVE_AIRLINE_COUNT} active airline (+${ARCHIVED_AIRLINE_COUNT} archived) fare guides`}</span>
                   </div>
                 </div>
 
-                <div className="p-6 rounded-3xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
-                  <div className="w-12 h-12 rounded-2xl bg-purple-100 dark:bg-purple-950 text-purple-600 flex items-center justify-center font-bold text-lg">
-                    🧳
+                <div className="p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 shadow-xs space-y-4">
+                  <div className="w-11 h-11 rounded-xl bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center">
+                    <Luggage className="w-5 h-5" />
                   </div>
                   <h3 className="text-lg font-black text-slate-900 dark:text-white">
                     {isZh ? '众目睽睽下跪地重打包' : isFr ? 'Réorganisation stressante par terre au comptoir' : 'Frantic Floor Repacking at Check-In'}

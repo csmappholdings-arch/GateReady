@@ -51,3 +51,29 @@ export function getCloudSyncStatusLabel(status: CloudSyncStatusKey, langOrBool: 
   if (l === 'fr-CA') return entry.fr;
   return entry.en;
 }
+
+export const GUEST_CLOUD_SYNC_EXPLANATION = {
+  en: 'Local Only — create a free account for cloud sync on every plan',
+  fr: 'Local seulement — créez un compte gratuit pour la synchro sur tous les forfaits',
+  zh: '仅限本地保存 — 创建免费账户即可在所有方案启用云端同步'
+} as const;
+
+export function getGuestCloudSyncExplanation(langOrBool: LangOrBool): string {
+  const l = resolveLang(langOrBool);
+  if (l === 'zh-Hans') return GUEST_CLOUD_SYNC_EXPLANATION.zh;
+  if (l === 'fr-CA') return GUEST_CLOUD_SYNC_EXPLANATION.fr;
+  return GUEST_CLOUD_SYNC_EXPLANATION.en;
+}
+
+export const SIGNED_IN_FREE_SYNC_LABEL = {
+  en: 'Cloud Sync included on Free',
+  fr: 'Synchro incluse sur le forfait Free',
+  zh: '免费版已包含云端同步'
+} as const;
+
+export function getSignedInFreeSyncLabel(langOrBool: LangOrBool): string {
+  const l = resolveLang(langOrBool);
+  if (l === 'zh-Hans') return SIGNED_IN_FREE_SYNC_LABEL.zh;
+  if (l === 'fr-CA') return SIGNED_IN_FREE_SYNC_LABEL.fr;
+  return SIGNED_IN_FREE_SYNC_LABEL.en;
+}

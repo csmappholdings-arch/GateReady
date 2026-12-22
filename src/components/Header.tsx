@@ -49,7 +49,11 @@ import {
   HelpCircle,
   FileText,
   Menu,
-  ChevronRight
+  ChevronRight,
+  Droplets,
+  Shirt,
+  CalendarDays,
+  GitCompare
 } from 'lucide-react';
 import { useTravelWallet } from '../context/TravelWalletContext';
 import { AccountSyncModal } from './AccountSyncModal';
@@ -64,7 +68,8 @@ import { hasReachedValueMoment } from '../utils/valueMoment';
 import {
   CloudSyncStatusKey,
   getCloudSyncLabel,
-  getCloudSyncStatusLabel
+  getCloudSyncStatusLabel,
+  getGuestCloudSyncExplanation
 } from '../constants/uiLabels';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
@@ -267,7 +272,7 @@ export const Header: React.FC<HeaderProps> = ({
     settings: boolean;
   }>({
     plan: true,
-    tools: false,
+    tools: true,
     why: false,
     settings: false
   });
@@ -472,7 +477,7 @@ export const Header: React.FC<HeaderProps> = ({
               </button>
             )}
 
-            {/* 1. PLAN YOUR TRIP Dropdown */}
+            {/* 1. PLAN MY TRIP Dropdown */}
             <div className="relative" ref={planMenuRef}>
               <button
                 type="button"
@@ -483,30 +488,30 @@ export const Header: React.FC<HeaderProps> = ({
                   setUserMenuOpen(false);
                   setSettingsOpen(false);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
                   planMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>{pick('PLAN YOUR TRIP', 'PLANIFIER', '行程规划')}</span>
+                <span>{pick('Plan My Trip', 'Planifier', '规划行程')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${planMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {planMenuOpen && (
-                <div className="absolute left-0 mt-2 w-56 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-purple-100 dark:border-purple-900/60 p-2 z-[70] animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute left-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-[70]">
                   <button
                     type="button"
                     onClick={() => {
                       setPlanMenuOpen(false);
                       onOpenAddTrip();
                     }}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Plus className="w-4 h-4 text-purple-600" />
+                    <Plus className="w-4 h-4 text-purple-600 shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
                         {pick('Create a Trip', 'Créer un voyage', '创建行程')}
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         {pick('Plan dates, route & airlines', 'Dates, itinéraire et transporteurs', '规划日期、航线与承运商')}
                       </div>
                     </div>
@@ -522,14 +527,14 @@ export const Header: React.FC<HeaderProps> = ({
                         if (el) el.scrollIntoView({ behavior: 'smooth' });
                       }
                     }}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer"
                   >
-                    <CheckCircle2 className="w-4 h-4 text-emerald-600" />
+                    <CheckCircle2 className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick('Packing Lists', 'Listes de vérification', '行李清单')}
+                        {pick('Packing Lists & Dashboard', 'Listes et tableau de bord', '打包清单与工作台')}
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         {pick('Tailored packing checklist', 'Liste de bagages sur mesure', '定制打包检查清单')}
                       </div>
                     </div>
@@ -541,23 +546,71 @@ export const Header: React.FC<HeaderProps> = ({
                       setPlanMenuOpen(false);
                       openWalletModal();
                     }}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer"
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer"
                   >
-                    <Wallet className="w-4 h-4 text-amber-500" />
+                    <Wallet className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick('Travel Wallet', 'Portefeuille de voyage', '旅行证件与常旅客钱包')}
+                        {pick('Travel Wallet', 'Portefeuille de voyage', '旅行证件夹')}
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         {pick('PNR codes & loyalty numbers', 'Codes PNR et cartes de fidélité', '预订代码 (PNR) 与会员卡号')}
                       </div>
                     </div>
                   </button>
+
+                  <a
+                    href={lPath('/outfit-calculator/')}
+                    onClick={() => setPlanMenuOpen(false)}
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
+                  >
+                    <Shirt className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {pick('Outfit Calculator', 'Calculateur de tenues', '穿搭计算器')}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('Estimate tops, bottoms & laundry', 'Estimer vêtements et lessive', '按天数估算衣物数量')}
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={lPath('/packing-list-7-day/')}
+                    onClick={() => setPlanMenuOpen(false)}
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
+                  >
+                    <CalendarDays className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {pick('7-Day Carry-On List', 'Liste 7 jours en cabine', '7 天登机箱清单')}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('One-bag capsule blueprint', 'Garde-robe capsule 7 jours', '7 天胶囊衣橱方案')}
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={lPath('/packing-list-apps-compared/')}
+                    onClick={() => setPlanMenuOpen(false)}
+                    className="w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
+                  >
+                    <GitCompare className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {pick('Packing Apps Compared', 'Comparatif applis', '打包应用对比')}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('Compare GateReady vs others', 'GateReady face aux autres', '横向对比主流打包应用')}
+                      </div>
+                    </div>
+                  </a>
                 </div>
               )}
             </div>
 
-            {/* 2. TRAVEL TOOLS Dropdown */}
+            {/* 2. BAGGAGE Dropdown (featured tools, One Bag first) */}
             <div className="relative" ref={toolsMenuRef}>
               <button
                 type="button"
@@ -568,28 +621,29 @@ export const Header: React.FC<HeaderProps> = ({
                   setUserMenuOpen(false);
                   setSettingsOpen(false);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
+                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
                   toolsMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>{pick('TRAVEL TOOLS', 'OUTILS', '出行工具')}</span>
+                <span>{pick('Baggage', 'Bagages', '行李核查')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${toolsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
               {toolsMenuOpen && (
-                <div className="absolute left-0 mt-2 w-64 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-purple-100 dark:border-purple-900/60 p-2 z-[70] animate-in fade-in slide-in-from-top-2 duration-150">
+                <div className="absolute left-0 mt-2 w-72 rounded-2xl bg-white dark:bg-slate-900 shadow-2xl border border-slate-200 dark:border-slate-700 p-2 z-[70]">
                   <a
-                    href={lPath('/airlines/')}
+                    href={lPath('/one-bag-every-airline/')}
                     onClick={() => setToolsMenuOpen(false)}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
+                    className="w-full text-left p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-950/70 transition-colors flex items-center gap-2.5 mb-1"
                   >
-                    <Plane className="w-4 h-4 text-purple-600" />
-                    <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick('Airline Baggage Guides', 'Guides des bagages', '航司行李政策指南')}
+                    <Luggage className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
+                    <div className="min-w-0 flex-1">
+                      <div className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                        <span>{pick('One Bag, Every Airline', 'Un sac, toutes les compagnies', '一包测全球航司')}</span>
+                        <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300">{pick('New', 'Nouveau', '新')}</span>
                       </div>
-                      <div className="text-[10px] text-slate-500">
-                        {pick(`${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived)`, `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`, `${ACTIVE_AIRLINE_COUNT} 家现役航司 (+${ARCHIVED_AIRLINE_COUNT} 份归档参考)`)}
+                      <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                        {pick(`Check ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airlines`, `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée`, `测遍 ${ACTIVE_AIRLINE_COUNT} 在营 + ${ARCHIVED_AIRLINE_COUNT} 归档`)}
                       </div>
                     </div>
                   </a>
@@ -597,93 +651,137 @@ export const Header: React.FC<HeaderProps> = ({
                   <a
                     href={lPath('/baggage-fee-calculator/')}
                     onClick={() => setToolsMenuOpen(false)}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
                   >
-                    <Calculator className="w-4 h-4 text-emerald-600" />
+                    <Calculator className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick('Baggage Fee Calculator', 'Calculateur de frais', '行李费用估算器')}
+                        {pick('Baggage Fee Calculator', 'Calculateur de frais', '行李费用计算器')}
                       </div>
-                      <div className="text-[10px] text-slate-500">
-                        {pick('Calculate total checked fees', 'Estimer le coût des bagages enregistrés', '估算托运行李总费用')}
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('Estimate carry-on & checked fees', 'Estimer les frais par tarif', '估算随身与托运费用')}
                       </div>
                     </div>
                   </a>
 
                   <a
-                    href={lPath('/entry-requirements')}
+                    href={lPath('/carry-on-checker/')}
                     onClick={() => setToolsMenuOpen(false)}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
                   >
-                    <ShieldCheck className="w-4 h-4 text-sky-500" />
+                    <Luggage className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick('Carry-on & Entry Checker', 'Gabarit cabine et entrée', '登机箱尺寸与入境要求检查')}
+                        {pick('Carry-On Size Checker', 'Vérificateur cabine', '登机箱尺寸检查器')}
                       </div>
-                      <div className="text-[10px] text-slate-500">
-                        {pick('Passport validity & sizer rules', 'Validité passeport et dimensions', '护照有效期与尺寸限制核对')}
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('Overhead bin dimensions by airline', 'Dimensions des coffres', '按航司核对头顶行李架尺寸')}
                       </div>
                     </div>
                   </a>
 
                   <a
-                    href={lPath('/packing-list-7-day')}
+                    href={lPath('/personal-item-checker/')}
                     onClick={() => setToolsMenuOpen(false)}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
                   >
-                    <Luggage className="w-4 h-4 text-amber-500" />
+                    <Luggage className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick('7-Day Carry-On List', 'Liste de vérification 7 jours', '7 天随身轻装打包清单')}
+                        {pick('Personal-Item Checker', 'Article personnel', '个人物品尺寸检查器')}
                       </div>
-                      <div className="text-[10px] text-slate-500">
-                        {pick('Capsule packing & weight matrix', 'Garde-robe capsule et matrice de poids', '胶囊衣橱搭配与重量矩阵')}
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('Under-seat bag sizer comparison', 'Comparatif sous le siège', '座椅下方随身包尺寸对比')}
                       </div>
                     </div>
                   </a>
 
                   <a
-                    href={lPath('/cabin-intel')}
+                    href={lPath('/tsa-liquids-checker/')}
                     onClick={() => setToolsMenuOpen(false)}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
                   >
-                    <Plane className="w-4 h-4 text-indigo-600" />
+                    <Droplets className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
                     <div>
                       <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick('Aircraft Cabin Intel', 'Infos cabine d’avion', '客机客舱与行李架情报')}
+                        {pick('TSA & CATSA Liquids Checker', 'Liquides TSA / ACSTA', 'TSA / CATSA 液体检查器')}
                       </div>
-                      <div className="text-[10px] text-slate-500">
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('Check 100 ml / 3.4 oz limits', 'Règle 100 ml / 3,4 oz', '核查 100 ml / 3.4 oz 安检液体规定')}
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={lPath('/airlines/')}
+                    onClick={() => setToolsMenuOpen(false)}
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
+                  >
+                    <Plane className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {pick('Airline Baggage Guides', 'Guides des bagages', '航司行李政策指南')}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick(`${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airlines`, `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée`, `${ACTIVE_AIRLINE_COUNT} 家在营 + ${ARCHIVED_AIRLINE_COUNT} 归档`)}
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={lPath('/tare-weight/')}
+                    onClick={() => setToolsMenuOpen(false)}
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
+                  >
+                    <Scale className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {pick('Tare Weight Guide', 'Guide poids à vide (tare)', '行李箱皮重指南')}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                        {pick('Empty suitcase shell weights', 'Poids des valises vides', '空箱自重参考表')}
+                      </div>
+                    </div>
+                  </a>
+
+                  <a
+                    href={lPath('/cabin-intel/')}
+                    onClick={() => setToolsMenuOpen(false)}
+                    className="w-full text-left p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5"
+                  >
+                    <Plane className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                    <div>
+                      <div className="text-xs font-bold text-slate-900 dark:text-white">
+                        {pick('Aircraft Cabin Intel', 'Infos cabine d’avion', '客舱情报')}
+                      </div>
+                      <div className="text-[10px] text-slate-500 dark:text-slate-400">
                         {pick(
-                          `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`,
-                          `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`,
-                          `行李架尺寸、座椅与电源 (${CABIN_INTEL_FAMILY_COUNT} 大机型家族)`
+                          `Overhead bins & seats (${CABIN_INTEL_FAMILY_COUNT} families)`,
+                          `Coffres et sièges (${CABIN_INTEL_FAMILY_COUNT} familles)`,
+                          `行李架与座椅 (${CABIN_INTEL_FAMILY_COUNT} 机型家族)`
                         )}
-                      </div>
-                    </div>
-                  </a>
-
-                  <a
-                    href={lPath('/cash-or-card')}
-                    onClick={() => setToolsMenuOpen(false)}
-                    className="w-full text-left p-2.5 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block"
-                  >
-                    <Wallet className="w-4 h-4 text-emerald-600" />
-                    <div>
-                      <div className="text-xs font-bold text-slate-900 dark:text-white">
-                        {pick(
-                          `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
-                          `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`,
-                          `刷卡或现金指南 (${CASH_OR_CARD_COUNTRY_COUNT} 个国家/地区)`
-                        )}
-                      </div>
-                      <div className="text-[10px] text-slate-500">
-                        {pick('Cards, daily cash, tipping & DCC tips', 'Cartes, comptant, pourboires et DCC', '刷卡习惯、日常现金、小费与 DCC 避坑')}
                       </div>
                     </div>
                   </a>
                 </div>
               )}
             </div>
+
+            {/* 3. Entry & Customs direct pillar link */}
+            <a
+              href={lPath('/entry-requirements/')}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-purple-100 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              {pick('Entry & Customs', 'Entrée et douanes', '入境与海关')}
+            </a>
+
+            {/* 4. Money (Cash or Card) direct pillar link */}
+            <a
+              href={lPath('/cash-or-card/')}
+              className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-purple-100 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+            >
+              {pick('Money', 'Argent', '现金与刷卡')}
+            </a>
 
             {/* 3. WHY GATEREADY Dropdown */}
             <div className="relative" ref={whyMenuRef}>
@@ -700,7 +798,7 @@ export const Header: React.FC<HeaderProps> = ({
                   whyMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
                 }`}
               >
-                <span>{pick('WHY GATEREADY', 'POURQUOI GATEREADY', '了解 GATEREADY')}</span>
+                <span>{pick('Pricing', 'Tarifs', '定价')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${whyMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -915,8 +1013,8 @@ export const Header: React.FC<HeaderProps> = ({
                   <span className="text-[11px] font-bold leading-none truncate max-w-[85px] text-white">
                     {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, lang)}
                   </span>
-                  <span className="text-[9px] text-emerald-400 flex items-center gap-0.5 mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block animate-pulse" />
+                  <span className="text-[9px] text-emerald-400 flex items-center gap-1 mt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
                     {getCloudSyncLabel(lang)}
                   </span>
                 </div>
@@ -925,9 +1023,8 @@ export const Header: React.FC<HeaderProps> = ({
               );
             })() : authLoading ? (
               <div
-                className="h-8 sm:h-10 w-20 sm:w-36 rounded-xl bg-white/10 border border-white/15 animate-pulse"
-                aria-busy="true"
-                aria-label={pick('Checking account…', 'Vérification du compte…', '正在验证账户…')}
+                className="h-8 sm:h-10 w-16 sm:w-36 rounded-xl bg-white/10 border border-white/10"
+                aria-hidden="true"
               />
             ) : (
               /* Single Combined Guest Action: Gold Log In / Create Account Button */
@@ -1314,7 +1411,7 @@ export const Header: React.FC<HeaderProps> = ({
                 setToolsMenuOpen(false);
                 setWhyMenuOpen(false);
               }}
-              className="relative w-8 sm:w-10 h-8 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="hidden sm:flex relative w-10 h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 text-white items-center justify-center transition-colors cursor-pointer"
               aria-label={pick('Settings', 'Paramètres', '设置')}
               title={pick('Settings & Preferences', 'Paramètres et préférences', '设置与偏好')}
             >
@@ -1361,7 +1458,7 @@ export const Header: React.FC<HeaderProps> = ({
                             {pick("You're browsing as a guest", 'Mode invité actif', '当前以访客身份浏览')}
                           </p>
                           <p className="text-[10px] text-purple-700 dark:text-purple-300">
-                            {pick('Lists saved locally · Not backed up to cloud', 'Listes enregistrées localement · Non sauvegardées dans le nuage', '清单仅保存在本地 · 尚未云端备份')}
+                            {getGuestCloudSyncExplanation(lang)}
                           </p>
                         </div>
                       </div>
@@ -2681,7 +2778,7 @@ export const Header: React.FC<HeaderProps> = ({
                             {pick("You're browsing as a guest", 'Mode invité actif', '当前为访客模式')}
                           </p>
                           <p className="text-[10px] text-slate-500 dark:text-slate-400">
-                            {pick('Saved locally · Sign in for free cloud sync', 'Sauvegardé localement · Connectez-vous pour la synchro infonuagique', '已本地保存 · 登录即可免费跨设备云端同步')}
+                            {getGuestCloudSyncExplanation(lang)}
                           </p>
                         </div>
                       </div>
@@ -2864,6 +2961,79 @@ export const Header: React.FC<HeaderProps> = ({
 
                 {mobileSections.tools && (
                   <div className="p-2 space-y-1 divide-y divide-slate-100 dark:divide-slate-800/60">
+                    <a
+                      href={lPath('/one-bag-every-airline/')}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-950/70 transition-colors flex items-center gap-2.5"
+                    >
+                      <Luggage className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
+                      <div>
+                        <div className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
+                          <span>{pick('One Bag, Every Airline', 'Un sac, toutes les compagnies', '一包测全球航司')}</span>
+                          <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300">{pick('New', 'Nouveau', '新')}</span>
+                        </div>
+                        <div className="text-[10px] text-slate-600 dark:text-slate-300">
+                          {pick(`Check ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airlines`, `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée`, `测遍 ${ACTIVE_AIRLINE_COUNT} 在营 + ${ARCHIVED_AIRLINE_COUNT} 归档`)}
+                        </div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={lPath('/carry-on-checker/')}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
+                    >
+                      <Luggage className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                      <div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {pick('Carry-On Size Checker', 'Vérificateur cabine', '登机箱尺寸检查器')}
+                        </div>
+                        <div className="text-[10px] text-slate-500">{pick('Overhead bin dimensions', 'Dimensions des coffres', '头顶行李架尺寸限制')}</div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={lPath('/personal-item-checker/')}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
+                    >
+                      <Luggage className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                      <div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {pick('Personal-Item Checker', 'Article personnel', '个人物品尺寸检查器')}
+                        </div>
+                        <div className="text-[10px] text-slate-500">{pick('Under-seat bag sizer limits', 'Dimensions sous le siège', '座椅下方随身包尺寸')}</div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={lPath('/tsa-liquids-checker/')}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
+                    >
+                      <Droplets className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                      <div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {pick('TSA & CATSA Liquids Checker', 'Liquides TSA / ACSTA', 'TSA / CATSA 液体检查器')}
+                        </div>
+                        <div className="text-[10px] text-slate-500">{pick('Check 100 ml / 3.4 oz limits', 'Règle 100 ml / 3,4 oz', '核查 100 ml / 3.4 oz 液体规则')}</div>
+                      </div>
+                    </a>
+
+                    <a
+                      href={lPath('/outfit-calculator/')}
+                      onClick={() => setMobileMenuOpen(false)}
+                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
+                    >
+                      <Shirt className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
+                      <div>
+                        <div className="text-xs font-bold text-slate-900 dark:text-white">
+                          {pick('Outfit Calculator', 'Calculateur de tenues', '穿搭计算器')}
+                        </div>
+                        <div className="text-[10px] text-slate-500">{pick('Estimate outfits & laundry', 'Estimer vêtements et lessive', '估算衣物与洗衣次数')}</div>
+                      </div>
+                    </a>
+
                     <a
                       href={lPath('/airlines/')}
                       onClick={() => setMobileMenuOpen(false)}

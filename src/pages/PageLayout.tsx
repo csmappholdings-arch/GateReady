@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { Plane } from 'lucide-react';
 import { AppFooter } from '../components/AppFooter';
 import { PublicHeader } from '../components/PublicHeader';
+import { MobileBottomNav } from '../components/MobileBottomNav';
 import { StaticPageMeta } from './pageMetadata';
 import { buildStructuredDataGraph, getCanonicalUrl } from './structuredData';
 import {
@@ -157,13 +158,13 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
   }, [meta, basePath, lang]);
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col font-sans transition-colors pb-16 md:pb-0">
       <PublicHeader activePath={basePath} />
 
       {/* Hero Header for Document */}
-      <section className="w-full bg-gradient-to-b from-purple-950/15 via-purple-900/5 to-transparent border-b border-purple-100/60 dark:border-purple-950/60 py-10 sm:py-14 px-4 sm:px-6 lg:px-8">
-        <div className="max-w-4xl mx-auto text-center space-y-3">
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950/80 border border-purple-200 dark:border-purple-800 text-purple-700 dark:text-purple-300 text-[11px] font-black uppercase tracking-wider">
+      <section className="w-full bg-white dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-800 py-8 sm:py-12 px-4 sm:px-6 lg:px-8">
+        <div className="max-w-4xl mx-auto text-center space-y-2.5">
+          <div className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-300">
             <Plane className="w-3.5 h-3.5" />
             <span>
               {pick(
@@ -173,7 +174,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
               )}
             </span>
           </div>
-          <h1 className="text-2xl sm:text-4xl md:text-5xl font-black text-slate-900 dark:text-white tracking-tight">
+          <h1 className="text-2xl sm:text-4xl font-black text-slate-900 dark:text-white tracking-tight">
             {meta.heading}
           </h1>
           <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 max-w-2xl mx-auto leading-relaxed">
@@ -187,7 +188,7 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
         {fullWidthContent ? (
           children
         ) : (
-          <article className="bg-white dark:bg-slate-900 rounded-3xl border border-purple-100 dark:border-slate-800 shadow-sm p-6 sm:p-10 space-y-8 text-slate-700 dark:text-slate-300 leading-relaxed text-sm">
+          <article className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-xs p-5 sm:p-8 space-y-8 text-slate-700 dark:text-slate-300 leading-relaxed text-sm">
             {children}
           </article>
         )}
@@ -195,6 +196,9 @@ export const PageLayout: React.FC<PageLayoutProps> = ({
 
       {/* Global Footer */}
       <AppFooter />
+
+      {/* Mobile Bottom Nav */}
+      <MobileBottomNav activePath={basePath} />
     </div>
   );
 };

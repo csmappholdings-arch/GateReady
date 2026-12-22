@@ -268,8 +268,8 @@ export const CarryOnCheckerPage: React.FC = () => {
           <div
             className={`p-4 rounded-2xl border space-y-1 ${
               !isNoLimit && weightCapLbs !== null && grossLbs > weightCapLbs
-                ? 'bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-800 text-rose-950 dark:text-rose-200'
-                : 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-200 dark:border-emerald-800 text-emerald-950 dark:text-emerald-200'
+                ? 'bg-orange-50 dark:bg-orange-950/40 border-orange-200 dark:border-orange-800 text-orange-950 dark:text-orange-200'
+                : 'bg-blue-50 dark:bg-blue-950/40 border-blue-200 dark:border-blue-800 text-blue-950 dark:text-blue-200'
             }`}
           >
             <span className="text-[10px] font-bold uppercase opacity-75 block">
@@ -281,9 +281,9 @@ export const CarryOnCheckerPage: React.FC = () => {
             </span>
             <span className="font-black text-sm flex items-center gap-1.5">
               {!isNoLimit && weightCapLbs !== null && grossLbs > weightCapLbs ? (
-                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                <AlertTriangle className="w-4 h-4 text-orange-700 dark:text-orange-300 shrink-0" />
               ) : (
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+                <CheckCircle2 className="w-4 h-4 text-blue-700 dark:text-blue-300 shrink-0" />
               )}
               <span>
                 {isZh

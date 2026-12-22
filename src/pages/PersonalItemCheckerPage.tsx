@@ -537,8 +537,8 @@ export const PersonalItemCheckerPage: React.FC = () => {
 
         {/* Summary Counters */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs">
-          <div className="p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 font-bold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+          <div className="p-3 rounded-xl bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-800 text-blue-900 dark:text-blue-200 font-bold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 text-blue-700 dark:text-blue-300 shrink-0" />
             <span>
               {isZh
                 ? `符合尺寸：${counts.fits} / ${AUDITED_DIMENSION_AIRLINE_COUNT} 家已公布标准框航司`
@@ -547,8 +547,8 @@ export const PersonalItemCheckerPage: React.FC = () => {
                   : `Fits: ${counts.fits} of ${AUDITED_DIMENSION_AIRLINE_COUNT} carriers with published box sizes`}
             </span>
           </div>
-          <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200 font-bold flex items-center gap-2">
-            <XCircle className="w-4 h-4 text-rose-600 shrink-0" />
+          <div className="p-3 rounded-xl bg-orange-50 dark:bg-orange-950/40 border border-orange-200 dark:border-orange-800 text-orange-900 dark:text-orange-200 font-bold flex items-center gap-2">
+            <XCircle className="w-4 h-4 text-orange-700 dark:text-orange-300 shrink-0" />
             <span>
               {isZh
                 ? `超出限额：${counts.over} 家航司`
@@ -684,7 +684,7 @@ export const PersonalItemCheckerPage: React.FC = () => {
               placeholder={isZh ? '按航司名称筛选...' : isFr ? 'Filtrer par compagnie...' : 'Filter by airline...'}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full h-9 pl-8 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+              className="w-full h-9 pl-8 pr-3 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 placeholder:text-slate-400 dark:placeholder:text-slate-500"
             />
           </div>
         </div>
@@ -778,13 +778,13 @@ export const PersonalItemCheckerPage: React.FC = () => {
                   </td>
                   <td className="py-3 px-4 font-bold whitespace-nowrap">
                     {fit.verdict === 'FITS' && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[11px]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-blue-100 dark:bg-blue-950/70 text-blue-800 dark:text-blue-200 border border-blue-200 dark:border-blue-800 text-[11px]">
                         <CheckCircle2 className="w-3 h-3" />
                         {isZh ? '符合尺寸' : isFr ? 'Conforme' : 'Fits'}
                       </span>
                     )}
                     {fit.verdict === 'TOO_BIG' && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-rose-100 text-rose-800 text-[11px]">
+                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-orange-100 dark:bg-orange-950/70 text-orange-800 dark:text-orange-200 border border-orange-200 dark:border-orange-800 text-[11px]">
                         <XCircle className="w-3 h-3" />
                         {isZh
                           ? `超出 (+${fit.overBy} ${unit === 'IN' ? 'in' : 'cm'})`

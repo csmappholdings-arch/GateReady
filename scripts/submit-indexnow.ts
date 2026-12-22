@@ -23,7 +23,11 @@ function resolvePublicKey(): string {
   const publicDir = path.join(ROOT, 'public');
   if (fs.existsSync(publicDir)) {
     const candidates = fs.readdirSync(publicDir).filter((f) => HEX_KEY_FILE_RE.test(f)).sort();
-    for (const file of candidates) {
+    const preferred = [
+      ...candidates.filter((f) => f.startsWith('5286')),
+      ...candidates.filter((f) => !f.startsWith('5286'))
+    ];
+    for (const file of preferred) {
       const content = fs.readFileSync(path.join(publicDir, file), 'utf8').trim();
       const expected = file.replace(/\.txt$/, '');
       if (content === expected) return content;

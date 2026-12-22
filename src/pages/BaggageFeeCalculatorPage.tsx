@@ -445,13 +445,13 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
         </div>
 
         {/* Inputs Panel */}
-        <div className="p-4 sm:p-5 space-y-4 border-b border-purple-100/70 bg-purple-50/20">
+        <div className="p-4 sm:p-5 space-y-4 border-b border-purple-100/70 dark:border-slate-700 bg-purple-50/20 dark:bg-slate-900/60">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
             {/* Airline Dropdown */}
             <div>
               <label
                 htmlFor="fee-calculator-airline-select"
-                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
+                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 dark:text-purple-200 mb-1 cursor-pointer select-none"
               >
                 {isZh
                   ? `选择航空公司（${ACTIVE_AIRLINE_COUNT} 现役 · ${ARCHIVED_AIRLINE_COUNT} 归档）`
@@ -482,7 +482,7 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
                     }
                   }
                 }}
-                className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
+                className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-purple-500 dark:focus:border-purple-400 cursor-pointer shadow-2xs relative z-10 pointer-events-auto [color-scheme:light] dark:[color-scheme:dark]"
               >
                 {sortedAirlines.map((airline) => (
                   <option key={airline.airlineId} value={airline.airlineName}>
@@ -497,7 +497,7 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
             <div className="min-w-0">
               <label
                 htmlFor="fee-calculator-fare-family-select"
-                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
+                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 dark:text-purple-200 mb-1 cursor-pointer select-none"
               >
                 {isZh ? '票价等级 / 机票类别' : isFr ? 'Famille tarifaire / catégorie de billet' : 'Fare Family / Ticket Tier'}
               </label>
@@ -509,7 +509,7 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
                   setHasInteracted(true);
                   setSelectedFareFamilyId(e.target.value);
                 }}
-                className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
+                className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-purple-500 dark:focus:border-purple-400 cursor-pointer shadow-2xs relative z-10 pointer-events-auto [color-scheme:light] dark:[color-scheme:dark]"
               >
                 {airlineFareFamilies.map((fam) => (
                   <option key={fam.id} value={fam.id}>
@@ -534,7 +534,7 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
             <div className="min-w-0">
               <label
                 htmlFor="fee-calculator-region-select"
-                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 mb-1 cursor-pointer select-none"
+                className="block text-[11px] font-bold uppercase tracking-wider text-purple-950 dark:text-purple-200 mb-1 cursor-pointer select-none"
               >
                 {isZh ? '航线区域 / 行程范围' : isFr ? 'Région de la liaison / itinéraire' : 'Route Region'}
               </label>
@@ -547,7 +547,7 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
                   setSelectedRouteRegion(e.target.value as BaggageRouteRegion);
                   setRegionManuallySelected(true);
                 }}
-                className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-purple-200 bg-white text-slate-900 font-medium focus:outline-hidden focus:border-purple-500 cursor-pointer shadow-2xs relative z-10 pointer-events-auto"
+                className="w-full min-w-0 h-10 px-3 text-xs rounded-xl border border-purple-200 dark:border-slate-600 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 font-medium focus:outline-hidden focus:border-purple-500 dark:focus:border-purple-400 cursor-pointer shadow-2xs relative z-10 pointer-events-auto [color-scheme:light] dark:[color-scheme:dark]"
               >
                 {ALL_CALCULATOR_REGIONS.map((reg) => (
                   <option key={reg} value={reg}>
