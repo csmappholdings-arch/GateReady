@@ -363,7 +363,7 @@ export const DepartureReadinessShowcasePanel: React.FC<{
             <span className="text-base font-black text-purple-700 dark:text-purple-300">
               {readiness.totalScore}
             </span>
-            <span className="text-[11px] font-semibold text-slate-400"> / 100 {isZh ? '分' : 'pts'}</span>
+            <span className="text-[11px] font-semibold text-slate-400">/100 {isZh ? '分' : 'pts'}</span>
           </div>
         </div>
 

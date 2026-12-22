@@ -89,8 +89,8 @@ export const PublicHeader: React.FC<PublicHeaderProps> = ({ activePath, rightAct
   const [mobileExpanded, setMobileExpanded] = useState<Record<NavPillarId, boolean>>({
     baggage: true,
     entry: true,
-    money: false,
-    plan: false
+    money: true,
+    plan: true
   });
   const [cachedSignedIn, setCachedSignedIn] = useState(false);
   const navRef = useRef<HTMLDivElement>(null);

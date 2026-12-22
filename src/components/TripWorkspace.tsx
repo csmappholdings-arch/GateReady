@@ -6,6 +6,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { calculateTravelReadinessScore } from '../utils/readinessScore';
 import { getDaysUntilDeparture } from '../utils/countdown';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
+import { localizeFareLabel, localizeSampleTripName } from '../i18n/fareLabel';
 import { 
   ArrowLeft, 
   Luggage, 
@@ -293,30 +294,30 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
       </div>
 
       {/* Trip Header Banner */}
-      <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-purple-800/40">
+      <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-200 dark:border-slate-800">
         <div className="space-y-1.5 max-w-xl">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="w-7 h-7 rounded-xl bg-purple-500/30 text-purple-200 flex items-center justify-center">
+            <span className="w-7 h-7 rounded-xl bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 flex items-center justify-center">
               {getModeIcon(trip.travelType)}
             </span>
-            <span className="text-xs font-black uppercase tracking-wider text-purple-300">
-              {trip.companyName} {isFlight && trip.flightNumber ? `· ${trip.flightNumber}` : ''} {isFlight && trip.fareFamily ? `· ${trip.fareFamily}` : ''}
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+              {trip.companyName} {isFlight && trip.flightNumber ? `· ${trip.flightNumber}` : ''} {isFlight && trip.fareFamily ? `· ${localizeFareLabel(trip.fareFamily, lang)}` : ''}
             </span>
             {trip.seatClassOrCarSize && (
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-white/10 text-purple-200">
-                {trip.seatClassOrCarSize}
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+                {localizeFareLabel(trip.seatClassOrCarSize, lang)}
               </span>
             )}
           </div>
 
-          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-white tracking-tight">
-            {formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity), lang) || pick('Departure', 'Départ', '出发地')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity), lang) || trip.name}
+          <h1 className="text-xl sm:text-2xl lg:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
+            {formatLocalizedLocation(cleanDuplicateCitySuffix(trip.originCity), lang) || pick('Departure', 'Départ', '出发地')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(trip.destinationCity), lang) || localizeSampleTripName(trip.name, trip.isDemo, lang)}
           </h1>
 
-          <div className="flex items-center gap-3 text-xs text-purple-200 flex-wrap pt-0.5">
+          <div className="flex items-center gap-3 text-xs text-slate-600 dark:text-slate-300 flex-wrap pt-0.5">
             {trip.departureDate && (
               <span className="flex items-center gap-1">
-                <Calendar className="w-3.5 h-3.5 text-purple-300" />
+                <Calendar className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
                 {pick('Departure:', 'Départ :', '出发：')} <strong>{trip.departureDate}</strong> {trip.departureTime ? `${pick('at', 'à', '')} ${trip.departureTime}`.trim() : ''}
               </span>
             )}
@@ -330,27 +331,27 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
 
         {/* Readiness Badge & Countdown Indicator */}
         <div className="flex items-center gap-3 shrink-0 self-start md:self-center">
-          <div className="p-3.5 px-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-right space-y-1">
+          <div className="p-3.5 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-right space-y-1">
             <div className="flex items-center gap-2 justify-end">
-              <span className="text-[10px] font-black uppercase tracking-wider text-purple-200">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                 {pick('Readiness Score', 'Indice de préparation', '准备就绪评分')}
               </span>
-              <span className={`text-[10px] font-black uppercase px-2 py-0.2 rounded-md ${score.statusColor}`}>
+              <span className={`text-[10px] font-black uppercase px-2 py-0.5 rounded-md ${score.statusColor}`}>
                 {score.statusLabel}
               </span>
             </div>
-            <div className="flex items-baseline gap-1.5 justify-end">
-              <span className="text-2xl font-black text-white">{score.totalScore}</span>
-              <span className="text-xs text-purple-200">/ 100</span>
+            <div className="flex items-baseline gap-1 justify-end tabular-nums">
+              <span className="text-2xl font-black text-slate-900 dark:text-white">{score.totalScore}</span>
+              <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">/100 {pick('pts', 'pts', '分')}</span>
             </div>
           </div>
 
           {daysRemaining !== null && (
-            <div className="p-3.5 px-4 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 text-center space-y-0.5 min-w-[90px]">
-              <p className="text-[10px] font-black uppercase tracking-wider text-amber-300">
+            <div className="p-3.5 px-4 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 text-center space-y-0.5 min-w-[90px]">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-purple-700 dark:text-purple-400">
                 {pick('Departure', 'Départ', '距出发')}
               </p>
-              <p className="text-xl font-black text-white">
+              <p className="text-xl font-black text-slate-900 dark:text-white">
                 {daysRemaining <= 0 ? pick('TODAY', 'AUJ.', '今天') : `${daysRemaining}${pick('d', ' j', ' 天')}`}
               </p>
             </div>
@@ -476,8 +477,8 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 <span className="text-xs font-black uppercase tracking-wider text-purple-600 dark:text-purple-400">
                   {pick('Departure Readiness Audit', 'Vérification de préparation au départ', '出发前准备评估')}
                 </span>
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white">
-                  {pick('Travel Readiness Score:', 'Indice de préparation :', '行程准备度评分：')} {score.totalScore} / 100
+                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white tabular-nums">
+                  {pick('Travel Readiness Score:', 'Indice de préparation :', '行程准备度评分：')} {score.totalScore}/100 {pick('pts', 'pts', '分')}
                 </h3>
                 <p className="text-xs text-slate-500">
                   {pick(
@@ -492,9 +493,9 @@ export const TripWorkspace: React.FC<TripWorkspaceProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab(score.recommendedNextActions[0].targetTab)}
-                  className="h-9 px-4 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs flex items-center gap-1.5 shadow-sm active:scale-95 transition-all cursor-pointer shrink-0"
+                  className="h-9 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs active:scale-95 transition-colors cursor-pointer shrink-0"
                 >
-                  <Sparkles className="w-4 h-4 text-amber-300" />
+                  <Sparkles className="w-4 h-4 text-purple-100" />
                   <span>{pick('Improve My Travel Readiness', 'Améliorer ma préparation', '提升出行准备度')}</span>
                 </button>
               )}

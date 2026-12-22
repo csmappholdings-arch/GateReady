@@ -30,6 +30,7 @@ import { useLanguage } from '../i18n/LanguageContext';
 import { localizeAllowanceLimit, localizeCarCapacities, getModeLabelFr } from '../i18n/appFr';
 import { getModeLabelZh } from '../i18n/appZh';
 import { localizeFareFamily } from '../i18n/airlinesFr';
+import { localizeFareLabel } from '../i18n/fareLabel';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import { getAirlineFareFamilies } from '../data/airlineFareFamilies';
 import { deriveRouteRegionFromTrip, getRouteRegionShortLabel } from '../data/routeRegions';
@@ -651,7 +652,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
                 : null;
               const localizedFamName = matchedFamily
                 ? localizeFareFamily(matchedFamily, trip.companyName || '', lang).name
-                : trip.seatClassOrCarSize;
+                : localizeFareLabel(trip.seatClassOrCarSize || trip.fareFamily, lang);
               const pillText = [
                 localizedFamName,
                 tripRegion ? getRouteRegionShortLabel(tripRegion, lang) : null
@@ -665,7 +666,7 @@ export const AllowancesScreen: React.FC<AllowancesScreenProps> = ({ trip }) => {
           ) : (
             trip.seatClassOrCarSize && (
               <span className="text-xs font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-950/60 px-2.5 py-1 rounded-lg">
-                {trip.seatClassOrCarSize}
+                {localizeFareLabel(trip.seatClassOrCarSize, lang)}
               </span>
             )
           )}

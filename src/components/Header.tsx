@@ -275,8 +275,8 @@ export const Header: React.FC<HeaderProps> = ({
     settings: boolean;
   }>({
     baggage: true,
-    entry: false,
-    money: false,
+    entry: true,
+    money: true,
     plan: true,
     why: false,
     settings: false

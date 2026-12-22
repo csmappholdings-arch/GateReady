@@ -295,7 +295,7 @@ const ShowcaseArchitecturalFallback: React.FC<{
             </div>
             <div className="px-3.5 py-2 rounded-xl bg-slate-950/60 border border-white/15 text-right shrink-0">
               <div className="text-[10px] text-purple-200 uppercase font-bold">{isZh ? '准备度' : isFr ? 'Préparation' : 'Readiness'}</div>
-              <div className="text-xl font-black text-emerald-400 tabular-nums">85 / 100</div>
+              <div className="text-xl font-black text-emerald-400 tabular-nums">85/100 {isZh ? '分' : 'pts'}</div>
             </div>
           </div>
 

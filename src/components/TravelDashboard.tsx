@@ -63,6 +63,7 @@ import { computeDepartureCountdown } from '../utils/countdown';
 import { trackEvent } from '../utils/analytics';
 import { cleanDuplicateCitySuffix, formatLocalizedLocation } from '../data/transitStationsData';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
+import { localizeFareLabel, localizeSampleTripName } from '../i18n/fareLabel';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 import {
@@ -588,14 +589,14 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
       )}
       
       {/* ================= 1. WELCOME SECTION ================= */}
-      <div className="p-6 sm:p-8 rounded-3xl bg-gradient-to-r from-purple-900 via-indigo-900 to-slate-900 text-white shadow-xl relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6 border border-purple-800/40">
+      <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-xs relative overflow-hidden flex flex-col md:flex-row md:items-center justify-between gap-6 border border-slate-200 dark:border-slate-800">
         <div className="space-y-3 max-w-2xl relative z-10">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md text-[11px] font-bold text-purple-200 border border-white/15">
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-[11px] font-bold text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700">
+            <Sparkles className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" />
             <span>{pick('Travel Command Center', 'Centre de commande voyage', '出行指挥中心')}</span>
           </div>
 
-          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-white leading-tight">
+          <h1 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-slate-900 dark:text-white leading-tight">
             {authLoading
               ? pick(
                   'Your GateReady Travel Command Center',
@@ -615,7 +616,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 )}
           </h1>
 
-          <p className="text-sm sm:text-base text-purple-100/90 font-medium leading-relaxed">
+          <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 font-medium leading-relaxed">
             {pick(
               "Let's get your next trip ready. Track baggage limits, deduct empty suitcase tare weight, and monitor departure readiness.",
               'Préparez votre prochain voyage. Suivez les limites de bagages, déduisez le poids à vide (tare) des valises et vérifiez votre état de préparation.',
@@ -623,31 +624,31 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             )}
           </p>
 
-          <div className="pt-2 flex items-center gap-3 flex-wrap">
+          <div className="pt-2 flex items-center gap-2.5 flex-wrap">
             <button
               type="button"
               onClick={onOpenNewTripModal}
-              className="h-10 px-4 rounded-xl bg-gradient-to-r from-amber-400 to-amber-500 hover:from-amber-300 hover:to-amber-400 text-purple-950 font-black text-xs sm:text-sm flex items-center gap-2 shadow-md shadow-amber-500/20 active:scale-95 transition-all cursor-pointer"
+              className="h-10 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs sm:text-sm flex items-center gap-2 shadow-xs active:scale-95 transition-colors cursor-pointer"
             >
-              <Plus className="w-4 h-4 stroke-[3]" />
+              <Plus className="w-4 h-4 stroke-[2.5]" />
               <span>{pick('Create My Next Trip', 'Créer mon prochain voyage', '创建下一个行程')}</span>
             </button>
 
             <button
               type="button"
               onClick={onOpenLuggageLibrary}
-              className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer border border-white/20"
+              className="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
             >
-              <Luggage className="w-4 h-4 text-purple-200" />
+              <Luggage className="w-4 h-4 text-slate-600 dark:text-slate-300" />
               <span>{pick('Luggage Library', 'Bibliothèque de bagages', '行李箱库')}</span>
             </button>
 
             <button
               type="button"
               onClick={() => setShowPersonalItemsModal(true)}
-              className="h-10 px-4 rounded-xl bg-white/15 hover:bg-white/25 text-white font-bold text-xs sm:text-sm flex items-center gap-2 backdrop-blur-md transition-colors cursor-pointer border border-white/20"
+              className="h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 font-bold text-xs sm:text-sm flex items-center gap-2 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700"
             >
-              <Scale className="w-4 h-4 text-purple-200" />
+              <Scale className="w-4 h-4 text-slate-600 dark:text-slate-300" />
               <span>{pick('My items', 'Mes articles', '我的物品')}</span>
             </button>
 
@@ -655,7 +656,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               <button
                 type="button"
                 onClick={onOpenOnboarding}
-                className="h-10 px-3.5 rounded-xl text-purple-200 hover:text-white hover:bg-white/10 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="h-10 px-3.5 rounded-xl text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 font-semibold text-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               >
                 <HelpCircle className="w-3.5 h-3.5" />
                 <span>{pick('Onboarding Guide', 'Guide de démarrage', '新手引导')}</span>
@@ -667,7 +668,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 type="button"
                 onClick={handleClearDemo}
                 disabled={clearingDemo}
-                className="h-10 px-3.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 text-rose-200 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-rose-400/30"
+                className="h-10 px-3.5 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-950/80 text-rose-700 dark:text-rose-300 font-bold text-xs flex items-center gap-1.5 transition-colors cursor-pointer border border-rose-200 dark:border-rose-800"
                 title={pick('Remove sample demo trip and demo suitcases', 'Supprimer le voyage exemple et les valises de démonstration', '移除示例行程与演示行李箱')}
               >
                 <RotateCcw className={`w-3.5 h-3.5 ${clearingDemo ? 'animate-spin' : ''}`} />
@@ -679,21 +680,21 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
 
         {/* Highlight Widget: Next Flight Readiness (owned or shared) or Empty State */}
         {heroTrip && heroScore ? (
-          <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shrink-0 w-full md:w-80 space-y-3 relative z-10">
-            <div className="flex items-center justify-between text-xs">
-              <span className="font-black uppercase tracking-wider text-purple-200 text-[10px] flex items-center gap-1.5">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 shrink-0 w-full md:w-80 space-y-3 relative z-10">
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="font-bold uppercase tracking-wider text-slate-600 dark:text-slate-300 text-[10px] flex items-center gap-1.5">
                 <span>
                   {heroIsShared
                     ? pick('Shared Trip', 'Voyage partagé', '共享行程')
                     : pick('Next Departure', 'Prochain départ', '即将出发')}
                 </span>
                 {heroTrip.isDemo && (
-                  <span className="px-1.5 py-0.2 rounded bg-amber-400 text-purple-950 font-black text-[9px]">
+                  <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[9px]">
                     {pick('DEMO', 'DÉMO', '示例')}
                   </span>
                 )}
                 {heroIsShared && (
-                  <span className="px-1.5 py-0.2 rounded bg-emerald-400 text-emerald-950 font-black text-[9px]">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-200 font-bold text-[9px]">
                     {pick('SHARED', 'PARTAGÉ', '已共享')}
                   </span>
                 )}
@@ -703,28 +704,38 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               </span>
             </div>
 
-            <div className="flex items-baseline gap-2">
-              <span className="text-4xl font-black text-white">
+            <div className="flex items-baseline gap-1 tabular-nums">
+              <span className="text-4xl font-black text-slate-900 dark:text-white">
                 {heroScore.totalScore}
               </span>
-              <span className="text-sm font-semibold text-purple-200">{pick('/ 100 pts', '/ 100 pts', '/ 100 分')}</span>
+              <span className="text-sm font-semibold text-slate-500 dark:text-slate-400">
+                /100 {pick('pts', 'pts', '分')}
+              </span>
             </div>
 
-            <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">
-              <div 
+            <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
+              <div
                 className={`h-full transition-all duration-500 rounded-full ${
-                  heroScore.totalScore >= 80 ? 'bg-emerald-400' : 'bg-amber-400'
+                  heroScore.totalScore >= 95
+                    ? 'bg-blue-600'
+                    : heroScore.totalScore >= 80
+                      ? 'bg-purple-700'
+                      : heroScore.totalScore >= 50
+                        ? 'bg-amber-500'
+                        : 'bg-orange-500'
                 }`}
                 style={{ width: `${heroScore.totalScore}%` }}
               />
             </div>
 
-            <div className="text-[11px] text-purple-100 flex items-center justify-between">
-              <span className="truncate">{formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.originCity), lang) || pick('Origin', 'Départ', '出发地')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.destinationCity), lang) || heroTrip.name}</span>
+            <div className="text-[11px] text-slate-600 dark:text-slate-300 flex items-center justify-between">
+              <span className="truncate">
+                {formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.originCity), lang) || pick('Origin', 'Départ', '出发地')} → {formatLocalizedLocation(cleanDuplicateCitySuffix(heroTrip.destinationCity), lang) || localizeSampleTripName(heroTrip.name, heroTrip.isDemo, lang)}
+              </span>
               <button
                 type="button"
                 onClick={() => onOpenTripWorkspace(heroTrip, 'Overview')}
-                className="font-bold text-amber-300 hover:underline flex items-center gap-1 shrink-0 ml-2 cursor-pointer"
+                className="font-bold text-purple-700 dark:text-purple-300 hover:underline flex items-center gap-1 shrink-0 ml-2 cursor-pointer"
               >
                 <span>{pick('Manage', 'Gérer', '管理')}</span>
                 <ChevronRight className="w-3.5 h-3.5" />
@@ -732,10 +743,10 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             </div>
           </div>
         ) : (
-          <div className="p-5 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 shrink-0 w-full md:w-80 space-y-3 text-center relative z-10">
-            <Compass className="w-8 h-8 text-amber-300 mx-auto" />
-            <div className="text-xs font-bold text-white">{pick('No Upcoming Trips Planned', 'Aucun voyage à venir', '暂无即将出发的行程')}</div>
-            <p className="text-[11px] text-purple-200">
+          <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 shrink-0 w-full md:w-80 space-y-3 text-center relative z-10">
+            <Compass className="w-8 h-8 text-purple-700 dark:text-purple-400 mx-auto" />
+            <div className="text-xs font-bold text-slate-900 dark:text-white">{pick('No Upcoming Trips Planned', 'Aucun voyage à venir', '暂无即将出发的行程')}</div>
+            <p className="text-[11px] text-slate-600 dark:text-slate-300">
               {pick(
                 'Create your first trip to unlock baggage fee calculations and packing checklists.',
                 'Créez votre premier voyage pour calculer les frais de bagages et préparer vos listes.',
@@ -745,9 +756,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
             <button
               type="button"
               onClick={onOpenNewTripModal}
-              className="w-full h-8 rounded-lg bg-amber-400 hover:bg-amber-300 text-purple-950 font-black text-xs flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+              className="w-full h-9 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center justify-center gap-1 shadow-xs cursor-pointer transition-colors"
             >
-              <Plus className="w-3.5 h-3.5 stroke-[3]" />
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
               <span>{pick('Create My First Trip', 'Créer mon premier voyage', '创建第一个行程')}</span>
             </button>
           </div>
@@ -855,7 +866,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                       }
                     );
                   }}
-                  className="h-9 px-4 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-md shadow-purple-600/20 active:scale-95 transition-all cursor-pointer"
+                  className="h-9 px-4 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs flex items-center gap-1.5 shadow-xs active:scale-95 transition-colors cursor-pointer"
                 >
                   <Crown className="w-3.5 h-3.5 text-amber-300" />
                   <span>
@@ -944,7 +955,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                 {pick(
                   `Calculate carry-on and checked luggage fees across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived guide) by fare family (Basic Economy, Standard, Flex).`,
                   `Calculez les frais de bagages de cabine et enregistrés pour ${ACTIVE_AIRLINE_COUNT} compagnies aériennes actives (+${ARCHIVED_AIRLINE_COUNT} fiche archivée) selon votre classe tarifaire.`,
-                  `按舱位票价类型（如 Basic Economy、Standard、Flex）估算 ${ACTIVE_AIRLINE_COUNT} 家现役航司（另含 ${ARCHIVED_AIRLINE_COUNT} 份归档参考指南）的随身及托运行李费用。`
+                  `按舱位票价类型（如基础经济舱、标准经济舱、灵活经济舱）估算 ${ACTIVE_AIRLINE_COUNT} 家现役航司（另含 ${ARCHIVED_AIRLINE_COUNT} 份归档参考指南）的随身及托运行李费用。`
                 )}
               </p>
             </div>
@@ -1324,8 +1335,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               : pick('No items added yet', 'Aucun article ajouté', '暂未添加物品')}
                           </span>
                         </span>
-                        <span className="font-black text-slate-900 dark:text-white">
-                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100
+                        <span className="font-black text-slate-900 dark:text-white tabular-nums">
+                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100 {pick('pts', 'pts', '分')}
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -1528,7 +1539,9 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               originLabel && destLabel
                                 ? `${originLabel} → ${destLabel}`
                                 : destLabel || originLabel || '';
-                            const cardTitle = trip.name?.trim() || routeText || pick('Untitled Trip', 'Voyage sans titre', '未命名行程');
+                            const localizedTitle = localizeSampleTripName(trip.name?.trim(), trip.isDemo, lang);
+                            const cardTitle = localizedTitle || routeText || pick('Untitled Trip', 'Voyage sans titre', '未命名行程');
+                            const localizedFare = localizeFareLabel(trip.fareFamily, lang);
                             return (
                               <>
                                 <div className="flex items-center gap-2">
@@ -1536,19 +1549,19 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                                     {cardTitle}
                                   </h3>
                                   {trip.isDemo && (
-                                    <span className="px-1.5 py-0.2 rounded bg-amber-400 text-purple-950 font-black text-[9px] shrink-0">
+                                    <span className="px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-bold text-[9px] shrink-0">
                                       {pick('Sample trip', 'Voyage exemple', '示例行程')}
                                     </span>
                                   )}
                                 </div>
                                 <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 mt-0.5">
-                                  {routeText && trip.name?.trim() && (
+                                  {routeText && localizedTitle && (
                                     <span className="font-medium text-slate-600 dark:text-slate-300">{routeText}</span>
                                   )}
-                                  {routeText && trip.name?.trim() && trip.companyName && <span>·</span>}
+                                  {routeText && localizedTitle && trip.companyName && <span>·</span>}
                                   <span className="font-semibold text-purple-700 dark:text-purple-400">{trip.companyName}</span>
                                   {(!trip.travelType || trip.travelType === 'PLANE') && trip.flightNumber && <span>· {trip.flightNumber}</span>}
-                                  {(!trip.travelType || trip.travelType === 'PLANE') && trip.fareFamily && <span>· {trip.fareFamily}</span>}
+                                  {(!trip.travelType || trip.travelType === 'PLANE') && localizedFare && <span>· {localizedFare}</span>}
                                 </div>
                               </>
                             );
@@ -1562,7 +1575,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                           isToday 
                             ? 'bg-rose-500 text-white' 
                             : isTomorrow 
-                              ? 'bg-amber-500 text-purple-950 font-black' 
+                              ? 'bg-amber-100 dark:bg-amber-950 text-amber-900 dark:text-amber-100 border border-amber-300 dark:border-amber-700' 
                               : daysRemaining <= 7
                                 ? 'bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-200'
                                 : 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300'
@@ -1596,8 +1609,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               : pick('No items added yet', 'Aucun article ajouté', '暂未添加物品')}
                           </span>
                         </span>
-                        <span className="font-black text-slate-900 dark:text-white">
-                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100
+                        <span className="font-black text-slate-900 dark:text-white tabular-nums">
+                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100 {pick('pts', 'pts', '分')}
                         </span>
                       </div>
 
@@ -1797,8 +1810,8 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
                               : pick('No items added yet', 'Aucun article ajouté', '暂未添加物品')}
                           </span>
                         </span>
-                        <span className="font-black text-slate-900 dark:text-white">
-                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100
+                        <span className="font-black text-slate-900 dark:text-white tabular-nums">
+                          {pick('Score:', 'Indice :', '评分：')} {score.totalScore}/100 {pick('pts', 'pts', '分')}
                         </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">
@@ -1870,11 +1883,14 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               <h3 className="font-black text-sm sm:text-base text-slate-900 dark:text-white flex items-center gap-2">
                 <Flame className="w-4 h-4 text-amber-500 fill-amber-500" />
                 <span>
-                  {pick(
-                    `Recommended Next Actions for ${primaryTrip.name}`,
-                    `Prochaines actions recommandées pour ${primaryTrip.name}`,
-                    `“${primaryTrip.name}”的推荐下一步操作`
-                  )}
+                  {(() => {
+                    const primaryName = localizeSampleTripName(primaryTrip.name, primaryTrip.isDemo, lang);
+                    return pick(
+                      `Recommended Next Actions for ${primaryName}`,
+                      `Prochaines actions recommandées pour ${primaryName}`,
+                      `“${primaryName}”的推荐下一步操作`
+                    );
+                  })()}
                 </span>
               </h3>
               <p className="text-xs text-slate-500">

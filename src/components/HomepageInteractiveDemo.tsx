@@ -278,7 +278,7 @@ export const HomepageInteractiveDemo: React.FC<HomepageInteractiveDemoProps> = (
             <div className="px-3 py-1.5 rounded-xl bg-white/10 border border-white/15 text-xs font-bold tabular-nums flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
               <span>
-                {isZh ? `出发准备度：${readiness.totalScore}/100` : isFr ? `Préparation : ${readiness.totalScore}/100` : `Readiness: ${readiness.totalScore}/100`}
+                {isZh ? `出发准备度：${readiness.totalScore}/100 分` : isFr ? `Préparation : ${readiness.totalScore}/100 pts` : `Readiness: ${readiness.totalScore}/100 pts`}
               </span>
             </div>
             <button
