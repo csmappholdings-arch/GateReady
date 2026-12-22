@@ -18,7 +18,6 @@ import {
   decodeBagQueryParams,
   encodeBagQueryParams,
   evaluateBagAgainstAirline,
-  getAuditedDimensionCountForType,
   inToCm,
   kgToLb,
   lbToKg,
@@ -365,7 +364,16 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
     return { fits, caveat, over, notAudited };
   }, [allVerdicts]);
 
-  const dimAuditCounts = useMemo(() => getAuditedDimensionCountForType(bagType), [bagType]);
+  const dimAuditCounts = useMemo(() => {
+    let audited = 0;
+    let unverified = 0;
+    for (const e of ONE_BAG_AIRLINE_ENTRIES) {
+      if (e.isArchived) continue;
+      if (e.specs[bagType].dimensionMode === 'NONE') unverified++;
+      else audited++;
+    }
+    return { audited, unverified };
+  }, [bagType]);
 
   const filteredVerdicts = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
@@ -870,10 +878,10 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
           <Info className="w-4 h-4 text-purple-600 dark:text-purple-400 shrink-0 mt-0.5" />
           <span>
             {isZh
-              ? `当前「${BAG_TYPE_META[bagType].labelZh}」类型共 ${dimAuditCounts.audited} 条有已核查尺寸记录，${dimAuditCounts.unverified} 条无公开尺寸（不作猜测，直接提示查看航司指南）。Spirit Airlines（已于 2026 年 5 月停运）标记为已归档。总覆盖：${ONE_BAG_ACTIVE_COUNT} 家在营 + ${ONE_BAG_ARCHIVED_COUNT} 份已归档。`
+              ? `当前「${BAG_TYPE_META[bagType].labelZh}」类型共 ${dimAuditCounts.audited} 家在营航司有已核查尺寸，${dimAuditCounts.unverified} 家无公开尺寸（不作猜测，直接提示查看航司指南）。Spirit Airlines（已于 2026 年 5 月停运）标记为已归档。总覆盖：${ONE_BAG_ACTIVE_COUNT} 家在营 + ${ONE_BAG_ARCHIVED_COUNT} 份已归档。`
               : isFr
-                ? `Pour « ${BAG_TYPE_META[bagType].labelFr} » : ${dimAuditCounts.audited} entrées disposent de dimensions vérifiées et ${dimAuditCounts.unverified} n’ont pas de dimensions publiées vérifiées (aucune estimation inventée). Spirit Airlines est archivée (cessation en mai 2026). Couverture totale : ${ONE_BAG_ACTIVE_COUNT} actives + ${ONE_BAG_ARCHIVED_COUNT} archivée.`
-                : `For ${BAG_TYPE_META[bagType].labelEn}: ${dimAuditCounts.audited} entries have audited dimension limits and ${dimAuditCounts.unverified} have no audited dimensions on file (never guessed — see airline guide directly). Spirit Airlines is labelled archived (ceased May 2, 2026). Total coverage: ${ONE_BAG_ACTIVE_COUNT} active + ${ONE_BAG_ARCHIVED_COUNT} archived.`}
+                ? `Pour « ${BAG_TYPE_META[bagType].labelFr} » : ${dimAuditCounts.audited} compagnies actives disposent de dimensions vérifiées et ${dimAuditCounts.unverified} n’ont pas de dimensions publiées vérifiées (aucune estimation inventée). Spirit Airlines est archivée (cessation en mai 2026). Couverture totale : ${ONE_BAG_ACTIVE_COUNT} actives + ${ONE_BAG_ARCHIVED_COUNT} archivée.`
+                : `For ${BAG_TYPE_META[bagType].labelEn}: ${dimAuditCounts.audited} active airlines have audited dimension limits and ${dimAuditCounts.unverified} have no audited dimensions on file (never guessed — see airline guide directly). Spirit Airlines is labelled archived (ceased May 2, 2026). Total coverage: ${ONE_BAG_ACTIVE_COUNT} active + ${ONE_BAG_ARCHIVED_COUNT} archived.`}
           </span>
         </div>
 

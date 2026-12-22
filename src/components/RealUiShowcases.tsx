@@ -363,7 +363,7 @@ export const DepartureReadinessShowcasePanel: React.FC<{
             <span className="text-base font-black text-purple-700 dark:text-purple-300">
               {readiness.totalScore}
             </span>
-            <span className="text-[11px] font-semibold text-slate-400"> / 100</span>
+            <span className="text-[11px] font-semibold text-slate-400"> / 100 {isZh ? '分' : 'pts'}</span>
           </div>
         </div>
 
@@ -373,7 +373,7 @@ export const DepartureReadinessShowcasePanel: React.FC<{
               <div className="flex items-center justify-between text-[11px]">
                 <span className="font-semibold text-slate-700 dark:text-slate-200 truncate">{cat.label}</span>
                 <span className="font-bold text-slate-600 dark:text-slate-300 tabular-nums shrink-0">
-                  {cat.score}/{cat.max} pts
+                  {cat.score}/{cat.max} {isZh ? '分' : 'pts'}
                 </span>
               </div>
               <div className="h-1.5 w-full rounded-full bg-slate-200 dark:bg-slate-700 overflow-hidden">

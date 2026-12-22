@@ -3,8 +3,7 @@ import {
   ONE_BAG_ACTIVE_COUNT,
   ONE_BAG_AIRLINE_ENTRIES,
   ONE_BAG_ARCHIVED_COUNT,
-  ONE_BAG_SOURCE_URL_COUNT,
-  getAuditedDimensionCountForType
+  ONE_BAG_SOURCE_URL_COUNT
 } from '../utils/oneBagChecker';
 import {
   ONE_BAG_FAQS_EN,
@@ -16,9 +15,19 @@ export function getOneBagEveryAirlineHtml(lang: AppLang = 'en-CA'): string {
   const isFr = lang === 'fr-CA';
   const isZh = lang === 'zh-Hans';
   const faqs = isZh ? ONE_BAG_FAQS_ZH : isFr ? ONE_BAG_FAQS_FR : ONE_BAG_FAQS_EN;
-  const personalAudit = getAuditedDimensionCountForType('PERSONAL');
-  const carryAudit = getAuditedDimensionCountForType('CARRY_ON');
-  const checkedAudit = getAuditedDimensionCountForType('CHECKED');
+  const countActiveAudit = (bagType: 'PERSONAL' | 'CARRY_ON' | 'CHECKED') => {
+    let audited = 0;
+    let unverified = 0;
+    for (const e of ONE_BAG_AIRLINE_ENTRIES) {
+      if (e.isArchived) continue;
+      if (e.specs[bagType].dimensionMode === 'NONE') unverified++;
+      else audited++;
+    }
+    return { audited, unverified };
+  };
+  const personalAudit = countActiveAudit('PERSONAL');
+  const carryAudit = countActiveAudit('CARRY_ON');
+  const checkedAudit = countActiveAudit('CHECKED');
 
   const rowsHtml = ONE_BAG_AIRLINE_ENTRIES.map((e) => {
     const c = e.specs.CARRY_ON;

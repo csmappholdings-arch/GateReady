@@ -116,10 +116,10 @@ export const HowItWorksPage: React.FC = () => {
               </h3>
               <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
                 {isZh
-                  ? `选择出行方式（飞机、自驾、火车、邮轮或长途巴士）。若为乘机出行，可从 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司（+${ARCHIVED_AIRLINE_COUNT} 份历史归档参考，共 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份政策条目）及票价类型（如 Basic Economy 与 Standard）中选取。GateReady 会自动加载公布的行李测量框尺寸与限重标准。`
+                  ? `选择出行方式（飞机、自驾、火车、邮轮或长途巴士）。若为乘机出行，可从 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档参考及票价类型（如 Basic Economy 与 Standard）中选取。GateReady 会自动加载公布的行李测量框尺寸与限重标准。`
                   : isFr
-                    ? `Sélectionnez votre mode (Avion, Voiture, Train, Croisière ou Autobus). En avion, choisissez parmi ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} guide archivé, soit ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques) et votre famille tarifaire (ex. Base vs Standard). GateReady charge automatiquement les gabarits de cabine et les franchises de poids.`
-                    : `Choose your travel mode (Flight, Road Trip, Train, Cruise, or Bus). For flights, select from ${ACTIVE_AIRLINE_COUNT} active global airlines (+${ARCHIVED_AIRLINE_COUNT} archived historical guide, ${TOTAL_AIRLINE_POLICY_ENTRIES} policy entries total) and your booked fare family (e.g. Basic Economy vs Standard). GateReady automatically loads published carry-on dimensions and checked baggage weight limits.`}
+                    ? `Sélectionnez votre mode (Avion, Voiture, Train, Croisière ou Autobus). En avion, choisissez parmi ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} guide archivé et votre famille tarifaire (ex. Base vs Standard). GateReady charge automatiquement les gabarits de cabine et les franchises de poids.`
+                    : `Choose your travel mode (Flight, Road Trip, Train, Cruise, or Bus). For flights, select from ${ACTIVE_AIRLINE_COUNT} active global airlines + ${ARCHIVED_AIRLINE_COUNT} archived historical guide and your booked fare family (e.g. Basic Economy vs Standard). GateReady automatically loads published carry-on dimensions and checked baggage weight limits.`}
               </p>
             </div>
           </div>

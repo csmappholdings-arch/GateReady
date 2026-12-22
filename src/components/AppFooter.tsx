@@ -9,9 +9,9 @@ import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import {
   ACTIVE_AIRLINE_COUNT,
-  ARCHIVED_AIRLINE_COUNT,
-  TOTAL_AIRLINE_POLICY_ENTRIES
+  ARCHIVED_AIRLINE_COUNT
 } from '../data/airlineGuidesData';
+import { NAV_PILLAR_GROUPS } from '../data/navPillars';
 
 interface AppFooterProps {
   onOpenPricing?: () => void;
@@ -56,10 +56,10 @@ export const AppFooter: React.FC<AppFooterProps> = ({
             <span className="hidden sm:inline text-slate-300 dark:text-slate-700">|</span>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
               {isZh
-                ? `校准空箱自重（皮重）称重仪表、美加 TSA / CATSA 3-1-1 液体合规检查与 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策指南（${ACTIVE_AIRLINE_COUNT} 家在营航司，${ARCHIVED_AIRLINE_COUNT} 份已归档指南）。`
+                ? `校准空箱自重（皮重）称重仪表、美加 TSA / CATSA 3-1-1 液体合规检查与航司政策指南（${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份已归档）。`
                 : isFr
-                  ? `Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} actives, ${ARCHIVED_AIRLINE_COUNT} archivée).`
-                  : `Calibrated luggage tare weight meters, US TSA 3-1-1 & Canadian CATSA compliance, and ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers, ${ARCHIVED_AIRLINE_COUNT} archived guide).`}
+                  ? `Balances à bagages calibrées avec poids à vide (tare), conformité TSA / ACSTA 3-1-1 et guides bagages (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée).`
+                  : `Calibrated luggage tare weight meters, US TSA 3-1-1 & Canadian CATSA compliance, and airline policy guides (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived).`}
             </p>
           </div>
 
@@ -68,9 +68,9 @@ export const AppFooter: React.FC<AppFooterProps> = ({
               <button
                 type="button"
                 onClick={onOpenReferral}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-600 text-white font-bold text-xs hover:from-purple-600 hover:to-indigo-700 transition-all cursor-pointer shadow-xs active:scale-95"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-purple-700 hover:bg-purple-800 text-white font-bold text-xs transition-colors cursor-pointer"
               >
-                <Gift className="w-3.5 h-3.5 text-amber-200" />
+                <Gift className="w-3.5 h-3.5 text-purple-100" />
                 <span>
                   {isZh ? '推荐好友（赠 1 个月会员）' : isFr ? 'Parrainer un ami (1 mois gratuit)' : 'Refer a Friend (Get 1 Mo Free)'}
                 </span>
@@ -102,101 +102,115 @@ export const AppFooter: React.FC<AppFooterProps> = ({
           </div>
         </div>
 
-        {/* Middle: Consolidated Site Directory Links (3 Columns) */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-2 pb-2 text-xs">
-          {/* Column 1: Tools */}
-          <div className="space-y-2">
-            <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
-              {isZh ? '实用工具' : isFr ? 'Outils' : 'Tools'}
-            </h3>
-            <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
-              <li>
-                <a href={lPath('/airlines/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '航空公司行李指南' : isFr ? 'Guides des bagages par compagnie' : 'Airline Baggage Guides'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/baggage-fee-calculator/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '行李费用计算器' : isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/tsa-liquids-checker/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? 'TSA / CATSA 液体安检检查器' : isFr ? 'Vérificateur de liquides TSA / ACSTA' : 'TSA & CATSA Liquids Checker'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/carry-on-checker/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '随身行李尺寸检查器' : isFr ? 'Vérificateur de gabarit cabine' : 'Carry-On Size Checker'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/personal-item-checker/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '个人物品尺寸检查器' : isFr ? 'Vérificateur article personnel' : 'Personal-Item Size Checker'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/one-bag-every-airline/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '一包测全球航司' : isFr ? 'Un sac, toutes les compagnies' : 'One Bag, Every Airline'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/packing-list-7-day/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '7 天打包清单' : isFr ? 'Liste de vérification 7 jours' : '7-Day Packing List'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/outfit-calculator/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '穿搭计算器' : isFr ? 'Calculateur de tenues' : 'Outfit Calculator'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/packing-list-apps-compared/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '打包清单应用对比' : isFr ? 'Comparatif applis bagages' : 'Packing List Apps Compared'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/tare-weight/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '空箱自重（皮重）指南' : isFr ? 'Guide du poids à vide (tare)' : 'Tare Weight Guide'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/entry-requirements/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '入境要求与护照有效期' : isFr ? 'Exigences d’entrée et passeport' : 'Entry Requirements'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/requirements/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '旅行规则中心' : isFr ? 'Centre des exigences de voyage' : 'Requirements Hub'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/cabin-intel/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh ? '机型客舱情报' : isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel'}
-                </a>
-              </li>
-              <li>
-                <a href={lPath('/cash-or-card/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
-                  {isZh
-                    ? `现金或刷卡指南（${CASH_OR_CARD_COUNTRY_COUNT} 国/地区）`
-                    : isFr
-                      ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
-                      : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
-                </a>
-              </li>
-              {onOpenAirlineGuides && (
-                <li>
-                  <button
-                    type="button"
-                    onClick={onOpenAirlineGuides}
-                    className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer text-purple-600 dark:text-purple-400 font-bold"
-                  >
-                    {isZh ? '快速航司限额弹窗' : isFr ? 'Aperçu rapide des franchises' : 'Quick Intel Modal'}
-                  </button>
-                </li>
-              )}
-            </ul>
+        {/* Middle: Pillar-Aligned Site Directory Links */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6 pt-2 pb-2 text-xs">
+          {/* Pillar 1: Baggage Checks */}
+          {(() => {
+            const baggageGroup = NAV_PILLAR_GROUPS.find((g) => g.id === 'baggage');
+            if (!baggageGroup) return null;
+            return (
+              <div className="space-y-2">
+                <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
+                  {isZh ? baggageGroup.label.zh : isFr ? baggageGroup.label.fr : baggageGroup.label.en}
+                </h3>
+                <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
+                  {baggageGroup.items.map((item) => (
+                    <li key={item.id}>
+                      <a href={lPath(item.href || '/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                        {isZh ? item.label.zh : isFr ? item.label.fr : item.label.en}
+                      </a>
+                    </li>
+                  ))}
+                  {onOpenAirlineGuides && (
+                    <li>
+                      <button
+                        type="button"
+                        onClick={onOpenAirlineGuides}
+                        className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors cursor-pointer text-purple-700 dark:text-purple-400 font-bold"
+                      >
+                        {isZh ? '快速航司限额弹窗' : isFr ? 'Aperçu rapide des franchises' : 'Quick Intel Modal'}
+                      </button>
+                    </li>
+                  )}
+                </ul>
+              </div>
+            );
+          })()}
+
+          {/* Pillar 2 & 3: Customs & Entry + Money (Cash or No Cash) */}
+          <div className="space-y-5">
+            {(() => {
+              const entryGroup = NAV_PILLAR_GROUPS.find((g) => g.id === 'entry');
+              if (!entryGroup) return null;
+              return (
+                <div className="space-y-2">
+                  <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
+                    {isZh ? entryGroup.label.zh : isFr ? entryGroup.label.fr : entryGroup.label.en}
+                  </h3>
+                  <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
+                    {entryGroup.items.map((item) => (
+                      <li key={item.id}>
+                        <a href={lPath(item.href || '/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                          {isZh ? item.label.zh : isFr ? item.label.fr : item.label.en}
+                        </a>
+                      </li>
+                    ))}
+                    <li>
+                      <a href={lPath('/requirements/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                        {isZh ? '旅行规则中心' : isFr ? 'Centre des exigences de voyage' : 'Requirements Hub'}
+                      </a>
+                    </li>
+                  </ul>
+                </div>
+              );
+            })()}
+            {(() => {
+              const moneyGroup = NAV_PILLAR_GROUPS.find((g) => g.id === 'money');
+              if (!moneyGroup) return null;
+              return (
+                <div className="space-y-2">
+                  <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
+                    {isZh ? moneyGroup.label.zh : isFr ? moneyGroup.label.fr : moneyGroup.label.en}
+                  </h3>
+                  <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
+                    {moneyGroup.items.map((item) => (
+                      <li key={item.id}>
+                        <a href={lPath(item.href || '/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                          {isZh
+                            ? `现金或刷卡指南（${CASH_OR_CARD_COUNTRY_COUNT} 国/地区）`
+                            : isFr
+                              ? `Guides argent ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`
+                              : `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              );
+            })()}
           </div>
+
+          {/* Pillar 4: Plan My Trip */}
+          {(() => {
+            const planGroup = NAV_PILLAR_GROUPS.find((g) => g.id === 'plan');
+            if (!planGroup) return null;
+            return (
+              <div className="space-y-2">
+                <h3 className="font-extrabold text-[11px] uppercase tracking-wider text-purple-700 dark:text-purple-400">
+                  {isZh ? planGroup.label.zh : isFr ? planGroup.label.fr : planGroup.label.en}
+                </h3>
+                <ul className="space-y-1.5 font-medium text-slate-600 dark:text-slate-300 text-[11px] sm:text-xs">
+                  {planGroup.items.map((item) => (
+                    <li key={item.id}>
+                      <a href={lPath(item.href || '/')} className="hover:text-purple-600 dark:hover:text-purple-400 transition-colors">
+                        {isZh ? item.label.zh : isFr ? item.label.fr : item.label.en}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            );
+          })()}
 
           {/* Column 2: Product */}
           <div className="space-y-2">

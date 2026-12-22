@@ -99,17 +99,17 @@ export const AboutPage: React.FC = () => {
               <ShieldCheck className="w-4 h-4 text-emerald-500" />
               <span>
                 {pick(
-                  `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`,
-                  `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`,
-                  `${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策条目（${ACTIVE_AIRLINE_COUNT} 家在飞 · ${ARCHIVED_AIRLINE_COUNT} 家已归档）`
+                  `${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived Airline Policy Guides`,
+                  `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée`,
+                  `${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份已归档航司指南`
                 )}
               </span>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400">
               {pick(
-                `Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers, plus one archived historical airline guide (Spirit Airlines, flight operations ceased May 2, 2026), including Air Canada, WestJet, Delta, United, and British Airways.`,
-                `Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, vols cessés le 2 mai 2026), dont Air Canada, WestJet, Delta, United et British Airways.`,
-                `预设 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航空公司政策条目中的随身行李尺寸（英寸与厘米）与托运行李限重，覆盖 ${ACTIVE_AIRLINE_COUNT} 家在飞航空公司及 1 份历史归档指南（Spirit Airlines，已于 2026年5月2日停飞），包含 Air Canada、WestJet、Delta、United 与 British Airways 等主要航司。`
+                `Pre-calibrated carry-on sizer dimensions (inches & cm) and checked weight caps across ${ACTIVE_AIRLINE_COUNT} active carriers + ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide (Spirit Airlines, flight operations ceased May 2, 2026), including Air Canada, WestJet, Delta, United, and British Airways.`,
+                `Dimensions des gabarits de bagage de cabine (pouces et cm) et limites de poids pour ${ACTIVE_AIRLINE_COUNT} transporteurs actifs + ${ARCHIVED_AIRLINE_COUNT} guide historique archivé (Spirit Airlines, vols cessés le 2 mai 2026), dont Air Canada, WestJet, Delta, United et British Airways.`,
+                `预设 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南（Spirit Airlines，已于 2026年5月2日停飞）中的随身行李尺寸（英寸与厘米）与托运行李限重，包含 Air Canada、WestJet、Delta、United 与 British Airways 等主要航司。`
               )}
             </p>
           </div>
@@ -236,9 +236,9 @@ export const AboutPage: React.FC = () => {
         </h2>
         <p className="text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
           {pick(
-            `Each of our ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical guide) is researched directly from published airline baggage pages, checked against fare-family rules, and stamped with its actual last-verified date. When a carrier ceases operations, its guide is moved to archived historical reference rather than counted as active. When an airline does not publish an audited L × W × H personal-item box size, GateReady says so plainly instead of guessing. Because airlines revise fees and rules without notice, always confirm final allowances on your ticket before departure.`,
-            `Chacune de nos ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} transporteurs actifs et ${ARCHIVED_AIRLINE_COUNT} guide historique archivé) est vérifiée directement à partir des pages bagages officielles publiées par chaque compagnie, comparée selon les familles tarifaires et accompagnée de sa date réelle de vérification. Lorsqu’un transporteur cesse ses activités, sa fiche est archivée à titre historique et n’est plus comptée comme active. Si aucune dimension L × l × H officielle vérifiée n’est disponible pour l’article personnel, GateReady l’indique clairement au lieu d’inventer une taille. Comme les compagnies modifient leurs frais sans préavis, vérifiez toujours votre billet avant le départ.`,
-            `我们收录的 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策（${ACTIVE_AIRLINE_COUNT} 家现役航空公司与 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）均直接核查自各航司官方公开行李政策页面，按不同票价类型整理并标注实际核查日期。已停飞航司会转为历史归档参考，不再计入现役数量。若某家航司未公开经核查的个人物品长×宽×高盒框尺寸，GateReady 会如实标注，绝不臆测。由于航司可能随时调整规则和费用，出行前仍请以机票订单与航司官网为准。`
+            `Each of our ${ACTIVE_AIRLINE_COUNT} active carriers + ${ARCHIVED_AIRLINE_COUNT} archived historical guide is researched directly from published airline baggage pages, checked against fare-family rules, and stamped with its actual last-verified date. When a carrier ceases operations, its guide is moved to archived historical reference rather than counted as active. When an airline does not publish an audited L × W × H personal-item box size, GateReady says so plainly instead of guessing. Because airlines revise fees and rules without notice, always confirm final allowances on your ticket before departure.`,
+            `Chacune de nos ${ACTIVE_AIRLINE_COUNT} fiches actives + ${ARCHIVED_AIRLINE_COUNT} guide historique archivé est vérifiée directement à partir des pages bagages officielles publiées par chaque compagnie, comparée selon les familles tarifaires et accompagnée de sa date réelle de vérification. Lorsqu’un transporteur cesse ses activités, sa fiche est archivée à titre historique et n’est plus comptée comme active. Si aucune dimension L × l × H officielle vérifiée n’est disponible pour l’article personnel, GateReady l’indique clairement au lieu d’inventer une taille. Comme les compagnies modifient leurs frais sans préavis, vérifiez toujours votre billet avant le départ.`,
+            `我们收录的 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南均直接核查自各航司官方公开行李政策页面，按不同票价类型整理并标注实际核查日期。已停飞航司会转为历史归档参考，不再计入现役数量。若某家航司未公开经核查的个人物品长×宽×高盒框尺寸，GateReady 会如实标注，绝不臆测。由于航司可能随时调整规则和费用，出行前仍请以机票订单与航司官网为准。`
           )}
         </p>
       </section>

@@ -230,7 +230,7 @@ function PackingAppContent() {
         return urlInvite;
       }
       const base = getCanonicalBasePath(window.location.pathname);
-      if (base === '/dashboard') {
+      if (base === '/dashboard/') {
         const saved = localStorage.getItem(PENDING_INVITE_STORAGE_KEY)?.trim() || '';
         return saved || null;
       }
@@ -278,7 +278,7 @@ function PackingAppContent() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('trip') || params.get('tripId')) return 'workspace';
       if (params.get('invite')?.trim()) return 'dashboard';
-      if (base === '/dashboard') return 'dashboard';
+      if (base === '/dashboard/') return 'dashboard';
     }
     return 'home';
   });
@@ -305,7 +305,7 @@ function PackingAppContent() {
         setSharedLinkTarget(null);
         setPendingOwnedTripId(tripId);
         setAppView('workspace');
-      } else if (urlInvite || base === '/dashboard') {
+      } else if (urlInvite || base === '/dashboard/') {
         setSharedLinkTarget(null);
         setPendingOwnedTripId(null);
         setAppView('dashboard');
@@ -502,7 +502,7 @@ function PackingAppContent() {
         }
         return;
       }
-      if (base === '/dashboard' && !isOnboardingCompleted()) {
+      if (base === '/dashboard/' && !isOnboardingCompleted()) {
         try {
           if (sessionStorage.getItem('gateready_onboarding_shown_session') === 'true') {
             return;
@@ -1867,18 +1867,6 @@ function PackingAppContent() {
           if (typeof window !== 'undefined') {
             window.history.pushState({}, '', lPath('/'));
             window.scrollTo({ top: 0, behavior: 'smooth' });
-          }
-        }}
-        onOpenTools={() => {
-          if (appView === 'home') {
-            const el = document.getElementById('travel-tools-index');
-            if (el) {
-              el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-              return;
-            }
-          }
-          if (typeof window !== 'undefined') {
-            window.location.href = lPath('/one-bag-every-airline/');
           }
         }}
         onOpenTrips={() => {

@@ -1317,7 +1317,7 @@ check('Phase 5 conversion optimization (all 10 funnel events, PII scrubbing, nul
   assert.ok(analyticsSrc.includes('trackEventOnce'), 'analytics.ts must export trackEventOnce deduplication helper');
 
   const appSrc = readRepoFile('src/App.tsx');
-  assert.ok(appSrc.includes("base === '/dashboard' && !isOnboardingCompleted()"), 'App.tsx must not auto-launch OnboardingModal on homepage /');
+  assert.ok(appSrc.includes("base === '/dashboard/' && !isOnboardingCompleted()"), 'App.tsx must not auto-launch OnboardingModal on homepage /');
   assert.ok(appSrc.includes("getCanonicalBasePath(window.location.pathname) === '/'"), 'App.tsx must fire homepage_view only on /');
   assert.ok(appSrc.includes("trackEventOnce('sample_demo_started'"), 'App.tsx must track sample_demo_started');
 

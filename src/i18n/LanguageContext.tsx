@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
-import { Globe } from 'lucide-react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useRef } from 'react';
+import { Globe, ChevronDown, Check } from 'lucide-react';
 import {
   AppLang,
   LANG_STORAGE_KEY,
@@ -290,64 +290,111 @@ export const LanguageSwitcher: React.FC<LanguageSwitcherProps> = ({
     );
   }
 
+  return <HeaderLanguageDropdown className={className} />;
+};
+
+const HeaderLanguageDropdown: React.FC<{ className?: string }> = ({ className = '' }) => {
+  const { lang, getSwitchHref, setPreferredLang } = useLanguage();
+  const [open, setOpen] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const handlePointerDown = (e: MouseEvent | TouchEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        setOpen(false);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('mousedown', handlePointerDown);
+    document.addEventListener('touchstart', handlePointerDown);
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', handlePointerDown);
+      document.removeEventListener('touchstart', handlePointerDown);
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [open]);
+
   const hasDisplayUtility = /(?:^|\s)(?:hidden|block|flex|inline-flex|grid|inline-block)\b/.test(className);
+  const currentCode = lang === 'fr-CA' ? 'FR' : lang === 'zh-Hans' ? '中文' : 'EN';
+  const ariaLabel =
+    lang === 'fr-CA'
+      ? 'Changer de langue'
+      : lang === 'zh-Hans'
+        ? '切换语言'
+        : 'Switch language';
+
+  const options: { code: AppLang; label: string; short: string; title: string }[] = [
+    { code: 'en-CA', label: 'English', short: 'EN', title: 'English (Canada)' },
+    { code: 'fr-CA', label: 'Français', short: 'FR', title: 'Français (Québec / Canada)' },
+    { code: 'zh-Hans', label: '简体中文', short: '中文', title: '简体中文 (Simplified Chinese)' }
+  ];
 
   return (
     <div
-      className={`${hasDisplayUtility ? '' : 'inline-flex '}items-center rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 p-0.5 text-[10px] sm:text-[11px] font-extrabold shrink-0 whitespace-nowrap ${className}`.trim()}
-      aria-label={
-        lang === 'fr-CA'
-          ? 'Changer de langue'
-          : lang === 'zh-Hans'
-            ? '切换语言'
-            : 'Switch language'
-      }
+      ref={containerRef}
+      className={`relative ${hasDisplayUtility ? '' : 'inline-flex '}items-center shrink-0 ${className}`.trim()}
     >
-      <a
-        href={enHref}
-        hrefLang="en-CA"
-        lang="en-CA"
-        title="English (Canada)"
-        onClick={() => setPreferredLang('en-CA')}
-        aria-current={lang === 'en-CA' ? 'true' : undefined}
-        className={`px-1.5 sm:px-2 py-1 rounded-lg transition-colors ${
-          lang === 'en-CA'
-            ? 'bg-purple-600 text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
-        }`}
+      <button
+        type="button"
+        onClick={() => setOpen((prev) => !prev)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label={ariaLabel}
+        title={ariaLabel}
+        className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[11px] sm:text-xs font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer whitespace-nowrap shrink-0"
       >
-        EN
-      </a>
-      <a
-        href={frHref}
-        hrefLang="fr-CA"
-        lang="fr-CA"
-        title="Français (Québec / Canada)"
-        onClick={() => setPreferredLang('fr-CA')}
-        aria-current={lang === 'fr-CA' ? 'true' : undefined}
-        className={`px-1.5 sm:px-2 py-1 rounded-lg transition-colors ${
-          lang === 'fr-CA'
-            ? 'bg-purple-600 text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
-        }`}
-      >
-        FR
-      </a>
-      <a
-        href={zhHref}
-        hrefLang="zh-Hans"
-        lang="zh-Hans"
-        title="简体中文 (Simplified Chinese)"
-        onClick={() => setPreferredLang('zh-Hans')}
-        aria-current={lang === 'zh-Hans' ? 'true' : undefined}
-        className={`px-1.5 sm:px-2 py-1 rounded-lg transition-colors whitespace-nowrap ${
-          lang === 'zh-Hans'
-            ? 'bg-purple-600 text-white shadow-2xs'
-            : 'text-slate-600 dark:text-slate-300 hover:text-purple-700 dark:hover:text-purple-300'
-        }`}
-      >
-        中文
-      </a>
+        <Globe className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400 shrink-0" />
+        <span>{currentCode}</span>
+        <ChevronDown
+          className={`w-3 h-3 text-slate-500 dark:text-slate-400 transition-transform shrink-0 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+
+      {open && (
+        <div
+          role="menu"
+          aria-label={ariaLabel}
+          className="absolute right-0 top-full mt-1.5 w-40 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-lg py-1 z-[80]"
+        >
+          {options.map((opt) => {
+            const active = lang === opt.code;
+            return (
+              <a
+                key={opt.code}
+                href={getSwitchHref(opt.code)}
+                hrefLang={opt.code}
+                lang={opt.code}
+                role="menuitem"
+                title={opt.title}
+                aria-current={active ? 'true' : undefined}
+                onClick={() => {
+                  setPreferredLang(opt.code);
+                  setOpen(false);
+                }}
+                className={`flex items-center justify-between gap-2 px-3 py-2 text-xs font-semibold transition-colors ${
+                  active
+                    ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
+                }`}
+              >
+                <span className="flex items-center gap-2">
+                  <span>{opt.label}</span>
+                  <span className="text-[10px] font-bold text-slate-400 dark:text-slate-500">
+                    {opt.short}
+                  </span>
+                </span>
+                {active && <Check className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400 shrink-0" />}
+              </a>
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

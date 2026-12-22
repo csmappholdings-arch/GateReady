@@ -703,10 +703,10 @@ export const PersonalItemCheckerPage: React.FC = () => {
             >
               {reg === 'ALL'
                 ? isZh
-                  ? `全部 (${TOTAL_AIRLINE_POLICY_ENTRIES})`
+                  ? `全部（${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT}）`
                   : isFr
-                    ? `Toutes (${TOTAL_AIRLINE_POLICY_ENTRIES})`
-                    : `All (${TOTAL_AIRLINE_POLICY_ENTRIES})`
+                    ? `Toutes (${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT})`
+                    : `All (${ACTIVE_AIRLINE_COUNT}+${ARCHIVED_AIRLINE_COUNT})`
                 : isZh
                   ? reg === 'Canada'
                     ? '加拿大'
@@ -846,7 +846,7 @@ export const PersonalItemCheckerPage: React.FC = () => {
             {isZh ? 'WestJet 指南 →' : isFr ? 'Guide WestJet →' : 'WestJet Guide →'}
           </a>
           <a href={lPath('/airlines/')} className="hover:underline">
-            {isZh ? `全部 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司指南 →` : isFr ? `Toutes les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches →` : `All ${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Guides →`}
+            {isZh ? `全部 ${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档指南 →` : isFr ? `Guides (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée) →` : `All Guides (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived) →`}
           </a>
           <a href={lPath('/packing-list-apps-compared/')} className="hover:underline">
             {isZh ? '打包清单应用对比 →' : isFr ? 'Comparatif des applis de bagages →' : 'Packing List Apps Compared →'}

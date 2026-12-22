@@ -45,7 +45,7 @@ export interface NavPillarGroup {
 export const NAV_PILLAR_GROUPS: NavPillarGroup[] = [
   {
     id: 'baggage',
-    label: { en: 'Baggage', fr: 'Bagages', zh: '行李核查' },
+    label: { en: 'Baggage Checks', fr: 'Vérifications bagages', zh: '行李核查' },
     shortDesc: {
       en: 'Will your bag fit? Check sizes, weights, and fees.',
       fr: 'Votre sac passe-t-il ? Tailles, poids et frais.',
@@ -178,7 +178,7 @@ export const NAV_PILLAR_GROUPS: NavPillarGroup[] = [
   },
   {
     id: 'entry',
-    label: { en: 'Entry & Customs', fr: 'Entrée et douanes', zh: '入境与海关' },
+    label: { en: 'Customs & Entry', fr: 'Douanes et entrée', zh: '海关与入境' },
     shortDesc: {
       en: 'What forms do you need? Official arrival cards & authorisations.',
       fr: 'Quels formulaires remplir ? Cartes d’arrivée officielles.',
@@ -206,7 +206,7 @@ export const NAV_PILLAR_GROUPS: NavPillarGroup[] = [
   },
   {
     id: 'money',
-    label: { en: 'Money', fr: 'Argent', zh: '现金与刷卡' },
+    label: { en: 'Money (Cash or No Cash)', fr: 'Argent (comptant ou carte)', zh: '支付（现金或刷卡）' },
     shortDesc: {
       en: 'Cash or card? Know what works before landing.',
       fr: 'Comptant ou carte ? Sachez-le avant d’atterrir.',
@@ -234,7 +234,7 @@ export const NAV_PILLAR_GROUPS: NavPillarGroup[] = [
   },
   {
     id: 'plan',
-    label: { en: 'Plan My Trip', fr: 'Planifier', zh: '规划行程' },
+    label: { en: 'Plan My Trip', fr: 'Planifier mon voyage', zh: '规划行程' },
     shortDesc: {
       en: 'Everything in one site: does it fit, what you need, what you packed.',
       fr: 'Tout au même endroit : gabarit, formalités et valises.',

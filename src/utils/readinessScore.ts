@@ -384,17 +384,17 @@ export function calculateTravelReadinessScore(
   );
 
   let statusLabel: string = isZh ? '需处理' : isFr ? 'À VÉRIFIER' : 'NEEDS ATTENTION';
-  let statusColor = 'text-rose-600 bg-rose-50 dark:bg-rose-950/40 border-rose-200 dark:border-rose-900';
+  let statusColor = 'text-orange-800 dark:text-orange-200 bg-orange-50 dark:bg-orange-950/70 border border-orange-300 dark:border-orange-700';
 
   if (totalScore >= 95) {
     statusLabel = isZh ? '一切就绪，随时出发！' : isFr ? 'VOUS ÊTES PRÊT!' : "YOU'RE TRAVEL READY!";
-    statusColor = 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/40 border-emerald-300 dark:border-emerald-800';
+    statusColor = 'text-blue-800 dark:text-blue-200 bg-blue-50 dark:bg-blue-950/70 border border-blue-300 dark:border-blue-700';
   } else if (totalScore >= 80) {
     statusLabel = isZh ? '即将就绪' : isFr ? 'PRESQUE PRÊT' : 'ALMOST READY';
-    statusColor = 'text-purple-700 bg-purple-50 dark:bg-purple-950/40 border-purple-300 dark:border-purple-800';
+    statusColor = 'text-purple-800 dark:text-purple-200 bg-purple-50 dark:bg-purple-950/70 border border-purple-300 dark:border-purple-700';
   } else if (totalScore >= 50) {
     statusLabel = isZh ? '准备中' : isFr ? 'EN PRÉPARATION' : 'GETTING READY';
-    statusColor = 'text-amber-700 bg-amber-50 dark:bg-amber-950/40 border-amber-300 dark:border-amber-800';
+    statusColor = 'text-amber-900 dark:text-amber-100 bg-amber-100 dark:bg-amber-950/80 border border-amber-400 dark:border-amber-600';
   }
 
   return {

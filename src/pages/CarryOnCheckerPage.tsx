@@ -162,10 +162,10 @@ export const CarryOnCheckerPage: React.FC = () => {
           </h2>
           <p className="text-xs text-slate-600 dark:text-slate-400">
             {isZh
-              ? `从我们的 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策记录（${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档）中任选一家，并利用 GateReady 的软布箱 5.5 lb 或硬壳箱 7.0 lb 空箱自重预设测算实际总重。`
+              ? `从我们的 ${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档中任选一家，并利用 GateReady 的软布箱 5.5 lb 或硬壳箱 7.0 lb 空箱自重预设测算实际总重。`
               : isFr
-                ? `Choisissez n’importe quelle compagnie dans nos ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives, plus ${ARCHIVED_AIRLINE_COUNT} guide archivé) et modélisez le poids brut grâce aux préréglages de tare GateReady (5,5 lb tissu ou 7,0 lb coque rigide).`
-                : `Select any carrier from our ${TOTAL_AIRLINE_POLICY_ENTRIES} policy entries (${ACTIVE_AIRLINE_COUNT} active airlines, plus ${ARCHIVED_AIRLINE_COUNT} archived guide) and model gross bag weight using GateReady’s 5.5 lb fabric or 7.0 lb hard-shell tare presets.`}
+                ? `Choisissez n’importe quelle compagnie (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} guide archivé) et modélisez le poids brut grâce aux préréglages de tare GateReady (5,5 lb tissu ou 7,0 lb coque rigide).`
+                : `Select any carrier (${ACTIVE_AIRLINE_COUNT} active airlines + ${ARCHIVED_AIRLINE_COUNT} archived guide) and model gross bag weight using GateReady’s 5.5 lb fabric or 7.0 lb hard-shell tare presets.`}
           </p>
         </div>
 

@@ -1589,7 +1589,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
       </section>
 
       {/* ================= SECTION 6: SMART PACKING & LUGGAGE TARE WEIGHT ================= */}
-      <section className="rounded-3xl bg-gradient-to-br from-purple-900 via-indigo-950 to-slate-950 text-white border border-purple-400/30 shadow-xl overflow-hidden transition-all">
+      <section className="rounded-3xl bg-slate-900 text-white border border-slate-700 shadow-lg overflow-hidden transition-all">
         <button
           type="button"
           onClick={() => toggleSection('smart-tare')}

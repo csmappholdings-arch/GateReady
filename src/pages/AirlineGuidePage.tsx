@@ -1226,7 +1226,7 @@ export const AirlineGuidePage: React.FC<AirlineGuidePageProps> = ({
                 {isZh ? '随身行李尺寸与限重检查 →' : isFr ? 'Vérificateur bagage de cabine →' : 'Carry-On Size & Weight Checker →'}
               </div>
               <div className="text-[11px] text-slate-600">
-                {isZh ? `对照 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司标准核验行李箱尺寸` : isFr ? 'Vérifiez si votre valise entre en cabine' : `Verify sizer dimensions across ${TOTAL_AIRLINE_POLICY_ENTRIES} carrier tables`}
+                {isZh ? `对照 ${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档航司核验尺寸` : isFr ? 'Vérifiez si votre valise entre en cabine' : `Verify sizer dimensions (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived)`}
               </div>
             </a>
             <a

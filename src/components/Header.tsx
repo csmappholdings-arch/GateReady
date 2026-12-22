@@ -75,6 +75,7 @@ import { CASH_OR_CARD_COUNTRY_COUNT } from '../data/cashOrCardData';
 import { useLanguage, LanguageSwitcher } from '../i18n/LanguageContext';
 import { clearAccountScopedStorage } from '../utils/accountStorage';
 import { requestCustomerPortalSession } from '../lib/stripeCheckout';
+import { NAV_PILLAR_GROUPS } from '../data/navPillars';
 
 interface HeaderProps {
   onOpenAddTrip: () => void;
@@ -266,18 +267,22 @@ export const Header: React.FC<HeaderProps> = ({
   // Mobile navigation hamburger drawer state
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [mobileSections, setMobileSections] = useState<{
+    baggage: boolean;
+    entry: boolean;
+    money: boolean;
     plan: boolean;
-    tools: boolean;
     why: boolean;
     settings: boolean;
   }>({
+    baggage: true,
+    entry: false,
+    money: false,
     plan: true,
-    tools: true,
     why: false,
     settings: false
   });
 
-  const toggleMobileSection = (key: 'plan' | 'tools' | 'why' | 'settings') => {
+  const toggleMobileSection = (key: 'baggage' | 'entry' | 'money' | 'plan' | 'why' | 'settings') => {
     setMobileSections(prev => ({ ...prev, [key]: !prev[key] }));
   };
 
@@ -400,19 +405,9 @@ export const Header: React.FC<HeaderProps> = ({
   };
 
   return (
-    <header className="sticky top-0 z-50 bg-gradient-to-r from-purple-600 via-purple-500 to-indigo-500 dark:from-purple-700 dark:via-purple-600 dark:to-indigo-800 text-white border-b border-white/10 shadow-lg shadow-purple-600/20 transition-colors">
-      {/* Background blueprint circuit lines accent from branding */}
-      <div className="absolute inset-0 pointer-events-none overflow-hidden" aria-hidden="true">
-        <div 
-          className="absolute inset-0 opacity-20 dark:opacity-25 bg-[radial-gradient(#ffffff_1px,transparent_1px)] [background-size:20px_20px]" 
-        />
-        <div 
-          className="absolute -top-16 left-1/3 w-96 h-28 bg-fuchsia-400/25 blur-3xl" 
-        />
-      </div>
-
-      <div className="w-full max-w-[1600px] mx-auto px-2.5 sm:px-6 lg:px-8 xl:px-10 h-16 flex items-center justify-between gap-1.5 sm:gap-6 relative z-30">
-        {/* Left: GateReady.ca Stadium Neon Badge — Always returns to public homepage (/ or /fr/) */}
+    <header className="sticky top-0 z-50 w-full bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 border-b border-slate-200 dark:border-slate-800 shadow-xs transition-colors">
+      <div className="w-full max-w-[1600px] mx-auto px-2.5 sm:px-4 lg:px-5 xl:px-6 h-16 flex items-center justify-between gap-1.5 sm:gap-2 lg:gap-3 relative z-30">
+        {/* Left: Clean Brand Mark — Always returns to public homepage */}
         <div className="flex items-center gap-2 sm:gap-3 min-w-0 shrink-0">
           <a
             href={lPath('/')}
@@ -424,55 +419,39 @@ export const Header: React.FC<HeaderProps> = ({
                 onGoHome();
               }
             }}
-            className="relative group select-none cursor-pointer active:scale-98 transition-transform rounded-2xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 focus-visible:ring-offset-2 focus-visible:ring-offset-purple-900 block shrink-0"
+            className="flex items-center gap-2 select-none cursor-pointer rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2 shrink-0"
           >
-            {/* Outer neon magenta/violet glow blur aura */}
-            <div className="absolute -inset-0.5 bg-gradient-to-r from-fuchsia-500 via-purple-600 to-indigo-500 rounded-2xl blur-[3px] opacity-75 group-hover:opacity-100 transition duration-300" />
-
-            {/* Stadium Capsule Badge */}
-            <div className="relative px-2 sm:px-3.5 py-1 sm:py-1.5 rounded-2xl bg-gradient-to-r from-slate-950 via-purple-950/95 to-slate-950 border-2 border-fuchsia-400 shadow-[0_0_16px_rgba(217,70,239,0.5),inset_0_0_12px_rgba(168,85,247,0.35)] flex items-center gap-1.5 sm:gap-2.5">
-              {/* Metallic Purple Carry-On Suitcase with GR Monogram */}
-              <div className="relative w-5 h-6 sm:w-7 sm:h-8 rounded-md bg-gradient-to-b from-purple-700 via-indigo-950 to-slate-950 border border-purple-300/40 flex flex-col items-center justify-center shadow-inner shadow-purple-400/20 shrink-0">
-                {/* Luggage handle */}
-                <div className="absolute -top-1.5 w-2.5 sm:w-3 h-1.5 border-t-2 border-x-2 border-purple-200/90 rounded-t-xs" />
-                {/* GR Monogram */}
-                <span className="text-[8px] sm:text-[10px] font-black tracking-tighter text-transparent bg-clip-text bg-gradient-to-b from-fuchsia-100 via-purple-200 to-indigo-100 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]">
-                  GR
+            <div className="w-8 h-8 rounded-lg bg-purple-700 text-white flex items-center justify-center shrink-0">
+              <Luggage className="w-4 h-4" />
+            </div>
+            <div className="flex flex-col">
+              <div className="flex items-baseline tracking-tight whitespace-nowrap">
+                <span className="font-black text-sm sm:text-base text-slate-900 dark:text-white">
+                  Gate<span className="text-purple-700 dark:text-purple-400">Ready</span>
                 </span>
-                {/* Luggage rib grooves */}
-                <div className="w-3 sm:w-4 h-[1px] bg-purple-400/40 rounded-full mt-0.5" />
-              </div>
-
-              {/* GateReady.ca Brand Typography */}
-              <div className="flex flex-col">
-                <div className="flex items-baseline tracking-tight whitespace-nowrap">
-                  <span className="font-black text-xs min-[420px]:text-sm sm:text-lg text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)]">
-                    Gate<span className="text-transparent bg-clip-text bg-gradient-to-r from-purple-200 via-fuchsia-200 to-purple-200">Ready</span>
-                  </span>
-                  <span className="font-extrabold text-[10px] min-[420px]:text-[11px] sm:text-sm text-fuchsia-400 ml-0.5 drop-shadow-[0_0_8px_rgba(232,121,249,0.9)]">
-                    .ca
-                  </span>
-                </div>
-                <span className="hidden lg:inline text-[9px] font-bold text-purple-200/90 tracking-wider uppercase -mt-0.5">
-                  {pick('Baggage & Packing Intel', 'Intel bagages et préparation', '行李额度与打包智库')}
+                <span className="font-bold text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 ml-0.5">
+                  .ca
                 </span>
               </div>
+              <span className="hidden lg:inline text-[9px] font-semibold text-slate-500 dark:text-slate-400 tracking-wider uppercase -mt-0.5">
+                {pick('Baggage · Entry · Money', 'Bagages · Entrée · Argent', '行李 · 入境 · 支付')}
+              </span>
             </div>
           </a>
 
-          {/* Desktop Navigation: 3 Structured Dropdown Groups + Dashboard */}
-          <nav className="hidden xl:flex items-center gap-1.5 ml-2" aria-label={pick('Main travel navigation', 'Navigation voyage principale', '主出行导航')}>
+          {/* Desktop Navigation: Pillar-Aligned Links */}
+          <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 ml-1 2xl:ml-2" aria-label={pick('Main travel navigation', 'Navigation voyage principale', '主出行导航')}>
             {onOpenDashboard && (
               <button
                 type="button"
                 onClick={onOpenDashboard}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1.5 ${
+                className={`px-2 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 2xl:gap-1.5 whitespace-nowrap ${
                   currentView === 'dashboard'
-                    ? 'bg-white/20 text-white shadow-xs'
-                    : 'text-purple-100 hover:text-white hover:bg-white/10'
+                    ? 'bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <LayoutDashboard className="w-3.5 h-3.5 text-amber-300" />
+                <LayoutDashboard className="w-3.5 h-3.5 text-purple-700 dark:text-purple-400" />
                 <span>{pick('Dashboard', 'Tableau de bord', '工作台')}</span>
               </button>
             )}
@@ -488,11 +467,13 @@ export const Header: React.FC<HeaderProps> = ({
                   setUserMenuOpen(false);
                   setSettingsOpen(false);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
-                  planMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
+                className={`px-2 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+                  planMenuOpen
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <span>{pick('Plan My Trip', 'Planifier', '规划行程')}</span>
+                <span>{pick('Plan My Trip', 'Planifier mon voyage', '规划行程')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${planMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -621,11 +602,13 @@ export const Header: React.FC<HeaderProps> = ({
                   setUserMenuOpen(false);
                   setSettingsOpen(false);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
-                  toolsMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
+                className={`px-2 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+                  toolsMenuOpen
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
-                <span>{pick('Baggage', 'Bagages', '行李核查')}</span>
+                <span>{pick('Baggage Checks', 'Vérifications bagages', '行李核查')}</span>
                 <ChevronDown className={`w-3 h-3 transition-transform ${toolsMenuOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -767,23 +750,23 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
-            {/* 3. Entry & Customs direct pillar link */}
+            {/* 3. Customs & Entry direct pillar link */}
             <a
               href={lPath('/entry-requirements/')}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-purple-100 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
             >
-              {pick('Entry & Customs', 'Entrée et douanes', '入境与海关')}
+              {pick('Customs & Entry', 'Douanes et entrée', '海关与入境')}
             </a>
 
-            {/* 4. Money (Cash or Card) direct pillar link */}
+            {/* 4. Money (Cash or No Cash) direct pillar link */}
             <a
               href={lPath('/cash-or-card/')}
-              className="px-2.5 py-1.5 rounded-lg text-xs font-bold text-purple-100 hover:text-white hover:bg-white/10 transition-colors whitespace-nowrap"
+              className="px-2 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap"
             >
-              {pick('Money', 'Argent', '现金与刷卡')}
+              {pick('Money (Cash or No Cash)', 'Argent (comptant ou carte)', '支付（现金或刷卡）')}
             </a>
 
-            {/* 3. WHY GATEREADY Dropdown */}
+            {/* 5. Pricing Dropdown */}
             <div className="relative" ref={whyMenuRef}>
               <button
                 type="button"
@@ -794,8 +777,10 @@ export const Header: React.FC<HeaderProps> = ({
                   setUserMenuOpen(false);
                   setSettingsOpen(false);
                 }}
-                className={`px-2.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer flex items-center gap-1 ${
-                  whyMenuOpen ? 'bg-white/20 text-white' : 'text-purple-100 hover:text-white hover:bg-white/10'
+                className={`px-2 2xl:px-2.5 py-1.5 rounded-lg text-[11px] 2xl:text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 whitespace-nowrap ${
+                  whyMenuOpen
+                    ? 'bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white'
+                    : 'text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800'
                 }`}
               >
                 <span>{pick('Pricing', 'Tarifs', '定价')}</span>
@@ -870,25 +855,25 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           </nav>
 
-          {/* Pro / Referral / Trial Badge (Desktop row) */}
+          {/* Pro / Referral / Trial Badge (Wide desktop row; sub-header below 2xl) */}
           {(isReferralPlatinumActive || isTrialActive || hasPendingReferralCode || isPro) && (
-            <div className="hidden lg:flex items-center">
+            <div className="hidden 2xl:flex items-center">
               {isReferralPlatinumActive ? (
                 <span
-                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-fuchsia-300/40"
+                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 px-2.5 sm:px-3 py-1 rounded-full border border-purple-200 dark:border-purple-800"
                   title={pick(`Referral 1-Month Free Platinum · ${referralTimeLeftText}`, `Parrainage Platinum 1 mois gratuit · ${referralTimeLeftText}`, `推荐获赠 1 个月免费 Platinum · ${referralTimeLeftText}`)}
                 >
-                  <Gift className="w-3 h-3 text-amber-300 shrink-0" />
+                  <Gift className="w-3 h-3 text-purple-700 dark:text-purple-300 shrink-0" />
                   <span className="whitespace-nowrap">
                     {pick(`Referral Platinum · ${referralTimeLeftText}`, `Platinum parrainage · ${referralTimeLeftText}`, `推荐赠 Platinum · ${referralTimeLeftText}`)}
                   </span>
                 </span>
               ) : isTrialActive ? (
                 <span
-                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/40"
+                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 px-2.5 sm:px-3 py-1 rounded-full border border-amber-300 dark:border-amber-700"
                   title={pick(`Platinum 7-Day Trial Active · ${trialTimeLeftText}`, `Essai Platinum 7 jours actif · ${trialTimeLeftText}`, `7 天 Platinum 试用生效中 · ${trialTimeLeftText}`)}
                 >
-                  <Crown className="w-3 h-3 fill-amber-200 text-amber-200 shrink-0" />
+                  <Crown className="w-3 h-3 text-amber-700 dark:text-amber-300 shrink-0" />
                   <span className="whitespace-nowrap">
                     {pick(`Platinum trial · ${trialTimeLeftText}`, `Essai Platinum · ${trialTimeLeftText}`, `Platinum 试用 · ${trialTimeLeftText}`)}
                   </span>
@@ -901,21 +886,21 @@ export const Header: React.FC<HeaderProps> = ({
                     if (onOpenAccountSync) onOpenAccountSync('signup');
                     else setAccountSyncModalOpen(true);
                   }}
-                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-black bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 text-white px-2.5 sm:px-3 py-1 rounded-full shadow-md border border-amber-300/50 cursor-pointer hover:brightness-110 active:scale-95 transition-all animate-pulse"
+                  className="inline-flex items-center gap-1.5 text-[10px] sm:text-xs font-bold bg-purple-700 hover:bg-purple-800 text-white px-2.5 sm:px-3 py-1 rounded-full cursor-pointer transition-colors"
                   title={pick(
                     'Referral detected · Create a free account & sign in to apply 1 Free Month of Platinum',
                     'Parrainage détecté · Créez un compte gratuit pour obtenir 1 mois Platinum',
                     '检测到好友推荐码 · 注册免费账户并登录即可领取 1 个月免费 Platinum'
                   )}
                 >
-                  <Gift className="w-3 h-3 text-amber-200 shrink-0" />
+                  <Gift className="w-3 h-3 text-purple-100 shrink-0" />
                   <span className="whitespace-nowrap">
                     {pick('Claim 1-Mo Platinum', 'Réclamer 1 mois Platinum', '领取 1 个月 Platinum')}
                   </span>
                 </button>
               ) : (
-                <span className="inline-flex items-center gap-1 text-[10px] font-black uppercase tracking-wider bg-gradient-to-r from-amber-500 to-amber-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40">
-                  <Crown className="w-2.5 h-2.5 fill-white" /> {isMasterKey ? pick('VIP Master', 'VIP Maître', 'VIP 至尊版') : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver'}
+                <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase tracking-wider bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-200 px-2.5 py-1 rounded-full border border-slate-300 dark:border-slate-700">
+                  <Crown className="w-2.5 h-2.5 text-amber-600 dark:text-amber-400" /> {isMasterKey ? pick('VIP Master', 'VIP Maître', 'VIP 至尊版') : tier === 'PLATINUM' ? 'Platinum' : tier === 'GOLD' ? 'Gold' : 'Silver'}
                 </span>
               )}
             </div>
@@ -923,22 +908,22 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         {/* Center / Right: Streamlined Action Buttons, Language Switcher, Sync Account & Settings */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           <LanguageSwitcher variant="header" className="hidden min-[480px]:inline-flex" />
 
-          {/* Plans / Upgrade Button (Free, guest, trial, referral, Silver, Gold) */}
+          {/* Plans / Upgrade Button (Neutral outlined — no pink gradient) */}
           {canShowPlansOrUpgrade && (
             <button
               type="button"
               onClick={openPlansOrUpgrade}
-              className="h-8 sm:h-9 px-2 sm:px-3 rounded-xl bg-gradient-to-r from-purple-600 via-fuchsia-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white text-[10px] min-[420px]:text-[11px] sm:text-xs font-bold flex items-center gap-1 sm:gap-1.5 shadow-md shadow-fuchsia-600/25 active:scale-95 transition-all cursor-pointer border border-fuchsia-400/40 whitespace-nowrap"
+              className="h-8 sm:h-9 px-2 sm:px-2.5 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-[10px] min-[420px]:text-[11px] sm:text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer border border-slate-200 dark:border-slate-700 whitespace-nowrap shrink-0"
               title={
                 isPaidUpgradable
                   ? pick('Upgrade your GateReady plan', 'Mettre à niveau votre forfait GateReady', '升级您的 GateReady 方案')
                   : pick('View GateReady Plans', 'Voir les forfaits GateReady', '查看 GateReady 方案')
               }
             >
-              <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 fill-amber-300 text-amber-300" />
+              <Crown className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-slate-500 dark:text-slate-400" />
               <span>
                 {isPaidUpgradable
                   ? pick('Upgrade', 'Mettre à niveau', '升级方案')
@@ -947,18 +932,18 @@ export const Header: React.FC<HeaderProps> = ({
             </button>
           )}
 
-          {/* Item 7.5: Departure Reminders & In-App Notification Bell */}
+          {/* Departure Reminders & In-App Notification Bell */}
           {onOpenNotifications && (
             <button
               type="button"
               onClick={onOpenNotifications}
-              className="relative h-8 sm:h-9 w-8 sm:w-9 rounded-xl bg-white/10 hover:bg-white/20 border border-white/15 text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="relative h-8 sm:h-9 w-8 sm:w-9 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
               title={pick('Departure Reminders', 'Rappels de départ', '出发提醒通知')}
               aria-label={pick('Departure Reminders', 'Rappels de départ', '出发提醒通知')}
             >
-              <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-purple-200" />
+              <Bell className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
               {unreadNotificationsCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-purple-950 font-black text-[9px] flex items-center justify-center shadow-sm">
+                <span className="absolute -top-1 -right-1 min-w-4 h-4 px-1 rounded-full bg-purple-700 text-white font-bold text-[9px] flex items-center justify-center">
                   {unreadNotificationsCount > 9 ? '9+' : unreadNotificationsCount}
                 </span>
               )}
@@ -994,40 +979,40 @@ export const Header: React.FC<HeaderProps> = ({
                   setToolsMenuOpen(false);
                   setWhyMenuOpen(false);
                 }}
-                className="h-8 sm:h-10 px-1.5 sm:px-2.5 rounded-xl border border-emerald-500/40 bg-emerald-950/50 text-emerald-200 flex items-center gap-1.5 sm:gap-2 hover:bg-emerald-900/60 transition-colors cursor-pointer"
+                className="h-8 sm:h-9 px-1.5 sm:px-2 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-slate-100 flex items-center gap-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors cursor-pointer shrink-0"
                 title={accountTitle}
               >
                 {(user?.photoURL || cachedUser?.photoURL) ? (
                   <img
                     src={user?.photoURL || cachedUser?.photoURL || ''}
                     alt={accountAlt}
-                    className="w-6 h-6 rounded-full border border-emerald-400 shrink-0 object-cover"
+                    className="w-6 h-6 rounded-full border border-slate-300 dark:border-slate-600 shrink-0 object-cover"
                   />
                 ) : (
-                  <div className="w-6 h-6 rounded-full bg-emerald-600 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                  <div className="w-6 h-6 rounded-full bg-purple-700 text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                     {((user?.displayName || cachedUser?.displayName || user?.email || cachedUser?.email || 'U')[0]).toUpperCase()}
                   </div>
                 )}
 
                 <div className="hidden lg:flex flex-col text-left">
-                  <span className="text-[11px] font-bold leading-none truncate max-w-[85px] text-white">
+                  <span className="text-[11px] font-bold leading-none truncate max-w-[85px] text-slate-900 dark:text-white">
                     {(user?.displayName || cachedUser?.displayName)?.split(' ')[0] || getCloudSyncStatusLabel(cloudSyncStatus as CloudSyncStatusKey, lang)}
                   </span>
-                  <span className="text-[9px] text-emerald-400 flex items-center gap-1 mt-0.5">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 inline-block" />
+                  <span className="text-[9px] text-blue-700 dark:text-blue-300 flex items-center gap-1 mt-0.5">
+                    <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 inline-block" />
                     {getCloudSyncLabel(lang)}
                   </span>
                 </div>
-                <ChevronDown className="hidden sm:block w-3 h-3 text-emerald-400 shrink-0 ml-0.5" />
+                <ChevronDown className="hidden sm:block w-3 h-3 text-slate-500 dark:text-slate-400 shrink-0 ml-0.5" />
               </button>
               );
             })() : authLoading ? (
               <div
-                className="h-8 sm:h-10 w-16 sm:w-36 rounded-xl bg-white/10 border border-white/10"
+                className="h-8 sm:h-9 w-16 sm:w-32 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700"
                 aria-hidden="true"
               />
             ) : (
-              /* Single Combined Guest Action: Gold Log In / Create Account Button */
+              /* Primary Brand Purple CTA: Log In / Create Account Button */
               <button
                 type="button"
                 onClick={() => {
@@ -1038,16 +1023,15 @@ export const Header: React.FC<HeaderProps> = ({
                     setAccountSyncModalOpen(true);
                   }
                 }}
-                className="h-8 sm:h-9 px-2 md:px-3.5 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-95 text-purple-950 font-black text-[11px] sm:text-xs flex items-center gap-1.5 shadow-md shadow-amber-400/25 transition-all cursor-pointer shrink-0"
+                className="h-8 sm:h-9 px-2.5 2xl:px-3.5 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-semibold text-[11px] sm:text-xs flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
                 title={pick(
                   'Log in or create your free account (includes 7-day Platinum trial)',
                   'Se connecter ou créer un compte gratuit (inclut un essai Platinum de 7 jours)',
                   '登录或创建免费账户（含 7 天免费 Platinum 试用）'
                 )}
               >
-                <Sparkles className="hidden md:block w-3.5 h-3.5 text-purple-900 shrink-0" />
                 <span className="md:hidden whitespace-nowrap">{pick('Log In', 'Connexion', '登录')}</span>
-                <span className="hidden md:inline whitespace-nowrap">{pick('Log In / Create Account', 'Se connecter / Créer un compte', '登录 / 创建账户')}</span>
+                <span className="hidden md:inline whitespace-nowrap">{pick('Log In / Create Account', 'Connexion / S’inscrire', '登录 / 创建账户')}</span>
               </button>
             )}
 
@@ -1411,13 +1395,13 @@ export const Header: React.FC<HeaderProps> = ({
                 setToolsMenuOpen(false);
                 setWhyMenuOpen(false);
               }}
-              className="hidden sm:flex relative w-10 h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 text-white items-center justify-center transition-colors cursor-pointer"
+              className="hidden sm:flex relative w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 items-center justify-center transition-colors cursor-pointer shrink-0"
               aria-label={pick('Settings', 'Paramètres', '设置')}
               title={pick('Settings & Preferences', 'Paramètres et préférences', '设置与偏好')}
             >
-              <Settings className="w-4 h-4 text-white" />
+              <Settings className="w-4 h-4" />
               {incomingInvitesCount > 0 && (
-                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-400 text-emerald-950 text-[9px] font-black flex items-center justify-center shadow-xs">
+                <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-purple-700 text-white text-[9px] font-bold flex items-center justify-center">
                   {incomingInvitesCount}
                 </span>
               )}
@@ -2259,17 +2243,17 @@ export const Header: React.FC<HeaderProps> = ({
               setSettingsOpen(false);
               setUserMenuOpen(false);
             }}
-            className="relative xl:hidden w-8 sm:w-10 h-8 sm:h-10 rounded-xl border border-white/25 bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-0.5"
+            className="relative xl:hidden w-9 h-9 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0 ml-0.5"
             aria-label={mobileMenuOpen ? pick('Close navigation menu', 'Fermer le menu', '关闭导航菜单') : pick('Open navigation menu', 'Ouvrir le menu', '打开导航菜单')}
             aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? (
-              <X className="w-5 h-5 text-white" />
+              <X className="w-5 h-5" />
             ) : (
-              <Menu className="w-5 h-5 text-white" />
+              <Menu className="w-5 h-5" />
             )}
             {incomingInvitesCount > 0 && (
-              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-emerald-400 text-emerald-950 text-[9px] font-black flex items-center justify-center shadow-xs">
+              <span className="absolute -top-1 -right-1 min-w-[16px] h-4 px-1 rounded-full bg-purple-700 text-white text-[9px] font-bold flex items-center justify-center">
                 {incomingInvitesCount}
               </span>
             )}
@@ -2277,22 +2261,22 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
       </div>
 
-      {/* Mobile Sub-Header: Dedicated, uncrowded secondary badge row (<lg viewports) */}
+      {/* Sub-Header: Dedicated, uncrowded secondary badge row (<2xl viewports) */}
       {(isTrialActive || isReferralPlatinumActive || hasPendingReferralCode) && (
-        <div className="lg:hidden w-full bg-purple-950/95 border-t border-purple-800/40 px-3 py-1.5 flex items-center justify-between gap-2 z-10 relative">
+        <div className="2xl:hidden w-full bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 px-3 py-1.5 flex items-center justify-between gap-2 z-10 relative">
           <div className="flex items-center gap-1.5 min-w-0">
             {isReferralPlatinumActive ? (
               <span
-                className="inline-flex items-center gap-1 text-[11px] font-black bg-gradient-to-r from-fuchsia-600 via-purple-600 to-indigo-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-fuchsia-300/40 min-h-[32px]"
+                className="inline-flex items-center gap-1 text-[11px] font-bold bg-purple-50 dark:bg-purple-950/60 text-purple-800 dark:text-purple-200 px-2.5 py-1 rounded-full border border-purple-200 dark:border-purple-800 min-h-[30px]"
               >
-                <Gift className="w-3.5 h-3.5 text-amber-300 shrink-0" />
+                <Gift className="w-3.5 h-3.5 text-purple-700 dark:text-purple-300 shrink-0" />
                 <span className="truncate">{pick('Referral Platinum', 'Parrainage Platinum', '推荐赠 Platinum')} · {referralTimeLeftText}</span>
               </span>
             ) : isTrialActive ? (
               <span
-                className="inline-flex items-center gap-1.5 text-[11px] font-black bg-gradient-to-r from-amber-500 via-amber-600 to-purple-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/40 min-h-[32px]"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-amber-50 dark:bg-amber-950/60 text-amber-900 dark:text-amber-200 px-2.5 py-1 rounded-full border border-amber-300 dark:border-amber-700 min-h-[30px]"
               >
-                <Crown className="w-3.5 h-3.5 fill-amber-200 text-amber-200 shrink-0" />
+                <Crown className="w-3.5 h-3.5 text-amber-700 dark:text-amber-300 shrink-0" />
                 <span className="truncate">{pick('Platinum Trial', 'Essai Platinum', 'Platinum 试用')} · {trialTimeLeftText}</span>
               </span>
             ) : (
@@ -2303,9 +2287,9 @@ export const Header: React.FC<HeaderProps> = ({
                   if (onOpenAccountSync) onOpenAccountSync('signup');
                   else setAccountSyncModalOpen(true);
                 }}
-                className="inline-flex items-center gap-1.5 text-[11px] font-black bg-gradient-to-r from-amber-500 via-fuchsia-600 to-purple-600 text-white px-2.5 py-1 rounded-full shadow-xs border border-amber-300/50 cursor-pointer min-h-[32px]"
+                className="inline-flex items-center gap-1.5 text-[11px] font-bold bg-purple-700 hover:bg-purple-800 text-white px-2.5 py-1 rounded-full cursor-pointer min-h-[30px]"
               >
-                <Gift className="w-3.5 h-3.5 text-amber-200 shrink-0" />
+                <Gift className="w-3.5 h-3.5 text-purple-100 shrink-0" />
                 <span className="truncate">{pick('Claim 1-Mo Platinum', 'Réclamer 1 mois Platinum', '领取 1 个月 Platinum')}</span>
               </button>
             )}
@@ -2584,10 +2568,10 @@ export const Header: React.FC<HeaderProps> = ({
           {/* Drawer Panel */}
           <div className="relative w-full max-w-[340px] sm:max-w-sm h-full bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 shadow-2xl flex flex-col z-10 overflow-hidden animate-in slide-in-from-right duration-250 border-l border-purple-100 dark:border-purple-900/60">
             {/* Drawer Header */}
-            <div className="p-4 border-b border-purple-100 dark:border-purple-900/60 bg-gradient-to-r from-purple-700 via-purple-600 to-indigo-700 text-white flex items-center justify-between gap-3 shrink-0 shadow-xs">
+            <div className="p-4 border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-900 dark:text-slate-100 flex items-center justify-between gap-3 shrink-0">
               <a
                 href={lPath('/')}
-                aria-label={pick('GateReady – Return to homepage', 'GateReady – Retour à l’accueil', 'GateReady – 返回首页')}
+                aria-label={pick('GateReady – Return to homepage', 'GateReady – Retour à la page d’accueil', 'GateReady – 返回首页')}
                 onClick={(e) => {
                   setMobileMenuOpen(false);
                   if (onGoHome && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
@@ -2595,17 +2579,17 @@ export const Header: React.FC<HeaderProps> = ({
                     onGoHome();
                   }
                 }}
-                className="flex items-center gap-2.5 min-w-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-300"
+                className="flex items-center gap-2.5 min-w-0 rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-purple-600"
               >
-                <div className="w-8 h-8 rounded-xl bg-purple-950/80 border border-purple-300/40 flex items-center justify-center text-white shrink-0 shadow-xs">
-                  <Luggage className="w-4 h-4 text-purple-200" />
+                <div className="w-8 h-8 rounded-lg bg-purple-700 flex items-center justify-center text-white shrink-0">
+                  <Luggage className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <div className="font-black text-sm tracking-tight text-white flex items-center">
-                    <span>Gate<span className="text-fuchsia-300">Ready</span>.ca</span>
+                  <div className="font-black text-sm tracking-tight text-slate-900 dark:text-white flex items-center">
+                    <span>Gate<span className="text-purple-700 dark:text-purple-400">Ready</span><span className="text-slate-500 dark:text-slate-400 font-bold">.ca</span></span>
                   </div>
-                  <span className="text-[10px] text-purple-200/90 font-medium truncate block">
-                    {pick('Travel Navigation & Settings', 'Navigation et paramètres', '出行导航与偏好设置')}
+                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate block">
+                    {pick('Navigation & Settings', 'Navigation et paramètres', '导航与偏好设置')}
                   </span>
                 </div>
               </a>
@@ -2613,7 +2597,7 @@ export const Header: React.FC<HeaderProps> = ({
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
-                className="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 active:bg-white/30 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                className="w-9 h-9 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 flex items-center justify-center transition-colors cursor-pointer shrink-0"
                 aria-label={pick('Close menu', 'Fermer le menu', '关闭菜单')}
               >
                 <X className="w-4 h-4" />
@@ -2745,9 +2729,9 @@ export const Header: React.FC<HeaderProps> = ({
                           setMobileMenuOpen(false);
                           openPlansOrUpgrade();
                         }}
-                        className="w-full h-8.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold text-xs flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all cursor-pointer"
+                        className="w-full h-9 rounded-lg bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-100 font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <Crown className="w-3.5 h-3.5 fill-amber-300 text-amber-300" />
+                        <Crown className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300" />
                         <span>
                           {isPaidUpgradable
                             ? pick('Upgrade Plan', 'Mettre à niveau le forfait', '升级方案')
@@ -2793,10 +2777,9 @@ export const Header: React.FC<HeaderProps> = ({
                           if (onOpenAccountSync) onOpenAccountSync('signup');
                           else setAccountSyncModalOpen(true);
                         }}
-                        className="w-full h-9 px-3 rounded-xl bg-gradient-to-r from-amber-400 via-amber-300 to-amber-400 hover:brightness-105 active:scale-98 text-purple-950 font-black text-xs flex items-center justify-center gap-1.5 shadow-sm shadow-amber-400/25 transition-all cursor-pointer"
+                        className="w-full h-9 px-3 rounded-lg bg-purple-700 hover:bg-purple-800 text-white font-semibold text-xs flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
                         title={pick('Log in or create your free account (includes 7-day Platinum trial)', 'Connexion ou création de compte gratuit (inclut 7 jours Platinum)', '登录或创建免费账户（含 7 天 Platinum 试用）')}
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-purple-900 shrink-0" />
                         <span>{pick('Log In / Create Account', 'Se connecter / Créer un compte', '登录 / 创建账户')}</span>
                       </button>
                     </div>
@@ -2865,297 +2848,107 @@ export const Header: React.FC<HeaderProps> = ({
                 </button>
               </div>
 
-              {/* 3. Section: PLAN YOUR TRIP Accordion */}
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => toggleMobileSection('plan')}
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between text-xs font-black text-slate-800 dark:text-slate-200 cursor-pointer"
-                >
-                  <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+              {/* 3. Pillar-Aligned Accordions (single source of truth: NAV_PILLAR_GROUPS) */}
+              {NAV_PILLAR_GROUPS.map((group) => {
+                const isOpen = mobileSections[group.id];
+                const pillarIcon =
+                  group.id === 'baggage' ? (
+                    <Luggage className="w-3.5 h-3.5" />
+                  ) : group.id === 'entry' ? (
+                    <ShieldCheck className="w-3.5 h-3.5" />
+                  ) : group.id === 'money' ? (
+                    <Wallet className="w-3.5 h-3.5" />
+                  ) : (
                     <Plane className="w-3.5 h-3.5" />
-                    <span>{pick('PLAN YOUR TRIP', 'PLANIFIER VOTRE VOYAGE', '行程规划')}</span>
-                  </span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.plan ? 'rotate-180' : ''}`} />
-                </button>
-
-                {mobileSections.plan && (
-                  <div className="p-2 space-y-1 divide-y divide-slate-100 dark:divide-slate-800/60">
+                  );
+                return (
+                  <div
+                    key={group.id}
+                    className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900"
+                  >
                     <button
                       type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        onOpenAddTrip();
-                      }}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer pt-2"
+                      onClick={() => toggleMobileSection(group.id)}
+                      aria-expanded={isOpen}
+                      className="w-full p-3 bg-slate-50 dark:bg-slate-800/60 flex items-center justify-between text-xs font-bold text-slate-900 dark:text-slate-100 cursor-pointer"
                     >
-                      <Plus className="w-4 h-4 text-purple-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Create a Trip', 'Créer un voyage', '创建新行程')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('Plan dates, route & airlines', 'Dates, itinéraire et transporteurs', '规划出行日期、航线与承运商')}
-                        </div>
-                      </div>
+                      <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
+                        {pillarIcon}
+                        <span>{pick(group.label.en, group.label.fr, group.label.zh)}</span>
+                      </span>
+                      <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${isOpen ? 'rotate-180' : ''}`} />
                     </button>
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        if (onOpenDashboard) onOpenDashboard();
-                        else {
-                          const el = document.getElementById('interactive-trip-preview');
-                          if (el) el.scrollIntoView({ behavior: 'smooth' });
-                        }
-                      }}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer pt-2"
-                    >
-                      <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Packing Lists & Bags', 'Listes et bagages', '行李清单与称重')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('Tailored packing checklist & scale', 'Liste sur mesure et balance intelligente', '定制打包清单与智能估算电子秤')}
-                        </div>
-                      </div>
-                    </button>
+                    {isOpen && (
+                      <div className="p-2 space-y-1">
+                        {group.items.map((item) => {
+                          const handleAction =
+                            item.action === 'create_trip'
+                              ? () => {
+                                  setMobileMenuOpen(false);
+                                  onOpenAddTrip();
+                                }
+                              : item.action === 'dashboard' || item.action === 'packing_lists'
+                                ? () => {
+                                    setMobileMenuOpen(false);
+                                    if (onOpenDashboard) onOpenDashboard();
+                                    else if (typeof window !== 'undefined') {
+                                      window.location.href = lPath('/dashboard/');
+                                    }
+                                  }
+                                : item.action === 'wallet'
+                                  ? () => {
+                                      setMobileMenuOpen(false);
+                                      openWalletModal();
+                                    }
+                                  : null;
 
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setMobileMenuOpen(false);
-                        openWalletModal();
-                      }}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer pt-2"
-                    >
-                      <Wallet className="w-4 h-4 text-amber-500 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Travel Wallet', 'Portefeuille de voyage', '旅行钱包')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('PNR codes & loyalty numbers', 'Codes PNR et cartes de fidélité', '订票编码 (PNR) 与常旅客卡号')}
-                        </div>
+                          const rowCls = item.featured
+                            ? 'w-full text-left p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/50 border border-purple-200 dark:border-purple-800 hover:bg-purple-100 dark:hover:bg-purple-950/70 transition-colors flex items-center gap-2.5 cursor-pointer'
+                            : 'w-full text-left p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 cursor-pointer';
+
+                          const inner = (
+                            <>
+                              <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <div className="min-w-0 flex-1">
+                                <div className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                                  <span className="truncate">{pick(item.label.en, item.label.fr, item.label.zh)}</span>
+                                  {item.isNew && (
+                                    <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 shrink-0">
+                                      {pick('New', 'Nouveau', '新')}
+                                    </span>
+                                  )}
+                                </div>
+                                <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                                  {pick(item.desc.en, item.desc.fr, item.desc.zh)}
+                                </div>
+                              </div>
+                            </>
+                          );
+
+                          if (handleAction) {
+                            return (
+                              <button key={item.id} type="button" onClick={handleAction} className={rowCls}>
+                                {inner}
+                              </button>
+                            );
+                          }
+                          return (
+                            <a
+                              key={item.id}
+                              href={lPath(item.href || '/')}
+                              onClick={() => setMobileMenuOpen(false)}
+                              className={rowCls}
+                            >
+                              {inner}
+                            </a>
+                          );
+                        })}
                       </div>
-                    </button>
+                    )}
                   </div>
-                )}
-              </div>
-
-              {/* 4. Section: TRAVEL TOOLS Accordion */}
-              <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-2xs">
-                <button
-                  type="button"
-                  onClick={() => toggleMobileSection('tools')}
-                  className="w-full p-3 bg-slate-50 dark:bg-slate-800/50 flex items-center justify-between text-xs font-black text-slate-800 dark:text-slate-200 cursor-pointer"
-                >
-                  <span className="tracking-wider uppercase text-[11px] text-purple-700 dark:text-purple-300 flex items-center gap-1.5">
-                    <Calculator className="w-3.5 h-3.5" />
-                    <span>{pick('TRAVEL TOOLS & CALCULATORS', 'OUTILS ET CALCULATEURS', '出行工具与计算器')}</span>
-                  </span>
-                  <ChevronDown className={`w-4 h-4 text-slate-400 transition-transform ${mobileSections.tools ? 'rotate-180' : ''}`} />
-                </button>
-
-                {mobileSections.tools && (
-                  <div className="p-2 space-y-1 divide-y divide-slate-100 dark:divide-slate-800/60">
-                    <a
-                      href={lPath('/one-bag-every-airline/')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-950/70 transition-colors flex items-center gap-2.5"
-                    >
-                      <Luggage className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
-                      <div>
-                        <div className="text-xs font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                          <span>{pick('One Bag, Every Airline', 'Un sac, toutes les compagnies', '一包测全球航司')}</span>
-                          <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300">{pick('New', 'Nouveau', '新')}</span>
-                        </div>
-                        <div className="text-[10px] text-slate-600 dark:text-slate-300">
-                          {pick(`Check ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airlines`, `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée`, `测遍 ${ACTIVE_AIRLINE_COUNT} 在营 + ${ARCHIVED_AIRLINE_COUNT} 归档`)}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/carry-on-checker/')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
-                    >
-                      <Luggage className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Carry-On Size Checker', 'Vérificateur cabine', '登机箱尺寸检查器')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">{pick('Overhead bin dimensions', 'Dimensions des coffres', '头顶行李架尺寸限制')}</div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/personal-item-checker/')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
-                    >
-                      <Luggage className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Personal-Item Checker', 'Article personnel', '个人物品尺寸检查器')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">{pick('Under-seat bag sizer limits', 'Dimensions sous le siège', '座椅下方随身包尺寸')}</div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/tsa-liquids-checker/')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
-                    >
-                      <Droplets className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('TSA & CATSA Liquids Checker', 'Liquides TSA / ACSTA', 'TSA / CATSA 液体检查器')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">{pick('Check 100 ml / 3.4 oz limits', 'Règle 100 ml / 3,4 oz', '核查 100 ml / 3.4 oz 液体规则')}</div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/outfit-calculator/')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 pt-2"
-                    >
-                      <Shirt className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Outfit Calculator', 'Calculateur de tenues', '穿搭计算器')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">{pick('Estimate outfits & laundry', 'Estimer vêtements et lessive', '估算衣物与洗衣次数')}</div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/airlines/')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <Plane className="w-4 h-4 text-purple-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Airline Baggage Guides', 'Guides bagages par compagnie', '航司行李规定指南')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick(`${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived)`, `${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)`, `${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份归档）`)}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/baggage-fee-calculator/')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <Calculator className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Baggage Fee Calculator', 'Calculateur de frais de bagages', '行李费用计算器')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('Calculate total checked fees', 'Estimer le total des bagages enregistrés', '估算托运行李总费用')}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/entry-requirements')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <ShieldCheck className="w-4 h-4 text-sky-500 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Carry-on & Entry Checker', 'Vérificateur cabine et entrée', '随身行李与入境检查器')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('Passport validity & sizer rules', 'Validité du passeport et gabarits', '护照有效期与尺寸测量框规定')}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/packing-list-7-day')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <Luggage className="w-4 h-4 text-amber-500 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('7-Day Carry-On List', 'Liste 7 jours en cabine', '7 日登机箱打包清单')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('Capsule packing & weight matrix', 'Garde-robe capsule et tableau des poids', '胶囊衣橱搭配与重量对照')}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/tare-weight')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <Scale className="w-4 h-4 text-purple-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Suitcase Tare Weight', 'Poids à vide (tare)', '行李箱自重（皮重）')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('Calibrated empty bag deduction', 'Déduction calibrée du bagage vide', '精准扣除空箱自身重量')}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/cabin-intel')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <Plane className="w-4 h-4 text-indigo-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick('Aircraft Cabin Intel', 'Infos cabine d’avion', '机型客舱详情')}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick(
-                            `Overhead bins, seats & power (${CABIN_INTEL_FAMILY_COUNT} families)`,
-                            `Coffres, sièges et prises (${CABIN_INTEL_FAMILY_COUNT} familles)`,
-                            `头顶行李架、座椅与电源接口（${CABIN_INTEL_FAMILY_COUNT} 个机型系列）`
-                          )}
-                        </div>
-                      </div>
-                    </a>
-
-                    <a
-                      href={lPath('/cash-or-card')}
-                      onClick={() => setMobileMenuOpen(false)}
-                      className="w-full text-left p-2 rounded-xl hover:bg-purple-50 dark:hover:bg-slate-800 transition-colors flex items-center gap-2.5 block pt-2"
-                    >
-                      <Wallet className="w-4 h-4 text-emerald-600 shrink-0" />
-                      <div>
-                        <div className="text-xs font-bold text-slate-900 dark:text-white">
-                          {pick(
-                            `Cash-or-Card Guides (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
-                            `Argent comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)`,
-                            `现金与刷卡指南（${CASH_OR_CARD_COUNTRY_COUNT} 个国家/地区）`
-                          )}
-                        </div>
-                        <div className="text-[10px] text-slate-500">
-                          {pick('Cards, daily cash, tipping & DCC tips', 'Cartes, comptant, pourboires et DCC', '刷卡普及度、每日现金、小费及 DCC 防坑提示')}
-                        </div>
-                      </div>
-                    </a>
-                  </div>
-                )}
-              </div>
+                );
+              })}
 
               {/* 5. Section: WHY GATEREADY Accordion */}
               <div className="rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden bg-white dark:bg-slate-900 shadow-2xs">

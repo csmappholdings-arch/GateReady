@@ -159,9 +159,9 @@ export const TransitNetworkHub: React.FC<TransitNetworkHubProps> = ({
                 <CheckCircle className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                 <span>
                   {pick(
-                    `${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived) & luggage rules`,
-                    `Gabarits et règles de ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches aériennes (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`,
-                    `${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策数据库（${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南）`
+                    `${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airline policy guides & luggage rules`,
+                    `Gabarits et règles de ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée`,
+                    `航司政策数据库（${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档）`
                   )}
                 </span>
               </div>

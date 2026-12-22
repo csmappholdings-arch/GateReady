@@ -552,11 +552,148 @@ export const PricingPage: React.FC = () => {
           </p>
         </div>
 
-        <p className="md:hidden text-[11px] font-semibold text-purple-700 dark:text-purple-300 text-center">
-          {isZh ? '左右滑动查看全部四个方案对比 →' : isFr ? 'Glissez horizontalement pour comparer les 4 forfaits →' : 'Swipe horizontally to compare all 4 plans →'}
-        </p>
+        {/* Mobile stacked comparison cards (no horizontal swipe) */}
+        <div className="md:hidden space-y-3">
+          {[
+            {
+              feature: isZh ? '单次行程同行人数' : isFr ? 'Voyageurs par voyage' : 'Travelers per trip',
+              free: isZh ? '1 位旅客' : isFr ? '1 voyageur' : '1 traveler',
+              silver: isZh ? '1 位旅客' : isFr ? '1 voyageur' : '1 traveler',
+              gold: isZh ? '2 位旅客' : isFr ? '2 voyageurs' : '2 travelers',
+              platinum: isZh ? '不限旅客人数' : isFr ? 'Voyageurs illimités' : 'Unlimited travelers'
+            },
+            {
+              feature: isZh ? '可保存的进行中行程' : isFr ? 'Voyages actifs enregistrés' : 'Active saved trips',
+              free: isZh ? '1 个进行中行程' : isFr ? '1 voyage actif' : '1 active trip',
+              silver: isZh ? '2 个进行中行程' : isFr ? '2 voyages actifs' : '2 active trips',
+              gold: isZh ? '不限数量' : isFr ? 'Illimité' : 'Unlimited',
+              platinum: isZh ? '不限数量' : isFr ? 'Illimité' : 'Unlimited'
+            },
+            {
+              feature: isZh ? '可添加行李件数' : isFr ? 'Bagages autorisés' : 'Bags allowed',
+              free: isZh ? '2 件（最多 1 件托运）' : isFr ? '2 bagages (max 1 enregistré)' : '2 bags (max 1 checked)',
+              silver: isZh ? '不限行李件数' : isFr ? 'Bagages illimités' : 'Unlimited bags',
+              gold: isZh ? '不限行李件数' : isFr ? 'Bagages illimités' : 'Unlimited bags',
+              platinum: isZh ? '不限行李件数' : isFr ? 'Bagages illimités' : 'Unlimited bags'
+            },
+            {
+              feature: isZh ? '空箱自重（皮重）扣除' : isFr ? 'Déduction du poids à vide (tare)' : 'Suitcase Tare Weight Deduction',
+              free: '—',
+              silver: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              gold: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              platinum: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'
+            },
+            {
+              feature: isZh ? '重新分配行李智能优化' : isFr ? 'Rééquilibrer les bagages (sur suggestion uniquement)' : 'Smart Bag Rebalance Optimizer',
+              free: '—',
+              silver: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              gold: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              platinum: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'
+            },
+            {
+              feature: isZh ? 'TSA / CATSA 3-1-1 液体规则核查' : isFr ? 'Vérification liquides règle 3-1-1 TSA / ACSTA' : 'TSA 3-1-1 & CATSA Liquids Compliance',
+              free: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              silver: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              gold: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              platinum: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'
+            },
+            {
+              feature: isZh ? `${ACTIVE_AIRLINE_COUNT} 家现役航司规则与费率（+${ARCHIVED_AIRLINE_COUNT} 归档参考）` : isFr ? `Règles et frais de ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée)` : `${ACTIVE_AIRLINE_COUNT} Active Airline Rules & Fees (+${ARCHIVED_AIRLINE_COUNT} Archived)`,
+              free: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              silver: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              gold: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              platinum: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'
+            },
+            {
+              feature: isZh ? '机舱行李架信息（10 大主流机型系列）' : isFr ? 'Infos cabine d’avion (10 familles)' : 'Aircraft Cabin Intelligence (10 Families)',
+              free: isZh ? '预览（Boeing 737）' : isFr ? 'Aperçu (Boeing 737)' : 'Preview (Boeing 737)',
+              silver: isZh ? '✓ 全部机型' : isFr ? '✓ Accès complet' : '✓ Full Cabin Intel',
+              gold: isZh ? '✓ 全部机型' : isFr ? '✓ Accès complet' : '✓ Full Cabin Intel',
+              platinum: isZh ? '✓ 全部机型' : isFr ? '✓ Accès complet' : '✓ Full Cabin Intel'
+            },
+            {
+              feature: isZh ? '旅行证件夹（常旅客号与预订号 PNR）' : isFr ? 'Portefeuille de voyage (fidélité et codes PNR)' : 'Travel Wallet (Loyalty Numbers & PNR Codes)',
+              free: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              silver: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              gold: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              platinum: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'
+            },
+            {
+              feature: isZh ? '可打印 PDF 行李打包清单' : isFr ? 'Listes PDF imprimables' : 'Printable PDF Packing Manifests',
+              free: isZh ? '预览（带水印）' : isFr ? 'Aperçu / Filigrane' : 'Preview / Watermarked',
+              silver: isZh ? '✓ 无水印纯净导出' : isFr ? '✓ PDF sans filigrane' : '✓ Clean Unwatermarked',
+              gold: isZh ? '✓ 无水印纯净导出' : isFr ? '✓ PDF sans filigrane' : '✓ Clean Unwatermarked',
+              platinum: isZh ? '✓ 无水印纯净导出' : isFr ? '✓ PDF sans filigrane' : '✓ Clean Unwatermarked'
+            },
+            {
+              feature: isZh ? '行李防丢二维码标签（紧急联络卡）' : isFr ? 'Étiquettes de récupération QR d’urgence' : 'Emergency QR Luggage Recovery Tags',
+              free: isZh ? '预览（带水印）' : isFr ? 'Aperçu / Filigrane' : 'Preview / Watermarked',
+              silver: isZh ? '✓ 完整可打印标签' : isFr ? '✓ Étiquettes complètes' : '✓ Full Printable Tags',
+              gold: isZh ? '✓ 完整可打印标签' : isFr ? '✓ Étiquettes complètes' : '✓ Full Printable Tags',
+              platinum: isZh ? '✓ 完整可打印标签' : isFr ? '✓ Étiquettes complètes' : '✓ Full Printable Tags'
+            },
+            {
+              feature: isZh ? '个人云端同步（跨所有设备）' : isFr ? 'Synchronisation infonuagique personnelle (tous vos appareils)' : 'Personal Cloud Sync (All Your Devices)',
+              free: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              silver: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              gold: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included',
+              platinum: isZh ? '✓ 已包含' : isFr ? '✓ Inclus' : '✓ Included'
+            },
+            {
+              feature: isZh ? '同行人与家庭成员实时协同' : isFr ? 'Synchronisation compagnons et famille' : 'Companion & Family Member Sync',
+              free: isZh ? '1 位旅客（仅限本人）' : isFr ? '1 voyageur (vous)' : '1 traveler (self)',
+              silver: isZh ? '1 位旅客（仅限本人）' : isFr ? '1 voyageur (vous)' : '1 traveler (self)',
+              gold: isZh ? '✓ 2 位旅客（双人）' : isFr ? '✓ 2 voyageurs (Couples)' : '✓ 2 Travelers (Couples)',
+              platinum: isZh ? '✓ 不限家庭人数' : isFr ? '✓ Famille illimitée' : '✓ Unlimited Family'
+            }
+          ].map((row) => (
+            <div
+              key={row.feature}
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 space-y-2.5 shadow-2xs"
+            >
+              <h3 className="text-xs font-black text-slate-900 dark:text-white leading-snug">
+                {row.feature}
+              </h3>
+              <dl className="grid grid-cols-2 gap-2 text-[11px]">
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 px-2.5 py-2">
+                  <dt className="font-bold text-slate-500 dark:text-slate-400">
+                    {isZh ? '免费版' : isFr ? 'Gratuit' : 'Free'}
+                  </dt>
+                  <dd className={`mt-0.5 font-semibold ${row.free.startsWith('✓') ? 'text-blue-700 dark:text-blue-300' : row.free === '—' ? 'text-slate-400' : 'text-slate-800 dark:text-slate-200'}`}>
+                    {row.free}
+                  </dd>
+                </div>
+                <div className="rounded-xl bg-purple-50/70 dark:bg-purple-950/40 px-2.5 py-2">
+                  <dt className="font-bold text-purple-700 dark:text-purple-300">
+                    Silver · {plans.SILVER.formattedMonthly}
+                  </dt>
+                  <dd className={`mt-0.5 font-semibold ${row.silver.startsWith('✓') ? 'text-blue-700 dark:text-blue-300' : 'text-slate-800 dark:text-slate-200'}`}>
+                    {row.silver}
+                  </dd>
+                </div>
+                <div className="rounded-xl bg-amber-50/70 dark:bg-amber-950/30 px-2.5 py-2">
+                  <dt className="font-bold text-amber-800 dark:text-amber-300">
+                    Gold · {plans.GOLD.formattedMonthly}
+                  </dt>
+                  <dd className={`mt-0.5 font-semibold ${row.gold.startsWith('✓') ? 'text-blue-700 dark:text-blue-300' : 'text-slate-800 dark:text-slate-200'}`}>
+                    {row.gold}
+                  </dd>
+                </div>
+                <div className="rounded-xl bg-slate-100 dark:bg-slate-800 px-2.5 py-2">
+                  <dt className="font-bold text-slate-700 dark:text-slate-200">
+                    Platinum · {plans.PLATINUM.formattedMonthly}
+                  </dt>
+                  <dd className={`mt-0.5 font-semibold ${row.platinum.startsWith('✓') ? 'text-blue-700 dark:text-blue-300' : 'text-slate-800 dark:text-slate-200'}`}>
+                    {row.platinum}
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          ))}
+        </div>
 
-        <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto shadow-sm">
+        {/* Desktop comparison table */}
+        <div className="hidden md:block rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-x-auto shadow-sm">
           <table className="w-full min-w-[640px] text-xs text-left border-collapse">
             <thead>
               <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60">
@@ -564,7 +701,7 @@ export const PricingPage: React.FC = () => {
                   {isZh ? '功能特性' : isFr ? 'Fonctionnalité' : 'Feature'}
                 </th>
                 <th className="p-4 font-bold text-slate-700 dark:text-slate-300">
-                  Free
+                  {isZh ? '免费版' : isFr ? 'Gratuit' : 'Free'}
                 </th>
                 <th className="p-4 font-bold text-purple-700 dark:text-purple-300">
                   {isZh

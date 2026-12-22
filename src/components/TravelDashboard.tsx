@@ -428,7 +428,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
           )}
 
           {incomingInvites.length > 0 && (
-            <div className="p-5 sm:p-6 rounded-3xl bg-gradient-to-r from-amber-50 via-purple-50 to-indigo-50 dark:from-amber-950/30 dark:via-purple-950/40 dark:to-indigo-950/30 border-2 border-purple-300 dark:border-purple-700 shadow-md space-y-4">
+            <div className="p-5 sm:p-6 rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 shadow-sm space-y-4">
               <div className="flex items-center justify-between gap-3 flex-wrap">
                 <div className="flex items-center gap-2.5">
                   <div className="w-10 h-10 rounded-2xl bg-purple-600 text-white flex items-center justify-center shrink-0 shadow-sm">
@@ -707,7 +707,7 @@ export const TravelDashboard: React.FC<TravelDashboardProps> = ({
               <span className="text-4xl font-black text-white">
                 {heroScore.totalScore}
               </span>
-              <span className="text-sm font-semibold text-purple-200">{pick('/ 100 PTS', '/ 100 PTS', '/ 100 分')}</span>
+              <span className="text-sm font-semibold text-purple-200">{pick('/ 100 pts', '/ 100 pts', '/ 100 分')}</span>
             </div>
 
             <div className="w-full h-2 rounded-full bg-white/20 overflow-hidden">

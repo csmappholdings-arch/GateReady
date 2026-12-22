@@ -62,7 +62,7 @@ export const AirlineIndexPage: React.FC = () => {
     if (isZh) {
       switch (r) {
         case 'ALL':
-          return `全部 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条（${ACTIVE_AIRLINE_COUNT} 家在飞 · ${ARCHIVED_AIRLINE_COUNT} 条归档）`;
+          return `全部（${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档）`;
         case 'Canada':
           return '加拿大';
         case 'USA':
@@ -79,7 +79,7 @@ export const AirlineIndexPage: React.FC = () => {
     }
     if (!isFr) {
       return r === 'ALL'
-        ? `All ${TOTAL_AIRLINE_POLICY_ENTRIES} (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`
+        ? `All (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived)`
         : r === 'Asia'
           ? 'Asia & Middle East'
           : r;
@@ -191,27 +191,27 @@ export const AirlineIndexPage: React.FC = () => {
         <section className="p-5 sm:p-6 rounded-3xl bg-white border border-purple-200 shadow-xs mb-8 space-y-2">
           <div className="text-[11px] font-black uppercase tracking-wider text-purple-700">
             {isZh
-              ? `${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策条目（${ACTIVE_AIRLINE_COUNT} 家在飞 · ${ARCHIVED_AIRLINE_COUNT} 条归档）· 截至 2026 年 12 月 18 日核查`
+              ? `${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档 · 截至 2026 年 12 月 18 日核查`
               : isFr
-                ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Audits jusqu’au 18 décembre 2026`
-                : `${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Audited through December 18, 2026`}
+                ? `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée · Audits jusqu’au 18 décembre 2026`
+                : `${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived · Audited through December 18, 2026`}
           </div>
           <p className="text-sm text-slate-700 leading-relaxed">
             {isZh
-              ? `GateReady 共收录 ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司行李政策条目，覆盖 ${ACTIVE_AIRLINE_COUNT} 家在飞航空公司及 ${ARCHIVED_AIRLINE_COUNT} 条历史归档指南（Spirit Airlines，已于 2026 年 5 月 2 日停飞），分布于加拿大（5 家）、美国（10 家在飞 + 1 条归档）、欧洲（22 家）、亚太与中东（31 家）、拉丁美洲（4 家）和非洲（3 家）。绝大多数美国和加拿大主流传统航司不设严格数字随身限重（只要您能独立将行李举放入头顶行李架），而欧洲、亚太、拉美及非洲航司普遍执行 11 至 26.4 lb（5–12 kg）随身限重；Basic、UltraBasic 或 Light 基础票通常仅允许免费携带 1 件个人物品（其中 ${AUDITED_PERSONAL_DIM_COUNT} 家航司公布了已核查的 长 × 宽 × 高 尺寸，${UNVERIFIED_PERSONAL_DIM_COUNT} 家未公布固定测量框尺寸 — 明确标注而不凭空编造）。数据已核查至 2026 年 12 月 18 日，出行前请务必向承运航司二次确认。`
+              ? `GateReady 共收录 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南（Spirit Airlines，已于 2026 年 5 月 2 日停飞），分布于加拿大（5 家）、美国（10 家在飞 + 1 条归档）、欧洲（22 家）、亚太与中东（31 家）、拉丁美洲（4 家）和非洲（3 家）。绝大多数美国和加拿大主流传统航司不设严格数字随身限重（只要您能独立将行李举放入头顶行李架），而欧洲、亚太、拉美及非洲航司普遍执行 11 至 26.4 lb（5–12 kg）随身限重；Basic、UltraBasic 或 Light 基础票通常仅允许免费携带 1 件个人物品（其中 ${AUDITED_PERSONAL_DIM_COUNT} 家航司公布了已核查的 长 × 宽 × 高 尺寸，${UNVERIFIED_PERSONAL_DIM_COUNT} 家未公布固定测量框尺寸 — 明确标注而不凭空编造）。数据已核查至 2026 年 12 月 18 日，出行前请务必向承运航司二次确认。`
               : isFr
-                ? `GateReady indexe ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026), réparties entre Canada (5), États-Unis (10 actifs + 1 archivé), Europe (22), Asie-Pacifique et Moyen-Orient (31), Amérique latine (4) et Afrique (3). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs d’Europe, d’Asie-Pacifique, d’Amérique latine et d’Afrique appliquent des plafonds de 11 à 26,4 lb (5–12 kg) et les tarifs Base / UltraBasic / Light se limitent souvent à un article personnel gratuit (${AUDITED_PERSONAL_DIM_COUNT} fiches publient des dimensions L × l × H précises et ${UNVERIFIED_PERSONAL_DIM_COUNT} n’en publient pas — signalé clairement sans rien inventer). Audité jusqu’au 18 décembre 2026 — confirmez toujours auprès de votre compagnie avant le départ.`
-                : `GateReady indexes ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers, plus one archived historical airline guide (Spirit Airlines, which ceased flight operations May 2, 2026), across Canada (5), the United States (10 active + 1 archived), Europe (22), Asia-Pacific & the Middle East (31), Latin America (4), and Africa (3). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) cabin caps and Basic, UltraBasic, or Light fares often restrict travelers to a free personal item only (${AUDITED_PERSONAL_DIM_COUNT} airlines publish verified L × W × H boxes while ${UNVERIFIED_PERSONAL_DIM_COUNT} omit box dimensions—flagged clearly rather than invented). Audited through December 18, 2026—always confirm with your airline before departure.`}
+                ? `GateReady indexe ${ACTIVE_AIRLINE_COUNT} transporteurs actifs + ${ARCHIVED_AIRLINE_COUNT} guide historique archivé (Spirit Airlines, qui a cessé ses vols le 2 mai 2026), réparties entre Canada (5), États-Unis (10 actifs + 1 archivé), Europe (22), Asie-Pacifique et Moyen-Orient (31), Amérique latine (4) et Afrique (3). La majorité des transporteurs classiques canadiens et américains n’imposent aucune limite numérique stricte en cabine tant que vous pouvez soulever le sac seul, tandis que les transporteurs d’Europe, d’Asie-Pacifique, d’Amérique latine et d’Afrique appliquent des plafonds de 11 à 26,4 lb (5–12 kg) et les tarifs Base / UltraBasic / Light se limitent souvent à un article personnel gratuit (${AUDITED_PERSONAL_DIM_COUNT} fiches publient des dimensions L × l × H précises et ${UNVERIFIED_PERSONAL_DIM_COUNT} n’en publient pas — signalé clairement sans rien inventer). Audité jusqu’au 18 décembre 2026 — confirmez toujours auprès de votre compagnie avant le départ.`
+                : `GateReady indexes ${ACTIVE_AIRLINE_COUNT} active carriers + ${ARCHIVED_AIRLINE_COUNT} archived historical guide (Spirit Airlines, which ceased flight operations May 2, 2026), across Canada (5), the United States (10 active + 1 archived), Europe (22), Asia-Pacific & the Middle East (31), Latin America (4), and Africa (3). Most US and Canadian legacy airlines allow carry-on bags with no strict numeric weight limit as long as you can lift them overhead unassisted, whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) cabin caps and Basic, UltraBasic, or Light fares often restrict travelers to a free personal item only (${AUDITED_PERSONAL_DIM_COUNT} airlines publish verified L × W × H boxes while ${UNVERIFIED_PERSONAL_DIM_COUNT} omit box dimensions—flagged clearly rather than invented). Audited through December 18, 2026—always confirm with your airline before departure.`}
           </p>
         </section>
 
         <div className="flex items-center justify-between pb-4 border-b border-slate-200 mb-6">
           <h2 className="text-sm font-black uppercase tracking-wider text-slate-700">
             {isZh
-              ? `当前显示 ${filteredAirlines.length} / ${TOTAL_AIRLINE_POLICY_ENTRIES} 条航司政策（${ACTIVE_AIRLINE_COUNT} 家在飞 · ${ARCHIVED_AIRLINE_COUNT} 条归档）`
+              ? `当前显示 ${filteredAirlines.length} 家（总计 ${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档）`
               : isFr
-                ? `Affichage de ${filteredAirlines.length} sur ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
-                : `Showing ${filteredAirlines.length} of ${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`}
+                ? `Affichage de ${filteredAirlines.length} (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`
+                : `Showing ${filteredAirlines.length} (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived)`}
           </h2>
           <div className="flex items-center gap-3 text-xs text-slate-500">
             <span className="flex items-center gap-1">

@@ -134,7 +134,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
   '/changelog': {
     path: '/changelog/',
     title: 'Changelog & Updates – GateReady',
-    description: `Track recent GateReady releases, security updates, baggage fee database revisions across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline entries, and packing tool fixes.`,
+    description: `Track recent GateReady releases, security updates, baggage fee database revisions across ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airline guides, and packing tool fixes.`,
     keywords: 'GateReady changelog, product updates, baggage fee database updates, airline luggage rules revisions, release notes, version history GateReady',
     heading: 'What’s New in GateReady',
     subheading: 'A continuous log of product updates, feature refinements, and airline database revisions.',
@@ -173,7 +173,7 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     description: `Check if your backpack or tote fits underseat personal-item limits across ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived) in inches or cm before boarding.`,
     keywords: 'personal item size checker, airline personal item dimensions, underseat bag sizer, Flair personal item size, WestJet UltraBasic personal item, Air Transat underseat bag, Sun Country personal item limit',
     heading: `Personal-Item Size Checker (${ACTIVE_AIRLINE_COUNT} Active Airlines + ${ARCHIVED_AIRLINE_COUNT} Archived)`,
-    subheading: `Check exact published L × W × H underseat bag limits in inches or cm across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries before boarding.`,
+    subheading: `Check exact published L × W × H underseat bag limits in inches or cm across ${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived airline guides before boarding.`,
     schemaType: 'WebApplication'
   },
   '/packing-list-7-day': {

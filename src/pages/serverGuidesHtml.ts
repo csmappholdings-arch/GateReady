@@ -854,17 +854,17 @@ export function getAirlineIndexPageHtml(lang: AppLang = 'en-CA'): string {
       <div class="p-5 rounded-2xl bg-purple-50/70 border border-purple-200 text-xs sm:text-sm text-purple-950 leading-relaxed space-y-1">
         <div class="text-[11px] font-black uppercase tracking-wider text-purple-700">${
           isZh
-            ? `${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策（${ACTIVE_AIRLINE_COUNT} 家现役 · ${ARCHIVED_AIRLINE_COUNT} 家已归档）· 核查至 2026 年 12 月 18 日`
+            ? `${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档 · 核查至 2026 年 12 月 18 日`
             : isFr
-              ? `${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée) · Audits jusqu’au 18 décembre 2026`
-              : `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) · Audited through December 18, 2026`
+              ? `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée · Audits jusqu’au 18 décembre 2026`
+              : `${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived · Audited through December 18, 2026`
         }</div>
         <p>${
           isZh
-            ? `GateReady 收录了 <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} 份航空公司政策数据，覆盖 ${ACTIVE_AIRLINE_COUNT} 家现役航空公司及 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南</strong>（Spirit Airlines，已于 2026 年 5 月 2 日停飞）：加拿大（5）、美国（10 家现役 + 1 家归档）、欧洲（22）、亚太与中东（31）、拉丁美洲（4）及非洲（3）。绝大多数美加传统航司不设固定随身行李重量上限（前提是您能自行将其举入头顶行李舱），而欧洲、亚太、拉美及非洲航司通常严格执行 11 至 26.4 lb（5–12 kg）限重，且 Basic、UltraBasic 或 Light 票价往往仅允许携带座椅下方个人物品（${AUDITED_PERSONAL_DIM_COUNT} 家航司公布了明确的长 × 宽 × 高尺寸，${UNVERIFIED_PERSONAL_DIM_COUNT} 家未公布尺寸框数据——我们会如实标明，绝不凭空编造）。数据核查至 2026 年 12 月 18 日 — 订票前请务必结合具体航线、票价类型和实际承运航司规则最终确认。`
+            ? `GateReady 收录了 <strong>${ACTIVE_AIRLINE_COUNT} 家现役航空公司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南</strong>（Spirit Airlines，已于 2026 年 5 月 2 日停飞）：加拿大（5）、美国（10 家现役 + 1 家归档）、欧洲（22）、亚太与中东（31）、拉丁美洲（4）及非洲（3）。绝大多数美加传统航司不设固定随身行李重量上限（前提是您能自行将其举入头顶行李舱），而欧洲、亚太、拉美及非洲航司通常严格执行 11 至 26.4 lb（5–12 kg）限重，且 Basic、UltraBasic 或 Light 票价往往仅允许携带座椅下方个人物品（${AUDITED_PERSONAL_DIM_COUNT} 家航司公布了明确的长 × 宽 × 高尺寸，${UNVERIFIED_PERSONAL_DIM_COUNT} 家未公布尺寸框数据——我们会如实标明，绝不凭空编造）。数据核查至 2026 年 12 月 18 日 — 订票前请务必结合具体航线、票价类型和实际承运航司规则最终确认。`
             : isFr
-              ? `GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes couvrant ${ACTIVE_AIRLINE_COUNT} transporteurs actifs, ainsi qu’un guide historique archivé</strong> (Spirit Airlines, qui a cessé ses vols le 2 mai 2026) : Canada (5), États-Unis (10 actives + 1 archivée), Europe (22), Asie-Pacifique / Moyen-Orient (31), Amérique latine (4) et Afrique (3). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe, l’Asie, l’Amérique latine et l’Afrique appliquent souvent 11 à 26,4 lb (5–12 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège (${AUDITED_PERSONAL_DIM_COUNT} fiches publient des dimensions L × l × H précises, tandis que ${UNVERIFIED_PERSONAL_DIM_COUNT} n’en publient pas — signalé clairement sans rien inventer). Audité jusqu’au 18 décembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.`
-              : `GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees across <strong>${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries covering ${ACTIVE_AIRLINE_COUNT} active carriers, plus one archived historical airline guide</strong> (Spirit Airlines, which ceased flight operations May 2, 2026): Canada (5), the United States (10 active + 1 archived), Europe (22), Asia-Pacific &amp; the Middle East (31), Latin America (4), and Africa (3). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only (${AUDITED_PERSONAL_DIM_COUNT} airlines publish verified L × W × H boxes while ${UNVERIFIED_PERSONAL_DIM_COUNT} omit box dimensions—flagged clearly rather than invented). Audited through December 18, 2026 — always confirm route, fare family, and operating carrier rules at booking.`
+              ? `GateReady répertorie les dimensions publiées des gabarits de bagage de cabine, plafonds de poids et frais de bagages enregistrés pour <strong>${ACTIVE_AIRLINE_COUNT} transporteurs actifs + ${ARCHIVED_AIRLINE_COUNT} guide historique archivé</strong> (Spirit Airlines, qui a cessé ses vols le 2 mai 2026) : Canada (5), États-Unis (10 actives + 1 archivée), Europe (22), Asie-Pacifique / Moyen-Orient (31), Amérique latine (4) et Afrique (3). La majorité des grands transporteurs canadiens et américains n’imposent aucune limite de poids fixe en cabine (il faut pouvoir hisser le sac seul), tandis que l’Europe, l’Asie, l’Amérique latine et l’Afrique appliquent souvent 11 à 26,4 lb (5–12 kg) et les tarifs Base/UltraBasic/Light limitent souvent à l’article personnel sous le siège (${AUDITED_PERSONAL_DIM_COUNT} fiches publient des dimensions L × l × H précises, tandis que ${UNVERIFIED_PERSONAL_DIM_COUNT} n’en publient pas — signalé clairement sans rien inventer). Audité jusqu’au 18 décembre 2026 — confirmez toujours votre liaison, famille tarifaire et transporteur exploitant.`
+              : `GateReady indexes published carry-on sizer dimensions, weight limits, and checked bag fees across <strong>${ACTIVE_AIRLINE_COUNT} active carriers + ${ARCHIVED_AIRLINE_COUNT} archived historical guide</strong> (Spirit Airlines, which ceased flight operations May 2, 2026): Canada (5), the United States (10 active + 1 archived), Europe (22), Asia-Pacific &amp; the Middle East (31), Latin America (4), and Africa (3). Most US and Canadian legacy carriers allow carry-on bags with no fixed weight cap (provided you can lift them overhead unassisted), whereas European, Asia-Pacific, Latin American, and African carriers enforce 11 to 26.4 lb (5–12 kg) limits and Basic, UltraBasic, or Light fares often permit an under-seat personal item only (${AUDITED_PERSONAL_DIM_COUNT} airlines publish verified L × W × H boxes while ${UNVERIFIED_PERSONAL_DIM_COUNT} omit box dimensions—flagged clearly rather than invented). Audited through December 18, 2026 — always confirm route, fare family, and operating carrier rules at booking.`
         }</p>
       </div>
 
@@ -979,17 +979,17 @@ export function getBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
       <section class="space-y-3 pt-4 border-t border-slate-100">
         <h2 class="text-xl font-black text-slate-900 tracking-tight">${
           isZh
-            ? `${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策（${ACTIVE_AIRLINE_COUNT} 家现役 · ${ARCHIVED_AIRLINE_COUNT} 家已归档）费率总表`
+            ? `${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档费率总表`
             : isFr
-              ? `Tableau de référence des frais — ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
-              : `${TOTAL_AIRLINE_POLICY_ENTRIES} Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived) Fee Table`
+              ? `Tableau de référence des frais (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`
+              : `Fee Table (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived)`
         }</h2>
         <p class="text-xs text-slate-600">${
           isZh
-            ? `以下为 GateReady 跟踪的 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策记录（${ACTIVE_AIRLINE_COUNT} 家现役航司及 ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南，逐家核查于 2026 年 11 月 26 日至 12 月 18 日）的公开标准经济舱费用参考表：`
+            ? `以下为 GateReady 跟踪的 ${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档指南（逐家核查于 2026 年 11 月 26 日至 12 月 18 日）的公开标准经济舱费用参考表：`
             : isFr
-              ? `Tableau complet des frais standards Économie sur les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches suivies par GateReady (${ACTIVE_AIRLINE_COUNT} transporteurs actifs, plus ${ARCHIVED_AIRLINE_COUNT} guide historique archivé — vérifiés individuellement du 26 nov. au 18 déc. 2026) :`
-              : `Complete static published standard economy fee table across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide — verified individually Nov 26 – Dec 18, 2026):`
+              ? `Tableau complet des frais standards Économie (${ACTIVE_AIRLINE_COUNT} transporteurs actifs + ${ARCHIVED_AIRLINE_COUNT} guide historique archivé — vérifiés individuellement du 26 nov. au 18 déc. 2026) :`
+              : `Complete static published standard economy fee table (${ACTIVE_AIRLINE_COUNT} active carriers + ${ARCHIVED_AIRLINE_COUNT} archived historical airline guide — verified individually Nov 26 – Dec 18, 2026):`
         }</p>
 
         <div class="overflow-x-auto rounded-2xl border border-slate-200">
@@ -1357,10 +1357,10 @@ export function getHomepageHtml(lang: AppLang = 'en-CA'): string {
         <div class="flex items-center justify-between">
           <h2 class="text-xl font-black text-slate-900 tracking-tight">${
             isZh
-              ? `${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策记录（${ACTIVE_AIRLINE_COUNT} 家现役 · ${ARCHIVED_AIRLINE_COUNT} 家已归档）`
+              ? `航司政策目录（${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份归档）`
               : isFr
-                ? `Répertoire des franchises — ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches (${ACTIVE_AIRLINE_COUNT} actives · ${ARCHIVED_AIRLINE_COUNT} archivée)`
-                : `${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Policy Entries (${ACTIVE_AIRLINE_COUNT} Active · ${ARCHIVED_AIRLINE_COUNT} Archived)`
+                ? `Répertoire des franchises (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée)`
+                : `Airline Policy Directory (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived)`
           }</h2>
           <a href="${localizePath('/airlines/', lang)}" class="text-xs font-bold text-purple-600 hover:text-purple-800">${
             isZh ? '查看完整目录 →' : isFr ? 'Voir tout le répertoire →' : 'View Full Directory →'
@@ -1589,10 +1589,10 @@ export function getRequirementsHubHtml(lang: AppLang = 'en-CA'): string {
             <h3 class="text-xl font-black text-slate-900">${isZh ? '行李费用计算器' : isFr ? 'Calculateur de frais de bagages' : 'Baggage Fee Calculator'}</h3>
             <p class="text-xs text-slate-600 leading-relaxed">
               ${isZh
-                ? `支持查询 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司政策记录（${ACTIVE_AIRLINE_COUNT} 家现役航司及 ${ARCHIVED_AIRLINE_COUNT} 份已归档指南），对比不同票价类型的随身与托运行李费用，预估出行开销。`
+                ? `支持查询 ${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份已归档指南，对比不同票价类型的随身与托运行李费用，预估出行开销。`
                 : isFr
-                  ? `Estimez les frais de bagages enregistrés et de cabine sur ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches de politiques aériennes (${ACTIVE_AIRLINE_COUNT} compagnies actives, plus ${ARCHIVED_AIRLINE_COUNT} guide archivé), comparez les familles tarifaires et anticipez votre budget.`
-                  : `Calculate checked and carry-on luggage fees across ${TOTAL_AIRLINE_POLICY_ENTRIES} airline policy entries (${ACTIVE_AIRLINE_COUNT} active carriers plus ${ARCHIVED_AIRLINE_COUNT} archived guide), compare fare-family inclusions, and estimate total costs.`}
+                  ? `Estimez les frais de bagages enregistrés et de cabine (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée), comparez les familles tarifaires et anticipez votre budget.`
+                  : `Calculate checked and carry-on luggage fees (${ACTIVE_AIRLINE_COUNT} active carriers + ${ARCHIVED_AIRLINE_COUNT} archived guide), compare fare-family inclusions, and estimate total costs.`}
             </p>
             <p class="text-[11px] text-slate-400">${
               isZh ? '依据航司公开费率表 · 订票时请再次确认' : isFr ? 'Barèmes publiés par les transporteurs · Confirmer à la réservation' : 'Published Carrier Fare Tables · Confirm at booking'
@@ -2382,7 +2382,7 @@ export function getPersonalItemCheckerHtml(lang: AppLang = 'en-CA'): string {
           <a href="${localizePath('/baggage-fee-calculator/', lang)}" class="hover:underline">${isZh ? '行李费用计算器 →' : isFr ? 'Calculateur de frais →' : 'Baggage Fee Calculator →'}</a>
           <a href="${localizePath('/airlines/flair-airlines-baggage/', lang)}" class="hover:underline">${isZh ? 'Flair Airlines 行李指南 →' : isFr ? 'Guide Flair Airlines →' : 'Flair Airlines Guide →'}</a>
           <a href="${localizePath('/airlines/westjet-baggage/', lang)}" class="hover:underline">${isZh ? 'WestJet 行李指南 →' : isFr ? 'Guide WestJet →' : 'WestJet Guide →'}</a>
-          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isZh ? `全部 ${TOTAL_AIRLINE_POLICY_ENTRIES} 份航司指南 →` : isFr ? `Toutes les ${TOTAL_AIRLINE_POLICY_ENTRIES} fiches →` : `All ${TOTAL_AIRLINE_POLICY_ENTRIES} Airline Guides →`}</a>
+          <a href="${localizePath('/airlines/', lang)}" class="hover:underline">${isZh ? `全部指南（${ACTIVE_AIRLINE_COUNT} 现役 + ${ARCHIVED_AIRLINE_COUNT} 归档）→` : isFr ? `Guides (${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée) →` : `All Guides (${ACTIVE_AIRLINE_COUNT} Active + ${ARCHIVED_AIRLINE_COUNT} Archived) →`}</a>
           <a href="${localizePath('/packing-list-apps-compared/', lang)}" class="hover:underline">${isZh ? '打包清单应用对比 →' : isFr ? 'Comparatif applis bagages →' : 'Packing List Apps Compared →'}</a>
         </div>
         <a href="${localizePath('/?action=new_trip&mode=PLANE', lang)}" class="h-10 px-5 rounded-xl bg-purple-600 text-white font-bold text-xs inline-flex items-center">
