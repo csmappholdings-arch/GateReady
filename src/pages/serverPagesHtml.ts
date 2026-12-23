@@ -26,6 +26,10 @@ import {
   getCashOrCardHtml
 } from './serverGuidesHtml';
 import { getOneBagEveryAirlineHtml } from './serverOneBagHtml';
+import {
+  getBestBaggageFeeCalculatorHtml,
+  getCheckLuggageRulesHtml
+} from './serverGeoAnswerHtml';
 import { CABIN_INTEL_FAMILY_COUNT } from '../data/aircraftData';
 import {
   PLAN_DEFINITIONS,
@@ -229,6 +233,12 @@ export function getPageHtmlContent(
   }
   if (normalizedPath === '/one-bag-every-airline') {
     return { meta, bodyHtml: renderPageShell(meta, getOneBagEveryAirlineHtml(lang), lang) };
+  }
+  if (normalizedPath === '/best-baggage-fee-calculator') {
+    return { meta, bodyHtml: renderPageShell(meta, getBestBaggageFeeCalculatorHtml(lang), lang) };
+  }
+  if (normalizedPath === '/check-luggage-against-airline-rules') {
+    return { meta, bodyHtml: renderPageShell(meta, getCheckLuggageRulesHtml(lang), lang) };
   }
   if (normalizedPath === '/cabin-intel') {
     return { meta, bodyHtml: renderPageShell(meta, getCabinIntelHtml(lang), lang) };

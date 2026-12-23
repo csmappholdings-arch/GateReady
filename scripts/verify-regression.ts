@@ -765,9 +765,9 @@ check('SEO deliverables (53 audited / 23 unverified personal item, 152 EN+FR cal
   const extractLocs = (xml: string) => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map((m) => m[1]);
   const enLocs = extractLocs(enSitemap);
   const frLocs = extractLocs(frSitemap);
-  assert.equal(enLocs.length, 180, `sitemap-en.xml must have 180 URLs, got ${enLocs.length}`);
-  assert.equal(frLocs.length, 180, `sitemap-fr.xml must have 180 URLs, got ${frLocs.length}`);
-  assert.equal(new Set([...enLocs, ...frLocs]).size, 360, 'Combined EN+FR sitemaps must have 360 unique URLs');
+  assert.equal(enLocs.length, 182, `sitemap-en.xml must have 182 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 182, `sitemap-fr.xml must have 182 URLs, got ${frLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs]).size, 364, 'Combined EN+FR sitemaps must have 364 unique URLs');
   for (const url of [...enLocs, ...frLocs]) {
     assert.ok(url.endsWith('/'), `Sitemap URL missing trailing slash: ${url}`);
   }
@@ -1017,7 +1017,7 @@ check('Phase 2 technical SEO (single-hop case-insensitive 301s, 274 unique title
     ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
-  assert.equal(baseRoutes.length, 180, `Expected 180 base routes, got ${baseRoutes.length}`);
+  assert.equal(baseRoutes.length, 182, `Expected 182 base routes, got ${baseRoutes.length}`);
 
   const canonicalUrlPaths = new Set<string>();
   for (const l of ['en-CA', 'fr-CA', 'zh-Hans'] as AppLang[]) {
@@ -2515,10 +2515,10 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
   const enLocs = extractLocs(readRepoFile('public/sitemap-en.xml'));
   const frLocs = extractLocs(readRepoFile('public/sitemap-fr.xml'));
   const zhLocs = extractLocs(readRepoFile('public/sitemap-zh.xml'));
-  assert.equal(enLocs.length, 180, `sitemap-en.xml must have 180 URLs, got ${enLocs.length}`);
-  assert.equal(frLocs.length, 180, `sitemap-fr.xml must have 180 URLs, got ${frLocs.length}`);
-  assert.equal(zhLocs.length, 180, `sitemap-zh.xml must have 180 URLs, got ${zhLocs.length}`);
-  assert.equal(new Set([...enLocs, ...frLocs, ...zhLocs]).size, 540, 'Combined EN+FR+ZH sitemaps must have 540 unique URLs');
+  assert.equal(enLocs.length, 182, `sitemap-en.xml must have 182 URLs, got ${enLocs.length}`);
+  assert.equal(frLocs.length, 182, `sitemap-fr.xml must have 182 URLs, got ${frLocs.length}`);
+  assert.equal(zhLocs.length, 182, `sitemap-zh.xml must have 182 URLs, got ${zhLocs.length}`);
+  assert.equal(new Set([...enLocs, ...frLocs, ...zhLocs]).size, 546, 'Combined EN+FR+ZH sitemaps must have 546 unique URLs');
   for (const url of zhLocs) {
     assert.ok(url.startsWith('https://gateready.ca/zh/') && url.endsWith('/'), `ZH sitemap URL must start with /zh/ and end with /: ${url}`);
   }
@@ -2581,7 +2581,7 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
     ...AIRLINE_GUIDES.map((g) => g.canonicalPath),
     ...AIRLINE_GUIDES.map((g) => getAirlineCalculatorPath(g))
   ];
-  assert.equal(zhBaseRoutes.length, 180, 'Expected 180 base routes for ZH mirror');
+  assert.equal(zhBaseRoutes.length, 182, 'Expected 182 base routes for ZH mirror');
   const zhCanonicalSet = new Set(zhLocs.map((u) => new URL(u).pathname));
   const zhTitles = new Set<string>();
   for (const base of zhBaseRoutes) {
@@ -2692,8 +2692,8 @@ check('Dec 15 Simplified Chinese (/zh/ / zh-Hans) parity, 534-URL sitemap, gloss
 check('Dec 17 Cloudflare _redirects dynamic-rule limit guard (<=90), static-first ordering, zero loops & Dec 17 changelog parity', () => {
   const redirectsSrc = readRepoFile('public/_redirects');
   const audit = auditRedirectsContent(redirectsSrc, 'public/_redirects');
-  assert.equal(audit.totalRules, 128, `Expected 128 total _redirects rules preserved, got ${audit.totalRules}`);
-  assert.equal(audit.staticRules, 125, `Expected 125 static rules, got ${audit.staticRules}`);
+  assert.equal(audit.totalRules, 134, `Expected 134 total _redirects rules preserved, got ${audit.totalRules}`);
+  assert.equal(audit.staticRules, 131, `Expected 131 static rules, got ${audit.staticRules}`);
   assert.equal(audit.syntaxDynamicRules, 3, `Expected 3 wildcard (*) rules, got ${audit.syntaxDynamicRules}`);
   assert.equal(audit.effectiveDynamicRules, 3, `Expected 3 Cloudflare-effective dynamic rules, got ${audit.effectiveDynamicRules}`);
   assert.equal(audit.misplacedStaticAfterDynamic.length, 0, 'Zero static rules may follow dynamic rules');
@@ -2813,7 +2813,7 @@ check('Dec 18 send-back & 76-airline expansion (Transat Eco Standard verdict, Sa
 
   // 5. llms.txt reflects /zh/ mirror, 76 entries (75 active + 1 archived), 53 audited / 23 unverified, and Dec 18 date
   const llms = readRepoFile('public/llms.txt');
-  for (const token of ['/zh/', 'zh-Hans', '/sitemap-zh.xml', '76 airline policy entries', '75 active carriers', '53 carriers with audited', '23 carriers without audited', 'December 18, 2026', '180 prerendered URLs', '/packing-list-apps-compared/', '/one-bag-every-airline/']) {
+  for (const token of ['/zh/', 'zh-Hans', '/sitemap-zh.xml', '76 airline policy entries', '75 active carriers', '53 carriers with audited', '23 carriers without audited', 'December 18, 2026', 'December 23, 2026', '182 prerendered URLs', '/packing-list-apps-compared/', '/one-bag-every-airline/', '/best-baggage-fee-calculator/', '/check-luggage-against-airline-rules/']) {
     assert.ok(llms.includes(token), `public/llms.txt missing "${token}"`);
   }
 
@@ -2876,9 +2876,9 @@ check('Dec 19 IndexNow key/script & trilingual packing-list comparison page (liv
   // 3. Comparison page EN/FR/ZH SSR, reciprocal hreflang, FAQPage JSON-LD, live counts, official links, zero banned claims
   const bannedPatterns = /most travelers|la plupart des voyageurs|大多数旅客|gate-change alert|boarding alert|connected to scale|camera scan|live flight data/i;
   for (const [lang, loc, checkedDate] of [
-    ['en-CA', '/packing-list-apps-compared/', 'December 19, 2026'],
-    ['fr-CA', '/fr/packing-list-apps-compared/', '19 décembre 2026'],
-    ['zh-Hans', '/zh/packing-list-apps-compared/', '2026年12月19日']
+    ['en-CA', '/packing-list-apps-compared/', 'December 23, 2026'],
+    ['fr-CA', '/fr/packing-list-apps-compared/', '23 décembre 2026'],
+    ['zh-Hans', '/zh/packing-list-apps-compared/', '2026年12月23日']
   ] as const) {
     const page = getPageHtmlContent(loc, lang);
     assert.ok(page, `Missing SSR page for ${loc}`);
@@ -3116,6 +3116,60 @@ check('One Bag Every Airline checker & source transparency (75/75 official links
   assert.ok(getOneBagEveryAirlineHtml('zh-Hans').includes('官方行李政策'));
   const rulesSrc = readRepoFile('firestore.rules');
   assert.ok(rulesSrc.includes("'luggageLibrary'") && rulesSrc.includes("'unitPrefs'"));
+});
+
+check('35. GEO strike 2: index.html facts block, answer pages, TSA schema+CATSA, bag-size checker comparison, sitemaps, IndexNow', () => {
+  // 1. index.html free of stale 42/55/56/Lynx counts & includes Dec 23 2026 facts block
+  const indexHtml = readRepoFile('index.html');
+  assert.equal(/55 active|42 airlines|56 airlines|lynx/i.test(indexHtml), false, 'index.html still contains stale airline count or Lynx');
+  assert.ok(indexHtml.includes('75 active airlines + 1 archived'), 'index.html missing 75 active airlines + 1 archived');
+  assert.ok(indexHtml.includes('December 23, 2026'), 'index.html JSON-LD missing December 23, 2026');
+
+  // 2. Answer pages & TSA liquids checker emit BOTH FAQPage + SoftwareApplication (EN/FR/ZH)
+  for (const [lang, paths, expectedDate] of [
+    ['en-CA', ['/best-baggage-fee-calculator/', '/check-luggage-against-airline-rules/', '/tsa-liquids-checker/'], 'December 23, 2026'],
+    ['fr-CA', ['/fr/best-baggage-fee-calculator/', '/fr/check-luggage-against-airline-rules/', '/fr/tsa-liquids-checker/'], '23 décembre 2026'],
+    ['zh-Hans', ['/zh/best-baggage-fee-calculator/', '/zh/check-luggage-against-airline-rules/', '/zh/tsa-liquids-checker/'], '2026年12月23日']
+  ] as const) {
+    for (const p of paths) {
+      const page = getPageHtmlContent(p, lang);
+      assert.ok(page, `Missing SSR page for ${p}`);
+      assert.ok(page.bodyHtml.includes(expectedDate), `${p} missing verified date ${expectedDate}`);
+      const graph = buildStructuredDataGraph(page.meta, lang)['@graph'] as Array<Record<string, unknown>>;
+      const types = new Set(graph.map((n) => n['@type']));
+      assert.ok(types.has('FAQPage'), `${p} missing FAQPage schema`);
+      assert.ok(types.has('SoftwareApplication'), `${p} missing SoftwareApplication schema`);
+      const sw = graph.find((n) => n['@type'] === 'SoftwareApplication');
+      assert.equal(sw?.dateModified, '2026-12-23', `${p} SoftwareApplication dateModified must be 2026-12-23`);
+    }
+    const tsaPath = lang === 'fr-CA' ? '/fr/tsa-liquids-checker/' : lang === 'zh-Hans' ? '/zh/tsa-liquids-checker/' : '/tsa-liquids-checker/';
+    const tsaBody = getPageHtmlContent(tsaPath, lang)?.bodyHtml || '';
+    assert.ok(/CATSA|ACSTA/.test(tsaBody) && /TSA/.test(tsaBody), `${tsaPath} missing TSA vs CATSA distinction`);
+  }
+
+  // 3. Standalone bag-size checker comparison added cleanly with honest competitor URLs
+  for (const [lang, loc] of [
+    ['en-CA', '/packing-list-apps-compared/'],
+    ['fr-CA', '/fr/packing-list-apps-compared/'],
+    ['zh-Hans', '/zh/packing-list-apps-compared/']
+  ] as const) {
+    const body = getPageHtmlContent(loc, lang)?.bodyHtml || '';
+    assert.ok(body.includes('https://carryonchecker.net/') && body.includes('79'), `${loc} missing CarryOnChecker (79)`);
+    assert.ok(body.includes('https://carryonsizechecker.com/') && body.includes('195'), `${loc} missing CarryOnSizeChecker (195)`);
+    assert.ok(body.includes('BaggageChecker'), `${loc} missing honest BaggageChecker note`);
+  }
+
+  // 4. Sitemaps + _redirects + IndexNow --geo-strike-2
+  const redirects = readRepoFile('public/_redirects');
+  for (const slug of ['best-baggage-fee-calculator', 'check-luggage-against-airline-rules']) {
+    assert.ok(readRepoFile('public/sitemap-en.xml').includes(`https://gateready.ca/${slug}/`), `sitemap-en missing ${slug}`);
+    assert.ok(readRepoFile('public/sitemap-fr.xml').includes(`https://gateready.ca/fr/${slug}/`), `sitemap-fr missing ${slug}`);
+    assert.ok(readRepoFile('public/sitemap-zh.xml').includes(`https://gateready.ca/zh/${slug}/`), `sitemap-zh missing ${slug}`);
+    assert.ok(redirects.includes(`/${slug} /${slug}/ 301`), `_redirects missing /${slug}`);
+    assert.ok(redirects.includes(`/fr/${slug} /fr/${slug}/ 301`), `_redirects missing /fr/${slug}`);
+    assert.ok(redirects.includes(`/zh/${slug} /zh/${slug}/ 301`), `_redirects missing /zh/${slug}`);
+  }
+  assert.ok(readRepoFile('scripts/submit-indexnow.ts').includes('--geo-strike-2'), 'submit-indexnow.ts missing --geo-strike-2');
 });
 
 let failed = 0;

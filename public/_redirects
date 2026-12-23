@@ -124,6 +124,12 @@
 /one-bag-every-airline /one-bag-every-airline/ 301
 /fr/one-bag-every-airline /fr/one-bag-every-airline/ 301
 /zh/one-bag-every-airline /zh/one-bag-every-airline/ 301
+/best-baggage-fee-calculator /best-baggage-fee-calculator/ 301
+/fr/best-baggage-fee-calculator /fr/best-baggage-fee-calculator/ 301
+/zh/best-baggage-fee-calculator /zh/best-baggage-fee-calculator/ 301
+/check-luggage-against-airline-rules /check-luggage-against-airline-rules/ 301
+/fr/check-luggage-against-airline-rules /fr/check-luggage-against-airline-rules/ 301
+/zh/check-luggage-against-airline-rules /zh/check-luggage-against-airline-rules/ 301
 
 # Dynamic wildcard/splat redirects (MUST remain at bottom; Cloudflare dynamic limit is 100)
 /fr/terminal-maps/* /fr/ 301

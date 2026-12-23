@@ -2,7 +2,7 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import { AuthProvider, useAuth } from './context/AuthContext';
 import { SubscriptionProvider, useSubscription } from './context/SubscriptionContext';
 import { PackingProvider, usePacking } from './context/PackingContext';
-import { auth } from './lib/firebase';
+import { auth, syncUserLuggageLibraryToCloud } from './lib/firebase';
 import { hasPendingIncomingInvitesForEmail } from './lib/companions';
 import { Header } from './components/Header';
 import { SaveGateModal } from './components/SaveGateModal';
@@ -66,6 +66,12 @@ import {
   TOTAL_AIRLINE_POLICY_ENTRIES
 } from './data/airlineGuidesData';
 import { resolveAirlineGuideFromParam } from './utils/auditedFeeCallout';
+import {
+  clearPendingToolSave,
+  readPendingToolSave,
+  savePendingToolSave
+} from './utils/pendingToolSave';
+import { getLuggageLibrary, saveLuggageProfile } from './utils/luggageLibrary';
 import { AboutPage } from './pages/AboutPage';
 import { PrivacyPage } from './pages/PrivacyPage';
 import { TermsPage } from './pages/TermsPage';
@@ -93,6 +99,8 @@ import { PackingList7DayPage } from './pages/PackingList7DayPage';
 import { OutfitCalculatorPage } from './pages/OutfitCalculatorPage';
 import { PackingListAppsComparedPage } from './pages/PackingListAppsComparedPage';
 import { OneBagEveryAirlinePage } from './pages/OneBagEveryAirlinePage';
+import { BestBaggageFeeCalculatorPage } from './pages/BestBaggageFeeCalculatorPage';
+import { CheckLuggageRulesPage } from './pages/CheckLuggageRulesPage';
 import { CabinIntelPage } from './pages/CabinIntelPage';
 import { CashOrCardPage } from './pages/CashOrCardPage';
 import { ReturnPage } from './pages/ReturnPage';
@@ -680,8 +688,26 @@ function PackingAppContent() {
           nextPreFill.bags = prefilledBags;
         }
         setAddTripPreFill(Object.keys(nextPreFill).length > 0 ? nextPreFill : null);
-        setAddTripKey((prev) => prev + 1);
-        setShowAddTripModal(true);
+        const wantsSignup = params.get('signup') === '1';
+        if (wantsSignup && !user && !auth.currentUser) {
+          const existingPending = readPendingToolSave();
+          if (!existingPending) {
+            savePendingToolSave({
+              tool: 'fee_calculator',
+              mode,
+              carrier: resolvedCarrier,
+              fareFamily: fare,
+              destination,
+              bags: prefilledBags.length > 0 ? prefilledBags : undefined
+            });
+          }
+          setAccountModalOrigin('save_gate');
+          setAccountModalMode('signup');
+          setShowAccountModal(true);
+        } else {
+          setAddTripKey((prev) => prev + 1);
+          setShowAddTripModal(true);
+        }
         // Clean query parameters so modal dismissal doesn't re-trigger
         window.history.replaceState({}, '', window.location.pathname);
       } else if (params.get('action') === 'login') {
@@ -892,9 +918,54 @@ function PackingAppContent() {
       }
     }
 
+    const pendingTool = readPendingToolSave();
+    if (pendingTool?.bagProfile) {
+      try {
+        saveLuggageProfile({
+          ...pendingTool.bagProfile,
+          isDemo: false
+        });
+        const signedInUid = auth.currentUser?.uid;
+        if (signedInUid) {
+          syncUserLuggageLibraryToCloud(signedInUid, getLuggageLibrary(lang)).catch(() => {});
+        }
+      } catch {}
+    }
+
+    if (pendingTool) {
+      setSelectedTravelTypeForAdd(pendingTool.mode || 'PLANE');
+      setSelectedDestinationForAdd(pendingTool.destination || undefined);
+      const restoredPreFill: NonNullable<typeof addTripPreFill> = {};
+      if (pendingTool.carrier) restoredPreFill.carrier = pendingTool.carrier;
+      if (pendingTool.fareFamily) {
+        restoredPreFill.fareFamily = pendingTool.fareFamily;
+        restoredPreFill.seatClass = deriveSeatClassFromFareFamily(pendingTool.fareFamily);
+      }
+      if (pendingTool.bags && pendingTool.bags.length > 0) {
+        const defaultTraveler = auth.currentUser?.displayName
+          ? auth.currentUser.displayName.split(' ')[0]
+          : isZh
+            ? '我'
+            : isFr
+              ? 'Moi'
+              : 'Me';
+        restoredPreFill.bags = pendingTool.bags.map((b) => ({
+          type: b.type,
+          label: b.label,
+          assignedTo: defaultTraveler,
+          material: b.material || (b.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL'),
+          emptyBagWeightLbs:
+            b.emptyBagWeightLbs ??
+            getUserPresetWeightLbs(b.type, b.material || (b.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL'))
+        }));
+      }
+      setAddTripPreFill(Object.keys(restoredPreFill).length > 0 ? restoredPreFill : null);
+      clearPendingToolSave();
+    }
+
     setAddTripKey((prev) => prev + 1);
     setShowAddTripModal(true);
-  }, [lPath, pendingInviteId]);
+  }, [lPath, pendingInviteId, lang, isFr, isZh]);
 
   const regSuccessRef = useRef(handleRegistrationSuccess);
   useEffect(() => {
@@ -1977,6 +2048,8 @@ function AppRouter() {
   if (normalized === '/outfit-calculator') return <OutfitCalculatorPage />;
   if (normalized === '/packing-list-apps-compared') return <PackingListAppsComparedPage />;
   if (normalized === '/one-bag-every-airline') return <OneBagEveryAirlinePage />;
+  if (normalized === '/best-baggage-fee-calculator') return <BestBaggageFeeCalculatorPage />;
+  if (normalized === '/check-luggage-against-airline-rules') return <CheckLuggageRulesPage />;
   if (normalized === '/terminal-maps' || normalized.startsWith('/terminal-maps/')) {
     if (typeof window !== 'undefined') {
       window.location.replace(localizePath('/', lang));

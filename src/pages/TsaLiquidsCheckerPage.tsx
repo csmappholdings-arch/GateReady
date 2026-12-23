@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import { TsaCheckerShowcasePanel } from '../components/RealUiShowcases';
 import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
+import { ResultConversionCallout } from '../components/ResultConversionCallout';
 
 type SecurityAuthority = 'BOTH' | 'US' | 'CA';
 
@@ -195,14 +196,23 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
     <PageLayout pathname="/tsa-liquids-checker/">
       {/* Direct Answer Block immediately below Hero H1 */}
       <section className="p-5 rounded-2xl bg-purple-50/80 dark:bg-purple-950/40 border border-purple-200 dark:border-purple-800 space-y-3">
-        <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-800 dark:text-purple-300">
-          <Droplets className="w-4 h-4 text-purple-600" />
-          <span>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 text-xs font-black uppercase tracking-wider text-purple-800 dark:text-purple-300">
+            <Droplets className="w-4 h-4 text-purple-600" />
+            <span>
+              {isZh
+                ? '直达答案 — 美国 TSA 3-1-1 与加拿大 CATSA 液体规定对比'
+                : isFr
+                  ? 'Réponse directe — Règle 3-1-1 de la TSA (É.-U.) vs règle de l’ACSTA (Canada)'
+                  : 'Direct Answer — US TSA 3-1-1 vs. Canadian CATSA Liquids Rules'}
+            </span>
+          </div>
+          <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400">
             {isZh
-              ? '直达答案 — 美国 TSA 3-1-1 与加拿大 CATSA 液体规定对比'
+              ? '核查日期：2026年12月23日'
               : isFr
-                ? 'Réponse directe — Règle 3-1-1 de la TSA (É.-U.) vs règle de l’ACSTA (Canada)'
-                : 'Direct Answer — US TSA 3-1-1 vs. Canadian CATSA Liquids Rules'}
+                ? 'Vérifié le : 23 décembre 2026'
+                : 'Last verified: December 23, 2026'}
           </span>
         </div>
         <p className="text-xs sm:text-sm text-slate-800 dark:text-slate-200 leading-relaxed">
@@ -444,6 +454,62 @@ export const TsaLiquidsCheckerPage: React.FC = () => {
           </div>
           <p className="leading-relaxed opacity-90">{ruleVerdict.detail}</p>
         </div>
+
+        <ResultConversionCallout
+          hasResult={ruleVerdict.status !== 'ENTER_VOLUME'}
+          hasUserInteracted={true}
+          resultPromptEn={`Keep your ${bagType === 'CHECKED' ? 'checked bag' : 'carry-on'} liquids audit inside a GateReady packing list before checkpoint day.`}
+          resultPromptFr={`Conservez votre vérification des liquides (${bagType === 'CHECKED' ? 'soute' : 'cabine'}) dans une liste de voyage GateReady.`}
+          resultPromptZh={`将您的${bagType === 'CHECKED' ? '托运行李' : '随身行李'}液体核查结果保存至 GateReady 打包清单。`}
+          ctaLabelEn="Save this in GateReady"
+          ctaLabelFr="Enregistrer dans GateReady"
+          ctaLabelZh="保存到 GateReady"
+          saveTripHref={lPath(
+            `/?action=new_trip&mode=PLANE&checked=${bagType === 'CHECKED' ? 1 : 0}&carryon=${bagType === 'CARRY_ON' ? 1 : 0}&signup=1`
+          )}
+          saveConfig={{
+            bags: [
+              {
+                type: bagType === 'CHECKED' ? 'CHECKED' : 'CARRY_ON',
+                label:
+                  bagType === 'CHECKED'
+                    ? isZh
+                      ? '托运行李'
+                      : isFr
+                        ? 'Bagage enregistré'
+                        : 'Checked Bag'
+                    : isZh
+                      ? '随身行李'
+                      : isFr
+                        ? 'Valise de cabine'
+                        : 'Carry-On Roller',
+                material: 'HARD_SHELL'
+              }
+            ]
+          }}
+          pendingToolPayload={{
+            tool: 'liquids_checker',
+            mode: 'PLANE',
+            bags: [
+              {
+                type: bagType === 'CHECKED' ? 'CHECKED' : 'CARRY_ON',
+                label:
+                  bagType === 'CHECKED'
+                    ? isZh
+                      ? '托运行李'
+                      : isFr
+                        ? 'Bagage enregistré'
+                        : 'Checked Bag'
+                    : isZh
+                      ? '随身行李'
+                      : isFr
+                        ? 'Valise de cabine'
+                        : 'Carry-On Roller',
+                material: 'HARD_SHELL'
+              }
+            ]
+          }}
+        />
       </section>
 
       {/* B3: Real App Rule Audit Preview */}

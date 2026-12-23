@@ -19,9 +19,10 @@ import {
 } from '../data/cashOrCardData';
 import { useLanguage } from '../i18n/LanguageContext';
 import { CASH_OR_CARD_ZH } from '../i18n/cashOrCardZh';
+import { ResultConversionCallout } from './ResultConversionCallout';
 
 export const CashOrCardTool: React.FC = () => {
-  const { lang, pick } = useLanguage();
+  const { lang, pick, lPath } = useLanguage();
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedRegion, setSelectedRegion] = useState<'ALL' | CashOrCardRegion>('ALL');
   const [selectedCountryId, setSelectedCountryId] = useState<string>(ALL_CASH_OR_CARD_COUNTRIES[0].id);
@@ -311,6 +312,29 @@ export const CashOrCardTool: React.FC = () => {
               ))}
             </ul>
           </div>
+
+          {/* Save this in GateReady */}
+          <ResultConversionCallout
+            hasResult={Boolean(activeCountry)}
+            hasUserInteracted={true}
+            resultPromptEn={`Keep ${activeCountry.displayName} (${activeCountry.currencyCode}) cash, card, and tipping guidance inside your GateReady trip.`}
+            resultPromptFr={`Conservez le guide paiement pour ${activeCountry.displayName} (${activeCountry.currencyCode}) dans votre voyage GateReady.`}
+            resultPromptZh={`将${activeCountry.displayName}（${activeCountry.currencyCode}）的现金、刷卡与小费指南保存至 GateReady 行程。`}
+            ctaLabelEn="Save this in GateReady"
+            ctaLabelFr="Enregistrer dans GateReady"
+            ctaLabelZh="保存到 GateReady"
+            saveTripHref={lPath(
+              `/?action=new_trip&mode=PLANE&destination=${encodeURIComponent(activeRaw.name)}&signup=1`
+            )}
+            saveConfig={{
+              destination: activeRaw.name
+            }}
+            pendingToolPayload={{
+              tool: 'cash_or_card',
+              mode: 'PLANE',
+              destination: activeRaw.name
+            }}
+          />
 
           <div className="pt-2 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2 text-[11px] text-slate-500 dark:text-slate-400">
             <span>

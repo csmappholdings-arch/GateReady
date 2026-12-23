@@ -79,6 +79,31 @@ function buildUrlList(args: string[]): { modeLabel: string; urls: string[] } {
     `https://${HOST}/zh/packing-list-apps-compared/`
   ];
 
+  const geoStrike2Urls = [
+    `https://${HOST}/sitemap.xml`,
+    `https://${HOST}/`,
+    `https://${HOST}/fr/`,
+    `https://${HOST}/zh/`,
+    `https://${HOST}/best-baggage-fee-calculator/`,
+    `https://${HOST}/fr/best-baggage-fee-calculator/`,
+    `https://${HOST}/zh/best-baggage-fee-calculator/`,
+    `https://${HOST}/check-luggage-against-airline-rules/`,
+    `https://${HOST}/fr/check-luggage-against-airline-rules/`,
+    `https://${HOST}/zh/check-luggage-against-airline-rules/`,
+    `https://${HOST}/tsa-liquids-checker/`,
+    `https://${HOST}/fr/tsa-liquids-checker/`,
+    `https://${HOST}/zh/tsa-liquids-checker/`,
+    ...comparedUrls
+  ];
+
+  if (args.includes('--geo-strike-2')) {
+    const urls = uniqueUrls(geoStrike2Urls);
+    return {
+      modeLabel: `geo-strike-2 (sitemap index + ${urls.length - 1} priority EN/FR/ZH answer & comparison URLs)`,
+      urls
+    };
+  }
+
   if (args.includes('--first-submission')) {
     const zhLocs = extractLocs('public/sitemap-zh.xml');
     const urls = uniqueUrls([`https://${HOST}/sitemap.xml`, ...zhLocs, ...comparedUrls]);

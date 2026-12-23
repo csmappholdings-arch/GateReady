@@ -229,5 +229,23 @@ export const STATIC_PAGES: Record<string, StaticPageMeta> = {
     heading: 'One Bag, Every Airline',
     subheading: `Check fit, overages, audited fee risks, and official policy source links across all ${ACTIVE_AIRLINE_COUNT} active airlines (+${ARCHIVED_AIRLINE_COUNT} archived).`,
     schemaType: 'WebApplication'
+  },
+  '/best-baggage-fee-calculator': {
+    path: '/best-baggage-fee-calculator/',
+    title: 'Best Free Baggage Fee Calculator (2026) | GateReady',
+    description: `Compare carry-on, checked & overweight fees across ${ACTIVE_AIRLINE_COUNT} active airlines + ${ARCHIVED_AIRLINE_COUNT} archived (verified Dec 23, 2026) with fare-family rules, free.`,
+    keywords: 'best baggage fee calculator, free airline baggage fee calculator, compare checked bag fees, fare family baggage fees, Basic vs Standard bag fees',
+    heading: 'Best Free Multi-Airline Baggage Fee Calculator',
+    subheading: `Compare fare-family baggage fees across ${ACTIVE_AIRLINE_COUNT} active airlines + ${ARCHIVED_AIRLINE_COUNT} archived (verified Dec 23, 2026) with official policy links.`,
+    schemaType: 'FAQPage'
+  },
+  '/check-luggage-against-airline-rules': {
+    path: '/check-luggage-against-airline-rules/',
+    title: 'Check Luggage Against Airline Rules | GateReady',
+    description: `Verify personal item, carry-on, checked & liquids rules across ${ACTIVE_AIRLINE_COUNT} active airlines + ${ARCHIVED_AIRLINE_COUNT} archived (verified Dec 23, 2026), free no signup.`,
+    keywords: 'check luggage against airline rules, check carry on size all airlines, airline bag size checker, personal item dimensions checker, TSA CATSA liquids check',
+    heading: 'How to Check Luggage Against Airline Rules',
+    subheading: `Run One Bag Every Airline, Personal-Item, Carry-On, and TSA / CATSA checks across ${ACTIVE_AIRLINE_COUNT} active airlines + ${ARCHIVED_AIRLINE_COUNT} archived.`,
+    schemaType: 'FAQPage'
   }
 };

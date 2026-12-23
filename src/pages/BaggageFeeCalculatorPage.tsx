@@ -765,8 +765,11 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
               resultPromptEn={`Lock in ${activeRecord.airlineName} (${activeFareFamily?.name || 'Standard'}) bag fees and weight limits for your ${feeSummaryBagCountText} inside a saved trip.`}
               resultPromptFr={`Enregistrez les frais ${activeRecord.airlineName} (${activeFareFamily?.name || 'Standard'}) et plafonds de poids pour ${feeSummaryBagCountText} dans un voyage.`}
               resultPromptZh={`将 ${activeRecord.airlineName}（${activeFareFamily?.name || '标准'}）对应 ${feeSummaryBagCountText} 的行李费用与限重标准保存至行程工作区。`}
+              ctaLabelEn="Save this in GateReady"
+              ctaLabelFr="Enregistrer dans GateReady"
+              ctaLabelZh="保存到 GateReady"
               saveTripHref={lPath(
-                `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`
+                `/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}&signup=1`
               )}
               saveConfig={{
                 airlineName: activeRecord.airlineName,
@@ -777,7 +780,18 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
                   material: b.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL'
                 }))
               }}
-              onSaveToTrip={handleStartTripWithBags}
+              pendingToolPayload={{
+                tool: 'fee_calculator',
+                mode: 'PLANE',
+                carrier: activeRecord.airlineName,
+                fareFamily: activeFareFamily?.id || selectedFareFamilyId,
+                bags: simulatedBags.map((b) => ({
+                  type: b.type,
+                  label: b.label,
+                  material: b.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL'
+                }))
+              }}
+              onSaveToTrip={onOpenTripBuilder ? handleStartTripWithBags : undefined}
             />
           </div>
         )}

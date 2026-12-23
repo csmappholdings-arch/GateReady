@@ -35,9 +35,9 @@ export interface ToolProfile {
 }
 
 export const COMPARISON_CHECKED_DATE: Record<AppLang, string> = {
-  'en-CA': 'December 19, 2026',
-  'fr-CA': '19 décembre 2026',
-  'zh-Hans': '2026年12月19日'
+  'en-CA': 'December 23, 2026',
+  'fr-CA': '23 décembre 2026',
+  'zh-Hans': '2026年12月23日'
 };
 
 export const COMPARISON_LIVE_COUNTS = {
@@ -506,3 +506,160 @@ export function getComparisonFaqs(lang: AppLang): PlainFaqItem[] {
   if (lang === 'zh-Hans') return COMPARISON_FAQS_ZH;
   return COMPARISON_FAQS_EN;
 }
+
+export interface BagCheckerToolColumn {
+  id: 'gateready' | 'carryonchecker' | 'carryonsizechecker' | 'baggagechecker';
+  name: string;
+  officialUrl?: string;
+  isGateReady?: boolean;
+  subtitle: Record<AppLang, string>;
+}
+
+export interface BagCheckerComparisonRow {
+  id: string;
+  label: Record<AppLang, string>;
+  values: Record<BagCheckerToolColumn['id'], Record<AppLang, string>>;
+}
+
+export const BAG_CHECKER_TOOLS: BagCheckerToolColumn[] = [
+  {
+    id: 'gateready',
+    name: 'GateReady',
+    officialUrl: 'https://gateready.ca/one-bag-every-airline/',
+    isGateReady: true,
+    subtitle: {
+      'en-CA': 'Audited rules + fees + packing',
+      'fr-CA': 'Règles vérifiées + frais + valise',
+      'zh-Hans': '核查规则 + 费用 + 打包联动'
+    }
+  },
+  {
+    id: 'carryonchecker',
+    name: 'CarryOnChecker',
+    officialUrl: 'https://carryonchecker.net/',
+    subtitle: {
+      'en-CA': 'carryonchecker.net · Size & weight',
+      'fr-CA': 'carryonchecker.net · Taille et poids',
+      'zh-Hans': 'carryonchecker.net · 尺寸与重量'
+    }
+  },
+  {
+    id: 'carryonsizechecker',
+    name: 'CarryOnSizeChecker',
+    officialUrl: 'https://carryonsizechecker.com/',
+    subtitle: {
+      'en-CA': 'carryonsizechecker.com · Dimensions',
+      'fr-CA': 'carryonsizechecker.com · Dimensions',
+      'zh-Hans': 'carryonsizechecker.com · 尺寸核查'
+    }
+  },
+  {
+    id: 'baggagechecker',
+    name: 'BaggageChecker-style tools',
+    subtitle: {
+      'en-CA': 'Unverified count on Dec 23, 2026',
+      'fr-CA': 'Nombre non vérifié le 23 déc. 2026',
+      'zh-Hans': '2026-12-23 未核实单一官网总数'
+    }
+  }
+];
+
+export const BAG_CHECKER_ROWS: BagCheckerComparisonRow[] = [
+  {
+    id: 'count',
+    label: {
+      'en-CA': 'Airline count (checked Dec 23, 2026)',
+      'fr-CA': 'Nombre de compagnies (vérifié le 23 déc. 2026)',
+      'zh-Hans': '航司数量（2026年12月23日核查）'
+    },
+    values: {
+      gateready: {
+        'en-CA': `${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived (audited, Spirit Airlines marked historical)`,
+        'fr-CA': `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée (vérifiées, Spirit Airlines historique)`,
+        'zh-Hans': `${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档（已逐家核查）`
+      },
+      carryonchecker: {
+        'en-CA': '79 airlines listed on carryonchecker.net',
+        'fr-CA': '79 compagnies listées sur carryonchecker.net',
+        'zh-Hans': 'carryonchecker.net 页面标注 79 家航司'
+      },
+      carryonsizechecker: {
+        'en-CA': '195 airlines listed on carryonsizechecker.com',
+        'fr-CA': '195 compagnies listées sur carryonsizechecker.com',
+        'zh-Hans': 'carryonsizechecker.com 页面标注 195 家航司'
+      },
+      baggagechecker: {
+        'en-CA': 'Could not confirm a single canonical BaggageChecker domain or audited count on Dec 23, 2026 — not guessed here.',
+        'fr-CA': 'Impossible de confirmer un domaine canonique BaggageChecker ou un nombre vérifié le 23 déc. 2026 — non inventé ici.',
+        'zh-Hans': '2026年12月23日未能核实单一权威 BaggageChecker 域名或准确航司数 — 此处不作臆测。'
+      }
+    }
+  },
+  {
+    id: 'sources-honesty',
+    label: {
+      'en-CA': 'Audited sources & missing data honesty',
+      'fr-CA': 'Sources vérifiées et transparence',
+      'zh-Hans': '官方来源与缺失数据透明度'
+    },
+    values: {
+      gateready: {
+        'en-CA': `${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} active official policy links + verified dates; ${AUDITED_DIMENSION_AIRLINE_COUNT} audited personal-item boxes and ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} explicit “no audited dimensions on file” notices.`,
+        'fr-CA': `${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} liens officiels actifs + dates vérifiées ; ${AUDITED_DIMENSION_AIRLINE_COUNT} gabarits personnels vérifiés et ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} avis honnêtes.`,
+        'zh-Hans': `${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} 现役航司附官方政策链接与核查日期；${AUDITED_DIMENSION_AIRLINE_COUNT} 家已核查个人物品尺寸，${UNVERIFIED_DIMENSION_AIRLINE_COUNT} 家如实注明无核查记录。`
+      },
+      carryonchecker: {
+        'en-CA': 'States airline rules are linked to official sources (verify each carrier page before flying).',
+        'fr-CA': 'Indique des renvois vers les sources officielles des transporteurs (à confirmer avant le vol).',
+        'zh-Hans': '标注引用各航司官方来源（起飞前请以航司页面为准）。'
+      },
+      carryonsizechecker: {
+        'en-CA': 'Broad dimension directory across 195 carriers; confirm fare-family nuances and exact rules with each airline.',
+        'fr-CA': 'Large répertoire de dimensions sur 195 transporteurs ; confirmez les nuances tarifaires auprès de chaque compagnie.',
+        'zh-Hans': '覆盖面广（195 家尺寸列表）；具体票价类型差异请以航司官网为准。'
+      },
+      baggagechecker: {
+        'en-CA': 'Single-airline lookup tools vary by site; always check for a verified date and direct airline policy link.',
+        'fr-CA': 'Les outils par compagnie varient selon les sites ; vérifiez toujours la date et le lien officiel.',
+        'zh-Hans': '各类单航司查询站点标准不一；请留意是否标注核查日期与官网直链。'
+      }
+    }
+  },
+  {
+    id: 'fees-tare',
+    label: {
+      'en-CA': 'Fee consequences, tare weight & packing',
+      'fr-CA': 'Conséquences tarifaires, tare et préparation',
+      'zh-Hans': '费用后果、空箱皮重与打包联动'
+    },
+    values: {
+      gateready: {
+        'en-CA': 'Yes — fare-family fee calculators (Basic/UltraBasic vs. Standard), empty-bag tare math, software weight meters, and TSA/CATSA liquids check.',
+        'fr-CA': 'Oui — calculateurs de frais par famille tarifaire, calcul de tare, jauges logicielles et vérificateur TSA/ACSTA.',
+        'zh-Hans': '支持 — 票价类型费用计算器（Basic/UltraBasic vs. 标准）、空箱皮重扣除、重量仪表与 TSA/CATSA 液体核查。'
+      },
+      carryonchecker: {
+        'en-CA': 'Focused on cabin bag dimensions and weight limits rather than full trip packing.',
+        'fr-CA': 'Axé sur les dimensions et limites de poids cabine plutôt que sur la préparation complète.',
+        'zh-Hans': '侧重随身行李尺寸与限重对比，而非完整打包规划。'
+      },
+      carryonsizechecker: {
+        'en-CA': 'Focused on luggage dimension fit across airlines rather than fee modeling or tare math.',
+        'fr-CA': 'Axé sur la compatibilité des dimensions plutôt que sur la modélisation des frais ou la tare.',
+        'zh-Hans': '侧重跨航司尺寸适配查询，不含费用计算或空箱皮重建模。'
+      },
+      baggagechecker: {
+        'en-CA': 'Usually dimension-only, one carrier at a time, without tare weight or packing checklists.',
+        'fr-CA': 'Généralement limité aux dimensions, une compagnie à la fois, sans tare ni liste de bagages.',
+        'zh-Hans': '通常仅限单家航司尺寸核对，不含皮重计算或打包清单。'
+      }
+    }
+  }
+];
+
+export const BAG_CHECKER_SUMMARY: Record<AppLang, string> = {
+  'en-CA': `Listed airline counts tell only part of the story: CarryOnSizeChecker lists 195 carriers for quick dimension lookups and CarryOnChecker lists 79 for size and weight checks. GateReady focuses on audited depth — ${ACTIVE_AIRLINE_COUNT} active airlines + ${ARCHIVED_AIRLINE_COUNT} archived (verified ${COMPARISON_CHECKED_DATE['en-CA']}), ${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} official policy links, honest “no audited dimensions on file” notices where carriers omit fixed personal-item boxes (${UNVERIFIED_DIMENSION_AIRLINE_COUNT} entries), fare-family fee consequences, and empty-bag tare packing math.`,
+  'fr-CA': `Le nombre affiché ne raconte qu’une partie de l’histoire : CarryOnSizeChecker répertorie 195 transporteurs pour les dimensions et CarryOnChecker 79 pour taille et poids. GateReady mise sur la profondeur vérifiée : ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée (vérifié le ${COMPARISON_CHECKED_DATE['fr-CA']}), ${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} liens officiels, avis honnêtes pour les ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} fiches sans gabarit personnel vérifié, conséquences tarifaires et calcul de tare.`,
+  'zh-Hans': `单纯对比“航司总数”并不全面：CarryOnSizeChecker 列出 195 家航司尺寸查询，CarryOnChecker 列出 79 家尺寸与限重查询。GateReady 更强调逐家核查与实用深度 — ${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档（${COMPARISON_CHECKED_DATE['zh-Hans']} 核查），${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} 官方政策直链、对 ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} 家无固定个人物品盒框的条目如实提示、票价类型费用后果以及空箱皮重打包计算。`
+};
+

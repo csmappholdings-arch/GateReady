@@ -73,6 +73,7 @@ import {
   syncUserLuggageLibraryToCloud,
   syncUserUnitPrefsToCloud
 } from '../lib/firebase';
+import { savePendingToolSave } from '../utils/pendingToolSave';
 
 interface OneBagEveryAirlinePageProps {
   onBack?: () => void;
@@ -308,12 +309,6 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
   };
 
   const handleSaveBag = () => {
-    if (!user) {
-      setSaveFeedback('AUTH_NEEDED');
-      if (onOpenAuth) onOpenAuth();
-      else if (onStartTrial) onStartTrial();
-      return;
-    }
     const lenIn = dimensionUnit === 'IN' ? parsedInput.length : cmToIn(parsedInput.length);
     const widIn = dimensionUnit === 'IN' ? parsedInput.width : cmToIn(parsedInput.width);
     const hgtIn = dimensionUnit === 'IN' ? parsedInput.height : cmToIn(parsedInput.height);
@@ -325,11 +320,47 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
         : isFr
           ? `Mon ${BAG_TYPE_META[bagType].labelFr.toLowerCase()}`
           : `My ${BAG_TYPE_META[bagType].labelEn}`);
+    const material = bagType === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL';
+
+    if (!user) {
+      savePendingToolSave({
+        tool: 'one_bag',
+        mode: 'PLANE',
+        bagProfile: {
+          name: defaultName,
+          type: bagType as BagType,
+          material,
+          emptyBagWeightLbs: tareLb > 0 ? tareLb : 0,
+          lengthInches: lenIn,
+          widthInches: widIn,
+          heightInches: hgtIn
+        },
+        bags: [
+          {
+            type: bagType as BagType,
+            label: defaultName,
+            material,
+            emptyBagWeightLbs: tareLb > 0 ? tareLb : undefined
+          }
+        ]
+      });
+      setSaveFeedback('AUTH_NEEDED');
+      if (onOpenAuth) {
+        onOpenAuth();
+      } else if (typeof window !== 'undefined') {
+        const checked = bagType === 'CHECKED' ? 1 : 0;
+        const carryon = bagType === 'CARRY_ON' ? 1 : 0;
+        window.location.href = lPath(`/?action=new_trip&mode=PLANE&checked=${checked}&carryon=${carryon}&signup=1`);
+      } else if (onStartTrial) {
+        onStartTrial();
+      }
+      return;
+    }
 
     saveLuggageProfile({
       name: defaultName,
       type: bagType as BagType,
-      material: bagType === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL',
+      material,
       emptyBagWeightLbs: tareLb > 0 ? tareLb : 0,
       lengthInches: lenIn,
       widthInches: widIn,
@@ -872,6 +903,38 @@ export const OneBagEveryAirlinePage: React.FC<OneBagEveryAirlinePageProps> = ({
             <div className="text-2xl font-black text-slate-900 dark:text-slate-100 tabular-nums">{summaryCounts.notAudited}</div>
           </div>
         </section>
+
+        {/* Save this in GateReady (visible after verdicts) */}
+        {allVerdicts.length > 0 && (
+          <div className="rounded-2xl border border-purple-200 dark:border-purple-800/80 bg-purple-50/75 dark:bg-purple-950/35 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div className="space-y-0.5 min-w-0">
+              <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-white leading-snug">
+                {isZh
+                  ? `把这只「${BAG_TYPE_META[bagType].labelZh}」的尺寸与检测结果保存到 GateReady，下次规划行程自动预填。`
+                  : isFr
+                    ? `Gardez les dimensions de ce ${BAG_TYPE_META[bagType].labelFr.toLowerCase()} et ces verdicts dans GateReady pour préremplir votre prochain voyage.`
+                    : `Keep this ${BAG_TYPE_META[bagType].labelEn.toLowerCase()} size and airline check inside GateReady to prefill your next trip.`}
+              </p>
+              {!user && (
+                <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
+                  {isZh
+                    ? '免费注册后自动保存并跨设备云同步（所有方案均含云同步）。'
+                    : isFr
+                      ? 'Un compte gratuit enregistre et synchronise ce sac sur tous vos appareils.'
+                      : 'Guests see every verdict free. Saving creates a free account with cloud sync on every plan.'}
+                </p>
+              )}
+            </div>
+            <button
+              type="button"
+              onClick={handleSaveBag}
+              className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer transition-colors"
+            >
+              <Bookmark className="w-4 h-4 shrink-0" />
+              <span>{isZh ? '保存到 GateReady' : isFr ? 'Enregistrer dans GateReady' : 'Save this in GateReady'}</span>
+            </button>
+          </div>
+        )}
 
         {/* Honest data-coverage note */}
         <div className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-3 flex items-start gap-2.5 leading-relaxed">

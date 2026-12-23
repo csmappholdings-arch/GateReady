@@ -48,6 +48,16 @@ import {
   ONE_BAG_FAQS_ZH
 } from '../data/oneBagFaqs';
 import {
+  BEST_FEE_CALC_FAQS_EN,
+  BEST_FEE_CALC_FAQS_FR,
+  BEST_FEE_CALC_FAQS_ZH,
+  CHECK_RULES_FAQS_EN,
+  CHECK_RULES_FAQS_FR,
+  CHECK_RULES_FAQS_ZH,
+  GEO_FACTS_SENTENCE,
+  GEO_VERIFIED_ISO
+} from '../data/geoAnswerPagesData';
+import {
   AppLang,
   SITE_ORIGIN,
   getCanonicalPathForLang,
@@ -64,6 +74,8 @@ export const FAQ_BY_PATH: Record<string, PlainFaqItem[]> = {
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS,
   '/packing-list-apps-compared': COMPARISON_FAQS_EN,
   '/one-bag-every-airline': ONE_BAG_FAQS_EN,
+  '/best-baggage-fee-calculator': BEST_FEE_CALC_FAQS_EN,
+  '/check-luggage-against-airline-rules': CHECK_RULES_FAQS_EN,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS
 };
 
@@ -76,6 +88,8 @@ export const FAQ_BY_PATH_FR: Record<string, PlainFaqItem[]> = {
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_FR,
   '/packing-list-apps-compared': COMPARISON_FAQS_FR,
   '/one-bag-every-airline': ONE_BAG_FAQS_FR,
+  '/best-baggage-fee-calculator': BEST_FEE_CALC_FAQS_FR,
+  '/check-luggage-against-airline-rules': CHECK_RULES_FAQS_FR,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_FR
 };
 
@@ -88,6 +102,8 @@ export const FAQ_BY_PATH_ZH: Record<string, PlainFaqItem[]> = {
   '/outfit-calculator': OUTFIT_CALCULATOR_FAQS_ZH,
   '/packing-list-apps-compared': COMPARISON_FAQS_ZH,
   '/one-bag-every-airline': ONE_BAG_FAQS_ZH,
+  '/best-baggage-fee-calculator': BEST_FEE_CALC_FAQS_ZH,
+  '/check-luggage-against-airline-rules': CHECK_RULES_FAQS_ZH,
   '/airlines/flair-airlines-baggage': FLAIR_BAGGAGE_FAQS_ZH
 };
 
@@ -292,16 +308,32 @@ export function buildStructuredDataGraph(
     }
   }
 
-  if (normalized === '/' || normalized === '/pricing') {
+  const softwareAppPaths = new Set([
+    '/',
+    '/pricing',
+    '/tsa-liquids-checker',
+    '/best-baggage-fee-calculator',
+    '/check-luggage-against-airline-rules'
+  ]);
+
+  if (softwareAppPaths.has(normalized)) {
+    const isHomeOrPricing = normalized === '/' || normalized === '/pricing';
+    const factsPrefix = GEO_FACTS_SENTENCE[lang];
+    const softwareDescription = meta.description.includes('December 23, 2026') ||
+      meta.description.includes('23 décembre 2026') ||
+      meta.description.includes('2026年12月23日')
+      ? meta.description
+      : `${factsPrefix}. ${meta.description}`;
     graph.push({
       '@type': 'SoftwareApplication',
-      '@id': `${SITE_ORIGIN}/#software`,
-      name: 'GateReady',
+      '@id': isHomeOrPricing ? `${SITE_ORIGIN}/#software` : `${pageUrl}#software`,
+      name: isHomeOrPricing ? 'GateReady' : meta.heading || meta.title,
       applicationCategory: 'TravelApplication',
       operatingSystem: 'Web',
       inLanguage: lang,
-      url: homeUrl,
-      description: meta.description,
+      url: isHomeOrPricing ? homeUrl : pageUrl,
+      dateModified: GEO_VERIFIED_ISO,
+      description: softwareDescription,
       publisher: {
         '@id': `${SITE_ORIGIN}/#organization`
       },
@@ -368,6 +400,8 @@ export function buildStructuredDataGraph(
     '/carry-on-checker',
     '/personal-item-checker',
     '/one-bag-every-airline',
+    '/best-baggage-fee-calculator',
+    '/check-luggage-against-airline-rules',
     '/outfit-calculator',
     '/entry-requirements',
     '/cabin-intel',

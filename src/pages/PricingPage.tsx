@@ -208,6 +208,13 @@ export const PricingPage: React.FC = () => {
                   ? `Idéal pour les voyageurs occasionnels qui préparent leurs bagages de base. ${trialDropNote}`
                   : `Ideal for occasional travelers organizing basic trip preparation. ${trialDropNote}`}
             </p>
+            <p className="text-[11px] font-bold text-slate-800 dark:text-slate-200 bg-slate-100 dark:bg-slate-800/80 rounded-lg px-2.5 py-1.5">
+              {isZh
+                ? '1 位旅客 · 1 个进行中行程 · 2 件行李 · 免费云同步'
+                : isFr
+                  ? '1 voyageur · 1 voyage actif · 2 bagages · Synchro gratuite'
+                  : '1 traveler · 1 active trip · 2 bags · Free cloud sync'}
+            </p>
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
               {plans.FREE.features.map((feat) => (
                 <div key={feat} className="flex items-center gap-2">
@@ -254,6 +261,13 @@ export const PricingPage: React.FC = () => {
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-400 font-medium">
               {plans.SILVER.tagline}
+            </p>
+            <p className="text-[11px] font-bold text-purple-900 dark:text-purple-200 bg-purple-50 dark:bg-purple-950/60 rounded-lg px-2.5 py-1.5">
+              {isZh
+                ? '1 位旅客 · 2 个进行中行程 · 不限行李 · 免费云同步'
+                : isFr
+                  ? '1 voyageur · 2 voyages actifs · Bagages illimités · Synchro gratuite'
+                  : '1 traveler · 2 active trips · Unlimited bags · Free cloud sync'}
             </p>
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
               {plans.SILVER.features.map((feat, idx) => (
@@ -343,6 +357,13 @@ export const PricingPage: React.FC = () => {
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
               {plans.GOLD.tagline}
             </p>
+            <p className="text-[11px] font-bold text-amber-900 dark:text-amber-200 bg-amber-100/70 dark:bg-amber-950/60 rounded-lg px-2.5 py-1.5">
+              {isZh
+                ? '2 位旅客 · 不限行程与行李 · 免费云同步'
+                : isFr
+                  ? '2 voyageurs · Voyages et bagages illimités · Synchro gratuite'
+                  : '2 travelers · Unlimited trips & bags · Free cloud sync'}
+            </p>
             <div className="pt-3 border-t border-amber-200 dark:border-amber-900/60 space-y-2 text-xs">
               {plans.GOLD.features.map((feat, idx) => (
                 <div
@@ -424,6 +445,13 @@ export const PricingPage: React.FC = () => {
             </p>
             <p className="text-[11px] text-slate-600 dark:text-slate-400">
               {plans.PLATINUM.tagline}
+            </p>
+            <p className="text-[11px] font-bold text-indigo-900 dark:text-indigo-200 bg-indigo-50 dark:bg-indigo-950/60 rounded-lg px-2.5 py-1.5">
+              {isZh
+                ? '不限旅客、行程与行李 · 免费云同步'
+                : isFr
+                  ? 'Voyageurs, voyages et bagages illimités · Synchro gratuite'
+                  : 'Unlimited travelers, trips & bags · Free cloud sync'}
             </p>
             <div className="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2 text-xs">
               {plans.PLATINUM.features.map((feat, idx) => (
@@ -527,14 +555,32 @@ export const PricingPage: React.FC = () => {
           </h2>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <SmartLuggageScalesPanel
-            linkHref={lPath('/carry-on-checker')}
-            linkLabel={isZh ? '体验随身行李尺寸与重量检查器' : isFr ? 'Explorer le vérificateur cabine' : 'Explore Carry-On Size Checker'}
-          />
-          <DepartureReadinessShowcasePanel
-            linkHref={lPath('/?action=new_trip')}
-            linkLabel={isZh ? '免费创建您的第一个行程' : isFr ? 'Créer votre voyage gratuit' : 'Start your free trip'}
-          />
+          <div className="space-y-1.5">
+            <SmartLuggageScalesPanel
+              linkHref={lPath('/carry-on-checker')}
+              linkLabel={isZh ? '体验随身行李尺寸与重量检查器' : isFr ? 'Explorer le vérificateur cabine' : 'Explore Carry-On Size Checker'}
+            />
+            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 px-1">
+              {isZh
+                ? '限额：Free（2 件行李，不含皮重扣除）· Silver+（不限行李，含皮重扣除）'
+                : isFr
+                  ? 'Limites : Free (2 bagages, sans tare) · Silver+ (illimité, avec déduction de tare)'
+                  : 'Limits: Free (2 bags, no tare deduction) · Silver+ (unlimited bags + tare deduction)'}
+            </p>
+          </div>
+          <div className="space-y-1.5">
+            <DepartureReadinessShowcasePanel
+              linkHref={lPath('/?action=new_trip')}
+              linkLabel={isZh ? '免费创建您的第一个行程' : isFr ? 'Créer votre voyage gratuit' : 'Start your free trip'}
+            />
+            <p className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 px-1">
+              {isZh
+                ? '限额：Free（1 个进行中行程）· Silver（2 个行程）· Gold / Platinum（不限行程，免费云同步全方案包含）'
+                : isFr
+                  ? 'Limites : Free (1 voyage actif) · Silver (2 voyages) · Gold / Platinum (illimité ; synchro gratuite sur tous)'
+                  : 'Limits: Free (1 active trip) · Silver (2 active trips) · Gold / Platinum (unlimited; cloud sync free on all)'}
+            </p>
+          </div>
         </div>
       </section>
 

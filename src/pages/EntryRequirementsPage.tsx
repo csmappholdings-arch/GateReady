@@ -27,6 +27,7 @@ import {
 import { ACTIVE_AIRLINE_COUNT, ARCHIVED_AIRLINE_COUNT } from '../data/airlineGuidesData';
 import { EntryFormsSection } from '../components/EntryFormsSection';
 import { resolveSingleCountry } from '../data/entryFormsData';
+import { ResultConversionCallout } from '../components/ResultConversionCallout';
 
 const KNOWN_DROPDOWN_COUNTRIES = new Set([
   ...ENTRY_REQUIREMENTS_DATABASE.map((i) => i.destinationCountry),
@@ -116,12 +117,6 @@ export const EntryRequirementsPage: React.FC = () => {
       window.scrollTo(0, 0);
     }
   }, [lang]);
-
-  const handlePlanTrip = () => {
-    if (typeof window !== 'undefined') {
-      window.location.href = lPath(`/?action=new_trip&mode=PLANE&destination=${encodeURIComponent(destinationCountry)}`);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -392,21 +387,31 @@ export const EntryRequirementsPage: React.FC = () => {
             </div>
           </div>
 
-          {/* Bottom Action Footer */}
-          <div className="p-4 sm:p-5 bg-slate-50 border-t border-purple-100">
-            <button
-              type="button"
-              onClick={handlePlanTrip}
-              className="w-full h-11 px-5 rounded-2xl bg-purple-600 hover:bg-purple-700 active:scale-98 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-all cursor-pointer"
-            >
-              <span>
-                {isZh
-                  ? `在 GateReady 中规划前往${entryData.matchedDestinationName}的行程 →`
-                  : isFr
-                    ? `Planifier ce voyage vers ${entryData.matchedDestinationName} dans GateReady →`
-                    : `Plan this trip to ${entryData.matchedDestinationName} in GateReady →`}
-              </span>
-            </button>
+          {/* Bottom Action Footer: Save this in GateReady */}
+          <div className="p-4 sm:p-5 bg-slate-50 dark:bg-slate-900 border-t border-purple-100 dark:border-slate-800 space-y-3">
+            <ResultConversionCallout
+              hasResult={Boolean(entryData?.matchedDestinationName)}
+              hasUserInteracted={true}
+              resultPromptEn={`Keep passport validity and arrival form deadlines for ${entryData.matchedDestinationName} inside a GateReady trip.`}
+              resultPromptFr={`Conservez les règles de passeport et les échéances de formulaire pour ${entryData.matchedDestinationName} dans un voyage GateReady.`}
+              resultPromptZh={`将${entryData.matchedDestinationName}的护照有效期与入境表截止时间保存至 GateReady 行程。`}
+              ctaLabelEn="Save this in GateReady"
+              ctaLabelFr="Enregistrer dans GateReady"
+              ctaLabelZh="保存到 GateReady"
+              saveTripHref={lPath(
+                `/?action=new_trip&mode=PLANE&destination=${encodeURIComponent(destinationCountry)}${arrivalDate ? `&arrival=${encodeURIComponent(arrivalDate)}` : ''}&signup=1`
+              )}
+              saveConfig={{
+                destination: destinationCountry,
+                arrivalDate: arrivalDate || undefined
+              }}
+              pendingToolPayload={{
+                tool: 'entry_requirements',
+                mode: 'PLANE',
+                destination: destinationCountry,
+                arrivalDate: arrivalDate || undefined
+              }}
+            />
           </div>
         </div>
 

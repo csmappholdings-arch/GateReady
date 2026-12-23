@@ -452,22 +452,26 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
         </div>
       </section>
 
-      {/* ================= TOOLS INDEX CARD GRID (#travel-tools-index) ================= */}
+      {/* ================= FREE TRAVEL TOOLS — NO ACCOUNT REQUIRED (#travel-tools-index) ================= */}
       <section
         id="travel-tools-index"
-        className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 space-y-4 scroll-mt-20"
+        className="w-full max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 xl:px-12 py-8 space-y-5 scroll-mt-20"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
+          <div className="space-y-1 max-w-3xl">
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-              {isZh ? '全部免费出行核查工具' : isFr ? 'Tous les outils de voyage gratuits' : 'Travel Tools & Checkers'}
-            </h2>
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400">
               {isZh
-                ? '无需注册即可直接使用的行李、入境、支付与打包工具。'
+                ? '免费出行工具 — 无需注册账户'
                 : isFr
-                  ? 'Accès libre sans compte aux vérificateurs de bagages, formalités et guides paiement.'
-                  : 'Free to use as a guest — no account needed to check bags, forms, or cash rules.'}
+                  ? 'Outils de voyage gratuits — sans compte requis'
+                  : 'Free Travel Tools — No Account Required'}
+            </h2>
+            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+              {isZh
+                ? '下方所有核查均可以访客身份直接运行，无需登录。创建免费账户仅用于将结果保存到行程（所有方案均含免费云同步）。'
+                : isFr
+                  ? 'Chaque vérification ci-dessous fonctionne en mode invité, sans inscription. Un compte gratuit sert uniquement à enregistrer vos résultats dans un voyage (synchro infonuagique incluse sur tous les forfaits).'
+                  : 'Every check below runs as a guest with no signup. Creating a free account is only for saving results to a trip (cloud sync is free on every plan).'}
             </p>
           </div>
           <a
@@ -482,51 +486,178 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           </a>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        {/* 3 Core Guest Check Pillars */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 items-stretch">
+          {/* Pillar 1: Baggage Checks */}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 flex flex-col">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <Luggage className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  {isZh ? '行李核查' : isFr ? 'Vérifications bagages' : 'Baggage Checks'}
+                </h3>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {isZh ? `${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT}` : `${ACTIVE_AIRLINE_COUNT} + ${ARCHIVED_AIRLINE_COUNT}`}
+              </span>
+            </div>
+            <div className="space-y-1.5 flex-1">
+              {[
+                {
+                  href: '/one-bag-every-airline/',
+                  icon: Luggage,
+                  title: isZh ? '一包测全球航司' : isFr ? 'Un sac, toutes les compagnies' : 'One Bag, Every Airline',
+                  desc: isZh ? `一次测遍 ${ACTIVE_AIRLINE_COUNT} 家在营航司` : isFr ? `Testez votre sac sur ${ACTIVE_AIRLINE_COUNT} compagnies actives` : `Check fit across ${ACTIVE_AIRLINE_COUNT} active airlines`,
+                  highlight: true
+                },
+                {
+                  href: '/baggage-fee-calculator/',
+                  icon: Calculator,
+                  title: isZh ? '行李费用计算器' : isFr ? 'Calculateur de frais' : 'Baggage Fee Calculator',
+                  desc: isZh ? '按票价对比随身与托运费用' : isFr ? 'Estimer les frais selon votre tarif' : 'Compare checked & carry-on fees by fare'
+                },
+                {
+                  href: '/carry-on-checker/',
+                  icon: Briefcase,
+                  title: isZh ? '登机箱尺寸检查器' : isFr ? 'Vérificateur cabine' : 'Carry-On Size Checker',
+                  desc: isZh ? '头顶行李架尺寸与重量上限' : isFr ? 'Dimensions des coffres par compagnie' : 'Overhead bin sizes & weight caps'
+                },
+                {
+                  href: '/personal-item-checker/',
+                  icon: Briefcase,
+                  title: isZh ? '个人物品尺寸检查器' : isFr ? 'Article personnel' : 'Personal-Item Checker',
+                  desc: isZh ? '座椅下方随身包尺寸核对' : isFr ? 'Dimensions sous le siège vérifiées' : 'Under-seat bag limits across airlines'
+                },
+                {
+                  href: '/tsa-liquids-checker/',
+                  icon: Droplets,
+                  title: isZh ? 'TSA / CATSA 液体检查器' : isFr ? 'Liquides TSA / ACSTA' : 'Liquids Checker',
+                  desc: isZh ? '100 mL / 3.4 oz 随身安检规则' : isFr ? 'Règle 100 mL / 3,4 oz en cabine' : '100 mL / 3.4 oz security rules'
+                },
+                {
+                  href: '/tare-weight/',
+                  icon: Scale,
+                  title: isZh ? '行李箱空重（皮重）指南' : isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide',
+                  desc: isZh ? '参考常见空箱自重（工作区扣除仅限 Silver+）' : isFr ? 'Poids à vide (déduction dans l’appli : Silver+)' : 'Empty bag weights (auto-deduct in app: Silver+)'
+                }
+              ].map((tool) => {
+                const Icon = tool.icon;
+                return (
+                  <a
+                    key={tool.href}
+                    href={lPath(tool.href)}
+                    className={`flex items-start gap-2.5 p-2.5 rounded-xl border transition-colors ${
+                      tool.highlight
+                        ? 'bg-purple-50/70 dark:bg-purple-950/35 border-purple-200 dark:border-purple-800 hover:border-purple-400'
+                        : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 hover:border-purple-400'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0 mt-0.5" />
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-xs font-black text-slate-900 dark:text-white">{tool.title}</span>
+                        {tool.highlight && (
+                          <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 shrink-0">
+                            {isZh ? '推荐' : isFr ? 'Vedette' : 'Featured'}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">{tool.desc}</p>
+                    </div>
+                  </a>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Pillar 2: Customs & Entry Checks */}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 flex flex-col">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <ShieldCheck className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  {isZh ? '入境与海关核查' : isFr ? 'Douanes et entrée' : 'Customs & Entry Checks'}
+                </h3>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {isZh ? '免注册' : isFr ? 'Invité' : 'No signup'}
+              </span>
+            </div>
+            <div className="space-y-2 flex-1">
+              <a
+                href={lPath('/entry-requirements/')}
+                className="flex items-start gap-2.5 p-3 rounded-xl border bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 hover:border-purple-400 transition-colors"
+              >
+                <ShieldCheck className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0 mt-0.5" />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="text-xs font-black text-slate-900 dark:text-white">
+                    {isZh ? '入境要求与申报表' : isFr ? 'Entrée et formulaires' : 'Entry Requirements & Forms'}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                    {isZh
+                      ? '免登录查询护照有效期、免签/签证规则以及官方入境卡申报开放时间（TWAC、TDAC、MDAC、ESTA），直连政府官网。'
+                      : isFr
+                        ? 'Vérifiez validité du passeport, visas et fenêtres de dépôt officielles (TWAC, TDAC, MDAC, ESTA) avec liens gouvernementaux directs.'
+                        : 'Check passport validity, visa rules, and official arrival card windows (TWAC, TDAC, MDAC, ESTA) with direct government links.'}
+                  </p>
+                </div>
+              </a>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+                {isZh
+                  ? '查完后可将目的地与入境日期保存到行程中（免费版含 1 个进行中行程，所有方案含免费云同步）。'
+                  : isFr
+                    ? 'Enregistrez ensuite votre destination dans un voyage (1 voyage actif gratuit, synchro incluse sur tous les forfaits).'
+                    : 'Optionally save your destination to a trip afterward (Free includes 1 active trip, cloud sync included on every plan).'}
+              </p>
+            </div>
+          </div>
+
+          {/* Pillar 3: Cash or No Cash */}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 sm:p-5 space-y-3 flex flex-col">
+            <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-100 dark:border-slate-800">
+              <div className="flex items-center gap-2">
+                <Wallet className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0" />
+                <h3 className="text-sm font-black text-slate-900 dark:text-white">
+                  {isZh ? '当地支付（现金/刷卡）' : isFr ? 'Comptant ou carte' : 'Cash or No Cash'}
+                </h3>
+              </div>
+              <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                {isZh ? `${CASH_OR_CARD_COUNTRY_COUNT} 国` : isFr ? `${CASH_OR_CARD_COUNTRY_COUNT} pays` : `${CASH_OR_CARD_COUNTRY_COUNT} countries`}
+              </span>
+            </div>
+            <div className="space-y-2 flex-1">
+              <a
+                href={lPath('/cash-or-card/')}
+                className="flex items-start gap-2.5 p-3 rounded-xl border bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/80 dark:border-slate-800 hover:border-purple-400 transition-colors"
+              >
+                <Wallet className="w-4 h-4 text-purple-700 dark:text-purple-300 shrink-0 mt-0.5" />
+                <div className="min-w-0 flex-1 space-y-0.5">
+                  <div className="text-xs font-black text-slate-900 dark:text-white">
+                    {isZh ? `现金还是刷卡（${CASH_OR_CARD_COUNTRY_COUNT} 国）` : isFr ? `Comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash or Card (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`}
+                  </div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
+                    {isZh
+                      ? '免登录查询当地刷卡普及度、每日建议现金金额、小费礼仪及 ATM 取现与货币转换 (DCC) 避坑提示。'
+                      : isFr
+                        ? 'Consultez l’acceptation des cartes, le comptant quotidien conseillé, les pourboires et les conseils GAB / DCC sans inscription.'
+                        : 'Check card acceptance, daily cash guidance, tipping norms, and ATM / DCC tips with no account needed.'}
+                  </p>
+                </div>
+              </a>
+              <p className="text-[11px] text-slate-500 dark:text-slate-400 leading-relaxed pt-1">
+                {isZh
+                  ? '结果完全开放免费查看；点击「保存到 GateReady」仅用于把目的地带入你的行程清单。'
+                  : isFr
+                    ? 'Tous les guides sont gratuits ; le bouton d’enregistrement sert uniquement à garder la destination dans votre voyage.'
+                    : 'Every guide is completely open; saving only moves the destination into your free GateReady trip.'}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Supporting Planning & Comparison Guides */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           {[
-            {
-              href: '/one-bag-every-airline/',
-              icon: Luggage,
-              title: isZh ? '一包测全球航司' : isFr ? 'Un sac, toutes les compagnies' : 'One Bag, Every Airline',
-              desc: isZh ? `行李能带吗？测遍 ${ACTIVE_AIRLINE_COUNT} 家航司` : isFr ? `Votre sac passe-t-il ? ${ACTIVE_AIRLINE_COUNT} compagnies` : `Will your bag fit? Check ${ACTIVE_AIRLINE_COUNT} airlines`,
-              isNew: true
-            },
-            {
-              href: '/baggage-fee-calculator/',
-              icon: Calculator,
-              title: isZh ? '行李费用计算器' : isFr ? 'Calculateur de frais' : 'Baggage Fee Calculator',
-              desc: isZh ? '按票价类型估算随身与托运费用' : isFr ? 'Estimer les frais selon votre tarif' : 'Compare checked & carry-on fees by fare'
-            },
-            {
-              href: '/carry-on-checker/',
-              icon: Briefcase,
-              title: isZh ? '登机箱尺寸检查器' : isFr ? 'Vérificateur cabine' : 'Carry-On Size Checker',
-              desc: isZh ? '核对头顶行李架尺寸与重量上限' : isFr ? 'Dimensions des coffres par compagnie' : 'Check overhead bin sizes & weight caps'
-            },
-            {
-              href: '/personal-item-checker/',
-              icon: Briefcase,
-              title: isZh ? '个人物品尺寸检查器' : isFr ? 'Article personnel' : 'Personal-Item Checker',
-              desc: isZh ? '座椅下方随身包尺寸对比' : isFr ? 'Dimensions sous le siège vérifiées' : 'Check under-seat bag limits across airlines'
-            },
-            {
-              href: '/tsa-liquids-checker/',
-              icon: Droplets,
-              title: isZh ? 'TSA / CATSA 液体检查器' : isFr ? 'Liquides TSA / ACSTA' : 'Liquids Checker',
-              desc: isZh ? '核对 100 ml / 3.4 oz 随身安检规则' : isFr ? 'Règle 100 ml / 3,4 oz en cabine' : 'Check 100 ml / 3.4 oz security rules'
-            },
-            {
-              href: '/entry-requirements/',
-              icon: ShieldCheck,
-              title: isZh ? '入境要求与申报表' : isFr ? 'Entrée et formulaires' : 'Entry Requirements & Forms',
-              desc: isZh ? 'TWAC、TDAC、MDAC、ESTA 官方链接' : isFr ? 'TWAC, TDAC, MDAC, ESTA officiels' : 'Official arrival cards & passport validity'
-            },
-            {
-              href: '/cash-or-card/',
-              icon: Wallet,
-              title: isZh ? `现金还是刷卡（${CASH_OR_CARD_COUNTRY_COUNT} 国）` : isFr ? `Comptant ou carte (${CASH_OR_CARD_COUNTRY_COUNT} pays)` : `Cash or Card (${CASH_OR_CARD_COUNTRY_COUNT} Countries)`,
-              desc: isZh ? '刷卡普及度、每日现金与小费指南' : isFr ? 'Cartes, comptant et pourboires' : 'What to carry & tipping rules by country'
-            },
             {
               href: '/outfit-calculator/',
               icon: Shirt,
@@ -540,16 +671,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               desc: isZh ? '一包轻装胶囊衣橱清单参考' : isFr ? 'Garde-robe capsule pour 7 jours' : 'Carry-on capsule packing blueprint'
             },
             {
-              href: '/tare-weight/',
-              icon: Scale,
-              title: isZh ? '行李箱空重（皮重）指南' : isFr ? 'Guide poids à vide (tare)' : 'Tare Weight Guide',
-              desc: isZh ? '装衣前先了解空箱自身重量' : isFr ? 'Poids des valises vides avant départ' : 'How much empty luggage steals from caps'
-            },
-            {
               href: '/cabin-intel/',
               icon: Plane,
               title: isZh ? '机型客舱情报' : isFr ? 'Infos cabine d’avion' : 'Aircraft Cabin Intel',
-              desc: isZh ? '头顶行李架空间、座椅尺寸与电源' : isFr ? 'Coffres, dimensions sièges et prises' : 'Overhead bins, seat specs & outlets'
+              desc: isZh ? '头顶行李架尺寸（Free 预览 · 完整 10 机型 Silver+）' : isFr ? 'Coffres et sièges (aperçu Free · 10 familles Silver+)' : 'Overhead bins (Free preview · all 10 Silver+)'
             },
             {
               href: '/packing-list-apps-compared/',
@@ -563,35 +688,12 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
               <a
                 key={tool.href}
                 href={lPath(tool.href)}
-                className={`p-4 rounded-2xl border transition-colors flex items-start gap-3 ${
-                  tool.isNew
-                    ? 'bg-purple-50/60 dark:bg-purple-950/30 border-purple-300 dark:border-purple-700 hover:border-purple-500'
-                    : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800 hover:border-purple-400'
-                }`}
+                className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-400 transition-colors flex items-start gap-2.5"
               >
-                <span
-                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
-                    tool.isNew
-                      ? 'bg-purple-700 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200'
-                  }`}
-                >
-                  <Icon className="w-4 h-4" />
-                </span>
+                <Icon className="w-4 h-4 text-slate-600 dark:text-slate-300 shrink-0 mt-0.5" />
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <div className="flex items-center gap-1.5">
-                    <span className="text-xs font-black text-slate-900 dark:text-white truncate">
-                      {tool.title}
-                    </span>
-                    {tool.isNew && (
-                      <span className="text-[10px] font-black uppercase text-purple-700 dark:text-purple-300 shrink-0">
-                        {isZh ? '新' : isFr ? 'Nouveau' : 'New'}
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">
-                    {tool.desc}
-                  </p>
+                  <div className="text-xs font-bold text-slate-900 dark:text-white truncate">{tool.title}</div>
+                  <p className="text-[11px] text-slate-600 dark:text-slate-400 leading-snug">{tool.desc}</p>
                 </div>
               </a>
             );
@@ -683,10 +785,10 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                   </div>
                   <p className="text-xs text-slate-700 dark:text-slate-300 leading-relaxed">
                     {isZh
-                      ? `解锁不限行李与行程数量、智能重新分配与无水印 PDF 清单 — Gold（${planDefs.GOLD.formattedMonthly}/月）支持 2 位同行同步，Platinum（${planDefs.PLATINUM.formattedMonthly}/月）享不限成员家庭共享。`
+                      ? `Silver（${planDefs.SILVER.formattedMonthly}/月 · ${planDefs.SILVER.formattedYearly}/年）：2 个进行中行程、不限行李、皮重扣除、再分配与无水印 PDF。Gold（${planDefs.GOLD.formattedMonthly}/月 · ${planDefs.GOLD.formattedYearly}/年）：2 位同行与不限行程。Platinum（${planDefs.PLATINUM.formattedMonthly}/月 · ${planDefs.PLATINUM.formattedYearly}/年）：不限人数家庭共享。云同步所有方案免费。`
                       : isFr
-                        ? `Débloquez bagages et voyages illimités, rééquilibrage et PDF sans filigrane — avec synchro compagnon pour 2 voyageurs sur Gold (${planDefs.GOLD.formattedMonthly}/mois) et partage familial illimité sur Platinum (${planDefs.PLATINUM.formattedMonthly}/mois).`
-                        : `Unlock unlimited bags & active trips, bag rebalance, and clean PDFs — plus live 2-traveler companion sync on Gold (${planDefs.GOLD.formattedMonthly}/mo) and unlimited family sharing on Platinum (${planDefs.PLATINUM.formattedMonthly}/mo).`}
+                        ? `Silver (${planDefs.SILVER.formattedMonthly}/mois · ${planDefs.SILVER.formattedYearly}/an) : 2 voyages actifs, bagages illimités, tare, rééquilibrage, PDF et QR. Gold (${planDefs.GOLD.formattedMonthly}/mois · ${planDefs.GOLD.formattedYearly}/an) : 2 voyageurs et voyages illimités. Platinum (${planDefs.PLATINUM.formattedMonthly}/mois · ${planDefs.PLATINUM.formattedYearly}/an) : famille illimitée. Synchro incluse sur tous les forfaits.`
+                        : `Silver (${planDefs.SILVER.formattedMonthly}/mo · ${planDefs.SILVER.formattedYearly}/yr): 2 active trips, unlimited bags, tare deduction, rebalance, clean PDFs & QR tags. Gold (${planDefs.GOLD.formattedMonthly}/mo · ${planDefs.GOLD.formattedYearly}/yr): 2 travelers & unlimited trips. Platinum (${planDefs.PLATINUM.formattedMonthly}/mo · ${planDefs.PLATINUM.formattedYearly}/yr): unlimited travelers & family sharing. Cloud sync is free on every plan.`}
                   </p>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-[11px]">
@@ -1223,9 +1325,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           {activeDemoTab === 'tare' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
               <div className="space-y-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-200 text-xs font-bold">
-                  <Luggage className="w-3.5 h-3.5 text-purple-600" />
-                  <span>{isZh ? '空箱自重（皮重）扣除' : isFr ? 'Déduction du poids à vide (tare)' : 'Suitcase Tare Weight Deduction'}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-200 text-xs font-bold">
+                    <Luggage className="w-3.5 h-3.5 text-purple-600" />
+                    <span>{isZh ? '空箱自重（皮重）扣除' : isFr ? 'Déduction du poids à vide (tare)' : 'Suitcase Tare Weight Deduction'}</span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    {isZh ? 'Silver+（Free 版不含）' : isFr ? 'Silver+ (non inclus sur Free)' : 'Silver+ (not on Free)'}
+                  </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                   {isZh ? '自动扣除空箱自重（皮重）' : isFr ? 'Déduisez automatiquement le poids à vide de la valise' : 'Deduct Empty Suitcase Tare Automatically'}
@@ -1288,9 +1395,14 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
           {activeDemoTab === 'checklist' && (
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
               <div className="space-y-4">
-                <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200 text-xs font-bold">
-                  <CheckCircle2 className="w-3.5 h-3.5 text-sky-600" />
-                  <span>{isZh ? '打包清单与 TSA / CATSA 安检审核' : isFr ? 'Liste d’emballage et contrôle TSA / ACSTA' : 'Packing Checklist & TSA / CATSA Audit'}</span>
+                <div className="flex flex-wrap items-center gap-2">
+                  <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-200 text-xs font-bold">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-sky-600" />
+                    <span>{isZh ? '打包清单与 TSA / CATSA 安检审核' : isFr ? 'Liste d’emballage et contrôle TSA / ACSTA' : 'Packing Checklist & TSA / CATSA Audit'}</span>
+                  </div>
+                  <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300">
+                    {isZh ? 'Free：1 个行程、2 件行李 · Silver：2 个行程、不限行李' : isFr ? 'Free : 1 voyage, 2 bagages · Silver : 2 voyages, bagages illimités' : 'Free: 1 trip, 2 bags · Silver: 2 trips, unlimited bags'}
+                  </span>
                 </div>
                 <h3 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white">
                   {isZh ? '有条理的打包清单，自动核验液体安检合规性' : isFr ? 'Emballage structuré conforme aux règles de sûreté sur les liquides' : 'Organized Packing with Liquids Security Compliance'}
@@ -1399,15 +1511,33 @@ export const LandingHero: React.FC<LandingHeroProps> = ({
                 <ul className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>{isZh ? '智能行李再分配：出发前提示可安全移往轻装行李箱的物品' : isFr ? 'Rééquilibrage suggéré : transférez des articles vers un sac plus léger avant de partir' : 'Smart bag rebalancing: suggest safe transfers to lighter bags before leaving home'}</span>
+                    <span>
+                      {isZh
+                        ? '智能行李再分配：出发前提示可安全移往轻装行李箱的物品（Silver+）'
+                        : isFr
+                          ? 'Rééquilibrage suggéré : transférez des articles vers un sac plus léger (Silver+)'
+                          : 'Smart bag rebalancing: suggest safe transfers to lighter bags (Silver+)'}
+                    </span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>{isZh ? '隐私安全的应急防丢二维码标签，隐藏家庭住址且支持电话/微信直联' : isFr ? 'Étiquettes QR confidentielles sans adresse domiciliaire exposée' : 'Privacy-safe emergency QR luggage tags with direct phone/WhatsApp contact'}</span>
+                    <span>
+                      {isZh
+                        ? '隐私安全的应急防丢二维码标签，隐藏家庭住址（Free 预览水印 · Silver+ 完整打印）'
+                        : isFr
+                          ? 'Étiquettes QR confidentielles sans adresse exposée (aperçu Free · complet Silver+)'
+                          : 'Privacy-safe emergency QR luggage tags (Free preview · full printable on Silver+)'}
+                    </span>
                   </li>
                   <li className="flex items-center gap-2">
                     <CheckCircle2 className="w-4 h-4 text-purple-600 shrink-0" />
-                    <span>{isZh ? '旅行证件夹收纳机票预订号（PNR）、TSA PreCheck 与常旅客会员卡号' : isFr ? 'Portefeuille de voyage pour codes PNR, NEXUS/TSA PreCheck et fidélité' : 'Travel wallet storing booking PNR codes, TSA PreCheck, and loyalty numbers'}</span>
+                    <span>
+                      {isZh
+                        ? '旅行证件夹收纳机票预订号（PNR）、TSA PreCheck 与常旅客会员卡号（Free 含此功能）'
+                        : isFr
+                          ? 'Portefeuille de voyage pour codes PNR, NEXUS/TSA PreCheck et fidélité (inclus sur Free)'
+                          : 'Travel wallet storing booking PNR codes, TSA PreCheck & loyalty numbers (included on Free)'}
+                    </span>
                   </li>
                 </ul>
               </div>

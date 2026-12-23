@@ -10,6 +10,7 @@ import { TRIAL_CTA_LABEL_ZH, TRIAL_DROP_NOTE_ZH } from '../i18n/faqZh';
 import { AuditedMoneyCalloutResult } from '../utils/auditedFeeCallout';
 import { deriveSeatClassFromFareFamily } from '../data/airlineFareFamilies';
 import { BagMaterial, BagType, getUserPresetWeightLbs } from '../types/travel';
+import { PendingToolSave, savePendingToolSave } from '../utils/pendingToolSave';
 
 export const RESULT_CTA_DISMISS_STORAGE_KEY = 'gateready_result_cta_dismissed_v1';
 const DISMISS_SYNC_EVENT = 'gateready:result-cta-dismissed';
@@ -40,6 +41,8 @@ export interface SaveCheckerBagConfig {
 export interface SaveCheckerTripConfig {
   airlineName?: string;
   fareFamilyId?: string;
+  destination?: string;
+  arrivalDate?: string;
   bags?: SaveCheckerBagConfig[];
 }
 
@@ -50,8 +53,12 @@ export interface ResultConversionCalloutProps {
   resultPromptEn: string;
   resultPromptFr: string;
   resultPromptZh?: string;
+  ctaLabelEn?: string;
+  ctaLabelFr?: string;
+  ctaLabelZh?: string;
   saveTripHref: string;
   saveConfig?: SaveCheckerTripConfig;
+  pendingToolPayload?: Omit<PendingToolSave, 'createdAt'>;
   onSaveToTrip?: () => void;
 }
 
@@ -62,8 +69,12 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
   resultPromptEn,
   resultPromptFr,
   resultPromptZh,
+  ctaLabelEn,
+  ctaLabelFr,
+  ctaLabelZh,
   saveTripHref,
   saveConfig,
+  pendingToolPayload,
   onSaveToTrip
 }) => {
   const { isFr, isZh, lPath } = useLanguage();
@@ -88,6 +99,15 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
 
   const trialCta = isZh ? TRIAL_CTA_LABEL_ZH : isFr ? TRIAL_CTA_LABEL_FR : TRIAL_CTA_LABEL;
   const trialDropNote = isZh ? TRIAL_DROP_NOTE_ZH : isFr ? TRIAL_DROP_NOTE_FR : TRIAL_DROP_NOTE;
+  const customCta =
+    ctaLabelEn || ctaLabelFr || ctaLabelZh
+      ? isZh && ctaLabelZh
+        ? ctaLabelZh
+        : isFr && ctaLabelFr
+          ? ctaLabelFr
+          : ctaLabelEn || trialCta
+      : null;
+  const guestCtaLabel = customCta || trialCta;
   const promptText = isZh && resultPromptZh ? resultPromptZh : isFr ? resultPromptFr : resultPromptEn;
 
   const handleDismiss = () => {
@@ -139,18 +159,27 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
     const activeTrips = packing.trips.filter((t) => !t.isArchived && !t.isDemo && !t.id.startsWith('trip-demo-'));
     const canCreateNew = subscription ? subscription.canAddTrip(activeTrips.length).allowed : true;
 
+    const destination = saveConfig?.destination?.trim() || '';
+    const arrivalDate = saveConfig?.arrivalDate?.trim() || undefined;
+
     if (canCreateNew || activeTrips.length === 0) {
-      const tripTitle = airlineName
+      const tripTitle = destination
         ? isZh
-          ? `${airlineName} 行程`
+          ? `${destination} 行程`
           : isFr
-            ? `Voyage ${airlineName}`
-            : `${airlineName} Trip`
-        : isZh
-          ? '我的航班打包清单'
-          : isFr
-            ? 'Mon voyage en avion'
-            : 'My Flight Trip';
+            ? `Voyage à ${destination}`
+            : `${destination} Trip`
+        : airlineName
+          ? isZh
+            ? `${airlineName} 行程`
+            : isFr
+              ? `Voyage ${airlineName}`
+              : `${airlineName} Trip`
+          : isZh
+            ? '我的航班打包清单'
+            : isFr
+              ? 'Mon voyage en avion'
+              : 'My Flight Trip';
 
       const created = packing.addTrip(
         tripTitle,
@@ -160,7 +189,10 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
         bagsToSave,
         [defaultTraveler],
         {
-          fareFamily: fareFamily || undefined
+          fareFamily: fareFamily || undefined,
+          destinationCity: destination || undefined,
+          destinationCountry: destination || undefined,
+          departureDate: arrivalDate
         }
       );
       setSavedTripInfo({ id: created.id, name: created.name });
@@ -174,7 +206,10 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
       packing.updateTripDetails(targetTrip.id, {
         companyName: airlineName || targetTrip.companyName,
         seatClassOrCarSize: seatClass || targetTrip.seatClassOrCarSize,
-        fareFamily: fareFamily || targetTrip.fareFamily
+        fareFamily: fareFamily || targetTrip.fareFamily,
+        destinationCity: destination || targetTrip.destinationCity,
+        destinationCountry: destination || targetTrip.destinationCountry,
+        departureDate: arrivalDate || targetTrip.departureDate
       });
       for (const bagCfg of bagsToSave) {
         const hasType = targetTrip.bags.some((existing) => existing.type === bagCfg.type);
@@ -279,7 +314,11 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
               </p>
               {!isSignedIn && (
                 <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">
-                  {trialDropNote}
+                  {isZh
+                    ? `创建免费账户即可保存并在所有设备云同步。${trialDropNote}`
+                    : isFr
+                      ? `Créez un compte gratuit pour enregistrer et synchroniser sur tous vos appareils. ${trialDropNote}`
+                      : `Create a free account to save and cloud-sync on every device. ${trialDropNote}`}
                 </p>
               )}
             </div>
@@ -323,7 +362,16 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
             {isSignedIn || onSaveToTrip ? (
               <button
                 type="button"
-                onClick={isSignedIn ? handleDirectSignedInSave : onSaveToTrip}
+                onClick={() => {
+                  if (isSignedIn) {
+                    handleDirectSignedInSave();
+                    return;
+                  }
+                  if (pendingToolPayload) {
+                    savePendingToolSave(pendingToolPayload);
+                  }
+                  if (onSaveToTrip) onSaveToTrip();
+                }}
                 className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
               >
                 {isSignedIn ? (
@@ -339,18 +387,24 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
                         : isFr
                           ? 'Enregistrer de nouveau'
                           : 'Save again to trip'
-                      : isZh
-                        ? '保存至行程'
-                        : isFr
-                          ? 'Enregistrer dans un voyage'
-                          : 'Save to trip'
-                    : trialCta}
+                      : customCta ||
+                        (isZh
+                          ? '保存至行程'
+                          : isFr
+                            ? 'Enregistrer dans un voyage'
+                            : 'Save to trip')
+                    : guestCtaLabel}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </button>
             ) : (
               <a
                 href={saveTripHref}
+                onClick={() => {
+                  if (!isSignedIn && pendingToolPayload) {
+                    savePendingToolSave(pendingToolPayload);
+                  }
+                }}
                 className="w-full sm:w-auto min-h-[44px] px-4 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-700 text-white font-bold text-xs inline-flex items-center justify-center gap-2 shadow-xs transition-colors"
               >
                 {isSignedIn ? (
@@ -360,12 +414,13 @@ export const ResultConversionCallout: React.FC<ResultConversionCalloutProps> = (
                 )}
                 <span>
                   {isSignedIn
-                    ? isZh
-                      ? '保存至行程'
-                      : isFr
-                        ? 'Enregistrer dans un voyage'
-                        : 'Save to trip'
-                    : trialCta}
+                    ? customCta ||
+                      (isZh
+                        ? '保存至行程'
+                        : isFr
+                          ? 'Enregistrer dans un voyage'
+                          : 'Save to trip')
+                    : guestCtaLabel}
                 </span>
                 <ArrowRight className="w-3.5 h-3.5 shrink-0" />
               </a>

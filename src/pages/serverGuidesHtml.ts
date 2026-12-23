@@ -18,6 +18,9 @@ import { getAirlineFareFamilies, getRegionalComparisonSections } from '../data/a
 import { getAirlineAuditProfile } from '../data/airlineAuditMetadata';
 import { PLAN_DEFINITIONS, TRIAL_TERMS_EXACT, FEE_MATH_STATEMENT } from '../data/planEntitlements';
 import {
+  BAG_CHECKER_ROWS,
+  BAG_CHECKER_SUMMARY,
+  BAG_CHECKER_TOOLS,
   COMPARISON_CHECKED_DATE,
   COMPARISON_DIRECT_ANSWER,
   COMPARISON_LIVE_COUNTS,
@@ -1683,13 +1686,18 @@ export function getTsaLiquidsCheckerHtml(lang: AppLang = 'en-CA'): string {
   return `
     <div class="space-y-6">
       <section class="p-5 rounded-2xl bg-purple-50/80 border border-purple-200 space-y-3">
-        <div class="text-xs font-black uppercase tracking-wider text-purple-800">${
-          isZh
-            ? '直接结论 — 美国 TSA 3-1-1 与加拿大 CATSA 液体规则对比'
-            : isFr
-              ? 'Réponse directe — Règle 3-1-1 de la TSA (É.-U.) vs règle ACSTA (Canada)'
-              : 'Direct Answer — US TSA 3-1-1 vs. Canadian CATSA Liquids Rules'
-        }</div>
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="text-xs font-black uppercase tracking-wider text-purple-800">${
+            isZh
+              ? '直接结论 — 美国 TSA 3-1-1 与加拿大 CATSA 液体规则对比'
+              : isFr
+                ? 'Réponse directe — Règle 3-1-1 de la TSA (É.-U.) vs règle ACSTA (Canada)'
+                : 'Direct Answer — US TSA 3-1-1 vs. Canadian CATSA Liquids Rules'
+          }</div>
+          <span class="text-[11px] font-semibold text-slate-600">${
+            isZh ? '核查日期：2026年12月23日' : isFr ? 'Vérifié le : 23 décembre 2026' : 'Last verified: December 23, 2026'
+          }</span>
+        </div>
         <p class="text-xs sm:text-sm text-slate-800 leading-relaxed">
           ${isZh
             ? '随身行李中的液体安检规定取决于您实际出发机场所在国家/地区的安检机构 — <strong>美国 TSA</strong> 与<strong>加拿大 CATSA</strong> 规则<strong>并不互通</strong>（例如 1 夸脱拉链袋 vs 1 升密封袋，以及 CATSA 对非固体食品的 100 g 上限）。GateReady 会在出发前依据清单和规则对照 <strong>3.4 fl oz（100 mL）</strong> 阈值核查您的液体条目 — 本工具非摄像头扫描仪，仅作行前参考（最终是否放行由现场安检人员裁定）。'
@@ -2763,6 +2771,54 @@ export function getPackingListAppsComparedHtml(lang: AppLang = 'en-CA'): string 
     `;
   }).join('');
 
+  const bagCheckerHeaderCells = BAG_CHECKER_TOOLS.map(
+    (tool) => `
+      <th scope="col" class="py-3.5 px-3.5 align-top min-w-[140px] ${tool.isGateReady ? 'bg-purple-50/70' : ''}">
+        ${
+          tool.officialUrl
+            ? `<a href="${tool.officialUrl}" ${tool.isGateReady ? '' : 'target="_blank" rel="noopener noreferrer"'} class="font-black text-sm text-purple-700 hover:underline whitespace-nowrap">${tool.name}${tool.isGateReady ? '' : ' ↗'}</a>`
+            : `<span class="font-black text-sm text-slate-800">${tool.name}</span>`
+        }
+        <div class="text-[11px] font-medium text-slate-500 mt-0.5 leading-snug">${tool.subtitle[lang]}</div>
+      </th>
+    `
+  ).join('');
+
+  const bagCheckerBodyRows = BAG_CHECKER_ROWS.map(
+    (row) => `
+      <tr class="align-top">
+        <th scope="row" class="sticky left-0 z-10 bg-white py-3.5 px-3.5 font-bold text-slate-900 border-r border-slate-200 leading-snug">${row.label[lang]}</th>
+        ${BAG_CHECKER_TOOLS.map(
+          (tool) => `<td class="py-3.5 px-3.5 leading-relaxed break-words ${tool.isGateReady ? 'bg-purple-50/30 text-slate-900' : 'text-slate-700'}">${row.values[tool.id][lang]}</td>`
+        ).join('')}
+      </tr>
+    `
+  ).join('');
+
+  const bagCheckerMobileCards = BAG_CHECKER_ROWS.map(
+    (row) => `
+      <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-black text-xs text-slate-900">${row.label[lang]}</div>
+        <dl class="divide-y divide-slate-100 text-xs">
+          ${BAG_CHECKER_TOOLS.map(
+            (tool) => `
+              <div class="px-4 py-2.5 space-y-0.5 ${tool.isGateReady ? 'bg-purple-50/40' : ''}">
+                <dt class="font-bold text-purple-700">
+                  ${
+                    tool.officialUrl
+                      ? `<a href="${tool.officialUrl}" ${tool.isGateReady ? '' : 'target="_blank" rel="noopener noreferrer"'} class="hover:underline">${tool.name}${tool.isGateReady ? '' : ' ↗'}</a>`
+                      : `<span>${tool.name}</span>`
+                  }
+                </dt>
+                <dd class="leading-relaxed break-words ${tool.isGateReady ? 'text-slate-900' : 'text-slate-700'}">${row.values[tool.id][lang]}</dd>
+              </div>
+            `
+          ).join('')}
+        </dl>
+      </div>
+    `
+  ).join('');
+
   const faqCards = faqs
     .map(
       (faq) => `
@@ -2832,6 +2888,38 @@ export function getPackingListAppsComparedHtml(lang: AppLang = 'en-CA'): string 
         }</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
           ${profileCards}
+        </div>
+      </section>
+
+      <section class="space-y-4 pt-4 border-t border-slate-200">
+        <div class="space-y-1.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${
+              isZh
+                ? 'GateReady 对比独立行李尺寸检查器'
+                : isFr
+                  ? 'GateReady vs vérificateurs de dimensions autonomes'
+                  : 'GateReady vs. Standalone Bag-Size Checkers'
+            }</h2>
+            <span class="text-[11px] font-semibold text-slate-500">${
+              isZh ? `核查日期：${checkedDate}` : isFr ? `Vérifié le : ${checkedDate}` : `Checked ${checkedDate}`
+            }</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-700 leading-relaxed">${BAG_CHECKER_SUMMARY[lang]}</p>
+        </div>
+        <div class="md:hidden space-y-3">${bagCheckerMobileCards}</div>
+        <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+          <table class="w-full min-w-[680px] text-left text-xs border-collapse">
+            <thead class="bg-slate-50 border-b border-slate-200 text-slate-800">
+              <tr>
+                <th scope="col" class="sticky left-0 z-10 bg-slate-50 py-3.5 px-3.5 font-black uppercase tracking-wider text-[10px] min-w-[128px] w-[156px] border-r border-slate-200">${
+                  isZh ? '对比项目' : isFr ? 'Critère' : 'Criterion'
+                }</th>
+                ${bagCheckerHeaderCells}
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200">${bagCheckerBodyRows}</tbody>
+          </table>
         </div>
       </section>
 

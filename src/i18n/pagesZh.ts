@@ -247,6 +247,24 @@ export const STATIC_PAGES_ZH: Record<string, StaticPageMeta> = {
     heading: '一包测全球航司',
     subheading: `一次输入即可对照 ${ACTIVE_AIRLINE_COUNT} 家在营航司（+${ARCHIVED_AIRLINE_COUNT} 份已归档）官方行李标准与收费后果。`,
     schemaType: 'WebApplication'
+  },
+  '/best-baggage-fee-calculator': {
+    path: '/best-baggage-fee-calculator/',
+    title: '最佳免费行李费用计算器（2026）| GateReady',
+    description: `免注册免费对比 ${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份归档（2026年12月23日核查）的随身、托运与超重费及票价差异。`,
+    keywords: '最佳行李费用计算器, 免费跨航司行李费计算器, 托运行李费用对比, Basic 票价行李费',
+    heading: '最佳免费跨航司行李费用计算器',
+    subheading: `一处对比 ${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份归档的票价类型收费并附官方链接。`,
+    schemaType: 'FAQPage'
+  },
+  '/check-luggage-against-airline-rules': {
+    path: '/check-luggage-against-airline-rules/',
+    title: '对照航司规则检查行李尺寸与限重 | GateReady',
+    description: `免费免注册核对 ${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份归档（2026年12月23日核查）的个人物品、登机箱、托运及液体规定。`,
+    keywords: '对照航司规则检查行李, 行李箱尺寸核查, 个人物品尺寸检查器, 随身行李限重, TSA CATSA 液体规则',
+    heading: '如何对照航空公司规则检查行李',
+    subheading: `结合一包测全球航司、个人物品、随身行李与 TSA / CATSA 检查器核对 ${ACTIVE_AIRLINE_COUNT} 家现役航司 + ${ARCHIVED_AIRLINE_COUNT} 份归档。`,
+    schemaType: 'FAQPage'
   }
 };
 

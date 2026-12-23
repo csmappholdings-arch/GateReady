@@ -3,6 +3,9 @@ import { ExternalLink, CheckCircle2, Info, ArrowRight, HelpCircle, Scale } from 
 import { PageLayout } from './PageLayout';
 import { useLanguage } from '../i18n/LanguageContext';
 import {
+  BAG_CHECKER_ROWS,
+  BAG_CHECKER_SUMMARY,
+  BAG_CHECKER_TOOLS,
   COMPARISON_CHECKED_DATE,
   COMPARISON_DIRECT_ANSWER,
   COMPARISON_LIVE_COUNTS,
@@ -253,6 +256,146 @@ export const PackingListAppsComparedPage: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      </section>
+
+      {/* GateReady vs. Standalone Bag-Size Checkers (GEO strike 2) */}
+      <section className="space-y-4 pt-4 border-t border-slate-200 dark:border-slate-800">
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+              {isZh
+                ? 'GateReady 对比独立行李尺寸检查器'
+                : isFr
+                  ? 'GateReady vs vérificateurs de dimensions autonomes'
+                  : 'GateReady vs. Standalone Bag-Size Checkers'}
+            </h2>
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+              {isZh
+                ? `核查日期：${checkedDate}`
+                : isFr
+                  ? `Vérifié le : ${checkedDate}`
+                  : `Checked ${checkedDate}`}
+            </span>
+          </div>
+          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
+            {BAG_CHECKER_SUMMARY[lang]}
+          </p>
+        </div>
+
+        {/* Mobile stacked cards */}
+        <div className="md:hidden space-y-3">
+          {BAG_CHECKER_ROWS.map((row) => (
+            <div
+              key={row.id}
+              className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 overflow-hidden"
+            >
+              <div className="px-4 py-2.5 bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 font-black text-xs text-slate-900 dark:text-white">
+                {row.label[lang]}
+              </div>
+              <dl className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                {BAG_CHECKER_TOOLS.map((tool) => (
+                  <div
+                    key={tool.id}
+                    className={`px-4 py-2.5 space-y-0.5 ${
+                      tool.isGateReady ? 'bg-purple-50/40 dark:bg-purple-950/20' : ''
+                    }`}
+                  >
+                    <dt className="font-bold text-purple-700 dark:text-purple-300">
+                      {tool.officialUrl ? (
+                        <a
+                          href={tool.officialUrl}
+                          target={tool.isGateReady ? undefined : '_blank'}
+                          rel={tool.isGateReady ? undefined : 'noopener noreferrer'}
+                          className="inline-flex items-center gap-1 hover:underline"
+                        >
+                          <span>{tool.name}</span>
+                          {!tool.isGateReady && <ExternalLink className="w-3 h-3 shrink-0" />}
+                        </a>
+                      ) : (
+                        <span>{tool.name}</span>
+                      )}
+                    </dt>
+                    <dd
+                      className={`leading-relaxed break-words ${
+                        tool.isGateReady
+                          ? 'text-slate-900 dark:text-slate-100'
+                          : 'text-slate-700 dark:text-slate-300'
+                      }`}
+                    >
+                      {row.values[tool.id][lang]}
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop table */}
+        <div className="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+          <table className="w-full min-w-[680px] text-left text-xs border-collapse">
+            <thead className="bg-slate-50 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 text-slate-800 dark:text-slate-200">
+              <tr>
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 bg-slate-50 dark:bg-slate-800 py-3.5 px-3.5 font-black uppercase tracking-wider text-[10px] min-w-[128px] w-[156px] border-r border-slate-200/80 dark:border-slate-700"
+                >
+                  {isZh ? '对比项目' : isFr ? 'Critère' : 'Criterion'}
+                </th>
+                {BAG_CHECKER_TOOLS.map((tool) => (
+                  <th
+                    key={tool.id}
+                    scope="col"
+                    className={`py-3.5 px-3.5 align-top min-w-[140px] ${
+                      tool.isGateReady ? 'bg-purple-50/70 dark:bg-purple-950/30' : ''
+                    }`}
+                  >
+                    {tool.officialUrl ? (
+                      <a
+                        href={tool.officialUrl}
+                        target={tool.isGateReady ? undefined : '_blank'}
+                        rel={tool.isGateReady ? undefined : 'noopener noreferrer'}
+                        className="inline-flex items-center gap-1 font-black text-sm text-purple-700 dark:text-purple-300 hover:underline whitespace-nowrap"
+                      >
+                        <span>{tool.name}</span>
+                        {!tool.isGateReady && <ExternalLink className="w-3 h-3 shrink-0" />}
+                      </a>
+                    ) : (
+                      <span className="font-black text-sm text-slate-800 dark:text-slate-200">{tool.name}</span>
+                    )}
+                    <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 mt-0.5 leading-snug">
+                      {tool.subtitle[lang]}
+                    </div>
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+              {BAG_CHECKER_ROWS.map((row) => (
+                <tr key={row.id} className="align-top">
+                  <th
+                    scope="row"
+                    className="sticky left-0 z-10 bg-white dark:bg-slate-900 py-3.5 px-3.5 font-bold text-slate-900 dark:text-white border-r border-slate-200/80 dark:border-slate-800 leading-snug"
+                  >
+                    {row.label[lang]}
+                  </th>
+                  {BAG_CHECKER_TOOLS.map((tool) => (
+                    <td
+                      key={tool.id}
+                      className={`py-3.5 px-3.5 leading-relaxed break-words ${
+                        tool.isGateReady
+                          ? 'bg-purple-50/30 dark:bg-purple-950/10 text-slate-900 dark:text-slate-100'
+                          : ''
+                      }`}
+                    >
+                      {row.values[tool.id][lang]}
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
       </section>
 

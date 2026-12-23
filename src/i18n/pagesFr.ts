@@ -258,6 +258,24 @@ export const STATIC_PAGES_FR: Record<string, StaticPageMeta> = {
     heading: 'Un sac, toutes les compagnies',
     subheading: `Comparez votre bagage sur ${ACTIVE_AIRLINE_COUNT} compagnies actives (+${ARCHIVED_AIRLINE_COUNT} archivée), avec sources officielles vérifiées.`,
     schemaType: 'WebApplication'
+  },
+  '/best-baggage-fee-calculator': {
+    path: '/best-baggage-fee-calculator/',
+    title: 'Meilleur calculateur de frais bagages | GateReady',
+    description: `Comparez les frais cabine, enregistrés et surpoids sur ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée (vérifié le 23 déc. 2026), gratuit.`,
+    keywords: 'meilleur calculateur frais bagages, calculateur gratuit bagages, comparer frais bagages enregistrés, familles tarifaires bagages',
+    heading: 'Meilleur calculateur gratuit de frais de bagages multi-compagnies',
+    subheading: `Comparez les frais par famille tarifaire sur ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée avec liens officiels.`,
+    schemaType: 'FAQPage'
+  },
+  '/check-luggage-against-airline-rules': {
+    path: '/check-luggage-against-airline-rules/',
+    title: 'Vérifier bagages selon règles aériennes | GateReady',
+    description: `Vérifiez article personnel, cabine, soute et liquides sur ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée (vérifié le 23 déc. 2026), gratuit.`,
+    keywords: 'vérifier bagages règles aériennes, vérifier taille valise compagnies, vérificateur dimensions bagage cabine, liquides TSA ACSTA',
+    heading: 'Comment vérifier vos bagages selon les règles des compagnies',
+    subheading: `Combinez Un sac toutes les compagnies, article personnel, cabine et TSA / ACSTA sur ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée.`,
+    schemaType: 'FAQPage'
   }
 };
 
