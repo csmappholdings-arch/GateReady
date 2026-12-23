@@ -2387,7 +2387,6 @@ check('28. Dec 15 Send-Back: included fares, CTA gating, ?airline= resolution, s
     'App.tsx ?action=new_trip handler must hydrate carrier slug, fare, checked, and carryon query params'
   );
   for (const pagePath of [
-    'src/pages/BaggageFeeCalculatorPage.tsx',
     'src/pages/PersonalItemCheckerPage.tsx',
     'src/pages/OutfitCalculatorPage.tsx'
   ]) {
@@ -2397,6 +2396,14 @@ check('28. Dec 15 Send-Back: included fares, CTA gating, ?airline= resolution, s
       `${pagePath} must resolve ?airline= slugs via resolveAirlineGuideFromParam and pass hasUserInteracted`
     );
   }
+  const calcSrcForSave = readRepoFile('src/pages/BaggageFeeCalculatorPage.tsx');
+  assert.ok(
+    calcSrcForSave.includes('resolveAirlineGuideFromParam') &&
+      calcSrcForSave.includes('hasUserInteracted={true}') &&
+      calcSrcForSave.includes('ctaLabelEn="Save this in GateReady"') &&
+      calcSrcForSave.includes("tool: 'fee_calculator'"),
+    'BaggageFeeCalculatorPage must resolve ?airline= slugs and show Save this in GateReady after result with fee_calculator context'
+  );
 
   // D. Honest software weight meter wording EN + FR
   for (const rel of [
@@ -3147,7 +3154,7 @@ check('35. GEO strike 2: index.html facts block, answer pages, TSA schema+CATSA,
     assert.ok(/CATSA|ACSTA/.test(tsaBody) && /TSA/.test(tsaBody), `${tsaPath} missing TSA vs CATSA distinction`);
   }
 
-  // 3. Standalone bag-size checker comparison added cleanly with honest competitor URLs
+  // 3. Standalone bag-size checker comparison + named competitor comparison on BOTH GEO answer pages (EN/FR/ZH)
   for (const [lang, loc] of [
     ['en-CA', '/packing-list-apps-compared/'],
     ['fr-CA', '/fr/packing-list-apps-compared/'],
@@ -3159,7 +3166,31 @@ check('35. GEO strike 2: index.html facts block, answer pages, TSA schema+CATSA,
     assert.ok(body.includes('BaggageChecker'), `${loc} missing honest BaggageChecker note`);
   }
 
-  // 4. Sitemaps + _redirects + IndexNow --geo-strike-2
+  for (const [lang, paths, expectedDate] of [
+    ['en-CA', ['/best-baggage-fee-calculator/', '/check-luggage-against-airline-rules/'], 'December 23, 2026'],
+    ['fr-CA', ['/fr/best-baggage-fee-calculator/', '/fr/check-luggage-against-airline-rules/'], '23 décembre 2026'],
+    ['zh-Hans', ['/zh/best-baggage-fee-calculator/', '/zh/check-luggage-against-airline-rules/'], '2026年12月23日']
+  ] as const) {
+    for (const loc of paths) {
+      const body = getPageHtmlContent(loc, lang)?.bodyHtml || '';
+      assert.ok(body.includes('geo-competitor-comparison'), `${loc} missing geo-competitor-comparison section`);
+      assert.ok(body.includes('BaggageChecker'), `${loc} missing BaggageChecker comparison`);
+      assert.ok(body.includes('https://carryonchecker.net/') && body.includes('79'), `${loc} missing CarryOnChecker (79)`);
+      assert.ok(body.includes('https://carryonsizechecker.com/') && body.includes('195'), `${loc} missing CarryOnSizeChecker (195)`);
+      assert.ok(body.includes('https://www.packpnt.com/') && body.includes('PackPoint'), `${loc} missing PackPoint comparison`);
+      assert.ok(body.includes(expectedDate), `${loc} missing comparison verified date ${expectedDate}`);
+    }
+  }
+
+  // 4. Fee calculator immediate Save this in GateReady route (EN/FR/ZH + signup context)
+  const feeCalcSrc = readRepoFile('src/pages/BaggageFeeCalculatorPage.tsx');
+  assert.ok(feeCalcSrc.includes('ctaLabelEn="Save this in GateReady"'), 'BaggageFeeCalculatorPage missing EN Save this in GateReady');
+  assert.ok(feeCalcSrc.includes('ctaLabelFr="Enregistrer dans GateReady"'), 'BaggageFeeCalculatorPage missing FR Save this in GateReady');
+  assert.ok(feeCalcSrc.includes('ctaLabelZh="保存到 GateReady"'), 'BaggageFeeCalculatorPage missing ZH Save this in GateReady');
+  assert.ok(feeCalcSrc.includes('hasUserInteracted={true}'), 'BaggageFeeCalculatorPage must show Save this in GateReady whenever a result is shown');
+  assert.ok(feeCalcSrc.includes("tool: 'fee_calculator'") && feeCalcSrc.includes('savePendingToolSave('), 'BaggageFeeCalculatorPage must persist fee_calculator context across signup');
+
+  // 5. Sitemaps + _redirects + IndexNow --geo-strike-2
   const redirects = readRepoFile('public/_redirects');
   for (const slug of ['best-baggage-fee-calculator', 'check-luggage-against-airline-rules']) {
     assert.ok(readRepoFile('public/sitemap-en.xml').includes(`https://gateready.ca/${slug}/`), `sitemap-en missing ${slug}`);
@@ -3169,7 +3200,8 @@ check('35. GEO strike 2: index.html facts block, answer pages, TSA schema+CATSA,
     assert.ok(redirects.includes(`/fr/${slug} /fr/${slug}/ 301`), `_redirects missing /fr/${slug}`);
     assert.ok(redirects.includes(`/zh/${slug} /zh/${slug}/ 301`), `_redirects missing /zh/${slug}`);
   }
-  assert.ok(readRepoFile('scripts/submit-indexnow.ts').includes('--geo-strike-2'), 'submit-indexnow.ts missing --geo-strike-2');
+  const indexNowSrc = readRepoFile('scripts/submit-indexnow.ts');
+  assert.ok(indexNowSrc.includes('--geo-strike-2') && indexNowSrc.includes('/baggage-fee-calculator/'), 'submit-indexnow.ts missing --geo-strike-2 or /baggage-fee-calculator/');
 });
 
 let failed = 0;

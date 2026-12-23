@@ -12,6 +12,7 @@ import {
   OFFICIAL_SECURITY_SOURCES,
   getCheckRulesFaqs
 } from '../data/geoAnswerPagesData';
+import { GeoCompetitorComparisonSection } from '../components/GeoCompetitorComparison';
 
 export const CheckLuggageRulesPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
@@ -85,6 +86,9 @@ export const CheckLuggageRulesPage: React.FC = () => {
           ))}
         </div>
       </section>
+
+      {/* Named Competitor Comparison (dated, checked vs official sites) */}
+      <GeoCompetitorComparisonSection />
 
       {/* Honesty / Audit Status Block */}
       <section className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-2.5 text-xs">

@@ -11,6 +11,7 @@ import {
   GEO_VERIFIED_DATE,
   getBestFeeCalcFaqs
 } from '../data/geoAnswerPagesData';
+import { GeoCompetitorComparisonSection } from '../components/GeoCompetitorComparison';
 
 export const BestBaggageFeeCalculatorPage: React.FC = () => {
   const { lang, isFr, isZh, lPath } = useLanguage();
@@ -162,6 +163,9 @@ export const BestBaggageFeeCalculatorPage: React.FC = () => {
           </table>
         </div>
       </section>
+
+      {/* Named Competitor Comparison (dated, checked vs official sites) */}
+      <GeoCompetitorComparisonSection />
 
       {/* Official Airline Policy Links */}
       <section className="p-5 rounded-2xl bg-slate-50/80 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 space-y-3">

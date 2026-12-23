@@ -93,6 +93,9 @@ function buildUrlList(args: string[]): { modeLabel: string; urls: string[] } {
     `https://${HOST}/tsa-liquids-checker/`,
     `https://${HOST}/fr/tsa-liquids-checker/`,
     `https://${HOST}/zh/tsa-liquids-checker/`,
+    `https://${HOST}/baggage-fee-calculator/`,
+    `https://${HOST}/fr/baggage-fee-calculator/`,
+    `https://${HOST}/zh/baggage-fee-calculator/`,
     ...comparedUrls
   ];
 

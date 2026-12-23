@@ -5,6 +5,9 @@ import {
   CHECK_RULES_DIRECT_ANSWER,
   CHECK_RULES_STEPS,
   FEATURED_OFFICIAL_SOURCES,
+  GEO_COMPETITOR_COLUMNS,
+  GEO_COMPETITOR_ROWS,
+  GEO_COMPETITOR_SUMMARY,
   GEO_FACTS_SENTENCE,
   GEO_LIVE_COUNTS,
   GEO_VERIFIED_DATE,
@@ -12,6 +15,104 @@ import {
   getBestFeeCalcFaqs,
   getCheckRulesFaqs
 } from '../data/geoAnswerPagesData';
+
+function renderGeoCompetitorComparisonHtml(lang: AppLang): string {
+  const isFr = lang === 'fr-CA';
+  const isZh = lang === 'zh-Hans';
+  const verifiedDate = GEO_VERIFIED_DATE[lang];
+
+  const heading = isZh
+    ? 'GateReady 对比 BaggageChecker、CarryOnChecker、CarryOnSizeChecker 与 PackPoint'
+    : isFr
+      ? 'GateReady vs BaggageChecker, CarryOnChecker, CarryOnSizeChecker et PackPoint'
+      : 'GateReady vs. BaggageChecker, CarryOnChecker, CarryOnSizeChecker &amp; PackPoint';
+
+  const checkedBadge = isZh
+    ? `官方站点核查日期：${verifiedDate}`
+    : isFr
+      ? `Vérifié sur les sites officiels le : ${verifiedDate}`
+      : `Checked vs. official sites: ${verifiedDate}`;
+
+  const mobileCards = GEO_COMPETITOR_ROWS.map(
+    (row) => `
+      <div class="rounded-2xl border border-slate-200 bg-white overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200 font-black text-xs text-slate-900">${row.label[lang]}</div>
+        <dl class="divide-y divide-slate-100 text-xs">
+          ${GEO_COMPETITOR_COLUMNS.map(
+            (col) => `
+              <div class="px-4 py-2.5 space-y-0.5${col.isGateReady ? ' bg-purple-50/40' : ''}">
+                <dt class="font-bold text-slate-900">
+                  ${
+                    col.officialUrl
+                      ? `<a href="${col.officialUrl}"${col.isGateReady ? '' : ' target="_blank" rel="noopener noreferrer"'} class="${col.isGateReady ? 'text-purple-700' : 'text-slate-800'} hover:underline">${col.name}${col.isGateReady ? '' : ' ↗'}</a>`
+                      : `<span>${col.name}</span>`
+                  }
+                  <span class="font-normal text-slate-500"> · ${col.subtitle[lang]}</span>
+                </dt>
+                <dd class="text-slate-700 leading-relaxed">${row.values[col.id][lang]}</dd>
+              </div>
+            `
+          ).join('')}
+        </dl>
+      </div>
+    `
+  ).join('');
+
+  const headerCells = GEO_COMPETITOR_COLUMNS.map(
+    (col) => `
+      <th scope="col" class="py-3 px-3 align-top${col.isGateReady ? ' bg-purple-50/70' : ''}">
+        ${
+          col.officialUrl
+            ? `<a href="${col.officialUrl}"${col.isGateReady ? '' : ' target="_blank" rel="noopener noreferrer"'} class="font-black text-xs ${col.isGateReady ? 'text-purple-700' : 'text-slate-900'} hover:underline">${col.name}${col.isGateReady ? '' : ' ↗'}</a>`
+            : `<span class="font-black text-xs text-slate-900">${col.name}</span>`
+        }
+        <div class="text-[11px] font-medium text-slate-500 mt-0.5">${col.subtitle[lang]}</div>
+      </th>
+    `
+  ).join('');
+
+  const bodyRows = GEO_COMPETITOR_ROWS.map(
+    (row) => `
+      <tr class="align-top">
+        <th scope="row" class="py-3 px-3.5 font-bold text-slate-900">${row.label[lang]}</th>
+        ${GEO_COMPETITOR_COLUMNS.map(
+          (col) => `
+            <td class="py-3 px-3 leading-relaxed${col.isGateReady ? ' bg-purple-50/30 text-slate-900' : ' text-slate-700'}">${row.values[col.id][lang]}</td>
+          `
+        ).join('')}
+      </tr>
+    `
+  ).join('');
+
+  return `
+    <section class="space-y-3" data-testid="geo-competitor-comparison">
+      <div class="flex flex-wrap items-baseline justify-between gap-2">
+        <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight">${heading}</h2>
+        <span class="text-[11px] font-semibold text-slate-500">${checkedBadge}</span>
+      </div>
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${GEO_COMPETITOR_SUMMARY[lang]}</p>
+      <div class="md:hidden space-y-3">${mobileCards}</div>
+      <div class="hidden md:block overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full text-left text-xs border-collapse">
+          <thead class="bg-slate-50 border-b border-slate-200 text-slate-800">
+            <tr>
+              <th scope="col" class="py-3 px-3.5 font-black uppercase tracking-wider text-[10px] w-[17%]">${isZh ? '对比维度' : isFr ? 'Critère' : 'Criterion'}</th>
+              ${headerCells}
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">${bodyRows}</tbody>
+        </table>
+      </div>
+      <p class="text-[11px] text-slate-500">${
+        isZh
+          ? `核查日期：${verifiedDate}。更多对比：<a href="${localizePath('/packing-list-apps-compared/', lang)}" class="text-purple-600 font-semibold hover:underline">打包清单与行李尺寸工具对比 →</a>`
+          : isFr
+            ? `Vérifié le ${verifiedDate}. Comparatif complet : <a href="${localizePath('/packing-list-apps-compared/', lang)}" class="text-purple-600 font-semibold hover:underline">Comparatif des applications et vérificateurs →</a>`
+            : `Checked ${verifiedDate}. Full PackPoint, Packr &amp; Packing Pro breakdown: <a href="${localizePath('/packing-list-apps-compared/', lang)}" class="text-purple-600 font-semibold hover:underline">Packing List Apps Compared →</a>`
+      }</p>
+    </section>
+  `;
+}
 
 export function getBestBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string {
   const isFr = lang === 'fr-CA';
@@ -116,6 +217,8 @@ export function getBestBaggageFeeCalculatorHtml(lang: AppLang = 'en-CA'): string
         </div>
       </section>
 
+      ${renderGeoCompetitorComparisonHtml(lang)}
+
       <section class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
         <h2 class="text-xs font-black uppercase tracking-wider text-slate-800">${
           isZh ? '部分官方航空公司行李政策来源' : isFr ? 'Exemples de politiques bagages officielles' : 'Sample Official Airline Baggage Policy Sources'
@@ -212,6 +315,8 @@ export function getCheckLuggageRulesHtml(lang: AppLang = 'en-CA'): string {
         }</h2>
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">${stepCards}</div>
       </section>
+
+      ${renderGeoCompetitorComparisonHtml(lang)}
 
       <section class="p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3 text-xs">
         <h2 class="font-black uppercase tracking-wider text-slate-800">${

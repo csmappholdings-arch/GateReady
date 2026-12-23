@@ -57,6 +57,7 @@ import {
 import { BagType } from '../types/travel';
 import { buildAuditedMoneyCallout, resolveAirlineGuideFromParam } from '../utils/auditedFeeCallout';
 import { ResultConversionCallout } from '../components/ResultConversionCallout';
+import { savePendingToolSave } from '../utils/pendingToolSave';
 
 export interface InteractiveBaggageCalculatorCardProps {
   initialAirlineName?: string;
@@ -392,10 +393,21 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
   ]);
 
   const handleStartTripWithBags = () => {
+    savePendingToolSave({
+      tool: 'fee_calculator',
+      mode: 'PLANE',
+      carrier: activeRecord.airlineName,
+      fareFamily: activeFareFamily?.id || selectedFareFamilyId,
+      bags: simulatedBags.map((b) => ({
+        type: b.type,
+        label: b.label,
+        material: b.type === 'PERSONAL' ? 'FABRIC' : 'HARD_SHELL'
+      }))
+    });
     if (onOpenTripBuilder) {
       onOpenTripBuilder(activeRecord.airlineName, checkedCount, carryOnCount);
     } else {
-      window.location.href = lPath(`/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}`);
+      window.location.href = lPath(`/?action=new_trip&mode=PLANE&carrier=${encodeURIComponent(activeRecord.airlineName)}&checked=${checkedCount}&carryon=${carryOnCount}&fare=${encodeURIComponent(selectedFareFamilyId)}&signup=1`);
     }
   };
 
@@ -760,7 +772,7 @@ export const InteractiveBaggageCalculatorCard: React.FC<InteractiveBaggageCalcul
 
             <ResultConversionCallout
               hasResult={hasFeeCalcResult}
-              hasUserInteracted={hasInteracted}
+              hasUserInteracted={true}
               moneyCallout={feeMoneyCallout}
               resultPromptEn={`Lock in ${activeRecord.airlineName} (${activeFareFamily?.name || 'Standard'}) bag fees and weight limits for your ${feeSummaryBagCountText} inside a saved trip.`}
               resultPromptFr={`Enregistrez les frais ${activeRecord.airlineName} (${activeFareFamily?.name || 'Standard'}) et plafonds de poids pour ${feeSummaryBagCountText} dans un voyage.`}

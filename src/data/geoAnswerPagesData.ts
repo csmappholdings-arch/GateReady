@@ -411,3 +411,232 @@ export function getCheckRulesFaqs(lang: AppLang): PlainFaqItem[] {
   if (lang === 'zh-Hans') return CHECK_RULES_FAQS_ZH;
   return CHECK_RULES_FAQS_EN;
 }
+
+// ---------------------------------------------------------------------------
+// Shared Dated Competitor Comparison (Both GEO Answer Pages — EN/FR/ZH)
+// GateReady vs BaggageChecker vs CarryOnChecker vs CarryOnSizeChecker vs PackPoint
+// ---------------------------------------------------------------------------
+
+export type GeoCompetitorId =
+  | 'gateready'
+  | 'baggagechecker'
+  | 'carryonchecker'
+  | 'carryonsizechecker'
+  | 'packpoint';
+
+export interface GeoCompetitorColumn {
+  id: GeoCompetitorId;
+  name: string;
+  officialUrl?: string;
+  isGateReady?: boolean;
+  subtitle: Record<AppLang, string>;
+}
+
+export interface GeoCompetitorRow {
+  id: string;
+  label: Record<AppLang, string>;
+  values: Record<GeoCompetitorId, Record<AppLang, string>>;
+}
+
+export const GEO_COMPETITOR_COLUMNS: GeoCompetitorColumn[] = [
+  {
+    id: 'gateready',
+    name: 'GateReady',
+    officialUrl: 'https://gateready.ca/one-bag-every-airline/',
+    isGateReady: true,
+    subtitle: {
+      'en-CA': 'Audited rules + fees + packing',
+      'fr-CA': 'Règles vérifiées + frais + valise',
+      'zh-Hans': '已核查规则 + 费用 + 打包'
+    }
+  },
+  {
+    id: 'baggagechecker',
+    name: 'BaggageChecker',
+    subtitle: {
+      'en-CA': 'Domain / count unverified',
+      'fr-CA': 'Domaine / total non vérifiés',
+      'zh-Hans': '域名/总数未核实'
+    }
+  },
+  {
+    id: 'carryonchecker',
+    name: 'CarryOnChecker',
+    officialUrl: 'https://carryonchecker.net/',
+    subtitle: {
+      'en-CA': 'carryonchecker.net · Size & weight',
+      'fr-CA': 'carryonchecker.net · Taille et poids',
+      'zh-Hans': 'carryonchecker.net · 尺寸与限重'
+    }
+  },
+  {
+    id: 'carryonsizechecker',
+    name: 'CarryOnSizeChecker',
+    officialUrl: 'https://carryonsizechecker.com/',
+    subtitle: {
+      'en-CA': 'carryonsizechecker.com · Dimensions',
+      'fr-CA': 'carryonsizechecker.com · Dimensions',
+      'zh-Hans': 'carryonsizechecker.com · 尺寸查询'
+    }
+  },
+  {
+    id: 'packpoint',
+    name: 'PackPoint',
+    officialUrl: 'https://www.packpnt.com/',
+    subtitle: {
+      'en-CA': 'packpnt.com · Weather packing app',
+      'fr-CA': 'packpnt.com · Listes météo iOS/Android',
+      'zh-Hans': 'packpnt.com · 天气清单应用'
+    }
+  }
+];
+
+export const GEO_COMPETITOR_ROWS: GeoCompetitorRow[] = [
+  {
+    id: 'counts',
+    label: {
+      'en-CA': `Audited vs. listed count (${GEO_VERIFIED_DATE['en-CA']})`,
+      'fr-CA': `Nombre vérifié vs listé (${GEO_VERIFIED_DATE['fr-CA']})`,
+      'zh-Hans': `已核查 vs. 页面标注数量（${GEO_VERIFIED_DATE['zh-Hans']}）`
+    },
+    values: {
+      gateready: {
+        'en-CA': `${ACTIVE_AIRLINE_COUNT} active + ${ARCHIVED_AIRLINE_COUNT} archived (audited; Spirit Airlines marked historical).`,
+        'fr-CA': `${ACTIVE_AIRLINE_COUNT} actives + ${ARCHIVED_AIRLINE_COUNT} archivée (vérifiées ; Spirit Airlines historique).`,
+        'zh-Hans': `${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档（逐家核查；Spirit 标注为停运归档）。`
+      },
+      baggagechecker: {
+        'en-CA': `Could not confirm a single canonical BaggageChecker domain or audited count on ${GEO_VERIFIED_DATE['en-CA']} — not guessed here.`,
+        'fr-CA': `Impossible de confirmer un domaine canonique BaggageChecker ou un nombre vérifié le ${GEO_VERIFIED_DATE['fr-CA']} — non inventé ici.`,
+        'zh-Hans': `${GEO_VERIFIED_DATE['zh-Hans']} 未能核实单一权威 BaggageChecker 域名或准确航司数 — 此处不作臆测。`
+      },
+      carryonchecker: {
+        'en-CA': '79 airlines listed on carryonchecker.net (listed count, not independently audited).',
+        'fr-CA': '79 compagnies listées sur carryonchecker.net (nombre affiché, non audité indépendamment).',
+        'zh-Hans': 'carryonchecker.net 页面标注 79 家航司（平台标注数量，未逐家独立核查）。'
+      },
+      carryonsizechecker: {
+        'en-CA': '195 airlines listed on carryonsizechecker.com (listed count, not independently audited).',
+        'fr-CA': '195 compagnies listées sur carryonsizechecker.com (nombre affiché, non audité indépendamment).',
+        'zh-Hans': 'carryonsizechecker.com 页面标注 195 家航司（平台标注数量，未逐家独立核查）。'
+      },
+      packpoint: {
+        'en-CA': 'No airline baggage database stated on packpnt.com.',
+        'fr-CA': 'Aucune base de compagnies aériennes mentionnée sur packpnt.com.',
+        'zh-Hans': 'packpnt.com 官网未列出航司行李数据库。'
+      }
+    }
+  },
+  {
+    id: 'sources',
+    label: {
+      'en-CA': 'Official sources & data honesty',
+      'fr-CA': 'Sources officielles et transparence',
+      'zh-Hans': '官方来源与数据透明度'
+    },
+    values: {
+      gateready: {
+        'en-CA': `${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} active official links + verified dates; ${AUDITED_DIMENSION_AIRLINE_COUNT} audited personal-item boxes, ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} honest “no audited dimensions on file” notices.`,
+        'fr-CA': `${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} liens officiels actifs + dates vérifiées ; ${AUDITED_DIMENSION_AIRLINE_COUNT} gabarits personnels vérifiés, ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} avis honnêtes sans dimension vérifiée.`,
+        'zh-Hans': `${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} 现役航司附官方政策链接与核查日期；${AUDITED_DIMENSION_AIRLINE_COUNT} 家已核查个人物品盒框，${UNVERIFIED_DIMENSION_AIRLINE_COUNT} 家如实注明无核查记录。`
+      },
+      baggagechecker: {
+        'en-CA': 'Varies by site using this name; check for a verified date and direct airline link before relying on numbers.',
+        'fr-CA': 'Varie selon les sites utilisant ce nom ; vérifiez toujours la date et le lien officiel de la compagnie.',
+        'zh-Hans': '同名查询站点标准不一；使用前请留意是否提供核查日期与航司官网直链。'
+      },
+      carryonchecker: {
+        'en-CA': 'References official airline pages; verify current fare rules with the operating carrier.',
+        'fr-CA': 'Renvoie vers des pages officielles ; confirmez les règles tarifaires actuelles auprès du transporteur.',
+        'zh-Hans': '标注参考各航司官网；出发前请以实际承运航司最新票价规则为准。'
+      },
+      carryonsizechecker: {
+        'en-CA': 'Broad dimension directory across 195 listed airlines; confirm fare-tier nuances directly with the airline.',
+        'fr-CA': 'Large répertoire de dimensions (195 compagnies listées) ; confirmez les nuances tarifaires auprès de la compagnie.',
+        'zh-Hans': '195 家尺寸查询覆盖面广；票价层级差异请直接向航司核实。'
+      },
+      packpoint: {
+        'en-CA': 'Focuses on destination weather forecasts and activity templates rather than carrier policy links.',
+        'fr-CA': 'Axé sur la météo de destination et les modèles d’activités plutôt que sur les politiques aériennes.',
+        'zh-Hans': '专注目的地天气预报与活动模板，而非航司官方行李政策链接。'
+      }
+    }
+  },
+  {
+    id: 'fees',
+    label: {
+      'en-CA': 'Baggage fee calculator & fare families',
+      'fr-CA': 'Calculateur de frais et familles tarifaires',
+      'zh-Hans': '行李费用计算器与票价类型'
+    },
+    values: {
+      gateready: {
+        'en-CA': 'Yes — free cross-airline fee estimator with Basic / UltraBasic vs. Standard fare tiers and overweight surcharges.',
+        'fr-CA': 'Oui — estimateur multi-compagnies gratuit avec tarifs Base / UltraBasic vs Standard et frais de surpoids.',
+        'zh-Hans': '支持 — 免费跨航司费用计算器，区分 Basic / UltraBasic 与标准票价及超重附加费。'
+      },
+      baggagechecker: {
+        'en-CA': 'Typically single-airline size checks without fare-family fee consequences.',
+        'fr-CA': 'Généralement limité à la taille pour une compagnie, sans calcul des frais tarifaires.',
+        'zh-Hans': '通常仅限单航司尺寸核对，不含票价类型费用估算。'
+      },
+      carryonchecker: {
+        'en-CA': 'No fare-family fee calculator stated; focuses on cabin bag size and weight caps.',
+        'fr-CA': 'Pas de calculateur par famille tarifaire indiqué ; axé sur taille et poids cabine.',
+        'zh-Hans': '未标注票价类型费用计算器；侧重随身行李尺寸与限重。'
+      },
+      carryonsizechecker: {
+        'en-CA': 'No fee calculator or overweight pricing model stated; focuses on dimension fit.',
+        'fr-CA': 'Pas de calculateur de frais ni de surpoids indiqué ; axé sur la compatibilité des dimensions.',
+        'zh-Hans': '未标注费用计算或超重计价模型；侧重尺寸适配。'
+      },
+      packpoint: {
+        'en-CA': 'Not stated on packpnt.com.',
+        'fr-CA': 'Non mentionné sur packpnt.com.',
+        'zh-Hans': 'packpnt.com 官网未提及。'
+      }
+    }
+  },
+  {
+    id: 'packing',
+    label: {
+      'en-CA': 'Packing list, tare weight & liquids check',
+      'fr-CA': 'Liste de bagages, tare et liquides',
+      'zh-Hans': '打包清单、空箱皮重与液体安检'
+    },
+    values: {
+      gateready: {
+        'en-CA': 'Web app: packing checklists, empty-bag tare math, software weight meters, and free US TSA 3-1-1 / CATSA liquids checker.',
+        'fr-CA': 'Appli Web : listes, calcul de tare, jauges logicielles et vérificateur gratuit TSA 3-1-1 / ACSTA.',
+        'zh-Hans': '网页应用：打包清单、空箱皮重扣除、软件重量仪表及免费美国 TSA 3-1-1 / 加拿大 CATSA 液体检查器。'
+      },
+      baggagechecker: {
+        'en-CA': 'Dimension checks only; no packing list or tare weight math.',
+        'fr-CA': 'Vérification de dimensions uniquement ; sans liste ni tare.',
+        'zh-Hans': '仅作尺寸核查，不含打包清单或空箱皮重计算。'
+      },
+      carryonchecker: {
+        'en-CA': 'Focused on cabin bag compliance rather than packing checklists or liquids.',
+        'fr-CA': 'Axé sur la conformité cabine plutôt que sur les listes ou liquides.',
+        'zh-Hans': '侧重随身行李合规，不含打包清单或液体规则检查。'
+      },
+      carryonsizechecker: {
+        'en-CA': 'Focused on bag dimension lookup rather than tare math or packing lists.',
+        'fr-CA': 'Axé sur la recherche de dimensions plutôt que sur la tare ou les listes.',
+        'zh-Hans': '侧重尺寸检索，不含皮重计算或打包清单。'
+      },
+      packpoint: {
+        'en-CA': 'Strongest at native iOS/Android weather-based lists & TripIt sync (Premium). No tare math or TSA/CATSA checker stated.',
+        'fr-CA': 'Idéal pour listes météo iOS/Android et synchro TripIt (Premium). Sans tare ni vérificateur TSA/ACSTA.',
+        'zh-Hans': '原生 iOS/Android 天气清单与 TripIt 同步（Premium）出色；官网未提及皮重或 TSA/CATSA 核查。'
+      }
+    }
+  }
+];
+
+export const GEO_COMPETITOR_SUMMARY: Record<AppLang, string> = {
+  'en-CA': `Checked against official sites on ${GEO_VERIFIED_DATE['en-CA']}: CarryOnSizeChecker (195 listed) and CarryOnChecker (79 listed) offer quick dimension lookups, while PackPoint excels at native weather-driven packing lists. GateReady’s differentiator is audited depth in one web tool — ${ACTIVE_AIRLINE_COUNT} active airlines + ${ARCHIVED_AIRLINE_COUNT} archived with ${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} official policy links, ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} honest “no audited dimensions on file” notices, fare-family fee consequences, and empty-bag tare packing math.`,
+  'fr-CA': `Vérifié sur les sites officiels le ${GEO_VERIFIED_DATE['fr-CA']} : CarryOnSizeChecker (195 listées) et CarryOnChecker (79 listées) facilitent la recherche de dimensions, et PackPoint excelle pour les listes météo natives. GateReady mise sur la profondeur vérifiée dans un seul outil Web : ${ACTIVE_AIRLINE_COUNT} compagnies actives + ${ARCHIVED_AIRLINE_COUNT} archivée avec ${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} liens officiels, ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} avis honnêtes sans dimension vérifiée, frais par famille tarifaire et calcul de tare.`,
+  'zh-Hans': `于 ${GEO_VERIFIED_DATE['zh-Hans']} 对照各官方页面核查：CarryOnSizeChecker（标注 195 家）与 CarryOnChecker（标注 79 家）擅长快速查尺寸，PackPoint 擅长原生天气自动打包清单。GateReady 的差异化在于单一网页工具内的核查深度：${ACTIVE_AIRLINE_COUNT} 家现役 + ${ARCHIVED_AIRLINE_COUNT} 份历史归档、${ACTIVE_AIRLINE_COUNT}/${ACTIVE_AIRLINE_COUNT} 官方政策链接、对 ${UNVERIFIED_DIMENSION_AIRLINE_COUNT} 家无固定盒框条目如实标注、票价类型费用后果与空箱皮重计算。`
+};
+
